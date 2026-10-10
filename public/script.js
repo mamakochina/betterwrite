@@ -34,16 +34,79 @@ function showMessage(text, kind) {
   messageText.className = kind;
 }
 
-// When Submit is clicked, check the length and explain what is wrong.
-// (Nothing is sent anywhere yet. The AI comes in step 3.)
-submitButton.addEventListener("click", function () {
+const resultBox = document.getElementById("result");
+
+// Fills a list with one <li> per item. We use textContent (not innerHTML),
+// so text from the AI can never run as code on the page.
+function fillList(listElement, items) {
+  listElement.replaceChildren();
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.append(...item);
+    listElement.append(li);
+  }
+}
+
+// "subject_verb_agreement" -> "subject verb agreement"
+function patternLabel(id) {
+  return id.replaceAll("_", " ");
+}
+
+function showResult(analysis) {
+  document.getElementById("band").textContent = analysis.band;
+  document.getElementById("band-evidence").textContent = analysis.band_evidence;
+
+  fillList(document.getElementById("strengths"), analysis.strengths.map((s) => [s]));
+
+  fillList(
+    document.getElementById("issues"),
+    analysis.issues.map((issue) => {
+      const label = document.createElement("strong");
+      label.textContent = patternLabel(issue.pattern) + ": ";
+      const quote = document.createElement("em");
+      quote.textContent = "“" + issue.quote + "”";
+      return [label, quote, " — " + issue.explanation];
+    })
+  );
+
+  resultBox.hidden = false;
+}
+
+// When Submit is clicked: check the length, then ask the server to analyze the essay.
+submitButton.addEventListener("click", async function () {
   const count = countWords(essayBox.value);
 
   if (count < MIN_WORDS) {
     showMessage("Too short: " + count + " words. Write at least " + MIN_WORDS + ".", "warning");
-  } else if (count > MAX_WORDS) {
+    return;
+  }
+  if (count > MAX_WORDS) {
     showMessage("Too long: " + count + " words. Keep it under " + MAX_WORDS + ".", "warning");
-  } else {
-    showMessage("Ready to analyze. (AI analysis comes in step 3.)", "ok");
+    return;
+  }
+
+  // Turn the button off while we wait, so one click can't cost money twice.
+  submitButton.disabled = true;
+  resultBox.hidden = true;
+  showMessage("Analyzing... this can take up to a minute.", "");
+
+  try {
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: essayBox.value }),
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      showMessage(data.error || "Something went wrong.", "warning");
+    } else {
+      showMessage("", "");
+      showResult(data);
+    }
+  } catch {
+    showMessage("Could not reach the server. Is it running?", "warning");
+  } finally {
+    submitButton.disabled = false;
   }
 });

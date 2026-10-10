@@ -19,6 +19,21 @@ db.exec(`
   )
 `);
 
+// A log of every AI call: how many tokens it used and what it cost.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS ai_calls (
+    id            INTEGER PRIMARY KEY,
+    user_id       INTEGER NOT NULL REFERENCES users(user_id),
+    created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+    purpose       TEXT NOT NULL,
+    model         TEXT NOT NULL,
+    input_tokens  INTEGER NOT NULL,
+    output_tokens INTEGER NOT NULL,
+    cost_usd      REAL,
+    success       INTEGER NOT NULL
+  )
+`);
+
 // For now there is only one user: you (user_id = 1).
 // "OR IGNORE" means: do nothing if user 1 already exists.
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (1)");

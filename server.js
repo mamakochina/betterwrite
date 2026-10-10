@@ -1,13 +1,20 @@
 // A small web server using only Node's built-in tools.
-// It sends the files from the "public" folder to the browser.
+// It sends the files from the "public" folder to the browser,
+// and has one API route: POST /api/analyze.
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 
 require("./db"); // opens the database and creates the tables
+const { analyzeEssay, AnalysisError } = require("./analyze");
 
 const PORT = 3000;
 const PUBLIC_FOLDER = path.join(__dirname, "public");
+const MAX_BODY_BYTES = 20 * 1024; // 250 words is about 2 KB, so this is generous
+
+if (!process.env.ANTHROPIC_API_KEY) {
+  console.log("Note: ANTHROPIC_API_KEY is not set. Add it to the .env file to enable analysis.");
+}
 
 // Tells the browser what kind of file it is getting.
 const FILE_TYPES = {
@@ -16,9 +23,67 @@ const FILE_TYPES = {
   ".js": "text/javascript; charset=utf-8",
 };
 
+function sendJson(response, status, data) {
+  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  response.end(JSON.stringify(data));
+}
+
+// Reads the whole request body as text. Rejects if it is too big.
+function readBody(request) {
+  return new Promise((resolve, reject) => {
+    let body = "";
+    let tooBig = false;
+    request.on("data", (chunk) => {
+      if (tooBig) return; // ignore the rest, but let it finish arriving
+      body += chunk;
+      if (body.length > MAX_BODY_BYTES) {
+        tooBig = true;
+        body = "";
+      }
+    });
+    request.on("end", () => {
+      if (tooBig) reject(new AnalysisError("That text is too long.", 413));
+      else resolve(body);
+    });
+    request.on("error", reject);
+  });
+}
+
+async function handleAnalyze(request, response) {
+  try {
+    const body = JSON.parse(await readBody(request));
+    if (typeof body.text !== "string") {
+      throw new AnalysisError("Send the essay as { \"text\": \"...\" }.", 400);
+    }
+    const analysis = await analyzeEssay(body.text); // user_id 1 until we add login
+    sendJson(response, 200, analysis);
+  } catch (error) {
+    if (error instanceof AnalysisError) {
+      sendJson(response, error.status, { error: error.message });
+    } else if (error instanceof SyntaxError) {
+      sendJson(response, 400, { error: "That request was not valid JSON." });
+    } else {
+      console.error("Unexpected error:", error);
+      sendJson(response, 500, { error: "Something went wrong on the server. Check the server window." });
+    }
+  }
+}
+
 const server = http.createServer((request, response) => {
-  // "/" means the home page.
   const urlPath = request.url.split("?")[0];
+
+  if (request.method === "POST" && urlPath === "/api/analyze") {
+    handleAnalyze(request, response);
+    return;
+  }
+
+  if (request.method !== "GET") {
+    response.writeHead(405);
+    response.end("Method not allowed");
+    return;
+  }
+
+  // "/" means the home page.
   const requested = urlPath === "/" ? "/index.html" : decodeURIComponent(urlPath);
 
   // Build the full path, then make sure it is still INSIDE the public folder.

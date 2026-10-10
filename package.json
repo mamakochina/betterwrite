@@ -4,7 +4,10 @@
   "private": true,
   "description": "AI English writing coach with a personal mistake ledger",
   "scripts": {
-    "start": "node server.js",
+    "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.133.0"
   }
 }

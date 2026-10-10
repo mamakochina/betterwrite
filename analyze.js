@@ -1,0 +1,112 @@
+// Sends an essay to Claude, checks the answer, and logs the cost.
+// The server (and later the test script in step 4) both call analyzeEssay().
+const Anthropic = require("@anthropic-ai/sdk");
+const db = require("./db");
+const { MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES } = require("./config");
+const { SYSTEM_PROMPT, ANALYSIS_SCHEMA } = require("./prompt");
+const { validateAnalysis } = require("./validate");
+
+// An error whose message is safe to show to the user.
+// "status" is the HTTP status code the server will send back.
+class AnalysisError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function countWords(text) {
+  const words = text.trim().split(/\s+/);
+  return words[0] === "" ? 0 : words.length;
+}
+
+// Dollars for one call, or null if we don't know the model's price.
+function workOutCost(model, inputTokens, outputTokens) {
+  const price = PRICES[model];
+  if (!price) return null;
+  return (inputTokens * price[0] + outputTokens * price[1]) / 1000000;
+}
+
+const insertCall = db.prepare(`
+  INSERT INTO ai_calls (user_id, purpose, model, input_tokens, output_tokens, cost_usd, success)
+  VALUES (?, ?, ?, ?, ?, ?, ?)
+`);
+
+let client = null;
+function getClient() {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw new AnalysisError("API key missing. Add ANTHROPIC_API_KEY to the .env file, then restart the server.", 500);
+  }
+  if (!client) client = new Anthropic(); // reads the key from the environment
+  return client;
+}
+
+async function analyzeEssay(text, userId = 1) {
+  const words = countWords(text);
+  if (words < MIN_WORDS || words > MAX_WORDS) {
+    throw new AnalysisError("The essay must be " + MIN_WORDS + " to " + MAX_WORDS + " words. Yours is " + words + ".", 400);
+  }
+
+  const anthropic = getClient();
+
+  let response;
+  try {
+    response = await anthropic.beta.messages.create({
+      model: MODEL,
+      max_tokens: MAX_TOKENS,
+      // If the model declines a request, the API retries it on another model.
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      system: SYSTEM_PROMPT,
+      output_config: {
+        effort: EFFORT,
+        format: { type: "json_schema", schema: ANALYSIS_SCHEMA },
+      },
+      messages: [{ role: "user", content: "<essay>\n" + text + "\n</essay>" }],
+    });
+  } catch (error) {
+    if (error instanceof Anthropic.AuthenticationError) {
+      throw new AnalysisError("The API key was rejected. Check ANTHROPIC_API_KEY in .env.", 500);
+    }
+    if (error instanceof Anthropic.RateLimitError) {
+      throw new AnalysisError("Too many requests right now. Wait a minute and try again.", 429);
+    }
+    throw error; // anything else: the server logs it and shows a generic message
+  }
+
+  // Log tokens and cost first, whatever happens next (we pay either way).
+  const model = response.model;
+  const cost = workOutCost(model, response.usage.input_tokens, response.usage.output_tokens);
+  const logCall = (success) =>
+    insertCall.run(userId, "essay_analysis", model, response.usage.input_tokens, response.usage.output_tokens, cost, success ? 1 : 0);
+
+  if (response.stop_reason === "refusal") {
+    logCall(false);
+    throw new AnalysisError("The AI declined to analyze this text.", 422);
+  }
+  if (response.stop_reason === "max_tokens") {
+    logCall(false);
+    throw new AnalysisError("The AI ran out of space before finishing. Try again.", 502);
+  }
+
+  let analysis;
+  try {
+    const textBlock = response.content.find((block) => block.type === "text");
+    analysis = JSON.parse(textBlock.text);
+  } catch {
+    logCall(false);
+    throw new AnalysisError("The AI's answer was not valid JSON. Try again.", 502);
+  }
+
+  const problems = validateAnalysis(analysis, text);
+  if (problems.length > 0) {
+    console.error("AI answer rejected:", problems);
+    logCall(false);
+    throw new AnalysisError("The AI's answer did not pass our checks. Try again.", 502);
+  }
+
+  logCall(true);
+  return analysis;
+}
+
+module.exports = { analyzeEssay, AnalysisError, countWords };

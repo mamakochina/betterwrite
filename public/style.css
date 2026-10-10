@@ -42,6 +42,20 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+#result h2 {
+  margin-bottom: 4px;
+}
+
+#result li {
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
 /* Message under the button. script.js sets the class to "warning" or "ok". */
 #message.warning {
   color: #b00020;
