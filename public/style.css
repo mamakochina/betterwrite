@@ -30,3 +30,23 @@ textarea {
 #word-count.in-range {
   color: #2e7d32;
 }
+
+button {
+  padding: 10px 24px;
+  font-size: 16px;
+  font-family: inherit;
+  background: #222;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Message under the button. script.js sets the class to "warning" or "ok". */
+#message.warning {
+  color: #b00020;
+}
+
+#message.ok {
+  color: #2e7d32;
+}

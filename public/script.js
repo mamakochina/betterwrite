@@ -19,4 +19,31 @@ function updateWordCount() {
 }
 
 // Run every time the text changes.
-essayBox.addEventListener("input", updateWordCount);
+// Typing also clears any old message, so the page stays quiet while you write.
+essayBox.addEventListener("input", function () {
+  updateWordCount();
+  showMessage("", "");
+});
+
+const submitButton = document.getElementById("submit");
+const messageText = document.getElementById("message");
+
+// Shows a message under the button. "kind" is "warning", "ok", or "" (for none).
+function showMessage(text, kind) {
+  messageText.textContent = text;
+  messageText.className = kind;
+}
+
+// When Submit is clicked, check the length and explain what is wrong.
+// (Nothing is sent anywhere yet. The AI comes in step 3.)
+submitButton.addEventListener("click", function () {
+  const count = countWords(essayBox.value);
+
+  if (count < MIN_WORDS) {
+    showMessage("Too short: " + count + " words. Write at least " + MIN_WORDS + ".", "warning");
+  } else if (count > MAX_WORDS) {
+    showMessage("Too long: " + count + " words. Keep it under " + MAX_WORDS + ".", "warning");
+  } else {
+    showMessage("Ready to analyze. (AI analysis comes in step 3.)", "ok");
+  }
+});
