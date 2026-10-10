@@ -1,0 +1,10 @@
+{
+  "name": "betterwrite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI English writing coach with a personal mistake ledger",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

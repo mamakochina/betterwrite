@@ -4,6 +4,14 @@
 # Installed packages (if we add any later)
 node_modules/
 
+# Database files (your personal data stays on your computer)
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+
 # Junk files made by the operating system
 .DS_Store
 Thumbs.db
