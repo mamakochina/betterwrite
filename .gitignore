@@ -1,0 +1,9 @@
+# Secrets (API keys). Never commit this file.
+.env
+
+# Installed packages (if we add any later)
+node_modules/
+
+# Junk files made by the operating system
+.DS_Store
+Thumbs.db
