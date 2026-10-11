@@ -20,9 +20,15 @@ const MAX_TOPIC_WORD_WORDS = 6; // longest topic word the small model may write 
 // "a return policy" is found in "our return policy", "be attributable to" in "is attributable to".
 const SKIPPED_START = new Set(["a", "an", "the", "be"]);
 
-// The same phrase written with other capitals or spaces is the same phrase.
+// The same phrase written with other capitals, spaces or "..." gaps is the same phrase:
+// "The widespread use of ..." and "the widespread use of" have the same key.
+// public/today.js and public/words.js use the same rule.
 function phraseKey(phrase) {
-  return String(phrase).trim().replace(/\s+/g, " ").toLowerCase();
+  return String(phrase)
+    .replace(/\.\.\.|…/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/^[\s,;]+|[\s,;]+$/g, "")
+    .toLowerCase();
 }
 
 // The words of a text, in order, lower case: letters, with ' or - inside a word.
@@ -131,6 +137,72 @@ function pickTryToUse(bank, coreWords, skillId) {
     .map((e) => ({ id: e.id, phrase: e.phrase, meaning: e.meaning }));
 }
 
+// What the Today page needs from my bank: which phrases are saved already (their keys, so the
+// save buttons show a tick), and up to 2 "try to use" phrases for the skill on screen.
+function todayWords(bank, coreWords, skillId) {
+  return {
+    saved: bank.map((e) => phraseKey(e.phrase)),
+    tryToUse: skillId ? pickTryToUse(bank, coreWords, skillId) : [],
+  };
+}
+
+// Where a saved phrase came from, in plain words.
+function sourceLabel(entry, curriculum, coreWords) {
+  if (entry.source === "core") {
+    const group = coreWords.groups.find((g) => g.id === entry.groupId);
+    return group ? group.name : "Core list";
+  }
+  if (entry.source === "skill") {
+    const skill = curriculum.skills.find((s) => s.id === entry.skillId);
+    return skill ? skill.title : "A skill card";
+  }
+  if (entry.source === "topic") return "Words for " + (entry.topic || "a topic");
+  return "Word upgrade";
+}
+
+// Everything the word bank page shows:
+// - mine: my phrases with meaning, example, where they came from, status and the sentences
+//   I used them in (newest first, each sentence once). Owned phrases go to the bottom; the
+//   rest are newest saved first.
+// - counts: how many are saved, tried and owned.
+// - core: the core list (vocab/C1.json) by group, each phrase marked when I saved it.
+function bankPage(bank, curriculum, coreWords) {
+  const mine = bank.map((e) => {
+    const sentences = [];
+    for (const use of [...e.uses].reverse()) {
+      if (!sentences.some((s) => s.sentence === use.sentence)) sentences.push({ sentence: use.sentence, correct: use.correct, date: use.date });
+    }
+    return {
+      id: e.id,
+      phrase: e.phrase,
+      meaning: e.meaning,
+      example: e.example,
+      from: sourceLabel(e, curriculum, coreWords),
+      status: phraseStatus(e.uses),
+      savedAt: e.savedAt,
+      uses: sentences,
+    };
+  });
+  const newestFirst = (a, b) => (a.savedAt < b.savedAt ? 1 : a.savedAt > b.savedAt ? -1 : b.id - a.id);
+  const ordered = [
+    ...mine.filter((e) => e.status !== "owned").sort(newestFirst),
+    ...mine.filter((e) => e.status === "owned").sort(newestFirst),
+  ];
+  const count = (status) => mine.filter((e) => e.status === status).length;
+  const saved = new Set(bank.map((e) => phraseKey(e.phrase)));
+  return {
+    mine: ordered,
+    counts: { saved: count("saved"), tried: count("tried"), owned: count("owned") },
+    core: coreWords.groups.map((g) => ({
+      id: g.id,
+      name: g.name,
+      items: coreWords.items
+        .filter((i) => i.group === g.id)
+        .map((i) => ({ id: i.id, phrase: i.phrase, meaning: i.meaning, example: i.example, saved: saved.has(phraseKey(i.phrase)) })),
+    })),
+  };
+}
+
 // Checks the small model's topic words for my own topic: { words: [{ phrase, meaning }] }.
 // Returns { words, problems }: words = the first 6 good ones (trimmed, no doubles);
 // problems is empty when there are 6.
@@ -161,6 +233,8 @@ module.exports = {
   findPhraseUses,
   phraseStatus,
   pickTryToUse,
+  todayWords,
+  bankPage,
   checkTopicWords,
   OWNED_DAYS,
   OWNED_SESSIONS,

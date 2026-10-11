@@ -1,0 +1,121 @@
+// The web routes for the word bank. server.js hands requests to handleWordBankRoute().
+//   GET  /api/words        -> the word bank page: my phrases with status, and the core list (no AI)
+//   POST /api/words/save   -> saves one phrase to my bank (no AI)
+//   POST /api/words/topic  -> the 6 "Words for this topic" (no AI for a curriculum topic;
+//                             one small-model call the first time for my own topic)
+// A phrase can only be saved from a place the app showed it: the core list, a skill card's
+// useful language, the words for a topic, or a check's word upgrade. The server looks the
+// phrase up there, so the meaning and example always come from our own files.
+const { AnalysisError } = require("./analyze");
+const { checkOwnTopic } = require("./ladder");
+const { bankPage, phraseKey } = require("./word-bank");
+const { savePhrase, getBank, getOwnTopicWords } = require("./word-bank-store");
+const { getAttempts } = require("./task-store");
+const { wordsForTopic, builtInWords } = require("./topic-words");
+
+const USER_ID = 1; // the only user until we add login
+
+function sendJson(response, status, data) {
+  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  response.end(JSON.stringify(data));
+}
+
+// A core list phrase with the same words (any capitals), as a phrase to save, or null.
+function coreEntry(coreWords, phrase) {
+  const item = coreWords.items.find((i) => phraseKey(i.phrase) === phraseKey(phrase));
+  return item ? { phrase: item.phrase, meaning: item.meaning, example: item.example, source: "core", groupId: item.group } : null;
+}
+
+// What to save for a request, looked up where the app showed the phrase.
+// body = { source: "core", id } | { source: "skill", skillId, phrase } |
+//        { source: "topic", topic, phrase } | { source: "upgrade", taskId, phrase }
+function findSavable(body, { curriculum, coreWords, topicWords }) {
+  const notFound = () => new AnalysisError("That phrase is not one the app showed you. Reload the page.", 400);
+
+  if (body.source === "core") {
+    const item = coreWords.items.find((i) => i.id === body.id);
+    if (!item) throw notFound();
+    return coreEntry(coreWords, item.phrase);
+  }
+
+  if (body.source === "skill") {
+    const skill = curriculum.skills.find((s) => s.id === body.skillId);
+    if (!skill || !skill.usefulLanguage.includes(body.phrase)) throw notFound();
+    // A useful-language phrase that is also in the core list is saved as the core phrase,
+    // with its meaning and example.
+    return coreEntry(coreWords, body.phrase) || { phrase: body.phrase, source: "skill", skillId: skill.id };
+  }
+
+  if (body.source === "topic") {
+    if (typeof body.topic !== "string") throw notFound();
+    const words = builtInWords(topicWords, body.topic) || getOwnTopicWords(USER_ID, body.topic) || [];
+    const word = words.find((w) => w.phrase === body.phrase);
+    if (!word) throw notFound();
+    return coreEntry(coreWords, word.phrase) || { phrase: word.phrase, meaning: word.meaning, source: "topic", topic: body.topic };
+  }
+
+  if (body.source === "upgrade") {
+    const tries = getAttempts(USER_ID).filter((a) => a.taskId === body.taskId);
+    const upgrade = tries
+      .flatMap((a) => (a.result && Array.isArray(a.result.word_upgrade) ? a.result.word_upgrade : []))
+      .find((u) => u.to === body.phrase);
+    if (!upgrade) throw notFound();
+    return coreEntry(coreWords, upgrade.to) || { phrase: upgrade.to, meaning: upgrade.meaning, source: "upgrade" };
+  }
+
+  throw new AnalysisError("Unknown source.", 400);
+}
+
+// POST /api/words/save -> { phrase, alreadySaved }
+function save(body, content) {
+  const { entry, alreadySaved } = savePhrase(USER_ID, findSavable(body, content));
+  return { phrase: entry.phrase, alreadySaved };
+}
+
+// POST /api/words/topic { topic } -> { topic, words: [{ phrase, meaning, saved }] }
+async function topic(body, { topicWords }, ai) {
+  if (typeof body.topic !== "string") throw new AnalysisError("Send a topic.", 400);
+  let name = body.topic;
+  if (!builtInWords(topicWords, name)) {
+    const own = checkOwnTopic(name);
+    if (own.error) throw new AnalysisError(own.error, 400);
+    name = own.topic;
+  }
+  const words = await wordsForTopic(topicWords, name, ai.askModel, USER_ID);
+  const saved = new Set(getBank(USER_ID).map((e) => phraseKey(e.phrase)));
+  return { topic: name, words: words.map((w) => ({ ...w, saved: saved.has(phraseKey(w.phrase)) })) };
+}
+
+const POST_ROUTES = { "/api/words/save": save, "/api/words/topic": topic };
+
+// Returns true if the request was for one of our routes (and has been answered).
+// content = { curriculum, coreWords, topicWords }; ai holds { askModel }.
+function handleWordBankRoute(request, response, urlPath, readBody, content, ai) {
+  const isGet = request.method === "GET" && urlPath === "/api/words";
+  const isPost = request.method === "POST" && POST_ROUTES[urlPath] !== undefined;
+  if (!isGet && !isPost) return false;
+
+  (async () => {
+    try {
+      if (isGet) {
+        sendJson(response, 200, bankPage(getBank(USER_ID), content.curriculum, content.coreWords));
+        return;
+      }
+      const body = JSON.parse(await readBody(request));
+      if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
+      sendJson(response, 200, await POST_ROUTES[urlPath](body, content, ai));
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        sendJson(response, 400, { error: "That request was not valid JSON." });
+      } else if (typeof error.status === "number") {
+        sendJson(response, error.status, { error: error.message }); // AnalysisError, GuidedFixError, or "too long" from readBody
+      } else {
+        console.error("Unexpected error:", error);
+        sendJson(response, 500, { error: "Something went wrong on the server. Check the server window." });
+      }
+    }
+  })();
+  return true;
+}
+
+module.exports = { handleWordBankRoute };

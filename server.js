@@ -1,6 +1,6 @@
 // A small web server using only Node's built-in tools.
 // It sends the files from the "public" folder to the browser,
-// and has a few API routes (today, analyze, ledger, blueprint, progress, costs, export, import).
+// and has a few API routes (today, words, analyze, ledger, blueprint, progress, costs, export, import).
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -21,6 +21,7 @@ const { getProfile, saveProfile } = require("./profile");
 const { loadCurriculum } = require("./curriculum");
 const { checkTask } = require("./task-check");
 const { handleTodayRoute } = require("./today-routes");
+const { handleWordBankRoute } = require("./word-bank-routes");
 const { checkDailyLimit, costSummary } = require("./cost-guard");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
@@ -28,7 +29,7 @@ const ai = { analyze: analyzeEssay, askModel: askSmallModel, writeTopic, checkTa
 
 // The curriculum is read and checked once, at start. A broken file stops the server
 // with the full list of problems, instead of failing halfway through a session.
-const { curriculum } = loadCurriculum();
+const content = loadCurriculum(); // { curriculum, coreWords, topicWords }
 
 const PORT = process.env.PORT || 3000; // the browser tests use a different port
 const USER_ID = 1; // the only user until we add login
@@ -162,7 +163,9 @@ function handleRequest(request, response) {
 
   if (handleWarmup(request, response, urlPath, warmupAi)) return;
 
-  if (handleTodayRoute(request, response, urlPath, readBody, curriculum, ai)) return;
+  if (handleTodayRoute(request, response, urlPath, readBody, content, ai)) return;
+
+  if (handleWordBankRoute(request, response, urlPath, readBody, content, ai)) return;
 
   if (request.method === "POST" && urlPath === "/api/analyze") {
     handleAnalyze(request, response);

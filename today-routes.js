@@ -4,12 +4,15 @@
 //   POST /api/today/check  -> checks one try with the AI, saves it, says if it is a pass
 //   POST /api/today/hint   -> one hint (small model) for the first "not yet" item of a task
 //   POST /api/today/reveal -> "Show me a C1 version": closes the task and sends its C1 version (no AI)
+// GET /api/today also sends "words": my saved phrases and up to 2 "try to use" phrases.
 // Code decides what a check means (pass, secure, tries left, what comes next) and which item
 // gets the hints. The AI only judges and words the hints.
 // The C1 version of my writing comes with each check, but the server keeps it until I may
 // see it: after a pass, after my last try, or after "Show me a C1 version" (golden rule 3).
 // Cost guards: the same text as the task's last check gets the saved result back (no AI
 // call, no try used), and the daily limit of checks is enforced before any AI call.
+// Word bank: code finds my saved phrases in the text and sends only those to the check, which
+// says whether each one is used correctly; the uses are saved for the phrase status.
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, ACCURACY_ID } = require("./ladder");
@@ -19,6 +22,8 @@ const { getTaskHint } = require("./task-hint");
 const { saveTaskEvents } = require("./ledger-store");
 const { checkDailyLimit } = require("./cost-guard");
 const { squash } = require("./validate");
+const { findPhraseUses, todayWords } = require("./word-bank");
+const { getBank, savePhraseUses } = require("./word-bank-store");
 
 const USER_ID = 1; // the only user until we add login
 
@@ -130,8 +135,11 @@ async function check(body, curriculum, ai) {
 
   checkDailyLimit(USER_ID);
 
+  // My saved phrases in the text (code finds them; the check says if each is used correctly).
+  const found = typeof body.text === "string" ? findPhraseUses(getBank(USER_ID), body.text) : [];
+
   // The AI judges; checkTask() refuses empty or too long text without calling it.
-  const checked = await ai.checkTask({ curriculum, skill, topic, text: body.text, userId: USER_ID });
+  const checked = await ai.checkTask({ curriculum, skill, topic, text: body.text, phrases: found.map((f) => f.phrase), userId: USER_ID });
   saveAttempt(USER_ID, { taskId, skillId: skill.id, topic, text: body.text, passed: checked.passed, result: checked.result });
   try {
     saveTaskEvents(USER_ID, taskId, checked.result);
@@ -139,9 +147,26 @@ async function check(body, curriculum, ai) {
     // The check worked and the try is saved, so still show it even if the ledger failed.
     console.error("Could not save ledger events for the task:", error);
   }
+  try {
+    saveFoundPhrases(taskId, found, checked.result);
+  } catch (error) {
+    console.error("Could not save the word bank uses for the task:", error);
+  }
 
   // What the pass means comes from the ladder, after saving this try.
   return checkAnswer(curriculum, skill, taskId, body.text, checked.result, checked.passed);
+}
+
+// Saves the word bank phrases I used in this try, as the check judged them. A phrase the check
+// says is only there by chance ("not_used"), or did not judge, is not saved.
+function saveFoundPhrases(taskId, found, result) {
+  const judged = Array.isArray(result.phrase_uses) ? result.phrase_uses : [];
+  const uses = [];
+  for (const f of found) {
+    const use = judged.find((u) => u.phrase === f.phrase);
+    if (use && use.use !== "not_used") uses.push({ phraseId: f.id, sentence: f.sentence, correct: use.use === "correct" });
+  }
+  savePhraseUses(USER_ID, taskId, "task", uses);
 }
 
 // POST /api/today/hint { taskId, rung } -> { rung, hint, lastRung, itemId }
@@ -195,8 +220,10 @@ const POST_ROUTES = {
 };
 
 // Returns true if the request was for one of our routes (and has been answered).
-// readBody is the body reader from server.js; ai holds { checkTask, askModel }.
-function handleTodayRoute(request, response, urlPath, readBody, curriculum, ai) {
+// readBody is the body reader from server.js; content = { curriculum, coreWords } (from
+// curriculum.js); ai holds { checkTask, askModel }.
+function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
+  const { curriculum, coreWords } = content;
   const isGet = request.method === "GET" && urlPath === "/api/today";
   const isPost = request.method === "POST" && POST_ROUTES[urlPath] !== undefined;
   if (!isGet && !isPost) return false;
@@ -204,7 +231,9 @@ function handleTodayRoute(request, response, urlPath, readBody, curriculum, ai) 
   (async () => {
     try {
       if (isGet) {
-        sendJson(response, 200, todayPage(curriculum, getAttempts(USER_ID)));
+        // The page, plus what it needs from my word bank (saved phrases, "try to use").
+        const page = todayPage(curriculum, getAttempts(USER_ID));
+        sendJson(response, 200, { ...page, words: todayWords(getBank(USER_ID), coreWords, page.skill ? page.skill.id : null) });
         return;
       }
       const body = JSON.parse(await readBody(request));

@@ -10,6 +10,8 @@ const {
   findPhraseUses,
   phraseStatus,
   pickTryToUse,
+  todayWords,
+  bankPage,
   checkTopicWords,
   OWNED_DAYS,
   MAX_TRY_TO_USE,
@@ -25,6 +27,12 @@ const at = (day, hour = 12) => new Date(2026, 9, day, hour).toISOString();
 test("a phrase key ignores capitals and extra spaces", () => {
   assert.strictEqual(phraseKey("  Tend   to "), "tend to");
   assert.strictEqual(phraseKey("Tend to"), phraseKey("tend to"));
+});
+
+test("a phrase key ignores the ... gaps, so a skill chip and a core phrase can be the same", () => {
+  assert.strictEqual(phraseKey("the widespread use of ..."), "the widespread use of");
+  assert.strictEqual(phraseKey("While it is true that ..., ..."), "while it is true that");
+  assert.strictEqual(phraseKey("not only ... but also"), "not only but also");
 });
 
 // ---- Finding a phrase in my text ----
@@ -234,4 +242,39 @@ test("topic words: empty, doubled, too long or too few are problems", () => {
   assert.ok(checked.problems.some((p) => p.includes("only")), checked.problems.join(" | "));
   assert.deepStrictEqual(checkTopicWords(null).problems.length > 0, true);
   assert.deepStrictEqual(checkTopicWords({ words: "no" }).problems.length > 0, true);
+});
+
+// ---- What the pages get ----
+
+test("todayWords: the saved phrase keys and the try-to-use phrases for the skill", () => {
+  const bank = [entry(1, 1, { phrase: "Tend To", groupId: "hedging" })];
+  assert.deepStrictEqual(todayWords(bank, CORE, "c1-hedging"), { saved: ["tend to"], tryToUse: [{ id: 1, phrase: "Tend To", meaning: "m1" }] });
+  assert.deepStrictEqual(todayWords(bank, CORE, null).tryToUse, []);
+});
+
+test("bankPage: my phrases with status and sentences, owned at the bottom, the core list marked", () => {
+  const { curriculum, coreWords } = loadCurriculum();
+  const bank = [
+    entry(1, 1, { phrase: "tend to", source: "core", groupId: "hedging", uses: [use("t1", 1, true), use("t2", 2, true)] }),
+    entry(2, 2, { phrase: "the rise / decline in ...", source: "skill", skillId: "c1-noun-phrase" }),
+    entry(3, 3, { phrase: "impulse buying", source: "topic", topic: "online shopping",
+      uses: [{ ...use("t3", 3, false), sentence: "I do impulse buying." }, { ...use("t3", 3, true), sentence: "Impulse buying is common." }, { ...use("t4", 3, true), sentence: "Impulse buying is common." }] }),
+    entry(4, 4, { phrase: "sprawling", source: "upgrade" }),
+  ];
+  bank[0].uses = bank[0].uses.map((u, i) => ({ ...u, sentence: "We tend to agree " + i + "." }));
+  const page = bankPage(bank, curriculum, coreWords);
+
+  assert.deepStrictEqual(page.mine.map((e) => [e.phrase, e.status]), [
+    ["sprawling", "saved"], ["impulse buying", "tried"], ["the rise / decline in ...", "saved"], ["tend to", "owned"],
+  ]);
+  assert.deepStrictEqual(page.mine.map((e) => e.from), ["Word upgrade", "Words for online shopping", "Pack an idea into a noun phrase", "Careful claims"]);
+  // Newest first, each sentence once.
+  assert.deepStrictEqual(page.mine[1].uses.map((u) => [u.sentence, u.correct]), [["Impulse buying is common.", true], ["I do impulse buying.", false]]);
+  assert.deepStrictEqual(page.counts, { saved: 2, tried: 1, owned: 1 });
+
+  assert.strictEqual(page.core.length, coreWords.groups.length);
+  const hedging = page.core.find((g) => g.id === "hedging");
+  assert.strictEqual(hedging.name, "Careful claims");
+  assert.deepStrictEqual(hedging.items.filter((i) => i.saved).map((i) => i.phrase), ["tend to"]);
+  assert.strictEqual(page.core.flatMap((g) => g.items).length, coreWords.items.length);
 });
