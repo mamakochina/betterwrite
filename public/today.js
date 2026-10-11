@@ -12,11 +12,14 @@ const message = el("message");
 // What each stage asks me to write, for the button and the placeholder.
 const PIECE = { 1: "sentence", 2: "sentences", 3: "paragraph", 4: "paragraph", 5: "essay" };
 const ACCURACY_ID = "accuracy";
+// The hint ladder's rungs, in order. The server makes one hint at a time.
+const HINT_NAMES = ["Locate", "Name it", "Another topic", "Partial frame"];
 
 // The state of the page. "page" is what GET /api/today sent.
 let page = null;
 let topic = "";
 let taskId = null; // set after the first check: the topic is then locked
+let tries = 0; // checks of this task so far (the server counts; the page only shows it)
 
 // ---- Small helpers ----
 
@@ -127,22 +130,26 @@ function drawSkill() {
   el("kicker").textContent = page.kind === "review" ? "Review on a new topic" : "Today's skill";
   el("skill-title").textContent = skill.title;
   el("skill-cando").textContent = skill.canDo;
-
-  // The model's key words are highlighted (first place each one appears).
-  const text = skill.model.text;
-  const spans = skill.model.highlight
-    .map((phrase) => findSpan(text, phrase))
-    .filter(Boolean)
-    .sort((a, b) => a[0] - b[0])
-    .filter((span, i, all) => i === 0 || span[0] >= all[i - 1][1])
-    .map(([start, end]) => ({ start, end }));
-  fillMarked(el("model"), text, spans);
-  el("model-topic").textContent = "Model on another topic: " + skill.model.topic;
+  drawModel(el("model"), el("model-topic"));
   el("tip").textContent = skill.tip;
 
   const phrases = el("phrases");
   phrases.textContent = "";
   for (const phrase of skill.usefulLanguage) phrases.append(make("li", "", phrase));
+}
+
+// The skill's model text with its key words highlighted (first place each one appears),
+// and the line under it. Used by the skill card, and again after the last try.
+function drawModel(textNode, topicNode) {
+  const model = page.skill.model;
+  const spans = model.highlight
+    .map((phrase) => findSpan(model.text, phrase))
+    .filter(Boolean)
+    .sort((a, b) => a[0] - b[0])
+    .filter((span, i, all) => i === 0 || span[0] >= all[i - 1][1])
+    .map(([start, end]) => ({ start, end }));
+  fillMarked(textNode, model.text, spans);
+  topicNode.textContent = "Model on another topic: " + model.topic;
 }
 
 // After a check the card folds to its title, with a link to open it again.
@@ -217,6 +224,11 @@ function updateCount() {
   const [min, max] = page.stage.words;
   count.textContent = "";
   count.append(make("b", "", String(n)), (n === 1 ? " word" : " words") + ", aim for " + min + " to " + max);
+  // After the first check: which try this is (the one on screen, or the one I am writing).
+  if (taskId !== null) {
+    const now = annotated.hidden ? tries + 1 : tries;
+    count.append(make("span", "count-try", "Try " + Math.min(now, page.maxTries) + " of " + page.maxTries));
+  }
 }
 
 // The writing box grows with the text, so long answers never scroll inside it.
@@ -276,6 +288,43 @@ function link(key, on) {
   document.querySelectorAll('mark[data-k~="' + key + '"], .note[data-k="' + key + '"]').forEach((node) => node.classList.toggle("focus", on));
 }
 
+// The hint ladder under one note: "Get a hint", then "Next hint", one rung at a time.
+// The server picks the item and words the hint; the hint is added as plain text.
+function drawHints(body) {
+  const list = make("ol", "hints");
+  const button = make("button", "hint-btn", "Get a hint");
+  button.type = "button";
+  const status = make("p", "hint-status");
+  status.setAttribute("role", "status");
+  let rung = 1;
+
+  button.addEventListener("click", async () => {
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = "Getting a hint...";
+    status.textContent = "";
+    try {
+      const data = await api("/api/today/hint", { taskId, rung });
+      const hint = make("li");
+      hint.tabIndex = -1;
+      hint.append(make("span", "hint-label", "Hint " + data.rung + " of " + HINT_NAMES.length + ": " + HINT_NAMES[data.rung - 1]), data.hint);
+      list.append(hint);
+      rung = data.rung + 1;
+      button.textContent = "Next hint";
+      if (data.lastRung) {
+        button.hidden = true;
+        hint.focus(); // the button is gone, so keep the keyboard on the newest hint
+      }
+    } catch (error) {
+      status.textContent = error.message;
+      button.textContent = label;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  body.append(list, button, status);
+}
+
 function drawNote(list, item) {
   const note = make("li", "note");
   note.dataset.k = item.key;
@@ -287,6 +336,7 @@ function drawNote(list, item) {
   name.append(make("span", "sr-only", item.met ? ": met" : ": not yet"));
   body.append(name, make("p", "note-why", item.why));
   if (item.quote) body.append(make("p", "note-quote", "“" + item.quote + "”"));
+  if (item.hints) drawHints(body);
   note.append(icon, body);
   for (const [type, on] of [["mouseenter", true], ["mouseleave", false], ["focus", true], ["blur", false]]) {
     note.addEventListener(type, () => link(item.key, on));
@@ -294,9 +344,12 @@ function drawNote(list, item) {
   list.append(note);
 }
 
-// The verdict in the margin. check = { passed, result, wordNote, passDays, secure }.
+// The verdict in the margin.
+// check = { passed, result, wordNote, passDays, secure, triesLeft, hintItem }.
 function drawVerdict(check) {
   const items = verdictItems(check.result);
+  for (const item of items) item.hints = item.key === "c-" + check.hintItem;
+  const lastTry = !check.passed && check.triesLeft === 0;
   const others = otherItems(check.result);
   verdictBox.textContent = "";
 
@@ -312,7 +365,10 @@ function drawVerdict(check) {
   } else {
     const met = items.filter((i) => i.met).length;
     const open = items.length - met;
-    verdictBox.append(make("p", "stamp-sub", met + " of " + items.length + " met. Fix the open point" + (open === 1 ? "" : "s") + " yourself, then check again."));
+    const next = lastTry
+      ? " That was your last try, so this task stays not passed."
+      : " Fix the open point" + (open === 1 ? "" : "s") + " yourself, then check again.";
+    verdictBox.append(make("p", "stamp-sub", met + " of " + items.length + " met." + next));
   }
 
   const notes = make("ul", "notes");
@@ -328,6 +384,27 @@ function drawVerdict(check) {
 
   // Length is only a quiet note, never a reason for "not yet".
   if (check.wordNote) verdictBox.append(make("p", "word-note", check.wordNote.note));
+
+  // Every try used: the model again, to compare, then move on.
+  if (lastTry) {
+    const again = make("div", "model-again");
+    const text = make("p", "model");
+    const topicLine = make("p", "model-topic");
+    drawModel(text, topicLine);
+    const next = make("div", "next");
+    const moveOn = make("button", "btn", "Move on");
+    moveOn.type = "button";
+    moveOn.addEventListener("click", () => load());
+    next.append(moveOn);
+    again.append(
+      make("p", "notes-label", "Compare with the model"),
+      text,
+      topicLine,
+      make("p", "stamp-sub", "This skill comes back on another day, on a new topic."),
+      next
+    );
+    verdictBox.append(again);
+  }
 
   if (check.passed) {
     const next = make("div", "next");
@@ -350,8 +427,9 @@ function showChecked(check) {
   draft.hidden = true;
   annotated.hidden = false;
   el("check").hidden = true;
-  el("revise").hidden = check.passed;
+  el("revise").hidden = check.passed || check.triesLeft === 0;
   foldSkill(true);
+  updateCount();
 }
 
 // Back to writing, with my text kept, to fix it myself.
@@ -362,6 +440,7 @@ function showWriting() {
   el("check").hidden = false;
   el("revise").hidden = true;
   foldSkill(false);
+  updateCount();
   growDraft();
 }
 
@@ -386,6 +465,7 @@ el("check").addEventListener("click", async () => {
   try {
     const check = await api("/api/today/check", { skillId: page.skill.id, topic, text, taskId });
     taskId = check.taskId;
+    tries = check.tries;
     drawTask(el("task").textContent);
     showChecked(check);
   } catch (error) {
@@ -421,6 +501,7 @@ async function load() {
 
   if (page.kind === "done") {
     if (page.ladderDone) showRest("The C1 ladder is done", "Every skill is secure.");
+    else if (page.resting) showRest("Nothing more for today", "You used every try on “" + page.resting.title + "” today. It comes back tomorrow on a new topic.");
     else showRest("Nothing more for today", "Every skill is passed. Passed skills come back as reviews on later days, so come back tomorrow.");
     return;
   }
@@ -429,6 +510,7 @@ async function load() {
   el("grid").hidden = false;
   topic = page.topic;
   taskId = page.open ? page.open.taskId : null;
+  tries = page.open ? page.open.tries : 0;
 
   const piece = PIECE[page.stage.stage];
   const [min, max] = page.stage.words;
@@ -441,11 +523,11 @@ async function load() {
   drawSkill();
   drawTask(page.taskText);
   draft.value = page.open ? page.open.text : "";
-  updateCount();
 
-  // A task I started today comes back as I left it: checked, with its verdict.
-  if (page.open && page.open.result) {
-    showChecked({ passed: false, result: page.open.result, wordNote: null });
+  // A task I started today comes back as I left it: checked, with its verdict and hints.
+  const open = page.open;
+  if (open && open.result) {
+    showChecked({ passed: false, result: open.result, wordNote: null, triesLeft: open.triesLeft, hintItem: open.hintItem });
   } else {
     showWriting();
   }

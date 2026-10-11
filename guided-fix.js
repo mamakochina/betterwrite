@@ -55,12 +55,17 @@ function containsFullSentence(reply, sentence) {
   return false;
 }
 
+const squash = (text) => text.replace(/\s+/g, " ").trim();
+
+// The sentences of a text, split after . ! or ? (line breaks count as spaces).
+function splitSentences(text) {
+  return squash(text).split(/(?<=[.!?])\s+/).filter(Boolean);
+}
+
 // Finds the full sentence of the essay that contains the quote. Returns "" if not found.
 function findSentence(essay, quote) {
-  const squash = (text) => text.replace(/\s+/g, " ").trim();
   const target = squash(quote);
-  const sentences = squash(essay).split(/(?<=[.!?])\s+/);
-  return sentences.find((sentence) => sentence.includes(target)) || "";
+  return splitSentences(essay).find((sentence) => sentence.includes(target)) || "";
 }
 
 function describePattern(id) {
@@ -92,38 +97,50 @@ const HINT_SCHEMA = {
 };
 
 // Returns the checks a hint must pass. Empty list = fine.
-function hintProblems(hint, sentence, rung) {
+// sentences = the learner's sentences that no hint may give away before the last rung.
+function hintProblems(hint, sentences, rung) {
   const problems = [];
   if (typeof hint !== "string" || hint.trim() === "") return ["The hint is empty."];
   if (hint.length > MAX_HINT_CHARS) problems.push("The hint is too long.");
-  // Before the last rung, nothing may look like the full sentence (original or corrected).
-  if (rung < LAST_RUNG && containsFullSentence(hint, sentence)) {
+  // Before the last rung, nothing may look like a full sentence (original or corrected).
+  if (rung < LAST_RUNG && sentences.some((sentence) => containsFullSentence(hint, sentence))) {
     problems.push("The hint contains the full sentence.");
   }
   if (rung === LAST_RUNG && !hint.includes("___")) problems.push("The frame has no gap.");
   return problems;
 }
 
-// issue = { pattern, quote, sentence, explanation }. rung = 1 to 4.
-async function getHint(askModel, issue, rung) {
+function checkRung(rung) {
   if (!Number.isInteger(rung) || rung < 1 || rung > LAST_RUNG) {
     throw new GuidedFixError("rung must be a number from 1 to " + LAST_RUNG + ".", 400);
   }
+}
+
+// Asks for one hint and keeps it only if it passes hintProblems(). Asks once more if not,
+// then gives up. Shared by the free-write guided fix and the Today page (task-hint.js).
+// request = { system, user, sentences, rung, purpose }.
+async function askForSafeHint(askModel, { system, user, sentences, rung, purpose }) {
+  checkRung(rung);
+  for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
+    const answer = await askModel({ system, user, schema: HINT_SCHEMA, purpose });
+    const hint = answer && answer.hint;
+    const problems = hintProblems(hint, sentences, rung);
+    if (problems.length === 0) return { rung, hint: hint.trim(), lastRung: rung === LAST_RUNG };
+    console.error("Hint rejected (try " + attempt + "):", problems);
+  }
+  throw new GuidedFixError("Could not make a safe hint. Try again.", 502);
+}
+
+// issue = { pattern, quote, sentence, explanation }. rung = 1 to 4.
+async function getHint(askModel, issue, rung) {
+  checkRung(rung);
   const user =
     "<sentence>" + issue.sentence + "</sentence>\n" +
     "Mistaken part: " + issue.quote + "\n" +
     "Mistake type: " + describePattern(issue.pattern) + "\n" +
     (issue.explanation ? "Earlier note to the learner: " + issue.explanation + "\n" : "") +
     "\n" + RUNG_TASKS[rung - 1];
-
-  for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
-    const answer = await askModel({ system: HINT_SYSTEM, user, schema: HINT_SCHEMA, purpose: "hint_" + RUNGS[rung - 1] });
-    const hint = answer && answer.hint;
-    const problems = hintProblems(hint, issue.sentence, rung);
-    if (problems.length === 0) return { rung, hint: hint.trim(), lastRung: rung === LAST_RUNG };
-    console.error("Hint rejected (try " + attempt + "):", problems);
-  }
-  throw new GuidedFixError("Could not make a safe hint. Try again.", 502);
+  return askForSafeHint(askModel, { system: HINT_SYSTEM, user, sentences: [issue.sentence], rung, purpose: "hint_" + RUNGS[rung - 1] });
 }
 
 const JUDGE_SYSTEM = `You judge one short practice answer from an English learner. They were asked to rewrite a sentence that contained one specific mistake type.
@@ -166,4 +183,14 @@ async function judgeAttempt(askModel, { pattern, sentence, attempt }) {
   return { outcome: answer.outcome, feedback };
 }
 
-module.exports = { RUNGS, LAST_RUNG, GuidedFixError, containsFullSentence, findSentence, getHint, judgeAttempt };
+module.exports = {
+  RUNGS,
+  LAST_RUNG,
+  GuidedFixError,
+  containsFullSentence,
+  splitSentences,
+  findSentence,
+  askForSafeHint,
+  getHint,
+  judgeAttempt,
+};

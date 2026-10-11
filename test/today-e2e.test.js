@@ -170,3 +170,53 @@ test("a failed AI call saves nothing", async () => {
   assert.match(data.error, /not valid JSON/);
   assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_attempts").get().n, before);
 });
+
+// ---- Hints and the 3-try limit (build step 5) ----
+
+test("hints, then 3 tries: the third not yet closes the task, a 4th try is refused, the skill rests", async () => {
+  const hintCalls = [];
+  ai.askModel = async (request) => {
+    hintCalls.push(request);
+    return { hint: "Look at the start of your sentence." };
+  };
+  const firstItem = SKILL2.checklist[0];
+  const body = { skillId: SKILL2.id, topic: SKILL2.topics[0], text: WEAK };
+
+  // Try 1: not yet. The hints are about the first not-yet item (the fake fails the first one).
+  const one = await post("/api/today/check", body);
+  assert.strictEqual(one.status, 200);
+  assert.deepStrictEqual([one.data.tries, one.data.triesLeft, one.data.hintItem], [1, 2, firstItem.id]);
+  const id = one.data.taskId;
+
+  const hint = await post("/api/today/hint", { taskId: id, rung: 1 });
+  assert.strictEqual(hint.status, 200);
+  assert.deepStrictEqual(hint.data, { rung: 1, hint: "Look at the start of your sentence.", lastRung: false, itemId: firstItem.id });
+  assert.ok(hintCalls[0].user.includes(firstItem.text), "the hint prompt holds the checklist text written for the AI");
+  assert.ok(hintCalls[0].user.includes(WEAK));
+
+  assert.strictEqual((await post("/api/today/hint", { taskId: id, rung: 9 })).status, 400);
+  assert.strictEqual((await post("/api/today/hint", { taskId: "nope", rung: 1 })).status, 400);
+
+  // A reload keeps the hint item and the tries left.
+  const reload = await get("/api/today");
+  assert.deepStrictEqual([reload.data.open.triesLeft, reload.data.open.hintItem, reload.data.maxTries], [2, firstItem.id, 3]);
+
+  // Tries 2 and 3: still not yet. After the third there are no tries and no hints left.
+  await post("/api/today/check", { ...body, taskId: id });
+  const three = await post("/api/today/check", { ...body, taskId: id });
+  assert.deepStrictEqual([three.data.tries, three.data.triesLeft, three.data.hintItem, three.data.passed], [3, 0, null, false]);
+  assert.strictEqual((await post("/api/today/hint", { taskId: id, rung: 2 })).status, 409);
+
+  // A 4th try is refused before the AI is called.
+  const callsBefore = apiCalls;
+  const four = await post("/api/today/check", { ...body, taskId: id });
+  assert.strictEqual(four.status, 409);
+  assert.match(four.data.error, /used your 3 tries/);
+  assert.strictEqual(apiCalls, callsBefore);
+
+  // The page moves on: the current skill rests until tomorrow, and the task stays not passed.
+  const after = await get("/api/today");
+  assert.strictEqual(after.data.kind, "done");
+  assert.deepStrictEqual(after.data.resting, { id: SKILL2.id, title: SKILL2.title });
+  assert.strictEqual(after.data.ladder[0].skills[1].passed, false);
+});

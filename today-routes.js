@@ -2,12 +2,15 @@
 //   GET  /api/today        -> the skill card, the task and the ladder for today (no AI)
 //   POST /api/today/topic  -> another topic from the list, or my own topic (no AI)
 //   POST /api/today/check  -> checks one try with the AI, saves it, says if it is a pass
-// Code decides what a check means (pass, secure, what comes next). The AI only judges.
+//   POST /api/today/hint   -> one hint (small model) for the first "not yet" item of a task
+// Code decides what a check means (pass, secure, tries left, what comes next) and which item
+// gets the hints. The AI only judges and words the hints.
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
-const { nextTopic, checkOwnTopic, fillTask, getLadder } = require("./ladder");
-const { todayPage, planToday } = require("./today");
+const { nextTopic, checkOwnTopic, fillTask, getLadder, ACCURACY_ID } = require("./ladder");
+const { todayPage, planToday, taskState, firstUnmet, MAX_TRIES_PER_TASK } = require("./today");
 const { saveAttempt, getAttempts } = require("./task-store");
+const { getTaskHint } = require("./task-hint");
 
 const USER_ID = 1; // the only user until we add login
 
@@ -67,7 +70,11 @@ async function check(body, curriculum, ai) {
     if (tries[0].skillId !== skill.id || tries[0].topic !== body.topic) {
       throw new AnalysisError("The skill and topic of a task cannot change after the first check.", 400);
     }
-    if (tries.some((a) => a.passed)) throw new AnalysisError("This task is already passed. Reload the page.", 409);
+    const state = taskState(attempts, taskId);
+    if (state.passed) throw new AnalysisError("This task is already passed. Reload the page.", 409);
+    if (state.usedUp) {
+      throw new AnalysisError("You have used your " + MAX_TRIES_PER_TASK + " tries for this task. Reload the page to move on.", 409);
+    }
     topic = tries[0].topic;
   }
 
@@ -78,22 +85,49 @@ async function check(body, curriculum, ai) {
   // What the pass means comes from the ladder, after saving this try.
   const after = getAttempts(USER_ID);
   const state = getLadder(curriculum.skills, after).skills.find((s) => s.id === skill.id);
+  const task = taskState(after, taskId);
   return {
     taskId,
-    tries: after.filter((a) => a.taskId === taskId).length,
+    tries: task.tries,
+    triesLeft: task.triesLeft,
     passed: checked.passed,
     result: checked.result,
+    // Hints only while there is a try left to use them in.
+    hintItem: task.triesLeft > 0 ? firstUnmet(skill, checked.result.verdicts) : null,
     wordNote: checked.wordNote,
     passDays: state.passDays,
     secure: state.secure,
   };
 }
 
+// POST /api/today/hint { taskId, rung } -> { rung, hint, lastRung, itemId }
+// The hint is always about the newest try of the task, and about its first "not yet" item.
+async function hint(body, curriculum, ai) {
+  const attempts = getAttempts(USER_ID);
+  const tries = attempts.filter((a) => a.taskId === body.taskId);
+  if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
+  const state = taskState(attempts, body.taskId);
+  if (state.passed) throw new AnalysisError("This task is already passed.", 409);
+  if (state.usedUp) throw new AnalysisError("No more hints: every try of this task is used.", 409);
+
+  const last = tries[tries.length - 1];
+  const skill = findSkill(curriculum, last.skillId);
+  const itemId = firstUnmet(skill, last.result && last.result.verdicts);
+  if (!itemId) throw new AnalysisError("There is nothing to hint at.", 409);
+
+  const verdict = last.result.verdicts.find((v) => v.id === itemId);
+  const point = itemId === ACCURACY_ID ? curriculum.accuracy : skill.checklist.find((i) => i.id === itemId).text;
+  const item = { skillTitle: skill.title, point, evidence: verdict.evidence, reason: verdict.reason, writing: last.text, topic: last.topic };
+  return { ...(await getTaskHint(ai.askModel, item, body.rung)), itemId };
+}
+
+const POST_ROUTES = { "/api/today/topic": changeTopic, "/api/today/check": check, "/api/today/hint": hint };
+
 // Returns true if the request was for one of our routes (and has been answered).
-// readBody is the body reader from server.js; ai holds { checkTask }.
+// readBody is the body reader from server.js; ai holds { checkTask, askModel }.
 function handleTodayRoute(request, response, urlPath, readBody, curriculum, ai) {
   const isGet = request.method === "GET" && urlPath === "/api/today";
-  const isPost = request.method === "POST" && (urlPath === "/api/today/topic" || urlPath === "/api/today/check");
+  const isPost = request.method === "POST" && POST_ROUTES[urlPath] !== undefined;
   if (!isGet && !isPost) return false;
 
   (async () => {
@@ -104,13 +138,12 @@ function handleTodayRoute(request, response, urlPath, readBody, curriculum, ai) 
       }
       const body = JSON.parse(await readBody(request));
       if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
-      const data = urlPath === "/api/today/topic" ? changeTopic(body, curriculum) : await check(body, curriculum, ai);
-      sendJson(response, 200, data);
+      sendJson(response, 200, await POST_ROUTES[urlPath](body, curriculum, ai));
     } catch (error) {
       if (error instanceof SyntaxError) {
         sendJson(response, 400, { error: "That request was not valid JSON." });
       } else if (typeof error.status === "number") {
-        sendJson(response, error.status, { error: error.message }); // AnalysisError, or "too long" from readBody
+        sendJson(response, error.status, { error: error.message }); // AnalysisError, GuidedFixError, or "too long" from readBody
       } else {
         console.error("Unexpected error:", error);
         sendJson(response, 500, { error: "Something went wrong on the server. Check the server window." });

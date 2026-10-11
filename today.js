@@ -6,33 +6,73 @@
 // 1. A task I already started today and have not passed yet (the topic stays locked).
 // 2. At most 1 due review.
 // 3. The current skill (the first one I have never passed).
-// 4. Nothing left: every skill is passed and no review is due today.
-const { getLadder, nextTopic, fillTask, dayOf } = require("./ladder");
+// 4. Nothing left: every skill is passed and no review is due today, or the current
+//    skill used up its tries today (it rests until tomorrow).
+//
+// A task has at most 3 tries. After the third "not yet" the task stays not passed and
+// the page moves on: a failed review waits for another day (ladder.js already skips a
+// review tried today), and the current skill comes back tomorrow on a new topic.
+const { getLadder, nextTopic, fillTask, dayOf, ACCURACY_ID } = require("./ladder");
 
-// The task on screen today. Returns { kind, skillId, open, ladder }:
+const MAX_TRIES_PER_TASK = 3; // checks per task; also a cost guard
+
+// One task's state: { tries, passed, triesLeft, usedUp }.
+// usedUp = every try used and none passed: the task is over, and stays not passed.
+function taskState(attempts, taskId) {
+  const tries = attempts.filter((a) => a.taskId === taskId).length;
+  const passed = attempts.some((a) => a.taskId === taskId && a.passed);
+  const triesLeft = passed ? 0 : Math.max(0, MAX_TRIES_PER_TASK - tries);
+  return { tries, passed, triesLeft, usedUp: !passed && triesLeft === 0 };
+}
+
+// The item the hints are about: the first "not yet" in the skill's order (checklist
+// items first, then the accuracy line). Returns its id, or null when everything is met.
+function firstUnmet(skill, verdicts) {
+  if (!Array.isArray(verdicts)) return null;
+  const order = [...skill.checklist.map((item) => item.id), ACCURACY_ID];
+  return order.find((id) => !verdicts.some((v) => v.id === id && v.verdict === "met")) || null;
+}
+
+// The task on screen today. Returns { kind, skillId, open, resting, ladder }:
 // - kind: "learn" (a new skill), "review" (a skill I passed before) or "done" (nothing to do)
-// - open: { taskId, topic, tries, text, result } for a started task, otherwise null
+// - open: { taskId, topic, tries, triesLeft, text, result, hintItem } for a started task, otherwise null
+// - resting: the current skill's id when it used up its tries today, otherwise null
 function planToday(skills, attempts, now = new Date()) {
   const ladder = getLadder(skills, attempts, now);
   const isReview = (skillId) => ladder.skills.some((s) => s.id === skillId && s.passed);
 
-  // A task is open when my newest try today was not a pass and that task never passed.
+  // A task is open when my newest try today was not a pass and it still has tries left.
   const today = dayOf(now);
   const todays = attempts.filter((a) => dayOf(a.date) === today);
   const last = todays[todays.length - 1];
-  if (last && !attempts.some((a) => a.taskId === last.taskId && a.passed)) {
-    const tries = attempts.filter((a) => a.taskId === last.taskId);
-    return {
-      kind: isReview(last.skillId) ? "review" : "learn",
-      skillId: last.skillId,
-      open: { taskId: last.taskId, topic: last.topic, tries: tries.length, text: last.text, result: last.result },
-      ladder,
-    };
+  if (last) {
+    const state = taskState(attempts, last.taskId);
+    if (state.triesLeft > 0) {
+      const skill = skills.find((s) => s.id === last.skillId);
+      return {
+        kind: isReview(last.skillId) ? "review" : "learn",
+        skillId: last.skillId,
+        open: {
+          taskId: last.taskId,
+          topic: last.topic,
+          tries: state.tries,
+          triesLeft: state.triesLeft,
+          text: last.text,
+          result: last.result,
+          hintItem: last.result ? firstUnmet(skill, last.result.verdicts) : null,
+        },
+        resting: null,
+        ladder,
+      };
+    }
   }
 
-  if (ladder.review) return { kind: "review", skillId: ladder.review, open: null, ladder };
-  if (ladder.current) return { kind: "learn", skillId: ladder.current, open: null, ladder };
-  return { kind: "done", skillId: null, open: null, ladder };
+  if (ladder.review) return { kind: "review", skillId: ladder.review, open: null, resting: null, ladder };
+
+  // The current skill rests for the day once one of its tasks used up every try.
+  const resting = todays.some((a) => a.skillId === ladder.current && taskState(attempts, a.taskId).usedUp);
+  if (ladder.current && !resting) return { kind: "learn", skillId: ladder.current, open: null, resting: null, ladder };
+  return { kind: "done", skillId: null, open: null, resting: resting ? ladder.current : null, ladder };
 }
 
 // The skill card: everything the browser shows about a skill. The checklist texts are
@@ -70,8 +110,12 @@ function todayPage(curriculum, attempts, now = new Date()) {
     ladder: ladderView(curriculum, plan.ladder),
     ladderDone: plan.ladder.ladderDone,
     totalSkills: curriculum.skills.length,
+    maxTries: MAX_TRIES_PER_TASK,
   };
-  if (plan.kind === "done") return page;
+  if (plan.kind === "done") {
+    const resting = curriculum.skills.find((s) => s.id === plan.resting);
+    return resting ? { ...page, resting: { id: resting.id, title: resting.title } } : page;
+  }
 
   const skill = curriculum.skills.find((s) => s.id === plan.skillId);
   const topic = plan.open ? plan.open.topic : nextTopic(skill, attempts);
@@ -88,4 +132,4 @@ function todayPage(curriculum, attempts, now = new Date()) {
   };
 }
 
-module.exports = { planToday, skillCard, ladderView, todayPage };
+module.exports = { planToday, skillCard, ladderView, todayPage, taskState, firstUnmet, MAX_TRIES_PER_TASK };

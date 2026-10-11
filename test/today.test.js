@@ -2,7 +2,7 @@
 // Pure code, no database, no AI. Dates are built in local time (October 2026).
 const test = require("node:test");
 const assert = require("node:assert");
-const { planToday, skillCard, todayPage } = require("../today");
+const { planToday, skillCard, todayPage, taskState, firstUnmet, MAX_TRIES_PER_TASK } = require("../today");
 const { loadCurriculum } = require("../curriculum");
 
 const { curriculum } = loadCurriculum();
@@ -45,7 +45,76 @@ test("a task I started today and have not passed stays on screen, with its topic
   const plan = planToday(SKILLS, [first, second], NOW);
   assert.strictEqual(plan.kind, "learn");
   assert.strictEqual(plan.skillId, S1);
-  assert.deepStrictEqual(plan.open, { taskId: "open", topic: "fast fashion", tries: 2, text: "Second try.", result: { summary: "x" } });
+  assert.deepStrictEqual(plan.open, {
+    taskId: "open",
+    topic: "fast fashion",
+    tries: 2,
+    triesLeft: 1,
+    text: "Second try.",
+    result: { summary: "x" },
+    hintItem: null, // this fake result has no verdicts
+  });
+});
+
+// ---- Tries and hints (build step 5) ----
+
+// Verdicts for SKILLS[0]: every item met except the ids given.
+function verdicts(skill, notYet = []) {
+  return [...skill.checklist.map((i) => i.id), "accuracy"].map((id) => ({ id, verdict: notYet.includes(id) ? "not_yet" : "met" }));
+}
+
+test("taskState counts tries, tries left and a used-up task", () => {
+  const tries = [1, 2, 3].map((h) => attempt(S1, false, at(11, h), { taskId: "t" }));
+  assert.strictEqual(MAX_TRIES_PER_TASK, 3);
+  assert.deepStrictEqual(taskState(tries.slice(0, 1), "t"), { tries: 1, passed: false, triesLeft: 2, usedUp: false });
+  assert.deepStrictEqual(taskState(tries, "t"), { tries: 3, passed: false, triesLeft: 0, usedUp: true });
+  const passedOnThird = [...tries.slice(0, 2), attempt(S1, true, at(11, 3), { taskId: "t" })];
+  assert.deepStrictEqual(taskState(passedOnThird, "t"), { tries: 3, passed: true, triesLeft: 0, usedUp: false });
+});
+
+test("firstUnmet: the first not-yet checklist item in skill order, then accuracy, else null", () => {
+  const skill = SKILLS[0];
+  const [first, second] = skill.checklist.map((i) => i.id);
+  assert.strictEqual(firstUnmet(skill, verdicts(skill, [second, first])), first);
+  assert.strictEqual(firstUnmet(skill, verdicts(skill, ["accuracy"])), "accuracy");
+  assert.strictEqual(firstUnmet(skill, verdicts(skill)), null);
+  assert.strictEqual(firstUnmet(skill, verdicts(skill).slice(1)), first); // a missing item counts as not yet
+  assert.strictEqual(firstUnmet(skill, undefined), null);
+});
+
+test("an open task names the item its hints are about", () => {
+  const skill = SKILLS[0];
+  const second = skill.checklist[1].id;
+  const plan = planToday(SKILLS, [attempt(S1, false, at(11, 9), { result: { verdicts: verdicts(skill, [second]) } })], NOW);
+  assert.strictEqual(plan.open.hintItem, second);
+});
+
+test("after 3 not-yet tries the task closes and the current skill rests until tomorrow", () => {
+  const tries = [9, 10, 11].map((h) => attempt(S1, false, at(11, h), { taskId: "t" }));
+  const plan = planToday(SKILLS, tries, NOW);
+  assert.strictEqual(plan.kind, "done");
+  assert.strictEqual(plan.open, null);
+  assert.strictEqual(plan.resting, S1);
+
+  const tomorrow = planToday(SKILLS, tries, new Date(2026, 9, 12, 9));
+  assert.deepStrictEqual([tomorrow.kind, tomorrow.skillId, tomorrow.resting], ["learn", S1, null]);
+  // ...on a topic it has not used yet.
+  assert.notStrictEqual(todayPage(curriculum, tries, new Date(2026, 9, 12, 9)).topic, tries[0].topic);
+});
+
+test("a review that uses up its tries moves on to the current skill", () => {
+  const attempts = [attempt(S1, true, at(9)), ...[9, 10, 11].map((h) => attempt(S1, false, at(11, h), { taskId: "rev" }))];
+  const plan = planToday(SKILLS, attempts, NOW);
+  assert.deepStrictEqual([plan.kind, plan.skillId, plan.open, plan.resting], ["learn", S2, null, null]);
+});
+
+test("the page: a resting skill sends its title for the message, and the try limit is sent", () => {
+  const tries = [9, 10, 11].map((h) => attempt(S1, false, at(11, h), { taskId: "t" }));
+  const page = todayPage(curriculum, tries, NOW);
+  assert.strictEqual(page.kind, "done");
+  assert.deepStrictEqual(page.resting, { id: S1, title: SKILLS[0].title });
+  assert.strictEqual(page.maxTries, 3);
+  assert.strictEqual(todayPage(curriculum, [], NOW).resting, undefined);
 });
 
 test("a failed review stays open the same day, and is called a review", () => {

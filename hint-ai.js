@@ -36,6 +36,15 @@ async function askSmallModel({ system, user, schema, purpose }, userId = 1) {
     if (error instanceof Anthropic.RateLimitError) {
       throw new GuidedFixError("Too many requests right now. Wait a minute and try again.", 429);
     }
+    // Anything else from the AI service (for example a model the provider does not offer):
+    // the details go to the server window, a plain message goes to the page.
+    console.error("Small model call failed (" + HINT_MODEL + "):", error.message);
+    if (error instanceof Anthropic.APIConnectionError) {
+      throw new GuidedFixError("Could not reach the AI service. Check your internet connection and try again.", 502);
+    }
+    if (error instanceof Anthropic.APIError) {
+      throw new GuidedFixError("The AI service had a problem. Wait a moment and try again.", 502);
+    }
     throw error;
   }
 
