@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Better Write Today v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+/* Layout: ONE centred column (max 720px). Read the skill, write, then the coach's feedback
+   appears directly under your writing. Same order on phone and desktop. */
+:root {
+  --paper: #eef1f4; --sheet: #ffffff; --ink: #18202c; --pencil: #596476; --rule: #d6dce4;
+  --marker: #f6d84c; --marker-soft: rgba(246, 216, 76, .45);
+  --met: #1d7a4c; --met-soft: rgba(29, 122, 76, .08);
+  --notyet: #9c3557; --notyet-soft: rgba(156, 53, 87, .07);
+  --ink-on: #ffffff;
+  --text: "Literata", "Iowan Old Style", Georgia, serif;
+  --ui: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  --shadow: 0 1px 2px rgba(24, 32, 44, .06), 0 8px 24px rgba(24, 32, 44, .06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12161c; --sheet: #1a1f27; --ink: #e7eaef; --pencil: #9ba5b4; --rule: #2d3440;
+    --marker-soft: rgba(246, 216, 76, .26); --met: #62c592; --met-soft: rgba(98, 197, 146, .10);
+    --notyet: #e790ad; --notyet-soft: rgba(231, 144, 173, .10); --ink-on: #12161c;
+    --shadow: 0 1px 2px rgba(0,0,0,.35); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12161c; --sheet: #1a1f27; --ink: #e7eaef; --pencil: #9ba5b4; --rule: #2d3440;
+  --marker-soft: rgba(246, 216, 76, .26); --met: #62c592; --met-soft: rgba(98, 197, 146, .10);
+  --notyet: #e790ad; --notyet-soft: rgba(231, 144, 173, .10); --ink-on: #12161c;
+  --shadow: 0 1px 2px rgba(0,0,0,.35); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--ui); font-size: 15px; line-height: 1.55; }
+button { font: inherit; cursor: pointer; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.col { max-width: 720px; margin: 0 auto; padding-inline: 16px; }
+
+/* Header: one row. Nav scrolls sideways on small phones instead of wrapping into a mess. */
+.top { background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.top .col { display: flex; align-items: center; gap: 20px; height: 56px; }
+.brand { font-family: var(--text); font-weight: 600; font-size: 18px; white-space: nowrap; }
+.nav { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; margin-left: auto; font-size: 14px; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { color: var(--pencil); text-decoration: none; white-space: nowrap; padding: 17px 0 15px; border-bottom: 2px solid transparent; }
+.nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--marker); }
+@media (max-width: 560px) {
+  .top .col { flex-wrap: wrap; height: auto; gap: 0; padding-top: 12px; }
+  .nav { width: 100%; margin-left: 0; gap: 18px; padding-right: 24px;
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+  .nav a { padding: 10px 0 9px; }
+}
+
+/* Progress strip */
+.progress { padding-block: 20px 4px; font-size: 13px; color: var(--pencil); }
+.progress-line { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.progress b { color: var(--ink); font-weight: 600; }
+.bar { display: flex; gap: 6px; }
+.bar .st { flex: var(--n); display: flex; gap: 2px; }
+.bar i { flex: 1; height: 5px; border-radius: 3px; background: var(--rule); }
+.bar i.done { background: var(--ink); }
+.bar i.now { background: var(--marker); }
+
+/* Stack of blocks with one rhythm */
+main { display: grid; gap: 16px; padding-block: 16px 64px; }
+.block { background: var(--sheet); border-radius: 10px; box-shadow: var(--shadow); padding: 24px 28px; min-width: 0; }
+@media (max-width: 560px) { .block { padding: 20px 18px; border-radius: 8px; } }
+.label { font-size: 13px; color: var(--pencil); margin: 0 0 4px; }
+h1, h2 { font-family: var(--text); font-weight: 600; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+h1 { font-size: 26px; line-height: 1.2; }
+h2 { font-size: 21px; line-height: 1.25; }
+@media (max-width: 560px) { h1 { font-size: 23px; } }
+
+/* Skill */
+.cando { color: var(--pencil); margin: 6px 0 0; }
+details.more { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 12px; }
+details.more summary { cursor: pointer; font-size: 14px; font-weight: 500; list-style: none; display: flex; align-items: center; gap: 8px; }
+details.more summary::before { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rule); font-size: 14px; color: var(--pencil); }
+details.more[open] summary::before { content: "\2212"; }
+.more-body { display: grid; gap: 14px; padding-top: 14px; }
+.model { font-family: var(--text); font-size: 17px; line-height: 1.6; margin: 0; padding-left: 14px; border-left: 3px solid var(--marker); }
+.model mark { background: var(--marker-soft); color: inherit; padding: 0 1px; }
+.small { font-size: 13px; color: var(--pencil); margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.chips li { font-family: var(--text); font-size: 14px; padding: 3px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--rule); }
+
+/* Writing */
+.task { font-family: var(--text); font-size: 19px; line-height: 1.45; margin: 4px 0 10px; }
+.task em { font-style: normal; background: linear-gradient(transparent 62%, var(--marker-soft) 62%); }
+.task-tools { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; margin-bottom: 18px; }
+.link { border: 0; background: none; padding: 2px 0; color: var(--pencil); text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--ink); }
+.writing { border-top: 1px solid var(--rule); padding-top: 18px; }
+textarea, .annotated { display: block; width: 100%; min-height: 120px; font-family: var(--text); font-size: 21px; line-height: 1.7; color: var(--ink); background: transparent; border: 0; padding: 0; margin: 0; resize: none; overflow-wrap: anywhere; white-space: pre-wrap; }
+textarea:focus { outline: none; }
+@media (max-width: 560px) { textarea, .annotated { font-size: 19px; } }
+.annotated mark { background: none; color: inherit; }
+.annotated mark.bad { text-decoration: underline wavy var(--notyet); text-decoration-thickness: 1.5px; text-underline-offset: 6px; background: var(--notyet-soft); border-radius: 2px; }
+.annotated mark.flag { text-decoration: underline dotted var(--pencil); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.annotated mark.focus { background: var(--marker-soft); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.count { font-size: 13px; color: var(--pencil); font-variant-numeric: tabular-nums; }
+.count b { color: var(--ink); }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { border: 0; border-radius: 999px; padding: 11px 22px; font-weight: 600; background: var(--ink); color: var(--ink-on); }
+.btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+.btn.quiet:hover { box-shadow: inset 0 0 0 1px var(--pencil); }
+@media (max-width: 560px) { .foot .btns, .next .btns { width: 100%; } .btn { flex: 1 1 100%; } }
+
+/* Feedback */
+.feedback { display: grid; gap: 16px; }
+.verdict { display: grid; gap: 4px; padding: 20px 28px; border-radius: 10px; }
+.verdict.notyet { background: var(--notyet-soft); box-shadow: inset 4px 0 0 var(--notyet); }
+.verdict.met { background: var(--met-soft); box-shadow: inset 4px 0 0 var(--met); }
+.verdict-word { font-family: var(--text); font-size: 24px; font-weight: 600; }
+.verdict.notyet .verdict-word { color: var(--notyet); }
+.verdict.met .verdict-word { color: var(--met); }
+.verdict p { margin: 0; }
+@media (max-width: 560px) { .verdict { padding: 18px 18px; } }
+
+.items { list-style: none; margin: 0; padding: 0; display: grid; }
+.item { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 4px 12px; padding: 16px 0; border-top: 1px solid var(--rule); }
+.item:first-child { border-top: 0; padding-top: 4px; }
+.dot { width: 18px; height: 18px; border-radius: 50%; margin-top: 3px; }
+.dot.bad { box-shadow: inset 0 0 0 2px var(--notyet); }
+.dot.flag { width: 8px; height: 8px; margin: 9px 5px; background: var(--pencil); }
+.item h3 { font-size: 15px; font-weight: 600; margin: 0; }
+.item p { margin: 2px 0 0; }
+.fix { margin-top: 8px !important; }
+.fix b { font-weight: 600; }
+.example { margin-top: 10px !important; padding: 10px 14px; background: var(--paper); border-radius: 8px; }
+.example span { display: block; font-size: 12px; color: var(--pencil); }
+.example q { font-family: var(--text); font-size: 16px; quotes: none; }
+.hint-btn { margin-top: 10px; border: 0; background: none; padding: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.met-row summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.met-row summary::-webkit-details-marker { display: none; }
+.tick { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--met); color: var(--ink-on); font-size: 12px; font-weight: 700; }
+.met-row summary .chev { margin-left: auto; color: var(--pencil); font-size: 13px; }
+.met-list { list-style: none; margin: 12px 0 0; padding: 0 0 0 30px; display: grid; gap: 8px; }
+.met-list b { font-weight: 600; }
+
+/* The C1 version */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+@media (max-width: 640px) { .compare { grid-template-columns: minmax(0, 1fr); } }
+.version { padding: 14px 16px; border-radius: 8px; background: var(--paper); min-width: 0; }
+.version .small { margin-bottom: 6px; }
+.version p.t { font-family: var(--text); font-size: 17px; line-height: 1.65; margin: 0; overflow-wrap: anywhere; }
+.version.mine del { text-decoration: line-through; text-decoration-color: var(--pencil); color: var(--pencil); }
+.version.c1 ins { text-decoration: none; background: var(--marker-soft); border-radius: 2px; padding: 0 1px; }
+sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--pencil); margin-left: 1px; }
+.changes { list-style: none; counter-reset: c; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.changes li { counter-increment: c; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 10px; }
+.changes li::before { content: counter(c); font-size: 12px; font-weight: 700; color: var(--pencil); text-align: center; padding-top: 3px; }
+.changes .ft { font-family: var(--text); font-size: 15px; }
+.changes .ft s { color: var(--pencil); }
+.changes .ft ins { text-decoration: none; background: var(--marker-soft); }
+.changes p { margin: 2px 0 0; grid-column: 2; }
+.next { display: grid; gap: 12px; }
+.next p { margin: 0; }
+
+/* Prototype-only switcher */
+.proto { position: static; background: var(--ink); color: var(--ink-on); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); font-size: 13px; z-index: 5; }
+.proto .col { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.proto button { border: 0; border-radius: 999px; padding: 6px 12px; background: transparent; color: var(--ink-on); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.proto button[aria-pressed="true"] { background: var(--marker); color: #18202c; box-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .proto button { box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); } }
+</style>
+</head>
+<body>
+
+<div class="proto" role="group" aria-label="Prototype states">
+  <div class="col">
+    <span>Prototype state:</span>
+    <button data-go="write" aria-pressed="true">Writing</button>
+    <button data-go="notyet" aria-pressed="false">Not yet</button>
+    <button data-go="c1" aria-pressed="false">C1 version</button>
+    <button data-go="met" aria-pressed="false">Meets C1</button>
+  </div>
+</div>
+<header class="top">
+  <div class="col">
+    <span class="brand">Better Write</span>
+    <nav class="nav" aria-label="Main">
+      <a href="#" aria-current="page">Today</a><a href="#">Free write</a><a href="#">Word bank</a><a href="#">My ledger</a><a href="#">Progress</a><a href="#">Settings</a>
+    </nav>
+  </div>
+</header>
+
+<div class="col">
+  <div class="progress" aria-label="C1 ladder: stage 1 of 5, skill 1 of 19">
+    <div class="progress-line"><span><b>C1</b>&ensp;Stage 1 of 5: Sentence</span><span>Skill 1 of 19</span></div>
+    <div class="bar" aria-hidden="true">
+      <div class="st" style="--n:6"><i class="now"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="st" style="--n:4"><i></i><i></i><i></i><i></i></div>
+      <div class="st" style="--n:3"><i></i><i></i><i></i></div>
+      <div class="st" style="--n:3"><i></i><i></i><i></i></div>
+      <div class="st" style="--n:3"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <main>
+    <section class="block" aria-labelledby="skill-title">
+      <p class="label">Today's skill</p>
+      <h1 id="skill-title">Pack an idea into a noun phrase</h1>
+      <p class="cando">Turn a whole idea into a noun phrase, so your sentence sounds formal and compact.</p>
+      <details class="more" id="more" open>
+        <summary>Example and tips</summary>
+        <div class="more-body">
+          <p class="model"><mark>The sudden arrival of rental e-scooters</mark> in European cities has forced local councils to rethink how pavement space is shared.</p>
+          <p class="small">Example on another topic: electric scooters in cities</p>
+          <p style="margin:0">C1 writing often turns a verb into a noun: "prices rose quickly" becomes "the rapid rise in prices". Then you can make the idea the subject and say what it changed.</p>
+          <ul class="chips" aria-label="Useful language"><li>the rise in ...</li><li>the introduction of ...</li><li>the growing reliance on ...</li><li>a lack of ...</li><li>the widespread use of ...</li></ul>
+        </div>
+      </details>
+    </section>
+
+    <section class="block" aria-labelledby="task-label">
+      <p class="label" id="task-label">Your task: one sentence, 8 to 50 words</p>
+      <p class="task">Write one sentence about <em>working from home</em>. Turn an idea into a noun phrase and say what it has caused or changed.</p>
+      <div class="task-tools" id="tools">
+        <button class="link">Different topic</button><button class="link">My own topic</button><button class="link">Words for this topic</button>
+      </div>
+      <div class="writing">
+        <label for="draft" hidden>Your sentence</label>
+        <textarea id="draft" rows="3" spellcheck="false">the rise of  the internet has caused a major shift in how companies treat employees.</textarea>
+        <div class="annotated" id="annotated" hidden><mark class="bad" data-k="topic">the rise of  the internet</mark> has caused a <mark class="flag" data-k="vague">major shift</mark> in how companies treat employees.</div>
+      </div>
+      <div class="foot">
+        <span class="count" id="count"><b>15</b> words (aim for 8 to 50)</span>
+        <div class="btns" id="write-btns"><button class="btn" data-go="notyet">Check my sentence</button></div>
+      </div>
+    </section>
+
+    <!-- Feedback: appears under the writing -->
+    <section class="feedback" id="fb-notyet" hidden aria-live="polite">
+      <div class="verdict notyet">
+        <span class="verdict-word">Not yet</span>
+        <p>Your noun phrase works well. Two things stop the pass: your sentence is not about working from home, and it starts with a small letter.</p>
+      </div>
+
+      <div class="block">
+        <p class="label">Fix these first</p>
+        <ul class="items">
+          <li class="item" data-k="topic">
+            <span class="dot bad" aria-hidden="true"></span>
+            <div>
+              <h3>Stay on your topic</h3>
+              <p>Your topic is working from home, but your sentence is about the internet in general.</p>
+              <p class="fix"><b>How to fix:</b> make your noun phrase about working from home itself.</p>
+              <p class="example"><span>Example on another topic</span><q>The growing popularity of electric bikes has changed how people commute.</q></p>
+              <button class="hint-btn">Get a hint</button>
+            </div>
+          </li>
+          <li class="item">
+            <span class="dot bad" aria-hidden="true"></span>
+            <div>
+              <h3>Capital letter and spacing</h3>
+              <p>Start your sentence with a capital letter, and remove the double space after "of".</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <p class="label">Also check</p>
+        <ul class="items">
+          <li class="item" data-k="vague">
+            <span class="dot flag" aria-hidden="true"></span>
+            <div>
+              <h3>A vague phrase</h3>
+              <p>"A major shift" says something changed, but not what. C1 writers name the change.</p>
+              <p class="fix"><b>How to fix:</b> use a verb that shows the exact effect.</p>
+              <p class="example"><span>Example on another topic</span><q>Online banking has forced many branches to close.</q></p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <details class="block met-row">
+        <summary><span class="tick" aria-hidden="true">&#10003;</span>3 of 4 points met<span class="chev">Show</span></summary>
+        <ul class="met-list">
+          <li><b>Noun phrase.</b> "The rise of the internet" turns a verb idea into a subject.</li>
+          <li><b>Says what changed.</b> You state a clear effect.</li>
+          <li><b>Easy to read.</b> One clear sentence.</li>
+        </ul>
+      </details>
+
+      <div class="next">
+        <div class="btns"><button class="btn" data-go="write">Revise my sentence</button><button class="btn quiet" data-go="c1">Show me a C1 version</button></div>
+        <p class="small">Try 1 of 3. Seeing the C1 version ends this task, and you practise on a new topic instead.</p>
+      </div>
+    </section>
+
+    <section class="feedback" id="fb-c1" hidden aria-live="polite">
+      <div class="block">
+        <p class="label">Learn from a stronger version</p>
+        <h2>How a C1 writer might write it</h2>
+        <div class="compare">
+          <div class="version mine"><p class="small">Yours</p><p class="t"><del>the rise of  the internet</del><sup class="n">1</sup> has <del>caused a major shift in</del><sup class="n">2</sup> how companies <del>treat employees</del><sup class="n">3</sup>.</p></div>
+          <div class="version c1"><p class="small">C1 version</p><p class="t"><ins>The rapid spread of remote work</ins><sup class="n">1</sup> has <ins>forced many companies to rethink</ins><sup class="n">2</sup> how <ins>they manage and trust their staff</ins><sup class="n">3</sup>.</p></div>
+        </div>
+        <ol class="changes">
+          <li><span class="ft"><s>the rise of the internet</s> &rarr; <ins>The rapid spread of remote work</ins></span><p>Still a noun phrase, but now about your topic. It also starts with a capital letter.</p></li>
+          <li><span class="ft"><s>caused a major shift in</s> &rarr; <ins>forced many companies to rethink</ins></span><p>"Forced ... to rethink" shows the exact effect. "A major shift" only says that something changed.</p></li>
+          <li><span class="ft"><s>treat employees</s> &rarr; <ins>they manage and trust their staff</ins></span><p>Two precise verbs say what changed for workers.</p></li>
+        </ol>
+      </div>
+      <div class="next">
+        <p>Now write one on a new topic to make it stick.</p>
+        <div class="btns"><button class="btn" data-go="write">Try it on a new topic</button></div>
+      </div>
+    </section>
+
+    <section class="feedback" id="fb-met" hidden aria-live="polite">
+      <div class="verdict met">
+        <span class="verdict-word">Meets C1</span>
+        <p>"The rapid spread of remote work" packs a whole idea into a noun phrase, and the sentence says exactly what it changed.</p>
+        <p class="small">One more pass on another day makes this skill secure.</p>
+      </div>
+      <details class="block met-row">
+        <summary><span class="tick" aria-hidden="true">&#10003;</span>4 of 4 points met<span class="chev">Show</span></summary>
+        <ul class="met-list"><li><b>Noun phrase.</b> A clear idea as the subject.</li><li><b>Says what changed.</b> "forced ... to rethink".</li><li><b>Easy to read.</b> One clear sentence.</li><li><b>On topic.</b> About working from home.</li></ul>
+      </details>
+      <div class="next"><div class="btns"><button class="btn">Next skill</button><button class="btn quiet">Done for today</button></div></div>
+    </section>
+  </main>
+</div>
+
+
+
+<script>
+const $ = (id) => document.getElementById(id);
+const PASS_TEXT = "The rapid spread of remote work has forced many companies to rethink how they manage and trust their staff.";
+const START_TEXT = $("draft").value;
+function go(state) {
+  const checked = state === "notyet" || state === "c1";
+  $("fb-notyet").hidden = state !== "notyet";
+  $("fb-c1").hidden = state !== "c1";
+  $("fb-met").hidden = state !== "met";
+  $("annotated").hidden = state !== "notyet";
+  $("draft").hidden = state === "notyet";
+  $("draft").value = state === "met" ? PASS_TEXT : START_TEXT;
+  $("draft").readOnly = state !== "write";
+  $("write-btns").hidden = state !== "write";
+  $("tools").hidden = state !== "write";
+  $("more").open = state === "write";
+  document.querySelectorAll(".proto button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.go === state));
+  const n = $("draft").value.trim().split(/\s+/).length;
+  $("count").innerHTML = "<b>" + n + "</b> words (aim for 8 to 50)" + (checked ? "&ensp;Try 1 of 3" : "");
+  if (state !== "write") { const fb = $("fb-" + state); if (fb && fb.scrollIntoView && window.innerHeight < 1400) fb.scrollIntoView({ block: "start", behavior: "smooth" }); }
+}
+document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+document.querySelectorAll(".item[data-k]").forEach((item) => {
+  const k = item.dataset.k;
+  const on = (v) => document.querySelectorAll('mark[data-k="' + k + '"]').forEach((m) => m.classList.toggle("focus", v));
+  item.addEventListener("mouseenter", () => on(true)); item.addEventListener("mouseleave", () => on(false));
+});
+go(location.hash.slice(1) || "write");
+</script>
+</body>
+</html>
