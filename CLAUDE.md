@@ -61,6 +61,14 @@ Accounts, payments, mobile app, XP or leaderboards, voice, teacher dashboards, m
 - Automated tests for the ledger rules.
 - Keep a folder of 5-10 of my own essays and their analysis output. Re-run them after every prompt change to check for unstable results and false corrections.
 
+## Goal rules (follow in every task)
+- Never read, print, or edit `.env`.
+- Never push to GitHub.
+- Tests use mocked AI responses, never the real API.
+- Commit after each completed goal.
+- Update the "Current state" section of this file when a goal is done.
+- Keep the UI responsive from 360px wide up to desktop.
+
 ## Current state (updated after build steps 1-7)
 MVP slices 1 and 2 are built. Next: use the app for two weeks, then decide what to build.
 
