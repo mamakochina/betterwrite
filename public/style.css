@@ -1159,6 +1159,28 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
 .changes .ft s { color: var(--pencil); }
 .changes .ft ins { text-decoration: none; background: var(--marker-soft); }
 .changes p { margin: 2px 0 0; grid-column: 2; }
+/* A change I have put into my rewrite: its number becomes a green tick. */
+.changes li.done .num { color: var(--met); font-size: 0; }
+.changes li.done .num::after { content: "✓"; font-size: 13px; }
+
+/* Rewrite it yourself: a small composer under the changes. */
+.rewrite { margin-top: 16px; display: grid; gap: 10px; justify-items: start; }
+.rewrite-area { width: 100%; }
+.rewrite-area { display: grid; gap: 10px; }
+.rewrite-area[hidden] { display: none; }
+.rewrite-area .small { margin: 0; }
+.rewrite textarea {
+  padding: 12px 16px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.rewrite textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink), var(--shadow);
+}
+.rewrite-status { margin: 0; }
+.rewrite-status:empty { display: none; }
 
 /* After the last try: the model again, to compare. */
 .model-again {

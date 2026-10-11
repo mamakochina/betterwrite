@@ -566,7 +566,56 @@ function drawC1(c1, mine, label) {
       list.append(li);
     }
     box.append(list);
+    box.append(drawRewrite(changes, mine, list));
   }
+  return box;
+}
+
+// Does a text hold a phrase? Capitals and the spaces between words do not matter.
+function hasPhrase(text, phrase) {
+  if (!phrase || !phrase.trim()) return false;
+  const pattern = phrase.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
+  return new RegExp(pattern, "i").test(text);
+}
+
+// "Rewrite it yourself": after seeing the C1 version, I write my text again with the changes.
+// Code (no AI, free) ticks each numbered change that is now in my rewrite. Practice only:
+// nothing is saved and it never changes my progress.
+function drawRewrite(changes, mine, list) {
+  const box = make("div", "rewrite");
+  const open = button("Rewrite it yourself", "btn quiet");
+  const area = make("div", "rewrite-area");
+  area.hidden = true;
+  const label = make("label", "small", "Write it again with the changes. This is practice: it is not saved and does not change your progress.");
+  label.htmlFor = "rewrite-text";
+  const text = make("textarea");
+  text.id = "rewrite-text";
+  text.rows = 3;
+  text.value = mine;
+  const compare = button("Compare with the changes", "btn");
+  const status = make("p", "rewrite-status");
+  status.setAttribute("role", "status");
+  const row = make("div", "btns");
+  row.append(compare);
+  area.append(label, text, row, status);
+
+  open.addEventListener("click", () => {
+    open.hidden = true;
+    area.hidden = false;
+    text.focus();
+  });
+  compare.addEventListener("click", () => {
+    const items = list.querySelectorAll(".c1-change");
+    let done = 0;
+    changes.forEach((change, i) => {
+      const ok = hasPhrase(text.value, change.to);
+      if (ok) done += 1;
+      items[i].classList.toggle("done", ok);
+    });
+    if (done === changes.length) status.textContent = "All " + changes.length + " changes are in. Well done.";
+    else status.textContent = done + " of " + changes.length + " changes are in. The ticked ones are done; look again at the others.";
+  });
+  box.append(open, area);
   return box;
 }
 

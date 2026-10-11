@@ -244,6 +244,19 @@ test("meets C1: an even stronger version, no try line, then next skill or done f
   await expect(page.getByRole("button", { name: "Next skill" })).toBeVisible();
   await expectNoSideScroll(page);
 
+  // Rewrite it yourself: my text to start from; code ticks each change that is now in it.
+  await page.getByRole("button", { name: "Rewrite it yourself" }).click();
+  await expect(page.locator("#rewrite-text")).toHaveValue(TEXT);
+  await page.locator("#rewrite-text").fill("The rapid rise of online shopping destroys small shops in every town.");
+  await page.getByRole("button", { name: "Compare with the changes" }).click();
+  await expect(page.locator(".rewrite-status")).toHaveText("1 of 2 changes are in. The ticked ones are done; look again at the others.");
+  await expect(page.locator(".c1-change.done")).toHaveCount(1);
+  await page.locator("#rewrite-text").fill("the rapid rise of online shopping  is forcing small shops to close in many towns.");
+  await page.getByRole("button", { name: "Compare with the changes" }).click();
+  await expect(page.locator(".rewrite-status")).toHaveText("All 2 changes are in. Well done.");
+  await expect(page.locator(".c1-change.done")).toHaveCount(2);
+  await expectNoSideScroll(page);
+
   await page.getByRole("button", { name: "Done for today" }).click();
   await expect(page.locator("#rest-title")).toHaveText("Done for today");
   await expect(page.locator("#grid")).toBeHidden();
