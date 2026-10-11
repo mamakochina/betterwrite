@@ -42,12 +42,16 @@ function findSmallThings(text) {
   }
 
   // Spaces only (not line breaks): a new paragraph is fine.
-  if (/[^\S\r\n]{2,}/.test(trimmed)) {
+  // The fix names the word before the first double space, so it is easy to find.
+  const double = /[^\S\r\n]{2,}/.exec(trimmed);
+  if (double) {
+    const before = trimmed.slice(0, double.index).match(/(\S+)$/);
+    const word = before ? before[1].replace(/[.,;:!?"'“”‘’()[\]]+$/, "") : "";
     things.push({
       id: "double_space",
       blocking: false,
       title: "Double space",
-      howToFix: "Use one space between words.",
+      howToFix: word ? "Remove the double space after “" + word + "”." : "Use one space between words.",
     });
   }
 

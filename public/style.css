@@ -1,5 +1,7 @@
 /* One stylesheet for every page, built on the tokens in DESIGN.md.
    Colors are variables, so dark mode only changes them in one place.
+   Every page is one centred column. The composer (the writing card) is the only white
+   card; everything else sits on the page background, separated by thin rules.
    The highlighter (--marker) is the one bold element; everything else stays quiet. */
 
 /* ---- Fonts (self-hosted: Google Fonts is often blocked or slow in mainland China) ---- */
@@ -21,17 +23,19 @@
 /* ---- Tokens ---- */
 :root {
   --paper: #eef1f4;   /* page background */
-  --sheet: #ffffff;   /* writing sheet, raised panels */
+  --sheet: #ffffff;   /* the composer, the header */
   --ink: #18202c;     /* text, primary button */
   --pencil: #596476;  /* secondary text */
   --rule: #d6dce4;    /* lines, borders */
   --marker: #f6d84c;  /* highlighter: evidence, current step */
   --marker-soft: rgba(246, 216, 76, 0.45);
   --met: #1d7a4c;     /* "met" only */
+  --met-soft: rgba(29, 122, 76, 0.08);
   --notyet: #9c3557;  /* "not yet" only */
-  --notyet-soft: rgba(156, 53, 87, 0.1);
+  --notyet-soft: rgba(156, 53, 87, 0.07);
   --ink-on: #ffffff;  /* text on an ink background */
   --shadow: 0 1px 2px rgba(24, 32, 44, 0.06), 0 8px 24px rgba(24, 32, 44, 0.06);
+  --line: 36px;       /* the composer's line height, and the gap between its ruled lines */
   --text: "Literata", "Iowan Old Style", Georgia, serif;
   --ui: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
   color-scheme: light;
@@ -46,10 +50,11 @@
     --rule: #2d3440;
     --marker-soft: rgba(246, 216, 76, 0.26);
     --met: #62c592;
+    --met-soft: rgba(98, 197, 146, 0.1);
     --notyet: #e790ad;
-    --notyet-soft: rgba(231, 144, 173, 0.12);
+    --notyet-soft: rgba(231, 144, 173, 0.1);
     --ink-on: #12161c;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
   }
 }
@@ -61,10 +66,11 @@
   --rule: #2d3440;
   --marker-soft: rgba(246, 216, 76, 0.26);
   --met: #62c592;
+  --met-soft: rgba(98, 197, 146, 0.1);
   --notyet: #e790ad;
-  --notyet-soft: rgba(231, 144, 173, 0.12);
+  --notyet-soft: rgba(231, 144, 173, 0.1);
   --ink-on: #12161c;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 
@@ -83,7 +89,7 @@ body {
   color: var(--ink);
   font-family: var(--ui);
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 h1,
@@ -96,20 +102,24 @@ h3 {
 }
 
 h1 {
-  font-size: 28px;
-  line-height: 1.25;
+  font-size: 26px;
+  line-height: 1.2;
   margin: 0 0 8px;
 }
 
 h2 {
-  font-size: 22px;
-  line-height: 1.3;
+  font-size: 21px;
+  line-height: 1.25;
   margin: 28px 0 8px;
 }
 
 h3 {
-  font-size: 18px;
+  font-size: 17px;
   margin: 20px 0 8px;
+}
+
+@media (max-width: 560px) {
+  h1 { font-size: 23px; }
 }
 
 a {
@@ -141,53 +151,93 @@ ul {
   padding-left: 20px;
 }
 
-/* ---- Header and nav, shared by all pages ---- */
-.site-header nav {
-  max-width: 1060px;
+/* The one column every page uses: at most 720px wide, 16px side gutters. */
+.col {
+  max-width: 720px;
   margin: 0 auto;
-  padding: 20px 16px 12px;
+  padding-inline: 16px;
+}
+
+/* ---- Header, shared by all pages: the brand and the nav in one row.
+   Under 560px the nav gets its own row that scrolls sideways, with a fade at the right. ---- */
+.site-header {
+  background: var(--sheet);
+  border-bottom: 1px solid var(--rule);
+}
+
+.site-header .col {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 20px;
+  align-items: center;
+  gap: 20px;
+  min-height: 56px;
 }
 
 .brand {
   font-family: var(--text);
   font-weight: 600;
-  font-size: 20px;
+  font-size: 18px;
   letter-spacing: -0.01em;
-  margin-right: auto;
+  white-space: nowrap;
   color: var(--ink);
   text-decoration: none;
 }
 
-.site-header a:not(.brand) {
-  color: var(--pencil);
+.nav {
+  display: flex;
+  gap: 18px;
+  min-width: 0;
+  margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
   font-size: 14px;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
+}
+
+.nav a {
+  color: var(--pencil);
   text-decoration: none;
-  padding: 2px 0;
+  white-space: nowrap;
+  padding: 17px 0 15px;
   border-bottom: 2px solid transparent;
 }
 
-.site-header a:not(.brand):hover {
+.nav a:hover {
   color: var(--ink);
 }
 
-.site-header a[aria-current="page"] {
+.nav a[aria-current="page"] {
   color: var(--ink);
   border-bottom-color: var(--marker);
 }
 
-/* Other pages: a reading column under the brand, at most 720px wide. */
-main {
-  max-width: 1060px;
-  margin: 0 auto;
-  padding: 20px 16px 48px;
+.nav a:focus-visible {
+  outline-offset: -2px;
 }
 
-main > * {
-  max-width: 720px;
+@media (max-width: 560px) {
+  .site-header .col {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 12px;
+  }
+  .nav {
+    width: 100%;
+    margin-left: 0;
+    padding-right: 24px;
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+  .nav a {
+    padding: 10px 0 9px;
+  }
+}
+
+/* Pages other than Today: the column, with room above and below. */
+main.page {
+  padding-block: 28px 64px;
 }
 
 /* ---- Buttons: primary (ink, round) and quiet (outline only) ---- */
@@ -240,6 +290,23 @@ button.secondary {
   color: var(--ink);
 }
 
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Full-width buttons on phones. */
+@media (max-width: 560px) {
+  .btns {
+    width: 100%;
+  }
+  .btns .btn,
+  .composer-foot button {
+    flex: 1 1 100%;
+  }
+}
+
 /* ---- Form fields ---- */
 textarea,
 input[type="text"],
@@ -248,7 +315,7 @@ input:not([type]) {
   color: var(--ink);
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 10px 12px;
 }
 
@@ -268,6 +335,7 @@ input[type="file"] {
 /* Messages under a button. The scripts set the class to "warning" or "ok". */
 #message.warning,
 .form-message {
+  margin: 12px 0 0;
   color: var(--notyet);
 }
 
@@ -279,21 +347,77 @@ input[type="file"] {
   display: none;
 }
 
-/* ---- Free write page ---- */
+/* =====================================================================
+   The composer: the writing card. The only white card on any page.
+   A label at the top, ruled lines behind the text (one every 36px, the
+   same as the line height), and a foot with the word count and the button.
+   ===================================================================== */
+.composer {
+  background: var(--sheet);
+  border: 1px solid color-mix(in srgb, var(--rule), var(--pencil) 25%); /* a little clearer than a rule */
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 18px 28px 0;
+  min-width: 0;
+}
+
+/* A 2px ink frame while I am typing in it. */
+.composer:has(textarea:focus) {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink), var(--shadow);
+}
+
+.composer-label {
+  display: block;
+  font-size: 13px;
+  color: var(--pencil);
+  margin: 0 0 6px;
+}
+
+.composer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0 18px; /* the last ruled line above is the separator */
+}
+
+.count,
+#word-count {
+  font-size: 13px;
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.count b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.count-try {
+  margin-left: 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .composer {
+    padding: 16px 18px 0;
+  }
+}
+
+/* ---- Free write page: the essay in a composer. Quiet warnings: the textarea sits on
+   top of a "backdrop" holding the same text; the backdrop draws the underlines. ---- */
 .toggle {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   color: var(--pencil);
   font-size: 14px;
 }
 
-/* The essay is the writing sheet. Quiet warnings: the textarea sits on top of a
-   "backdrop" holding the same text; the backdrop draws the underlines. */
 .editor {
   position: relative;
-  background: var(--sheet);
-  border-radius: 6px;
-  box-shadow: var(--shadow);
 }
 
 #essay,
@@ -301,24 +425,35 @@ input[type="file"] {
   display: block;
   width: 100%;
   margin: 0;
-  padding: 20px 24px;
+  padding: 0;
   font-family: var(--text);
-  font-size: 18px;
-  line-height: 1.7;
+  font-size: 21px;
+  line-height: var(--line);
   border: 0;
-  border-radius: 6px;
+  border-radius: 0;
   overflow-y: scroll;
+  scrollbar-width: thin;
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
 
 #essay {
   position: relative;
-  background: transparent;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px));
+  background-size: 100% var(--line);
+  background-attachment: local; /* the lines scroll with the text */
+  resize: none;
+  height: calc(var(--line) * 12);
 }
 
 #essay:focus {
   outline: none;
+}
+
+#essay::placeholder {
+  color: var(--pencil);
+  opacity: 0.7;
 }
 
 #backdrop {
@@ -334,28 +469,33 @@ input[type="file"] {
   background: transparent;
   color: transparent;
   text-decoration: underline wavy var(--notyet);
-  text-underline-offset: 4px;
+  text-underline-offset: 6px;
 }
 
 #warning-notes {
   color: var(--notyet);
   font-size: 14px;
-  min-height: 1.2em;
   margin: 8px 0 0;
 }
 
-#word-count {
-  color: var(--pencil);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  margin: 8px 0 16px;
+#warning-notes:empty {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  #essay,
+  #backdrop {
+    font-size: 19px;
+  }
+  #essay {
+    height: calc(var(--line) * 10);
+  }
 }
 
 #result {
   margin-top: 28px;
-  padding: 20px 24px;
-  background: var(--sheet);
-  border-radius: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
 }
 
 #result li {
@@ -366,12 +506,11 @@ input[type="file"] {
   font-family: var(--text);
 }
 
-/* Pre-writing blueprint (Free write page) */
+/* Pre-writing blueprint (Free write page, parked) */
 .blueprint {
-  margin: 0 0 28px;
-  padding: 16px 20px;
-  background: var(--sheet);
-  border-radius: 6px;
+  margin: 0 0 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
 }
 .blueprint h2 { margin-top: 0; }
 .blueprint-focus { font-weight: 600; }
@@ -386,9 +525,9 @@ input[type="file"] {
 
 .fix-panel {
   margin-top: 8px;
-  padding: 12px;
-  border-radius: 6px;
-  background: var(--paper);
+  padding: 12px 14px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--rule);
 }
 
 .fix-panel textarea {
@@ -408,22 +547,37 @@ input[type="file"] {
   color: var(--met);
 }
 
-/* ---- Ledger page ---- */
+/* ---- Ledger and Warm-up: one row per pattern, separated by rules ---- */
 .pattern {
-  background: var(--sheet);
-  border-radius: 6px;
-  padding: 4px 20px 12px;
-  margin-bottom: 12px;
+  padding: 4px 0 16px;
+  border-top: 1px solid var(--rule);
   overflow-wrap: anywhere;
 }
 
 .pattern h3 {
-  margin: 12px 0 4px;
+  margin: 14px 0 4px;
   text-transform: capitalize;
 }
 
 .pattern p {
   margin: 4px 0;
+}
+
+/* A warm-up answer is written in a small composer. */
+.pattern textarea {
+  margin-top: 8px;
+  padding: 12px 16px;
+  font-size: 19px;
+  line-height: 1.6;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  resize: none;
+}
+
+.pattern textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink), var(--shadow);
 }
 
 .status {
@@ -516,13 +670,13 @@ input[type="file"] {
 /* ---- Setup and Settings (target level and goal) ---- */
 .choices {
   margin: 0 0 20px;
-  padding: 12px 16px;
+  padding: 12px 0 0;
   border: 0;
-  border-radius: 6px;
-  background: var(--sheet);
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  gap: 4px 20px;
 }
 
 .choices legend {
@@ -539,81 +693,163 @@ input[type="file"] {
   min-height: 44px; /* easy to tap on a phone */
 }
 
-/* =====================================================================
-   Today page: a writing sheet on the left, the coach's margin on the right
-   (stacks on phones: skill, sheet, notes). See design/today-prototype.html.
-   ===================================================================== */
-.wrap {
-  max-width: 1060px;
-  margin: 0 auto;
-  padding: 0 16px 48px;
-}
+/* ---- Settings: AI cost ---- */
+.costs { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0; }
+.costs dt { font-size: 13px; color: var(--pencil); }
+.costs dd { margin: 0; font-family: var(--text); font-size: 22px; font-variant-numeric: tabular-nums; }
+.cost-note { font-size: 13px; color: var(--pencil); margin: 8px 0 0; max-width: 70ch; }
 
+/* =====================================================================
+   Today page: one column, the same order on every screen:
+   progress, the skill, the task, the composer, the feedback.
+   See design/today-v2.html.
+   ===================================================================== */
 .page-message {
   color: var(--notyet);
+  margin: 20px 0 0;
 }
 
-/* The ladder: one tick per skill, grouped by stage (done = ink, current = marker). */
-.ladder {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  color: var(--pencil);
+/* Progress: where I am, and one segment per skill grouped by stage
+   (done = ink, current = marker). */
+.progress {
+  padding-block: 20px 4px;
   font-size: 13px;
-  padding: 4px 0 28px;
+  color: var(--pencil);
 }
-.ladder > span { white-space: nowrap; }
-.ladder b { color: var(--ink); font-weight: 600; }
-.ticks { display: flex; flex-wrap: wrap; gap: 6px 10px; }
-.stage { display: flex; gap: 3px; }
-.tick { width: 14px; height: 6px; border-radius: 3px; background: var(--rule); }
-.tick.done { background: var(--ink); }
-.tick.now { background: var(--marker); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
-@media (max-width: 480px) {
-  .ticks { gap: 6px 7px; }
-  .tick { width: 9px; }
+.progress-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
 }
+.progress b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.bar { display: flex; gap: 6px; }
+.bar .st { flex: var(--n); display: flex; gap: 2px; }
+.bar .tick { flex: 1; height: 5px; border-radius: 3px; background: var(--rule); }
+.bar .tick.done { background: var(--ink); }
+.bar .tick.now { background: var(--marker); }
 
-/* Grid */
-.grid {
+.today {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  grid-template-areas: "sheet skill" "sheet verdict";
-  gap: 0 40px;
-  align-items: start;
-}
-.sheet {
-  grid-area: sheet;
-  background: var(--sheet);
-  border-radius: 6px;
-  box-shadow: var(--shadow);
-  padding: 40px 48px 32px;
+  gap: 20px;
+  padding-block: 16px 64px;
   min-width: 0;
 }
-.skill { grid-area: skill; min-width: 0; }
-.margin-verdict { grid-area: verdict; min-width: 0; margin-top: 28px; }
-.margin-verdict:empty { display: none; }
-@media (max-width: 880px) {
-  .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "skill" "sheet" "verdict"; gap: 20px; }
-  .sheet { padding: 24px 20px 20px; }
-  .margin-verdict { margin-top: 0; }
+.today > * { min-width: 0; }
+
+.today .label {
+  font-size: 13px;
+  color: var(--pencil);
+  margin: 0 0 4px;
+}
+.today .small {
+  font-size: 13px;
+  color: var(--pencil);
+  margin: 0;
 }
 
-/* Sheet: the task */
-.task-meta { font-size: 13px; color: var(--pencil); margin: 0 0 6px; }
+/* The skill */
+.today h1 {
+  margin: 0;
+}
+.cando {
+  color: var(--pencil);
+  margin: 6px 0 0;
+}
+details.more {
+  margin-top: 14px;
+}
+details.more summary {
+  cursor: pointer;
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 500;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font-size: 14px;
+  color: var(--pencil);
+}
+details.more[open] summary::before { content: "\2212"; }
+.more-body {
+  display: grid;
+  gap: 14px;
+  padding-top: 14px;
+}
+.model {
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--marker);
+  white-space: pre-line; /* essay models keep their paragraphs */
+  overflow-wrap: anywhere;
+}
+.model mark {
+  background: var(--marker-soft);
+  color: inherit;
+  padding: 0 1px;
+}
+.tip { margin: 0; }
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.chips li {
+  font-family: var(--text);
+  font-size: 14px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+/* The task */
+.task-block {
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+}
 .task {
   font-family: var(--text);
   font-size: 19px;
   line-height: 1.45;
-  margin: 0 0 10px;
-  max-width: 34em;
-  text-wrap: balance;
+  margin: 4px 0 10px;
   overflow-wrap: anywhere;
 }
-.task em { font-style: normal; background: linear-gradient(transparent 62%, var(--marker-soft) 62%); }
-.topic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 22px; font-size: 13px; }
-.own { display: flex; flex-wrap: wrap; gap: 8px; margin: -10px 0 22px; }
+.task em {
+  font-style: normal;
+  background: linear-gradient(transparent 62%, var(--marker-soft) 62%);
+}
+.task-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 13px;
+}
+.own {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
 .own input {
   flex: 1 1 220px;
   min-width: 0;
@@ -624,16 +860,19 @@ input[type="file"] {
 }
 .own .btn { padding: 8px 16px; }
 
-/* Sheet: my writing. The textarea and the annotated copy look exactly the same. */
-.writing { position: relative; border-top: 1px solid var(--rule); padding-top: 24px; }
-.today-page textarea#draft,
+/* My writing in the composer. The textarea and the checked copy look exactly the same. */
+.today .writing {
+  background-image: linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px));
+  background-size: 100% var(--line);
+}
+.today textarea#draft,
 .annotated {
   display: block;
   width: 100%;
-  min-height: 168px;
+  min-height: calc(var(--line) * 4);
   font-family: var(--text);
-  font-size: 22px;
-  line-height: 1.7;
+  font-size: 21px;
+  line-height: var(--line);
   color: var(--ink);
   background: transparent;
   border: 0;
@@ -650,130 +889,126 @@ body[data-stage="5"] textarea#draft,
 body[data-stage="3"] .annotated,
 body[data-stage="4"] .annotated,
 body[data-stage="5"] .annotated {
-  min-height: 320px;
+  min-height: calc(var(--line) * 8);
 }
-.today-page textarea#draft:focus { outline: none; }
-.today-page textarea#draft:focus-visible { box-shadow: -12px 0 0 -10px var(--rule); }
-textarea#draft::placeholder { color: var(--pencil); opacity: 0.7; }
+.today textarea#draft:focus { outline: none; }
+.today textarea#draft::placeholder { color: var(--pencil); opacity: 0.7; }
 .annotated { white-space: pre-wrap; cursor: default; }
+@media (max-width: 560px) {
+  .today textarea#draft,
+  .annotated { font-size: 19px; }
+}
 
-/* The highlighter: evidence for each margin note. */
-mark { color: inherit; background: none; padding: 0 1px; border-radius: 2px; transition: box-shadow 0.15s; }
-.annotated mark.met,
-.annotated mark.notyet {
-  background-image: linear-gradient(var(--marker-soft), var(--marker-soft));
+/* The evidence in my text: not yet = plum wavy underline, other issues = dotted grey.
+   Hovering or focusing a feedback item fills its words with marker yellow. */
+.annotated mark {
+  color: inherit;
+  background: none;
+  padding: 0;
+  border-radius: 2px;
+}
+.annotated mark.bad {
+  background-image: linear-gradient(var(--notyet-soft), var(--notyet-soft));
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  animation: sweep 0.55s ease-out both;
-}
-.annotated mark.notyet {
-  background-image: linear-gradient(var(--notyet-soft), var(--notyet-soft));
   text-decoration: underline wavy var(--notyet);
   text-decoration-thickness: 1.5px;
-  text-underline-offset: 5px;
+  text-underline-offset: 6px;
+  animation: sweep 0.55s ease-out both;
 }
-mark.focus { box-shadow: 0 0 0 2px var(--marker); }
-mark.notyet.focus { box-shadow: 0 0 0 2px var(--notyet); }
+.annotated mark.flag {
+  text-decoration: underline dotted var(--pencil);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.annotated mark.focus {
+  background-image: none;
+  background-color: var(--marker-soft);
+}
 @keyframes sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 
-.sheet-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
-}
-.count { font-size: 13px; color: var(--pencil); font-variant-numeric: tabular-nums; }
-.count b { color: var(--ink); font-weight: 600; }
-.actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.form-message { margin: 12px 0 0; }
+.form-message { margin: 0 0 16px; }
 .form-message:empty { display: none; }
 
-/* Margin: the skill card */
-.margin-h {
+/* The feedback, directly under the composer */
+.feedback {
+  display: grid;
+  gap: 20px;
+}
+.feedback:empty { display: none; }
+.feedback h2 { margin: 0; }
+
+.verdict-box {
+  display: grid;
+  gap: 4px;
+  padding: 20px 28px;
+  border-radius: 10px;
+  scroll-margin-top: 16px;
+}
+.verdict-box.notyet { background: var(--notyet-soft); box-shadow: inset 4px 0 0 var(--notyet); }
+.verdict-box.met { background: var(--met-soft); box-shadow: inset 4px 0 0 var(--met); }
+.verdict-word {
   font-family: var(--text);
   font-size: 24px;
-  line-height: 1.25;
   font-weight: 600;
-  margin: 4px 0 6px;
   letter-spacing: -0.01em;
-  text-wrap: balance;
 }
-.kicker { font-size: 13px; color: var(--pencil); margin: 0; }
-.cando { margin: 0 0 18px; color: var(--pencil); }
-.model {
-  font-family: var(--text);
-  font-size: 17px;
-  line-height: 1.6;
-  margin: 0 0 6px;
-  padding-left: 14px;
-  border-left: 2px solid var(--marker);
-  white-space: pre-line; /* essay models keep their paragraphs */
+.verdict-box.notyet .verdict-word { color: var(--notyet); }
+.verdict-box.met .verdict-word { color: var(--met); }
+.verdict-box p { margin: 0; }
+.verdict-box .small { margin-top: 2px; }
+@media (max-width: 560px) {
+  .verdict-box { padding: 18px; }
 }
-.model mark { background: var(--marker-soft); }
-.model-topic { font-size: 13px; color: var(--pencil); margin: 0 0 18px; padding-left: 16px; }
-.tip { margin: 0 0 16px; }
-.phrases { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.phrases li {
-  font-family: var(--text);
-  font-size: 14px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px var(--rule);
-}
-details.skill-more summary { cursor: pointer; color: var(--pencil); font-size: 13px; margin-top: 4px; width: fit-content; }
-details.skill-more summary:hover { color: var(--ink); }
-.compact .full-only { display: none; }
 
-/* Margin: the verdict */
-.stamp { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
-.stamp-word { font-family: var(--text); font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
-.stamp-word.met { color: var(--met); }
-.stamp-word.notyet { color: var(--notyet); }
-.why { font-family: var(--text); font-size: 16px; line-height: 1.6; margin: 0 0 4px; }
-.stamp-sub { color: var(--pencil); margin: 0 0 18px; }
-.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.notes-label { font-size: 13px; color: var(--pencil); margin: 20px 0 4px; }
-.note {
+/* "Fix these first" and "Also check" */
+.group + .group { border-top: 1px solid var(--rule); padding-top: 16px; }
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.item {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr);
-  gap: 8px;
-  padding: 10px 10px 10px 6px;
-  border-radius: 6px;
-  cursor: default;
+  gap: 4px 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
 }
-.note:hover,
-.note.focus { background: var(--sheet); }
-.mark-icon {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  margin-top: 2px;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 700;
+.item:first-child { border-top: 0; padding-top: 6px; }
+.item:focus-visible { outline-offset: 4px; }
+.item h3 {
+  font-family: var(--ui);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin: 0;
 }
-.mark-icon.met { background: var(--met); color: var(--ink-on); }
-.mark-icon.notyet { box-shadow: inset 0 0 0 2px var(--notyet); }
-.note-name { font-weight: 600; margin: 0; }
-.note-why { margin: 2px 0 0; color: var(--pencil); }
-.note-quote { font-family: var(--text); font-size: 14px; margin: 4px 0 0; overflow-wrap: anywhere; }
-.word-note { font-size: 13px; color: var(--pencil); margin: 16px 0 0; }
-.next { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
-.count-try { margin-left: 12px; }
+.item p { margin: 2px 0 0; overflow-wrap: anywhere; }
+.today .dot { width: 18px; height: 18px; border-radius: 50%; margin-top: 3px; }
+.today .dot.bad { box-shadow: inset 0 0 0 2px var(--notyet); }
+.today .dot.flag { width: 8px; height: 8px; margin: 9px 5px; background: var(--pencil); }
+.item .fix { margin-top: 8px; }
+.item .fix b { font-weight: 600; }
+.item .example {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.item .example span { display: block; font-size: 12px; color: var(--pencil); }
+.item .example q { font-family: var(--text); font-size: 16px; quotes: none; }
+.quiet-note { font-size: 13px; color: var(--pencil); margin: 4px 0 0 34px; }
+.feedback > .quiet-note { margin: 0; }
 
-/* The hint ladder under the first "not yet" note: one rung at a time, when I ask. */
-.hints { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.hints:empty { display: none; }
-.hints li {
+/* The hint ladder under the first item: one rung at a time, when I ask. */
+.today .hints { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.today .hints:empty { display: none; }
+.today .hints li {
   font-size: 14px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background: var(--sheet);
+  padding: 8px 12px;
+  border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--rule);
   overflow-wrap: anywhere;
 }
@@ -790,28 +1025,94 @@ details.skill-more summary:hover { color: var(--ink); }
 .hint-status, .reveal-status { margin: 6px 0 0; font-size: 13px; color: var(--pencil); }
 .hint-status:empty, .reveal-status:empty { display: none; }
 
+/* The met points, folded into one row */
+.met-row {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 0;
+}
+.met-row summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+.met-row summary::-webkit-details-marker { display: none; }
+.tick-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--met);
+  color: var(--ink-on);
+  font-size: 12px;
+  font-weight: 700;
+}
+.met-row .chev { margin-left: auto; color: var(--pencil); font-size: 13px; }
+.met-list { list-style: none; margin: 12px 0 0; padding: 0 0 0 30px; display: grid; gap: 8px; }
+.met-list b { font-weight: 600; }
+
+/* Buttons at the end of the feedback, and the try line */
+.next { display: grid; gap: 12px; }
+.next p { margin: 0; }
+
+/* The C1 version: mine and the C1 one side by side (stacked on phones), then the changes. */
+.c1-version {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+}
+.verdict-box + .c1-version,
+.feedback > .c1-version:first-child { border-top: 0; padding-top: 0; }
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+@media (max-width: 640px) {
+  .compare { grid-template-columns: minmax(0, 1fr); }
+}
+.version {
+  padding: 14px 16px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  min-width: 0;
+}
+.version .small { margin-bottom: 6px; }
+.version .t {
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.65;
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.version.mine del { text-decoration: line-through; text-decoration-color: var(--pencil); color: var(--pencil); }
+.version.c1 ins { text-decoration: none; background: var(--marker-soft); border-radius: 2px; padding: 0 1px; }
+sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--pencil); margin-left: 1px; }
+.changes { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.changes li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 10px; }
+.changes .num { font-size: 12px; font-weight: 700; color: var(--pencil); text-align: center; padding-top: 3px; }
+.changes .ft { font-family: var(--text); font-size: 15px; overflow-wrap: anywhere; }
+.changes .ft s { color: var(--pencil); }
+.changes .ft ins { text-decoration: none; background: var(--marker-soft); }
+.changes p { margin: 2px 0 0; grid-column: 2; }
+
 /* After the last try: the model again, to compare. */
-.note-fix { margin: 6px 0 0; }
-.note-example { font-family: var(--text); font-size: 14px; margin: 4px 0 0; }
-.note-example-label { font-family: var(--ui); color: var(--pencil); }
-.c1-version { margin-top: 24px; padding-top: 4px; border-top: 1px solid var(--rule); }
-.c1-change s { color: var(--pencil); }
-.reveal { margin-top: 20px; }
-.reveal .word-note { margin: 0 0 10px; }
-.model-again { margin-top: 24px; padding-top: 4px; border-top: 1px solid var(--rule); }
-.model-again .stamp-sub { margin: 0; }
+.model-again {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+}
+.model-again .label { margin: 0; }
 
 /* Done for today, or nothing left */
-.rest { max-width: 34em; padding: 40px 0; }
+.rest { padding: 40px 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .annotated mark.met,
-  .annotated mark.notyet { animation: none; }
-  mark { transition: none; }
+  .annotated mark.bad { animation: none; }
 }
-
-/* ---- Settings: AI cost ---- */
-.costs { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0; }
-.costs dt { font-size: 13px; color: var(--pencil); }
-.costs dd { margin: 0; font-family: var(--text); font-size: 22px; font-variant-numeric: tabular-nums; }
-.cost-note { font-size: 13px; color: var(--pencil); margin: 8px 0 0; max-width: 70ch; }

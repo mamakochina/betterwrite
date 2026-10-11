@@ -10,41 +10,46 @@
 </head>
 <body class="today-page">
   <header class="site-header">
-    <nav aria-label="Main">
+    <div class="col">
       <a class="brand" href="index.html">Better Write</a>
-      <a href="index.html" aria-current="page">Today</a>
-      <a href="write.html">Free write</a>
-      <a href="ledger.html">My ledger</a>
-      <a href="warmup.html">Warm-up</a>
-      <a href="progress.html">Progress</a>
-      <a href="settings.html">Settings</a>
-    </nav>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" aria-current="page">Today</a>
+        <a href="write.html">Free write</a>
+        <a href="ledger.html">My ledger</a>
+        <a href="warmup.html">Warm-up</a>
+        <a href="progress.html">Progress</a>
+        <a href="settings.html">Settings</a>
+      </nav>
+    </div>
   </header>
 
-  <div class="wrap">
-    <!-- The C1 ladder: one tick per skill, grouped by stage. Filled by today.js. -->
-    <div class="ladder" id="ladder" hidden></div>
+  <div class="col">
+    <!-- Where I am on the C1 ladder: one segment per skill, grouped by stage. Filled by today.js. -->
+    <div class="progress" id="ladder" hidden></div>
 
     <p class="page-message" id="page-message" hidden></p>
 
-    <div class="grid" id="grid" hidden>
-      <aside class="skill" id="skill">
-        <p class="kicker" id="kicker"></p>
-        <h1 class="margin-h" id="skill-title"></h1>
+    <!-- One column, the same order on every screen: the skill, the task, my writing, the feedback. -->
+    <main class="today" id="grid" hidden>
+      <section class="skill" id="skill" aria-labelledby="skill-title">
+        <p class="label" id="kicker"></p>
+        <h1 id="skill-title"></h1>
         <p class="cando" id="skill-cando"></p>
-        <div class="full-only">
-          <p class="model" id="model"></p>
-          <p class="model-topic" id="model-topic"></p>
-          <p class="tip" id="tip"></p>
-          <ul class="phrases" id="phrases" aria-label="Useful language"></ul>
-        </div>
-        <details class="skill-more" id="skill-more" hidden><summary>Show the model and tips</summary></details>
-      </aside>
+        <details class="more" id="skill-more">
+          <summary>Example and tips</summary>
+          <div class="more-body">
+            <p class="model" id="model"></p>
+            <p class="small" id="model-topic"></p>
+            <p class="tip" id="tip"></p>
+            <ul class="chips" id="phrases" aria-label="Useful language"></ul>
+          </div>
+        </details>
+      </section>
 
-      <section class="sheet" aria-label="Your writing">
-        <p class="task-meta" id="task-meta"></p>
+      <section class="task-block" aria-labelledby="task-meta">
+        <p class="label" id="task-meta"></p>
         <p class="task" id="task"></p>
-        <div class="topic-row" id="topic-row">
+        <div class="task-tools" id="topic-row">
           <button type="button" class="linkbtn" id="swap">Different topic</button>
           <button type="button" class="linkbtn" id="own-open" aria-expanded="false" aria-controls="own">My own topic</button>
         </div>
@@ -52,26 +57,29 @@
           <input id="own-input" maxlength="80" placeholder="Type a topic, for example online gaming" aria-label="Your own topic">
           <button class="btn quiet" type="submit">Use this topic</button>
         </form>
+      </section>
+
+      <!-- The composer: the only white card on the page. -->
+      <section class="composer" id="composer" aria-labelledby="draft-label">
+        <label for="draft" class="composer-label" id="draft-label">Your writing</label>
         <div class="writing">
-          <label for="draft" class="sr-only">Your writing</label>
           <textarea id="draft" spellcheck="false"></textarea>
           <div class="annotated" id="annotated" hidden></div>
         </div>
-        <div class="sheet-foot">
+        <div class="composer-foot">
           <span class="count" id="count"></span>
-          <div class="actions">
+          <div class="btns">
             <button type="button" class="btn" id="check"></button>
-            <button type="button" class="btn" id="revise" hidden></button>
           </div>
         </div>
         <p class="form-message" id="message" role="status"></p>
       </section>
 
-      <section class="margin-verdict" id="verdict" aria-live="polite"></section>
-    </div>
+      <section class="feedback" id="verdict" aria-live="polite"></section>
+    </main>
 
     <section class="rest" id="rest" hidden>
-      <h1 class="margin-h" id="rest-title"></h1>
+      <h1 id="rest-title"></h1>
       <p class="cando" id="rest-text"></p>
     </section>
   </div>

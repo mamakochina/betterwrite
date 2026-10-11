@@ -9,17 +9,19 @@
 </head>
 <body>
   <header class="site-header">
-    <nav aria-label="Main">
+    <div class="col">
       <a class="brand" href="index.html">Better Write</a>
-      <a href="index.html">Today</a>
-      <a href="write.html" aria-current="page">Free write</a>
-      <a href="ledger.html">My ledger</a>
-      <a href="warmup.html">Warm-up</a>
-      <a href="progress.html">Progress</a>
-      <a href="settings.html">Settings</a>
-    </nav>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html">Today</a>
+        <a href="write.html" aria-current="page">Free write</a>
+        <a href="ledger.html">My ledger</a>
+        <a href="warmup.html">Warm-up</a>
+        <a href="progress.html">Progress</a>
+        <a href="settings.html">Settings</a>
+      </nav>
+    </div>
   </header>
-  <main>
+  <main class="col page">
     <h1>Free write</h1>
     <p class="lead">Write as much or as little as you like.</p>
 
@@ -31,15 +33,19 @@
       <input type="checkbox" id="warnings-toggle"> Quiet warnings (underlines after you pause)
     </label>
 
-    <div class="editor">
-      <div id="backdrop" aria-hidden="true"></div>
-      <textarea id="essay" rows="14" placeholder="Start writing here..."></textarea>
+    <!-- The composer: the same writing card as on the Today page. -->
+    <div class="composer">
+      <label class="composer-label" for="essay">Your writing</label>
+      <div class="editor">
+        <div id="backdrop" aria-hidden="true"></div>
+        <textarea id="essay" rows="12" placeholder="Start writing here..."></textarea>
+      </div>
+      <p id="warning-notes"></p>
+      <div class="composer-foot">
+        <p id="word-count">0 words</p>
+        <div class="btns"><button id="submit" class="btn">Submit</button></div>
+      </div>
     </div>
-    <p id="warning-notes"></p>
-
-    <p id="word-count">0 words</p>
-
-    <button id="submit">Submit</button>
     <p id="message"></p>
 
     <section id="result" hidden>

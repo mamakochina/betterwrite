@@ -70,22 +70,39 @@ async function expectNoSideScroll(page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-test("shows today's skill card, the task with its topic, and the ladder", async ({ page }) => {
+test("shows today's skill, the task with its topic, and the progress bar", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await page.goto("/");
   await expect(page.locator("#skill-title")).toHaveText("Pack an idea into a noun phrase");
   await expect(page.locator("#kicker")).toHaveText("Today's skill");
   await expect(page.locator("#model mark").first()).toHaveText("The sudden arrival of rental e-scooters");
-  await expect(page.locator("#model-topic")).toHaveText("Model on another topic: Electric scooters in cities");
+  await expect(page.locator("#model-topic")).toHaveText("Example on another topic: Electric scooters in cities");
   await expect(page.locator("#task em")).toHaveText("online shopping");
-  await expect(page.locator("#task-meta")).toHaveText("One sentence, 8 to 50 words");
-  await expect(page.locator("#ladder")).toContainText("Skill 1 of 19");
-  await expect(page.locator(".tick")).toHaveCount(19);
-  await expect(page.locator(".tick.now")).toHaveCount(1);
+  await expect(page.locator("#task-meta")).toHaveText("Your task: one sentence, 8 to 50 words");
+  await expect(page.locator("#ladder .progress-line")).toHaveText("C1 Stage 1 of 5: SentenceSkill 1 of 19");
+  await expect(page.locator(".bar .tick")).toHaveCount(19);
+  await expect(page.locator(".bar .tick.now")).toHaveCount(1);
+  await expect(page.locator("#draft-label")).toHaveText("Your sentence");
+  await expect(page.locator("#draft")).toHaveAttribute("placeholder", "Write your sentence here.");
   await expect(page.locator("#check")).toHaveText("Check my sentence");
   await page.locator("#draft").fill("one two three");
-  await expect(page.locator("#count")).toHaveText("3 words, aim for 8 to 50");
+  await expect(page.locator("#count")).toHaveText("3 words (aim for 8 to 50)");
   await expectNoSideScroll(page);
+});
+
+test("Example and tips starts open on wide screens and closed on phones", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  await page.goto("/");
+  await expect(page.locator("#skill-title")).not.toBeEmpty();
+  const wide = page.viewportSize().width >= 900;
+  if (wide) await expect(page.locator("#skill-more")).toHaveAttribute("open", "");
+  else await expect(page.locator("#skill-more")).not.toHaveAttribute("open", "");
+
+  // It closes after a check.
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(page.locator("#skill-more")).not.toHaveAttribute("open", "");
 });
 
 test("Different topic and My own topic change the topic in the task", async ({ page }) => {
@@ -109,70 +126,122 @@ test("empty writing is not sent", async ({ page }) => {
   expect(sent).toHaveLength(0);
 });
 
-test("not yet: highlighted evidence, notes linked to it, locked topic, then revise my own text", async ({ page }) => {
+test("not yet: fix these first, also check, points met, highlights, then revise my own text", async ({ page }) => {
   const sent = await setUp(page, checkAnswer({ passed: false }));
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
 
-  await expect(page.locator(".stamp-word")).toHaveText("Not yet");
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(page.locator(".verdict-box")).toContainText("The sentence still starts from a simple noun.");
   expect(sent[0]).toEqual({ skillId: "c1-noun-phrase", topic: "online shopping", text: TEXT, taskId: null });
-  await expect(page.locator(".stamp-sub")).toHaveText("4 of 5 met. Fix the open point yourself, then check again.");
+
+  // My text stays in the composer, with the evidence marked.
   await expect(page.locator("#annotated")).toHaveText(TEXT);
-  await expect(page.locator("#annotated mark.notyet").first()).toHaveText("Online shopping");
-  await expect(page.locator(".note")).toHaveCount(6); // 3 checklist items, on topic, accuracy, 1 other issue
-  await expect(page.locator(".note").first()).toContainText("An idea packed into a noun phrase");
-  await expect(page.locator(".note").nth(3)).toContainText("On topic");
-  await expect(page.locator(".notes-label")).toHaveText("Also worth fixing");
+  await expect(page.locator("#annotated mark.bad")).toHaveText("Online shopping");
+  await expect(page.locator("#annotated mark.flag")).toHaveText("every town");
 
-  // A not-yet note teaches: what to do, and an example on another topic.
-  const first = page.locator(".note").first();
-  await expect(first.locator(".note-fix")).toHaveText("Put a describing word and a change in front of your topic, so the subject says what happened.");
-  await expect(first.locator(".note-example")).toHaveText("Example on another topic: The steady decline of local cinemas has left many villages without a meeting place.");
-  await expect(page.locator(".note-fix")).toHaveCount(2); // met notes have none
+  // Fix these first: the not-yet item teaches (what to do, and an example on another topic).
+  const groups = page.locator(".group");
+  await expect(groups.nth(0).locator(".label")).toHaveText("Fix these first");
+  const first = groups.nth(0).locator(".item");
+  await expect(first).toHaveCount(1);
+  await expect(first.locator("h3")).toHaveText("An idea packed into a noun phrase");
+  await expect(first.locator(".fix")).toHaveText("How to fix: Put a describing word and a change in front of your topic, so the subject says what happened.");
+  await expect(first.locator(".example span")).toHaveText("Example on another topic");
+  await expect(first.locator(".example q")).toHaveText("The steady decline of local cinemas has left many villages without a meeting place.");
+  await expect(first.getByRole("button", { name: "Get a hint" })).toBeVisible();
 
-  // The other issue shows its plain title, never the pattern id.
-  await expect(page.locator(".note").last().locator(".note-name")).toHaveText("Claim too strong: not yet");
-  await expect(page.locator(".margin-verdict")).not.toContainText("Other");
+  // Also check: the other issue by its plain title, never the pattern id.
+  await expect(groups.nth(1).locator(".label")).toHaveText("Also check");
+  await expect(groups.nth(1).locator(".item h3")).toHaveText("Claim too strong");
+  await expect(page.locator("#verdict")).not.toContainText("Other");
 
-  // The C1 version is not on the page yet; I can ask for it.
+  // The met points are folded into one row.
+  const metRow = page.locator(".met-row");
+  await expect(metRow.locator("summary")).toContainText("4 of 5 points met");
+  await expect(metRow.locator(".met-list")).toBeHidden();
+  await metRow.locator("summary").click();
+  await expect(metRow.locator(".met-list li")).toHaveCount(4);
+  await expect(metRow.locator(".met-list li").first()).toHaveText("Says what it causes or changes. You say what the idea has changed.");
+
+  // The C1 version is not on the page yet; I can ask for it. The try line says what that means.
   await expect(page.locator(".c1-version")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Show me a C1 version" })).toBeVisible();
+  await expect(page.locator(".next .small")).toHaveText("Try 1 of 3. Seeing the C1 version ends this task, and you practise on a new topic instead.");
+  await expect(page.locator("#count")).toHaveText("8 words (aim for 8 to 50)Try 1 of 3");
 
-  // Focusing a note lights up its highlight.
-  await page.locator(".note").first().focus();
+  // Focusing an item lights up its words.
+  await first.focus();
   await expect(page.locator('#annotated mark[data-k~="c-noun-phrase"]')).toHaveClass(/focus/);
 
-  // The topic is locked and the skill card is folded.
+  // The topic is locked.
   await expect(page.locator("#topic-row")).toBeHidden();
-  await expect(page.locator("#model")).toBeHidden();
-  await expect(page.locator("#skill-more")).toBeVisible();
   await expectNoSideScroll(page);
 
   // Revise: my text comes back to edit, and the next check keeps the same task and topic.
   await page.getByRole("button", { name: "Revise my sentence" }).click();
   await expect(page.locator("#draft")).toHaveValue(TEXT);
-  await expect(page.locator(".margin-verdict")).toBeEmpty();
+  await expect(page.locator("#verdict")).toBeEmpty();
+  await expect(page.locator("#count")).toContainText("Try 2 of 3");
   await page.locator("#check").click();
-  await expect(page.locator(".stamp-word")).toHaveText("Not yet");
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
   expect(sent[1].taskId).toBe("task-1");
   expect(sent[1].topic).toBe("online shopping");
 });
 
-test("meets C1: next skill or done for today", async ({ page }) => {
+test("off topic and small things stop the pass; a double space is only a quiet note", async ({ page }) => {
+  await setUp(page, notYetAnswer());
+  await page.goto("/");
+  await page.locator("#draft").fill(PROTO_TEXT);
+  await page.locator("#check").click();
+
+  const items = page.locator(".group").first().locator(".item h3");
+  await expect(items).toHaveText(["Stay on your topic", "Capital letter at the start"]);
+  await expect(page.locator(".group").first().locator(".item").first().locator(".fix")).toHaveText("How to fix: Make your noun phrase about working from home itself.");
+  await expect(page.locator(".group").first().locator(".quiet-note")).toHaveText("Double space: Remove the double space after “of”.");
+  // Every checklist item is met, so there is no hint to give.
+  await expect(page.locator(".hint-btn")).toHaveCount(0);
+  await expect(page.locator(".met-row summary")).toContainText("4 of 5 points met");
+});
+
+test("an old server without maxTries still shows a real try line", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  await page.route("**/api/today", async (route) => {
+    const real = await (await route.fetch()).json();
+    delete real.maxTries;
+    await route.fulfill({ json: real });
+  });
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator("#count")).toContainText("Try 1 of 3");
+  await expect(page.locator("body")).not.toContainText("NaN");
+  await expect(page.locator("body")).not.toContainText("undefined");
+});
+
+test("meets C1: an even stronger version, no try line, then next skill or done for today", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator(".stamp-word")).toHaveText("Meets C1");
-  await expect(page.locator(".stamp-sub")).toHaveText("One more pass on another day makes this skill secure.");
-  await expect(page.locator("#revise")).toBeHidden();
-  // After a pass: my writing at C1, with each change and why.
-  await expect(page.locator(".c1-version .model")).toHaveText(C1_VERSION.text);
-  await expect(page.locator(".c1-version .model mark")).toHaveText(["The rapid rise of online shopping", "is forcing small shops to close in many towns"]);
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".verdict-box .small")).toHaveText("One more pass on another day makes this skill secure.");
+  await expect(page.locator("#revise")).toHaveCount(0);
+  await expect(page.locator("#count")).toHaveText("8 words (aim for 8 to 50)");
+
+  // The C1 version sits right under the verdict, with every change numbered and explained.
+  await expect(page.locator(".verdict-box + .c1-version .label")).toHaveText("An even stronger version");
+  await expect(page.locator(".c1-version h2")).toHaveText("How a C1 writer might write it");
+  await expect(page.locator(".version.mine del")).toHaveText(["Online shopping", "destroys small shops in every town"]);
+  await expect(page.locator(".version.c1 ins")).toHaveText(["The rapid rise of online shopping", "is forcing small shops to close in many towns"]);
+  await expect(page.locator(".version.c1 sup.n")).toHaveText(["1", "2"]);
   await expect(page.locator(".c1-change")).toHaveCount(2);
+  await expect(page.locator(".c1-change").first()).toContainText("The subject now holds a whole idea, not just a name.");
   await expect(page.getByRole("button", { name: "Show me a C1 version" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Next skill" })).toBeVisible();
+  await expectNoSideScroll(page);
+
   await page.getByRole("button", { name: "Done for today" }).click();
   await expect(page.locator("#rest-title")).toHaveText("Done for today");
   await expect(page.locator("#grid")).toBeHidden();
@@ -214,7 +283,7 @@ async function fakeHints(page) {
   return sent;
 }
 
-test("hint ladder: one rung at a time under the first not-yet note, and the try counter", async ({ page }) => {
+test("hint ladder: one rung at a time under the first item, and the try counter", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: false }));
   const sent = await fakeHints(page);
   await page.goto("/");
@@ -224,14 +293,14 @@ test("hint ladder: one rung at a time under the first not-yet note, and the try 
 
   // Only the first not-yet item has the ladder.
   await expect(page.locator(".hint-btn")).toHaveCount(1);
-  const note = page.locator('.note[data-k="c-noun-phrase"]');
-  await note.getByRole("button", { name: "Get a hint" }).click();
-  await expect(note.locator(".hints li")).toHaveCount(1);
-  await expect(note.locator(".hints li").first()).toHaveText("Hint 1 of 4: Locate" + HINTS[0]);
+  const item = page.locator('.item[data-k="c-noun-phrase"]');
+  await item.getByRole("button", { name: "Get a hint" }).click();
+  await expect(item.locator(".hints li")).toHaveCount(1);
+  await expect(item.locator(".hints li").first()).toHaveText("Hint 1 of 4: Locate" + HINTS[0]);
 
-  for (let rung = 2; rung <= 4; rung++) await note.getByRole("button", { name: "Next hint" }).click();
-  await expect(note.locator(".hint-label")).toHaveText(["Hint 1 of 4: Locate", "Hint 2 of 4: Name it", "Hint 3 of 4: Another topic", "Hint 4 of 4: Partial frame"]);
-  await expect(note.locator(".hint-btn")).toBeHidden();
+  for (let rung = 2; rung <= 4; rung++) await item.getByRole("button", { name: "Next hint" }).click();
+  await expect(item.locator(".hint-label")).toHaveText(["Hint 1 of 4: Locate", "Hint 2 of 4: Name it", "Hint 3 of 4: Another topic", "Hint 4 of 4: Partial frame"]);
+  await expect(item.locator(".hint-btn")).toBeHidden();
   expect(sent).toEqual([1, 2, 3, 4].map((rung) => ({ taskId: "task-1", rung })));
   await expectNoSideScroll(page);
 
@@ -251,18 +320,18 @@ test("a failed hint shows the server's message and keeps the button", async ({ p
   await expect(page.getByRole("button", { name: "Get a hint" })).toBeEnabled();
 });
 
-test("the last try: the model again, no revise, no hints, then move on", async ({ page }) => {
+test("the last try: the C1 version and the model, no revise, no hints, then move on", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: false, tries: 3 }));
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
 
-  await expect(page.locator(".stamp-sub").first()).toHaveText("4 of 5 met. That was your last try, so this task stays not passed.");
-  await expect(page.locator(".c1-version .model")).toHaveText(C1_VERSION.text);
+  await expect(page.locator(".verdict-box .small")).toHaveText("That was your last try, so this task stays not passed.");
+  await expect(page.locator(".c1-version .label")).toHaveText("Learn from a stronger version");
+  await expect(page.locator(".version.c1 ins").first()).toHaveText("The rapid rise of online shopping");
   await expect(page.getByRole("button", { name: "Show me a C1 version" })).toHaveCount(0);
-  await expect(page.locator(".model-again .model")).toContainText("The sudden arrival of rental e-scooters");
   await expect(page.locator(".model-again .model mark").first()).toHaveText("The sudden arrival of rental e-scooters");
-  await expect(page.locator("#revise")).toBeHidden();
+  await expect(page.locator("#revise")).toHaveCount(0);
   await expect(page.locator(".hint-btn")).toHaveCount(0);
   await expect(page.locator("#count")).toContainText("Try 3 of 3");
   await expectNoSideScroll(page);
@@ -290,17 +359,19 @@ test("Show me a C1 version: the task closes, then Try it on a new topic", async 
   await page.getByRole("button", { name: "Show me a C1 version" }).click();
 
   expect(asked).toEqual([{ taskId: "task-1" }]);
-  await expect(page.locator(".c1-version .model")).toHaveText(C1_VERSION.text);
+  await expect(page.locator(".c1-version .label")).toHaveText("Learn from a stronger version");
   await expect(page.locator(".c1-change").first()).toContainText("The subject now holds a whole idea");
-  // The task is closed: no revise, no hints, one main button.
-  await expect(page.locator("#revise")).toBeHidden();
-  await expect(page.locator(".hint-btn")).toBeHidden();
+  await expect(page.locator(".next")).toContainText("Now write one on a new topic to make it stick.");
+  // The task is closed: no verdict items, no revise, no hints, one main button.
+  await expect(page.locator(".item")).toHaveCount(0);
+  await expect(page.locator("#revise")).toHaveCount(0);
+  await expect(page.locator("#annotated mark")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Show me a C1 version" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Try it on a new topic" })).toBeFocused();
   await expectNoSideScroll(page);
 
   await page.getByRole("button", { name: "Try it on a new topic" }).click();
-  await expect(page.locator(".margin-verdict")).toBeEmpty();
+  await expect(page.locator("#verdict")).toBeEmpty();
   await expect(page.locator("#draft")).toBeVisible();
 });
 
@@ -316,40 +387,134 @@ test("a refused reveal shows the server's message and keeps the button", async (
   await expect(page.locator(".c1-version")).toHaveCount(0);
 });
 
-// Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare.
+// ---- The 4 states of design/today-v2.html, as screenshots ----
+// The same writing as the prototype: off topic, a lowercase start and a double space.
+
+const PROTO_TEXT = "the rise of  the internet has caused a major shift in how companies treat employees.";
+const PASS_TEXT = "The rapid spread of remote work has forced many companies to rethink how they manage and trust their staff.";
+const PROTO_C1 = {
+  text: PASS_TEXT,
+  changes: [
+    { from: "the rise of  the internet", to: "The rapid spread of remote work", why: "Still a noun phrase, but now about your topic. It also starts with a capital letter." },
+    { from: "caused a major shift in", to: "forced many companies to rethink", why: "“Forced ... to rethink” shows the exact effect. “A major shift” only says that something changed." },
+    { from: "treat employees", to: "they manage and trust their staff", why: "Two precise verbs say what changed for workers." },
+  ],
+};
+
+const met = (id, evidence, reason) => ({ id, verdict: "met", evidence, reason, how_to_fix: "", example: "" });
+
+function notYetAnswer() {
+  return {
+    taskId: "task-1", tries: 1, triesLeft: 2, hintItem: null, passed: false, passDays: 0, secure: false, wordNote: null, c1Available: true,
+    result: {
+      verdicts: [
+        met("noun-phrase", "the rise of  the internet", "“The rise of the internet” turns a verb idea into a subject."),
+        met("says-something", "has caused a major shift", "You state a clear effect."),
+        met("readable", "how companies treat employees", "One clear sentence."),
+        met("accuracy", "has caused", "No mistakes a reader would notice."),
+      ],
+      on_topic: {
+        verdict: "not_yet", reason: "Your topic is working from home, but your sentence is about the internet in general.",
+        how_to_fix: "Make your noun phrase about working from home itself.",
+      },
+      other_issues: [{
+        pattern: "other", title: "A vague phrase", quote: "major shift",
+        explanation: "“A major shift” says something changed, but not what. C1 writers name the change.",
+        how_to_fix: "Use a verb that shows the exact effect.", example: "Online banking has forced many branches to close.",
+      }],
+      small_things: [
+        { id: "capital", blocking: true, title: "Capital letter at the start", howToFix: "Start your first word with a capital letter." },
+        { id: "double_space", blocking: false, title: "Double space", howToFix: "Remove the double space after “of”." },
+      ],
+      mistakes: [], correct_uses: [],
+      summary: "Your noun phrase works well. Two things stop the pass: your sentence is not about working from home, and it starts with a small letter.",
+    },
+  };
+}
+
+function passAnswer() {
+  return {
+    taskId: "task-1", tries: 1, triesLeft: 0, hintItem: null, passed: true, passDays: 1, secure: false, wordNote: null, c1Available: true,
+    result: {
+      verdicts: [
+        met("noun-phrase", "The rapid spread of remote work", "A clear idea as the subject."),
+        met("says-something", "forced many companies to rethink", "“Forced ... to rethink” shows the effect."),
+        met("readable", "how they manage and trust their staff", "One clear sentence."),
+        met("accuracy", "has forced", "No mistakes a reader would notice."),
+      ],
+      on_topic: { verdict: "met", reason: "About working from home." },
+      other_issues: [], small_things: [], mistakes: [], correct_uses: [],
+      summary: "“The rapid spread of remote work” packs a whole idea into a noun phrase, and the sentence says exactly what it changed.",
+      c1_version: {
+        text: "The rapid spread of remote work has forced many firms to rethink how they manage, and trust, their staff.",
+        changes: [
+          { from: "many companies", to: "many firms", why: "“Firms” is a little more formal and avoids repeating a common word." },
+          { from: "manage and trust", to: "manage, and trust,", why: "The commas give “trust” more weight." },
+        ],
+      },
+    },
+  };
+}
+
+// Saves a full-page picture in e2e-output/ (to compare with design/today-v2.html by eye),
+// and compares it with the saved snapshot.
+async function snap(page, testInfo, name) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: "e2e-output/" + name + "-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+  await expect(page).toHaveScreenshot(name + ".png", { fullPage: true });
+}
+
+async function writePrototypeText(page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Different topic" }).click();
+  await expect(page.locator("#task em")).toHaveText("working from home");
+  await page.locator("#draft").fill(PROTO_TEXT);
+}
+
 for (const scheme of ["light", "dark"]) {
   test.describe(scheme + " screenshots", () => {
     test.use({ colorScheme: scheme });
 
-    test("before and after a check", async ({ page }) => {
-      await setUp(page, checkAnswer({ passed: false }));
-      await page.goto("/");
-      await expect(page.locator("#skill-title")).not.toBeEmpty();
-      await page.evaluate(() => document.fonts.ready);
-      await expect(page).toHaveScreenshot("today-" + scheme + ".png", { fullPage: true });
-
-      await page.locator("#draft").fill(TEXT);
-      await page.locator("#check").click();
-      await expect(page.locator(".stamp-word")).toHaveText("Not yet");
-      await expect(page).toHaveScreenshot("today-not-yet-" + scheme + ".png", { fullPage: true });
+    test("writing", async ({ page }, testInfo) => {
+      await setUp(page, notYetAnswer());
+      await writePrototypeText(page);
+      await expect(page.locator("#draft")).toBeFocused();
+      await expectNoSideScroll(page);
+      await snap(page, testInfo, "today-writing-" + scheme);
     });
 
-    test("two hints open, and the last try", async ({ page }) => {
-      let tries = 0;
-      await setUp(page, () => ({ json: checkAnswer({ passed: false, tries: ++tries === 1 ? 1 : 3 }) }));
-      await fakeHints(page);
-      await page.goto("/");
-      await page.locator("#draft").fill(TEXT);
+    test("not yet", async ({ page }, testInfo) => {
+      await setUp(page, notYetAnswer());
+      await writePrototypeText(page);
       await page.locator("#check").click();
-      await page.getByRole("button", { name: "Get a hint" }).click();
-      await page.getByRole("button", { name: "Next hint" }).click();
-      await expect(page.locator(".hints li")).toHaveCount(2);
-      await expect(page).toHaveScreenshot("today-hints-" + scheme + ".png", { fullPage: true });
+      await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+      await page.locator("#check").blur();
+      await expectNoSideScroll(page);
+      await snap(page, testInfo, "today-not-yet-" + scheme);
+    });
 
-      await page.getByRole("button", { name: "Revise my sentence" }).click();
+    test("meets C1 with the C1 version", async ({ page }, testInfo) => {
+      await setUp(page, passAnswer());
+      await page.goto("/");
+      await page.getByRole("button", { name: "Different topic" }).click();
+      await page.locator("#draft").fill(PASS_TEXT);
       await page.locator("#check").click();
-      await expect(page.locator(".model-again")).toBeVisible();
-      await expect(page).toHaveScreenshot("today-last-try-" + scheme + ".png", { fullPage: true });
+      await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+      await expectNoSideScroll(page);
+      await snap(page, testInfo, "today-pass-" + scheme);
+    });
+
+    test("after Show me a C1 version", async ({ page }, testInfo) => {
+      await setUp(page, notYetAnswer());
+      await page.route("**/api/today/reveal", (route) => route.fulfill({ json: { taskId: "task-1", c1Version: PROTO_C1, closed: true } }));
+      await writePrototypeText(page);
+      await page.locator("#check").click();
+      await page.getByRole("button", { name: "Show me a C1 version" }).click();
+      await expect(page.locator(".c1-version")).toBeVisible();
+      await page.getByRole("button", { name: "Try it on a new topic" }).blur();
+      await expectNoSideScroll(page);
+      await snap(page, testInfo, "today-c1-version-" + scheme);
     });
   });
 }

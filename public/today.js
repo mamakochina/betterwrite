@@ -2,24 +2,32 @@
 // The server decides everything that counts (which skill, which topic, pass or not yet);
 // this file only draws it and sends my writing. My text is always added as plain text,
 // never as HTML.
+//
+// The page is one column (see DESIGN.md): the skill, the task, the composer (my writing),
+// then the feedback directly under my writing.
 
 const el = (id) => document.getElementById(id);
 const draft = el("draft");
 const annotated = el("annotated");
-const verdictBox = el("verdict");
+const feedback = el("verdict");
 const message = el("message");
 
-// What each stage asks me to write, for the button and the placeholder.
+// What each stage asks me to write: the composer label, the placeholder and the buttons.
 const PIECE = { 1: "sentence", 2: "sentences", 3: "paragraph", 4: "paragraph", 5: "essay" };
 const ACCURACY_ID = "accuracy";
+const ACCURACY_NAME = "Correct English";
+const DEFAULT_MAX_TRIES = 3; // only used if the server does not say
 // The hint ladder's rungs, in order. The server makes one hint at a time.
 const HINT_NAMES = ["Locate", "Name it", "Another topic", "Partial frame"];
+// "Example and tips" starts open on wide screens and closed on phones.
+const WIDE_SCREEN = "(min-width: 900px)";
 
 // The state of the page. "page" is what GET /api/today sent.
 let page = null;
 let topic = "";
 let taskId = null; // set after the first check: the topic is then locked
 let tries = 0; // checks of this task so far (the server counts; the page only shows it)
+let passed = false; // the task on screen is passed: no try line any more
 
 // ---- Small helpers ----
 
@@ -30,6 +38,13 @@ function make(tag, className, text) {
   return node;
 }
 
+function button(text, className, onClick) {
+  const node = make("button", className, text);
+  node.type = "button";
+  if (onClick) node.addEventListener("click", onClick);
+  return node;
+}
+
 function countWords(text) {
   const words = text.trim().split(/\s+/);
   return words[0] === "" ? 0 : words.length;
@@ -37,6 +52,18 @@ function countWords(text) {
 
 function showMessage(text) {
   message.textContent = text || "";
+}
+
+function piece() {
+  return PIECE[page.stage.stage] || "writing";
+}
+
+function maxTries() {
+  return Number.isInteger(page.maxTries) ? page.maxTries : DEFAULT_MAX_TRIES;
+}
+
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 // Sends JSON and returns the answer. Throws an Error with a message to show.
@@ -68,56 +95,73 @@ function findSpan(text, quote) {
   return match ? [match.index, match.index + match[0].length] : null;
 }
 
-// Fills a node with text, wrapping each span in a <mark>.
-// spans = [{ start, end, className, keys }], sorted and not overlapping.
+// Fills a node with text, wrapping each span in a tag (a <mark> unless the span says).
+// spans = [{ start, end, className, keys, tag, n }], sorted and not overlapping.
+// n = a small number after the span (the C1 version's changes).
 function fillMarked(node, text, spans) {
   node.textContent = "";
   let at = 0;
   for (const span of spans) {
     node.append(text.slice(at, span.start));
-    const mark = make("mark", span.className, text.slice(span.start, span.end));
+    const mark = make(span.tag || "mark", span.className, text.slice(span.start, span.end));
     if (span.keys) mark.dataset.k = span.keys.join(" ");
     node.append(mark);
+    if (span.n) node.append(make("sup", "n", String(span.n)));
     at = span.end;
   }
   node.append(text.slice(at));
 }
 
-// ---- The ladder in the header ----
+// Spans for a list of quotes: sorted, and an overlapping quote is skipped.
+function spansFor(text, quotes) {
+  return quotes
+    .map((quote) => findSpan(text, quote))
+    .filter(Boolean)
+    .sort((a, b) => a[0] - b[0])
+    .filter((span, i, all) => i === 0 || span[0] >= all[i - 1][1])
+    .map(([start, end]) => ({ start, end }));
+}
+
+// ---- Progress: where I am on the C1 ladder ----
 
 function drawLadder() {
   const box = el("ladder");
   box.textContent = "";
   const onScreen = page.skill ? page.skill.id : null;
-  const stage = page.stage ? page.stage : page.ladder[page.ladder.length - 1];
+  const all = page.ladder.flatMap((s) => s.skills);
+  const passedCount = all.filter((s) => s.passed).length;
 
+  const line = make("div", "progress-line");
   const where = make("span");
-  where.append(make("b", "", "C1"), " " + stage.name + " stage");
-  const ticks = make("div", "ticks");
-  ticks.setAttribute("aria-hidden", "true");
-  for (const s of page.ladder) {
-    const group = make("div", "stage");
-    for (const skill of s.skills) {
-      const tick = make("i", "tick");
-      if (skill.id === onScreen) tick.classList.add("now");
-      else if (skill.passed) tick.classList.add("done");
-      group.append(tick);
-    }
-    ticks.append(group);
-  }
-  box.append(where, ticks);
-
-  const passed = page.ladder.flatMap((s) => s.skills).filter((s) => s.passed).length;
   if (page.skill) {
-    box.append(make("span", "", "Skill " + page.position + " of " + page.totalSkills));
-    box.setAttribute("aria-label", "C1 ladder: " + stage.name + " stage, skill " + page.position + " of " + page.totalSkills + ", " + passed + " passed");
+    where.append(make("b", "", "C1"), " Stage " + page.stage.stage + " of " + page.ladder.length + ": " + page.stage.name);
+    line.append(where, make("span", "", "Skill " + page.position + " of " + page.totalSkills));
+    box.setAttribute("aria-label", "C1 ladder: stage " + page.stage.stage + " of " + page.ladder.length + ", skill " + page.position + " of " + page.totalSkills + ", " + passedCount + " passed");
   } else {
-    box.setAttribute("aria-label", "C1 ladder: " + passed + " of " + page.totalSkills + " skills passed");
+    where.append(make("b", "", "C1"), " ladder");
+    line.append(where, make("span", "", passedCount + " of " + page.totalSkills + " skills passed"));
+    box.setAttribute("aria-label", "C1 ladder: " + passedCount + " of " + page.totalSkills + " skills passed");
   }
+
+  // One segment per skill, grouped by stage: done = ink, the skill on screen = marker.
+  const bar = make("div", "bar");
+  bar.setAttribute("aria-hidden", "true");
+  for (const stage of page.ladder) {
+    const group = make("div", "st");
+    group.style.setProperty("--n", stage.skills.length);
+    for (const skill of stage.skills) {
+      const segment = make("i", "tick");
+      if (skill.id === onScreen) segment.classList.add("now");
+      else if (skill.passed) segment.classList.add("done");
+      group.append(segment);
+    }
+    bar.append(group);
+  }
+  box.append(line, bar);
   box.hidden = false;
 }
 
-// ---- The skill card ----
+// ---- The skill ----
 
 function drawSkill() {
   const skill = page.skill;
@@ -133,30 +177,12 @@ function drawSkill() {
 }
 
 // The skill's model text with its key words highlighted (first place each one appears),
-// and the line under it. Used by the skill card, and again after the last try.
+// and the line under it. Used by the skill, and again after the last try.
 function drawModel(textNode, topicNode) {
   const model = page.skill.model;
-  const spans = model.highlight
-    .map((phrase) => findSpan(model.text, phrase))
-    .filter(Boolean)
-    .sort((a, b) => a[0] - b[0])
-    .filter((span, i, all) => i === 0 || span[0] >= all[i - 1][1])
-    .map(([start, end]) => ({ start, end }));
-  fillMarked(textNode, model.text, spans);
-  topicNode.textContent = "Model on another topic: " + model.topic;
+  fillMarked(textNode, model.text, spansFor(model.text, model.highlight));
+  topicNode.textContent = "Example on another topic: " + model.topic;
 }
-
-// After a check the card folds to its title, with a link to open it again.
-function foldSkill(folded) {
-  el("skill").classList.toggle("compact", folded);
-  const more = el("skill-more");
-  more.hidden = !folded;
-  more.open = false;
-}
-
-el("skill-more").addEventListener("toggle", () => {
-  el("skill").classList.toggle("compact", !el("skill-more").open);
-});
 
 // ---- The task and the topic ----
 
@@ -210,19 +236,19 @@ el("own").addEventListener("submit", async (event) => {
   }
 });
 
-// ---- Writing ----
+// ---- The composer ----
 
+// "15 words (aim for 8 to 50)", then after the first check which try this is (the one on
+// screen, or the one I am writing). No try line once the task is passed.
 function updateCount() {
   const count = el("count");
   const n = countWords(draft.value);
   const [min, max] = page.stage.words;
   count.textContent = "";
-  count.append(make("b", "", String(n)), (n === 1 ? " word" : " words") + ", aim for " + min + " to " + max);
-  // After the first check: which try this is (the one on screen, or the one I am writing).
-  // Only with real numbers from the server (an old server sends none: show nothing then).
-  if (taskId !== null && Number.isInteger(tries) && Number.isInteger(page.maxTries)) {
+  count.append(make("b", "", String(n)), (n === 1 ? " word" : " words") + " (aim for " + min + " to " + max + ")");
+  if (taskId !== null && !passed && Number.isInteger(tries)) {
     const now = annotated.hidden ? tries + 1 : tries;
-    count.append(make("span", "count-try", "Try " + Math.min(now, page.maxTries) + " of " + page.maxTries));
+    count.append(make("span", "count-try", "Try " + Math.max(1, Math.min(now, maxTries())) + " of " + maxTries()));
   }
 }
 
@@ -242,36 +268,38 @@ window.addEventListener("load", growDraft);
 window.addEventListener("resize", growDraft);
 document.fonts.ready.then(growDraft);
 
-// ---- The check ----
-
-// One note per checklist item, then "on topic", then the accuracy line, then any small thing
-// that blocks the pass (a capital at the start, the full stop at the end).
+// ---- What a check said ----
 // Older saved results may lack the newer fields: a missing field is treated as empty.
-function verdictItems(result) {
-  const names = new Map(page.skill.checklist.map((item) => [item.id, item.name]));
-  names.set(ACCURACY_ID, "C1 accuracy");
-  const order = [...page.skill.checklist.map((item) => item.id), ACCURACY_ID];
-  const item = (v) => ({
-    key: "c-" + v.id, name: names.get(v.id), met: v.verdict === "met", quote: v.evidence, why: v.reason,
-    fix: v.how_to_fix, example: v.example,
-  });
-  const verdicts = order.map((id) => (result.verdicts || []).find((v) => v.id === id)).filter(Boolean);
-  const items = verdicts.filter((v) => v.id !== ACCURACY_ID).map(item);
+
+// The judged points, in the skill's order: each checklist item, the accuracy line, on topic.
+// Each: { key, name, met, quote, why, fix, example }.
+function judgedPoints(result) {
+  const verdicts = Array.isArray(result.verdicts) ? result.verdicts : [];
+  const order = [...page.skill.checklist, { id: ACCURACY_ID, name: ACCURACY_NAME }];
+  const points = [];
+  for (const item of order) {
+    const v = verdicts.find((verdict) => verdict.id === item.id);
+    if (!v) continue;
+    points.push({
+      key: "c-" + item.id, name: item.name, met: v.verdict === "met", quote: v.evidence || "", why: v.reason || "",
+      fix: v.how_to_fix || "", example: v.example || "",
+    });
+  }
   if (result.on_topic) {
-    items.push({ key: "topic", name: "On topic", met: result.on_topic.verdict === "met", quote: "", why: result.on_topic.reason });
+    const met = result.on_topic.verdict === "met";
+    points.push({
+      key: "topic", name: met ? "On topic" : "Stay on your topic", met, quote: "", why: result.on_topic.reason || "",
+      fix: result.on_topic.how_to_fix || "", example: "",
+    });
   }
-  items.push(...verdicts.filter((v) => v.id === ACCURACY_ID).map(item));
-  for (const thing of smallThings(result).filter((t) => t.blocking)) {
-    items.push({ key: "s-" + thing.id, name: thing.title, met: false, quote: "", why: thing.howToFix });
-  }
-  return items;
+  return points;
 }
 
 // The other issues, by their plain titles (never the pattern id).
 function otherItems(result) {
-  return (result.other_issues || []).map((issue, i) => ({
-    key: "o-" + i, name: issue.title || "Also worth fixing", met: false, quote: issue.quote, why: issue.explanation,
-    fix: issue.how_to_fix, example: issue.example,
+  return (Array.isArray(result.other_issues) ? result.other_issues : []).map((issue, i) => ({
+    key: "o-" + i, name: issue.title || "Worth a second look", met: false, quote: issue.quote || "", why: issue.explanation || "",
+    fix: issue.how_to_fix || "", example: issue.example || "",
   }));
 }
 
@@ -279,42 +307,43 @@ function smallThings(result) {
   return Array.isArray(result.small_things) ? result.small_things : [];
 }
 
-// My text with the evidence highlighted. "Not yet" quotes are placed first, so they win
-// when two quotes overlap; an overlapping quote shares the mark that is already there.
+// My text with the evidence marked: not-yet evidence gets a plum wavy underline, other issues
+// a dotted grey one. "Not yet" quotes are placed first, so they win when two quotes overlap;
+// an overlapping quote shares the mark that is already there.
 function drawAnnotated(text, items) {
   const spans = [];
-  const ordered = [...items.filter((i) => !i.met), ...items.filter((i) => i.met)];
-  for (const item of ordered) {
+  for (const item of items) {
     const found = findSpan(text, item.quote);
     if (!found) continue;
     const [start, end] = found;
     const overlap = spans.find((s) => start < s.end && end > s.start);
     if (overlap) overlap.keys.push(item.key);
-    else spans.push({ start, end, className: item.met ? "met" : "notyet", keys: [item.key] });
+    else spans.push({ start, end, className: item.kind, keys: [item.key] });
   }
   spans.sort((a, b) => a.start - b.start);
   fillMarked(annotated, text, spans);
 }
 
-// Lights up a note and its highlight together.
+// Lights up a feedback item and its words in my text together.
 function link(key, on) {
-  document.querySelectorAll('mark[data-k~="' + key + '"], .note[data-k="' + key + '"]').forEach((node) => node.classList.toggle("focus", on));
+  document.querySelectorAll('mark[data-k~="' + key + '"], .item[data-k="' + key + '"]').forEach((node) => node.classList.toggle("focus", on));
 }
 
-// The hint ladder under one note: "Get a hint", then "Next hint", one rung at a time.
+// ---- Drawing the feedback ----
+
+// The hint ladder under one item: "Get a hint", then "Next hint", one rung at a time.
 // The server picks the item and words the hint; the hint is added as plain text.
 function drawHints(body) {
   const list = make("ol", "hints");
-  const button = make("button", "hint-btn", "Get a hint");
-  button.type = "button";
+  const hintButton = button("Get a hint", "hint-btn");
   const status = make("p", "hint-status");
   status.setAttribute("role", "status");
   let rung = 1;
 
-  button.addEventListener("click", async () => {
-    const label = button.textContent;
-    button.disabled = true;
-    button.textContent = "Getting a hint...";
+  hintButton.addEventListener("click", async () => {
+    const label = hintButton.textContent;
+    hintButton.disabled = true;
+    hintButton.textContent = "Getting a hint...";
     status.textContent = "";
     try {
       const data = await api("/api/today/hint", { taskId, rung });
@@ -323,234 +352,278 @@ function drawHints(body) {
       hint.append(make("span", "hint-label", "Hint " + data.rung + " of " + HINT_NAMES.length + ": " + HINT_NAMES[data.rung - 1]), data.hint);
       list.append(hint);
       rung = data.rung + 1;
-      button.textContent = "Next hint";
+      hintButton.textContent = "Next hint";
       if (data.lastRung) {
-        button.hidden = true;
+        hintButton.hidden = true;
         hint.focus(); // the button is gone, so keep the keyboard on the newest hint
       }
     } catch (error) {
       status.textContent = error.message;
-      button.textContent = label;
+      hintButton.textContent = label;
     } finally {
-      button.disabled = false;
+      hintButton.disabled = false;
     }
   });
-  body.append(list, button, status);
+  body.append(list, hintButton, status);
 }
 
-function drawNote(list, item) {
-  const note = make("li", "note");
-  note.dataset.k = item.key;
-  note.tabIndex = 0;
-  const icon = make("span", "mark-icon " + (item.met ? "met" : "notyet"), item.met ? "✓" : "");
-  icon.setAttribute("aria-hidden", "true");
+// One feedback item: a mark (open plum circle, or a small grey dot), a plain title, the
+// reason, "How to fix:" and an example on another topic.
+function drawItem(list, item, dot) {
+  const node = make("li", "item");
+  node.dataset.k = item.key;
+  node.tabIndex = 0;
+  const mark = make("span", "dot " + dot);
+  mark.setAttribute("aria-hidden", "true");
   const body = make("div");
-  const name = make("p", "note-name", item.name);
-  name.append(make("span", "sr-only", item.met ? ": met" : ": not yet"));
-  body.append(name, make("p", "note-why", item.why));
-  if (item.quote) body.append(make("p", "note-quote", "“" + item.quote + "”"));
-  // A "not yet" teaches: what to do, and an example on another topic.
-  if (!item.met && item.fix) body.append(make("p", "note-fix", item.fix));
-  if (!item.met && item.example) {
-    const example = make("p", "note-example");
-    example.append(make("span", "note-example-label", "Example on another topic: "), item.example);
+  body.append(make("h3", "", item.name));
+  if (item.why) body.append(make("p", "why", item.why));
+  if (item.fix) {
+    const fix = make("p", "fix");
+    fix.append(make("b", "", "How to fix:"), " " + item.fix);
+    body.append(fix);
+  }
+  if (item.example) {
+    const example = make("p", "example");
+    example.append(make("span", "", "Example on another topic"), make("q", "", item.example));
     body.append(example);
   }
   if (item.hints) drawHints(body);
-  note.append(icon, body);
-  for (const [type, on] of [["mouseenter", true], ["mouseleave", false], ["focus", true], ["blur", false]]) {
-    note.addEventListener(type, () => link(item.key, on));
+  node.append(mark, body);
+  for (const [type, on] of [["mouseenter", true], ["mouseleave", false], ["focusin", true], ["focusout", false]]) {
+    node.addEventListener(type, () => link(item.key, on));
   }
-  list.append(note);
+  list.append(node);
 }
 
-// The C1 version of my writing: the text with each change highlighted, then every change
-// with its reason. c1 = { text, changes: [{ from, to, why }] }. Added as plain text.
-function drawC1(c1) {
-  const box = make("div", "c1-version");
-  const text = make("p", "model");
-  const spans = (c1.changes || [])
-    .map((change) => findSpan(c1.text, change.to))
-    .filter(Boolean)
-    .sort((a, b) => a[0] - b[0])
-    .filter((span, i, all) => i === 0 || span[0] >= all[i - 1][1])
-    .map(([start, end]) => ({ start, end }));
-  fillMarked(text, c1.text, spans);
-  box.append(make("p", "notes-label", "Your writing at C1"), text);
+// A labelled group of items ("Fix these first", "Also check").
+function drawGroup(label, items, dot, quietLines = []) {
+  const group = make("div", "group");
+  group.append(make("p", "label", label));
+  const list = make("ul", "items");
+  items.forEach((item) => drawItem(list, item, dot));
+  group.append(list);
+  for (const line of quietLines) group.append(make("p", "quiet-note", line));
+  return group;
+}
 
-  if (c1.changes && c1.changes.length > 0) {
-    const list = make("ul", "notes c1-changes");
-    for (const change of c1.changes) {
-      const item = make("li", "c1-change");
-      const words = make("p", "note-name");
-      words.append(make("s", "", change.from), " → ", change.to);
-      item.append(words, make("p", "note-why", change.why));
-      list.append(item);
+// "✓ 3 of 4 points met", folded. Open: the met points with their short reason.
+function drawMetRow(points) {
+  const met = points.filter((p) => p.met);
+  const row = make("details", "met-row");
+  const summary = make("summary");
+  const tick = make("span", "tick-mark", "✓");
+  tick.setAttribute("aria-hidden", "true");
+  summary.append(tick, met.length + " of " + points.length + " points met", make("span", "chev", "Show"));
+  const list = make("ul", "met-list");
+  for (const point of met) {
+    const li = make("li");
+    li.append(make("b", "", point.name + "."), " " + point.why);
+    list.append(li);
+  }
+  row.append(summary, list);
+  row.addEventListener("toggle", () => {
+    summary.querySelector(".chev").textContent = row.open ? "Hide" : "Show";
+  });
+  return row;
+}
+
+// The C1 version of my writing: "Yours" with the changed parts struck through, the C1 version
+// with the new parts marked, both with numbers, then the numbered list of changes.
+// c1 = { text, changes: [{ from, to, why }] }; mine = the writing that was checked.
+function drawC1(c1, mine, label) {
+  const box = make("section", "c1-version");
+  box.setAttribute("aria-label", "A C1 version of your writing");
+  box.append(make("p", "label", label), make("h2", "", "How a C1 writer might write it"));
+
+  // Numbered in the order the changes appear in my writing.
+  const changes = (Array.isArray(c1.changes) ? c1.changes : [])
+    .map((change) => ({ ...change, at: findSpan(mine, change.from) }))
+    .sort((a, b) => (a.at ? a.at[0] : Infinity) - (b.at ? b.at[0] : Infinity))
+    .map((change, i) => ({ ...change, n: i + 1 }));
+  const numbered = (text, field, tag) => {
+    const spans = [];
+    for (const change of changes) {
+      const at = findSpan(text, change[field]);
+      if (at && !spans.some((s) => at[0] < s.end && at[1] > s.start)) spans.push({ start: at[0], end: at[1], tag, n: change.n });
+    }
+    return spans.sort((a, b) => a.start - b.start);
+  };
+
+  const compare = make("div", "compare");
+  const yours = make("div", "version mine");
+  const yoursText = make("p", "t");
+  fillMarked(yoursText, mine, numbered(mine, "from", "del"));
+  yours.append(make("p", "small", "Yours"), yoursText);
+  const better = make("div", "version c1");
+  const betterText = make("p", "t");
+  fillMarked(betterText, c1.text, numbered(c1.text, "to", "ins"));
+  better.append(make("p", "small", "C1 version"), betterText);
+  compare.append(yours, better);
+  box.append(compare);
+
+  if (changes.length > 0) {
+    const list = make("ol", "changes");
+    for (const change of changes) {
+      const li = make("li", "c1-change");
+      li.append(make("span", "num", String(change.n)));
+      const words = make("span", "ft");
+      words.append(make("s", "", change.from), " → ", make("ins", "", change.to));
+      li.append(words, make("p", "", change.why || ""));
+      list.append(li);
     }
     box.append(list);
   }
-  verdictBox.append(box);
+  return box;
+}
+
+// The buttons at the end of the feedback, with an optional small line under them.
+function drawNext(buttons, line) {
+  const next = make("div", "next");
+  const row = make("div", "btns");
+  row.append(...buttons);
+  next.append(row);
+  if (line) next.append(make("p", "small", line));
+  return next;
 }
 
 // "Show me a C1 version": before my last try, I can ask for it. The task then closes (no more
 // checks, it stays not passed), and the main button starts the skill again on a new topic.
-function drawRevealOffer() {
-  const offer = make("div", "reveal");
-  const button = make("button", "btn quiet", "Show me a C1 version");
-  button.type = "button";
-  const status = make("p", "reveal-status");
-  status.setAttribute("role", "status");
-  offer.append(
-    make("p", "word-note", "Stuck? See a C1 version of your writing. This task then closes, and you try the skill again on a new topic."),
-    button,
-    status
-  );
-
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    button.textContent = "Opening...";
-    status.textContent = "";
-    try {
-      const data = await api("/api/today/reveal", { taskId });
-      offer.remove();
-      el("revise").hidden = true;
-      verdictBox.querySelectorAll(".hint-btn").forEach((node) => (node.hidden = true));
-      drawC1(data.c1Version);
-      const next = make("div", "next");
-      const again = make("button", "btn", "Try it on a new topic");
-      again.type = "button";
-      again.addEventListener("click", () => load());
-      next.append(again);
-      verdictBox.append(next);
-      again.focus();
-    } catch (error) {
-      status.textContent = error.message;
-      button.disabled = false;
-      button.textContent = "Show me a C1 version";
-    }
-  });
-  verdictBox.append(offer);
-}
-
-// The verdict in the margin.
-// check = { passed, result, wordNote, passDays, secure, triesLeft, hintItem }.
-function drawVerdict(check) {
-  const items = verdictItems(check.result);
-  for (const item of items) item.hints = item.key === "c-" + check.hintItem;
-  const lastTry = !check.passed && check.triesLeft === 0;
-  const others = otherItems(check.result);
-  verdictBox.textContent = "";
-
-  const stamp = make("div", "stamp");
-  stamp.append(make("span", "stamp-word " + (check.passed ? "met" : "notyet"), check.passed ? "Meets C1" : "Not yet"));
-  verdictBox.append(stamp, make("p", "why", check.result.summary));
-
-  if (check.passed) {
-    const progress = check.secure
-      ? "This skill is now secure."
-      : "One more pass on another day makes this skill secure.";
-    verdictBox.append(make("p", "stamp-sub", progress));
-  } else {
-    const met = items.filter((i) => i.met).length;
-    const open = items.length - met;
-    const next = lastTry
-      ? " That was your last try, so this task stays not passed."
-      : " Fix the open point" + (open === 1 ? "" : "s") + " yourself, then check again.";
-    verdictBox.append(make("p", "stamp-sub", met + " of " + items.length + " met." + next));
-  }
-
-  const notes = make("ul", "notes");
-  items.forEach((item) => drawNote(notes, item));
-  verdictBox.append(notes);
-
-  if (others.length > 0) {
-    verdictBox.append(make("p", "notes-label", "Also worth fixing"));
-    const more = make("ul", "notes");
-    others.forEach((item) => drawNote(more, item));
-    verdictBox.append(more);
-  }
-
-  // Length and double spaces are only quiet notes, never a reason for "not yet".
-  if (check.wordNote) verdictBox.append(make("p", "word-note", check.wordNote.note));
-  for (const thing of smallThings(check.result).filter((t) => !t.blocking)) {
-    verdictBox.append(make("p", "word-note", thing.title + ": " + thing.howToFix));
-  }
-
-  // The C1 version of my writing: shown after a pass or the last try (the server only sends
-  // it then). Before that, I can ask for it, which closes the task.
-  if (check.result.c1_version) {
-    drawC1(check.result.c1_version);
-  } else if (!check.passed && !lastTry && check.c1Available) {
-    drawRevealOffer();
-  }
-
-  // Every try used: the model again, to compare, then move on.
-  if (lastTry) {
-    const again = make("div", "model-again");
-    const text = make("p", "model");
-    const topicLine = make("p", "model-topic");
-    drawModel(text, topicLine);
-    const next = make("div", "next");
-    const moveOn = make("button", "btn", "Move on");
-    moveOn.type = "button";
-    moveOn.addEventListener("click", () => load());
-    next.append(moveOn);
-    again.append(
-      make("p", "notes-label", "Compare with the model"),
-      text,
-      topicLine,
-      make("p", "stamp-sub", "This skill comes back on another day, on a new topic."),
-      next
+async function reveal(revealButton, status) {
+  revealButton.disabled = true;
+  revealButton.textContent = "Opening...";
+  status.textContent = "";
+  try {
+    const data = await api("/api/today/reveal", { taskId });
+    const mine = draft.value;
+    feedback.textContent = "";
+    fillMarked(annotated, mine, []); // the task is over: no more marks to fix
+    const again = button("Try it on a new topic", "btn", () => load());
+    feedback.append(
+      drawC1(data.c1Version, mine, "Learn from a stronger version"),
+      drawNext([again], null),
     );
-    verdictBox.append(again);
+    feedback.querySelector(".next").prepend(make("p", "", "Now write one on a new topic to make it stick."));
+    again.focus({ preventScroll: true });
+    feedback.querySelector(".c1-version").scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+  } catch (error) {
+    status.textContent = error.message;
+    revealButton.disabled = false;
+    revealButton.textContent = "Show me a C1 version";
   }
-
-  if (check.passed) {
-    const next = make("div", "next");
-    const nextButton = make("button", "btn", "Next skill");
-    nextButton.type = "button";
-    nextButton.addEventListener("click", () => load());
-    const doneButton = make("button", "btn quiet", "Done for today");
-    doneButton.type = "button";
-    doneButton.addEventListener("click", () => showRest("Done for today", "Your next task will be here when you come back."));
-    next.append(nextButton, doneButton);
-    verdictBox.append(next);
-  }
-
-  drawAnnotated(draft.value, [...items, ...others]);
 }
 
-// Shows the checked state: my text with highlights, the verdict, the folded skill card.
+// The feedback under the composer.
+// check = { passed, result, wordNote, secure, triesLeft, hintItem, c1Available }.
+function drawFeedback(check) {
+  const result = check.result || {};
+  const points = judgedPoints(result);
+  for (const point of points) point.hints = point.key === "c-" + check.hintItem;
+  const others = otherItems(result);
+  const blocking = smallThings(result).filter((t) => t.blocking);
+  const quiet = [
+    ...smallThings(result).filter((t) => !t.blocking).map((t) => t.title + ": " + t.howToFix),
+    ...(check.wordNote && check.wordNote.note ? [check.wordNote.note] : []),
+  ];
+  const lastTry = !check.passed && check.triesLeft === 0;
+  const word = piece();
+  feedback.textContent = "";
+
+  // 1. The verdict.
+  const verdict = make("div", "verdict-box " + (check.passed ? "met" : "notyet"));
+  verdict.append(make("span", "verdict-word", check.passed ? "Meets C1" : "Not yet"));
+  if (result.summary) verdict.append(make("p", "", result.summary));
+  if (check.passed) {
+    verdict.append(make("p", "small", check.secure ? "This skill is now secure." : "One more pass on another day makes this skill secure."));
+  } else if (lastTry) {
+    verdict.append(make("p", "small", "That was your last try, so this task stays not passed."));
+  }
+  feedback.append(verdict);
+
+  // After a pass, the C1 version comes right under the verdict.
+  if (check.passed && result.c1_version) feedback.append(drawC1(result.c1_version, draft.value, "An even stronger version"));
+
+  // 2. Fix these first: the points that stop the pass, in the skill's order (so the first one
+  // is the one the hints are about), then off topic, then the small things code found.
+  const toFix = [
+    ...points.filter((p) => !p.met && p.key !== "topic"),
+    ...points.filter((p) => !p.met && p.key === "topic"),
+    ...blocking.map((t) => ({ key: "s-" + t.id, name: t.title, met: false, quote: "", why: t.howToFix, fix: "", example: "" })),
+  ];
+  if (toFix.length > 0) feedback.append(drawGroup("Fix these first", toFix, "bad", quiet));
+  else quiet.forEach((line) => feedback.append(make("p", "quiet-note", line)));
+
+  // 3. Also check: the other issues.
+  if (others.length > 0) feedback.append(drawGroup("Also check", others, "flag"));
+
+  // 4. The met points, folded into one row.
+  if (points.some((p) => p.met)) feedback.append(drawMetRow(points));
+
+  // 5. What comes next.
+  if (check.passed) {
+    const nextSkill = button("Next skill", "btn", () => load());
+    const done = button("Done for today", "btn quiet", () => showRest("Done for today", "Your next task will be here when you come back."));
+    feedback.append(drawNext([nextSkill, done], null));
+  } else if (lastTry) {
+    // Every try used: the C1 version and the model, to compare, then move on.
+    if (result.c1_version) feedback.append(drawC1(result.c1_version, draft.value, "Learn from a stronger version"));
+    const again = make("section", "model-again");
+    const text = make("p", "model");
+    const topicLine = make("p", "small");
+    drawModel(text, topicLine);
+    again.append(make("p", "label", "Compare with the model"), text, topicLine);
+    feedback.append(again, drawNext([button("Move on", "btn", () => load())], "This skill comes back on another day, on a new topic."));
+  } else {
+    const revise = button("Revise my " + word, "btn", () => {
+      showWriting();
+      draft.focus();
+      draft.setSelectionRange(draft.value.length, draft.value.length);
+    });
+    revise.id = "revise";
+    const buttons = [revise];
+    const status = make("p", "reveal-status");
+    status.setAttribute("role", "status");
+    let line = "Try " + tries + " of " + maxTries() + ".";
+    if (check.c1Available) {
+      const show = button("Show me a C1 version", "btn quiet");
+      show.addEventListener("click", () => reveal(show, status));
+      buttons.push(show);
+      line += " Seeing the C1 version ends this task, and you practise on a new topic instead.";
+    }
+    const next = drawNext(buttons, Number.isInteger(tries) && tries > 0 ? line : null);
+    next.append(status);
+    feedback.append(next);
+  }
+
+  drawAnnotated(draft.value, [
+    ...points.filter((p) => !p.met).map((p) => ({ ...p, kind: "bad" })),
+    ...others.map((o) => ({ ...o, kind: "flag" })),
+  ]);
+}
+
+// Shows the checked state: my text with highlights in the composer, the feedback under it.
 function showChecked(check) {
-  drawVerdict(check);
+  passed = Boolean(check.passed);
+  drawFeedback(check);
   draft.hidden = true;
   annotated.hidden = false;
   el("check").hidden = true;
-  el("revise").hidden = check.passed || check.triesLeft === 0;
-  foldSkill(true);
+  el("skill-more").open = false;
   updateCount();
 }
 
 // Back to writing, with my text kept, to fix it myself.
 function showWriting() {
-  verdictBox.textContent = "";
+  feedback.textContent = "";
   annotated.hidden = true;
   draft.hidden = false;
   el("check").hidden = false;
-  el("revise").hidden = true;
-  foldSkill(false);
   updateCount();
   growDraft();
 }
 
-el("revise").addEventListener("click", () => {
-  showWriting();
-  draft.focus();
-  draft.setSelectionRange(draft.value.length, draft.value.length);
-});
-
 el("check").addEventListener("click", async () => {
-  const button = el("check");
+  const checkButton = el("check");
   const text = draft.value;
   showMessage("");
   if (countWords(text) === 0) {
@@ -558,9 +631,9 @@ el("check").addEventListener("click", async () => {
     draft.focus();
     return;
   }
-  const label = button.textContent;
-  button.disabled = true;
-  button.textContent = "Checking...";
+  const label = checkButton.textContent;
+  checkButton.disabled = true;
+  checkButton.textContent = "Checking...";
   try {
     const check = await api("/api/today/check", { skillId: page.skill.id, topic, text, taskId });
     taskId = check.taskId;
@@ -569,17 +642,19 @@ el("check").addEventListener("click", async () => {
     showChecked(check);
     // Same text as the last check: the server showed the saved result (no try used).
     if (check.reused) showMessage("Your text has not changed since the last check, so this is the same result. No try was used.");
+    const box = feedback.querySelector(".verdict-box");
+    if (box) box.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
   } catch (error) {
     showMessage(error.message);
   } finally {
-    button.disabled = false;
-    button.textContent = label;
+    checkButton.disabled = false;
+    checkButton.textContent = label;
   }
 });
 
 // ---- Loading the page ----
 
-// A calm full-width message instead of the task (done for today, nothing left, ladder done).
+// A calm message instead of the task (done for today, nothing left, ladder done).
 function showRest(title, text) {
   el("grid").hidden = true;
   el("rest-title").textContent = title;
@@ -612,20 +687,22 @@ async function load() {
   topic = page.topic;
   taskId = page.open ? page.open.taskId : null;
   tries = page.open ? page.open.tries : 0;
+  passed = false;
 
-  const piece = PIECE[page.stage.stage];
+  const word = piece();
   const [min, max] = page.stage.words;
-  el("task-meta").textContent = page.stage.shape.charAt(0).toUpperCase() + page.stage.shape.slice(1) + ", " + min + " to " + max + " words";
-  el("check").textContent = "Check my " + piece;
-  el("revise").textContent = "Revise my " + piece;
-  draft.placeholder = "Write your " + piece + " here.";
+  el("task-meta").textContent = "Your task: " + page.stage.shape + ", " + min + " to " + max + " words";
+  el("draft-label").textContent = "Your " + word;
+  el("check").textContent = "Check my " + word;
+  draft.placeholder = "Write your " + word + " here.";
   document.body.dataset.stage = page.stage.stage;
 
   drawSkill();
+  el("skill-more").open = window.matchMedia(WIDE_SCREEN).matches;
   drawTask(page.taskText);
   draft.value = page.open ? page.open.text : "";
 
-  // A task I started today comes back as I left it: checked, with its verdict and hints.
+  // A task I started today comes back as I left it: checked, with its feedback and hints.
   const open = page.open;
   if (open && open.result) {
     showChecked({ passed: false, result: open.result, wordNote: null, triesLeft: open.triesLeft, hintItem: open.hintItem, c1Available: open.c1Available });

@@ -40,6 +40,14 @@ test("double spaces are only a quiet note, never a block", () => {
   assert.strictEqual(hasBlockingSmallThing(things), false);
 });
 
+test("the double-space fix names the word before it", () => {
+  const [thing] = findSmallThings("The rise of  the internet has changed work.");
+  assert.strictEqual(thing.howToFix, "Remove the double space after “of”.");
+  // Punctuation after the word is left out of the name.
+  const [comma] = findSmallThings("At home,  people work longer hours.");
+  assert.strictEqual(comma.howToFix, "Remove the double space after “home”.");
+});
+
 test("line breaks between paragraphs are not double spaces", () => {
   assert.deepStrictEqual(ids("First paragraph.\n\nSecond paragraph."), []);
   assert.deepStrictEqual(ids("First paragraph.\r\n\r\nSecond paragraph."), []);
