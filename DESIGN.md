@@ -47,6 +47,7 @@ Soft versions (`--marker-soft`, `--notyet-soft`) are the same colors with transp
 - **Hint ladder:** "Get a hint", then "Next hint". Each rung is labelled "Hint 2 of 4: Name it".
 - **Skill card:** title, can-do line, model text with its key words highlighted, the model's topic, tip, useful-language chips. After a check it folds to the title and a "Show the model and tips" link.
 - **Topic controls:** two quiet text buttons under the task, "Different topic" and "My own topic". They disappear once the writing is checked.
+- **Topic words:** a quiet "Words for this topic" disclosure under the task, closed by default. Open: a two-column list (one column on phones) of phrase in Literata and its meaning in small pencil text, each with the same save control as phrase chips.
 - **Phrase chip:** round outline chip in Literata. Savable chips have a small "+" and turn into a filled chip with a tick when saved ("Saved to your word bank" appears briefly under the chips; no pop-up).
 - **Word upgrade:** a quiet note at the end of the verdict: the vague word from my text, the C1 alternative, its meaning, and a "Save to word bank" button.
 - - **Loading:** the button itself says "Checking..." and is disabled. No spinners covering the page.
