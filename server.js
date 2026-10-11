@@ -9,6 +9,7 @@ require("./db"); // opens the database and creates the tables
 const { analyzeEssay, AnalysisError } = require("./analyze");
 const { askSmallModel } = require("./hint-ai");
 const { handleGuidedFixRoute } = require("./guided-fix-routes");
+const { handlePracticeRoute } = require("./practice-routes");
 
 const { saveAnalysisEvents, getLedger, exportLedger, importLedger } = require("./ledger-store");
 
@@ -109,6 +110,8 @@ const server = http.createServer((request, response) => {
   }
 
   if (handleGuidedFixRoute(request, response, urlPath, readBody, ai)) return;
+
+  if (handlePracticeRoute(request, response, urlPath, readBody, ai)) return;
 
   if (request.method === "POST" && urlPath === "/api/import") {
     handleImport(request, response);

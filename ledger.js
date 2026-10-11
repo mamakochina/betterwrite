@@ -45,7 +45,9 @@ function sortByDate(events) {
 // Status for ONE pattern's events.
 function computeStatus(events, now = new Date()) {
   events.forEach(checkEvent);
-  const sorted = sortByDate(events);
+  // A wrong answer in practice is part of learning, so it never counts as a relapse
+  // or as a recent error. Only mistakes in free writing do.
+  const sorted = sortByDate(events.filter((event) => !(event.source === "practice" && event.outcome === "error")));
   const nowMs = new Date(now).getTime();
   const isRecent = (event) => nowMs - new Date(event.date).getTime() < RECENT_DAYS * DAY_MS;
 
@@ -109,7 +111,11 @@ function summarize(events, now = new Date()) {
 
   const rows = [];
   for (const [pattern, patternEvents] of byPattern) {
-    const sorted = sortByDate(patternEvents);
+    const allSorted = sortByDate(patternEvents);
+    // The numbers, last seen date and examples describe real writing. Practice answers
+    // only feed the status (and are counted separately). If there is no real writing, show all.
+    const realWriting = allSorted.filter((event) => event.source === "free_writing");
+    const sorted = realWriting.length > 0 ? realWriting : allSorted;
     const count = (outcome) => sorted.filter((event) => event.outcome === outcome).length;
 
     // Up to 2 different example sentences, newest errors first, then anything else.
@@ -127,8 +133,9 @@ function summarize(events, now = new Date()) {
       opportunities: count("error") + count("correct"),
       correct: count("correct"),
       avoided: count("avoided"),
+      practiceCorrect: allSorted.filter((e) => e.source === "practice" && e.outcome === "correct").length,
       lastSeen: sorted[sorted.length - 1].date,
-      status: computeStatus(sorted, now),
+      status: computeStatus(allSorted, now),
       examples,
     });
   }

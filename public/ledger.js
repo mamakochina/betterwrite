@@ -39,6 +39,10 @@ function showLedger(rows) {
     }
     card.appendChild(list);
 
+    // Only patterns that are still Learning offer the lesson and quiz.
+
+    if (row.status === "Learning") addPractice(card, row.pattern);
+
     patternsBox.appendChild(card);
   }
 }
