@@ -1,0 +1,224 @@
+// Tests for the curriculum loader and its checks (curriculum.js).
+// Each test starts from a fresh copy of the real files and breaks one thing.
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, CurriculumError } = require("../curriculum");
+
+const ROOT = path.join(__dirname, "..");
+const readReal = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
+const REAL = {
+  curriculum: readReal("curriculum/C1.json"),
+  coreWords: readReal("vocab/C1.json"),
+  topicWords: readReal("vocab/topics-C1.json"),
+};
+
+// Fresh copies, so one test's changes never leak into another.
+const curriculumCopy = () => structuredClone(REAL.curriculum);
+const coreWordsCopy = () => structuredClone(REAL.coreWords);
+const topicWordsCopy = () => structuredClone(REAL.topicWords);
+const skillIds = REAL.curriculum.skills.map((s) => s.id);
+const taskTopics = REAL.curriculum.skills.flatMap((s) => s.topics);
+
+// Passes when at least one problem contains the given text.
+function assertProblem(problems, text) {
+  assert.ok(problems.some((p) => p.includes(text)), `expected a problem with "${text}", got:\n${problems.join("\n")}`);
+}
+
+// ---- The real files ----
+
+test("the real files load with no problems", () => {
+  const { curriculum, coreWords, topicWords } = loadCurriculum();
+  assert.strictEqual(curriculum.level, "C1");
+  assert.ok(coreWords.items.length > 0);
+  assert.ok(Object.keys(topicWords.topics).length > 0);
+});
+
+test("the real curriculum has 19 skills: 6, 4, 3, 3, 3 per stage", () => {
+  const perStage = [1, 2, 3, 4, 5].map((n) => REAL.curriculum.skills.filter((s) => s.stage === n).length);
+  assert.deepStrictEqual(perStage, [6, 4, 3, 3, 3]);
+});
+
+test("the real word bank has 65 phrases in 10 groups, and 95 topics have words", () => {
+  assert.strictEqual(REAL.coreWords.items.length, 65);
+  assert.strictEqual(REAL.coreWords.groups.length, 10);
+  assert.strictEqual(Object.keys(REAL.topicWords.topics).length, 95);
+});
+
+// ---- Curriculum checks ----
+
+test("a missing skill field is reported with the skill id", () => {
+  const c = curriculumCopy();
+  delete c.skills[0].tip;
+  assertProblem(checkCurriculum(c), `skill ${c.skills[0].id}: "tip" is missing`);
+});
+
+test("a missing accuracy line is reported", () => {
+  const c = curriculumCopy();
+  c.accuracy = "  ";
+  assertProblem(checkCurriculum(c), '"accuracy" is missing');
+});
+
+test("a task without {topic} is reported", () => {
+  const c = curriculumCopy();
+  c.skills[2].task = "Write one sentence about anything.";
+  assertProblem(checkCurriculum(c), "the task has no {topic}");
+});
+
+test("a checklist with 1 or 6 items is reported", () => {
+  const c = curriculumCopy();
+  c.skills[0].checklist = c.skills[0].checklist.slice(0, 1);
+  const item = c.skills[1].checklist[0];
+  c.skills[1].checklist = [1, 2, 3, 4, 5, 6].map((n) => ({ id: item.id + n, text: item.text }));
+  const problems = checkCurriculum(c);
+  assertProblem(problems, "found 1");
+  assertProblem(problems, "found 6");
+});
+
+test("two checklist items with the same id are reported", () => {
+  const c = curriculumCopy();
+  c.skills[0].checklist[1].id = c.skills[0].checklist[0].id;
+  assertProblem(checkCurriculum(c), "is used twice");
+});
+
+test("a skill id used twice is reported", () => {
+  const c = curriculumCopy();
+  c.skills[1].id = c.skills[0].id;
+  assertProblem(checkCurriculum(c), "the id is used twice");
+});
+
+test("an unknown stage is reported", () => {
+  const c = curriculumCopy();
+  c.skills[0].stage = 9;
+  assertProblem(checkCurriculum(c), '"stage" 9 is not one of the stages');
+});
+
+test("a skill out of teaching order is reported", () => {
+  const c = curriculumCopy();
+  const last = c.skills.pop(); // a stage 5 skill
+  c.skills.unshift(last);
+  assertProblem(checkCurriculum(c), "file order is teaching order");
+});
+
+test("wrong word limits on a stage are reported", () => {
+  const c = curriculumCopy();
+  c.stages[2].words = [130, 80];
+  assertProblem(checkCurriculum(c), 'stage 3: "words" should be [min, max]');
+});
+
+test("an unknown pattern tag is reported", () => {
+  const c = curriculumCopy();
+  c.skills[0].patterns.push("bad_spelling");
+  assertProblem(checkCurriculum(c), '"bad_spelling" is not a pattern');
+});
+
+test("a model topic that is also a task topic is reported", () => {
+  const c = curriculumCopy();
+  c.skills[0].model.topic = "Fast Fashion"; // a task topic of skill 1, other capitals
+  assertProblem(checkCurriculum(c), "is also a task topic");
+});
+
+test("a model text outside the stage word limits is reported", () => {
+  const c = curriculumCopy();
+  c.skills[0].model.text = "Too short.";
+  assertProblem(checkCurriculum(c), "the model has 2 words, stage 1 needs 8-50");
+});
+
+test("a skill with 4 topics, or a topic used twice, is reported", () => {
+  const c = curriculumCopy();
+  c.skills[0].topics.pop();
+  c.skills[2].topics[0] = c.skills[1].topics[0];
+  const problems = checkCurriculum(c);
+  assertProblem(problems, `skill ${c.skills[0].id}: "topics" should be a list of 5`);
+  assertProblem(problems, `the topic "${c.skills[1].topics[0]}" is used twice`);
+});
+
+test("a stage with no skills is reported", () => {
+  const c = curriculumCopy();
+  c.skills = c.skills.filter((s) => s.stage !== 4);
+  assertProblem(checkCurriculum(c), "stage 4: has no skills");
+});
+
+// ---- Core word bank checks ----
+
+test("a word group linked to a skill that does not exist is reported", () => {
+  const w = coreWordsCopy();
+  w.groups[0].skills.push("c1-no-such-skill");
+  assertProblem(checkCoreWords(w, skillIds), '"c1-no-such-skill" is not a skill in the curriculum');
+});
+
+test("a word group with no skills is reported", () => {
+  const w = coreWordsCopy();
+  w.groups[0].skills = [];
+  assertProblem(checkCoreWords(w, skillIds), "should list at least one skill id");
+});
+
+test("a phrase with a missing meaning, or in an unknown group, is reported", () => {
+  const w = coreWordsCopy();
+  delete w.items[0].meaning;
+  w.items[1].group = "nowhere";
+  const problems = checkCoreWords(w, skillIds);
+  assertProblem(problems, '"meaning" is missing');
+  assertProblem(problems, '"nowhere" is not one of the groups');
+});
+
+test("the same phrase twice is reported", () => {
+  const w = coreWordsCopy();
+  w.items[1].phrase = w.items[0].phrase.toUpperCase();
+  assertProblem(checkCoreWords(w, skillIds), "is in the list twice");
+});
+
+// ---- Topic word checks ----
+
+test("a task topic with 5 words is reported", () => {
+  const t = topicWordsCopy();
+  t.topics[taskTopics[0]].pop();
+  assertProblem(checkTopicWords(t, taskTopics), `"${taskTopics[0]}": should have 6 words, found 5`);
+});
+
+test("a task topic with no words is reported", () => {
+  const t = topicWordsCopy();
+  delete t.topics[taskTopics[3]];
+  assertProblem(checkTopicWords(t, taskTopics), `"${taskTopics[3]}": missing`);
+});
+
+test("a topic in the words file that is not a task topic is reported", () => {
+  const t = topicWordsCopy();
+  t.topics["space travel"] = t.topics[taskTopics[0]];
+  assertProblem(checkTopicWords(t, taskTopics), '"space travel": not a task topic');
+});
+
+// ---- The loader ----
+
+// Writes the three files into a temporary folder, so loadCurriculum() can read them.
+function writeFolder({ curriculum, coreWords, topicWords }) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "betterwrite-curriculum-"));
+  fs.mkdirSync(path.join(root, "curriculum"));
+  fs.mkdirSync(path.join(root, "vocab"));
+  fs.writeFileSync(path.join(root, "curriculum/C1.json"), curriculum);
+  fs.writeFileSync(path.join(root, "vocab/C1.json"), coreWords);
+  fs.writeFileSync(path.join(root, "vocab/topics-C1.json"), topicWords);
+  return root;
+}
+
+test("the loader lists every problem from all three files at once", () => {
+  const c = curriculumCopy();
+  c.skills[0].task = "No topic here.";
+  const w = coreWordsCopy();
+  w.groups[0].skills.push("c1-no-such-skill");
+  const t = topicWordsCopy();
+  delete t.topics[taskTopics[0]];
+  const root = writeFolder({ curriculum: JSON.stringify(c), coreWords: JSON.stringify(w), topicWords: JSON.stringify(t) });
+  assert.throws(() => loadCurriculum(root), (error) => {
+    assert.ok(error instanceof CurriculumError);
+    assert.strictEqual(error.problems.length, 3);
+    return true;
+  });
+});
+
+test("broken JSON gives a message with the file name", () => {
+  const root = writeFolder({ curriculum: "{ not json", coreWords: "{}", topicWords: "{}" });
+  assert.throws(() => loadCurriculum(root), /curriculum\/C1\.json: could not be read/);
+});

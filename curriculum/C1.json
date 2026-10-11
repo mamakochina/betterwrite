@@ -480,8 +480,8 @@
         }
       ],
       "model": {
-        "topic": "Working from home",
-        "text": "Working from home saves many employees hours of commuting each week. That said, it can blur the line between work and rest, especially for people without a separate room to work in."
+        "topic": "Open-plan offices",
+        "text": "Open-plan offices make it easier for colleagues to share ideas and ask quick questions. That said, the constant noise can make it hard to concentrate on tasks that need deep focus."
       },
       "task": "Write 2-3 sentences about {topic} where one idea contrasts with or limits another.",
       "topics": [

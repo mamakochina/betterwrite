@@ -1,0 +1,268 @@
+// Loads the curriculum (curriculum/C1.json) and the word bank files (vocab/C1.json,
+// vocab/topics-C1.json), and checks them. Pure code: it only reads files, no database, no AI.
+// Claude writes these files by hand, so the checks catch typos and missing pieces before
+// the app uses them. Every problem is listed at once, so they can all be fixed in one go.
+const fs = require("node:fs");
+const path = require("node:path");
+const { PATTERN_IDS } = require("./patterns");
+
+// Only C1 exists for now. The coach uses it whatever the profile says.
+const LEVEL = "C1";
+
+// The shape the files must have.
+const STAGE_COUNT = 5;
+const TOPICS_PER_SKILL = 5;
+const MIN_CHECKLIST_ITEMS = 2;
+const MAX_CHECKLIST_ITEMS = 5;
+const WORDS_PER_TOPIC = 6;
+
+// An error that carries the full list of problems.
+class CurriculumError extends Error {
+  constructor(problems) {
+    super("The curriculum files have problems:\n- " + problems.join("\n- "));
+    this.problems = problems;
+  }
+}
+
+// A non-empty string.
+function isText(value) {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+// Same rule as countWords() in analyze.js (kept here so this file needs no AI code).
+function countWords(text) {
+  const words = text.trim().split(/\s+/);
+  return words[0] === "" ? 0 : words.length;
+}
+
+// Topics are compared without caring about capital letters or extra spaces.
+function sameText(text) {
+  return text.trim().toLowerCase();
+}
+
+// Adds a problem for each named field that is not a non-empty string.
+function checkTextFields(object, fields, label, problems) {
+  for (const field of fields) {
+    if (!isText(object[field])) problems.push(`${label}: "${field}" is missing or empty`);
+  }
+}
+
+// Checks curriculum/C1.json. Returns a list of problems (empty = all good).
+function checkCurriculum(curriculum) {
+  const problems = [];
+  if (!curriculum || typeof curriculum !== "object") return ["curriculum: the file is not a JSON object"];
+
+  if (curriculum.level !== LEVEL) problems.push(`curriculum: "level" should be "${LEVEL}"`);
+  checkTextFields(curriculum, ["accuracy"], "curriculum", problems);
+
+  // Stages: exactly 5, numbered 1 to 5, each with a name, a shape and [min, max] word limits.
+  const stages = Array.isArray(curriculum.stages) ? curriculum.stages : [];
+  if (stages.length !== STAGE_COUNT) problems.push(`curriculum: there should be ${STAGE_COUNT} stages, found ${stages.length}`);
+  stages.forEach((stage, i) => {
+    const label = `stage ${i + 1}`;
+    if (stage.stage !== i + 1) problems.push(`${label}: "stage" should be ${i + 1}`);
+    checkTextFields(stage, ["name", "shape"], label, problems);
+    const words = stage.words;
+    const goodLimits = Array.isArray(words) && words.length === 2 && words.every((n) => Number.isInteger(n) && n > 0) && words[0] < words[1];
+    if (!goodLimits) problems.push(`${label}: "words" should be [min, max], two whole numbers with min below max`);
+  });
+  const stageByNumber = new Map(stages.map((stage) => [stage.stage, stage]));
+
+  const skills = Array.isArray(curriculum.skills) ? curriculum.skills : [];
+  if (skills.length === 0) problems.push("curriculum: there are no skills");
+
+  // Every task topic in the file, so a model topic can be checked against all of them.
+  const allTopics = new Set();
+  for (const skill of skills) {
+    if (Array.isArray(skill.topics)) skill.topics.filter(isText).forEach((topic) => allTopics.add(sameText(topic)));
+  }
+
+  const seenIds = new Set();
+  const seenTopics = new Set();
+  let lastStage = 0;
+  skills.forEach((skill, i) => {
+    const label = isText(skill.id) ? `skill ${skill.id}` : `skill number ${i + 1}`;
+
+    if (!isText(skill.id)) problems.push(`${label}: "id" is missing or empty`);
+    else if (seenIds.has(skill.id)) problems.push(`${label}: the id is used twice`);
+    else seenIds.add(skill.id);
+
+    // File order is teaching order, so stages may only go up.
+    const stage = stageByNumber.get(skill.stage);
+    if (!stage) problems.push(`${label}: "stage" ${skill.stage} is not one of the stages`);
+    else if (skill.stage < lastStage) problems.push(`${label}: comes after a stage ${lastStage} skill (file order is teaching order)`);
+    else lastStage = skill.stage;
+
+    checkTextFields(skill, ["title", "canDo", "tip"], label, problems);
+
+    if (!Array.isArray(skill.usefulLanguage) || skill.usefulLanguage.length === 0 || !skill.usefulLanguage.every(isText)) {
+      problems.push(`${label}: "usefulLanguage" should be a list of phrases`);
+    }
+
+    // Checklist: 2 to 5 items, each with its own id and a text the AI judges.
+    if (!Array.isArray(skill.checklist)) {
+      problems.push(`${label}: "checklist" is missing`);
+    } else {
+      if (skill.checklist.length < MIN_CHECKLIST_ITEMS || skill.checklist.length > MAX_CHECKLIST_ITEMS) {
+        problems.push(`${label}: the checklist should have ${MIN_CHECKLIST_ITEMS}-${MAX_CHECKLIST_ITEMS} items, found ${skill.checklist.length}`);
+      }
+      const itemIds = new Set();
+      skill.checklist.forEach((item, j) => {
+        const itemLabel = `${label}, checklist item ${j + 1}`;
+        checkTextFields(item, ["id", "text"], itemLabel, problems);
+        if (itemIds.has(item.id)) problems.push(`${itemLabel}: the id "${item.id}" is used twice`);
+        itemIds.add(item.id);
+      });
+    }
+
+    // Model: on a topic that is not a task topic, and inside the stage's word limits.
+    if (!skill.model || typeof skill.model !== "object") {
+      problems.push(`${label}: "model" is missing`);
+    } else {
+      checkTextFields(skill.model, ["topic", "text"], `${label}, model`, problems);
+      if (isText(skill.model.topic) && allTopics.has(sameText(skill.model.topic))) {
+        problems.push(`${label}: the model topic "${skill.model.topic}" is also a task topic`);
+      }
+      if (isText(skill.model.text) && stage && Array.isArray(stage.words)) {
+        const count = countWords(skill.model.text);
+        const [min, max] = stage.words;
+        if (count < min || count > max) problems.push(`${label}: the model has ${count} words, stage ${stage.stage} needs ${min}-${max}`);
+      }
+    }
+
+    if (!isText(skill.task)) problems.push(`${label}: "task" is missing or empty`);
+    else if (!skill.task.includes("{topic}")) problems.push(`${label}: the task has no {topic}`);
+
+    // Topics: exactly 5, and no topic used twice anywhere (topic words are looked up by topic).
+    if (!Array.isArray(skill.topics) || skill.topics.length !== TOPICS_PER_SKILL || !skill.topics.every(isText)) {
+      problems.push(`${label}: "topics" should be a list of ${TOPICS_PER_SKILL} topics`);
+    } else {
+      for (const topic of skill.topics) {
+        if (seenTopics.has(sameText(topic))) problems.push(`${label}: the topic "${topic}" is used twice`);
+        seenTopics.add(sameText(topic));
+      }
+    }
+
+    // Patterns: ledger tags from patterns.js.
+    if (!Array.isArray(skill.patterns)) {
+      problems.push(`${label}: "patterns" should be a list of pattern tags`);
+    } else {
+      for (const pattern of skill.patterns) {
+        if (!PATTERN_IDS.includes(pattern)) problems.push(`${label}: "${pattern}" is not a pattern in patterns.js`);
+      }
+    }
+  });
+
+  for (const stage of stages) {
+    if (!skills.some((skill) => skill.stage === stage.stage)) problems.push(`stage ${stage.stage}: has no skills`);
+  }
+  return problems;
+}
+
+// Checks vocab/C1.json (the core word bank). skillIds = the ids from the curriculum.
+function checkCoreWords(coreWords, skillIds) {
+  const problems = [];
+  if (!coreWords || typeof coreWords !== "object") return ["core words: the file is not a JSON object"];
+  if (coreWords.level !== LEVEL) problems.push(`core words: "level" should be "${LEVEL}"`);
+
+  // Groups: each has an id, a name, and links to real skills.
+  const groups = Array.isArray(coreWords.groups) ? coreWords.groups : [];
+  if (groups.length === 0) problems.push("core words: there are no groups");
+  const groupIds = new Set();
+  groups.forEach((group, i) => {
+    const label = isText(group.id) ? `word group ${group.id}` : `word group number ${i + 1}`;
+    checkTextFields(group, ["id", "name"], label, problems);
+    if (groupIds.has(group.id)) problems.push(`${label}: the id is used twice`);
+    groupIds.add(group.id);
+    if (!Array.isArray(group.skills) || group.skills.length === 0) {
+      problems.push(`${label}: "skills" should list at least one skill id`);
+    } else {
+      for (const id of group.skills) {
+        if (!skillIds.includes(id)) problems.push(`${label}: "${id}" is not a skill in the curriculum`);
+      }
+    }
+  });
+
+  // Items: each phrase once, with a meaning, an example and a real group.
+  const items = Array.isArray(coreWords.items) ? coreWords.items : [];
+  if (items.length === 0) problems.push("core words: there are no phrases");
+  const itemIds = new Set();
+  const phrases = new Set();
+  items.forEach((item, i) => {
+    const label = isText(item.id) ? `phrase ${item.id}` : `phrase number ${i + 1}`;
+    checkTextFields(item, ["id", "phrase", "meaning", "example"], label, problems);
+    if (itemIds.has(item.id)) problems.push(`${label}: the id is used twice`);
+    itemIds.add(item.id);
+    if (isText(item.phrase)) {
+      if (phrases.has(sameText(item.phrase))) problems.push(`${label}: the phrase "${item.phrase}" is in the list twice`);
+      phrases.add(sameText(item.phrase));
+    }
+    if (!groupIds.has(item.group)) problems.push(`${label}: "${item.group}" is not one of the groups`);
+  });
+
+  for (const group of groups) {
+    if (!items.some((item) => item.group === group.id)) problems.push(`word group ${group.id}: has no phrases`);
+  }
+  return problems;
+}
+
+// Checks vocab/topics-C1.json. taskTopics = every task topic in the curriculum.
+// Every task topic needs exactly 6 words, and the file holds no other topics.
+function checkTopicWords(topicWords, taskTopics) {
+  const problems = [];
+  if (!topicWords || typeof topicWords !== "object") return ["topic words: the file is not a JSON object"];
+  if (topicWords.level !== LEVEL) problems.push(`topic words: "level" should be "${LEVEL}"`);
+  const topics = topicWords.topics && typeof topicWords.topics === "object" ? topicWords.topics : {};
+
+  for (const topic of taskTopics) {
+    const label = `topic words for "${topic}"`;
+    const words = topics[topic];
+    if (!Array.isArray(words)) {
+      problems.push(`${label}: missing`);
+      continue;
+    }
+    if (words.length !== WORDS_PER_TOPIC) problems.push(`${label}: should have ${WORDS_PER_TOPIC} words, found ${words.length}`);
+    const phrases = new Set();
+    words.forEach((word, i) => {
+      checkTextFields(word, ["phrase", "meaning"], `${label}, word ${i + 1}`, problems);
+      if (isText(word.phrase) && phrases.has(sameText(word.phrase))) problems.push(`${label}: "${word.phrase}" is in the list twice`);
+      if (isText(word.phrase)) phrases.add(sameText(word.phrase));
+    });
+  }
+
+  for (const topic of Object.keys(topics)) {
+    if (!taskTopics.includes(topic)) problems.push(`topic words for "${topic}": not a task topic (fix the spelling or remove it)`);
+  }
+  return problems;
+}
+
+// Reads one JSON file. A missing file or broken JSON becomes a clear message with the file name.
+function readJson(root, file) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+  } catch (error) {
+    throw new CurriculumError([`${file}: could not be read (${error.message})`]);
+  }
+}
+
+// Reads and checks all three files. Throws a CurriculumError listing every problem.
+// root = the project folder (tests pass another folder).
+function loadCurriculum(root = __dirname) {
+  const curriculum = readJson(root, `curriculum/${LEVEL}.json`);
+  const coreWords = readJson(root, `vocab/${LEVEL}.json`);
+  const topicWords = readJson(root, `vocab/topics-${LEVEL}.json`);
+
+  const skills = Array.isArray(curriculum.skills) ? curriculum.skills : [];
+  const skillIds = skills.map((skill) => skill.id);
+  const taskTopics = skills.flatMap((skill) => (Array.isArray(skill.topics) ? skill.topics.filter(isText) : []));
+
+  const problems = [
+    ...checkCurriculum(curriculum),
+    ...checkCoreWords(coreWords, skillIds),
+    ...checkTopicWords(topicWords, taskTopics),
+  ];
+  if (problems.length > 0) throw new CurriculumError(problems);
+  return { curriculum, coreWords, topicWords };
+}
+
+module.exports = { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, CurriculumError, LEVEL };
