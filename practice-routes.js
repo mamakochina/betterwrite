@@ -20,7 +20,7 @@ async function practice(body, ai) {
   // One quizId = one run through the ladder = one session for the ledger.
   savePracticeEvent(USER_ID, {
     pattern: body.pattern,
-    attempt: result.sentence,
+    sentence: result.sentence,
     outcome: result.outcome,
     sessionId: "quiz-" + body.quizId,
   });

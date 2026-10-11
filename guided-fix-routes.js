@@ -35,7 +35,7 @@ async function attempt(body, ai) {
   if (!isText(body.fixId, 64)) throw new GuidedFixError("fixId is missing.", 400);
   const result = await judgeAttempt(ai.askModel, { pattern, sentence, attempt: body.attempt });
   // The AI only labels the attempt. Code saves it as a practice event.
-  savePracticeEvent(USER_ID, { pattern, attempt: body.attempt.trim(), outcome: result.outcome, sessionId: body.fixId });
+  savePracticeEvent(USER_ID, { pattern, sentence: body.attempt.trim(), outcome: result.outcome, sessionId: body.fixId });
   return result;
 }
 
