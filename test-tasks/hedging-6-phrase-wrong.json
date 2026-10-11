@@ -1,0 +1,8 @@
+{
+  "skill": "c1-hedging",
+  "topic": "a four-day working week",
+  "expect": ["accuracy"],
+  "why": "Two saved word bank phrases: 'tend to' has the wrong verb form ('a week tend to'), 'arguably' is used correctly. The grammar slip means accuracy is not yet.",
+  "phrases": { "tend to": "wrong", "arguably": "correct" },
+  "text": "A four-day working week tend to make workers happier, although it is arguably harder for small firms to organise."
+}

@@ -1,0 +1,74 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "not_yet",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The sentence starts with a simple word, 'People', and a plain verb. The idea is not packed into a noun phrase.",
+        "how_to_fix": "Turn the action into a noun phrase that starts the sentence, using a noun like 'growth' or 'demand' with an adjective.",
+        "example": "The steady rise in remote work has reshaped city centres."
+      },
+      {
+        "id": "says-something",
+        "verdict": "not_yet",
+        "evidence": "it is very bad for the environment",
+        "reason": "The judgement is vague. 'It' is unclear and 'very bad' does not name a specific effect.",
+        "how_to_fix": "Say exactly what has changed or got worse, using a precise verb and noun instead of 'it is very bad'.",
+        "example": "Constant noise from the road has cut residents' sleep by an hour each night."
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now, and it is very bad for the environment.",
+        "reason": "It is one complete sentence, easy to follow, with no long chain of 'of' phrases.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The grammar is controlled and correct, with no errors that a fluent reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about buying cheap clothes in large amounts and its effect on the environment."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "a lot of",
+        "to": "large quantities of",
+        "meaning": "very big amounts of something"
+      }
+    ],
+    "summary": "Your sentence still starts with 'People' and a plain verb, so turn that idea into a noun phrase and name a specific effect.",
+    "c1_version": {
+      "text": "The rapid growth in demand for cheap clothes has put severe pressure on the environment.",
+      "changes": [
+        {
+          "from": "People buy a lot of cheap clothes now",
+          "to": "The rapid growth in demand for cheap clothes",
+          "why": "This turns the action into a noun phrase, so the subject sounds formal and compact."
+        },
+        {
+          "from": "it is very bad for",
+          "to": "has put severe pressure on",
+          "why": "This names a clear effect with a precise verb instead of the vague 'it is very bad'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.022024,
+  "cacheReadTokens": 1170
+}

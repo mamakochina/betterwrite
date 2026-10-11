@@ -1,0 +1,94 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "City life may, to some extent, makes people more stressed than people who lives in the countryside",
+        "reason": "It makes one clear comparison: city life can cause more stress than country life.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "It softens the claim with the modal 'may' and the phrase 'to some extent'.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "It uses two hedges, so the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "not_yet",
+        "evidence": "people who lives",
+        "reason": "The verbs after 'may' and after 'who' have the wrong form, which are basic errors.",
+        "how_to_fix": "Check the verb after 'may' and the verb after 'who', and match each to its subject.",
+        "example": "Teachers who work late often feel tired, and tea might help them sleep."
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is a general claim about city life and stress."
+    },
+    "other_issues": [
+      {
+        "pattern": "other",
+        "title": "Verb form after may",
+        "quote": "makes",
+        "explanation": "After 'may' the verb stays in its basic form, with no ending.",
+        "how_to_fix": "Use the basic form of the verb straight after 'may', even when other words come between them.",
+        "example": "Cheap flights can, in some cases, help travellers visit new places."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "title": "Verb does not match",
+        "quote": "people who lives",
+        "explanation": "'Who' points back to a plural group, so the verb needs the plural form.",
+        "how_to_fix": "Look at the group that 'who' points back to, and give the verb the form that matches it.",
+        "example": "Students who study late often feel tired."
+      }
+    ],
+    "mistakes": [
+      {
+        "pattern": "other",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      }
+    ],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your hedging works well, but the verb forms after 'may' and after 'who' need fixing.",
+    "c1_version": {
+      "text": "City life may, to some extent, make people more stressed than those who live in the countryside.",
+      "changes": [
+        {
+          "from": "makes people",
+          "to": "make people",
+          "why": "After the modal 'may', the verb keeps its basic form."
+        },
+        {
+          "from": "people who lives",
+          "to": "those who live",
+          "why": "The verb must match the plural group, and 'those' avoids repeating 'people'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0208561,
+  "cacheReadTokens": 1078
+}

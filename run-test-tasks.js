@@ -7,6 +7,8 @@
 // expect is "pass", or the list of what should be "not yet": checklist ids, "accuracy",
 // "on_topic", or a small thing that blocks the pass as "small:<id>" (for example "small:capital").
 // c1MaxChanges (optional): the most changes the C1 version should make (for strong answers).
+// phrases (optional): word bank phrases to send with the text, and how each should be judged:
+// { "in many cases": "correct" } ("correct", "wrong" or "not_used").
 const fs = require("node:fs");
 const path = require("node:path");
 const { loadCurriculum } = require("./curriculum");
@@ -25,7 +27,7 @@ function notYetIds(result) {
 }
 
 // Compares the check with what the answer should get. Returns "OK" or "MISMATCH: why".
-function compare(answer, passed, notYet, c1) {
+function compare(answer, passed, notYet, c1, phraseUses) {
   const { expect } = answer;
   if (expect === "pass" && !passed) return "MISMATCH: should pass";
   if (expect !== "pass" && passed) return "MISMATCH: should be not yet";
@@ -39,7 +41,17 @@ function compare(answer, passed, notYet, c1) {
       return "MISMATCH: the C1 version should change at most " + answer.c1MaxChanges + ", it made " + c1.changes.length;
     }
   }
+  for (const [phrase, expected] of Object.entries(answer.phrases || {})) {
+    const judged = phraseUses.find((u) => u.phrase === phrase);
+    if (!judged || judged.use !== expected) return "MISMATCH: \"" + phrase + "\" should be " + expected + ", got " + (judged ? judged.use : "nothing");
+  }
   return "OK";
+}
+
+// "upgrade: many -> numerous", or "no upgrade".
+function upgradeLine(result) {
+  const [upgrade] = result.word_upgrade || [];
+  return upgrade ? "upgrade: " + upgrade.from + " -> " + upgrade.to : "no upgrade";
 }
 
 // "C1 version: 2 changes", or why there is none (dropped as broken).
@@ -75,18 +87,19 @@ async function main() {
       const skill = curriculum.skills.find((s) => s.id === answer.skill);
       if (!skill) throw new Error("No skill with the id " + answer.skill);
 
-      const outcome = await checkTask({ curriculum, skill, topic: answer.topic, text: answer.text, purpose: "test_run" });
+      const phrases = Object.keys(answer.phrases || {});
+      const outcome = await checkTask({ curriculum, skill, topic: answer.topic, text: answer.text, phrases, purpose: "test_run" });
       fs.writeFileSync(path.join(runFolder, name + ".json"), JSON.stringify(outcome, null, 2));
 
       const notYet = notYetIds(outcome.result);
       const c1 = outcome.result.c1_version;
-      const verdict = compare(answer, outcome.passed, notYet, c1);
+      const verdict = compare(answer, outcome.passed, notYet, c1, outcome.result.phrase_uses);
       if (verdict !== "OK") mismatches++;
       const got = outcome.passed ? "pass" : "not yet (" + notYet.join(", ") + ")";
       const expected = answer.expect === "pass" ? "pass" : "not yet (" + answer.expect.join(", ") + ")";
       const cost = outcome.costUsd === null ? "unknown cost" : "$" + outcome.costUsd.toFixed(4);
       totalCost += outcome.costUsd || 0;
-      summary.push(name + " | expected " + expected + " | got " + got + " | " + verdict + " | " + c1Line(c1) + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
+      summary.push(name + " | expected " + expected + " | got " + got + " | " + verdict + " | " + c1Line(c1) + " | " + upgradeLine(outcome.result) + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
       console.log(verdict);
     } catch (error) {
       // Save the error too, so a failed answer is visible in the results.

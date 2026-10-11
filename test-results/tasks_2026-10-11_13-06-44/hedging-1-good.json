@@ -1,0 +1,62 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "A four-day working week could, in many cases, make employees more productive rather than less.",
+        "reason": "The sentence gives one clear general opinion: a shorter week may raise how productive workers are.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "could, in many cases,",
+        "reason": "'Could' and 'in many cases' both soften the claim, so it does not sound like a fact for everyone.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "could, in many cases,",
+        "reason": "There are only two hedges, so the claim still says something clear and useful.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "A four-day working week could, in many cases, make employees more productive rather than less.",
+        "reason": "The grammar is accurate, the commas are placed well, and the meaning is clear.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about how a four-day working week affects employee productivity."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [
+      {
+        "phrase": "in many cases",
+        "use": "correct"
+      }
+    ],
+    "word_upgrade": [],
+    "summary": "The sentence makes one clear claim and softens it with exactly two hedges, so it is careful but still says something.",
+    "c1_version": {
+      "text": "A four-day working week could, in many cases, make employees more productive rather than less.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0144709,
+  "cacheReadTokens": 897
+}

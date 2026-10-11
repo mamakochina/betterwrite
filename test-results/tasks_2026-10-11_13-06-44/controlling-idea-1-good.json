@@ -1,0 +1,66 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "topic-sentence",
+        "verdict": "met",
+        "evidence": "A good teacher is, above all, someone who makes students feel safe enough to make mistakes.",
+        "reason": "The first sentence makes a clear, specific claim about safety and mistakes, not just a topic announcement.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "unity",
+        "verdict": "met",
+        "evidence": "the teacher never finds out what they have misunderstood",
+        "reason": "Every sentence links back to students feeling safe to make mistakes, and none drifts away.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "development",
+        "verdict": "met",
+        "evidence": "within a few weeks even the shyest students were asking questions",
+        "reason": "The point is developed with a reason, a contrast and a personal example with a clear result.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "a teacher who reacts calmly to a wrong answer, or even thanks the student for trying, encourages the whole class to take risks",
+        "reason": "Grammar is controlled throughout, including a long subject with a matching verb, and no error stands out.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The whole paragraph answers what makes a good teacher."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "By contrast, a teacher who reacts calmly to a wrong answer, or even thanks the student for trying, encourages the whole class to take risks."
+      },
+      {
+        "pattern": "tense_error",
+        "sentence": "My own maths teacher at secondary school used to say that every error was \"useful information\", and within a few weeks even the shyest students were asking questions."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your first sentence makes a clear point, and every other sentence develops it with reasons and a real example, so this meets C1 for this skill.",
+    "c1_version": {
+      "text": "A good teacher is, above all, someone who makes students feel safe enough to make mistakes. When learners are afraid of looking foolish, they stay silent, and the teacher never finds out what they have misunderstood. By contrast, a teacher who reacts calmly to a wrong answer, or even thanks the student for trying, encourages the whole class to take risks. My own maths teacher at secondary school used to say that every error was \"useful information\", and within a few weeks even the shyest students were asking questions. In a classroom like this, mistakes become part of learning rather than a source of shame, which is why progress tends to be faster.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0210587,
+  "cacheReadTokens": 1071
+}

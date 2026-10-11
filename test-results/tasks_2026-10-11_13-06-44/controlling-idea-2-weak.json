@@ -1,0 +1,93 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "topic-sentence",
+        "verdict": "not_yet",
+        "evidence": "In this paragraph I will write about big cities.",
+        "reason": "The first sentence only announces the topic and states no point about why people move.",
+        "how_to_fix": "Start with one sentence that makes a clear claim about the main reason people choose the city, not one that says what you will write.",
+        "example": "Daily exercise brings clear benefits for the body and the mind."
+      },
+      {
+        "id": "unity",
+        "verdict": "not_yet",
+        "evidence": "However, the countryside is very beautiful and the air is much cleaner.",
+        "reason": "The paragraph switches to the countryside and ends by comparing two places, not explaining why people move.",
+        "how_to_fix": "Cut the sentences about the countryside, or turn them into extra reasons that support your point about the city.",
+        "example": ""
+      },
+      {
+        "id": "development",
+        "verdict": "met",
+        "evidence": "Many people move to big cities to find better jobs, because salaries are usually higher there.",
+        "reason": "It gives two reasons for moving: higher salaries and more places to enjoy free time.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Many people move to big cities to find better jobs, because salaries are usually higher there.",
+        "reason": "Grammar is controlled and accurate throughout, with no errors that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "Sentences two and three explain why people move to big cities, though later sentences drift away."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "Many people move to big cities to find better jobs, because salaries are usually higher there."
+      },
+      {
+        "pattern": "missing_article",
+        "sentence": "However, the countryside is very beautiful and the air is much cleaner."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "better jobs",
+        "to": "career opportunities",
+        "meaning": "chances to build a successful working life"
+      }
+    ],
+    "summary": "Replace the announcement with a clear point and keep every sentence on why people move to cities.",
+    "c1_version": {
+      "text": "Big cities attract newcomers mainly because they offer career opportunities and a richer social life. Many people move to big cities to find better jobs, because salaries are usually higher there. Big cities also have more museums, cinemas and restaurants. Although the countryside is beautiful and the air is cleaner, villages offer few jobs. My grandparents live in a small village and grow their own vegetables, but their children moved to the city to find work. Houses in villages are cheaper and bigger than city flats, yet this rarely outweighs the lower salaries. In conclusion, for many people the chance of a better income and more to do matters more than rural comforts.",
+      "changes": [
+        {
+          "from": "In this paragraph I will write about big cities.",
+          "to": "Big cities attract newcomers mainly because they offer career opportunities and a richer social life.",
+          "why": "A topic sentence should state a clear point about why people move, not announce what you will write."
+        },
+        {
+          "from": "However, the countryside is very beautiful and the air is much cleaner.",
+          "to": "Although the countryside is beautiful and the air is cleaner, villages offer few jobs.",
+          "why": "The countryside is now mentioned only to support the point that jobs pull people to the city."
+        },
+        {
+          "from": "they grow their own vegetables, which is a healthy way of life",
+          "to": "grow their own vegetables, but their children moved to the city to find work",
+          "why": "The family example now shows why people leave villages, so it supports the main point."
+        },
+        {
+          "from": "In conclusion, both places have advantages and disadvantages for different people.",
+          "to": "In conclusion, for many people the chance of a better income and more to do matters more than rural comforts.",
+          "why": "The last sentence now returns to the opening point instead of balancing two sides."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0393201,
+  "cacheReadTokens": 1903
+}

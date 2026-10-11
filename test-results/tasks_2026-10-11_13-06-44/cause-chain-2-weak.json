@@ -1,0 +1,74 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "chain",
+        "verdict": "not_yet",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "There is only one link, and the step about reviews changing what people buy is missing.",
+        "how_to_fix": "Add a middle step that says what people do after reading, then a further result, so one thing leads to the next and then to a third.",
+        "example": "Heavy rain floods the roads, which delays the buses, and as a result many workers arrive late."
+      },
+      {
+        "id": "varied",
+        "verdict": "not_yet",
+        "evidence": "Online reviews are important because people read them before they buy something in a shop or online. So shops want",
+        "reason": "You only use 'because' and 'So', which are the two basic links.",
+        "how_to_fix": "Use at least two other linking phrases, such as 'as a result', 'which leads to' or 'consequently'.",
+        "example": "Cheaper flights have led to more tourists, and consequently small towns have grown busier."
+      },
+      {
+        "id": "logical",
+        "verdict": "met",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "The idea that shops want good reviews follows naturally from people reading reviews before they buy.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "people read them before they buy something in a shop or online",
+        "reason": "Grammar is controlled throughout, with no errors that a fluent reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The writing is clearly about online reviews and how they affect shops."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "get",
+        "to": "earn",
+        "meaning": "receive something because you deserve it"
+      }
+    ],
+    "summary": "You need a longer chain with a middle step, and links beyond 'because' and 'so'.",
+    "c1_version": {
+      "text": "Online reviews are important because people read them before they buy something in a shop or online, and a few positive comments can therefore lead to a noticeable rise in sales. As a result, shops are keen to earn good reviews from their customers.",
+      "changes": [
+        {
+          "from": "or online",
+          "to": "or online, and a few positive comments can therefore lead to a noticeable rise in sales",
+          "why": "This adds the missing middle step: what reviews do to buying, and a new link, 'lead to'."
+        },
+        {
+          "from": "So shops want to get good reviews",
+          "to": "As a result, shops are keen to earn good reviews",
+          "why": "'As a result' replaces 'So' and ties the last step to the sales effect."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0221412,
+  "cacheReadTokens": 1156
+}

@@ -16,6 +16,8 @@ Each `.json` file here is one answer to a task, for checking the task check prom
 
 `c1MaxChanges` (optional) is the most changes the C1 version may make, for strong answers: a strong text should come back with very few changes. Every result line says how many changes the C1 version made, or "no C1 version (dropped)" when code found it broken (a change that was not really in the text).
 
+`phrases` (optional) are word bank phrases sent with the text, as if I had saved them, with how each should be judged: `{ "in many cases": "correct" }` (`"correct"`, `"wrong"` or `"not_used"`). Every result line also says which word upgrade the check gave, if any.
+
 Run them all with `npm run test-tasks` from the project folder. Results are saved in `test-results/tasks_<date-time>/`, and `summary.txt` has one line per answer with OK or MISMATCH.
 Each run costs real money (about a cent per answer). Re-run after every prompt or curriculum change: good answers should pass, weak answers should get the right "not yet".
 

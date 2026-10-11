@@ -1,0 +1,74 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "Social media destroys real friendship",
+        "reason": "The sentence gives one clear opinion about social media and friendship.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "not_yet",
+        "evidence": "Social media destroys real friendship because people only talk to each other through their phones now.",
+        "reason": "The claim has no softening word, so it sounds like a fact that is always true.",
+        "how_to_fix": "Add one softening word or phrase, such as 'may' or 'tend to', so the claim is not absolute.",
+        "example": "Long commutes may reduce the energy that workers have for hobbies."
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "Social media destroys real friendship",
+        "reason": "There are no hedges, so the claim is still strong and says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "people only talk to each other through their phones now",
+        "reason": "The grammar is controlled and clear, with no errors that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about how social media affects friendship."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "real",
+        "to": "genuine",
+        "meaning": "true and deep, not shallow or fake"
+      }
+    ],
+    "summary": "Your claim is clear, but it needs a hedge such as 'may' or 'tend to' so it is as strong as your evidence.",
+    "c1_version": {
+      "text": "Social media may weaken real friendship because people tend to talk to each other through their phones now.",
+      "changes": [
+        {
+          "from": "destroys",
+          "to": "may weaken",
+          "why": "'May' softens the claim, and 'weaken' is less extreme than 'destroys'."
+        },
+        {
+          "from": "only talk",
+          "to": "tend to talk",
+          "why": "'Tend to' shows a general habit instead of saying it is true for everyone."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.017822900000000003,
+  "cacheReadTokens": 1042
+}

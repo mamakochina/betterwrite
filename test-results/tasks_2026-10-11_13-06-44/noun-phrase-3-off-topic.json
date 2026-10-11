@@ -1,0 +1,78 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "The rise of the internet",
+        "reason": "The subject turns the idea of something rising into a noun phrase, with a single 'of'.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "not_yet",
+        "evidence": "a major shift in how companies treat employees",
+        "reason": "It names an effect, but 'a major shift' is vague and does not say what actually changed.",
+        "how_to_fix": "Say exactly what changed, such as where or how people now work, instead of a general word like 'shift'.",
+        "example": "The closure of the old bridge has added forty minutes to the daily trip for farmers."
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "The rise of the internet has caused a major shift in how companies treat employees.",
+        "reason": "It is one complete sentence with a clear order and only one 'of' phrase.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "The rise of the internet has caused a major shift",
+        "reason": "Grammar is controlled, with correct articles, verb form and agreement, and no errors a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "not_yet",
+      "reason": "The sentence is about the internet and how companies treat staff, and never mentions working from home."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "The rise of the internet has caused a major shift in how companies treat employees."
+      },
+      {
+        "pattern": "missing_article",
+        "sentence": "The rise of the internet has caused a major shift in how companies treat employees."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "caused",
+        "to": "brought about",
+        "meaning": "made a change happen"
+      }
+    ],
+    "summary": "Your noun phrase works well, but the sentence needs to name the exact change and link it clearly to working from home.",
+    "c1_version": {
+      "text": "The rise of the internet has caused a major shift in how companies treat employees, with many now trusting them to work from home.",
+      "changes": [
+        {
+          "from": "treat employees.",
+          "to": "treat employees, with many now trusting them to work from home.",
+          "why": "This names the exact change and connects the sentence to working from home, as the task asks."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0229083,
+  "cacheReadTokens": 1124
+}
