@@ -1,4 +1,4 @@
-// Browser tests for the blueprint (writing page) and the progress page.
+// Browser tests for the progress page, and that Free write no longer shows the parked blueprint.
 // The API answers are faked, so the AI is never called.
 const { test, expect } = require("@playwright/test");
 
@@ -30,25 +30,21 @@ async function expectNoSideScroll(page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-test("the blueprint shows topic, structure, frames and challenge before writing", async ({ page }) => {
-  await page.route("**/api/blueprint", (route) => route.fulfill({ json: FAKE_BLUEPRINT }));
+// The blueprint is parked (CLAUDE.md): its code and /api/blueprint stay, but Free write no longer
+// shows it or asks for it (it was not written for C1).
+test("Free write shows no blueprint and does not ask for one", async ({ page }) => {
+  let asked = 0;
+  await page.route("**/api/blueprint", (route) => {
+    asked++;
+    return route.fulfill({ json: FAKE_BLUEPRINT });
+  });
   await page.goto("/write.html");
-  const box = page.locator("#blueprint");
-  await expect(box).toContainText("Focus: discuss about (Learning)");
-  await expect(box).toContainText("Describe a decision you made with other people.");
-  await expect(box.locator("ol li")).toHaveCount(3);
-  await expect(box.locator("ul li")).toHaveCount(4);
-  await expect(box).toContainText("Avoiding it does not count");
-  await expect(box).toContainText("We discuss about it.");
-  await expectNoSideScroll(page);
-});
-
-test("writing still works if the blueprint cannot load", async ({ page }) => {
-  await page.route("**/api/blueprint", (route) => route.fulfill({ status: 500, json: { error: "x" } }));
-  await page.goto("/write.html");
-  await expect(page.locator("#blueprint")).toContainText("could not be loaded");
   await page.locator("#essay").fill("one two three");
   await expect(page.locator("#word-count")).toHaveText("3 words");
+  await expect(page.locator("#blueprint")).toHaveCount(0);
+  await expect(page.getByText("Before you write")).toHaveCount(0);
+  expect(asked).toBe(0);
+  await expectNoSideScroll(page);
 });
 
 test("the progress page shows the band over time and retired patterns", async ({ page }) => {
@@ -65,18 +61,4 @@ test("the progress page explains an empty state", async ({ page }) => {
   await page.goto("/progress.html"); // the test server has an empty database
   await expect(page.locator("#bands-empty")).toBeVisible();
   await expect(page.locator("#retired-empty")).toBeVisible();
-});
-
-test("the blueprint lists vocabulary for the level", async ({ page }) => {
-  await page.route("**/api/blueprint", (route) =>
-    route.fulfill({ json: { ...FAKE_BLUEPRINT, vocab: ["nevertheless", "contribute to"] } })
-  );
-  await page.goto("/write.html");
-  const box = page.locator("#blueprint");
-  await expect(box.getByText("nevertheless")).toBeHidden(); // folded away at first
-  await box.locator("summary").click();
-  await expect(box).toContainText("Useful vocabulary for your level");
-  await expect(box.getByText("nevertheless")).toBeVisible();
-  await expect(box).toContainText("contribute to");
-  await expectNoSideScroll(page);
 });
