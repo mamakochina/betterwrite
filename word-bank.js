@@ -125,12 +125,13 @@ function phraseStatus(uses) {
 }
 
 // Up to 2 phrases to try in today's task: Saved or Tried (not Owned), from a word group linked
-// to the skill (or saved from this skill's card), oldest saved first.
+// to the skill (or saved from this skill's card), oldest saved first. skillId null (Free write,
+// no skill): from my whole bank.
 // bank = [{ id, phrase, meaning, groupId, skillId, savedAt, uses }]; coreWords = vocab/C1.json.
 function pickTryToUse(bank, coreWords, skillId) {
   const groups = new Set(coreWords.groups.filter((g) => g.skills.includes(skillId)).map((g) => g.id));
   return bank
-    .filter((e) => groups.has(e.groupId) || e.skillId === skillId)
+    .filter((e) => skillId === null || groups.has(e.groupId) || e.skillId === skillId)
     .filter((e) => phraseStatus(e.uses) !== "owned")
     .sort((a, b) => (a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : a.id - b.id))
     .slice(0, MAX_TRY_TO_USE)

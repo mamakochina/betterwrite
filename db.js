@@ -176,6 +176,20 @@ db.exec(`
   )
 `);
 
+// "Before you write" on Free write: the small model's question and ideas for a topic, written
+// once per topic and reused. ideas is JSON text: { question, angles: [3 strings] }.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS topic_ideas (
+    id        INTEGER PRIMARY KEY,
+    user_id   INTEGER NOT NULL REFERENCES users(user_id),
+    topic_key TEXT NOT NULL,
+    topic     TEXT NOT NULL,
+    ideas     TEXT NOT NULL,
+    date      TEXT NOT NULL,
+    UNIQUE (user_id, topic_key)
+  )
+`);
+
 // For now there is only one user: you (user_id = 1).
 // "OR IGNORE" means: do nothing if user 1 already exists.
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (1)");

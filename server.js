@@ -1,6 +1,6 @@
 // A small web server using only Node's built-in tools.
 // It sends the files from the "public" folder to the browser,
-// and has a few API routes (today, words, analyze, ledger, blueprint, progress, costs, export, import).
+// and has a few API routes (today, words, freewrite, analyze, ledger, blueprint, progress, costs, export, import).
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -22,6 +22,7 @@ const { loadCurriculum } = require("./curriculum");
 const { checkTask } = require("./task-check");
 const { handleTodayRoute } = require("./today-routes");
 const { handleWordBankRoute } = require("./word-bank-routes");
+const { handleFreeWriteRoute } = require("./free-write-routes");
 const { checkDailyLimit, costSummary } = require("./cost-guard");
 const { resetUserData } = require("./reset");
 
@@ -167,6 +168,8 @@ function handleRequest(request, response) {
   if (handleTodayRoute(request, response, urlPath, readBody, content, ai)) return;
 
   if (handleWordBankRoute(request, response, urlPath, readBody, content, ai)) return;
+
+  if (handleFreeWriteRoute(request, response, urlPath, readBody, content, ai)) return;
 
   if (request.method === "POST" && urlPath === "/api/analyze") {
     handleAnalyze(request, response);

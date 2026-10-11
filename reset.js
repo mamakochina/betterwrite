@@ -15,6 +15,7 @@ const TABLES = [
   "phrase_uses",
   "word_bank",
   "own_topic_words",
+  "topic_ideas",
   "profile", // no profile = the setup screen shows again
 ];
 

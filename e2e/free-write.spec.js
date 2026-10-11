@@ -1,0 +1,165 @@
+// Browser tests for "Before you write" on the Free write page. The API answers are faked,
+// so the AI is never called.
+const { test, expect } = require("@playwright/test");
+
+const PLAN = [
+  { title: "Make your point", tip: "Open with one sentence that takes a clear side. Every other sentence supports it.", frame: "There are strong grounds for believing that ..." },
+  { title: "Give your main reason", tip: "Say why, and show how one thing leads to another.", frame: "The most convincing reason is ..., which means that ..." },
+  { title: "Make it concrete", tip: "Add one specific example, case or fact, not another general statement.", frame: "A case in point is ..." },
+  { title: "Admit the other side", tip: "Name the strongest objection fairly, then answer it.", frame: "Admittedly, ... Even so, ..." },
+  { title: "Round it off", tip: "End by answering the question again in new words, or say what follows from it.", frame: "Taken together, these points suggest that ..." },
+];
+
+const PAGE = {
+  topic: "working from home",
+  plan: PLAN,
+  tryToUse: [{ id: 1, phrase: "to some extent", meaning: "partly, not completely" }],
+  saved: ["to some extent", "a hybrid model"],
+  watchOut: { label: "missing article", what: "A missing or wrong a/an/the before a noun.", lastSlip: "Government should act now." },
+};
+
+const IDEAS = {
+  "working from home": {
+    question: "Has working from home made teams more productive, or only more isolated?",
+    angles: ["Who saves money: the company or the worker?", "What happens to new staff who learn by watching others?", "Picture a city centre full of empty offices."],
+  },
+  "online shopping": {
+    question: "Is online shopping killing the high street, or forcing it to improve?",
+    angles: ["Think of one shop near you that closed.", "Who loses when deliveries replace trips?", "What can a real shop offer that a website cannot?"],
+  },
+};
+
+const WORDS = ["a hybrid model", "a daily commute", "blur the line", "remote collaboration", "a sense of isolation", "flexible hours"].map((phrase) => ({
+  phrase, meaning: "a plain meaning", saved: phrase === "a hybrid model",
+}));
+
+// The setup screen is skipped once a profile exists. "asked" keeps what the page sent.
+async function setUp(page, data = PAGE) {
+  await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
+  const asked = { ideas: [], topics: [] };
+  await page.route("**/api/freewrite", (route) => route.fulfill({ json: data }));
+  await page.route("**/api/freewrite/ideas", async (route) => {
+    const { topic } = route.request().postDataJSON();
+    asked.ideas.push(topic);
+    const ideas = IDEAS[topic] || { question: "What is the real question about " + topic + "?", angles: ["One.", "Two.", "Three."] };
+    await route.fulfill({ json: { topic, ...ideas } });
+  });
+  await page.route("**/api/freewrite/topic", async (route) => {
+    const body = route.request().postDataJSON();
+    asked.topics.push(body);
+    if (body.own !== undefined) {
+      const own = body.own.trim();
+      await route.fulfill(own ? { json: { topic: own } } : { status: 400, json: { error: "Type a topic first." } });
+    } else {
+      await route.fulfill({ json: { topic: "online shopping" } });
+    }
+  });
+  await page.route("**/api/words/topic", async (route) => {
+    const { topic } = route.request().postDataJSON();
+    await route.fulfill({ json: { topic, words: WORDS } });
+  });
+  // Start each test on the topic of the day, whatever an earlier test picked.
+  await page.addInitScript(() => {
+    try {
+      if (!sessionStorage.getItem("started")) localStorage.clear();
+      sessionStorage.setItem("started", "1");
+    } catch {}
+  });
+  return asked;
+}
+
+async function expectNoSideScroll(page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+test("before you write: topic, question, ideas, plan, words, try to use and watch out for", async ({ page }) => {
+  const asked = await setUp(page);
+  await page.goto("/write.html");
+  const before = page.locator("#before");
+  await expect(before.locator("h2")).toHaveText("Before you write");
+  await expect(page.locator("#fw-topic")).toHaveText("working from home");
+  await expect(page.locator("#fw-question")).toHaveText(IDEAS["working from home"].question);
+  await expect(page.locator("#fw-ideas li")).toHaveText(IDEAS["working from home"].angles);
+  expect(asked.ideas).toEqual(["working from home"]);
+
+  // The plan: 5 steps, each with its title, tip and frame.
+  await expect(page.locator("#fw-plan-more summary")).toHaveText("Plan a C1 paragraph in 5 steps");
+  const wide = (page.viewportSize().width >= 900);
+  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", wide);
+  if (!wide) await page.locator("#fw-plan-more summary").click();
+  await expect(page.locator("#fw-plan li")).toHaveCount(5);
+  await expect(page.locator("#fw-plan li").first()).toHaveText(
+    "Make your pointOpen with one sentence that takes a clear side. Every other sentence supports it.There are strong grounds for believing that ..."
+  );
+
+  // Words for this topic: a saved one has a tick; a tap saves another.
+  await expect(page.locator("#fw-words li")).toHaveCount(6);
+  await expect(page.locator("#fw-words .chip.saved")).toHaveText(["a hybrid model✓"]);
+  await page.route("**/api/words/save", (route) => route.fulfill({ json: { phrase: "flexible hours", alreadySaved: false } }));
+  await page.getByRole("button", { name: "Save flexible hours to your word bank" }).click();
+  await expect(page.locator("#fw-words-status")).toHaveText("Saved to your word bank.");
+  await expect(page.locator("#fw-words .chip.saved")).toHaveCount(2);
+
+  // Try to use, and what my ledger says to watch out for.
+  await expect(page.locator("#fw-try-list li")).toHaveText(["to some extent"]);
+  await expect(page.locator("#fw-watch-what")).toHaveText("missing article. A missing or wrong a/an/the before a noun.");
+  await expect(page.locator("#fw-watch-slip")).toHaveText("Your last slip: “Government should act now.”");
+
+  // Writing still works under it.
+  await page.locator("#essay").fill("one two three");
+  await expect(page.locator("#word-count")).toHaveText("3 words");
+  await expectNoSideScroll(page);
+});
+
+test("Different topic and My own topic bring new ideas and words; the topic stays after a reload", async ({ page }) => {
+  const asked = await setUp(page);
+  await page.goto("/write.html");
+  await expect(page.locator("#fw-question")).toHaveText(IDEAS["working from home"].question);
+
+  await page.getByRole("button", { name: "Different topic" }).click();
+  await expect(page.locator("#fw-topic")).toHaveText("online shopping");
+  await expect(page.locator("#fw-question")).toHaveText(IDEAS["online shopping"].question);
+  expect(asked.topics[0]).toEqual({ current: "working from home" });
+
+  await page.getByRole("button", { name: "My own topic" }).click();
+  await expect(page.getByRole("button", { name: "My own topic" })).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: "Use this topic" }).click();
+  await expect(page.locator("#fw-topic-status")).toHaveText("Type a topic first.");
+  await page.getByLabel("Your own topic").fill("space tourism");
+  await page.getByRole("button", { name: "Use this topic" }).click();
+  await expect(page.locator("#fw-topic")).toHaveText("space tourism");
+  await expect(page.locator("#fw-question")).toHaveText("What is the real question about space tourism?");
+  await expect(page.locator("#fw-own")).toBeHidden();
+
+  await page.reload();
+  await expect(page.locator("#fw-topic")).toHaveText("space tourism");
+});
+
+test("nothing to try or watch: those parts stay hidden; failed ideas say what to do", async ({ page }) => {
+  await setUp(page, { ...PAGE, tryToUse: [], watchOut: null });
+  await page.route("**/api/freewrite/ideas", (route) => route.fulfill({ status: 502, json: { error: "Could not find ideas for this topic. Try again." } }));
+  await page.goto("/write.html");
+  await expect(page.locator("#fw-ideas-status")).toHaveText("Could not find ideas for this topic. Try again.");
+  await expect(page.locator("#fw-question")).toBeHidden();
+  await expect(page.locator("#fw-try")).toBeHidden();
+  await expect(page.locator("#fw-watch")).toBeHidden();
+  await expect(page.locator("#fw-words li")).toHaveCount(6);
+});
+
+// Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare.
+for (const scheme of ["light", "dark"]) {
+  test.describe(scheme + " screenshots", () => {
+    test.use({ colorScheme: scheme });
+
+    test("before you write", async ({ page }, testInfo) => {
+      await setUp(page);
+      await page.goto("/write.html");
+      await expect(page.locator("#fw-ideas li")).toHaveCount(3);
+      await expect(page.locator("#fw-words li")).toHaveCount(6);
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: "e2e-output/free-write-" + scheme + "-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+      await expect(page).toHaveScreenshot("free-write-" + scheme + ".png", { fullPage: true });
+    });
+  });
+}

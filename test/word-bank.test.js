@@ -199,6 +199,8 @@ test("try to use: phrases from a group linked to today's skill, oldest saved fir
   assert.deepStrictEqual(pickTryToUse(bank, CORE, "c1-hedging").map((e) => e.id), [4, 3]);
   assert.deepStrictEqual(pickTryToUse(bank, CORE, "c1-cause-chain").map((e) => e.id), [2]);
   assert.deepStrictEqual(pickTryToUse(bank, CORE, "c1-emphasis"), []);
+  // Free write has no skill: any phrase of my bank, oldest saved first.
+  assert.deepStrictEqual(pickTryToUse(bank, CORE, null).map((e) => e.id), [4, 5]);
 });
 
 test("try to use: a phrase saved from today's skill card counts as linked", () => {

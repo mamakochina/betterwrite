@@ -1,0 +1,102 @@
+// Tests for "Before you write" on Free write: the pure code (free-write-plan.js), and the
+// question and ideas for a topic (free-write-ideas.js) with a fake small model: never the real AI.
+process.env.BETTERWRITE_DB = ":memory:";
+
+const test = require("node:test");
+const assert = require("node:assert");
+const db = require("../db");
+const { loadCurriculum } = require("../curriculum");
+const {
+  PLAN_STEPS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, watchOutFor, checkIdeas, IDEA_COUNT,
+} = require("../free-write-plan");
+const { ideasForTopic } = require("../free-write-ideas");
+
+const { curriculum } = loadCurriculum();
+const GOOD = {
+  question: "Has working from home made teams more productive, or only more isolated?",
+  angles: ["Who saves money: the company or the worker?", "What happens to young staff who learn by watching others?", "Think of a city centre full of empty offices."],
+};
+
+test("the plan: 5 steps, each with a title, a tip and a sentence frame with a gap", () => {
+  assert.strictEqual(PLAN_STEPS.length, 5);
+  for (const step of PLAN_STEPS) {
+    assert.ok(step.title && step.tip && step.frame.includes("..."), JSON.stringify(step));
+  }
+});
+
+test("the plan's frames start like the curriculum's useful language", () => {
+  const language = curriculum.skills.flatMap((s) => s.usefulLanguage).join(" | ");
+  for (const step of PLAN_STEPS) {
+    const start = step.frame.split("...")[0].trim();
+    assert.ok(language.includes(start), start);
+  }
+});
+
+test("topics: every task topic once; a new one each day, the same all day", () => {
+  const topics = freeWriteTopics(curriculum);
+  assert.strictEqual(new Set(topics).size, topics.length);
+  assert.ok(topics.length >= 90);
+  const day1 = topicOfTheDay(topics, new Date(2026, 9, 11, 9, 0));
+  assert.strictEqual(topicOfTheDay(topics, new Date(2026, 9, 11, 23, 30)), day1);
+  assert.notStrictEqual(topicOfTheDay(topics, new Date(2026, 9, 12, 9, 0)), day1);
+});
+
+test("Different topic: the next one in the list, going round; my own topic gives today's", () => {
+  const topics = ["a", "b", "c"];
+  assert.strictEqual(nextFreeWriteTopic(topics, "a"), "b");
+  assert.strictEqual(nextFreeWriteTopic(topics, "c"), "a");
+  const now = new Date(2026, 9, 11);
+  assert.strictEqual(nextFreeWriteTopic(topics, "my own topic", now), topicOfTheDay(topics, now));
+});
+
+test("watch out for: the ledger's focus pattern with my last slip; nothing when there is none", () => {
+  assert.strictEqual(watchOutFor([]), null);
+  const rows = [
+    { pattern: "other", status: "Learning", errors: 9, lastSeen: "2026-10-10", examples: ["x"] },
+    { pattern: "tense_error", status: "Learning", errors: 2, lastSeen: "2026-10-10", examples: ["I go there yesterday."] },
+    { pattern: "missing_article", status: "Retired", errors: 5, lastSeen: "2026-10-10", examples: ["y"] },
+  ];
+  const watch = watchOutFor(rows);
+  assert.strictEqual(watch.label, "tense error");
+  assert.match(watch.what, /tense/);
+  assert.strictEqual(watch.lastSlip, "I go there yesterday.");
+});
+
+test("ideas: one question and exactly 3 short, different ideas", () => {
+  assert.deepStrictEqual(checkIdeas(GOOD), { ideas: GOOD, problems: [] });
+  assert.strictEqual(IDEA_COUNT, 3);
+  const bad = [
+    null,
+    { ...GOOD, question: "Working from home is good." }, // not a question
+    { ...GOOD, question: "Why " + "really ".repeat(25) + "?" }, // too long
+    { ...GOOD, angles: GOOD.angles.slice(0, 2) }, // too few
+    { ...GOOD, angles: [GOOD.angles[0], GOOD.angles[0], GOOD.angles[1]] }, // repeated
+    { ...GOOD, angles: [...GOOD.angles.slice(0, 2), "word ".repeat(21)] }, // too long
+    { ...GOOD, angles: [...GOOD.angles.slice(0, 2), " "] }, // empty
+  ];
+  for (const answer of bad) {
+    const { ideas, problems } = checkIdeas(answer);
+    assert.strictEqual(ideas, null, JSON.stringify(answer));
+    assert.ok(problems.length > 0);
+  }
+});
+
+test("ideas for a topic: one small-model call the first time, then saved and reused", async () => {
+  const calls = [];
+  const askModel = async (request) => {
+    calls.push(request);
+    return { question: "  " + GOOD.question + " ", angles: GOOD.angles };
+  };
+  assert.deepStrictEqual(await ideasForTopic("working from home", askModel), GOOD);
+  assert.strictEqual(calls[0].purpose, "topic_ideas");
+  assert.ok(calls[0].user.includes("<topic>working from home</topic>"));
+  assert.deepStrictEqual(await ideasForTopic("Working  from Home", askModel), GOOD, "capitals and spaces do not matter");
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM topic_ideas").get().n, 1);
+});
+
+test("ideas for a topic: a broken answer is an error and is not saved", async () => {
+  const askModel = async () => ({ question: "No question here.", angles: [] });
+  await assert.rejects(ideasForTopic("city parks", askModel), (error) => error.status === 502);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM topic_ideas WHERE topic = 'city parks'").get().n, 0);
+});

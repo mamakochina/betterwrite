@@ -31,7 +31,7 @@ async function expectNoSideScroll(page) {
 }
 
 // The blueprint is parked (CLAUDE.md): its code and /api/blueprint stay, but Free write no longer
-// shows it or asks for it (it was not written for C1).
+// shows it or asks for it (it was not written for C1). Its "Before you write" is new: e2e/free-write.spec.js.
 test("Free write shows no blueprint and does not ask for one", async ({ page }) => {
   let asked = 0;
   await page.route("**/api/blueprint", (route) => {
@@ -42,7 +42,6 @@ test("Free write shows no blueprint and does not ask for one", async ({ page }) 
   await page.locator("#essay").fill("one two three");
   await expect(page.locator("#word-count")).toHaveText("3 words");
   await expect(page.locator("#blueprint")).toHaveCount(0);
-  await expect(page.getByText("Before you write")).toHaveCount(0);
   expect(asked).toBe(0);
   await expectNoSideScroll(page);
 });

@@ -1,0 +1,90 @@
+// The web routes for "Before you write" on the Free write page. server.js hands requests to
+// handleFreeWriteRoute().
+//   GET  /api/freewrite        -> today's topic, the C1 paragraph plan, my "try to use" phrases
+//                                 and what to watch out for (no AI)
+//   POST /api/freewrite/topic  -> { current } gives the next topic; { own } checks my own topic (no AI)
+//   POST /api/freewrite/ideas  -> { topic } gives a question and 3 ideas (one small-model call
+//                                 the first time for each topic, then saved)
+// "Words for this topic" uses POST /api/words/topic, like the Today page.
+const { AnalysisError } = require("./analyze");
+const { checkOwnTopic } = require("./ladder");
+const { getLedger } = require("./ledger-store");
+const { getBank } = require("./word-bank-store");
+const { pickTryToUse, phraseKey } = require("./word-bank");
+const { PLAN_STEPS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, watchOutFor } = require("./free-write-plan");
+const { ideasForTopic } = require("./free-write-ideas");
+
+const USER_ID = 1; // the only user until we add login
+
+function sendJson(response, status, data) {
+  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  response.end(JSON.stringify(data));
+}
+
+// A topic from the list (spelled as in the list), or my own topic cleaned up. Throws for a bad one.
+function readTopic(topics, text) {
+  const listed = topics.find((t) => typeof text === "string" && phraseKey(t) === phraseKey(text));
+  if (listed) return listed;
+  const own = checkOwnTopic(text);
+  if (own.error) throw new AnalysisError(own.error, 400);
+  return own.topic;
+}
+
+// GET /api/freewrite -> { topic, plan, tryToUse, saved, watchOut }
+function page({ curriculum, coreWords }) {
+  const bank = getBank(USER_ID);
+  return {
+    topic: topicOfTheDay(freeWriteTopics(curriculum)),
+    plan: PLAN_STEPS,
+    tryToUse: pickTryToUse(bank, coreWords, null),
+    saved: bank.map((e) => phraseKey(e.phrase)),
+    watchOut: watchOutFor(getLedger(USER_ID)),
+  };
+}
+
+// POST /api/freewrite/topic { current } | { own } -> { topic }
+function topic(body, { curriculum }) {
+  const topics = freeWriteTopics(curriculum);
+  if (body.own !== undefined) return { topic: readTopic(topics, body.own) };
+  return { topic: nextFreeWriteTopic(topics, body.current) };
+}
+
+// POST /api/freewrite/ideas { topic } -> { topic, question, angles }
+async function ideas(body, { curriculum }, ai) {
+  const name = readTopic(freeWriteTopics(curriculum), body.topic);
+  return { topic: name, ...(await ideasForTopic(name, ai.askModel, USER_ID)) };
+}
+
+const POST_ROUTES = { "/api/freewrite/topic": topic, "/api/freewrite/ideas": ideas };
+
+// Returns true if the request was for one of our routes (and has been answered).
+// content = { curriculum, coreWords }; ai holds { askModel }.
+function handleFreeWriteRoute(request, response, urlPath, readBody, content, ai) {
+  const isGet = request.method === "GET" && urlPath === "/api/freewrite";
+  const isPost = request.method === "POST" && POST_ROUTES[urlPath] !== undefined;
+  if (!isGet && !isPost) return false;
+
+  (async () => {
+    try {
+      if (isGet) {
+        sendJson(response, 200, page(content));
+        return;
+      }
+      const body = JSON.parse(await readBody(request));
+      if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
+      sendJson(response, 200, await POST_ROUTES[urlPath](body, content, ai));
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        sendJson(response, 400, { error: "That request was not valid JSON." });
+      } else if (typeof error.status === "number") {
+        sendJson(response, error.status, { error: error.message }); // AnalysisError, GuidedFixError, or "too long" from readBody
+      } else {
+        console.error("Unexpected error:", error);
+        sendJson(response, 500, { error: "Something went wrong on the server. Check the server window." });
+      }
+    }
+  })();
+  return true;
+}
+
+module.exports = { handleFreeWriteRoute };

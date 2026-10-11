@@ -26,6 +26,59 @@
     <h1>Free write</h1>
     <p class="lead">Write as much or as little as you like.</p>
 
+    <!-- Before you write: a topic, a question and ideas to get me thinking, the plan of a C1
+         paragraph, words for the topic, and what to watch out for. Filled by before-write.js. -->
+    <section class="before" id="before" aria-labelledby="before-title">
+      <h2 id="before-title">Before you write</h2>
+
+      <div class="before-part">
+        <p class="label">Your topic</p>
+        <p class="before-topic" id="fw-topic"></p>
+        <div class="task-tools">
+          <button type="button" class="linkbtn" id="fw-swap">Different topic</button>
+          <button type="button" class="linkbtn" id="fw-own-open" aria-expanded="false" aria-controls="fw-own">My own topic</button>
+        </div>
+        <form class="own" id="fw-own" hidden>
+          <input id="fw-own-input" maxlength="80" placeholder="Type a topic, for example online gaming" aria-label="Your own topic">
+          <button class="btn quiet" type="submit">Use this topic</button>
+        </form>
+        <p class="chip-status" id="fw-topic-status" role="status"></p>
+      </div>
+
+      <div class="before-part" aria-live="polite">
+        <p class="label">A question to answer</p>
+        <p class="before-question" id="fw-question"></p>
+        <p class="label">Ideas to get you thinking</p>
+        <ul class="before-ideas" id="fw-ideas"></ul>
+        <p class="chip-status" id="fw-ideas-status" role="status"></p>
+      </div>
+
+      <div class="before-part">
+        <!-- Open on wide screens, closed on phones (before-write.js), like the skill's tips on Today. -->
+        <details class="more" id="fw-plan-more">
+          <summary>Plan a C1 paragraph in 5 steps</summary>
+          <ol class="before-plan" id="fw-plan"></ol>
+        </details>
+      </div>
+
+      <div class="before-part">
+        <p class="label">Words for this topic</p>
+        <ul class="word-list" id="fw-words" aria-label="Words for this topic"></ul>
+        <p class="chip-status" id="fw-words-status" role="status"></p>
+      </div>
+
+      <div class="before-part" id="fw-try" hidden>
+        <p class="label">Try to use (from your word bank)</p>
+        <ul class="chips" id="fw-try-list"></ul>
+      </div>
+
+      <div class="before-part" id="fw-watch" hidden>
+        <p class="label">Watch out for</p>
+        <p class="before-watch" id="fw-watch-what"></p>
+        <p class="small" id="fw-watch-slip"></p>
+      </div>
+    </section>
+
     <label class="toggle">
       <input type="checkbox" id="warnings-toggle"> Quiet warnings (underlines after you pause)
     </label>
@@ -60,6 +113,8 @@
 
   <script src="checks.js"></script>
   <script src="guided-fix.js"></script>
+  <script src="word-chips.js"></script>
+  <script src="before-write.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

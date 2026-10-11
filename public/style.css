@@ -506,6 +506,43 @@ input[type="file"] {
   font-family: var(--text);
 }
 
+/* Before you write (Free write): rule-separated parts on the page background, no boxes.
+   The question is the one marked line: it is what the paragraph should answer. */
+.before {
+  margin: 0 0 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.before h2 { margin: 8px 0 4px; }
+.before-part { padding: 16px 0; border-top: 1px solid var(--rule); }
+.before-part:first-of-type { border-top: 0; padding-top: 8px; }
+.before .label { font-size: 13px; color: var(--pencil); margin: 0 0 4px; }
+.before .small { font-size: 13px; color: var(--pencil); margin: 4px 0 0; overflow-wrap: anywhere; }
+.before-topic {
+  font-family: var(--text);
+  font-size: 19px;
+  line-height: 1.45;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.before-question {
+  font-family: var(--text);
+  font-size: 19px;
+  line-height: 1.45;
+  margin: 0 0 16px;
+  padding-left: 14px;
+  border-left: 3px solid var(--marker);
+  overflow-wrap: anywhere;
+}
+.before-question:empty { display: none; }
+.before-ideas { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.before-ideas li { overflow-wrap: anywhere; }
+.before-plan { margin: 0; padding: 14px 0 0 20px; display: grid; gap: 14px; }
+.before-plan b { font-weight: 600; }
+.before-plan p { margin: 2px 0 0; overflow-wrap: anywhere; }
+.before-plan .frame { font-family: var(--text); font-size: 16px; }
+.before-watch { margin: 0; overflow-wrap: anywhere; }
+.before-watch b { font-weight: 600; }
+
 /* Pre-writing blueprint (Free write page, parked) */
 .blueprint {
   margin: 0 0 24px;
