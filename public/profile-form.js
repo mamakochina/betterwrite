@@ -17,7 +17,7 @@ function choose(name, value) {
 async function loadProfile() {
   try {
     const response = await fetch("/api/profile");
-    const { profile } = await response.json();
+    const { profile } = await response.json().catch(() => ({}));
     if (mode === "setup" && profile) {
       location.replace("index.html"); // setup is done already, so skip it
       return;
@@ -45,7 +45,9 @@ form.addEventListener("submit", async (event) => {
       method: "PUT",
       body: JSON.stringify({ targetLevel, goal }),
     });
-    const result = await response.json();
+    const result = await response.json().catch(() => {
+      throw new Error("The server did not understand the request. Restart it (npm start) and try again.");
+    });
     if (!response.ok) throw new Error(result.error || "Could not save.");
     if (mode === "setup") {
       location.href = "index.html";
