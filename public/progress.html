@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterWrite - Progress</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a class="brand" href="index.html">BetterWrite</a>
+      <a href="index.html">Write</a>
+      <a href="ledger.html">My ledger</a>
+      <a href="warmup.html">Warm-up</a>
+      <a href="progress.html" aria-current="page">Progress</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Progress</h1>
+
+    <h2>Band over time</h2>
+    <p id="bands-empty" hidden>No essays yet. Your band will appear here after you submit one.</p>
+    <ol id="bands" class="band-list"></ol>
+
+    <h2>Patterns</h2>
+    <p id="pattern-counts"></p>
+    <h3>Retired</h3>
+    <p id="retired-empty" hidden>Nothing retired yet. A pattern retires only after correct use across several sessions of free writing.</p>
+    <ul id="retired"></ul>
+    <p id="message"></p>
+  </main>
+
+  <script src="progress.js"></script>
+</body>
+</html>

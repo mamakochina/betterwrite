@@ -1,6 +1,6 @@
 // A small web server using only Node's built-in tools.
 // It sends the files from the "public" folder to the browser,
-// and has one API route: POST /api/analyze.
+// and has a few API routes (analyze, ledger, blueprint, progress, export, import).
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -11,12 +11,17 @@ const { askSmallModel } = require("./hint-ai");
 const { handleGuidedFixRoute } = require("./guided-fix-routes");
 const { handlePracticeRoute } = require("./practice-routes");
 
-const { saveAnalysisEvents, getLedger, exportLedger, importLedger } = require("./ledger-store");
+const { handleWarmup } = require("./warmup-routes");
+const warmupAi = require("./warmup-ai");
+const { saveAnalysisEvents, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger } = require("./ledger-store");
+const { makeBlueprint } = require("./blueprint");
+const { writeTopic } = require("./blueprint-ai");
+const { makeProgress } = require("./progress");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
-const ai = { analyze: analyzeEssay, askModel: askSmallModel };
+const ai = { analyze: analyzeEssay, askModel: askSmallModel, writeTopic };
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000; // the browser tests use a different port
 const USER_ID = 1; // the only user until we add login
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 const PUBLIC_FOLDER = path.join(__dirname, "public");
@@ -80,7 +85,7 @@ async function handleAnalyze(request, response) {
       sendJson(response, 400, { error: "That request was not valid JSON." });
     } else {
       console.error("Unexpected error:", error);
-      sendJson(response, 500, { error: "Something went wrong on the server. Check the server window." });
+      sendJson(response, 500, { error: "Something went wrong while analyzing. Nothing was lost, so please try again. If it keeps happening, check the server window." });
     }
   }
 }
@@ -101,8 +106,31 @@ async function handleImport(request, response) {
   }
 }
 
-const server = http.createServer((request, response) => {
+// GET /api/blueprint: the pre-writing blueprint. Code picks the focus pattern;
+// the AI only words the topic. The topic is remembered until a new essay is analyzed,
+// so reloading the page does not cost money.
+const topicCache = new Map();
+async function handleBlueprint(response) {
+  try {
+    const sessions = countAnalyses(USER_ID);
+    const cachedWriter = async (pattern) => {
+      const key = pattern + "|" + sessions;
+      if (!topicCache.has(key)) topicCache.set(key, await ai.writeTopic(pattern));
+      return topicCache.get(key);
+    };
+    sendJson(response, 200, await makeBlueprint(getLedger(USER_ID), cachedWriter));
+  } catch (error) {
+    console.error("Blueprint error:", error);
+    sendJson(response, 500, { error: "Could not build the blueprint." });
+  }
+}
+
+const server = http.createServer(handleRequest);
+
+function handleRequest(request, response) {
   const urlPath = request.url.split("?")[0];
+
+  if (handleWarmup(request, response, urlPath, warmupAi)) return;
 
   if (request.method === "POST" && urlPath === "/api/analyze") {
     handleAnalyze(request, response);
@@ -119,7 +147,22 @@ const server = http.createServer((request, response) => {
   }
 
   if (request.method === "GET" && urlPath === "/api/ledger") {
-    sendJson(response, 200, getLedger(USER_ID));
+    try {
+      sendJson(response, 200, getLedger(USER_ID));
+    } catch (error) {
+      console.error("Could not load the ledger:", error);
+      sendJson(response, 500, { error: "Could not load the ledger. Check the server window." });
+    }
+    return;
+  }
+
+  if (request.method === "GET" && urlPath === "/api/blueprint") {
+    handleBlueprint(response);
+    return;
+  }
+
+  if (request.method === "GET" && urlPath === "/api/progress") {
+    sendJson(response, 200, makeProgress(getAnalyses(USER_ID), getLedger(USER_ID)));
     return;
   }
 
@@ -160,7 +203,7 @@ const server = http.createServer((request, response) => {
     response.writeHead(200, { "Content-Type": type });
     response.end(content);
   });
-});
+}
 
 module.exports = { server, ai };
 

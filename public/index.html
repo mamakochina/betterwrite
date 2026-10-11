@@ -3,16 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BetterWrite</title>
+  <title>BetterWrite - Write</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="site-header">
+    <nav>
+      <a class="brand" href="index.html">BetterWrite</a>
+      <a href="index.html" aria-current="page">Write</a>
+      <a href="ledger.html">My ledger</a>
+      <a href="warmup.html">Warm-up</a>
+      <a href="progress.html">Progress</a>
+    </nav>
+  </header>
   <main>
-    <h1>BetterWrite</h1>
-    <p><a href="ledger.html">My ledger</a></p>
-    <p>Write 120 to 250 words.</p>
+    <h1>Write</h1>
+    <p class="lead">Write 120 to 250 words.</p>
 
-    <textarea id="essay" rows="14" placeholder="Start writing here..."></textarea>
+    <section id="blueprint" class="blueprint" aria-live="polite">
+      <p id="blueprint-status">Preparing your blueprint...</p>
+    </section>
+
+    <label class="toggle">
+      <input type="checkbox" id="warnings-toggle"> Quiet warnings (underlines after you pause)
+    </label>
+
+    <div class="editor">
+      <div id="backdrop" aria-hidden="true"></div>
+      <textarea id="essay" rows="14" placeholder="Start writing here..."></textarea>
+    </div>
+    <p id="warning-notes"></p>
 
     <p id="word-count">0 words</p>
 
@@ -31,7 +51,9 @@
     </section>
   </main>
 
+  <script src="checks.js"></script>
   <script src="guided-fix.js"></script>
+  <script src="blueprint-view.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -6,6 +6,9 @@ const MODEL = "claude-opus-5-5";
 // The small, cheap model used for hints and for judging short practice answers.
 const HINT_MODEL = "claude-haiku-5-5";
 
+// A small, cheap model for short jobs (it only words the topic in the pre-writing blueprint).
+const TOPIC_MODEL = "claude-haiku-5-5";
+
 // How hard the model thinks: "low", "medium", "high", "xhigh" or "max".
 // Higher = better but slower and more expensive.
 const EFFORT = "medium";

@@ -50,6 +50,7 @@ function showLedger(rows) {
 async function loadLedger() {
   try {
     const response = await fetch("/api/ledger");
+    if (!response.ok) throw new Error("bad status");
     showLedger(await response.json());
   } catch (error) {
     showMessage("Could not load the ledger. Is the server running?", "warning");
@@ -61,9 +62,9 @@ importFile.addEventListener("change", async () => {
   if (!file) return;
   try {
     const response = await fetch("/api/import", { method: "POST", body: await file.text() });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      showMessage("Import failed: " + data.error, "warning");
+      showMessage("Import failed: " + (data.error || "the server rejected the file."), "warning");
     } else {
       showMessage("Imported " + data.added + " events (" + data.skipped + " already there).", "ok");
       loadLedger();

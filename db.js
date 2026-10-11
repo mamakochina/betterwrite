@@ -49,6 +49,30 @@ db.exec(`
   )
 `);
 
+// Warm-ups: the exercises made for one warm-up. "items" is JSON text:
+// [{ pattern, original, sentence }]. submitted_at stays empty until I answer.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS warmups (
+    id           TEXT PRIMARY KEY,
+    user_id      INTEGER NOT NULL REFERENCES users(user_id),
+    created_at   TEXT NOT NULL,
+    items        TEXT NOT NULL,
+    submitted_at TEXT
+  )
+`);
+
+// One row per analysis, so the progress page can show the band over time.
+// session_id is the same id the events of that analysis use.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS analyses (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(user_id),
+    session_id TEXT NOT NULL,
+    band       TEXT NOT NULL,
+    date       TEXT NOT NULL
+  )
+`);
+
 // For now there is only one user: you (user_id = 1).
 // "OR IGNORE" means: do nothing if user 1 already exists.
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (1)");

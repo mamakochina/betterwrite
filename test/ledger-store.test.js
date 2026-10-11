@@ -8,6 +8,7 @@ const db = require("../db");
 const { saveAnalysisEvents, getLedger, exportLedger, importLedger } = require("../ledger-store");
 
 const analysis = {
+  band: "solid B1",
   mistakes: [
     { pattern: "discuss_about", sentence: "We discuss about it." },
     { pattern: "missing_article", sentence: "I saw dog." },
@@ -17,6 +18,7 @@ const analysis = {
 
 function clear() {
   db.exec("DELETE FROM events");
+  db.exec("DELETE FROM analyses");
 }
 
 test("each tagged mistake is saved as an error event with user_id", () => {
@@ -37,7 +39,7 @@ test("one analysis is one session; a second analysis is a different session", ()
 
 test("an analysis with no mistakes saves nothing", () => {
   clear();
-  assert.strictEqual(saveAnalysisEvents(1, { mistakes: [] }), 0);
+  assert.strictEqual(saveAnalysisEvents(1, { band: "solid B1", mistakes: [] }), 0);
   assert.deepStrictEqual(getLedger(1), []);
 });
 

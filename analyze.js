@@ -36,7 +36,7 @@ const insertCall = db.prepare(`
 let client = null;
 function getClient() {
   if (!process.env.ANTHROPIC_API_KEY) {
-    throw new AnalysisError("API key missing. Add ANTHROPIC_API_KEY to the .env file, then restart the server.", 500);
+    throw new AnalysisError("The AI is not set up yet: the API key is missing. Add ANTHROPIC_API_KEY to the .env file, then restart the server.", 500);
   }
   if (!client) client = new Anthropic(); // reads the key from the environment
   return client;
@@ -74,7 +74,11 @@ async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
     if (error instanceof Anthropic.RateLimitError) {
       throw new AnalysisError("Too many requests right now. Wait a minute and try again.", 429);
     }
-    throw error; // anything else: the server logs it and shows a generic message
+    console.error("AI call failed:", error);
+    if (error instanceof Anthropic.APIConnectionError) {
+      throw new AnalysisError("Could not reach the AI service. Check your internet connection and try again.", 502);
+    }
+    throw new AnalysisError("The AI service had a problem. Wait a moment and try again.", 502);
   }
 
   // Log tokens and cost first, whatever happens next (we pay either way).
@@ -115,4 +119,4 @@ async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
   return { analysis, costUsd: cost };
 }
 
-module.exports = { analyzeEssay, AnalysisError, countWords };
+module.exports = { analyzeEssay, AnalysisError, countWords, getClient, workOutCost };
