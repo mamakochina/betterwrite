@@ -1,9 +1,10 @@
 // What we tell the AI, and the exact shape of the answer we accept.
 // Kept in its own file so you can change the prompt and re-test it (step 4).
 const { BANDS } = require("./config");
-const { PATTERNS, PATTERN_IDS } = require("./patterns");
+const { PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
+const correctUseList = PATTERNS.filter((p) => p.correctUse).map((p) => "- " + p.id + ": " + p.correctUse).join("\n");
 
 const BASE_PROMPT = `You are an English writing coach for one adult learner. Your job is to read their essay and give an honest, evidence-based assessment. You help them notice their own mistakes. You never fix the text for them.
 
@@ -16,9 +17,13 @@ Return:
 - strengths: 1 to 3 specific things the writer does well (1 or 2 for a very short text; never invent one).
 - issues: the 0 to 3 most important problems, most important first. For each: the pattern tag, the exact quote, and a short explanation of what is wrong in plain words.
 - mistakes: EVERY mistake you can tag, each with its pattern tag and the full sentence it appears in.
+- correct_uses: sentences where the writer got one of the patterns below RIGHT in a spot where a learner could easily get it wrong. Each with its pattern tag and the full sentence. At most 2 per pattern (pick the clearest). This is evidence that the writer has learned the skill, so be strict: only clear, non-trivial cases.
 
 Mistake tags (use only these ids):
 ${patternList}
+
+Patterns that can be tagged as correct uses (use only these ids in correct_uses):
+${correctUseList}
 
 Hard rules:
 1. Quotes must be copied from the essay exactly, character for character. Never change, shorten or fix them. A "quote" is the smallest span that shows the problem. A "sentence" is the full sentence.
@@ -26,7 +31,8 @@ Hard rules:
 3. Do not flag natural English. Informal, spoken-style or stylistic choices that a fluent writer could make are not mistakes. If you are unsure, do not flag it.
 4. Do not invent mistakes to fill the lists. Fewer real issues is better than padded ones. If the essay has no real problems, return empty issues and mistakes lists.
 5. Every issue should also appear in the mistakes list.
-6. Be honest about the band. Do not inflate it to be kind. The band describes the writing as it is. The target never changes the band.`;
+6. A sentence that has a mistake of a pattern is never a correct use of that same pattern. If you are unsure whether a use is correct or non-trivial, leave it out. An empty correct_uses list is fine.
+7. Be honest about the band. Do not inflate it to be kind. The band describes the writing as it is. The target never changes the band.`;
 
 // Adds the writer's profile (see profile.js) to the prompt. With no profile
 // (nobody has done the setup yet) the prompt has no target section.
@@ -76,8 +82,20 @@ const ANALYSIS_SCHEMA = {
         additionalProperties: false,
       },
     },
+    correct_uses: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          pattern: { type: "string", enum: CORRECT_USE_IDS },
+          sentence: { type: "string" },
+        },
+        required: ["pattern", "sentence"],
+        additionalProperties: false,
+      },
+    },
   },
-  required: ["band", "band_evidence", "target_feedback", "strengths", "issues", "mistakes"],
+  required: ["band", "band_evidence", "target_feedback", "strengths", "issues", "mistakes", "correct_uses"],
   additionalProperties: false,
 };
 

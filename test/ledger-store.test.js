@@ -5,7 +5,7 @@ process.env.BETTERWRITE_DB = ":memory:";
 const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
-const { saveAnalysisEvents, getLedger, exportLedger, importLedger } = require("../ledger-store");
+const { saveAnalysisEvents, pickCorrectUses, getLedger, exportLedger, importLedger } = require("../ledger-store");
 
 const analysis = {
   band: "solid B1",
@@ -100,4 +100,70 @@ test("imported events always belong to the importing user", () => {
   const event = { pattern: "tense_error", sentence: "I go.", outcome: "error", sessionId: "a", source: "free_writing", date: "2026-10-01T10:00:00.000Z", user_id: 99 };
   importLedger(1, { app: "betterwrite", events: [event] });
   assert.strictEqual(db.prepare("SELECT user_id FROM events").get().user_id, 1);
+});
+
+// ---- Correct uses (the AI says I got a pattern right in free writing) ----
+
+test("correct uses are only kept for patterns I have got wrong before or in this essay", () => {
+  const kept = pickCorrectUses(
+    {
+      mistakes: [{ pattern: "discuss_about", sentence: "We discuss about it." }],
+      correct_uses: [
+        { pattern: "discuss_about", sentence: "We discussed the plan." },
+        { pattern: "tense_error", sentence: "I went home." },
+        { pattern: "wrong_preposition", sentence: "It depends on you." },
+      ],
+    },
+    ["wrong_preposition"]
+  );
+  assert.deepStrictEqual(kept.map((k) => k.pattern), ["discuss_about", "wrong_preposition"]);
+});
+
+test("a sentence tagged as a mistake is never also a correct use of the same pattern", () => {
+  const sentence = "We discuss about it.";
+  const kept = pickCorrectUses(
+    { mistakes: [{ pattern: "discuss_about", sentence }], correct_uses: [{ pattern: "discuss_about", sentence }] },
+    []
+  );
+  assert.deepStrictEqual(kept, []);
+});
+
+test("at most 2 correct uses per pattern per essay, and no repeats", () => {
+  const use = (sentence) => ({ pattern: "missing_article", sentence });
+  const kept = pickCorrectUses(
+    { mistakes: [], correct_uses: [use("A."), use("A."), use("B."), use("C.")] },
+    ["missing_article"]
+  );
+  assert.deepStrictEqual(kept.map((k) => k.sentence), ["A.", "B."]);
+});
+
+test("an older answer with no correct_uses still saves its mistakes", () => {
+  clear();
+  assert.strictEqual(saveAnalysisEvents(1, analysis), 3);
+});
+
+test("correct uses in free writing can move a pattern to Improving, then Retired", () => {
+  clear();
+  // An old mistake, saved more than 14 days ago so it does not block Retired.
+  const old = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  db.prepare(
+    "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (1, 'discuss_about', 'We discuss about it.', 'error', 'old', 'free_writing', ?)"
+  ).run(old);
+  const essay = (a, b) => ({
+    band: "solid B2",
+    mistakes: [],
+    correct_uses: [
+      { pattern: "discuss_about", sentence: a },
+      { pattern: "discuss_about", sentence: b },
+    ],
+  });
+  saveAnalysisEvents(1, essay("We discussed the plan.", "They discuss money."));
+  assert.strictEqual(getLedger(1)[0].status, "Learning"); // 2 correct, 1 session
+  saveAnalysisEvents(1, essay("She discussed it.", "We will discuss the rules."));
+  assert.strictEqual(getLedger(1)[0].status, "Improving"); // 4 correct, 2 sessions
+  saveAnalysisEvents(1, essay("He discussed the film.", "I discussed my idea."));
+  const row = getLedger(1)[0];
+  assert.strictEqual(row.status, "Retired"); // 6 correct, 3 sessions, no recent error
+  assert.strictEqual(row.correct, 6);
+  assert.strictEqual(row.opportunities, 7);
 });

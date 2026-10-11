@@ -69,7 +69,7 @@ Accounts, payments, mobile app, XP or leaderboards, voice, teacher dashboards, m
 - Update the "Current state" section of this file when a goal is done.
 - Keep the UI responsive from 360px wide up to desktop.
 
-## Current state (updated after build steps 1-8)
+## Current state (updated after build step 9: correct uses)
 MVP slices 1 and 2 are built, plus slice 3 (guided fix). Next: use the app for two weeks, then decide what to build.
 
 **Stack:** Node.js (built-in `http`, `node:sqlite`, `node:test`), plain web page, local SQLite in `data/` (git-ignored). One npm package: `@anthropic-ai/sdk`. Repo: private GitHub `mamakochina/betterwrite`.
@@ -102,7 +102,8 @@ MVP slices 1 and 2 are built, plus slice 3 (guided fix). Next: use the app for t
 
 **Known limits**
 - Bands were not saved before step 8, so the progress page only shows essays analyzed from now on. The blueprint never picks an Improving pattern while any Learning pattern exists.
-- Only "error" events are saved so far. The AI does not report correct uses or avoided patterns yet, so every pattern stays Learning until a later step adds them.
+- Correct uses (step 9): the analysis now returns `correct_uses` (pattern + full sentence) for the 5 patterns that have a clear "correct use" (`correctUse` in `patterns.js`; not repeated openers, "I think" or "other"). `pickCorrectUses()` in `ledger-store.js` (code, not AI) keeps them only for patterns I have already got wrong in free writing, drops any sentence also tagged as a mistake of that pattern, and keeps at most 2 per pattern per essay. They are saved as `correct` free-writing events, so patterns can now reach Improving and Retired from real writing. Not shown on the feedback page yet. The AI still does not report "avoided".
+- The real essay test (`npm run test-essays`) has not been re-run since step 9. Check that the clean essay gets correct uses only where they are real, and that the mistake-heavy essay does not get correct uses for its own errors.
 - Cost numbers use Anthropic's price table, so they are estimates (I use a third-party provider via `ANTHROPIC_BASE_URL`).
 - A shell variable `ANTHROPIC_BASE_URL` overrides `.env` (a variable already set in the shell wins). If the key is "rejected", check that variable.
 - Issues are 0-3 (not 2-3) so a clean essay is not forced to invent errors.

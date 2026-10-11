@@ -1,7 +1,7 @@
 // Checks the AI's answer against our rules. Never trusts the AI.
 // validateAnalysis returns a list of problems. An empty list means the answer is valid.
 const { BANDS } = require("./config");
-const { PATTERN_IDS } = require("./patterns");
+const { PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 
 // Treat any run of spaces/new lines as one space, so line breaks don't cause false alarms.
 function squash(text) {
@@ -73,6 +73,26 @@ function validateAnalysis(result, essay) {
         problems.push(label + ": sentence is not in the essay: " + JSON.stringify(mistake.sentence));
       }
     });
+  }
+
+  // Optional, so older saved results still pass. Same checks as mistakes, and only
+  // patterns that have a clear "correct use" are allowed.
+  if (result.correct_uses !== undefined) {
+    if (!Array.isArray(result.correct_uses)) {
+      problems.push("correct_uses must be a list.");
+    } else {
+      result.correct_uses.forEach((use, i) => {
+        const label = "correct_uses[" + i + "]";
+        if (!use || !CORRECT_USE_IDS.includes(use.pattern)) {
+          problems.push(label + ": pattern cannot be tagged as a correct use.");
+        }
+        if (!use || !isNonEmptyString(use.sentence)) {
+          problems.push(label + ": sentence is missing.");
+        } else if (!essayText.includes(squash(use.sentence))) {
+          problems.push(label + ": sentence is not in the essay: " + JSON.stringify(use.sentence));
+        }
+      });
+    }
   }
 
   return problems;

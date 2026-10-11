@@ -37,7 +37,7 @@ async function main() {
       const tags = analysis.issues.map((issue) => issue.pattern).join(", ") || "none";
       const cost = costUsd === null ? "unknown cost" : "$" + costUsd.toFixed(3);
       totalCost += costUsd || 0;
-      summary.push(name + " | " + analysis.band + " | issues: " + tags + " | mistakes tagged: " + analysis.mistakes.length + " | " + cost);
+      summary.push(name + " | " + analysis.band + " | issues: " + tags + " | mistakes tagged: " + analysis.mistakes.length + " | correct uses: " + (analysis.correct_uses || []).length + " | " + cost);
       console.log("done");
     } catch (error) {
       // Save the error too, so a failed essay is visible in the results.

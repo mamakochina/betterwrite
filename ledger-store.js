@@ -23,12 +23,45 @@ function getEvents(userId) {
   return rows.map(rowToEvent);
 }
 
-// Called after each analysis. Every tagged mistake becomes one "error" event.
+// MOST correct uses saved per pattern per essay. Code decides this, not the AI.
+const MAX_CORRECT_PER_ESSAY = 2;
+
+// Patterns that already have at least one error in free writing (before this essay).
+function patternsWithErrors(userId) {
+  return db
+    .prepare("SELECT DISTINCT pattern FROM events WHERE user_id = ? AND outcome = 'error' AND source = 'free_writing'")
+    .all(userId)
+    .map((row) => row.pattern);
+}
+
+// Decides which of the AI's correct uses are saved. Pure code, so it can be tested:
+// - only for patterns I have actually got wrong in free writing (before or in this essay),
+//   so a skill I never struggled with does not fill the ledger;
+// - never a sentence the AI also tagged as a mistake of the same pattern;
+// - no repeated sentence, and at most MAX_CORRECT_PER_ESSAY per pattern.
+function pickCorrectUses(analysis, earlierErrorPatterns) {
+  const mistakes = analysis.mistakes || [];
+  const known = new Set([...earlierErrorPatterns, ...mistakes.map((m) => m.pattern)]);
+  const isMistake = (use) => mistakes.some((m) => m.pattern === use.pattern && m.sentence === use.sentence);
+  const kept = [];
+  for (const use of analysis.correct_uses || []) {
+    if (!known.has(use.pattern) || isMistake(use)) continue;
+    if (kept.some((k) => k.pattern === use.pattern && k.sentence === use.sentence)) continue;
+    if (kept.filter((k) => k.pattern === use.pattern).length >= MAX_CORRECT_PER_ESSAY) continue;
+    kept.push(use);
+  }
+  return kept;
+}
+
+// Called after each analysis. Every tagged mistake becomes one "error" event, and every
+// kept correct use (see pickCorrectUses) one "correct" event.
 // The whole essay is one session, and an essay is free writing.
 // The band is saved too (one "analyses" row), so the progress page can show it over time.
+// Returns the number of events saved.
 function saveAnalysisEvents(userId, analysis) {
   const sessionId = crypto.randomUUID();
   const date = new Date().toISOString();
+  const corrects = pickCorrectUses(analysis, patternsWithErrors(userId));
   const insert = db.prepare(
     "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (?, ?, ?, ?, ?, ?, ?)"
   );
@@ -38,7 +71,10 @@ function saveAnalysisEvents(userId, analysis) {
   for (const mistake of analysis.mistakes) {
     insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date);
   }
-  return analysis.mistakes.length;
+  for (const use of corrects) {
+    insert.run(userId, use.pattern, use.sentence, "correct", sessionId, "free_writing", date);
+  }
+  return analysis.mistakes.length + corrects.length;
 }
 
 // Saves one practice answer (a guided-fix attempt, a quiz answer or a warm-up answer) as ONE
@@ -135,4 +171,4 @@ function importLedger(userId, data) {
   return { added, skipped: data.events.length - added };
 }
 
-module.exports = { getEvents, saveAnalysisEvents, savePracticeEvent, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger };
+module.exports = { getEvents, saveAnalysisEvents, pickCorrectUses, savePracticeEvent, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger };

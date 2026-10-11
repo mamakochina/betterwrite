@@ -107,3 +107,21 @@ test("missing fields and wrong types are rejected", () => {
   delete noMistakes.mistakes;
   assert.ok(validateAnalysis(noMistakes, essay).length > 0);
 });
+
+test("correct uses whose sentence is in the essay are accepted", () => {
+  const answer = goodAnswer();
+  answer.correct_uses = [{ pattern: "subject_verb_agreement", sentence: "I like it." }];
+  assert.deepStrictEqual(validateAnalysis(answer, essay), []);
+});
+
+test("a correct use whose sentence is not in the essay is rejected", () => {
+  const answer = goodAnswer();
+  answer.correct_uses = [{ pattern: "subject_verb_agreement", sentence: "People are happy today." }];
+  assert.ok(validateAnalysis(answer, essay).length > 0);
+});
+
+test("a pattern with no clear correct use (like repeated openers) cannot be a correct use", () => {
+  const answer = goodAnswer();
+  answer.correct_uses = [{ pattern: "repetitive_sentence_openers", sentence: "I like it." }];
+  assert.ok(validateAnalysis(answer, essay).length > 0);
+});
