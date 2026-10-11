@@ -128,3 +128,20 @@ test("the topic request mentions target and goal (and nothing when there is no p
   assert.match(targetLine({ targetLevel: "C1", goal: "Academic" }), /C1.*Academic/);
   assert.strictEqual(targetLine(null), "");
 });
+
+test("the blueprint gives vocabulary for the target level and the goal; none without a profile", async () => {
+  const { vocabFor, LEVEL_VOCAB, GOAL_VOCAB } = require("../blueprint");
+  const b1 = vocabFor({ targetLevel: "B1", goal: "General" });
+  const c1 = vocabFor({ targetLevel: "C1", goal: "Academic" });
+  assert.ok(LEVEL_VOCAB.B1.every((w) => b1.includes(w)));
+  assert.ok(GOAL_VOCAB.General.every((w) => b1.includes(w)));
+  assert.ok(LEVEL_VOCAB.C1.every((w) => c1.includes(w)));
+  assert.ok(GOAL_VOCAB.Academic.every((w) => c1.includes(w)));
+  assert.ok(!c1.includes(LEVEL_VOCAB.B1[0])); // different level, different words
+  assert.deepStrictEqual(vocabFor(null), []);
+
+  const profile = { targetLevel: "C2", goal: "Professional" };
+  assert.deepStrictEqual((await makeBlueprint(learning, async () => "T", profile)).vocab, vocabFor(profile));
+  assert.deepStrictEqual((await makeBlueprint([], async () => "T", profile)).vocab, vocabFor(profile));
+  assert.deepStrictEqual((await makeBlueprint(learning, async () => "T")).vocab, []);
+});

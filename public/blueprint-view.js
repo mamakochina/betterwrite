@@ -35,6 +35,11 @@ function showBlueprint(blueprint) {
   add(blueprintBox, "h3", "Language frames");
   addList(blueprintBox, "ul", blueprint.frames);
 
+  if (blueprint.vocab && blueprint.vocab.length > 0) {
+    add(blueprintBox, "h3", "Useful vocabulary for your level");
+    addList(blueprintBox, "ul", blueprint.vocab);
+  }
+
   add(blueprintBox, "h3", "Your challenge");
   add(blueprintBox, "p", blueprint.challenge.text);
   if (blueprint.challenge.lastSlip) {

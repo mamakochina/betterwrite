@@ -66,3 +66,15 @@ test("the progress page explains an empty state", async ({ page }) => {
   await expect(page.locator("#bands-empty")).toBeVisible();
   await expect(page.locator("#retired-empty")).toBeVisible();
 });
+
+test("the blueprint lists vocabulary for the level", async ({ page }) => {
+  await page.route("**/api/blueprint", (route) =>
+    route.fulfill({ json: { ...FAKE_BLUEPRINT, vocab: ["nevertheless", "contribute to"] } })
+  );
+  await page.goto("/");
+  const box = page.locator("#blueprint");
+  await expect(box).toContainText("Useful vocabulary for your level");
+  await expect(box).toContainText("nevertheless");
+  await expect(box).toContainText("contribute to");
+  await expectNoSideScroll(page);
+});

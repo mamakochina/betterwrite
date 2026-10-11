@@ -198,6 +198,28 @@ function framesFor(patternId, profile) {
   return (advanced && ADVANCED_FRAMES[patternId]) || FRAMES[patternId] || GENERIC_FRAMES;
 }
 
+// Vocabulary for the blueprint. Plain lists chosen by code from the target level and the goal:
+// no AI. They are words and linking phrases, never ideas or arguments.
+const LEVEL_VOCAB = {
+  B1: ["however", "for example", "as a result", "in my opinion", "on the other hand", "in addition"],
+  B2: ["nevertheless", "as far as I am concerned", "a major advantage", "contribute to", "in contrast", "to a large extent"],
+  C1: ["notwithstanding", "it is widely acknowledged that", "undermine", "a compelling case", "by and large", "to a certain degree"],
+  C2: ["inasmuch as", "ostensibly", "exacerbate", "a nuanced view", "by the same token", "hinge on"],
+};
+
+const GOAL_VOCAB = {
+  General: ["to be honest", "as a matter of fact", "these days"],
+  Academic: ["furthermore", "it can be argued that", "evidence suggests"],
+  Professional: ["I am writing to", "please find attached", "at your earliest convenience"],
+  "IELTS/TOEFL": ["it is often claimed that", "the main reason is", "in conclusion"],
+};
+
+// The vocabulary for this profile: the level list first, then the goal list. Empty with no profile.
+function vocabFor(profile) {
+  if (!profile) return [];
+  return [...(LEVEL_VOCAB[profile.targetLevel] || []), ...(GOAL_VOCAB[profile.goal] || [])];
+}
+
 // Builds the whole blueprint. writeTopic(patternId) may return a topic, or null / throw.
 // Returns the blueprint and where the topic came from: "ai" or "fallback".
 // "profile" is { targetLevel, goal } or null. It changes how hard the frames are
@@ -212,6 +234,7 @@ async function makeBlueprint(rows, writeTopic, profile = null) {
       topicSource: "fallback",
       structure: STRUCTURE,
       frames: GENERIC_FRAMES.slice(0, FRAMES_NO_FOCUS),
+      vocab: vocabFor(profile),
       challenge: buildChallenge(null),
     };
   }
@@ -230,8 +253,9 @@ async function makeBlueprint(rows, writeTopic, profile = null) {
     topicSource: topic ? "ai" : "fallback",
     structure: STRUCTURE,
     frames: frames.slice(0, FRAMES_BY_STATUS[focus.status]),
+    vocab: vocabFor(profile),
     challenge: buildChallenge(focus),
   };
 }
 
-module.exports = { chooseFocus, cleanTopic, buildChallenge, makeBlueprint, framesFor, FRAMES, ADVANCED_FRAMES, FALLBACK_TOPICS };
+module.exports = { chooseFocus, cleanTopic, buildChallenge, makeBlueprint, framesFor, vocabFor, LEVEL_VOCAB, GOAL_VOCAB, FRAMES, ADVANCED_FRAMES, FALLBACK_TOPICS };
