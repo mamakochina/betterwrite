@@ -15,3 +15,7 @@ data/
 # Junk files made by the operating system
 .DS_Store
 Thumbs.db
+
+# Browser test output
+e2e-output/
+playwright-report/
