@@ -2,7 +2,7 @@
 // Pure code, no database, no AI. Dates are built in local time (October 2026).
 const test = require("node:test");
 const assert = require("node:assert");
-const { planToday, skillCard, todayPage, taskState, firstUnmet, canSeeC1, publicResult, hasC1, MAX_TRIES_PER_TASK } = require("../today");
+const { planToday, skillCard, todayPage, taskState, firstUnmet, canSeeC1, publicResult, hasC1, canPractise, MAX_TRIES_PER_TASK } = require("../today");
 const { loadCurriculum } = require("../curriculum");
 
 const { curriculum } = loadCurriculum();
@@ -210,9 +210,9 @@ test("the page: the ladder lists every stage and skill, with passed and secure m
   assert.strictEqual(page.ladder.length, 5);
   assert.deepStrictEqual(page.ladder.map((s) => s.skills.length), [6, 4, 3, 3, 3]);
   assert.deepStrictEqual(page.ladder[0].skills.slice(0, 3), [
-    { id: S1, passed: true, secure: true },
-    { id: S2, passed: true, secure: false },
-    { id: S3, passed: false, secure: false },
+    { id: S1, title: SKILLS[0].title, passed: true, secure: true },
+    { id: S2, title: SKILLS[1].title, passed: true, secure: false },
+    { id: S3, title: SKILLS[2].title, passed: false, secure: false },
   ]);
   assert.strictEqual(page.ladder[0].done, false);
 });
@@ -229,4 +229,74 @@ test("the page: nothing to do sends no skill", () => {
   assert.strictEqual(page.kind, "done");
   assert.strictEqual(page.skill, undefined);
   assert.strictEqual(page.ladderDone, false); // passed once is not secure
+});
+
+// ---- Practise a passed skill again (picked from the ladder) ----
+
+test("canPractise: only a skill I have passed, never an unknown or unpassed one", () => {
+  const attempts = [attempt(S1, true, at(9))];
+  assert.strictEqual(canPractise(SKILLS, attempts, S1), true);
+  assert.strictEqual(canPractise(SKILLS, attempts, S2), false); // the current skill, not passed yet
+  assert.strictEqual(canPractise(SKILLS, attempts, "no-such-skill"), false);
+  assert.strictEqual(canPractise(SKILLS, attempts, undefined), false);
+});
+
+test("practice: the picked skill as a new task, even when a review or the current skill is due", () => {
+  const attempts = [attempt(S1, true, at(9)), attempt(S2, true, at(9))];
+  const plan = planToday(SKILLS, attempts, NOW, S2);
+  assert.deepStrictEqual([plan.kind, plan.skillId, plan.open], ["practice", S2, null]);
+});
+
+test("practice: a secure skill can be practised too", () => {
+  const attempts = [attempt(S1, true, at(9)), attempt(S1, true, at(10))];
+  const plan = planToday(SKILLS, attempts, NOW, S1);
+  assert.deepStrictEqual([plan.kind, plan.skillId], ["practice", S1]);
+});
+
+test("practice: an open task for that skill today comes back as I left it", () => {
+  const attempts = [attempt(S1, true, at(9)), attempt(S1, false, at(11, 9), { taskId: "p1", practice: true })];
+  const plan = planToday(SKILLS, attempts, NOW, S1);
+  assert.strictEqual(plan.kind, "practice");
+  assert.strictEqual(plan.open.taskId, "p1");
+  assert.strictEqual(plan.open.triesLeft, MAX_TRIES_PER_TASK - 1);
+});
+
+test("practice: after a pass, a reveal or every try, the skill can be practised again as a new task", () => {
+  const passed = [attempt(S1, true, at(9)), attempt(S1, true, at(11, 9), { practice: true })];
+  assert.strictEqual(planToday(SKILLS, passed, NOW, S1).open, null);
+  const revealed = [attempt(S1, true, at(9)), attempt(S1, false, at(11, 9), { practice: true, revealed: true })];
+  assert.strictEqual(planToday(SKILLS, revealed, NOW, S1).open, null);
+  const usedUp = [attempt(S1, true, at(9)), ...[9, 10, 11].map((h) => attempt(S1, false, at(11, h), { taskId: "u", practice: true }))];
+  assert.strictEqual(planToday(SKILLS, usedUp, NOW, S1).open, null);
+});
+
+test("practice tasks do not take over today's task: an open practice task is not today's open task", () => {
+  const attempts = [
+    attempt(S1, true, at(9)),
+    attempt(S2, false, at(11, 9), { taskId: "today" }),
+    attempt(S1, false, at(11, 10), { taskId: "p1", practice: true }),
+  ];
+  const plan = planToday(SKILLS, attempts, NOW);
+  assert.deepStrictEqual([plan.kind, plan.skillId, plan.open.taskId], ["learn", S2, "today"]);
+});
+
+test("practice tasks do not take over today's task: a revealed practice task does not bring its skill back", () => {
+  const attempts = [attempt(S1, true, at(9)), attempt(S1, false, at(11, 10), { practice: true, revealed: true })];
+  const plan = planToday(SKILLS, attempts, NOW);
+  assert.deepStrictEqual([plan.kind, plan.skillId], ["learn", S2]);
+});
+
+test("a practice pass counts like any pass: on a second day it makes the skill secure", () => {
+  const attempts = [attempt(S1, true, at(9)), attempt(S1, true, at(11, 9), { practice: true })];
+  const page = todayPage(curriculum, attempts, NOW);
+  assert.deepStrictEqual(page.ladder[0].skills[0], { id: S1, title: SKILLS[0].title, passed: true, secure: true });
+});
+
+test("the page: a practice task sends kind practice and the picked skill's card and topic", () => {
+  const attempts = [attempt(S1, true, at(9)), attempt(S2, true, at(10))];
+  const page = todayPage(curriculum, attempts, NOW, S2);
+  assert.strictEqual(page.kind, "practice");
+  assert.strictEqual(page.skill.id, S2);
+  assert.strictEqual(page.position, 2);
+  assert.ok(SKILLS[1].topics.includes(page.topic));
 });

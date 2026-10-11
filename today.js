@@ -11,6 +11,11 @@
 // 4. Nothing left: every skill is passed and no review is due today, or the current
 //    skill used up its tries today (it rests until tomorrow).
 //
+// Practice: I can also pick a skill I have passed from the ladder and practise it again.
+// It is a normal task (same tries, hints and C1 version), and a pass counts like any pass,
+// so it still needs passes on 2 different days to make the skill secure. Practice tasks
+// never take over the plan above: today's task comes back as I left it.
+//
 // A task has at most 3 tries. After the third "not yet" the task stays not passed and
 // the page moves on: a failed review waits for another day (ladder.js already skips a
 // review tried today), and the current skill comes back tomorrow on a new topic.
@@ -57,40 +62,57 @@ function firstUnmet(skill, verdicts) {
   return order.find((id) => !verdicts.some((v) => v.id === id && v.verdict === "met")) || null;
 }
 
+// True when I may practise this skill again: it is a skill I have passed (secure or not).
+function canPractise(skills, attempts, skillId) {
+  return getLadder(skills, attempts).skills.some((s) => s.id === skillId && s.passed);
+}
+
+// The open task of one try today: everything the page needs to show it as I left it.
+function openTask(skills, attempts, last, state) {
+  const skill = skills.find((s) => s.id === last.skillId);
+  return {
+    taskId: last.taskId,
+    topic: last.topic,
+    tries: state.tries,
+    triesLeft: state.triesLeft,
+    text: last.text,
+    result: publicResult(last.result, state),
+    c1Available: hasC1(last.result),
+    hintItem: last.result ? firstUnmet(skill, last.result.verdicts) : null,
+  };
+}
+
+// A practice task for a skill I picked (canPractise() must be true; the routes check it).
+// My newest try today for that skill comes back if it still has tries left; otherwise a new task.
+function planPractice(skills, attempts, skillId, ladder, today) {
+  const mine = attempts.filter((a) => a.skillId === skillId && dayOf(a.date) === today);
+  const last = mine[mine.length - 1];
+  const state = last ? taskState(attempts, last.taskId) : null;
+  const open = state && state.triesLeft > 0 ? openTask(skills, attempts, last, state) : null;
+  return { kind: "practice", skillId, open, resting: null, ladder };
+}
+
 // The task on screen today. Returns { kind, skillId, open, resting, ladder }:
-// - kind: "learn" (a new skill), "review" (a skill I passed before) or "done" (nothing to do)
+// - kind: "learn" (a new skill), "review" (a skill I passed before), "practice" (a passed
+//   skill I picked from the ladder: practiceId) or "done" (nothing to do)
 // - open: { taskId, topic, tries, triesLeft, text, result, c1Available, hintItem } for a started
 //   task, otherwise null. result has no C1 version yet (see publicResult); c1Available says
 //   whether "Show me a C1 version" can show one.
 // - resting: the current skill's id when it used up its tries today, otherwise null
-function planToday(skills, attempts, now = new Date()) {
+function planToday(skills, attempts, now = new Date(), practiceId = null) {
   const ladder = getLadder(skills, attempts, now);
   const isReview = (skillId) => ladder.skills.some((s) => s.id === skillId && s.passed);
+  const today = dayOf(now);
+  if (practiceId) return planPractice(skills, attempts, practiceId, ladder, today);
 
   // A task is open when my newest try today was not a pass and it still has tries left.
-  const today = dayOf(now);
-  const todays = attempts.filter((a) => dayOf(a.date) === today);
+  // Practice tasks are left out here: they only come back when I pick that skill again.
+  const todays = attempts.filter((a) => dayOf(a.date) === today && !a.practice);
   const last = todays[todays.length - 1];
   if (last) {
     const state = taskState(attempts, last.taskId);
     if (state.triesLeft > 0) {
-      const skill = skills.find((s) => s.id === last.skillId);
-      return {
-        kind: isReview(last.skillId) ? "review" : "learn",
-        skillId: last.skillId,
-        open: {
-          taskId: last.taskId,
-          topic: last.topic,
-          tries: state.tries,
-          triesLeft: state.triesLeft,
-          text: last.text,
-          result: publicResult(last.result, state),
-          c1Available: hasC1(last.result),
-          hintItem: last.result ? firstUnmet(skill, last.result.verdicts) : null,
-        },
-        resting: null,
-        ladder,
-      };
+      return { kind: isReview(last.skillId) ? "review" : "learn", skillId: last.skillId, open: openTask(skills, attempts, last, state), resting: null, ladder };
     }
     // I asked to see the C1 version of my last task: the same skill again, on a new topic.
     if (state.revealed) {
@@ -121,7 +143,8 @@ function skillCard(skill) {
   };
 }
 
-// The ladder in the header: each stage with its skills (passed, secure), in file order.
+// The ladder in the header: each stage with its skills (title, passed, secure), in file order.
+// The titles name the passed skills I can pick to practise again.
 function ladderView(curriculum, ladder) {
   return curriculum.stages.map((stage) => ({
     stage: stage.stage,
@@ -129,13 +152,14 @@ function ladderView(curriculum, ladder) {
     done: ladder.stages.some((s) => s.stage === stage.stage && s.done),
     skills: ladder.skills
       .filter((s) => s.stage === stage.stage)
-      .map((s) => ({ id: s.id, passed: s.passed, secure: s.secure })),
+      .map((s) => ({ id: s.id, title: curriculum.skills.find((k) => k.id === s.id).title, passed: s.passed, secure: s.secure })),
   }));
 }
 
-// Everything GET /api/today sends to the browser.
-function todayPage(curriculum, attempts, now = new Date()) {
-  const plan = planToday(curriculum.skills, attempts, now);
+// Everything GET /api/today sends to the browser. practiceId = a passed skill I picked from
+// the ladder (or null for today's task).
+function todayPage(curriculum, attempts, now = new Date(), practiceId = null) {
+  const plan = planToday(curriculum.skills, attempts, now, practiceId);
   const page = {
     kind: plan.kind,
     ladder: ladderView(curriculum, plan.ladder),
@@ -169,6 +193,7 @@ module.exports = {
   ladderView,
   todayPage,
   taskState,
+  canPractise,
   firstUnmet,
   canSeeC1,
   publicResult,

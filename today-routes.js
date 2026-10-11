@@ -1,5 +1,6 @@
 // The web routes for the Today page. server.js hands requests to handleTodayRoute().
 //   GET  /api/today        -> the skill card, the task and the ladder for today (no AI)
+//   GET  /api/today?skill=<id> -> a practice task for a skill I passed, picked from the ladder
 //   POST /api/today/topic  -> another topic from the list, or my own topic (no AI)
 //   POST /api/today/check  -> checks one try with the AI, saves it, says if it is a pass
 //   POST /api/today/hint   -> one hint (small model) for the first "not yet" item of a task
@@ -16,8 +17,8 @@
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, ACCURACY_ID } = require("./ladder");
-const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, MAX_TRIES_PER_TASK } = require("./today");
-const { saveAttempt, getAttempts, saveReveal } = require("./task-store");
+const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canPractise, MAX_TRIES_PER_TASK } = require("./today");
+const { saveAttempt, getAttempts, saveReveal, savePractice } = require("./task-store");
 const { getTaskHint } = require("./task-hint");
 const { saveTaskEvents } = require("./ledger-store");
 const { checkDailyLimit } = require("./cost-guard");
@@ -30,6 +31,13 @@ const USER_ID = 1; // the only user until we add login
 function sendJson(response, status, data) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
   response.end(JSON.stringify(data));
+}
+
+// Practice is only for a skill I have passed (picked from the ladder).
+function checkPractice(curriculum, attempts, skillId) {
+  if (!canPractise(curriculum.skills, attempts, skillId)) {
+    throw new AnalysisError("You can practise a skill once you have passed it.", 400);
+  }
 }
 
 function findSkill(curriculum, skillId) {
@@ -89,9 +97,10 @@ function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, ex
   };
 }
 
-// POST /api/today/check { skillId, topic, text, taskId? }
+// POST /api/today/check { skillId, topic, text, taskId?, practice? }
 // No taskId = the first try of a new task. With a taskId = another try of that task,
 // which must keep the same skill and topic (the topic is locked once I check).
+// practice: true = a new task for a passed skill I picked from the ladder.
 async function check(body, curriculum, ai) {
   const skill = findSkill(curriculum, body.skillId);
   const attempts = getAttempts(USER_ID);
@@ -99,9 +108,13 @@ async function check(body, curriculum, ai) {
   let topic;
 
   if (taskId === undefined || taskId === null) {
-    // A new task may only be for the skill the Today page offers right now.
-    const plan = planToday(curriculum.skills, attempts);
-    if (plan.skillId !== skill.id) throw new AnalysisError("This skill is not today's task. Reload the page.", 409);
+    // A new task may only be for the skill the Today page offers right now, or for a
+    // passed skill I picked to practise.
+    if (body.practice === true) {
+      checkPractice(curriculum, attempts, skill.id);
+    } else if (planToday(curriculum.skills, attempts).skillId !== skill.id) {
+      throw new AnalysisError("This skill is not today's task. Reload the page.", 409);
+    }
     topic = readTopic(skill, body.topic);
     taskId = crypto.randomUUID();
   } else {
@@ -141,6 +154,7 @@ async function check(body, curriculum, ai) {
   // The AI judges; checkTask() refuses empty or too long text without calling it.
   const checked = await ai.checkTask({ curriculum, skill, topic, text: body.text, phrases: found.map((f) => f.phrase), userId: USER_ID });
   saveAttempt(USER_ID, { taskId, skillId: skill.id, topic, text: body.text, passed: checked.passed, result: checked.result });
+  if (body.practice === true && body.taskId == null) savePractice(USER_ID, taskId);
   try {
     saveTaskEvents(USER_ID, taskId, checked.result);
   } catch (error) {
@@ -232,7 +246,11 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
     try {
       if (isGet) {
         // The page, plus what it needs from my word bank (saved phrases, "try to use").
-        const page = todayPage(curriculum, getAttempts(USER_ID));
+        // ?skill=<id> = a passed skill I picked from the ladder to practise.
+        const attempts = getAttempts(USER_ID);
+        const practiceId = new URL(request.url, "http://localhost").searchParams.get("skill");
+        if (practiceId !== null) checkPractice(curriculum, attempts, practiceId);
+        const page = todayPage(curriculum, attempts, new Date(), practiceId);
         sendJson(response, 200, { ...page, words: todayWords(getBank(USER_ID), coreWords, page.skill ? page.skill.id : null) });
         return;
       }

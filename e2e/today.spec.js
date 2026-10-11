@@ -134,7 +134,7 @@ test("not yet: fix these first, also check, points met, highlights, then revise 
 
   await expect(page.locator(".verdict-word")).toHaveText("Not yet");
   await expect(page.locator(".verdict-box")).toContainText("The sentence still starts from a simple noun.");
-  expect(sent[0]).toEqual({ skillId: "c1-noun-phrase", topic: "online shopping", text: TEXT, taskId: null });
+  expect(sent[0]).toEqual({ skillId: "c1-noun-phrase", topic: "online shopping", text: TEXT, taskId: null, practice: false });
 
   // My text stays in the composer, with the evidence marked.
   await expect(page.locator("#annotated")).toHaveText(TEXT);
@@ -551,6 +551,58 @@ test("the word upgrade sits at the end of the verdict and can be saved", async (
   await upgrade.getByRole("button", { name: "Save to word bank" }).click();
   await expect(upgrade.getByRole("button")).toHaveText("In your word bank");
   expect(saves).toEqual([{ source: "upgrade", taskId: "task-1", phrase: "numerous" }]);
+});
+
+// GET /api/today from the real server (empty database), with skill 1 marked as passed.
+// With ?skill=<id> the page asks for a practice task: the answer is turned into one.
+async function withPassedSkill(page) {
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    const url = new URL(route.request().url());
+    const response = await route.fetch({ url: url.origin + "/api/today" });
+    const json = await response.json();
+    json.ladder[0].skills[0].passed = true;
+    if (url.searchParams.get("skill")) json.kind = "practice";
+    await route.fulfill({ response, json });
+  });
+}
+
+test("practise a passed skill: tap the ladder, pick the skill, practise it, then back to today's task", async ({ page }) => {
+  const sent = await setUp(page, checkAnswer({ passed: true }));
+  await withPassedSkill(page);
+  await page.goto("/");
+  await expect(page.locator("#practice-back")).toBeHidden();
+  await expect(page.locator(".practice-list")).toBeHidden();
+
+  // Tapping the ladder bar opens the list of passed skills.
+  await page.locator(".practice-fold summary").click();
+  const link = page.getByRole("link", { name: "Pack an idea into a noun phrase" });
+  await expect(link).toHaveAttribute("href", "index.html?skill=c1-noun-phrase");
+  await expect(page.locator(".practice-list li")).toHaveCount(1);
+  await expect(page.locator(".practice-list li")).toContainText("Passed once");
+  await expectNoSideScroll(page);
+
+  await link.click();
+  await expect(page).toHaveURL(/index\.html\?skill=c1-noun-phrase$/);
+  await expect(page.locator("#kicker")).toHaveText("Practice: a skill you have passed");
+  await expect(page.locator("#practice-back")).toBeVisible();
+
+  // The check says it is practice; after a pass: back to today's task, or practise it again.
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  expect(sent[0].practice).toBe(true);
+  await expect(page.locator("#verdict .next button")).toHaveText(["Back to today's task", "Practise it again"]);
+  await page.getByRole("button", { name: "Back to today's task" }).click();
+  await expect(page).toHaveURL(/index\.html$/);
+  await expect(page.locator("#kicker")).toHaveText("Today's skill");
+  await expect(page.locator("#practice-back")).toBeHidden();
+});
+
+test("practice for a skill I have not passed shows the server's message and the way back", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  await page.goto("/index.html?skill=c1-hedging");
+  await expect(page.locator("#page-message")).toHaveText("Could not load today's task. You can practise a skill once you have passed it.");
+  await expect(page.locator("#practice-back")).toBeVisible();
 });
 
 // Saves a full-page picture in e2e-output/ (to compare with design/today-v2.html by eye),

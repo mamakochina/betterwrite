@@ -112,6 +112,18 @@ db.exec(`
   )
 `);
 
+// Practice tasks: a passed skill I picked from the ladder to practise again. One row per task.
+// Their passes count like any pass, but they never take over today's task (today.js).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS task_practice (
+    id       INTEGER PRIMARY KEY,
+    user_id  INTEGER NOT NULL REFERENCES users(user_id),
+    task_id  TEXT NOT NULL,
+    date     TEXT NOT NULL,
+    UNIQUE (user_id, task_id)
+  )
+`);
+
 // The word bank: phrases I saved (see word-bank.js for the status rules). One row per phrase:
 // phrase_key is the phrase in lower case, so the same phrase is never saved twice.
 // source says where I saved it: "core" (vocab/C1.json, with its group_id), "skill" (a skill

@@ -9,6 +9,9 @@
 // Word bank pieces: the useful-language chips save a phrase (word-chips.js), "Words for this
 // topic" opens 6 words for the topic, "Try to use" shows up to 2 phrases from my bank, and a
 // check may end its verdict with a word upgrade that I can save.
+//
+// Practice: tapping the ladder bar opens the list of skills I have passed. Picking one opens
+// index.html?skill=<id>: a practice task for that skill, with a link back to today's task.
 
 const el = (id) => document.getElementById(id);
 const draft = el("draft");
@@ -32,6 +35,8 @@ let topic = "";
 let taskId = null; // set after the first check: the topic is then locked
 let tries = 0; // checks of this task so far (the server counts; the page only shows it)
 let passed = false; // the task on screen is passed: no try line any more
+// A passed skill I picked from the ladder to practise (from the address: ?skill=<id>), or null.
+const practiceId = new URLSearchParams(window.location.search).get("skill");
 
 // ---- Small helpers ----
 
@@ -161,7 +166,27 @@ function drawLadder() {
     }
     bar.append(group);
   }
-  box.append(line, bar);
+
+  // Once I have passed a skill, tapping the bar opens the list of passed skills to practise.
+  const passedSkills = all.filter((s) => s.passed);
+  if (passedSkills.length === 0) {
+    box.append(line, bar);
+  } else {
+    const fold = make("details", "practice-fold");
+    const summary = make("summary");
+    summary.append(line, bar);
+    const list = make("ul", "practice-list");
+    for (const skill of passedSkills) {
+      const item = make("li");
+      const a = make("a", "", skill.title);
+      a.href = "index.html?skill=" + encodeURIComponent(skill.id);
+      if (skill.id === practiceId) a.setAttribute("aria-current", "page");
+      item.append(a, make("span", "small", skill.secure ? "Secure" : "Passed once"));
+      list.append(item);
+    }
+    fold.append(summary, make("p", "label", "Practise a skill you have passed"), list);
+    box.append(fold);
+  }
   box.hidden = false;
 }
 
@@ -169,7 +194,8 @@ function drawLadder() {
 
 function drawSkill() {
   const skill = page.skill;
-  el("kicker").textContent = page.kind === "review" ? "Review on a new topic" : "Today's skill";
+  const KICKERS = { review: "Review on a new topic", practice: "Practice: a skill you have passed" };
+  el("kicker").textContent = KICKERS[page.kind] || "Today's skill";
   el("skill-title").textContent = skill.title;
   el("skill-cando").textContent = skill.canDo;
   drawModel(el("model"), el("model-topic"));
@@ -630,7 +656,9 @@ function drawFeedback(check) {
   verdict.append(make("span", "verdict-word", check.passed ? "Meets C1" : "Not yet"));
   if (result.summary) verdict.append(make("p", "", result.summary));
   if (check.passed) {
-    verdict.append(make("p", "small", check.secure ? "This skill is now secure." : "One more pass on another day makes this skill secure."));
+    // In practice the skill may have been secure already, so "now" would not be true.
+    const secureLine = practiceId ? "This skill is secure." : "This skill is now secure.";
+    verdict.append(make("p", "small", check.secure ? secureLine : "One more pass on another day makes this skill secure."));
   } else if (lastTry) {
     verdict.append(make("p", "small", "That was your last try, so this task stays not passed."));
   }
@@ -658,7 +686,11 @@ function drawFeedback(check) {
   if (points.some((p) => p.met)) feedback.append(drawMetRow(points));
 
   // 5. What comes next.
-  if (check.passed) {
+  if (check.passed && practiceId) {
+    const back = button("Back to today's task", "btn", backToToday);
+    const again = button("Practise it again", "btn quiet", () => load());
+    feedback.append(drawNext([back, again], null));
+  } else if (check.passed) {
     const nextSkill = button("Next skill", "btn", () => load());
     const done = button("Done for today", "btn quiet", () => showRest("Done for today", "Your next task will be here when you come back."));
     feedback.append(drawNext([nextSkill, done], null));
@@ -670,7 +702,8 @@ function drawFeedback(check) {
     const topicLine = make("p", "small");
     drawModel(text, topicLine);
     again.append(make("p", "label", "Compare with the model"), text, topicLine);
-    feedback.append(again, drawNext([button("Move on", "btn", () => load())], "This skill comes back on another day, on a new topic."));
+    if (practiceId) feedback.append(again, drawNext([button("Back to today's task", "btn", backToToday)], null));
+    else feedback.append(again, drawNext([button("Move on", "btn", () => load())], "This skill comes back on another day, on a new topic."));
   } else {
     const revise = button("Revise my " + word, "btn", () => {
       showWriting();
@@ -733,7 +766,7 @@ el("check").addEventListener("click", async () => {
   checkButton.disabled = true;
   checkButton.textContent = "Checking...";
   try {
-    const check = await api("/api/today/check", { skillId: page.skill.id, topic, text, taskId });
+    const check = await api("/api/today/check", { skillId: page.skill.id, topic, text, taskId, practice: page.kind === "practice" });
     taskId = check.taskId;
     tries = check.tries;
     drawTask(el("task").textContent);
@@ -760,11 +793,17 @@ function showRest(title, text) {
   el("rest").hidden = false;
 }
 
+// Leaves practice: back to the task the Today page plans for me.
+function backToToday() {
+  window.location.href = "index.html";
+}
+
 async function load() {
   showMessage("");
   el("page-message").hidden = true;
+  el("practice-back").hidden = !practiceId;
   try {
-    page = await api("/api/today");
+    page = await api("/api/today" + (practiceId ? "?skill=" + encodeURIComponent(practiceId) : ""));
   } catch (error) {
     el("page-message").textContent = "Could not load today's task. " + error.message;
     el("page-message").hidden = false;

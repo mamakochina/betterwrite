@@ -36,7 +36,7 @@ Soft versions (`--marker-soft`, `--notyet-soft`, `--met-soft`) are the same colo
 ## Layout
 - **One centred column** on every page: max width 720px, 16px side gutters, the same order on phone and desktop. No side margins, no two-column grids.
 - **Header:** a white bar with one row: the brand on the left, the nav on the right (current page underlined in marker). Under 560px the nav moves to its own row that scrolls sideways, with a fade at the right edge. Nothing is cut off at the top.
-- **Progress (Today):** "C1  Stage 1 of 5: Sentence" on the left, "Skill 1 of 19" on the right, and a full-width bar underneath: one segment per skill, grouped by stage (done = ink, current = marker, the rest = rule).
+- **Progress (Today):** "C1  Stage 1 of 5: Sentence" on the left, "Skill 1 of 19" on the right, and a full-width bar underneath: one segment per skill, grouped by stage (done = ink, current = marker, the rest = rule). Once a skill is passed, the whole progress block is a disclosure (a small ▾ after "Skill 1 of 19"): tapping it opens "Practise a skill you have passed", a rule-separated list of passed skill titles (links) with "Secure" or "Passed once" on the right. A practice task says "Practice: a skill you have passed" and has a quiet "← Back to today's task" link under the progress.
 - **Today, top to bottom, 20px apart:** the skill, the task, the composer, the feedback.
 - Only the composer is a white card with a shadow. Everything else sits on the page background, separated by thin rules (1px `--rule`) and space, not boxes. The verdict box is tinted and example panels are outlined, never white.
 - Spacing steps: 4, 8, 12, 16, 20, 28, 40px. Radius: 12px for the composer, 10px for the verdict box, 8px for panels, full round for buttons and chips.

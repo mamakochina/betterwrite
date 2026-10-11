@@ -5,7 +5,7 @@ process.env.BETTERWRITE_DB = ":memory:";
 const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
-const { saveAttempt, getAttempts, saveReveal } = require("../task-store");
+const { saveAttempt, getAttempts, saveReveal, savePractice } = require("../task-store");
 
 const base = { taskId: "task-1", skillId: "c1-hedging", topic: "online shopping", text: "It could be argued that ...", passed: false };
 
@@ -19,7 +19,7 @@ test("an attempt is saved with user_id and comes back in the shape ladder.js use
   const rows = db.prepare("SELECT * FROM task_attempts").all();
   assert.strictEqual(rows.length, 1);
   assert.strictEqual(rows[0].user_id, 1);
-  assert.deepStrictEqual(getAttempts(1), [{ ...base, result: { items: [] }, date: "2026-10-11T10:00:00.000Z", revealed: false }]);
+  assert.deepStrictEqual(getAttempts(1), [{ ...base, result: { items: [] }, date: "2026-10-11T10:00:00.000Z", revealed: false, practice: false }]);
 });
 
 test("a reveal marks every try of that task, once, and only for that user", () => {
@@ -62,4 +62,20 @@ test("a broken attempt is refused and nothing is saved", () => {
   assert.throws(() => saveAttempt(1, { ...base, passed: 1 }));
   assert.throws(() => saveAttempt(1, { ...base, text: "   " }));
   assert.strictEqual(getAttempts(1).length, 0);
+});
+
+test("a practice task marks every try of that task, once, and only for that user", () => {
+  clear();
+  db.exec("DELETE FROM task_practice");
+  db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (2)");
+  saveAttempt(1, { ...base, taskId: "picked" });
+  saveAttempt(1, { ...base, taskId: "picked" });
+  saveAttempt(1, { ...base, taskId: "today" });
+  saveAttempt(2, { ...base, taskId: "picked" });
+  savePractice(1, "picked");
+  savePractice(1, "picked"); // a second time does nothing
+  assert.deepStrictEqual(getAttempts(1).map((a) => [a.taskId, a.practice]), [["picked", true], ["picked", true], ["today", false]]);
+  assert.deepStrictEqual(getAttempts(2).map((a) => a.practice), [false]);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_practice").get().n, 1);
+  assert.throws(() => savePractice(1, ""));
 });

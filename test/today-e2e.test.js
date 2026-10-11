@@ -327,3 +327,41 @@ test("GET /api/costs: today's and this month's cost, and today's checks", async 
   assert.ok(data.todayUsd > 0);
   assert.ok(data.monthUsd >= data.todayUsd);
 });
+
+test("practise a passed skill from the ladder: its own task, it never takes over today's task", async () => {
+  // Only a passed skill can be practised.
+  const notPassed = await get("/api/today?skill=" + SKILL2.id);
+  assert.strictEqual(notPassed.status, 400);
+  assert.match(notPassed.data.error, /once you have passed it/);
+  const refused = await post("/api/today/check", { skillId: SKILL2.id, topic: SKILL2.topics[0], text: WEAK, practice: true });
+  assert.strictEqual(refused.status, 400);
+
+  // Skill 1 was passed, so it can be practised, even when nothing else is left today.
+  const page = await get("/api/today?skill=" + SKILL1.id);
+  assert.strictEqual(page.status, 200);
+  assert.strictEqual(page.data.kind, "practice");
+  assert.strictEqual(page.data.skill.id, SKILL1.id);
+  assert.strictEqual(page.data.open, null);
+  assert.strictEqual(page.data.ladder[0].skills[0].title, SKILL1.title);
+
+  // Without "practice", skill 1 is not today's task.
+  const plain = await post("/api/today/check", { skillId: SKILL1.id, topic: page.data.topic, text: WEAK });
+  assert.strictEqual(plain.status, 409);
+
+  const first = await post("/api/today/check", { skillId: SKILL1.id, topic: page.data.topic, text: WEAK, practice: true });
+  assert.strictEqual(first.status, 200);
+  assert.strictEqual(first.data.passed, false);
+  const id = first.data.taskId;
+
+  // Today's page is unchanged; picking skill 1 again brings the practice task back as I left it.
+  const today = await get("/api/today");
+  assert.strictEqual(today.data.kind, "done");
+  const again = await get("/api/today?skill=" + SKILL1.id);
+  assert.strictEqual(again.data.open.taskId, id);
+  assert.strictEqual(again.data.open.tries, 1);
+
+  // A pass counts like any pass, but a second pass on the same day does not make it secure.
+  const second = await post("/api/today/check", { taskId: id, skillId: SKILL1.id, topic: page.data.topic, text: GOOD });
+  assert.strictEqual(second.data.passed, true);
+  assert.deepStrictEqual([second.data.passDays, second.data.secure], [1, false]);
+});

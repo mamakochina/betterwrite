@@ -732,6 +732,53 @@ input[type="file"] {
 .bar .tick.done { background: var(--ink); }
 .bar .tick.now { background: var(--marker); }
 
+/* Once a skill is passed, the ladder opens the list of passed skills to practise again. */
+.practice-fold > summary {
+  list-style: none;
+  cursor: pointer;
+  border-radius: 8px;
+  padding-block: 4px 8px; /* a taller tap target than the thin bar */
+}
+.practice-fold > summary::-webkit-details-marker { display: none; }
+.practice-fold > summary .progress-line > span:last-child::after {
+  content: "\25BE"; /* small down arrow: it opens */
+  display: inline-block;
+  margin-left: 6px;
+  transition: transform 0.15s;
+}
+.practice-fold[open] > summary .progress-line > span:last-child::after { transform: rotate(180deg); }
+.practice-fold > summary:hover .bar { opacity: 0.8; }
+.practice-fold > .label { margin: 12px 0 4px; }
+.practice-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.practice-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.practice-list a {
+  color: var(--ink);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.practice-list a[aria-current="page"] { text-decoration-color: var(--marker); text-decoration-thickness: 3px; }
+.practice-list .small { flex: none; }
+.practice-back {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+.practice-back a { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  .practice-fold > summary .progress-line > span:last-child::after { transition: none; }
+}
+
 .today {
   display: grid;
   gap: 20px;

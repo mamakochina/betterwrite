@@ -23,14 +23,16 @@ function saveAttempt(userId, attempt) {
   );
 }
 
-// All my attempts, oldest first, in the shape ladder.js expects (plus text, result, and
-// revealed: true when I asked to see the C1 version of that task).
+// All my attempts, oldest first, in the shape ladder.js expects (plus text, result,
+// revealed: true when I asked to see the C1 version of that task, and practice: true when
+// the task is a passed skill I picked from the ladder to practise again).
 function getAttempts(userId) {
   return db
     .prepare(
-      `SELECT a.task_id, a.skill_id, a.topic, a.text, a.passed, a.result, a.date, r.task_id AS revealed
+      `SELECT a.task_id, a.skill_id, a.topic, a.text, a.passed, a.result, a.date, r.task_id AS revealed, p.task_id AS practice
        FROM task_attempts a
        LEFT JOIN task_reveals r ON r.user_id = a.user_id AND r.task_id = a.task_id
+       LEFT JOIN task_practice p ON p.user_id = a.user_id AND p.task_id = a.task_id
        WHERE a.user_id = ? ORDER BY a.date, a.id`
     )
     .all(userId)
@@ -43,6 +45,7 @@ function getAttempts(userId) {
       result: row.result === null ? null : JSON.parse(row.result),
       date: row.date,
       revealed: row.revealed !== null,
+      practice: row.practice !== null,
     }));
 }
 
@@ -52,4 +55,10 @@ function saveReveal(userId, taskId, date = new Date().toISOString()) {
   db.prepare("INSERT OR IGNORE INTO task_reveals (user_id, task_id, date) VALUES (?, ?, ?)").run(userId, taskId, date);
 }
 
-module.exports = { saveAttempt, getAttempts, saveReveal };
+// Saves that a task is practice: a passed skill I picked from the ladder (once per task).
+function savePractice(userId, taskId, date = new Date().toISOString()) {
+  if (typeof taskId !== "string" || taskId === "") throw new Error("Practice has no taskId.");
+  db.prepare("INSERT OR IGNORE INTO task_practice (user_id, task_id, date) VALUES (?, ?, ?)").run(userId, taskId, date);
+}
+
+module.exports = { saveAttempt, getAttempts, saveReveal, savePractice };
