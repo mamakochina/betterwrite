@@ -5,6 +5,7 @@ const Anthropic = require("@anthropic-ai/sdk");
 const db = require("./db");
 const { HINT_MODEL, PRICES } = require("./config");
 const { GuidedFixError } = require("./guided-fix");
+const { parseJsonAnswer } = require("./analyze");
 
 const insertCall = db.prepare(`
   INSERT INTO ai_calls (user_id, purpose, model, input_tokens, output_tokens, cost_usd, success)
@@ -55,7 +56,7 @@ async function askSmallModel({ system, user, schema, purpose }, userId = 1) {
 
   let answer = null;
   try {
-    answer = JSON.parse(response.content.find((block) => block.type === "text").text);
+    answer = parseJsonAnswer(response.content.find((block) => block.type === "text").text);
   } catch {
     // answer stays null; we log the failed call below
   }

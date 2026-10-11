@@ -1,0 +1,55 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "Language-learning apps may help many beginners build a daily habit, although they seem less effective for learners who want to speak with confidence.",
+        "reason": "The sentence gives one clear general view: apps help with habit but are weaker for speaking.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may help many beginners",
+        "reason": "The modal 'may' and the verb 'seem' soften both parts of the claim.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "they seem less effective",
+        "reason": "There are only two hedges, 'may' and 'seem', so the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Language-learning apps may help many beginners build a daily habit",
+        "reason": "Grammar is controlled throughout, with no errors that a fluent reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly a general claim about learning languages with apps."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "summary": "This sentence meets C1 for this skill: it makes a clear claim and uses just enough hedging to match its evidence.",
+    "c1_version": {
+      "text": "Language-learning apps may help many beginners build a daily habit, although they seem less effective for learners who want to speak with confidence.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0146656,
+  "cacheReadTokens": 863
+}

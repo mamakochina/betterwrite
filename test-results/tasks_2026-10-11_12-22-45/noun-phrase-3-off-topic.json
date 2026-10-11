@@ -1,0 +1,70 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "The rise of the internet",
+        "reason": "You turned the idea of something growing into a noun phrase and used it as the subject.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has caused a major shift in how companies treat employees",
+        "reason": "You state a clear result: a big change in the way companies treat their staff.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "The rise of the internet has caused a major shift in how companies treat employees.",
+        "reason": "It is one complete sentence with only one 'of' phrase, so it is easy to follow.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "The rise of the internet has caused a major shift",
+        "reason": "Grammar is controlled, and the verb agrees with its subject.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "not_yet",
+      "reason": "The sentence is about the internet and company behaviour, but it never mentions working from home."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "The rise of the internet has caused a major shift in how companies treat employees."
+      },
+      {
+        "pattern": "missing_article",
+        "sentence": "The rise of the internet has caused a major shift in how companies treat employees."
+      }
+    ],
+    "summary": "Your noun phrase skill is strong, but the sentence must be about working from home, which it never mentions.",
+    "c1_version": {
+      "text": "The widespread adoption of remote work has caused a major shift in how companies treat employees.",
+      "changes": [
+        {
+          "from": "The rise of the internet",
+          "to": "The widespread adoption of remote work",
+          "why": "This keeps your noun phrase but ties the idea directly to working from home, as the task asks."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0168153,
+  "cacheReadTokens": 889
+}

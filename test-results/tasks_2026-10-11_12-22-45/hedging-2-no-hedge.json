@@ -1,0 +1,71 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "Social media destroys real friendship",
+        "reason": "The sentence gives one clear opinion about social media and friendship.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "not_yet",
+        "evidence": "Social media destroys real friendship because people only talk to each other through their phones now",
+        "reason": "The claim is absolute. Words like 'destroys' and 'only' leave no room for exceptions, and there is no softening word.",
+        "how_to_fix": "Add one softening word, such as 'may' or 'tend to', and swap an all-or-nothing word for a gentler one.",
+        "example": "Long school days may reduce how well young children learn."
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "Social media destroys real friendship",
+        "reason": "There are no stacked hedges, so the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "people only talk to each other through their phones now",
+        "reason": "The grammar is controlled and clear, with no errors that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about how social media affects friendship."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "Social media destroys real friendship because people only talk to each other through their phones now."
+      }
+    ],
+    "summary": "Your claim is clear, but it is too strong for its evidence, so you still need to soften it with a hedge such as 'may'.",
+    "c1_version": {
+      "text": "Social media may weaken real friendship because people mainly talk to each other through their phones now.",
+      "changes": [
+        {
+          "from": "destroys",
+          "to": "may weaken",
+          "why": "'Destroys' is too strong to prove. 'May weaken' keeps your point but matches the evidence."
+        },
+        {
+          "from": "only talk",
+          "to": "mainly talk",
+          "why": "'Only' allows no exceptions. 'Mainly' is more accurate and still keeps the claim meaningful."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0181614,
+  "cacheReadTokens": 947
+}

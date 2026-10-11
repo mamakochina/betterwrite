@@ -1,0 +1,60 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "The rapid growth of online shopping",
+        "reason": "The subject turns the verb idea 'grow' into a noun phrase with an adjective, which sounds formal and compact.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has forced many small high-street shops to close or move their business online",
+        "reason": "It clearly states a consequence: shops have been forced to close or change how they trade.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online.",
+        "reason": "It is one complete sentence with only one 'of' phrase, so it is easy to follow.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "The rapid growth of online shopping has forced many small high-street shops to close",
+        "reason": "Grammar is controlled throughout, including the verb 'has' matching 'growth' and the present perfect tense.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about online shopping and what its growth has changed."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online."
+      }
+    ],
+    "summary": "Your sentence turns 'grow' into a compact noun phrase and clearly states its effect, so it meets C1 for this skill.",
+    "c1_version": {
+      "text": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0151174,
+  "cacheReadTokens": 837
+}

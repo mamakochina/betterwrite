@@ -1,0 +1,16 @@
+cause-chain-1-good | expected pass | got pass | OK | C1 version: 0 changes | $0.0146 | cached tokens read: 820
+cause-chain-2-weak | expected not yet (varied) | got not yet (chain, varied) | OK | C1 version: 3 changes | $0.0194 | cached tokens read: 987
+controlling-idea-1-good | expected pass | got pass | OK | C1 version: 0 changes | $0.0189 | cached tokens read: 958
+controlling-idea-2-weak | expected not yet (topic-sentence, unity) | got not yet (topic-sentence, unity, on_topic) | OK | C1 version: 4 changes | $0.0365 | cached tokens read: 1758
+hedging-1-good | expected pass | got pass | OK | C1 version: 0 changes | $0.0124 | cached tokens read: 765
+hedging-2-no-hedge | expected not yet (hedged) | got not yet (hedged) | OK | C1 version: 2 changes | $0.0182 | cached tokens read: 947
+hedging-3-overhedged | expected not yet (not-overhedged) | got not yet (not-overhedged) | OK | C1 version: 3 changes | $0.0173 | cached tokens read: 973
+hedging-4-grammar | expected not yet (accuracy) | got not yet (accuracy) | OK | C1 version: 2 changes | $0.0216 | cached tokens read: 1041
+hedging-5-strong | expected pass | got pass | OK | C1 version: 0 changes | $0.0147 | cached tokens read: 863
+noun-phrase-1-good | expected pass | got pass | OK | C1 version: 0 changes | $0.0151 | cached tokens read: 837
+noun-phrase-2-weak | expected not yet (noun-phrase) | got not yet (noun-phrase, says-something) | OK | C1 version: 2 changes | $0.0190 | cached tokens read: 998
+noun-phrase-3-off-topic | expected not yet (on_topic) | got not yet (on_topic) | OK | C1 version: 1 change | $0.0168 | cached tokens read: 889
+noun-phrase-4-lowercase | expected not yet (small:capital) | got not yet (small:capital) | OK | C1 version: 0 changes | $0.0155 | cached tokens read: 851
+
+13 of 13 as expected.
+Total cost (estimate): $0.240

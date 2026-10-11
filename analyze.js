@@ -22,6 +22,13 @@ function countWords(text) {
   return words[0] === "" ? 0 : words.length;
 }
 
+// Reads the JSON in an AI answer. Some models wrap it in a ```json ... ``` block even when
+// asked for plain JSON, so the fence is removed first. Throws if it is still not valid JSON.
+function parseJsonAnswer(text) {
+  const fenced = text.trim().match(/^```(?:json)?\s*([\s\S]*?)\s*```$/);
+  return JSON.parse(fenced ? fenced[1] : text);
+}
+
 // Dollars for one call, or null if we don't know the model's price.
 // cacheWrite and cacheRead are the input tokens written to or read from the prompt cache
 // (only the task check uses caching, so they are 0 for every other call).
@@ -124,4 +131,4 @@ async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
   return { analysis, costUsd: cost };
 }
 
-module.exports = { analyzeEssay, AnalysisError, countWords, getClient, workOutCost };
+module.exports = { analyzeEssay, AnalysisError, countWords, getClient, parseJsonAnswer, workOutCost };

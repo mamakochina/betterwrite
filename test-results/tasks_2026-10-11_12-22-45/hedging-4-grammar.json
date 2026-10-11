@@ -1,0 +1,92 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "makes people more stressed than people who lives in the countryside",
+        "reason": "You make one clear claim: city life leads to more stress than life in the countryside.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "You soften the claim with 'may' and 'to some extent', so it is not stated as a fact.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "You use two hedges, which is the limit, and the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "not_yet",
+        "evidence": "people who lives",
+        "reason": "The verb 'lives' does not match 'people', and the verb after 'may' also has a wrong form.",
+        "how_to_fix": "Check each verb: after 'who', match the verb to the group of people, and after 'may', use the plain verb.",
+        "example": "Students who read every night often learn new words faster."
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about city life and stress compared with the countryside."
+    },
+    "other_issues": [
+      {
+        "pattern": "other",
+        "title": "Verb form after may",
+        "quote": "makes",
+        "explanation": "After a modal word like 'may', the verb stays in its plain form with no -s.",
+        "how_to_fix": "Use the plain form of the verb right after a modal word like 'may', even when a hedge comes between them.",
+        "example": "Our team could, in many cases, finish the report before noon."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "title": "Verb does not match",
+        "quote": "people who lives",
+        "explanation": "'People' means more than one person, so the verb after 'who' must match it.",
+        "how_to_fix": "Change the verb after 'who' so that it fits a group of more than one person.",
+        "example": "The neighbours who work nights often sleep during the day."
+      }
+    ],
+    "mistakes": [
+      {
+        "pattern": "other",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      }
+    ],
+    "correct_uses": [],
+    "summary": "Your claim and hedges work well, but two verb forms still need fixing to reach C1 accuracy.",
+    "c1_version": {
+      "text": "City life may, to some extent, make people more stressed than those who live in the countryside.",
+      "changes": [
+        {
+          "from": "makes",
+          "to": "make",
+          "why": "After 'may', the verb takes its plain form with no -s."
+        },
+        {
+          "from": "people who lives",
+          "to": "those who live",
+          "why": "The verb must match a plural group, and 'those' avoids repeating 'people'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0215997,
+  "cacheReadTokens": 1041
+}

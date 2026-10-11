@@ -1,0 +1,66 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "not_yet",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The sentence starts with 'People' and a verb, so the idea is not packed into a noun phrase.",
+        "how_to_fix": "Turn the idea of people buying more into one noun phrase and use it as the subject of your sentence.",
+        "example": "The steady decline of local newspapers has weakened public debate in small towns."
+      },
+      {
+        "id": "says-something",
+        "verdict": "not_yet",
+        "evidence": "it is very bad for the environment",
+        "reason": "The judgement is vague, and 'it' does not clearly point to one idea.",
+        "how_to_fix": "Make your noun phrase the subject and follow it with a clear verb that names a specific effect or result.",
+        "example": "The sudden rise in remote work has reshaped city centres by emptying offices."
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now, and it is very bad for the environment",
+        "reason": "It is one complete sentence, easy to follow, with no chain of 'of' phrases.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The grammar is correct, with no errors that block meaning or basic slips.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is about buying cheap clothes and the harm it does, which fits fast fashion."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "summary": "You still need to pack the idea into a noun phrase as the subject and then name a clear effect.",
+    "c1_version": {
+      "text": "The growing demand for cheap clothes has done serious harm to the environment.",
+      "changes": [
+        {
+          "from": "People buy a lot of cheap clothes now",
+          "to": "The growing demand for cheap clothes",
+          "why": "This turns the action into a compact noun phrase that works as the subject."
+        },
+        {
+          "from": "it is very bad for",
+          "to": "has done serious harm to",
+          "why": "This gives a clearer, more formal judgement and removes the vague 'it'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0190491,
+  "cacheReadTokens": 998
+}

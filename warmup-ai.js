@@ -7,7 +7,7 @@ const Anthropic = require("@anthropic-ai/sdk");
 const db = require("./db");
 const { HINT_MODEL } = require("./config");
 const { PATTERNS } = require("./patterns");
-const { AnalysisError, getClient, workOutCost } = require("./analyze");
+const { AnalysisError, getClient, parseJsonAnswer, workOutCost } = require("./analyze");
 
 const MAX_ANSWER_CHARS = 400;
 
@@ -81,7 +81,7 @@ async function askSmallModel({ system, user, schema, purpose }, userId) {
   const cost = workOutCost(response.model, input_tokens, output_tokens);
   let answer = null;
   try {
-    answer = JSON.parse(response.content.find((block) => block.type === "text").text);
+    answer = parseJsonAnswer(response.content.find((block) => block.type === "text").text);
   } catch {
     // answer stays null
   }

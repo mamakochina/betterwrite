@@ -1,0 +1,67 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "the widespread shift to working from home",
+        "reason": "The subject packs the idea of people changing how they work into one noun phrase built on 'shift'.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has blurred the line between office hours and family life",
+        "reason": "The sentence states a clear effect: work time and personal time are now harder to separate.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "the widespread shift to working from home has blurred the line between office hours and family life",
+        "reason": "It is one complete sentence, easy to follow, with no chain of 'of' phrases.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "has blurred the line between office hours and family life",
+        "reason": "Grammar is controlled throughout, and the verb matches its subject even with a long phrase before it.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about working from home and what it has changed."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "the widespread shift to working from home has blurred the line between office hours and family life."
+      }
+    ],
+    "summary": "This sentence meets C1 for this skill: a compact noun phrase as subject, followed by a clear effect, in one easy sentence.",
+    "c1_version": {
+      "text": "The widespread shift to working from home has blurred the line between office hours and family life.",
+      "changes": []
+    },
+    "small_things": [
+      {
+        "id": "capital",
+        "blocking": true,
+        "title": "Capital letter at the start",
+        "howToFix": "Start your first word with a capital letter."
+      }
+    ]
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.015471200000000001,
+  "cacheReadTokens": 851
+}

@@ -4,7 +4,7 @@
 const MODEL = "claude-opus-5-5";
 
 // The small, cheap model used for hints and for judging short practice answers.
-const HINT_MODEL = "claude-haiku-5-5";
+const HINT_MODEL = "claude-haiku-4-5";
 
 // The mid model that checks a task (one call per try). Task texts are short.
 const TASK_MODEL = "claude-sonnet-5-5";
@@ -13,7 +13,7 @@ const TASK_MODEL = "claude-sonnet-5-5";
 const TASK_EFFORT = "medium";
 
 // A small, cheap model for short jobs (it only words the topic in the pre-writing blueprint).
-const TOPIC_MODEL = "claude-haiku-5-5";
+const TOPIC_MODEL = "claude-haiku-4-5";
 
 // How hard the model thinks: "low", "medium", "high", "xhigh" or "max".
 // Higher = better but slower and more expensive.
@@ -34,6 +34,8 @@ const PRICES = {
   "claude-opus-4-8": [5, 25],
   "claude-sonnet-5-5": [2, 10],
   "claude-haiku-5-5": [0.1, 0.5],
+  "claude-haiku-4-5": [1, 5],
+  "claude-haiku-4-5-20251001": [1, 5],
   "claude-fable-5-1": [10, 50],
 };
 

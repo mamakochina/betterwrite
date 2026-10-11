@@ -50,6 +50,6 @@ Most of this was built under the first spec (the mistake-tracker version, steps 
 - A shell variable `ANTHROPIC_BASE_URL` overrides `.env` (a variable already set in the shell wins). If the key is "rejected", check that variable.
 - Issues are 0-3 (not 2-3) so a clean essay is not forced to invent errors.
 - The hints shown on the Today page are not saved: after a reload the ladder starts again at hint 1 (each hint is a new small-model call).
-- On 2026-10-11 the AI provider had no channel for `claude-haiku-5-5` (`HINT_MODEL`): every small-model call (hints, guided fix, warm-ups, quiz judging) failed with "model_not_found". The new hint prompt was tried with `claude-sonnet-5-5` instead and worked, at about $0.002-0.004 per hint.
+- On 2026-10-11 the AI provider had no channel for `claude-haiku-5-5`, so `HINT_MODEL` and `TOPIC_MODEL` are now `claude-haiku-4-5` (real hints work, about $0.0007 each). Through this provider Haiku 4.5 may wrap its JSON in a ```json fence, so `hint-ai.js` and `warmup-ai.js` read answers with `parseJsonAnswer()` (`analyze.js`, `test/parse-json.test.js`), which removes the fence first.
 
 **Safety (checked)** `.env`, `data/` and `node_modules/` are git-ignored. No key is in any commit or tracked file, and nothing in `public/` mentions a key. The browser only talks to this server, never to the AI. The key I pasted in chat earlier should be rotated.
