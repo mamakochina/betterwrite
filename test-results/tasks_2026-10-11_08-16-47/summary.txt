@@ -1,0 +1,13 @@
+cause-chain-1-good | expected pass | got pass | OK | $0.0128 | cached tokens read: 634
+cause-chain-2-weak | expected not yet (varied) | got not yet (chain, varied) | OK | $0.0104 | cached tokens read: 564
+controlling-idea-1-good | expected pass | got pass | OK | $0.0139 | cached tokens read: 707
+controlling-idea-2-weak | expected not yet (topic-sentence, unity) | got not yet (topic-sentence, unity, development) | OK | $0.0147 | cached tokens read: 777
+hedging-1-good | expected pass | got pass | OK | $0.0101 | cached tokens read: 553
+hedging-2-no-hedge | expected not yet (hedged) | got not yet (hedged) | OK | $0.0117 | cached tokens read: 606
+hedging-3-overhedged | expected not yet (not-overhedged) | got not yet (not-overhedged) | OK | $0.0118 | cached tokens read: 612
+hedging-4-grammar | expected not yet (accuracy) | got not yet (accuracy) | OK | $0.0129 | cached tokens read: 641
+noun-phrase-1-good | expected pass | got pass | OK | $0.0116 | cached tokens read: 622
+noun-phrase-2-weak | expected not yet (noun-phrase) | got not yet (noun-phrase, says-something) | OK | $0.0129 | cached tokens read: 633
+
+10 of 10 as expected.
+Total cost (estimate): $0.123

@@ -1,0 +1,38 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "chain",
+        "verdict": "not_yet",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "The writing gives only one cause and one effect, with no third step that follows from the shops' wish."
+      },
+      {
+        "id": "varied",
+        "verdict": "not_yet",
+        "evidence": "Online reviews are important because people read them before they buy something in a shop or online.",
+        "reason": "The only links are 'because' and 'So', which are the basic pair the item says is not enough."
+      },
+      {
+        "id": "logical",
+        "verdict": "met",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "Shops wanting good reviews follows sensibly from customers reading reviews before buying."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "people read them before they buy something in a shop or online",
+        "reason": "The grammar is controlled throughout, with no errors a reader would notice."
+      }
+    ],
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "summary": "The writing shows only one cause-and-effect step with basic links, so it still lacks a longer chain and more varied linking."
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0103713,
+  "cacheReadTokens": 564
+}

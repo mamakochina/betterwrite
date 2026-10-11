@@ -1,0 +1,38 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "make employees more productive rather than less",
+        "reason": "The sentence gives one clear general claim about what a four-day week does to productivity."
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "could, in many cases, make",
+        "reason": "The claim is softened with a modal and a limiting phrase, so it does not sound absolute."
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "could, in many cases, make",
+        "reason": "There are only two hedges, so the claim still says something definite."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "A four-day working week could, in many cases, make employees more productive rather than less.",
+        "reason": "The grammar is controlled throughout, with no errors a reader would notice."
+      }
+    ],
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "summary": "The sentence meets C1 for this skill because it makes one clear claim and balances it with exactly two hedges, so it is neither absolute nor empty."
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0101046,
+  "cacheReadTokens": 553
+}

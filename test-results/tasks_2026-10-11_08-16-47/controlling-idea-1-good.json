@@ -1,0 +1,47 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "topic-sentence",
+        "verdict": "met",
+        "evidence": "A good teacher is, above all, someone who makes students feel safe enough to make mistakes.",
+        "reason": "The first sentence states a specific claim about safety and mistakes, not just the topic of good teachers."
+      },
+      {
+        "id": "unity",
+        "verdict": "met",
+        "evidence": "In a classroom like this, mistakes become part of learning rather than a source of shame, which is why progress tends to be faster.",
+        "reason": "Every sentence, including the last, stays on the idea of a safe space for mistakes and does not drift."
+      },
+      {
+        "id": "development",
+        "verdict": "met",
+        "evidence": "My own maths teacher at secondary school used to say that every error was \"useful information\"",
+        "reason": "The point is backed by a reason about fear and silence, a contrast with a calm teacher, and a personal example."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "a teacher who reacts calmly to a wrong answer, or even thanks the student for trying, encourages the whole class to take risks",
+        "reason": "Grammar is controlled throughout, including agreement across a long interrupting phrase, with no noticeable slips."
+      }
+    ],
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "By contrast, a teacher who reacts calmly to a wrong answer, or even thanks the student for trying, encourages the whole class to take risks."
+      },
+      {
+        "pattern": "tense_error",
+        "sentence": "My own maths teacher at secondary school used to say that every error was \"useful information\", and within a few weeks even the shyest students were asking questions."
+      }
+    ],
+    "summary": "This paragraph meets C1 for this skill because its opening sentence makes a clear claim and every later sentence develops it with reasons and an example."
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0138824,
+  "cacheReadTokens": 707
+}

@@ -1,0 +1,58 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "makes people more stressed than people who lives in the countryside",
+        "reason": "It states one clear comparison between city and countryside life and stress."
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "The claim is softened with a modal and a hedging phrase."
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "There are only two hedges, so the claim still says something."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "not_yet",
+        "evidence": "people who lives",
+        "reason": "The verb does not match its plural subject, which is a basic agreement error, and the verb after the modal is also in the wrong form."
+      }
+    ],
+    "other_issues": [
+      {
+        "pattern": "subject_verb_agreement",
+        "quote": "people who lives",
+        "explanation": "The verb is singular but the subject \"people\" is plural."
+      },
+      {
+        "pattern": "other",
+        "quote": "may, to some extent, makes",
+        "explanation": "The verb form that follows the modal \"may\" is not the one a modal needs."
+      }
+    ],
+    "mistakes": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      },
+      {
+        "pattern": "other",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      }
+    ],
+    "correct_uses": [],
+    "summary": "The hedging is well judged, but two verb-form errors still keep the sentence below C1 accuracy."
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.012887200000000001,
+  "cacheReadTokens": 641
+}

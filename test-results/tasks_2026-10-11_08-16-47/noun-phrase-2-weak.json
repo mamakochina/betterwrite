@@ -1,0 +1,38 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "not_yet",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The subject is the simple word \"People\" and the idea is told as a verb clause, not packed into a noun phrase."
+      },
+      {
+        "id": "says-something",
+        "verdict": "not_yet",
+        "evidence": "it is very bad for the environment",
+        "reason": "The judgement is attached to a vague \"it\" instead of a clear idea, and \"very bad\" is too general to name an effect."
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now, and it is very bad for the environment.",
+        "reason": "It is one complete sentence that is easy to follow, with no chain of \"of\" phrases."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now, and it is very bad for the environment.",
+        "reason": "The grammar is controlled, with no errors that a fluent reader would notice."
+      }
+    ],
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "summary": "The sentence still relies on \"People\" and \"it\" as its subjects, so the idea is not yet packed into a noun phrase."
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0129216,
+  "cacheReadTokens": 633
+}

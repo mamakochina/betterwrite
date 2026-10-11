@@ -1,0 +1,43 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "topic-sentence",
+        "verdict": "not_yet",
+        "evidence": "In this paragraph I will write about big cities.",
+        "reason": "This sentence only announces a topic and makes no point about why people move."
+      },
+      {
+        "id": "unity",
+        "verdict": "not_yet",
+        "evidence": "However, the countryside is very beautiful and the air is much cleaner.",
+        "reason": "From here the paragraph moves to the benefits of the countryside, which is a different topic from the task."
+      },
+      {
+        "id": "development",
+        "verdict": "not_yet",
+        "evidence": "Big cities also have more museums, cinemas and restaurants.",
+        "reason": "Only two details stay on the city point, and the paragraph never settles on one clear point that its details build up."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Many people move to big cities to find better jobs, because salaries are usually higher there.",
+        "reason": "Grammar is controlled throughout and no error would trouble a fluent reader."
+      }
+    ],
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "Many people move to big cities to find better jobs, because salaries are usually higher there."
+      }
+    ],
+    "summary": "The first sentence only announces the topic, so there is no controlling idea and the paragraph drifts to the countryside."
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0146514,
+  "cacheReadTokens": 777
+}

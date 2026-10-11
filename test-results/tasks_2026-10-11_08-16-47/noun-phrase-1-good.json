@@ -1,0 +1,43 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "The rapid growth of online shopping",
+        "reason": "The subject packs the idea of something growing quickly into a formal noun phrase rather than a simple word like 'it' or 'people'."
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has forced many small high-street shops to close or move their business online",
+        "reason": "The sentence states a clear consequence of that growth."
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online.",
+        "reason": "It is one complete sentence with a single 'of' phrase, so it is easy to follow."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "has forced many small high-street shops to close or move their business online",
+        "reason": "Grammar, articles, tense and agreement are controlled throughout."
+      }
+    ],
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online."
+      }
+    ],
+    "summary": "The sentence turns the idea of growth into a compact, formal subject, gives a clear consequence, and stays easy to read and accurate, so it meets C1 for this skill."
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0116344,
+  "cacheReadTokens": 622
+}

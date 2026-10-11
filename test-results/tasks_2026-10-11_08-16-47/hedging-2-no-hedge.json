@@ -1,0 +1,43 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "Social media destroys real friendship",
+        "reason": "The sentence states one clear opinion about social media and friendship."
+      },
+      {
+        "id": "hedged",
+        "verdict": "not_yet",
+        "evidence": "Social media destroys real friendship because people only talk to each other through their phones now.",
+        "reason": "There is no hedge anywhere, so the claim is presented as absolute fact, with 'destroys', 'only' and 'now' all making it stronger."
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "Social media destroys real friendship",
+        "reason": "The sentence has no hedges, so it is nowhere near the limit of two and the claim stays fully clear."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "people only talk to each other through their phones now",
+        "reason": "The grammar is controlled and I found no errors that a fluent reader would notice."
+      }
+    ],
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "Social media destroys real friendship because people only talk to each other through their phones now."
+      }
+    ],
+    "summary": "The claim is clear but completely unhedged, so it is stronger than the evidence could support."
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.011718200000000002,
+  "cacheReadTokens": 606
+}

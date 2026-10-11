@@ -1,0 +1,38 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "make it somewhat harder for some readers to remember details",
+        "reason": "The sentence states one identifiable generalisation about how screen reading affects memory for details."
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "Reading on screens might",
+        "reason": "The modal \"might\" softens the claim, so it is not stated as a fact."
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "not_yet",
+        "evidence": "might possibly perhaps make it somewhat harder for some readers to remember details in some cases",
+        "reason": "The sentence piles up far more than two hedges, so the claim is almost empty."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Reading on screens might possibly perhaps make it somewhat harder for some readers to remember details in some cases.",
+        "reason": "The grammar is controlled, with no errors in agreement, articles, tense or prepositions."
+      }
+    ],
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "summary": "The claim is buried under too many hedges, so it no longer says much."
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0117699,
+  "cacheReadTokens": 612
+}

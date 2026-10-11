@@ -1,0 +1,47 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "chain",
+        "verdict": "met",
+        "evidence": "residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions",
+        "reason": "Trees cool the streets, cooling means less air conditioning use, and that leads to lower bills and emissions, so there are three linked steps."
+      },
+      {
+        "id": "varied",
+        "verdict": "met",
+        "evidence": "As a result, residents rely less on air conditioning, which in turn reduces",
+        "reason": "It uses different links ('When', 'As a result', 'which in turn') and avoids 'because' and 'so'."
+      },
+      {
+        "id": "logical",
+        "verdict": "met",
+        "evidence": "summer temperatures in those streets fall noticeably. As a result, residents rely less on air conditioning",
+        "reason": "Each step follows naturally from the one before, with no jumps or reversed causes."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "When a city plants more trees along its streets, summer temperatures in those streets fall noticeably.",
+        "reason": "Grammar, articles, agreement and tense are controlled throughout, with no slips a reader would notice."
+      }
+    ],
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "wrong_preposition",
+        "sentence": "As a result, residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "As a result, residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions."
+      }
+    ],
+    "summary": "This writing meets C1 for this skill because it links three steps logically with varied connectors and accurate grammar."
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0127698,
+  "cacheReadTokens": 634
+}
