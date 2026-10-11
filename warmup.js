@@ -5,10 +5,10 @@
 // - The pattern first comes back 1 day after your last mistake or last warm-up on it.
 // - Pass a warm-up (all answers correct): the next one is 3 days later, then 7 days later.
 // - After 3 passed warm-ups in a row the pattern stops coming back (it is "done").
-// - Any error (in a warm-up OR in free writing) starts the 1-3-7 ladder again.
+// - Any error (in a warm-up, a task OR free writing) starts the 1-3-7 ladder again.
 // - "Last practice" means the newest error or warm-up event for that pattern.
 
-const { computeStatus, checkEvent } = require("./ledger");
+const { computeStatus, checkEvent, REAL_WRITING } = require("./ledger");
 
 const INTERVAL_DAYS = [1, 3, 7]; // days to wait after 0, 1 and 2 passed warm-ups
 const MAX_ITEMS = 3; // sentences per warm-up
@@ -47,7 +47,7 @@ function scheduleForPattern(pattern, events, now) {
   // Sentences to rewrite: my real writing mistakes, newest first, no repeats.
   // (A wrong warm-up answer is not a good sentence to practice from, so it is only
   // used if there is no real-writing mistake at all.)
-  const realErrors = errors.filter((e) => e.source === "free_writing");
+  const realErrors = errors.filter((e) => REAL_WRITING.includes(e.source));
   const sentences = [];
   for (const event of [...(realErrors.length > 0 ? realErrors : errors)].sort((a, b) => time(b) - time(a))) {
     if (!sentences.includes(event.sentence)) sentences.push(event.sentence);

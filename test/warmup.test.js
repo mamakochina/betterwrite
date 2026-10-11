@@ -148,3 +148,10 @@ test("events given in any order give the same schedule", () => {
 test("a bad event throws instead of being silently scheduled", () => {
   assert.throws(() => getSchedule([{ pattern: "x", outcome: "oops", source: "practice", sessionId: "a", date: daysAgo(3) }], NOW));
 });
+
+test("a task mistake is a real-writing mistake: it brings the pattern back with its sentence", () => {
+  const events = [error("tense_error", 2, { source: "task", sentence: "Yesterday I go home." })];
+  const [row] = getSchedule(events, NOW);
+  assert.strictEqual(row.due, true);
+  assert.deepStrictEqual(row.sentences, ["Yesterday I go home."]);
+});

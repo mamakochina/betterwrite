@@ -9,6 +9,7 @@ const db = require("../db");
 const { server, ai } = require("../server");
 const { checkTask } = require("../task-check");
 const { TASK_MODEL } = require("../config");
+const { DAILY_CHECK_LIMIT } = require("../cost-guard");
 const { loadCurriculum } = require("../curriculum");
 
 const { curriculum } = loadCurriculum();
@@ -34,7 +35,8 @@ function fakeCreateMessage(request) {
       reason: "A plain reason.",
     })),
     other_issues: [],
-    mistakes: [],
+    // A "discuss about" text gets one tagged mistake, so the ledger saving can be tested.
+    mistakes: writing.includes("discuss about") ? [{ pattern: "discuss_about", sentence: writing }] : [],
     correct_uses: [],
     summary: "One short summary.",
   };
@@ -134,6 +136,37 @@ test("first try: not yet, saved, and the task stays open with its topic after a 
   assert.strictEqual(reload.data.open.result.verdicts[0].verdict, "not_yet");
 });
 
+test("the same text again: the saved result comes back, with no AI call and no try used", async () => {
+  const callsBefore = apiCalls;
+  const { status, data } = await post("/api/today/check", { taskId, skillId: SKILL1.id, topic: "my city's buses", text: "  " + WEAK + "\n" });
+  assert.strictEqual(status, 200);
+  assert.strictEqual(data.reused, true);
+  assert.deepStrictEqual([data.tries, data.triesLeft, data.passed], [1, 2, false]);
+  assert.strictEqual(data.result.verdicts[0].verdict, "not_yet");
+  assert.strictEqual(apiCalls, callsBefore);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_attempts").get().n, 1);
+});
+
+test("the daily limit: no AI call once today's checks are used, for tasks and Free write", async () => {
+  const insert = db.prepare("INSERT INTO ai_calls (user_id, purpose, model, input_tokens, output_tokens, cost_usd, success) VALUES (1, 'task_check', 'fake', 1, 1, 0, 1)");
+  for (let i = 0; i < DAILY_CHECK_LIMIT; i++) insert.run();
+  const callsBefore = apiCalls;
+  let essays = 0;
+  const savedAnalyze = ai.analyze;
+  ai.analyze = async () => { essays++; return { analysis: {}, costUsd: 0 }; };
+
+  const task = await post("/api/today/check", { taskId, skillId: SKILL1.id, topic: "my city's buses", text: GOOD });
+  const essay = await post("/api/analyze", { text: GOOD });
+  ai.analyze = savedAnalyze;
+  db.exec("DELETE FROM ai_calls WHERE model = 'fake'");
+
+  assert.strictEqual(task.status, 429);
+  assert.match(task.data.error, /today's 20 checks/);
+  assert.strictEqual(essay.status, 429);
+  assert.deepStrictEqual([apiCalls, essays], [callsBefore, 0]);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_attempts").get().n, 1);
+});
+
 test("a retry cannot change the topic", async () => {
   const { status, data } = await post("/api/today/check", { taskId, skillId: SKILL1.id, topic: SKILL1.topics[2], text: GOOD });
   assert.strictEqual(status, 400);
@@ -201,15 +234,26 @@ test("hints, then 3 tries: the third not yet closes the task, a 4th try is refus
   const reload = await get("/api/today");
   assert.deepStrictEqual([reload.data.open.triesLeft, reload.data.open.hintItem, reload.data.maxTries], [2, firstItem.id, 3]);
 
-  // Tries 2 and 3: still not yet. After the third there are no tries and no hints left.
-  await post("/api/today/check", { ...body, taskId: id });
-  const three = await post("/api/today/check", { ...body, taskId: id });
+  // Tries 2 and 3 (new texts, each with a tagged mistake): still not yet. After the third
+  // there are no tries and no hints left.
+  const two = await post("/api/today/check", { ...body, taskId: id, text: "We discuss about online shopping." });
+  const three = await post("/api/today/check", { ...body, taskId: id, text: "We discuss about online shopping a lot." });
+  assert.strictEqual(two.data.tries, 2);
   assert.deepStrictEqual([three.data.tries, three.data.triesLeft, three.data.hintItem, three.data.passed], [3, 0, null, false]);
+
+  // Their mistakes went to the ledger as task events, both in the session of this task.
+  const events = db.prepare("SELECT pattern, sentence, outcome, session_id, source FROM events ORDER BY id").all();
+  assert.deepStrictEqual(events.map((e) => [e.pattern, e.outcome, e.session_id, e.source]), [
+    ["discuss_about", "error", id, "task"],
+    ["discuss_about", "error", id, "task"],
+  ]);
+  const ledger = await get("/api/ledger");
+  assert.strictEqual(ledger.data[0].errors, 2);
   assert.strictEqual((await post("/api/today/hint", { taskId: id, rung: 2 })).status, 409);
 
   // A 4th try is refused before the AI is called.
   const callsBefore = apiCalls;
-  const four = await post("/api/today/check", { ...body, taskId: id });
+  const four = await post("/api/today/check", { ...body, taskId: id, text: "A fourth text." });
   assert.strictEqual(four.status, 409);
   assert.match(four.data.error, /used your 3 tries/);
   assert.strictEqual(apiCalls, callsBefore);
@@ -219,4 +263,14 @@ test("hints, then 3 tries: the third not yet closes the task, a 4th try is refus
   assert.strictEqual(after.data.kind, "done");
   assert.deepStrictEqual(after.data.resting, { id: SKILL2.id, title: SKILL2.title });
   assert.strictEqual(after.data.ladder[0].skills[1].passed, false);
+});
+
+test("GET /api/costs: today's and this month's cost, and today's checks", async () => {
+  const { status, data } = await get("/api/costs");
+  assert.strictEqual(status, 200);
+  const checks = db.prepare("SELECT COUNT(*) AS n FROM ai_calls WHERE purpose = 'task_check'").get().n;
+  assert.strictEqual(data.checksToday, checks);
+  assert.strictEqual(data.dailyLimit, DAILY_CHECK_LIMIT);
+  assert.ok(data.todayUsd > 0);
+  assert.ok(data.monthUsd >= data.todayUsd);
 });

@@ -42,8 +42,19 @@
       <button type="submit">Save</button>
       <p id="message" aria-live="polite"></p>
     </form>
+
+    <section aria-labelledby="cost-title">
+      <h2 id="cost-title">AI cost</h2>
+      <dl class="costs">
+        <div><dt>Today</dt><dd id="cost-today">…</dd></div>
+        <div><dt>This month</dt><dd id="cost-month">…</dd></div>
+        <div><dt>Checks today</dt><dd id="checks-today">…</dd></div>
+      </dl>
+      <p class="cost-note" id="cost-note">Estimates, worked out from the price list in config.js. Task checks and Free write analyses count as checks.</p>
+    </section>
   </main>
 
   <script src="profile-form.js"></script>
+  <script src="costs.js"></script>
 </body>
 </html>

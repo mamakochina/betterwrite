@@ -26,10 +26,10 @@ function getEvents(userId) {
 // MOST correct uses saved per pattern per essay. Code decides this, not the AI.
 const MAX_CORRECT_PER_ESSAY = 2;
 
-// Patterns that already have at least one error in free writing (before this essay).
+// Patterns that already have at least one error in real writing (free writing or a task).
 function patternsWithErrors(userId) {
   return db
-    .prepare("SELECT DISTINCT pattern FROM events WHERE user_id = ? AND outcome = 'error' AND source = 'free_writing'")
+    .prepare("SELECT DISTINCT pattern FROM events WHERE user_id = ? AND outcome = 'error' AND source IN ('free_writing', 'task')")
     .all(userId)
     .map((row) => row.pattern);
 }
@@ -75,6 +75,50 @@ function saveAnalysisEvents(userId, analysis) {
     insert.run(userId, use.pattern, use.sentence, "correct", sessionId, "free_writing", date);
   }
   return analysis.mistakes.length + corrects.length;
+}
+
+// Decides which events one task try adds to the ledger. Pure code, so it can be tested.
+// All tries of a task are one session (like one essay), so a mistake I did not fix in the
+// next try is not counted twice. result = the task check's answer; knownErrorPatterns =
+// patterns I have got wrong in real writing; earlier = the events already saved for
+// earlier tries of this task. Returns { errors, corrects }, each a list of { pattern, sentence }.
+// - errors: every tagged mistake not already saved for this task.
+// - corrects: the same rules as an essay (pickCorrectUses), but never for a pattern I got
+//   wrong in an earlier try of this task (I fixed it after the check, not on my own),
+//   never a sentence already saved, and at most MAX_CORRECT_PER_ESSAY per pattern per task.
+function pickTaskEvents(result, knownErrorPatterns, earlier = []) {
+  const saved = (outcome, entry) =>
+    earlier.some((e) => e.outcome === outcome && e.pattern === entry.pattern && e.sentence === entry.sentence);
+  const errors = [];
+  for (const mistake of result.mistakes || []) {
+    if (saved("error", mistake) || errors.some((e) => e.pattern === mistake.pattern && e.sentence === mistake.sentence)) continue;
+    errors.push(mistake);
+  }
+  const fixedAfterCheck = new Set(earlier.filter((e) => e.outcome === "error").map((e) => e.pattern));
+  const corrects = [];
+  for (const use of pickCorrectUses(result, knownErrorPatterns)) {
+    if (fixedAfterCheck.has(use.pattern) || saved("correct", use)) continue;
+    const count = [...earlier.filter((e) => e.outcome === "correct"), ...corrects].filter((e) => e.pattern === use.pattern).length;
+    if (count >= MAX_CORRECT_PER_ESSAY) continue;
+    corrects.push(use);
+  }
+  return { errors, corrects };
+}
+
+// Called after each task try. Saves its mistakes and correct uses (see pickTaskEvents) as
+// "task" events. The session id is the task id. Returns the number of events saved.
+function saveTaskEvents(userId, taskId, result) {
+  const earlier = db
+    .prepare("SELECT pattern, sentence, outcome FROM events WHERE user_id = ? AND session_id = ? AND source = 'task'")
+    .all(userId, taskId);
+  const { errors, corrects } = pickTaskEvents(result, patternsWithErrors(userId), earlier);
+  const date = new Date().toISOString();
+  const insert = db.prepare(
+    "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  );
+  for (const mistake of errors) insert.run(userId, mistake.pattern, mistake.sentence, "error", taskId, "task", date);
+  for (const use of corrects) insert.run(userId, use.pattern, use.sentence, "correct", taskId, "task", date);
+  return errors.length + corrects.length;
 }
 
 // Saves one practice answer (a guided-fix attempt, a quiz answer or a warm-up answer) as ONE
@@ -171,4 +215,4 @@ function importLedger(userId, data) {
   return { added, skipped: data.events.length - added };
 }
 
-module.exports = { getEvents, saveAnalysisEvents, pickCorrectUses, savePracticeEvent, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger };
+module.exports = { getEvents, saveAnalysisEvents, pickCorrectUses, pickTaskEvents, saveTaskEvents, savePracticeEvent, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger };

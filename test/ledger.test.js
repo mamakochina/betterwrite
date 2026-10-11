@@ -174,3 +174,25 @@ test("summarize keeps patterns separate and fills each row", () => {
 test("summarize of nothing is an empty list", () => {
   assert.deepStrictEqual(summarize([], NOW), []);
 });
+
+// ---- Task writing (source "task", coach build step 6) ----
+
+test("task corrects count toward Improving, but task-only corrects never reach Retired", () => {
+  const events = retiredHistory().map((event) => ({ ...event, source: "task" }));
+  assert.strictEqual(computeStatus(events, NOW), "Improving");
+  // One of them in free writing is enough.
+  events[4] = { ...events[4], source: "free_writing" };
+  assert.strictEqual(computeStatus(events, NOW), "Retired");
+});
+
+test("a task error counts like a free-writing error: relapse and recent error", () => {
+  const events = [...retiredHistory(), ev("error", "t1", 1, "task")];
+  assert.strictEqual(computeStatus(events, NOW), "Improving");
+});
+
+test("the summary counts task writing as real writing", () => {
+  const [row] = summarize([ev("error", "t1", 3, "task", "discuss_about", "We discuss about it."), ev("correct", "p1", 1, "practice")], NOW);
+  assert.strictEqual(row.errors, 1);
+  assert.strictEqual(row.practiceCorrect, 1);
+  assert.deepStrictEqual(row.examples, ["We discuss about it."]);
+});

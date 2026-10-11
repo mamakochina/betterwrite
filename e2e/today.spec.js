@@ -146,6 +146,14 @@ test("a failed check shows the server's message and keeps my text", async ({ pag
   await expect(page.locator("#check")).toHaveText("Check my sentence");
 });
 
+test("the same text again: a quiet note says the result is the saved one and no try was used", async ({ page }) => {
+  await setUp(page, { ...checkAnswer({ passed: false }), reused: true });
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator("#message")).toHaveText("Your text has not changed since the last check, so this is the same result. No try was used.");
+});
+
 const HINTS = [
   "Look at the words before the verb.",
   "The subject is a simple noun, not an idea.",

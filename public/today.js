@@ -468,6 +468,8 @@ el("check").addEventListener("click", async () => {
     tries = check.tries;
     drawTask(el("task").textContent);
     showChecked(check);
+    // Same text as the last check: the server showed the saved result (no try used).
+    if (check.reused) showMessage("Your text has not changed since the last check, so this is the same result. No try was used.");
   } catch (error) {
     showMessage(error.message);
   } finally {

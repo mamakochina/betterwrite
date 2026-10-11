@@ -802,3 +802,9 @@ details.skill-more summary:hover { color: var(--ink); }
   .annotated mark.notyet { animation: none; }
   mark { transition: none; }
 }
+
+/* ---- Settings: AI cost ---- */
+.costs { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0; }
+.costs dt { font-size: 13px; color: var(--pencil); }
+.costs dd { margin: 0; font-family: var(--text); font-size: 22px; font-variant-numeric: tabular-nums; }
+.cost-note { font-size: 13px; color: var(--pencil); margin: 8px 0 0; max-width: 70ch; }

@@ -5,12 +5,17 @@
 //   POST /api/today/hint   -> one hint (small model) for the first "not yet" item of a task
 // Code decides what a check means (pass, secure, tries left, what comes next) and which item
 // gets the hints. The AI only judges and words the hints.
+// Cost guards: the same text as the task's last check gets the saved result back (no AI
+// call, no try used), and the daily limit of checks is enforced before any AI call.
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
-const { nextTopic, checkOwnTopic, fillTask, getLadder, ACCURACY_ID } = require("./ladder");
+const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, ACCURACY_ID } = require("./ladder");
 const { todayPage, planToday, taskState, firstUnmet, MAX_TRIES_PER_TASK } = require("./today");
 const { saveAttempt, getAttempts } = require("./task-store");
 const { getTaskHint } = require("./task-hint");
+const { saveTaskEvents } = require("./ledger-store");
+const { checkDailyLimit } = require("./cost-guard");
+const { squash } = require("./validate");
 
 const USER_ID = 1; // the only user until we add login
 
@@ -49,6 +54,26 @@ function changeTopic(body, curriculum) {
   return { topic, taskText: fillTask(skill, topic) };
 }
 
+// The answer to a check, from the tries saved so far. lastResult/lastPassed = the newest try.
+function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, extra = {}) {
+  const after = getAttempts(USER_ID);
+  const state = getLadder(curriculum.skills, after).skills.find((s) => s.id === skill.id);
+  const task = taskState(after, taskId);
+  return {
+    taskId,
+    tries: task.tries,
+    triesLeft: task.triesLeft,
+    passed: lastPassed,
+    result: lastResult,
+    // Hints only while there is a try left to use them in.
+    hintItem: task.triesLeft > 0 ? firstUnmet(skill, lastResult.verdicts) : null,
+    wordNote: wordCountNote(curriculum.stages.find((s) => s.stage === skill.stage), text),
+    passDays: state.passDays,
+    secure: state.secure,
+    ...extra,
+  };
+}
+
 // POST /api/today/check { skillId, topic, text, taskId? }
 // No taskId = the first try of a new task. With a taskId = another try of that task,
 // which must keep the same skill and topic (the topic is locked once I check).
@@ -76,28 +101,29 @@ async function check(body, curriculum, ai) {
       throw new AnalysisError("You have used your " + MAX_TRIES_PER_TASK + " tries for this task. Reload the page to move on.", 409);
     }
     topic = tries[0].topic;
+
+    // Same text as the last check (spaces and line breaks aside): show the saved result
+    // again. No AI call, and no try is used.
+    const last = tries[tries.length - 1];
+    if (typeof body.text === "string" && last.result && squash(body.text) === squash(last.text)) {
+      return checkAnswer(curriculum, skill, taskId, last.text, last.result, last.passed, { reused: true });
+    }
   }
+
+  checkDailyLimit(USER_ID);
 
   // The AI judges; checkTask() refuses empty or too long text without calling it.
   const checked = await ai.checkTask({ curriculum, skill, topic, text: body.text, userId: USER_ID });
   saveAttempt(USER_ID, { taskId, skillId: skill.id, topic, text: body.text, passed: checked.passed, result: checked.result });
+  try {
+    saveTaskEvents(USER_ID, taskId, checked.result);
+  } catch (error) {
+    // The check worked and the try is saved, so still show it even if the ledger failed.
+    console.error("Could not save ledger events for the task:", error);
+  }
 
   // What the pass means comes from the ladder, after saving this try.
-  const after = getAttempts(USER_ID);
-  const state = getLadder(curriculum.skills, after).skills.find((s) => s.id === skill.id);
-  const task = taskState(after, taskId);
-  return {
-    taskId,
-    tries: task.tries,
-    triesLeft: task.triesLeft,
-    passed: checked.passed,
-    result: checked.result,
-    // Hints only while there is a try left to use them in.
-    hintItem: task.triesLeft > 0 ? firstUnmet(skill, checked.result.verdicts) : null,
-    wordNote: checked.wordNote,
-    passDays: state.passDays,
-    secure: state.secure,
-  };
+  return checkAnswer(curriculum, skill, taskId, body.text, checked.result, checked.passed);
 }
 
 // POST /api/today/hint { taskId, rung } -> { rung, hint, lastRung, itemId }

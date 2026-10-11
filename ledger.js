@@ -2,7 +2,12 @@
 // Pure code: no database, no AI, no web page. The AI never decides a status.
 //
 // An event looks like:
-// { pattern, sentence, outcome: "correct" | "error" | "avoided", sessionId, date, source: "free_writing" | "practice" }
+// { pattern, sentence, outcome: "correct" | "error" | "avoided", sessionId, date, source: "free_writing" | "task" | "practice" }
+//
+// Sources: "free_writing" (Free write), "task" (a task on the Today page), "practice"
+// (warm-ups, quizzes, guided fixes). Task writing is real writing: its errors count like
+// free writing, and its correct uses count toward Improving. Retired still needs a
+// correct use in free writing.
 
 // All the numbers live here, so they are easy to change.
 const IMPROVING_MIN_CORRECT = 3; // correct uses needed for Improving
@@ -14,7 +19,8 @@ const RELAPSE_AFTER_CORRECT = 3; // an error after this many correct uses is a r
 const RECOVERY_CORRECT = 2; // correct uses needed after a relapse, in a new session, to clear it
 
 const OUTCOMES = ["correct", "error", "avoided"];
-const SOURCES = ["free_writing", "practice"];
+const SOURCES = ["free_writing", "task", "practice"];
+const REAL_WRITING = ["free_writing", "task"]; // everything except practice
 const STATUSES = ["Learning", "Improving", "Retired"];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -46,7 +52,7 @@ function sortByDate(events) {
 function computeStatus(events, now = new Date()) {
   events.forEach(checkEvent);
   // A wrong answer in practice is part of learning, so it never counts as a relapse
-  // or as a recent error. Only mistakes in free writing do.
+  // or as a recent error. Only mistakes in real writing (free writing or a task) do.
   const sorted = sortByDate(events.filter((event) => !(event.source === "practice" && event.outcome === "error")));
   const nowMs = new Date(now).getTime();
   const isRecent = (event) => nowMs - new Date(event.date).getTime() < RECENT_DAYS * DAY_MS;
@@ -114,7 +120,7 @@ function summarize(events, now = new Date()) {
     const allSorted = sortByDate(patternEvents);
     // The numbers, last seen date and examples describe real writing. Practice answers
     // only feed the status (and are counted separately). If there is no real writing, show all.
-    const realWriting = allSorted.filter((event) => event.source === "free_writing");
+    const realWriting = allSorted.filter((event) => REAL_WRITING.includes(event.source));
     const sorted = realWriting.length > 0 ? realWriting : allSorted;
     const count = (outcome) => sorted.filter((event) => event.outcome === outcome).length;
 
@@ -142,4 +148,4 @@ function summarize(events, now = new Date()) {
   return rows.sort((a, b) => a.pattern.localeCompare(b.pattern));
 }
 
-module.exports = { computeStatus, summarize, checkEvent };
+module.exports = { computeStatus, summarize, checkEvent, REAL_WRITING };

@@ -1,6 +1,6 @@
 // A small web server using only Node's built-in tools.
 // It sends the files from the "public" folder to the browser,
-// and has a few API routes (today, analyze, ledger, blueprint, progress, export, import).
+// and has a few API routes (today, analyze, ledger, blueprint, progress, costs, export, import).
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -21,6 +21,7 @@ const { getProfile, saveProfile } = require("./profile");
 const { loadCurriculum } = require("./curriculum");
 const { checkTask } = require("./task-check");
 const { handleTodayRoute } = require("./today-routes");
+const { checkDailyLimit, costSummary } = require("./cost-guard");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
 const ai = { analyze: analyzeEssay, askModel: askSmallModel, writeTopic, checkTask: (input) => checkTask(input) };
@@ -80,6 +81,7 @@ async function handleAnalyze(request, response) {
     if (typeof body.text !== "string") {
       throw new AnalysisError("Send the essay as { \"text\": \"...\" }.", 400);
     }
+    checkDailyLimit(USER_ID); // an essay analysis counts as a check
     const { analysis } = await ai.analyze(body.text); // user_id 1 until we add login
     try {
       saveAnalysisEvents(USER_ID, analysis);
@@ -193,6 +195,12 @@ function handleRequest(request, response) {
 
   if (request.method === "GET" && urlPath === "/api/blueprint") {
     handleBlueprint(response);
+    return;
+  }
+
+  // GET /api/costs: today's and this month's AI cost, and today's checks (Settings page).
+  if (request.method === "GET" && urlPath === "/api/costs") {
+    sendJson(response, 200, costSummary(USER_ID));
     return;
   }
 

@@ -5,7 +5,7 @@ process.env.BETTERWRITE_DB = ":memory:";
 const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
-const { saveAnalysisEvents, pickCorrectUses, getLedger, exportLedger, importLedger } = require("../ledger-store");
+const { saveAnalysisEvents, pickCorrectUses, pickTaskEvents, saveTaskEvents, getLedger, exportLedger, importLedger } = require("../ledger-store");
 
 const analysis = {
   band: "solid B1",
@@ -166,4 +166,62 @@ test("correct uses in free writing can move a pattern to Improving, then Retired
   assert.strictEqual(row.status, "Retired"); // 6 correct, 3 sessions, no recent error
   assert.strictEqual(row.correct, 6);
   assert.strictEqual(row.opportunities, 7);
+});
+
+// ---- Task tries (the Today page, coach build step 6) ----
+
+test("a task try saves its mistakes and correct uses as task events, in one session per task", () => {
+  clear();
+  const result = {
+    mistakes: [{ pattern: "missing_article", sentence: "Government should act." }],
+    correct_uses: [{ pattern: "missing_article", sentence: "The rise of a new class matters." }],
+  };
+  assert.strictEqual(saveTaskEvents(1, "task-1", result), 2);
+  const rows = db.prepare("SELECT outcome, session_id, source, user_id FROM events ORDER BY id").all();
+  assert.deepStrictEqual(rows.map((r) => [r.outcome, r.session_id, r.source, r.user_id]), [
+    ["error", "task-1", "task", 1],
+    ["correct", "task-1", "task", 1],
+  ]);
+  assert.strictEqual(getLedger(1)[0].errors, 1);
+});
+
+test("a mistake I did not fix in the next try is not saved twice", () => {
+  clear();
+  const result = { mistakes: [{ pattern: "tense_error", sentence: "I go there last year." }], correct_uses: [] };
+  saveTaskEvents(1, "task-1", result);
+  assert.strictEqual(saveTaskEvents(1, "task-1", result), 0);
+  // A new task is a new session, so the same mistake counts again there.
+  assert.strictEqual(saveTaskEvents(1, "task-2", result), 1);
+});
+
+test("a correct use of a pattern I got wrong earlier in the same task is not saved", () => {
+  const earlier = [{ pattern: "tense_error", sentence: "I go there last year.", outcome: "error" }];
+  const picked = pickTaskEvents(
+    {
+      mistakes: [],
+      correct_uses: [
+        { pattern: "tense_error", sentence: "I went there last year." },
+        { pattern: "wrong_preposition", sentence: "It depends on the weather." },
+      ],
+    },
+    ["tense_error", "wrong_preposition"],
+    earlier
+  );
+  assert.deepStrictEqual(picked.errors, []);
+  assert.deepStrictEqual(picked.corrects.map((c) => c.pattern), ["wrong_preposition"]);
+});
+
+test("task correct uses follow the essay rules, with at most 2 per pattern per task", () => {
+  const use = (sentence) => ({ pattern: "missing_article", sentence });
+  const earlier = [{ ...use("A."), outcome: "correct" }];
+  const picked = pickTaskEvents({ mistakes: [], correct_uses: [use("A."), use("B."), use("C."), { pattern: "tense_error", sentence: "D." }] }, ["missing_article"], earlier);
+  // A. is already saved, B. makes 2, C. is one too many, and tense_error was never wrong.
+  assert.deepStrictEqual(picked.corrects.map((c) => c.sentence), ["B."]);
+});
+
+test("a task error makes later free-writing correct uses of that pattern count", () => {
+  clear();
+  saveTaskEvents(1, "task-1", { mistakes: [{ pattern: "discuss_about", sentence: "We discuss about it." }], correct_uses: [] });
+  saveAnalysisEvents(1, { band: "solid B2", mistakes: [], correct_uses: [{ pattern: "discuss_about", sentence: "We discussed the plan." }] });
+  assert.strictEqual(getLedger(1)[0].correct, 1);
 });
