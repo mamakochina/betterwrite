@@ -22,7 +22,7 @@ Personal tool first, then a paid multi-user SaaS (~$10/month). So from day one:
 ## Golden rules
 1. **AI reads, judges and writes content. Code owns the counting, progress and what comes next.** The AI never decides whether I move up, or a pattern's status.
 2. One skill per task. Feedback is about that skill first, plus at most 2 other important issues. Everything else is saved quietly.
-3. No AI rewrites of my text. Use the hint ladder: locate, name the problem, show an example on a different topic, offer a partial frame. The only finished model text I see is the skill's model, always on a different topic from my task. One exception: a check may offer at most ONE "word upgrade" (a C1 alternative for one vague word), which I can save to my word bank. It is never put into my text for me.
+3. I always write first. Feedback explains in plain words and gives an example on a different topic. After I have tried, the coach can show a C1 version of MY writing (reformulation), with every change marked and explained. The C1 version is only shown after a pass, after my last try, or when I ask for it. Once I have seen it, that task can no longer be passed with my text: I prove the skill on a new topic instead.
 4. No decimal scores, XP or streaks. Verdicts are "meets C1" or "not yet", with evidence quoted from my text.
 5. A skill is proven only when I pass it more than once, on different days. One lucky answer never moves me up.
 6. Real mastery shows in free writing. A mistake pattern only counts as Retired after correct use in free writing.
@@ -37,7 +37,7 @@ Personal tool first, then a paid multi-user SaaS (~$10/month). So from day one:
 
 ## Progress rules (pure code with tests, built before the AI part)
 Numbers are constants at the top of the file.
-- **Pass** = the AI marks every checklist item AND the accuracy line "met". Anything else is "not yet".
+- **Pass** = the AI marks every checklist item, the accuracy line AND "on topic" as "met", and code finds no blocking small thing (capital at the start, final punctuation). Anything else is "not yet".
 - **Current skill** = the first skill in file order that has never been passed.
 - A first pass opens the next skill. The passed skill comes back as a **review** (new topic) on a later day.
 - A skill is **secure** after 2 passes on 2 different days. Reviews stop once it is secure.
@@ -56,9 +56,18 @@ The app must look and feel premium, even while I am its only user. **Every UI ch
    - The topic is locked once I check my writing, so a retry is always on the same topic.
    - **Words for this topic:** a folded "Words for this topic" link under the task (closed by default, so I try first). It shows 6 C1 words and word partnerships for the topic, each with a plain meaning and a save button for the word bank. Built-in topics use `vocab/topics-C1.json` (code, free). For my own topic, the small model writes the 6 words once (same shape, schema-validated) and they are saved and reused, so each own topic costs one tiny call at most.
 3. I write. Quiet rule-based warnings may be on (existing feature).
-4. **Task check** (AI, schema-validated JSON): for each checklist item and accuracy: `met` or `not_yet`, a quote from my text as evidence (must be found in my text), and one plain-words reason. Plus up to 2 other important issues, tagged mistakes and correct uses for the ledger, word-bank phrases I used correctly (see Word bank), and at most one word upgrade.
-5. Not yet: the hint ladder for the first unmet item. I rewrite and resubmit in the same session. After 3 tries the app shows the model again and moves on; the task stays not passed.
-6. Met: one short line on why it meets C1, then the next task or "done for today".
+4. **Small things** (code, no AI, free): the writing must start with a capital letter and end with `.`, `!` or `?`. Either one missing blocks the pass. Double spaces are only a quiet note.
+5. **Task check** (AI, schema-validated JSON, one call per try):
+   - For each checklist item and accuracy: `met` or `not_yet`, a quote from my text as evidence (must be found in my text), and one plain-words reason (at most 20 everyday words, talking to me as "you", no grammar jargon, never a pattern id).
+   - For every `not_yet`: `how_to_fix` (one plain sentence saying what to DO, without rewriting my words) and `example` (one short sentence on a completely different topic that does it right, sharing no content words with my writing; code drops an example that does).
+   - **On topic:** `met` or `not_yet` with a reason. Writing that does not clearly address the task's topic is not yet.
+   - Up to 2 other important issues, each with a short plain `title` ("Missing comma"), a quote, a reason, `how_to_fix` and `example`. The AI does not report capitals, spacing or the final full stop (code checks those).
+   - Tagged mistakes and correct uses for the ledger, word-bank phrases I used correctly (see Word bank), and at most one word upgrade.
+   - **The C1 version** (same call, no extra cost): my whole writing rewritten at C1, keeping my ideas, my topic and roughly my length, plus at most 4 changes (`from` my text, `to` the C1 text, one plain `why`). Code checks that every `from` is in my text and every `to` is in the C1 text; if that part is broken it is dropped and the rest of the check is still shown.
+6. **Pass** (code decides): every checklist item met + accuracy met + on topic met + no blocking small thing.
+7. **Results panel:** the verdict, a note per item (with how to fix and an example for each not yet), the other issues by their titles, the small things, and the C1 version when it may be shown (see golden rule 3). The server keeps the C1 version back until then.
+8. Not yet: the hint ladder for the first unmet item. I rewrite and resubmit in the same session. Or I ask "Show me a C1 version": the task closes, stays not passed, and "Try it on a new topic" starts a new task for the same skill. After 3 tries the app shows the model and the C1 version and moves on; the task stays not passed.
+9. Met: one short line on why it meets C1, my C1 version to compare, then the next task or "done for today".
 
 ## Placement check (first launch, once)
 - After setup, I write one paragraph (150-220 words) on a topic I choose from 3. One call to the strong model.
@@ -121,7 +130,7 @@ After step 7, I use the app daily for two weeks. Then:
 Blueprint (its vocabulary list is replaced by the word bank; its ideas may be folded into skill cards later). The lessons and quiz ladder stay hidden until build step 8 turns them into grammar fixes. The ledger, progress page, warm-ups, settings and quiet warnings stay.
 
 ## NOT in the MVP (refuse scope creep)
-Accounts, payments, mobile app, XP or leaderboards, voice, teacher dashboards, curriculum files for other levels, AI-generated skills at runtime, decimal scores, full AI rewrites, essays longer than 300 words, exam-specific formats (IELTS, Cambridge) for now.
+Accounts, payments, mobile app, XP or leaderboards, voice, teacher dashboards, curriculum files for other levels, AI-generated skills at runtime, decimal scores, AI rewrites before I have written and checked my own text, essays longer than 300 words, exam-specific formats (IELTS, Cambridge) for now.
 
 ## Real-time warnings (built)
 Rule-based checks (regex and word lists, no AI) for predictable mistakes only. Off by default, quiet underlines after a pause, no pop-ups. They fade as patterns improve. Later: record whether warnings were on for each piece of writing, and ignore those sessions for Retired.
