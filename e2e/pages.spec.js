@@ -1,0 +1,109 @@
+// Loads every page at phone width (360px) and desktop width (1280px), in light
+// and dark mode, and checks that key things are visible and nothing overflows.
+const { test, expect } = require("@playwright/test");
+
+const SIZES = [
+  { name: "360px", width: 360, height: 740 },
+  { name: "1280px", width: 1280, height: 800 },
+];
+const SCHEMES = ["light", "dark"];
+
+const PAGES = [
+  {
+    name: "write page",
+    path: "/index.html",
+    visible: ["h1", "#essay", "#word-count", "#submit", ".site-header"],
+  },
+  {
+    name: "ledger page",
+    path: "/ledger.html",
+    visible: ["h1", "#empty", "#import-file", ".site-header", "a[href='/api/export']"],
+  },
+  {
+    name: "warm-up page",
+    path: "/warmup.html",
+    visible: ["h1", ".site-header", "#message, #nothing"],
+  },
+];
+
+// A fake ledger row so we can check a filled-in ledger (including a very long word).
+const FAKE_LEDGER = [
+  {
+    pattern: "discuss_about",
+    status: "Learning",
+    errors: 3,
+    opportunities: 4,
+    avoided: 1,
+    lastSeen: "2026-10-01T10:00:00Z",
+    examples: ["We discussed about " + "averyveryveryverylongwordwithoutspaces".repeat(3) + " yesterday."],
+  },
+];
+
+async function expectNoHorizontalScroll(page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+for (const size of SIZES) {
+  for (const scheme of SCHEMES) {
+    test.describe(`${size.name} ${scheme}`, () => {
+      test.use({ viewport: { width: size.width, height: size.height }, colorScheme: scheme });
+
+      for (const p of PAGES) {
+        test(`${p.name}: key elements visible, no overflow`, async ({ page }) => {
+          await page.goto(p.path);
+          for (const selector of p.visible) {
+            await expect(page.locator(selector).first()).toBeVisible();
+          }
+          await expectNoHorizontalScroll(page);
+        });
+      }
+
+      test("both pages use the one shared stylesheet", async ({ page }) => {
+        for (const p of PAGES) {
+          await page.goto(p.path);
+          await expect(page.locator("link[rel=stylesheet]")).toHaveCount(1);
+          await expect(page.locator("link[rel=stylesheet]")).toHaveAttribute("href", "style.css");
+          await expect(page.locator("style")).toHaveCount(0);
+        }
+      });
+
+      test("page colors follow the color scheme", async ({ page }) => {
+        await page.goto("/index.html");
+        const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+        const brightness = background.match(/\d+/g).slice(0, 3).map(Number).reduce((a, b) => a + b, 0) / 3;
+        if (scheme === "dark") expect(brightness).toBeLessThan(80);
+        else expect(brightness).toBeGreaterThan(200);
+      });
+
+      test("write page: result and message fit", async ({ page }) => {
+        await page.route("**/api/analyze", (route) =>
+          route.fulfill({
+            json: {
+              band: "Solid B2",
+              band_evidence: "Clear structure with some slips. ".repeat(6),
+              strengths: ["Good linking words", "Varied vocabulary"],
+              issues: [
+                { pattern: "discuss_about", quote: "we discuss about it", explanation: "Drop the word about. ".repeat(5) },
+              ],
+            },
+          })
+        );
+        await page.goto("/index.html");
+        await page.locator("#essay").fill("word ".repeat(150));
+        await page.locator("#submit").click();
+        await expect(page.locator("#result")).toBeVisible();
+        await expect(page.locator("#band")).toHaveText("Solid B2");
+        await expectNoHorizontalScroll(page);
+      });
+
+      test("ledger page: filled ledger fits", async ({ page }) => {
+        await page.route("**/api/ledger", (route) => route.fulfill({ json: FAKE_LEDGER }));
+        await page.goto("/ledger.html");
+        await expect(page.locator(".pattern")).toBeVisible();
+        await expect(page.locator(".status")).toBeVisible();
+        await expectNoHorizontalScroll(page);
+      });
+    });
+  }
+}

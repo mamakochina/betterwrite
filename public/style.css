@@ -1,44 +1,213 @@
+/* One stylesheet for every page. Colors are variables so dark mode only
+   has to change them in one place. */
+:root {
+  --bg: #f7f7f4;
+  --surface: #ffffff;
+  --text: #1f2933;
+  --muted: #5f6b76;
+  --border: #dcdcd4;
+  --accent: #3b6ea5;
+  --accent-text: #ffffff;
+  --good: #2f7d4f;
+  --warn: #a15c00;
+  --bad: #b3372f;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181c;
+    --surface: #1e2227;
+    --text: #e6e8ea;
+    --muted: #9aa5b0;
+    --border: #333a42;
+    --accent: #7fb0e3;
+    --accent-text: #11161b;
+    --good: #6fcf97;
+    --warn: #e0a84f;
+    --bad: #f08a80;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: Georgia, serif;
-  background: #faf9f6;
-  color: #222;
   margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Top bar shared by all pages */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header nav {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-right: auto;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.site-header a:not(.brand) {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.site-header a[aria-current="page"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
 }
 
 main {
-  max-width: 700px;
-  margin: 40px auto;
-  padding: 0 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  margin: 0 0 8px;
+}
+
+h2 {
+  font-size: 1.4rem;
+  margin: 0 0 4px;
+}
+
+h3 {
+  font-size: 1.1rem;
+  margin: 24px 0 8px;
+}
+
+a {
+  color: var(--accent);
+}
+
+.lead {
+  color: var(--muted);
+  margin: 0 0 20px;
 }
 
 textarea {
   width: 100%;
-  box-sizing: border-box;
   padding: 12px;
-  font-size: 18px;
-  font-family: inherit;
-  line-height: 1.5;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+/* Quiet warnings: the essay textarea sits on top of a "backdrop" holding the
+   same text. The backdrop draws the underlines; the textarea is see-through. */
+.editor {
+  position: relative;
+  background: var(--surface);
+  border-radius: 8px;
+}
+
+#essay,
+#backdrop {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 12px;
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-y: scroll;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+#essay {
+  position: relative;
+  background: transparent;
+}
+
+#backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-color: transparent;
+  color: transparent;
+  pointer-events: none;
+}
+
+#backdrop mark {
+  background: transparent;
+  color: transparent;
+  text-decoration: underline wavy var(--warn);
+  text-underline-offset: 3px;
+}
+
+.toggle {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+#warning-notes {
+  color: var(--warn);
+  font-size: 0.95rem;
+  min-height: 1.2em;
+  margin: 8px 0 0;
+}
+
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 #word-count {
-  color: #666;
+  color: var(--muted);
+  margin: 8px 0 16px;
 }
 
-/* Used by script.js when the count is inside 120-250 */
+/* script.js adds this when the count is inside 120-250 */
 #word-count.in-range {
-  color: #2e7d32;
+  color: var(--good);
 }
 
 button {
   padding: 10px 24px;
-  font-size: 16px;
-  font-family: inherit;
-  background: #222;
-  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-text);
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -47,52 +216,90 @@ button:disabled {
   cursor: wait;
 }
 
-#result h2 {
-  margin-bottom: 4px;
+#result {
+  margin-top: 24px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+#result h3:first-of-type {
+  margin-top: 16px;
 }
 
 #result li {
   margin-bottom: 8px;
-  line-height: 1.5;
+}
+
+ul {
+  padding-left: 20px;
 }
 
 /* Ledger page */
 .pattern {
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
   padding: 4px 16px;
   margin-bottom: 12px;
-  background: #fff;
+  overflow-wrap: anywhere;
 }
 
 .pattern h3 {
-  margin-bottom: 4px;
+  margin: 12px 0 4px;
   text-transform: capitalize;
 }
 
+.pattern p {
+  margin: 4px 0;
+}
+
 .status {
-  font-weight: bold;
+  font-weight: 700;
 }
 
 .status.learning {
-  color: #b00020;
+  color: var(--bad);
 }
 
 .status.improving {
-  color: #b26a00;
+  color: var(--warn);
 }
 
 .status.retired {
-  color: #2e7d32;
+  color: var(--good);
 }
 
-/* Message under the button. script.js sets the class to "warning" or "ok". */
+.backup {
+  margin-top: 32px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.backup p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+input[type="file"] {
+  max-width: 100%;
+  color: var(--text);
+}
+
+/* Message under the button. The scripts set the class to "warning" or "ok". */
 #message.warning {
-  color: #b00020;
+  color: var(--bad);
 }
 
 #message.ok {
-  color: #2e7d32;
+  color: var(--good);
+}
+
+#message:empty {
+  display: none;
 }
 
 /* Guided fix (under each of the top 2 issues) */
@@ -103,17 +310,15 @@ button:disabled {
 .fix-panel {
   margin-top: 8px;
   padding: 12px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
 }
 
 .fix-panel textarea {
   width: 100%;
-  box-sizing: border-box;
   margin: 8px 0;
-  font-size: 16px;
-  font-family: inherit;
+  font-size: 1rem;
 }
 
 .hint {
@@ -125,15 +330,71 @@ button:disabled {
 }
 
 .attempt-result[data-outcome="correct"] {
-  color: #2e7d32;
+  color: var(--good);
 }
 
 button.secondary {
   padding: 6px 14px;
   font-size: 14px;
-  background: #fff;
-  color: #222;
-  border: 1px solid #222;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--muted);
+}
+
+/* Warm-up page (verdict under each sentence) */
+.verdict:empty {
+  display: none;
+}
+
+.verdict.ok {
+  color: var(--good);
+}
+
+.verdict.warning {
+  color: var(--bad);
+}
+
+/* Pre-writing blueprint (writing page) */
+.blueprint {
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.blueprint h2 { margin-top: 0; }
+.blueprint-focus { font-weight: 600; }
+.blueprint-topic { font-size: 1.1rem; }
+.blueprint-slip { color: var(--muted); }
+
+/* Progress page: one bar per essay */
+.band-list {
+  list-style: none;
+  padding: 0;
+}
+.band-list li {
+  display: grid;
+  grid-template-columns: 6.5rem 6.5rem 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.4rem 0;
+}
+.band-date { color: var(--muted); }
+.band-track {
+  display: block;
+  height: 0.8rem;
+  background: var(--border);
+  border-radius: 4px;
+}
+.band-bar {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+}
+@media (max-width: 480px) {
+  .band-list li { grid-template-columns: 5.5rem 1fr; }
+  .band-track { grid-column: 1 / -1; }
 }
 
 /* Lesson and quiz on the ledger page */
