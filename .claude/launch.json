@@ -6,6 +6,13 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["--env-file-if-exists=.env", "server.js"],
       "port": 3000
+    },
+    {
+      "name": "betterwrite-empty",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server.js"],
+      "env": { "PORT": "3200", "BETTERWRITE_DB": ":memory:", "ANTHROPIC_API_KEY": "" },
+      "port": 3200
     }
   ]
 }

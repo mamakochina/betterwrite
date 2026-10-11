@@ -5,6 +5,10 @@
 //
 // The page is one column (see DESIGN.md): the skill, the task, the composer (my writing),
 // then the feedback directly under my writing.
+//
+// Word bank pieces: the useful-language chips save a phrase (word-chips.js), "Words for this
+// topic" opens 6 words for the topic, "Try to use" shows up to 2 phrases from my bank, and a
+// check may end its verdict with a word upgrade that I can save.
 
 const el = (id) => document.getElementById(id);
 const draft = el("draft");
@@ -171,9 +175,27 @@ function drawSkill() {
   drawModel(el("model"), el("model-topic"));
   el("tip").textContent = skill.tip;
 
+  // Useful language: each chip saves its phrase to my word bank.
   const phrases = el("phrases");
   phrases.textContent = "";
-  for (const phrase of skill.usefulLanguage) phrases.append(make("li", "", phrase));
+  for (const phrase of skill.usefulLanguage) {
+    const li = make("li");
+    li.append(saveChip(phrase, { source: "skill", skillId: skill.id, phrase }, el("phrases-status")));
+    phrases.append(li);
+  }
+}
+
+// "Try to use": up to 2 phrases from my bank that help with this skill (the server picks them).
+function drawTryToUse() {
+  const phrases = page.words && Array.isArray(page.words.tryToUse) ? page.words.tryToUse : [];
+  const list = el("try-list");
+  list.textContent = "";
+  for (const phrase of phrases) {
+    const li = make("li", "chip", phrase.phrase);
+    if (phrase.meaning) li.title = phrase.meaning;
+    list.append(li);
+  }
+  el("try-use").hidden = phrases.length === 0;
 }
 
 // The skill's model text with its key words highlighted (first place each one appears),
@@ -195,8 +217,9 @@ function drawTask(taskText) {
   } else {
     task.textContent = taskText;
   }
-  // Once I have checked my writing, the topic is locked.
-  el("topic-row").hidden = taskId !== null;
+  // Once I have checked my writing, the topic is locked. "Words for this topic" stays.
+  el("swap").hidden = taskId !== null;
+  el("own-open").hidden = taskId !== null;
   if (taskId !== null) closeOwnTopic();
 }
 
@@ -211,6 +234,7 @@ async function changeTopic(body) {
     const data = await api("/api/today/topic", { skillId: page.skill.id, ...body });
     topic = data.topic;
     drawTask(data.taskText);
+    closeTopicWords(); // the words were for the old topic
     return true;
   } catch (error) {
     showMessage(error.message);
@@ -234,6 +258,49 @@ el("own").addEventListener("submit", async (event) => {
     el("own-input").value = "";
     draft.focus();
   }
+});
+
+// ---- Words for this topic: closed by default, so I try first ----
+// The words come from the server when I first open the list (for my own topic, the small
+// model writes them once). Each one can be saved to my word bank.
+
+let wordsTopic = null; // the topic the list on screen is for
+
+function closeTopicWords() {
+  el("topic-words").hidden = true;
+  el("words-open").setAttribute("aria-expanded", "false");
+}
+
+async function openTopicWords() {
+  const box = el("topic-words");
+  const list = el("word-list");
+  const status = el("words-status");
+  box.hidden = false;
+  el("words-open").setAttribute("aria-expanded", "true");
+  if (wordsTopic === topic && list.children.length > 0) return;
+
+  list.textContent = "";
+  status.textContent = "Finding words...";
+  const asked = topic;
+  try {
+    const data = await api("/api/words/topic", { topic: asked });
+    if (asked !== topic) return; // the topic changed while waiting
+    status.textContent = "";
+    wordsTopic = asked;
+    for (const word of data.words) {
+      if (word.saved) savedPhrases.add(phraseKey(word.phrase));
+      const li = make("li");
+      li.append(saveChip(word.phrase, { source: "topic", topic: data.topic, phrase: word.phrase }, status), make("span", "meaning", word.meaning));
+      list.append(li);
+    }
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+el("words-open").addEventListener("click", () => {
+  if (el("topic-words").hidden) openTopicWords();
+  else closeTopicWords();
 });
 
 // ---- The composer ----
@@ -477,6 +544,35 @@ function drawC1(c1, mine, label) {
   return box;
 }
 
+// The word upgrade, a quiet note at the end of the verdict: the plain word from my text, a C1
+// word for it, its meaning, and "Save to word bank".
+function drawUpgrade(upgrade) {
+  const box = make("div", "upgrade");
+  const words = make("p", "upgrade-words");
+  words.append(make("span", "label-inline", "Word upgrade: "), make("s", "", upgrade.from), " → ", make("b", "", upgrade.to));
+  const meaning = make("p", "small", upgrade.meaning);
+  const status = make("p", "chip-status");
+  status.setAttribute("role", "status");
+  const save = button("Save to word bank", "btn quiet slim");
+  const showSaved = () => {
+    save.textContent = "In your word bank";
+    save.setAttribute("aria-disabled", "true");
+  };
+  if (isSaved(upgrade.to)) showSaved();
+  save.addEventListener("click", async () => {
+    if (save.getAttribute("aria-disabled") === "true") return;
+    try {
+      await saveToBank({ source: "upgrade", taskId, phrase: upgrade.to });
+      showSaved();
+      showSaveNote(status, "Saved to your word bank.");
+    } catch (error) {
+      showSaveNote(status, error.message, true);
+    }
+  });
+  box.append(words, meaning, save, status);
+  return box;
+}
+
 // The buttons at the end of the feedback, with an optional small line under them.
 function drawNext(buttons, line) {
   const next = make("div", "next");
@@ -538,6 +634,8 @@ function drawFeedback(check) {
   } else if (lastTry) {
     verdict.append(make("p", "small", "That was your last try, so this task stays not passed."));
   }
+  const upgrade = Array.isArray(result.word_upgrade) ? result.word_upgrade[0] : null;
+  if (upgrade) verdict.append(drawUpgrade(upgrade));
   feedback.append(verdict);
 
   // After a pass, the C1 version comes right under the verdict.
@@ -684,6 +782,8 @@ async function load() {
 
   el("rest").hidden = true;
   el("grid").hidden = false;
+  savedPhrases.clear();
+  if (page.words) page.words.saved.forEach((key) => savedPhrases.add(key));
   topic = page.topic;
   taskId = page.open ? page.open.taskId : null;
   tries = page.open ? page.open.tries : 0;
@@ -699,7 +799,10 @@ async function load() {
 
   drawSkill();
   el("skill-more").open = window.matchMedia(WIDE_SCREEN).matches;
+  closeTopicWords();
+  wordsTopic = null;
   drawTask(page.taskText);
+  drawTryToUse();
   draft.value = page.open ? page.open.text : "";
 
   // A task I started today comes back as I left it: checked, with its feedback and hints.

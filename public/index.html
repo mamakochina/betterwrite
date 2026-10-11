@@ -15,6 +15,7 @@
       <nav class="nav" aria-label="Main">
         <a href="index.html" aria-current="page">Today</a>
         <a href="write.html">Free write</a>
+        <a href="words.html">Word bank</a>
         <a href="ledger.html">My ledger</a>
         <a href="warmup.html">Warm-up</a>
         <a href="progress.html">Progress</a>
@@ -42,6 +43,7 @@
             <p class="small" id="model-topic"></p>
             <p class="tip" id="tip"></p>
             <ul class="chips" id="phrases" aria-label="Useful language"></ul>
+            <p class="chip-status" id="phrases-status" role="status"></p>
           </div>
         </details>
       </section>
@@ -52,11 +54,22 @@
         <div class="task-tools" id="topic-row">
           <button type="button" class="linkbtn" id="swap">Different topic</button>
           <button type="button" class="linkbtn" id="own-open" aria-expanded="false" aria-controls="own">My own topic</button>
+          <button type="button" class="linkbtn" id="words-open" aria-expanded="false" aria-controls="topic-words">Words for this topic</button>
         </div>
         <form class="own" id="own" hidden>
           <input id="own-input" maxlength="80" placeholder="Type a topic, for example online gaming" aria-label="Your own topic">
           <button class="btn quiet" type="submit">Use this topic</button>
         </form>
+        <!-- Words for this topic: closed by default, so I try first. Filled when I open it. -->
+        <div class="topic-words" id="topic-words" hidden>
+          <ul class="word-list" id="word-list" aria-label="Words for this topic"></ul>
+          <p class="chip-status" id="words-status" role="status"></p>
+        </div>
+        <!-- Up to 2 phrases from my word bank to try in this task (optional). -->
+        <div class="try-use" id="try-use" hidden>
+          <p class="label">Try to use (optional, from your word bank)</p>
+          <ul class="chips" id="try-list"></ul>
+        </div>
       </section>
 
       <!-- The composer: the only white card on the page. -->
@@ -84,6 +97,7 @@
     </section>
   </div>
 
+  <script src="word-chips.js"></script>
   <script src="today.js"></script>
 </body>
 </html>

@@ -161,8 +161,8 @@ function sourceLabel(entry, curriculum, coreWords) {
 }
 
 // Everything the word bank page shows:
-// - mine: my phrases with meaning, example, where they came from, status and the sentences
-//   I used them in (newest first, each sentence once). Owned phrases go to the bottom; the
+// - mine: my phrases with meaning, example, where they came from, status, on how many days I
+//   used them correctly, and the sentences I used them in (newest first, each sentence once). Owned phrases go to the bottom; the
 //   rest are newest saved first.
 // - counts: how many are saved, tried and owned.
 // - core: the core list (vocab/C1.json) by group, each phrase marked when I saved it.
@@ -179,6 +179,7 @@ function bankPage(bank, curriculum, coreWords) {
       example: e.example,
       from: sourceLabel(e, curriculum, coreWords),
       status: phraseStatus(e.uses),
+      correctDays: new Set(e.uses.filter((u) => u.correct).map((u) => dayOf(u.date))).size,
       savedAt: e.savedAt,
       uses: sentences,
     };

@@ -271,6 +271,7 @@ test("bankPage: my phrases with status and sentences, owned at the bottom, the c
   // Newest first, each sentence once.
   assert.deepStrictEqual(page.mine[1].uses.map((u) => [u.sentence, u.correct]), [["Impulse buying is common.", true], ["I do impulse buying.", false]]);
   assert.deepStrictEqual(page.counts, { saved: 2, tried: 1, owned: 1 });
+  assert.deepStrictEqual(page.mine.map((e) => e.correctDays), [0, 1, 0, 2]);
 
   assert.strictEqual(page.core.length, coreWords.groups.length);
   const hedging = page.core.find((g) => g.id === "hedging");

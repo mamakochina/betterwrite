@@ -814,13 +814,6 @@ details.more[open] summary::before { content: "\2212"; }
   margin: 0;
   padding: 0;
 }
-.chips li {
-  font-family: var(--text);
-  font-size: 14px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px var(--rule);
-}
 
 /* The task */
 .task-block {
@@ -859,6 +852,24 @@ details.more[open] summary::before { content: "\2212"; }
   border-radius: 999px;
 }
 .own .btn { padding: 8px 16px; }
+
+/* Words for this topic: a two-column list (one column on phones), each phrase with its
+   save chip and its meaning. Try to use: up to 2 phrases from my bank. */
+.topic-words { margin-top: 14px; }
+.word-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+.word-list li { display: grid; justify-items: start; gap: 2px; }
+.word-list .meaning { font-size: 13px; color: var(--pencil); padding-left: 2px; }
+@media (max-width: 560px) {
+  .word-list { grid-template-columns: minmax(0, 1fr); }
+}
+.try-use { margin-top: 16px; }
 
 /* My writing in the composer. The textarea and the checked copy look exactly the same. */
 .today .writing {
@@ -1116,3 +1127,107 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
 @media (prefers-reduced-motion: reduce) {
   .annotated mark.bad { animation: none; }
 }
+
+/* =====================================================================
+   Word bank: phrase chips (Today and Word bank pages), the word upgrade,
+   and the Word bank page.
+   ===================================================================== */
+
+/* A phrase chip: round outline, the phrase in Literata. A savable chip has a small "+";
+   once saved it is filled, with a tick. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+button.chip { cursor: pointer; }
+button.chip:hover { box-shadow: inset 0 0 0 1px var(--pencil); }
+.chip-mark {
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pencil);
+}
+.chip.saved,
+button.chip.saved:hover {
+  background: var(--rule);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  cursor: default;
+}
+.chip.saved .chip-mark { color: var(--ink); }
+.chip-status { margin: 6px 0 0; font-size: 13px; color: var(--pencil); }
+.chip-status:empty { display: none; }
+
+/* The word upgrade, a quiet note at the end of the verdict box. */
+.upgrade {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.upgrade-words { font-family: var(--text); font-size: 17px; overflow-wrap: anywhere; }
+.upgrade-words .label-inline { font-family: var(--ui); font-size: 13px; color: var(--pencil); }
+.upgrade-words s { color: var(--pencil); }
+.upgrade-words b { font-weight: 600; }
+.btn.slim { padding: 6px 14px; font-size: 14px; margin-top: 6px; }
+.btn[aria-disabled="true"] { cursor: default; color: var(--pencil); }
+
+/* The Word bank page */
+.bank-counts { color: var(--pencil); margin: -8px 0 8px; }
+.bank-list { list-style: none; margin: 0; padding: 0; }
+.bank-row {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.bank-row:last-child { border-bottom: 1px solid var(--rule); }
+.bank-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.bank-phrase { font-family: var(--text); font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
+.bank-row p { margin: 0; overflow-wrap: anywhere; }
+.bank-example { font-family: var(--text); font-size: 16px; }
+.bank-row .small { font-size: 13px; color: var(--pencil); }
+.status-pill {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--pencil);
+}
+.status-pill.tried { color: var(--ink); background: var(--marker-soft); box-shadow: none; }
+.status-pill.owned { color: var(--ink-on); background: var(--ink); box-shadow: none; }
+.bank-uses { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.bank-uses li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 8px;
+  font-family: var(--text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.use-mark { font-family: var(--ui); font-size: 12px; font-weight: 600; padding-top: 2px; }
+.use-mark.ok { color: var(--met); }
+.use-mark.notyet { color: var(--notyet); }
+.core-group { border-top: 1px solid var(--rule); padding: 12px 0; }
+.core-group:last-of-type { border-bottom: 1px solid var(--rule); }
+.core-group details.more { margin-top: 0; }
+.core-list { list-style: none; margin: 0; padding: 14px 0 0; display: grid; gap: 14px; }
+.core-list li { display: grid; justify-items: start; gap: 2px; }
+.core-list p { margin: 0; overflow-wrap: anywhere; }
+.core-list .meaning { font-size: 13px; color: var(--pencil); }
+.core-list .example { font-family: var(--text); font-size: 15px; }

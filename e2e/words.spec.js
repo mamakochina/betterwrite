@@ -1,0 +1,139 @@
+// Browser tests for the Word bank page, at phone (360px) and desktop (1280px) width.
+// The bank itself is faked in the browser (GET /api/words and saving), so the tests do not
+// depend on each other or change the shared test server.
+const { test, expect } = require("@playwright/test");
+
+const CORE = [
+  {
+    id: "hedging",
+    name: "Careful claims",
+    items: [
+      { id: "v-tend-to", phrase: "tend to", meaning: "to usually happen or be true, but not always", example: "Teenagers tend to spend more time online during the holidays.", saved: true },
+      { id: "v-arguably", phrase: "arguably", meaning: "it is possible to argue this (a softer way to give your view)", example: "The bicycle is arguably the most useful invention for city life.", saved: false },
+    ],
+  },
+  {
+    id: "collocation",
+    name: "Strong word partnerships",
+    items: [
+      { id: "v-pose-a-threat-to", phrase: "pose a threat to", meaning: "be a possible danger to something", example: "Plastic waste poses a threat to marine life.", saved: true },
+    ],
+  },
+];
+
+const MINE = [
+  {
+    id: 3, phrase: "impulse buying", meaning: "buying things without planning", example: "", from: "Words for online shopping",
+    status: "saved", correctDays: 0, uses: [],
+  },
+  {
+    id: 2, phrase: "pose a threat to", meaning: "be a possible danger to something", example: "Plastic waste poses a threat to marine life.",
+    from: "Strong word partnerships", status: "tried", correctDays: 1,
+    uses: [
+      { sentence: "The rapid growth of online shopping may pose a threat to small family shops.", correct: true, date: "2026-10-11T10:00:00.000Z" },
+      { sentence: "Online shopping pose a threat for small shops.", correct: false, date: "2026-10-10T10:00:00.000Z" },
+    ],
+  },
+  {
+    id: 1, phrase: "tend to", meaning: "to usually happen or be true, but not always", example: "Teenagers tend to spend more time online during the holidays.",
+    from: "Careful claims", status: "owned", correctDays: 2,
+    uses: [{ sentence: "Remote workers tend to start earlier than office staff.", correct: true, date: "2026-10-09T10:00:00.000Z" }],
+  },
+];
+
+const BANK = { mine: MINE, counts: { saved: 1, tried: 1, owned: 1 }, core: CORE };
+
+async function setUp(page, bank = BANK) {
+  await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
+  await page.route("**/api/words", (route) => route.fulfill({ json: bank }));
+}
+
+async function expectNoSideScroll(page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+test("the nav has Word bank, marked on this page", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/words.html");
+  await expect(page.locator('.nav a[aria-current="page"]')).toHaveText("Word bank");
+});
+
+test("my phrases: meaning, example, where from, status and my own sentences, owned last", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/words.html");
+  await expect(page.locator("#counts")).toHaveText("1 saved, 1 tried, 1 owned");
+  const rows = page.locator("#mine .bank-row");
+  await expect(rows.locator(".bank-phrase")).toHaveText(["impulse buying", "pose a threat to", "tend to"]);
+  await expect(rows.locator(".status-pill")).toHaveText(["Saved", "Tried", "Owned"]);
+
+  const tried = rows.nth(1);
+  await expect(tried).toContainText("Plastic waste poses a threat to marine life.");
+  await expect(tried).toContainText("From: Strong word partnerships. Used correctly on 1 of 2 days.");
+  await expect(tried.locator(".bank-uses li")).toHaveText([
+    "✓ CorrectThe rapid growth of online shopping may pose a threat to small family shops.",
+    "Not yetOnline shopping pose a threat for small shops.",
+  ]);
+  await expect(rows.nth(0)).toContainText("Not used yet.");
+  await expect(rows.nth(2)).toContainText("Yours: used correctly on 2 different days.");
+  await expectNoSideScroll(page);
+});
+
+test("an empty bank says what to do", async ({ page }) => {
+  await setUp(page, { mine: [], counts: { saved: 0, tried: 0, owned: 0 }, core: CORE });
+  await page.goto("/words.html");
+  await expect(page.locator("#mine-empty")).toBeVisible();
+  await expect(page.locator("#counts")).toBeHidden();
+});
+
+test("the core list: groups folded, saved phrases ticked, a tap saves and updates the counts", async ({ page }) => {
+  await setUp(page);
+  const saves = [];
+  await page.route("**/api/words/save", async (route) => {
+    saves.push(JSON.parse(route.request().postData()));
+    await route.fulfill({ json: { phrase: "arguably", alreadySaved: false } });
+  });
+  await page.goto("/words.html");
+  const group = page.locator(".core-group").first();
+  await expect(group.locator("summary")).toHaveText("Careful claims (1 of 2 saved)");
+  await group.locator("summary").click();
+  await expect(group.getByRole("button", { name: "tend to: saved in your word bank" })).toBeVisible();
+
+  // After the save, the page asks the server again: this time "arguably" is saved too.
+  const after = JSON.parse(JSON.stringify(BANK));
+  after.core[0].items[1].saved = true;
+  after.mine.unshift({ id: 4, phrase: "arguably", meaning: "it is possible to argue this", example: "", from: "Careful claims", status: "saved", correctDays: 0, uses: [] });
+  after.counts.saved = 2;
+  await page.unroute("**/api/words");
+  await page.route("**/api/words", (route) => route.fulfill({ json: after }));
+
+  await group.getByRole("button", { name: "Save arguably to your word bank" }).click();
+  expect(saves).toEqual([{ source: "core", id: "v-arguably" }]);
+  await expect(page.locator("#core-status")).toHaveText("Saved to your word bank.");
+  await expect(group.locator("summary")).toHaveText("Careful claims (2 of 2 saved)");
+  await expect(page.locator("#counts")).toHaveText("2 saved, 1 tried, 1 owned");
+});
+
+test("a failed load says what to do", async ({ page }) => {
+  await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
+  await page.route("**/api/words", (route) => route.fulfill({ status: 500, json: { error: "Could not load your word bank." } }));
+  await page.goto("/words.html");
+  await expect(page.locator("#page-message")).toHaveText("Could not load your word bank. Check that the server is running (npm start), then reload.");
+});
+
+// Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare.
+for (const scheme of ["light", "dark"]) {
+  test.describe(scheme + " screenshots", () => {
+    test.use({ colorScheme: scheme });
+
+    test("word bank", async ({ page }, testInfo) => {
+      await setUp(page);
+      await page.goto("/words.html");
+      await page.locator(".core-group summary").first().click();
+      await page.locator(".core-group summary").first().blur();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: "e2e-output/words-" + scheme + "-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+      await expect(page).toHaveScreenshot("words-" + scheme + ".png", { fullPage: true });
+    });
+  });
+}

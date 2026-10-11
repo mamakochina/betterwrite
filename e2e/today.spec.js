@@ -175,8 +175,10 @@ test("not yet: fix these first, also check, points met, highlights, then revise 
   await first.focus();
   await expect(page.locator('#annotated mark[data-k~="c-noun-phrase"]')).toHaveClass(/focus/);
 
-  // The topic is locked.
-  await expect(page.locator("#topic-row")).toBeHidden();
+  // The topic is locked ("Words for this topic" stays).
+  await expect(page.locator("#swap")).toBeHidden();
+  await expect(page.locator("#own-open")).toBeHidden();
+  await expect(page.locator("#words-open")).toBeVisible();
   await expectNoSideScroll(page);
 
   // Revise: my text comes back to edit, and the next check keeps the same task and topic.
@@ -444,6 +446,7 @@ function passAnswer() {
       ],
       on_topic: { verdict: "met", reason: "About working from home." },
       other_issues: [], small_things: [], mistakes: [], correct_uses: [],
+      word_upgrade: [{ from: "many", to: "numerous", meaning: "a large number of" }],
       summary: "“The rapid spread of remote work” packs a whole idea into a noun phrase, and the sentence says exactly what it changed.",
       c1_version: {
         text: "The rapid spread of remote work has forced many firms to rethink how they manage, and trust, their staff.",
@@ -455,6 +458,100 @@ function passAnswer() {
     },
   };
 }
+
+// ---- Word bank pieces ----
+// The tests share one server, so saving is faked in the browser: a real save would change
+// what later tests see. "saves" keeps what the page sent.
+async function fakeSaving(page) {
+  const saves = [];
+  await page.route("**/api/words/save", async (route) => {
+    const body = JSON.parse(route.request().postData());
+    saves.push(body);
+    await route.fulfill({ json: { phrase: body.phrase || "pose a threat to", alreadySaved: false } });
+  });
+  return saves;
+}
+
+// GET /api/today from the real server, with "try to use" phrases added.
+async function withTryToUse(page) {
+  await page.route("**/api/today", async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.words = {
+      saved: ["pose a threat to", "the widespread use of"],
+      tryToUse: [
+        { id: 1, phrase: "pose a threat to", meaning: "be a possible danger to something" },
+        { id: 2, phrase: "the widespread use of", meaning: "the use of something by many people" },
+      ],
+    };
+    await route.fulfill({ response, json });
+  });
+}
+
+test("a useful-language chip saves its phrase to the word bank", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  const saves = await fakeSaving(page);
+  await page.goto("/");
+  await page.evaluate(() => (document.getElementById("skill-more").open = true)); // closed on phones
+  const chip = page.getByRole("button", { name: "Save a lack of ... to your word bank" });
+  await expect(chip).toContainText("+");
+  await chip.click();
+  await expect(page.getByRole("button", { name: "a lack of ...: saved in your word bank" })).toContainText("✓");
+  await expect(page.locator("#phrases-status")).toHaveText("Saved to your word bank.");
+  expect(saves).toEqual([{ source: "skill", skillId: "c1-noun-phrase", phrase: "a lack of ..." }]);
+});
+
+test("Words for this topic: closed at first, 6 words when opened, still there after a check", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  const saves = await fakeSaving(page);
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "Words for this topic" });
+  await expect(page.locator("#topic-words")).toBeHidden();
+  await open.click();
+  await expect(open).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#word-list li")).toHaveCount(6);
+  await expect(page.locator("#word-list li").first()).toContainText("impulse buying");
+  await expect(page.locator("#word-list li").first()).toContainText("buying things without planning");
+  await page.getByRole("button", { name: "Save impulse buying to your word bank" }).click();
+  expect(saves).toEqual([{ source: "topic", topic: "online shopping", phrase: "impulse buying" }]);
+
+  // A new topic closes the list; it opens again with the new topic's words.
+  await page.getByRole("button", { name: "Different topic" }).click();
+  await expect(page.locator("#topic-words")).toBeHidden();
+  await open.click();
+  await expect(page.locator("#word-list li").first()).toContainText("the daily commute");
+
+  // After a check the topic is locked, but the words stay.
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.getByRole("button", { name: "Different topic" })).toBeHidden();
+  await expect(open).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
+test("Try to use shows up to 2 phrases from my word bank under the task", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  await page.goto("/");
+  await expect(page.locator("#try-use")).toBeHidden(); // an empty bank: nothing to try
+  await withTryToUse(page);
+  await page.goto("/");
+  await expect(page.locator("#try-list li")).toHaveText(["pose a threat to", "the widespread use of"]);
+});
+
+test("the word upgrade sits at the end of the verdict and can be saved", async ({ page }) => {
+  await setUp(page, passAnswer());
+  const saves = await fakeSaving(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Different topic" }).click();
+  await page.locator("#draft").fill(PASS_TEXT);
+  await page.locator("#check").click();
+  const upgrade = page.locator(".verdict-box .upgrade");
+  await expect(upgrade.locator(".upgrade-words")).toHaveText("Word upgrade: many → numerous");
+  await expect(upgrade).toContainText("a large number of");
+  await upgrade.getByRole("button", { name: "Save to word bank" }).click();
+  await expect(upgrade.getByRole("button")).toHaveText("In your word bank");
+  expect(saves).toEqual([{ source: "upgrade", taskId: "task-1", phrase: "numerous" }]);
+});
 
 // Saves a full-page picture in e2e-output/ (to compare with design/today-v2.html by eye),
 // and compares it with the saved snapshot.
@@ -482,6 +579,16 @@ for (const scheme of ["light", "dark"]) {
       await expect(page.locator("#draft")).toBeFocused();
       await expectNoSideScroll(page);
       await snap(page, testInfo, "today-writing-" + scheme);
+    });
+
+    test("word bank pieces: words for this topic and try to use", async ({ page }, testInfo) => {
+      await setUp(page, notYetAnswer());
+      await withTryToUse(page);
+      await page.goto("/");
+      await page.getByRole("button", { name: "Words for this topic" }).click();
+      await expect(page.locator("#word-list li")).toHaveCount(6);
+      await expectNoSideScroll(page);
+      await snap(page, testInfo, "today-words-" + scheme);
     });
 
     test("not yet", async ({ page }, testInfo) => {
