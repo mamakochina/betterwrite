@@ -10,6 +10,7 @@ const { ACCURACY_ID } = require("./ladder");
 
 const MAX_OTHER_ISSUES = 2; // feedback is about the skill first, plus at most this many other issues
 const MAX_C1_CHANGES = 4; // the C1 version explains at most this many changes
+const PHRASE_USES = ["correct", "wrong", "not_used"]; // how a found word bank phrase was used
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
 const correctUseList = PATTERNS.filter((p) => p.correctUse).map((p) => "- " + p.id + ": " + p.correctUse).join("\n");
@@ -45,6 +46,14 @@ Return:
   Leave the list empty when there is nothing important. Do NOT report a missing capital letter at the start, spacing, or a missing full stop at the end: code checks those.
 - mistakes: EVERY mistake you can tag, each with its tag and the full sentence it appears in. These are saved quietly for the learner's records. Leave out capitals at the start, spacing and the final full stop here too.
 - correct_uses: sentences where the learner got one of the patterns below RIGHT in a spot where a learner could easily get it wrong, each with its tag and the full sentence. At most 2 per pattern. Be strict: only clear, non-trivial cases. An empty list is fine.
+- phrase_uses: the user message may hold <bank_phrases>: phrases from the learner's word bank that code found in the writing. Give one entry for each of them:
+  - phrase: the phrase exactly as it is listed.
+  - use: "correct" if the learner used it naturally, with the right meaning and grammar; "wrong" if they used it but with the wrong meaning, form or grammar; "not_used" if the words only appear by chance and are not this phrase.
+  Leave the list empty when there are no bank phrases.
+- word_upgrade: at most ONE plain or vague word in the writing (like "good", "big", "a lot of", "thing", "get") that a C1 writer would replace with a more precise word. Only when it really helps; leave the list empty otherwise. Do not pick words that a "not_yet" verdict or an other issue is already about.
+  - from: an exact quote of the plain word (1 to 3 words).
+  - to: the C1 word or phrase that could replace it (1 to 4 words, never a whole sentence).
+  - meaning: what the C1 word means, in plain words (at most 10 words).
 - summary: ONE short sentence. If every verdict is "met", say why this writing meets C1 for this skill. Otherwise, name the main thing still missing for this skill.
 - c1_version: the learner's whole writing, rewritten at C1.
   - text: keep their ideas, their topic and roughly their length (the same number of sentences). Change only what makes a real difference for this skill and for C1; keep everything else exactly as they wrote it. If the writing is already strong, change very little. Start with a capital letter and end with a full stop.
@@ -58,7 +67,7 @@ ${correctUseList}
 
 Hard rules:
 1. Quotes must be copied from the writing exactly, character for character. Never change, shorten or fix them. "evidence", "quote" and "from" are the smallest span that shows the point. "sentence" is the full sentence.
-2. Outside c1_version, NEVER write a corrected version of any part of the writing, and never give replacement wording for the learner's words. Say what to do, and show it on another topic in "example".
+2. Outside c1_version and word_upgrade, NEVER write a corrected version of any part of the writing, and never give replacement wording for the learner's words. Say what to do, and show it on another topic in "example". word_upgrade gives one word only, never a rewritten sentence.
 3. Judge only what each item describes. Do not fail a checklist item because of a problem that belongs to another item, to the accuracy line or to on_topic.
 4. Do not judge the length. Code checks the word count.
 5. Do not flag natural English. Choices a fluent writer could make are not mistakes. Do not invent mistakes to fill the lists.
@@ -82,9 +91,12 @@ function buildTaskSystemPrompt(curriculum, skill, stage) {
   );
 }
 
-// The user message: the task text (with its topic) and my writing.
-function buildTaskUserMessage(taskText, writing) {
-  return "<task>\n" + taskText + "\n</task>\n\n<writing>\n" + writing + "\n</writing>";
+// The user message: the task text (with its topic), my writing, and the saved word bank
+// phrases that code found in my writing (none = no <bank_phrases> part).
+function buildTaskUserMessage(taskText, writing, bankPhrases = []) {
+  const message = "<task>\n" + taskText + "\n</task>\n\n<writing>\n" + writing + "\n</writing>";
+  if (bankPhrases.length === 0) return message;
+  return message + "\n\n<bank_phrases>\n" + bankPhrases.map((p) => "- " + p).join("\n") + "\n</bank_phrases>";
 }
 
 // The JSON shape the API must follow, for one skill. The verdict ids can only be this
@@ -161,6 +173,31 @@ function buildTaskSchema(skill) {
           additionalProperties: false,
         },
       },
+      phrase_uses: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            phrase: { type: "string" },
+            use: { type: "string", enum: PHRASE_USES },
+          },
+          required: ["phrase", "use"],
+          additionalProperties: false,
+        },
+      },
+      word_upgrade: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            from: { type: "string" },
+            to: { type: "string" },
+            meaning: { type: "string" },
+          },
+          required: ["from", "to", "meaning"],
+          additionalProperties: false,
+        },
+      },
       summary: { type: "string" },
       c1_version: {
         type: "object",
@@ -184,9 +221,9 @@ function buildTaskSchema(skill) {
         additionalProperties: false,
       },
     },
-    required: ["verdicts", "on_topic", "other_issues", "mistakes", "correct_uses", "summary", "c1_version"],
+    required: ["verdicts", "on_topic", "other_issues", "mistakes", "correct_uses", "phrase_uses", "word_upgrade", "summary", "c1_version"],
     additionalProperties: false,
   };
 }
 
-module.exports = { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema, MAX_OTHER_ISSUES, MAX_C1_CHANGES };
+module.exports = { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema, MAX_OTHER_ISSUES, MAX_C1_CHANGES, PHRASE_USES };

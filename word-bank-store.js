@@ -1,0 +1,94 @@
+// Saves and loads the word bank (the word_bank, phrase_uses and own_topic_words tables in db.js).
+// The rules that use these rows live in word-bank.js; this file only reads and writes them.
+const db = require("./db");
+const { phraseKey } = require("./word-bank");
+
+const SOURCES = ["core", "skill", "topic", "upgrade"];
+
+// Saves a phrase. entry = { phrase, meaning?, example?, source, groupId?, skillId?, topic? }.
+// The same phrase (any capitals) is only saved once. Returns { entry, alreadySaved }.
+function savePhrase(userId, entry, date = new Date().toISOString()) {
+  if (typeof entry.phrase !== "string" || entry.phrase.trim() === "") throw new Error("The phrase is empty.");
+  if (!SOURCES.includes(entry.source)) throw new Error("Unknown source: " + entry.source);
+  const key = phraseKey(entry.phrase);
+  const before = findPhraseRow(userId, key);
+  if (before) return { entry: toEntry(before, []), alreadySaved: true };
+  db.prepare(
+    `INSERT INTO word_bank (user_id, phrase, phrase_key, meaning, example, source, group_id, skill_id, topic, saved_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    userId,
+    entry.phrase.trim(),
+    key,
+    entry.meaning || "",
+    entry.example || "",
+    entry.source,
+    entry.groupId || null,
+    entry.skillId || null,
+    entry.topic || null,
+    date
+  );
+  return { entry: toEntry(findPhraseRow(userId, key), []), alreadySaved: false };
+}
+
+function findPhraseRow(userId, key) {
+  return db.prepare("SELECT * FROM word_bank WHERE user_id = ? AND phrase_key = ?").get(userId, key);
+}
+
+function toEntry(row, uses) {
+  return {
+    id: row.id,
+    phrase: row.phrase,
+    meaning: row.meaning,
+    example: row.example,
+    source: row.source,
+    groupId: row.group_id,
+    skillId: row.skill_id,
+    topic: row.topic,
+    savedAt: row.saved_at,
+    uses,
+  };
+}
+
+// My whole bank, oldest saved first. Each entry has its uses, oldest first:
+// [{ sessionId, source, sentence, correct, date }].
+function getBank(userId) {
+  const uses = db.prepare("SELECT * FROM phrase_uses WHERE user_id = ? ORDER BY date, id").all(userId);
+  return db
+    .prepare("SELECT * FROM word_bank WHERE user_id = ? ORDER BY saved_at, id")
+    .all(userId)
+    .map((row) =>
+      toEntry(
+        row,
+        uses
+          .filter((u) => u.phrase_id === row.id)
+          .map((u) => ({ sessionId: u.session_id, source: u.source, sentence: u.sentence, correct: u.correct === 1, date: u.date }))
+      )
+    );
+}
+
+// Saves the phrases I used in one checked try. uses = [{ phraseId, sentence, correct }].
+function savePhraseUses(userId, sessionId, source, uses, date = new Date().toISOString()) {
+  const insert = db.prepare(
+    "INSERT INTO phrase_uses (user_id, phrase_id, session_id, source, sentence, correct, date) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  );
+  for (const use of uses) insert.run(userId, use.phraseId, sessionId, source, use.sentence, use.correct ? 1 : 0, date);
+}
+
+// The saved words for one of my own topics ([{ phrase, meaning }]), or null.
+function getOwnTopicWords(userId, topic) {
+  const row = db.prepare("SELECT words FROM own_topic_words WHERE user_id = ? AND topic_key = ?").get(userId, phraseKey(topic));
+  return row ? JSON.parse(row.words) : null;
+}
+
+function saveOwnTopicWords(userId, topic, words, date = new Date().toISOString()) {
+  db.prepare("INSERT OR IGNORE INTO own_topic_words (user_id, topic_key, topic, words, date) VALUES (?, ?, ?, ?, ?)").run(
+    userId,
+    phraseKey(topic),
+    topic,
+    JSON.stringify(words),
+    date
+  );
+}
+
+module.exports = { savePhrase, getBank, savePhraseUses, getOwnTopicWords, saveOwnTopicWords };

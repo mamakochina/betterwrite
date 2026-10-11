@@ -10,7 +10,9 @@
 const { squash, isNonEmptyString } = require("./validate");
 const { PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { ACCURACY_ID } = require("./ladder");
-const { MAX_OTHER_ISSUES, MAX_C1_CHANGES } = require("./task-prompt");
+const { MAX_OTHER_ISSUES, MAX_C1_CHANGES, PHRASE_USES } = require("./task-prompt");
+
+const MAX_UPGRADE_WORDS = 4; // the C1 word of a word upgrade is a word or a short phrase, never a sentence
 
 // Small everyday words that do not count as "content words" when an example is compared
 // with my writing. Everything else of 3 letters or more counts.
@@ -159,7 +161,9 @@ function validateC1Version(c1, text) {
 // - "met" verdicts keep no how_to_fix or example.
 // - An example that shares content words with my writing is removed (it must be on another topic).
 // - A broken C1 version is dropped (set to null): the check is still shown without it.
-function tidyTaskCheck(result, text) {
+// - Phrase uses are kept only for the word bank phrases code sent (bankPhrases), and the word
+//   upgrade only when its "from" is in my writing (missing lists become empty).
+function tidyTaskCheck(result, text, bankPhrases = []) {
   const notes = [];
   const clearExample = (entry, label) => {
     if (!isNonEmptyString(entry.example)) return;
@@ -185,7 +189,49 @@ function tidyTaskCheck(result, text) {
     notes.push("c1_version dropped: " + c1Problems.join(" "));
     result.c1_version = null;
   }
+
+  result.phrase_uses = tidyPhraseUses(result.phrase_uses, bankPhrases, notes);
+  result.word_upgrade = tidyWordUpgrade(result.word_upgrade, text, notes);
   return notes;
+}
+
+// The phrase uses, kept only for phrases code sent (bankPhrases), once each, with a known use.
+function tidyPhraseUses(list, bankPhrases, notes) {
+  if (!Array.isArray(list)) return [];
+  const sent = new Map(bankPhrases.map((p) => [normal(p), p]));
+  const kept = [];
+  for (const entry of list) {
+    const phrase = entry && typeof entry.phrase === "string" ? sent.get(normal(entry.phrase)) : undefined;
+    if (!phrase || !PHRASE_USES.includes(entry.use) || kept.some((k) => k.phrase === phrase)) {
+      notes.push("phrase_uses: dropped " + JSON.stringify(entry));
+      continue;
+    }
+    kept.push({ phrase, use: entry.use });
+  }
+  return kept;
+}
+
+// The word upgrade: at most one, its "from" really in my writing, a short "to" and a meaning.
+function tidyWordUpgrade(list, text, notes) {
+  if (!Array.isArray(list) || list.length === 0) return [];
+  const [first] = list;
+  const ok =
+    first &&
+    isNonEmptyString(first.from) &&
+    squash(text).includes(squash(first.from)) &&
+    isNonEmptyString(first.to) &&
+    first.to.trim().split(/\s+/).length <= MAX_UPGRADE_WORDS &&
+    normal(first.to) !== normal(first.from) &&
+    isNonEmptyString(first.meaning);
+  if (!ok) {
+    notes.push("word_upgrade dropped: " + JSON.stringify(first));
+    return [];
+  }
+  return [{ from: first.from, to: first.to.trim(), meaning: first.meaning.trim() }];
+}
+
+function normal(text) {
+  return String(text).trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 module.exports = { validateTaskCheck, validateC1Version, tidyTaskCheck, sharedContentWords, stem };

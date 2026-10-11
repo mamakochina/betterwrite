@@ -112,6 +112,58 @@ db.exec(`
   )
 `);
 
+// The word bank: phrases I saved (see word-bank.js for the status rules). One row per phrase:
+// phrase_key is the phrase in lower case, so the same phrase is never saved twice.
+// source says where I saved it: "core" (vocab/C1.json, with its group_id), "skill" (a skill
+// card's useful language, with skill_id), "topic" (words for a topic, with topic) or
+// "upgrade" (a check's word upgrade).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS word_bank (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(user_id),
+    phrase     TEXT NOT NULL,
+    phrase_key TEXT NOT NULL,
+    meaning    TEXT NOT NULL DEFAULT '',
+    example    TEXT NOT NULL DEFAULT '',
+    source     TEXT NOT NULL,
+    group_id   TEXT,
+    skill_id   TEXT,
+    topic      TEXT,
+    saved_at   TEXT NOT NULL,
+    UNIQUE (user_id, phrase_key)
+  )
+`);
+
+// Each time I used a saved phrase in my writing: one row per phrase per checked try.
+// session_id is the task id (all tries of a task are one session). correct is 1 when the
+// task check said I used it correctly, 0 when not.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS phrase_uses (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(user_id),
+    phrase_id  INTEGER NOT NULL REFERENCES word_bank(id),
+    session_id TEXT NOT NULL,
+    source     TEXT NOT NULL,
+    sentence   TEXT NOT NULL,
+    correct    INTEGER NOT NULL,
+    date       TEXT NOT NULL
+  )
+`);
+
+// "Words for this topic" for topics I typed myself: the small model writes the 6 words once,
+// and they are kept here and reused. words is JSON text: [{ phrase, meaning }].
+db.exec(`
+  CREATE TABLE IF NOT EXISTS own_topic_words (
+    id        INTEGER PRIMARY KEY,
+    user_id   INTEGER NOT NULL REFERENCES users(user_id),
+    topic_key TEXT NOT NULL,
+    topic     TEXT NOT NULL,
+    words     TEXT NOT NULL,
+    date      TEXT NOT NULL,
+    UNIQUE (user_id, topic_key)
+  )
+`);
+
 // For now there is only one user: you (user_id = 1).
 // "OR IGNORE" means: do nothing if user 1 already exists.
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (1)");

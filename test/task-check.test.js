@@ -31,6 +31,8 @@ function goodAnswer() {
     other_issues: [],
     mistakes: [],
     correct_uses: [],
+    phrase_uses: [],
+    word_upgrade: [],
     summary: "A clear claim, carefully softened, as a C1 writer would make it.",
     c1_version: {
       text: "Living in a large city may, to some extent, make people more anxious than they tend to realise.",
@@ -112,6 +114,23 @@ test("the user message holds the task with its topic and my writing, in tags", (
   const message = buildTaskUserMessage("Write ONE sentence about city life.", text);
   assert.ok(message.includes("<task>\nWrite ONE sentence about city life.\n</task>"));
   assert.ok(message.includes("<writing>\n" + text + "\n</writing>"));
+});
+
+test("the user message lists the word bank phrases found in my writing, only when there are some", () => {
+  const message = buildTaskUserMessage("Write ONE sentence.", text, ["to some extent", "tend to"]);
+  assert.ok(message.endsWith("</writing>\n\n<bank_phrases>\n- to some extent\n- tend to\n</bank_phrases>"));
+  assert.ok(!buildTaskUserMessage("Write ONE sentence.", text, []).includes("bank_phrases"));
+});
+
+test("the schema and the prompt ask for phrase uses and at most one word upgrade", () => {
+  const schema = buildTaskSchema(skill);
+  assert.ok(schema.required.includes("phrase_uses"));
+  assert.ok(schema.required.includes("word_upgrade"));
+  assert.deepStrictEqual(schema.properties.phrase_uses.items.properties.use.enum, ["correct", "wrong", "not_used"]);
+  assert.deepStrictEqual(schema.properties.word_upgrade.items.required, ["from", "to", "meaning"]);
+  const system = buildTaskSystemPrompt(curriculum, skill, stage);
+  assert.ok(system.includes("word_upgrade: at most ONE"));
+  assert.ok(system.includes("Outside c1_version and word_upgrade, NEVER write a corrected version"));
 });
 
 test("the schema only allows this skill's checklist ids and accuracy", () => {
@@ -316,6 +335,53 @@ test("tidy: drops a broken C1 version, clears met fixes, removes examples on my 
   assert.strictEqual(notes.length, 2);
 });
 
+test("tidy: phrase uses are kept only for phrases code sent, once each, with a known use", () => {
+  const answer = goodAnswer();
+  answer.phrase_uses = [
+    { phrase: "To Some Extent", use: "correct" }, // capitals differ: kept, spelled as sent
+    { phrase: "to some extent", use: "wrong" }, // the same phrase again: dropped
+    { phrase: "make people", use: "correct" }, // not sent by code: dropped
+    { phrase: "tend to", use: "maybe" }, // unknown use: dropped
+  ];
+  const notes = tidyTaskCheck(answer, text, ["to some extent", "tend to"]);
+  assert.deepStrictEqual(answer.phrase_uses, [{ phrase: "to some extent", use: "correct" }]);
+  assert.strictEqual(notes.length, 3);
+});
+
+test("tidy: the word upgrade is kept when its word is in my writing, one at most", () => {
+  const upgrade = { from: "large", to: "sprawling", meaning: "spread out over a wide area" };
+  const answer = goodAnswer();
+  answer.word_upgrade = [upgrade, { from: "make", to: "render", meaning: "cause to become" }];
+  tidyTaskCheck(answer, text);
+  assert.deepStrictEqual(answer.word_upgrade, [upgrade]);
+});
+
+test("tidy: a broken word upgrade is dropped, the rest of the check is kept", () => {
+  const broken = [
+    { from: "huge", to: "vast", meaning: "very big" }, // not in my writing
+    { from: "large", to: "a city of a really very great size", meaning: "big" }, // a whole phrase, not a word
+    { from: "large", to: "sprawling", meaning: "" }, // no meaning
+    { from: "large", to: "Large", meaning: "big" }, // no change
+  ];
+  for (const upgrade of broken) {
+    const answer = goodAnswer();
+    answer.word_upgrade = [upgrade];
+    const notes = tidyTaskCheck(answer, text);
+    assert.deepStrictEqual(answer.word_upgrade, [], JSON.stringify(upgrade));
+    assert.strictEqual(notes.length, 1);
+    assert.strictEqual(answer.verdicts.length, 4);
+  }
+});
+
+test("tidy: an answer without phrase uses or a word upgrade gets empty lists", () => {
+  const answer = goodAnswer();
+  delete answer.phrase_uses;
+  delete answer.word_upgrade;
+  assert.deepStrictEqual(tidyTaskCheck(answer, text), []);
+  assert.deepStrictEqual(answer.phrase_uses, []);
+  assert.deepStrictEqual(answer.word_upgrade, []);
+});
+
 test("shared content words ignore small words and simple endings", () => {
   assert.deepStrictEqual(sharedContentWords("The garden is in the city.", "Cities may cause stress."), ["city"]);
   assert.deepStrictEqual(sharedContentWords("Nobody worked on Sunday.", "Working from home may help."), ["work"]);
@@ -338,6 +404,16 @@ test("every item met: code says passed, and the call is logged with its cost", a
   assert.strictEqual(call.success, 1);
   assert.strictEqual(call.input_tokens, 1100); // 100 normal + 1000 written to the cache
   assert.strictEqual(call.cost_usd, outcome.costUsd);
+});
+
+test("the word bank phrases go to the AI, and its phrase uses come back tidied", async () => {
+  const answer = goodAnswer();
+  answer.phrase_uses = [{ phrase: "to some extent", use: "correct" }, { phrase: "invented", use: "correct" }];
+  const api = fakeApi(fakeResponse(answer));
+  const outcome = await checkTask(input({ phrases: ["to some extent"] }), api);
+  assert.ok(api.calls[0].messages[0].content.includes("<bank_phrases>\n- to some extent\n</bank_phrases>"));
+  assert.deepStrictEqual(outcome.result.phrase_uses, [{ phrase: "to some extent", use: "correct" }]);
+  assert.strictEqual(outcome.passed, true, "phrase uses never change the pass");
 });
 
 test("one checklist item not yet: not a pass, even if the AI's summary sounds positive", async () => {
