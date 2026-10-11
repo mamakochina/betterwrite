@@ -45,6 +45,9 @@ Numbers are constants at the top of the file.
 - A stage is done when all its skills are secure. Stage 4 done = ladder done: the app offers a **level check** (one free paragraph judged on the whole level). The app never changes my level by itself.
 - Word count outside the stage limits: a quiet note, never a block and never a "not yet" on its own.
 
+## Design (premium from day one)
+The app must look and feel premium, even while I am its only user. **Every UI change follows `DESIGN.md`**, and `design/today-prototype.html` shows the target for the Today page. Build step 4 also moves `public/style.css` onto the DESIGN.md tokens and self-hosted fonts, so the existing pages match the new look.
+
 ## Each task, step by step
 1. Skill card: title, can-do goal, tip, useful language, model (different topic).
 2. My task: the task text with one topic (code picks a topic I have not used for this skill yet).
@@ -65,7 +68,7 @@ The current essay page stays as **Free write**: any text up to 1000 words, analy
 1. Curriculum loader and checks (pure code, tests): reads `curriculum/C1.json`, rejects missing fields, checks every task has `{topic}`.
 2. Progress logic (pure code, tests): current skill, passes, reviews, secure, stage done, topic choice. New table for task attempts (with `user_id`).
 3. Task check AI: prompt, schema and validator (evidence quotes must be in my text). Tests with mocked AI. Add a `test-tasks/` folder with good and weak answers for a few skills; a script runs them like `test-essays`.
-4. Today page as the new home screen: skill card, task, writing box, verdict.
+4. Today page as the new home screen, built to match `design/today-prototype.html` and `DESIGN.md`: skill card, task, writing box, verdict with highlighted evidence. Restyle `style.css` and the existing pages with the DESIGN.md tokens and self-hosted fonts.
 5. Hint ladder and retries for not-yet items (reuse the guided fix).
 6. Save task mistakes and correct uses to the ledger; move the essay page to Free write in the nav.
 
@@ -97,7 +100,7 @@ Rule-based checks (regex and word lists, no AI) for predictable mistakes only. O
 - Tests use mocked AI responses, never the real API.
 - Commit after each completed goal.
 - Update the "Current state" section of this file when a goal is done.
-- Keep the UI responsive from 360px wide up to desktop.
+- Keep the UI responsive from 360px wide up to desktop, and follow `DESIGN.md` for every UI change.
 - Details of existing files live in `ARCHITECTURE.md`; update it when you change a file's job.
 
 ## Current state
