@@ -7,8 +7,13 @@ const path = require("node:path");
 
 require("./db"); // opens the database and creates the tables
 const { analyzeEssay, AnalysisError } = require("./analyze");
+const { askSmallModel } = require("./hint-ai");
+const { handleGuidedFixRoute } = require("./guided-fix-routes");
 
 const { saveAnalysisEvents, getLedger, exportLedger, importLedger } = require("./ledger-store");
+
+// The AI functions. Tests replace them with fake ones, so they never call the real API.
+const ai = { analyze: analyzeEssay, askModel: askSmallModel };
 
 const PORT = 3000;
 const USER_ID = 1; // the only user until we add login
@@ -59,7 +64,7 @@ async function handleAnalyze(request, response) {
     if (typeof body.text !== "string") {
       throw new AnalysisError("Send the essay as { \"text\": \"...\" }.", 400);
     }
-    const { analysis } = await analyzeEssay(body.text); // user_id 1 until we add login
+    const { analysis } = await ai.analyze(body.text); // user_id 1 until we add login
     try {
       saveAnalysisEvents(USER_ID, analysis);
     } catch (error) {
@@ -102,6 +107,8 @@ const server = http.createServer((request, response) => {
     handleAnalyze(request, response);
     return;
   }
+
+  if (handleGuidedFixRoute(request, response, urlPath, readBody, ai)) return;
 
   if (request.method === "POST" && urlPath === "/api/import") {
     handleImport(request, response);
@@ -152,6 +159,11 @@ const server = http.createServer((request, response) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log("BetterWrite is running at http://localhost:" + PORT);
-});
+module.exports = { server, ai };
+
+// Only start listening when run as "node server.js". Tests import the server instead.
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log("BetterWrite is running at http://localhost:" + PORT);
+  });
+}

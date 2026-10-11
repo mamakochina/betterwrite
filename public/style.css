@@ -94,3 +94,44 @@ button:disabled {
 #message.ok {
   color: #2e7d32;
 }
+
+/* Guided fix (under each of the top 2 issues) */
+.guided-fix {
+  margin-top: 8px;
+}
+
+.fix-panel {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.fix-panel textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.hint {
+  margin-bottom: 8px;
+}
+
+.hint p {
+  margin: 2px 0;
+}
+
+.attempt-result[data-outcome="correct"] {
+  color: #2e7d32;
+}
+
+button.secondary {
+  padding: 6px 14px;
+  font-size: 14px;
+  background: #fff;
+  color: #222;
+  border: 1px solid #222;
+}

@@ -3,6 +3,9 @@
 // The AI model used to analyze essays. To switch models, change this one line.
 const MODEL = "claude-opus-5-5";
 
+// The small, cheap model used for hints and for judging short practice answers.
+const HINT_MODEL = "claude-haiku-5-5";
+
 // How hard the model thinks: "low", "medium", "high", "xhigh" or "max".
 // Higher = better but slower and more expensive.
 const EFFORT = "medium";
@@ -30,4 +33,4 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const STRENGTHS = ["low", "solid", "high"];
 const BANDS = LEVELS.flatMap((level) => STRENGTHS.map((s) => s + " " + level));
 
-module.exports = { MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };
+module.exports = { HINT_MODEL, MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };

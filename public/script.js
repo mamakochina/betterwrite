@@ -58,14 +58,20 @@ function showResult(analysis) {
 
   fillList(document.getElementById("strengths"), analysis.strengths.map((s) => [s]));
 
+  // One id for this feedback screen: all guided-fix attempts on it count as one practice session.
+  const fixId = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random();
+
   fillList(
     document.getElementById("issues"),
-    analysis.issues.map((issue) => {
+    analysis.issues.map((issue, index) => {
       const label = document.createElement("strong");
       label.textContent = patternLabel(issue.pattern) + ": ";
       const quote = document.createElement("em");
       quote.textContent = "“" + issue.quote + "”";
-      return [label, quote, " — " + issue.explanation];
+      const parts = [label, quote, " — " + issue.explanation];
+      // Only the top 2 issues get a guided fix (and only if we found the full sentence).
+      if (index < 2 && issue.sentence) parts.push(guidedFixFor(issue, fixId));
+      return parts;
     })
   );
 

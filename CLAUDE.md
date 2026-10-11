@@ -70,7 +70,7 @@ Accounts, payments, mobile app, XP or leaderboards, voice, teacher dashboards, m
 - Keep the UI responsive from 360px wide up to desktop.
 
 ## Current state (updated after build steps 1-7)
-MVP slices 1 and 2 are built. Next: use the app for two weeks, then decide what to build.
+MVP slices 1 and 2 are built, plus slice 3 (guided fix). Next: use the app for two weeks, then decide what to build.
 
 **Stack:** Node.js (built-in `http`, `node:sqlite`, `node:test`), plain web page, local SQLite in `data/` (git-ignored). One npm package: `@anthropic-ai/sdk`. Repo: private GitHub `mamakochina/betterwrite`.
 
@@ -79,6 +79,7 @@ MVP slices 1 and 2 are built. Next: use the app for two weeks, then decide what 
 **Files**
 - `server.js`: web server and API: `POST /api/analyze`, `GET /api/ledger`, `GET /api/export`, `POST /api/import`. Serves only `public/`.
 - `analyze.js`, `prompt.js`, `validate.js`, `patterns.js`, `config.js`: AI analysis. Model name, effort and word limits are in `config.js` (single config line). Output is checked by schema and by `validate.js`. Every call is logged to `ai_calls` (tokens and estimated cost).
+- `guided-fix.js`, `guided-fix-routes.js`, `hint-ai.js`, `public/guided-fix.js`: the guided fix. Under each of the top 2 issues, a button opens a hint ladder (locate, category, example on another topic, partial frame), one hint at a time from `POST /api/hint`. Code rejects any hint that contains the full sentence (original or corrected) before the last rung, retries once, then fails. `POST /api/attempt`: the small model (`HINT_MODEL` in `config.js`) labels the attempt correct/error, and code saves it as a `practice` event (all attempts from one feedback screen share one session id). Tests: `test/guided-fix.test.js`, `test/guided-fix-e2e.test.js` (mocked AI; `server.js` exports `{ server, ai }` so tests can swap the AI).
 - `ledger.js`: pure status rules (Learning, Improving, Retired) and `summarize()`. No database, no AI.
 - `ledger-store.js`: saves, loads, exports and imports events in SQLite.
 - `db.js`: opens the database, creates `users`, `ai_calls`, `events`. Every table has `user_id` (always 1 for now). `BETTERWRITE_DB=:memory:` is used by tests.

@@ -36,6 +36,17 @@ function saveAnalysisEvents(userId, analysis) {
   return analysis.mistakes.length;
 }
 
+// Saves the user's guided-fix attempt as ONE practice event.
+// outcome ("correct" or "error") comes from the judge. sessionId groups the attempts from one feedback screen.
+function savePracticeEvent(userId, { pattern, attempt, outcome, sessionId }) {
+  const event = { pattern, sentence: attempt, outcome, sessionId, source: "practice", date: new Date().toISOString() };
+  checkEvent(event);
+  if (!PATTERN_IDS.includes(pattern)) throw new Error("Unknown pattern: " + pattern);
+  db.prepare(
+    "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).run(userId, pattern, attempt, outcome, String(sessionId), "practice", event.date);
+}
+
 // Rows for the ledger page: errors, opportunities, last seen, status, examples.
 function getLedger(userId) {
   return summarize(getEvents(userId), new Date());
@@ -84,4 +95,4 @@ function importLedger(userId, data) {
   return { added, skipped: data.events.length - added };
 }
 
-module.exports = { saveAnalysisEvents, getLedger, exportLedger, importLedger };
+module.exports = { saveAnalysisEvents, savePracticeEvent, getLedger, exportLedger, importLedger };

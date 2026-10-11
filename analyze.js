@@ -5,6 +5,7 @@ const db = require("./db");
 const { MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES } = require("./config");
 const { SYSTEM_PROMPT, ANALYSIS_SCHEMA } = require("./prompt");
 const { validateAnalysis } = require("./validate");
+const { findSentence } = require("./guided-fix");
 
 // An error whose message is safe to show to the user.
 // "status" is the HTTP status code the server will send back.
@@ -106,6 +107,9 @@ async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
     logCall(false);
     throw new AnalysisError("The AI's answer did not pass our checks. Try again.", 502);
   }
+
+  // The guided fix needs the whole sentence of each issue. Code finds it, not the AI.
+  for (const issue of analysis.issues) issue.sentence = findSentence(text, issue.quote);
 
   logCall(true);
   return { analysis, costUsd: cost };
