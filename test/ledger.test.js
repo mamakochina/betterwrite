@@ -70,7 +70,7 @@ test("several errors in one session count as one relapse", () => {
   assert.strictEqual(computeStatus(events, NOW), "Improving");
 });
 
-test("two recent relapses drop to Learning", () => {
+test("two relapses drop to Learning", () => {
   const events = [...retiredHistory(), ev("error", "s4", 6), ev("error", "s5", 3)];
   assert.strictEqual(computeStatus(events, NOW), "Learning");
 });
@@ -80,9 +80,46 @@ test("one relapse drops Improving to Learning", () => {
   assert.strictEqual(computeStatus(events, NOW), "Learning");
 });
 
-test("an old relapse (over 14 days) no longer counts", () => {
-  const events = [...retiredHistory(), ev("error", "s4", 15), ev("correct", "s5", 10)];
+test("an old relapse does not expire on its own", () => {
+  const events = [...retiredHistory(), ev("error", "s4", 18)];
+  assert.strictEqual(computeStatus(events, NOW), "Improving");
+});
+
+test("one new correct use after a relapse is not enough to move back up", () => {
+  const events = [...retiredHistory(), ev("error", "s4", 18), ev("correct", "s5", 16)];
+  assert.strictEqual(computeStatus(events, NOW), "Improving");
+});
+
+test("2 correct uses in a new session after a relapse clear it (earlier corrects still count)", () => {
+  // Only 2 new corrects, but the 5 earlier ones still count toward Retired.
+  const events = [...retiredHistory(), ev("error", "s4", 18), ev("correct", "s5", 16), ev("correct", "s5", 16)];
   assert.strictEqual(computeStatus(events, NOW), "Retired");
+});
+
+test("correct uses in the relapse session itself do not clear the relapse", () => {
+  const events = [...retiredHistory(), ev("error", "s4", 18), ev("correct", "s4", 18), ev("correct", "s4", 18)];
+  assert.strictEqual(computeStatus(events, NOW), "Improving");
+});
+
+test("a new error during recovery restarts the count", () => {
+  // One correct in s5, then an error in s6: now 2 open relapses, and the s5 correct no longer helps.
+  const events = [...retiredHistory(), ev("error", "s4", 18), ev("correct", "s5", 17), ev("error", "s6", 16), ev("correct", "s7", 15)];
+  assert.strictEqual(computeStatus(events, NOW), "Learning");
+});
+
+test("two relapses clear together after 2 new correct uses", () => {
+  const events = [...retiredHistory(), ev("error", "s4", 18), ev("error", "s5", 17), ev("correct", "s6", 16), ev("correct", "s6", 16)];
+  assert.strictEqual(computeStatus(events, NOW), "Retired");
+});
+
+test("after recovery, a recent error still blocks Retired", () => {
+  const events = [...retiredHistory(), ev("error", "s4", 5), ev("correct", "s5", 2), ev("correct", "s5", 2)];
+  assert.strictEqual(computeStatus(events, NOW), "Improving");
+});
+
+test("practice corrects alone can reach Improving", () => {
+  const events = [ev("correct", "s1", 10, "practice"), ev("correct", "s1", 10, "practice"), ev("correct", "s2", 5, "practice")];
+  assert.strictEqual(computeStatus(events, NOW), "Improving");
 });
 
 test("avoided never counts as correct", () => {
@@ -119,15 +156,18 @@ test("summarize keeps patterns separate and fills each row", () => {
   assert.strictEqual(rows.length, 2);
   const [discuss, article] = rows;
   assert.strictEqual(discuss.pattern, "discuss_about");
-  assert.strictEqual(discuss.timesSeen, 3);
   assert.strictEqual(discuss.errors, 3);
+  assert.strictEqual(discuss.opportunities, 3);
+  assert.strictEqual(discuss.timesSeen, undefined);
   assert.strictEqual(discuss.status, "Learning");
   assert.strictEqual(discuss.lastSeen, events[2].date);
   assert.deepStrictEqual(discuss.examples, ["I discuss about films.", "They discussed about money."]);
 
   assert.strictEqual(article.pattern, "missing_article");
+  assert.strictEqual(article.errors, 0);
   assert.strictEqual(article.correct, 1);
   assert.strictEqual(article.avoided, 1);
+  assert.strictEqual(article.opportunities, 1); // avoided is not an opportunity
   assert.strictEqual(article.examples.length, 2);
 });
 

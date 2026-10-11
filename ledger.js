@@ -11,6 +11,7 @@ const RETIRED_MIN_CORRECT = 5; // correct uses needed for Retired
 const RETIRED_MIN_SESSIONS = 3; // ...spread across at least this many sessions
 const RECENT_DAYS = 14; // an error this recent blocks Retired
 const RELAPSE_AFTER_CORRECT = 3; // an error after this many correct uses is a relapse
+const RECOVERY_CORRECT = 2; // correct uses needed after a relapse, in a new session, to clear it
 
 const OUTCOMES = ["correct", "error", "avoided"];
 const SOURCES = ["free_writing", "practice"];
@@ -53,7 +54,8 @@ function computeStatus(events, now = new Date()) {
   const correctSessions = new Set(corrects.map((event) => event.sessionId)).size;
   const hasFreeWritingCorrect = corrects.some((event) => event.source === "free_writing");
 
-  // 1. Level from correct uses (0 = Learning, 1 = Improving, 2 = Retired).
+  // 1. Level from ALL correct uses, including ones before a relapse
+  // (0 = Learning, 1 = Improving, 2 = Retired). Practice counts here too.
   let level = 0;
   if (corrects.length >= IMPROVING_MIN_CORRECT && correctSessions >= IMPROVING_MIN_SESSIONS) {
     level = 1;
@@ -66,18 +68,27 @@ function computeStatus(events, now = new Date()) {
     level = 2;
   }
 
-  // 2. Relapses: recent sessions with an error that came after the 3rd correct use.
-  // Several errors in one session count as one relapse.
-  const relapseSessions = new Set();
+  // 2. Relapses: sessions with an error that came after the 3rd correct use.
+  // Several errors in one session count as one relapse. Relapses never expire:
+  // they only clear after 2 new correct uses in a session that is not a relapse session.
+  const openRelapses = new Set();
   let correctSoFar = 0;
+  let correctSinceRelapse = 0;
   for (const event of sorted) {
-    if (event.outcome === "correct") correctSoFar++;
-    if (event.outcome === "error" && correctSoFar >= RELAPSE_AFTER_CORRECT && isRecent(event)) {
-      relapseSessions.add(event.sessionId);
+    if (event.outcome === "error" && correctSoFar >= RELAPSE_AFTER_CORRECT) {
+      openRelapses.add(event.sessionId);
+      correctSinceRelapse = 0;
+    }
+    if (event.outcome === "correct") {
+      correctSoFar++;
+      if (openRelapses.size > 0 && !openRelapses.has(event.sessionId)) {
+        correctSinceRelapse++;
+        if (correctSinceRelapse >= RECOVERY_CORRECT) openRelapses.clear();
+      }
     }
   }
-  if (relapseSessions.size === 1) level -= 1;
-  if (relapseSessions.size >= 2) level = 0;
+  if (openRelapses.size === 1) level -= 1;
+  if (openRelapses.size >= 2) level = 0;
 
   // 3. Any recent error at all blocks Retired.
   if (level === 2 && sorted.some((event) => event.outcome === "error" && isRecent(event))) {
@@ -108,10 +119,12 @@ function summarize(events, now = new Date()) {
       if (examples.length < 2 && !examples.includes(event.sentence)) examples.push(event.sentence);
     }
 
+    // "errors" is the headline number. Opportunities = errors + correct uses.
+    // Avoided is kept separate and is not an opportunity.
     rows.push({
       pattern,
-      timesSeen: sorted.length,
       errors: count("error"),
+      opportunities: count("error") + count("correct"),
       correct: count("correct"),
       avoided: count("avoided"),
       lastSeen: sorted[sorted.length - 1].date,
