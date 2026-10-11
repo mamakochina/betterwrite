@@ -5,6 +5,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { PATTERN_IDS } = require("./patterns");
+const { ACCURACY_ID } = require("./ladder");
 
 // Only C1 exists for now. The coach uses it whatever the profile says.
 const LEVEL = "C1";
@@ -111,6 +112,8 @@ function checkCurriculum(curriculum) {
         const itemLabel = `${label}, checklist item ${j + 1}`;
         checkTextFields(item, ["id", "text"], itemLabel, problems);
         if (itemIds.has(item.id)) problems.push(`${itemLabel}: the id "${item.id}" is used twice`);
+        // The task check judges the level's accuracy line under this id, so a checklist item can't use it.
+        if (item.id === ACCURACY_ID) problems.push(`${itemLabel}: the id "${ACCURACY_ID}" is kept for the accuracy line`);
         itemIds.add(item.id);
       });
     }

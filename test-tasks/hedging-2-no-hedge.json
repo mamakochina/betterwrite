@@ -1,0 +1,9 @@
+{
+  "skill": "c1-hedging",
+  "topic": "social media and friendship",
+  "expect": [
+    "hedged"
+  ],
+  "why": "A strong claim with no hedge at all.",
+  "text": "Social media destroys real friendship because people only talk to each other through their phones now."
+}

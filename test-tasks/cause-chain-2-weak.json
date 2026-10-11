@@ -1,0 +1,9 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "online reviews",
+  "expect": [
+    "varied"
+  ],
+  "why": "Only 'because' and 'so', and barely more than one step.",
+  "text": "Online reviews are important because people read them before they buy something in a shop or online. So shops want to get good reviews from their customers."
+}

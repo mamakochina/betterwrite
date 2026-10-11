@@ -1,0 +1,9 @@
+{
+  "skill": "c1-hedging",
+  "topic": "city life and stress",
+  "expect": [
+    "accuracy"
+  ],
+  "why": "The skill is used well, but there are two basic agreement errors ('may ... makes', 'people who lives').",
+  "text": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+}

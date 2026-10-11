@@ -6,6 +6,12 @@ const MODEL = "claude-opus-5-5";
 // The small, cheap model used for hints and for judging short practice answers.
 const HINT_MODEL = "claude-haiku-5-5";
 
+// The mid model that checks a task (one call per try). Task texts are short.
+const TASK_MODEL = "claude-sonnet-5-5";
+
+// How hard the task model thinks. "medium" is enough for short texts and keeps checks cheap.
+const TASK_EFFORT = "medium";
+
 // A small, cheap model for short jobs (it only words the topic in the pre-writing blueprint).
 const TOPIC_MODEL = "claude-haiku-5-5";
 
@@ -31,9 +37,15 @@ const PRICES = {
   "claude-fable-5-1": [10, 50],
 };
 
+// Prompt caching: the fixed part of a prompt can be saved by the AI provider for a few
+// minutes. Writing it to the cache costs a bit more than normal input, reading it back
+// costs much less. These multiply the input price above.
+const CACHE_WRITE_PRICE = 1.25;
+const CACHE_READ_PRICE = 0.1;
+
 // The allowed CEFR-style bands, e.g. "solid B2".
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const STRENGTHS = ["low", "solid", "high"];
 const BANDS = LEVELS.flatMap((level) => STRENGTHS.map((s) => s + " " + level));
 
-module.exports = { HINT_MODEL, MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };
+module.exports = { HINT_MODEL, TASK_MODEL, TASK_EFFORT, MODEL, EFFORT, CACHE_WRITE_PRICE, CACHE_READ_PRICE, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };

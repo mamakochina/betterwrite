@@ -1,0 +1,7 @@
+{
+  "skill": "c1-hedging",
+  "topic": "a four-day working week",
+  "expect": "pass",
+  "why": "One clear claim, softened with two hedges ('could', 'in many cases').",
+  "text": "A four-day working week could, in many cases, make employees more productive rather than less."
+}

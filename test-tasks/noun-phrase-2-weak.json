@@ -1,0 +1,9 @@
+{
+  "skill": "c1-noun-phrase",
+  "topic": "fast fashion",
+  "expect": [
+    "noun-phrase"
+  ],
+  "why": "The subject is 'People' and 'it', not a noun phrase built from an idea.",
+  "text": "People buy a lot of cheap clothes now, and it is very bad for the environment."
+}

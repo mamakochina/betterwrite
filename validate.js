@@ -98,4 +98,4 @@ function validateAnalysis(result, essay) {
   return problems;
 }
 
-module.exports = { validateAnalysis };
+module.exports = { validateAnalysis, squash, isNonEmptyString };

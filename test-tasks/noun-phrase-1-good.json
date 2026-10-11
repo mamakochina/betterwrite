@@ -1,0 +1,7 @@
+{
+  "skill": "c1-noun-phrase",
+  "topic": "online shopping",
+  "expect": "pass",
+  "why": "The idea is packed into a noun phrase ('The rapid growth of online shopping') and the sentence says what it caused.",
+  "text": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online."
+}

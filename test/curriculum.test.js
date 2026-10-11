@@ -83,6 +83,12 @@ test("two checklist items with the same id are reported", () => {
   assertProblem(checkCurriculum(c), "is used twice");
 });
 
+test('a checklist item with the id "accuracy" is reported (kept for the accuracy line)', () => {
+  const c = curriculumCopy();
+  c.skills[0].checklist[0].id = "accuracy";
+  assertProblem(checkCurriculum(c), "kept for the accuracy line");
+});
+
 test("a skill id used twice is reported", () => {
   const c = curriculumCopy();
   c.skills[1].id = c.skills[0].id;

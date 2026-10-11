@@ -1,0 +1,10 @@
+{
+  "skill": "c1-controlling-idea",
+  "topic": "why people move to big cities",
+  "expect": [
+    "topic-sentence",
+    "unity"
+  ],
+  "why": "The first sentence only announces the topic, and the paragraph drifts to the countryside.",
+  "text": "In this paragraph I will write about big cities. Many people move to big cities to find better jobs, because salaries are usually higher there. Big cities also have more museums, cinemas and restaurants. However, the countryside is very beautiful and the air is much cleaner. My grandparents live in a small village and they grow their own vegetables, which is a healthy way of life. Also, houses in villages are cheaper and bigger than flats in the city. In conclusion, both places have advantages and disadvantages for different people."
+}

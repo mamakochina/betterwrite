@@ -1,0 +1,9 @@
+{
+  "skill": "c1-hedging",
+  "topic": "reading on screens",
+  "expect": [
+    "not-overhedged"
+  ],
+  "why": "So many hedges (might, possibly, perhaps, somewhat, in some cases) that the claim says almost nothing.",
+  "text": "Reading on screens might possibly perhaps make it somewhat harder for some readers to remember details in some cases."
+}
