@@ -1,0 +1,56 @@
+{
+  "band": "solid B1",
+  "band_evidence": "The essay links ideas clearly with a personal story, examples and a conditional ending (\"If we start now, we will leave a better planet\"), but basic grammar slips like \"many people is\" and \"I go\" for a past trip show control is not yet consistent.",
+  "strengths": [
+    "The essay has a clear structure: it introduces the problem, gives a personal experience, offers concrete examples, and ends with a forward-looking conclusion.",
+    "Concrete, relevant examples support the main idea, such as turning off the lights when leaving a room and bringing your own bag to the supermarket.",
+    "Useful linking and structures appear naturally, including \"instead of\", \"so\", \"For example\", and a correct first conditional in the last sentence."
+  ],
+  "issues": [
+    {
+      "pattern": "subject_verb_agreement",
+      "quote": "many people is",
+      "explanation": "\"People\" is plural, but the verb used here is the singular form. The same problem appears again with \"People in the village does\"."
+    },
+    {
+      "pattern": "tense_error",
+      "quote": "Last year, I go to a small village in the mountains and I see",
+      "explanation": "The trip happened last year, but \"go\" and \"see\" are present forms. The rest of the story (\"was\", \"seemed\", \"came\") is correctly in the past, so these two verbs don't match the time."
+    },
+    {
+      "pattern": "missing_article",
+      "quote": "make difference",
+      "explanation": "\"Difference\" here is a singular countable noun, and it needs an article before it. The same gap appears in \"have important role\" and \"came back to city\"."
+    }
+  ],
+  "mistakes": [
+    {
+      "pattern": "subject_verb_agreement",
+      "sentence": "Nowadays, many people is worried about the environment."
+    },
+    {
+      "pattern": "discuss_about",
+      "sentence": "In my country, we need to discuss about this problem more seriously."
+    },
+    {
+      "pattern": "tense_error",
+      "sentence": "Last year, I go to a small village in the mountains and I see how clean the air was there."
+    },
+    {
+      "pattern": "subject_verb_agreement",
+      "sentence": "People in the village does not have many cars, so they walk everywhere."
+    },
+    {
+      "pattern": "missing_article",
+      "sentence": "When I came back to city, I felt tired and the noise was too much for me."
+    },
+    {
+      "pattern": "missing_article",
+      "sentence": "I believe that every person can make difference if they change small habits."
+    },
+    {
+      "pattern": "missing_article",
+      "sentence": "Schools also have important role, because children learn good habits when they are young."
+    }
+  ]
+}

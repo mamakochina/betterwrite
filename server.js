@@ -55,7 +55,7 @@ async function handleAnalyze(request, response) {
     if (typeof body.text !== "string") {
       throw new AnalysisError("Send the essay as { \"text\": \"...\" }.", 400);
     }
-    const analysis = await analyzeEssay(body.text); // user_id 1 until we add login
+    const { analysis } = await analyzeEssay(body.text); // user_id 1 until we add login
     sendJson(response, 200, analysis);
   } catch (error) {
     if (error instanceof AnalysisError) {

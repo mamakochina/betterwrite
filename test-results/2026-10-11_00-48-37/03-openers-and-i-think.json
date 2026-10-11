@@ -1,0 +1,52 @@
+{
+  "band": "solid B1",
+  "band_evidence": "The essay gives a clear opinion supported by a personal example (\"I learned most of my skills from videos online\") and ends with a balanced view, but it relies on short, simple sentences and the same opener \"I think\" four times in a row.",
+  "strengths": [
+    "You support your opinion with a concrete personal example: learning photography from online videos and sharing pictures in a group every week.",
+    "You contrast the past and the present (\"In the past\" / \"Now\") to show how your habits changed, which makes your argument more convincing.",
+    "Your ending is balanced: you admit a risk (\"young people must be careful with their time\") and use \"but\" to qualify the parents' role instead of just repeating your opinion."
+  ],
+  "issues": [
+    {
+      "pattern": "overused_i_think",
+      "quote": "I think social media is good for young people. I think it helps them to stay in touch with their friends. I think it also gives them new ideas and hobbies. I think some people say it is dangerous",
+      "explanation": "The first four sentences all begin with \"I think\". The whole essay is already your opinion, so repeating this phrase makes the opening sound monotonous and weakens each point."
+    },
+    {
+      "pattern": "wrong_preposition",
+      "quote": "interested on",
+      "explanation": "The adjective \"interested\" is not followed by \"on\" in English. Check which preposition always goes with it."
+    },
+    {
+      "pattern": "missing_article",
+      "quote": "I am also member",
+      "explanation": "\"Member\" is a singular countable noun here, and singular countable nouns need an article before them."
+    }
+  ],
+  "mistakes": [
+    {
+      "pattern": "overused_i_think",
+      "sentence": "I think social media is good for young people."
+    },
+    {
+      "pattern": "overused_i_think",
+      "sentence": "I think it helps them to stay in touch with their friends."
+    },
+    {
+      "pattern": "overused_i_think",
+      "sentence": "I think it also gives them new ideas and hobbies."
+    },
+    {
+      "pattern": "overused_i_think",
+      "sentence": "I think some people say it is dangerous, but I do not agree with them."
+    },
+    {
+      "pattern": "wrong_preposition",
+      "sentence": "I am interested on photography, and I learned most of my skills from videos online."
+    },
+    {
+      "pattern": "missing_article",
+      "sentence": "I am also member of a group where people share their pictures every week."
+    }
+  ]
+}

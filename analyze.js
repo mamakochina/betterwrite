@@ -41,7 +41,9 @@ function getClient() {
   return client;
 }
 
-async function analyzeEssay(text, userId = 1) {
+// Returns { analysis, costUsd }. "purpose" is saved in ai_calls, so test runs
+// can be told apart from real essays.
+async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
   const words = countWords(text);
   if (words < MIN_WORDS || words > MAX_WORDS) {
     throw new AnalysisError("The essay must be " + MIN_WORDS + " to " + MAX_WORDS + " words. Yours is " + words + ".", 400);
@@ -78,7 +80,7 @@ async function analyzeEssay(text, userId = 1) {
   const model = response.model;
   const cost = workOutCost(model, response.usage.input_tokens, response.usage.output_tokens);
   const logCall = (success) =>
-    insertCall.run(userId, "essay_analysis", model, response.usage.input_tokens, response.usage.output_tokens, cost, success ? 1 : 0);
+    insertCall.run(userId, purpose, model, response.usage.input_tokens, response.usage.output_tokens, cost, success ? 1 : 0);
 
   if (response.stop_reason === "refusal") {
     logCall(false);
@@ -106,7 +108,7 @@ async function analyzeEssay(text, userId = 1) {
   }
 
   logCall(true);
-  return analysis;
+  return { analysis, costUsd: cost };
 }
 
 module.exports = { analyzeEssay, AnalysisError, countWords };

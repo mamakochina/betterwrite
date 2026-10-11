@@ -5,7 +5,8 @@
   "description": "AI English writing coach with a personal mistake ledger",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test-essays": "node --env-file-if-exists=.env run-test-essays.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0"

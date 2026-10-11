@@ -1,0 +1,5 @@
+01-mistakes-heavy | solid B1 | issues: subject_verb_agreement, tense_error, missing_article | mistakes tagged: 7 | $0.027
+02-clean-essay | low C1 | issues: none | mistakes tagged: 0 | $0.014
+03-openers-and-i-think | solid B1 | issues: overused_i_think, wrong_preposition, missing_article | mistakes tagged: 6 | $0.029
+
+Total cost (estimate): $0.070
