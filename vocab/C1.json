@@ -7,7 +7,8 @@
       "name": "Careful claims",
       "skills": [
         "c1-hedging",
-        "c1-formal-register"
+        "c1-formal-register",
+        "c1-essay-introduction"
       ]
     },
     {
@@ -24,7 +25,8 @@
       "skills": [
         "c1-concession",
         "c1-contrast-linkers",
-        "c1-counterargument"
+        "c1-counterargument",
+        "c1-essay-paragraphing"
       ]
     },
     {
@@ -32,7 +34,8 @@
       "name": "Weighing and judging",
       "skills": [
         "c1-weigh-and-judge",
-        "c1-developed-argument"
+        "c1-developed-argument",
+        "c1-essay-conclusion"
       ]
     },
     {
@@ -53,7 +56,8 @@
       "id": "examples",
       "name": "Examples",
       "skills": [
-        "c1-example-comment"
+        "c1-example-comment",
+        "c1-essay-paragraphing"
       ]
     },
     {

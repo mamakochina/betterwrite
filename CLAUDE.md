@@ -4,7 +4,7 @@
 I am a coding beginner. Keep the code simple, avoid unnecessary libraries, explain every decision in plain words, and do NOT add features I didn't ask for. After each step, explain what you built and what each file does. Commit to Git after every working step.
 
 ## What the app is
-A writing coach that teaches ME to write at the level I choose, step by step, from one sentence to one full paragraph. My current goal is **C1**.
+A writing coach that takes ME from **B2 to C1** in writing, step by step: from one sentence, to one paragraph, to a short essay. It has every tool that journey needs: a placement check, the C1 skill ladder, grammar fixes for my own recurring mistakes, a word bank, free writing and a final C1 level check.
 
 Every session gives me one small writing task that trains one skill. The coach shows me the skill and a model, I write, it checks my writing against what that skill looks like at C1, helps me fix it myself, and moves me up the ladder when I have proved the skill. It never writes my text for me.
 
@@ -30,7 +30,7 @@ Personal tool first, then a paid multi-user SaaS (~$10/month). So from day one:
 ## The curriculum (the heart of the app)
 - Lives in `curriculum/<level>.json`. **Claude writes all curriculum content** (skills, tips, checklists, models, topics). I do not have time to write it; I only report skills that feel wrong in use, and Claude fixes them.
 - Only `curriculum/C1.json` exists. Other levels are not in the MVP. The coach uses C1 whatever the profile says until other files exist.
-- 4 stages: 1 Sentence (one sentence), 2 Linked sentences (2-3), 3 Short paragraph (80-130 words), 4 Full paragraph (150-220 words). Word limits are in the file.
+- 5 stages, 19 skills: 1 Sentence (one sentence, 6 skills), 2 Linked sentences (2-3, 4 skills), 3 Short paragraph (80-130 words, 3 skills), 4 Full paragraph (150-220 words, 3 skills), 5 Short essay (220-300 words, 3 skills: introduction and thesis, linked body paragraphs, conclusion). Word limits are in the file. In stage 5 every task is a whole essay; the skill decides which part the checklist focuses on.
 - Each skill has: `id`, `stage`, `title`, `canDo` (the goal shown to me), `tip`, `usefulLanguage`, `checklist` (2-5 items the AI judges), `model` (topic + text, on a topic that is not in the task list), `task` (with `{topic}`), `topics` (5), `patterns` (related ledger patterns).
 - The level has one `accuracy` line, judged on every task as an extra checklist item.
 - File order is teaching order. Every model text must itself meet its own checklist and word limits.
@@ -42,7 +42,7 @@ Numbers are constants at the top of the file.
 - A first pass opens the next skill. The passed skill comes back as a **review** (new topic) on a later day.
 - A skill is **secure** after 2 passes on 2 different days. Reviews stop once it is secure.
 - Each session: at most 1 due review first, then the current skill.
-- A stage is done when all its skills are secure. Stage 4 done = ladder done: the app offers a **level check** (one free paragraph judged on the whole level). The app never changes my level by itself.
+- A stage is done when all its skills are secure. Stage 5 done = ladder done: the app offers the **C1 level check**.
 - Word count outside the stage limits: a quiet note, never a block and never a "not yet" on its own.
 
 ## Design (premium from day one)
@@ -60,6 +60,22 @@ The app must look and feel premium, even while I am its only user. **Every UI ch
 5. Not yet: the hint ladder for the first unmet item. I rewrite and resubmit in the same session. After 3 tries the app shows the model again and moves on; the task stays not passed.
 6. Met: one short line on why it meets C1, then the next task or "done for today".
 
+## Placement check (first launch, once)
+- After setup, I write one paragraph (150-220 words) on a topic I choose from 3. One call to the strong model.
+- For each skill in stages 1-3, the AI says whether the paragraph clearly shows it used correctly, with a quote as evidence. It also gives a starting band.
+- **Code decides what that means:** a skill clearly shown counts as ONE pass (never secure). So it comes back once as a quick review on another day instead of a full lesson, and I start at the first skill not shown. Stages 4-5 are never skipped by placement.
+- Mistakes in the placement paragraph go into the ledger as free writing. I can skip placement and start at skill 1.
+
+## Grammar fixes (my recurring mistakes)
+- The ledger finds my recurring errors. When a pattern has 3 or more errors in real writing and is still Learning, the Today page offers a short **grammar fix** for it (at most one per session, after the main task, optional).
+- A grammar fix is the existing lesson and quiz ladder (`lessons.json`, `practice.js`), un-parked: a short lesson, then pick, fill, rewrite, and write my own sentence. Claude writes the lessons.
+- The pattern list grows from 7 to about 19 tags that B2 writers really make: the 7 existing ones plus `comma_splice` (run-on sentences, two sentences joined by a comma), `word_order`, `collocation_error`, `word_form` (economic / economical), `uncountable_noun` (informations, advices), `gerund_infinitive` (enjoy to swim), `relative_clause_error`, `pronoun_reference` (unclear "it" or "this"), `missing_subject` ("Is important to ..."), `conditional_form`, `passive_form`, `register_slip` (informal words in formal writing). `other` stays. Every tag gets a lesson.
+
+## C1 level check
+- Offered when stage 5 is done, and any time from the Free write page as a "band check".
+- One essay (220-300 words) on a new question, judged on the whole C1 level by the strong model: band (for example "low C1") with evidence, and what is still missing.
+- The band is saved for the progress page, which shows my band over time from B2 to C1. The app never changes my target by itself.
+
 ## Ledger (kept, now supporting)
 - Mistakes and correct uses from tasks and from free writing are saved as evidence events. The rules in `ledger.js` do not change.
 - Task writing is saved with source `task`: its errors count like free writing; its correct uses count toward Improving, but Retired still needs a correct use in free writing.
@@ -67,7 +83,7 @@ The app must look and feel premium, even while I am its only user. **Every UI ch
 
 ## Word bank
 My personal bank of C1 words and phrases, proven by using them in my own writing, not by flashcards.
-- **Topic words:** `vocab/topics-C1.json`, written by Claude: 6 words for each of the 80 task topics (480 in total). Saved topic words follow the same status rules.
+- **Topic words:** `vocab/topics-C1.json`, written by Claude: 6 words for each of the 95 task topics (570 in total). Saved topic words follow the same status rules.
 - **Core list:** `vocab/C1.json`, written by Claude: 65 phrases in 10 groups by the job they do (careful claims, cause and effect, contrast, judging, emphasis, linking back, examples, formal verbs, word partnerships, problems and solutions). Each has a plain meaning and an example sentence. Each group is linked to the skills it helps.
 - **Saving:** one tap saves a phrase from the skill card's useful language, from the word bank page (core list), or from a check's word upgrade. Saved phrases have `user_id`.
 - **Status (code decides, constants at the top of the file):** Saved, then Tried (used once in a task or free write), then **Owned** (used correctly in 2 sessions on 2 different days).
@@ -97,13 +113,15 @@ The current essay page stays as **Free write**: any text up to 1000 words, analy
 6. Save task mistakes and correct uses to the ledger; move the essay page to Free write in the nav. Add the cost guards (same-text reuse, daily limit, cost line in Settings).
 7. Word bank: load `vocab/C1.json` and `vocab/topics-C1.json`, the folded topic words under the task (small model for my own topics, saved), save phrases, status rules (pure code, tests first), "try to use" phrases on the task, use detection passed to the check, the word upgrade, and the word bank page.
 
-After step 7, I use the app daily for two weeks before building more.
+After step 7, I use the app daily for two weeks. Then:
+8. Grammar fixes: grow the pattern list (patterns.js, prompt, tests), write a lesson and quiz for every pattern in `lessons.json`, offer one fix on the Today page as described.
+9. Placement check and C1 level check (prompts, schema, tests with mocked AI, pages).
 
 ## Parked (keep the code, hide it from the nav, do not extend)
-Blueprint (its vocabulary list is replaced by the word bank), the lessons and quiz ladder (`lessons.json`). Their ideas may be folded into skill cards later. The ledger, progress page, warm-ups, settings and quiet warnings stay.
+Blueprint (its vocabulary list is replaced by the word bank; its ideas may be folded into skill cards later). The lessons and quiz ladder stay hidden until build step 8 turns them into grammar fixes. The ledger, progress page, warm-ups, settings and quiet warnings stay.
 
 ## NOT in the MVP (refuse scope creep)
-Accounts, payments, mobile app, XP or leaderboards, voice, teacher dashboards, curriculum files for other levels, AI-generated skills at runtime, decimal scores, full AI rewrites, multi-paragraph essays in the ladder.
+Accounts, payments, mobile app, XP or leaderboards, voice, teacher dashboards, curriculum files for other levels, AI-generated skills at runtime, decimal scores, full AI rewrites, essays longer than 300 words, exam-specific formats (IELTS, Cambridge) for now.
 
 ## Real-time warnings (built)
 Rule-based checks (regex and word lists, no AI) for predictable mistakes only. Off by default, quiet underlines after a pause, no pop-ups. They fade as patterns improve. Later: record whether warnings were on for each piece of writing, and ignore those sessions for Retired.
@@ -131,9 +149,9 @@ Rule-based checks (regex and word lists, no AI) for predictable mistakes only. O
 ## Current state
 - **Spec changed on 2026-10-11** from a mistake tracker to this coach. Nothing of the coach is built yet. Next: build step 1.
 - Built under the old spec and kept: write and analyze (now Free write), ledger with correct uses, guided fix (hint ladder), warm-ups, profile (target level and goal), settings, progress page, quiet warnings. Parked: blueprint, lessons and quiz.
-- `vocab/topics-C1.json`: 6 words for each of the 80 task topics, written by Claude.
+- `vocab/topics-C1.json`: 6 words for each of the 95 task topics, written by Claude.
 - `vocab/C1.json`: 65 core C1 phrases in 10 groups, written by Claude.
-- `curriculum/C1.json`: 16 skills (6 sentence, 4 linked, 3 short paragraph, 3 full paragraph), written by Claude.
+- `curriculum/C1.json`: 19 skills (6 sentence, 4 linked, 3 short paragraph, 3 full paragraph, 3 short essay), written by Claude.
 - Stack: Node.js (built-in `http`, `node:sqlite`, `node:test`), plain web pages, local SQLite in `data/` (git-ignored), one npm package `@anthropic-ai/sdk`. Run: `npm start`, `npm test`, `npm run test-essays`.
 - AI calls go through a third-party provider via `ANTHROPIC_BASE_URL`, so costs are estimates. A shell variable overrides `.env`.
 - The key I pasted in chat earlier should be rotated.

@@ -137,6 +137,18 @@ details.skill-more summary { cursor: pointer; color: var(--pencil); font-size: 1
 .next { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
 .why { font-family: var(--text); font-size: 16px; line-height: 1.6; margin: 0 0 4px; }
 .sample { font-size: 13px; color: var(--pencil); margin-top: 28px; }
+/* Topic words */
+.tw { margin: -8px 0 20px; font-size: 13px; }
+.tw summary { cursor: pointer; color: var(--pencil); width: fit-content; }
+.tw summary:hover { color: var(--ink); }
+.tw-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; }
+@media (max-width: 560px) { .tw-list { grid-template-columns: minmax(0, 1fr); } }
+.tw-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: start; }
+.tw-p { font-family: var(--text); font-size: 15px; color: var(--ink); }
+.tw-m { grid-column: 1; color: var(--pencil); }
+.tw-save { grid-row: 1 / span 2; grid-column: 2; border: 0; background: transparent; color: var(--pencil); font-size: 16px; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rule); }
+.tw-save[aria-pressed="true"] { background: var(--ink); color: var(--ink-on); box-shadow: none; }
+.tw-note { grid-column: 1 / -1; color: var(--pencil); }
 /* Topic controls, word bank */
 .task { margin-bottom: 10px; }
 .topic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 22px; font-size: 13px; }
@@ -209,6 +221,10 @@ details.skill-more summary { cursor: pointer; color: var(--pencil); font-size: 1
         <input id="own-input" maxlength="80" placeholder="Type a topic, e.g. online gaming" aria-label="Your own topic">
         <button class="btn quiet" type="submit">Use this topic</button>
       </form>
+      <details class="tw" id="tw">
+        <summary>Words for this topic</summary>
+        <ul class="tw-list" id="tw-list"></ul>
+      </details>
       <p class="try" id="try">Try to use from your word bank: <b>to some extent</b>, <b>in many cases</b></p>
       <div class="writing">
         <label for="draft" class="sr" hidden>Your sentence</label>
@@ -405,19 +421,32 @@ function onRevise() {
 }
 
 // Topics: code only, no AI.
+const TOPIC_WORDS = {"social media and friendship": [["online interaction", "contact through the internet"], ["face-to-face contact", "meeting in person"], ["maintain a friendship", "keep a friendship going"], ["a sense of belonging", "feeling part of a group"], ["social isolation", "being cut off from other people"], ["superficial connections", "relationships that are not deep"]], "learning languages with apps": [["bite-sized lessons", "very short lessons"], ["spaced repetition", "reviewing at growing intervals"], ["gamified learning", "learning designed like a game"], ["speaking practice", "time spent using the language aloud"], ["learner motivation", "the drive to keep studying"], ["real-life communication", "using a language with real people"]], "city life and stress": [["a fast pace of life", "everything happening quickly"], ["noise pollution", "harmful or annoying levels of noise"], ["overcrowded public spaces", "places with too many people"], ["green spaces", "parks and natural areas"], ["chronic stress", "stress that lasts a long time"], ["a sense of anonymity", "feeling unknown among many people"]], "a four-day working week": [["a compressed schedule", "the same hours in fewer days"], ["employee wellbeing", "workers' health and happiness"], ["boost productivity", "increase how much is produced"], ["burnout", "exhaustion caused by long-term stress"], ["a pilot scheme", "a small trial before a full launch"], ["staff retention", "keeping employees from leaving"]], "reading on screens": [["digital reading", "reading on a device"], ["reading comprehension", "understanding what you read"], ["skim a text", "read quickly for the main idea"], ["eye strain", "tired or sore eyes"], ["deep reading", "slow, focused reading"], ["constant notifications", "frequent alerts on a device"]]};
+const twList = document.getElementById("tw-list");
+function renderTopicWords(topic) {
+  const list = TOPIC_WORDS[topic];
+  if (!list) { twList.innerHTML = '<li class="tw-note">For your own topic, the app writes 6 words once and saves them.</li>'; return; }
+  twList.innerHTML = list.map(([p, m]) => '<li><span class="tw-p">' + esc(p) + '</span><span class="tw-m">' + esc(m) + '</span><button class="tw-save" aria-pressed="false" aria-label="Save ' + esc(p) + ' to word bank">+</button></li>').join("");
+  twList.querySelectorAll(".tw-save").forEach((b) => b.addEventListener("click", () => {
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on); b.textContent = on ? "\u2713" : "+"; bump(on ? 1 : -1);
+  }));
+}
 const TOPICS = ["social media and friendship", "learning languages with apps", "city life and stress", "a four-day working week", "reading on screens"];
 let topicAt = 0;
 const topicEl = document.getElementById("topic");
 document.getElementById("swap").addEventListener("click", () => {
   topicAt = (topicAt + 1) % TOPICS.length;
   topicEl.textContent = TOPICS[topicAt];
+  renderTopicWords(TOPICS[topicAt]);
 });
+renderTopicWords(TOPICS[0]);
 const own = document.getElementById("own");
 document.getElementById("own-open").addEventListener("click", () => { own.hidden = !own.hidden; if (!own.hidden) document.getElementById("own-input").focus(); });
 own.addEventListener("submit", (e) => {
   e.preventDefault();
   const v = document.getElementById("own-input").value.trim();
-  if (v) { topicEl.textContent = v; own.hidden = true; }
+  if (v) { topicEl.textContent = v; own.hidden = true; renderTopicWords(v); }
 });
 function lockTopic() { document.getElementById("topic-row").hidden = true; own.hidden = true; }
 

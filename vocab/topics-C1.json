@@ -1,6 +1,6 @@
 {
   "level": "C1",
-  "about": "Words for each task topic in curriculum/C1.json, written by Claude. 6 per topic: phrase and plain meaning. Shown folded under the task; each can be saved to the word bank.",
+  "about": "Words for each task topic in curriculum/C1.json, written by Claude. 6 per topic (95 topics): phrase and plain meaning. Shown folded under the task; each can be saved to the word bank.",
   "topics": {
     "online shopping": [
       {
@@ -2080,6 +2080,396 @@
       {
         "phrase": "keep your options open",
         "meaning": "avoid choices that limit your future"
+      }
+    ],
+    "Should governments tax sugary drinks?": [
+      {
+        "phrase": "a sugar tax",
+        "meaning": "a tax on drinks with added sugar"
+      },
+      {
+        "phrase": "obesity rates",
+        "meaning": "the share of people who are seriously overweight"
+      },
+      {
+        "phrase": "public health costs",
+        "meaning": "money spent treating preventable illness"
+      },
+      {
+        "phrase": "consumer behaviour",
+        "meaning": "how people decide what to buy"
+      },
+      {
+        "phrase": "a regressive tax",
+        "meaning": "a tax that hits poorer people hardest"
+      },
+      {
+        "phrase": "reformulate products",
+        "meaning": "change recipes, for example to use less sugar"
+      }
+    ],
+    "Is it better to live in a city or in the countryside?": [
+      {
+        "phrase": "urban amenities",
+        "meaning": "city services like hospitals, shops and theatres"
+      },
+      {
+        "phrase": "a slower pace of life",
+        "meaning": "a calmer, less rushed way of living"
+      },
+      {
+        "phrase": "a sense of community",
+        "meaning": "feeling connected to your neighbours"
+      },
+      {
+        "phrase": "career prospects",
+        "meaning": "chances of a good job"
+      },
+      {
+        "phrase": "the cost of living",
+        "meaning": "how much money everyday life needs"
+      },
+      {
+        "phrase": "access to nature",
+        "meaning": "being able to enjoy natural places"
+      }
+    ],
+    "Should university students have to work part-time?": [
+      {
+        "phrase": "financial independence",
+        "meaning": "paying for yourself"
+      },
+      {
+        "phrase": "time management",
+        "meaning": "using time well"
+      },
+      {
+        "phrase": "work experience",
+        "meaning": "practical experience of having a job"
+      },
+      {
+        "phrase": "academic performance",
+        "meaning": "results in study"
+      },
+      {
+        "phrase": "student debt",
+        "meaning": "money students owe"
+      },
+      {
+        "phrase": "balance study and work",
+        "meaning": "give enough time to both"
+      }
+    ],
+    "Do people rely too much on their phones?": [
+      {
+        "phrase": "digital dependence",
+        "meaning": "needing devices too much"
+      },
+      {
+        "phrase": "constant connectivity",
+        "meaning": "always being online"
+      },
+      {
+        "phrase": "a productivity tool",
+        "meaning": "something that helps you get things done"
+      },
+      {
+        "phrase": "attention span",
+        "meaning": "how long you can focus"
+      },
+      {
+        "phrase": "digital wellbeing",
+        "meaning": "healthy use of technology"
+      },
+      {
+        "phrase": "switch off",
+        "meaning": "stop using devices and relax"
+      }
+    ],
+    "Should advertising be banned in public places?": [
+      {
+        "phrase": "public space",
+        "meaning": "areas everyone can use"
+      },
+      {
+        "phrase": "visual clutter",
+        "meaning": "too many signs and images"
+      },
+      {
+        "phrase": "commercial messages",
+        "meaning": "adverts that try to sell"
+      },
+      {
+        "phrase": "an advertising ban",
+        "meaning": "a rule forbidding adverts"
+      },
+      {
+        "phrase": "a source of revenue",
+        "meaning": "a way to earn money"
+      },
+      {
+        "phrase": "consumer culture",
+        "meaning": "a society focused on buying things"
+      }
+    ],
+    "Should all young people do a year of community service?": [
+      {
+        "phrase": "national service",
+        "meaning": "a period of service for the country"
+      },
+      {
+        "phrase": "civic responsibility",
+        "meaning": "a duty to the community"
+      },
+      {
+        "phrase": "compulsory participation",
+        "meaning": "being required to take part"
+      },
+      {
+        "phrase": "social cohesion",
+        "meaning": "different groups getting along"
+      },
+      {
+        "phrase": "a gap year",
+        "meaning": "a year off before study or work"
+      },
+      {
+        "phrase": "life skills",
+        "meaning": "practical skills for everyday life"
+      }
+    ],
+    "Is tourism good for developing countries?": [
+      {
+        "phrase": "foreign exchange earnings",
+        "meaning": "money coming in from abroad"
+      },
+      {
+        "phrase": "job creation",
+        "meaning": "making new jobs"
+      },
+      {
+        "phrase": "economic leakage",
+        "meaning": "tourist money that leaves the country"
+      },
+      {
+        "phrase": "infrastructure development",
+        "meaning": "building roads, airports and services"
+      },
+      {
+        "phrase": "the commodification of culture",
+        "meaning": "turning culture into a product to sell"
+      },
+      {
+        "phrase": "environmental degradation",
+        "meaning": "damage to nature"
+      }
+    ],
+    "Should parents limit how much time children spend gaming?": [
+      {
+        "phrase": "gaming addiction",
+        "meaning": "being unable to stop playing"
+      },
+      {
+        "phrase": "strategic thinking",
+        "meaning": "planning ahead"
+      },
+      {
+        "phrase": "screen time limits",
+        "meaning": "rules on time spent on screens"
+      },
+      {
+        "phrase": "in-game purchases",
+        "meaning": "buying extras inside a game"
+      },
+      {
+        "phrase": "social interaction",
+        "meaning": "contact with other people"
+      },
+      {
+        "phrase": "set boundaries",
+        "meaning": "make clear limits"
+      }
+    ],
+    "Are online friendships as valuable as real-life ones?": [
+      {
+        "phrase": "emotional support",
+        "meaning": "help with feelings"
+      },
+      {
+        "phrase": "a shared interest",
+        "meaning": "something people both enjoy"
+      },
+      {
+        "phrase": "physical presence",
+        "meaning": "being there in person"
+      },
+      {
+        "phrase": "online communities",
+        "meaning": "groups that meet on the internet"
+      },
+      {
+        "phrase": "a meaningful relationship",
+        "meaning": "a relationship that matters deeply"
+      },
+      {
+        "phrase": "geographical distance",
+        "meaning": "how far apart people live"
+      }
+    ],
+    "Should companies have to let employees work from home?": [
+      {
+        "phrase": "a legal right",
+        "meaning": "something the law guarantees"
+      },
+      {
+        "phrase": "employee wellbeing",
+        "meaning": "workers' health and happiness"
+      },
+      {
+        "phrase": "business needs",
+        "meaning": "what a company needs to work well"
+      },
+      {
+        "phrase": "a remote work policy",
+        "meaning": "a company's rules on working from home"
+      },
+      {
+        "phrase": "productivity",
+        "meaning": "how much work gets done"
+      },
+      {
+        "phrase": "commuting costs",
+        "meaning": "money spent travelling to work"
+      }
+    ],
+    "Should the retirement age be raised?": [
+      {
+        "phrase": "life expectancy",
+        "meaning": "how long people are expected to live"
+      },
+      {
+        "phrase": "the pension system",
+        "meaning": "how retirement income is paid"
+      },
+      {
+        "phrase": "an ageing workforce",
+        "meaning": "more older people at work"
+      },
+      {
+        "phrase": "physically demanding jobs",
+        "meaning": "jobs that are hard on the body"
+      },
+      {
+        "phrase": "public finances",
+        "meaning": "the government's money"
+      },
+      {
+        "phrase": "early retirement",
+        "meaning": "stopping work before the usual age"
+      }
+    ],
+    "Should people pay more for products that harm the environment?": [
+      {
+        "phrase": "the true cost",
+        "meaning": "the full cost, including harm caused"
+      },
+      {
+        "phrase": "environmental damage",
+        "meaning": "harm to nature"
+      },
+      {
+        "phrase": "a green tax",
+        "meaning": "a tax on polluting products"
+      },
+      {
+        "phrase": "sustainable alternatives",
+        "meaning": "less harmful options"
+      },
+      {
+        "phrase": "low-income households",
+        "meaning": "families with little money"
+      },
+      {
+        "phrase": "change consumer habits",
+        "meaning": "change what people buy"
+      }
+    ],
+    "Is it still worth learning a language when translation apps exist?": [
+      {
+        "phrase": "machine translation",
+        "meaning": "translation done by computers"
+      },
+      {
+        "phrase": "cultural nuance",
+        "meaning": "small differences in meaning between cultures"
+      },
+      {
+        "phrase": "cognitive benefits",
+        "meaning": "advantages for the brain"
+      },
+      {
+        "phrase": "build relationships",
+        "meaning": "develop real connections with people"
+      },
+      {
+        "phrase": "a career advantage",
+        "meaning": "something that helps you get ahead at work"
+      },
+      {
+        "phrase": "lost in translation",
+        "meaning": "meaning lost when words are translated"
+      }
+    ],
+    "Should schools start later in the morning?": [
+      {
+        "phrase": "teenage sleep patterns",
+        "meaning": "when teenagers naturally sleep and wake"
+      },
+      {
+        "phrase": "academic performance",
+        "meaning": "results in study"
+      },
+      {
+        "phrase": "the school timetable",
+        "meaning": "the plan of school hours"
+      },
+      {
+        "phrase": "after-school activities",
+        "meaning": "clubs and sports after lessons"
+      },
+      {
+        "phrase": "working parents",
+        "meaning": "parents who both have jobs"
+      },
+      {
+        "phrase": "concentration levels",
+        "meaning": "how well people can focus"
+      }
+    ],
+    "Should countries invest in high-speed rail rather than airports?": [
+      {
+        "phrase": "high-speed rail",
+        "meaning": "very fast trains"
+      },
+      {
+        "phrase": "a carbon footprint",
+        "meaning": "the CO2 an activity produces"
+      },
+      {
+        "phrase": "regional connectivity",
+        "meaning": "links between regions"
+      },
+      {
+        "phrase": "infrastructure investment",
+        "meaning": "spending on transport and buildings"
+      },
+      {
+        "phrase": "short-haul flights",
+        "meaning": "short plane journeys"
+      },
+      {
+        "phrase": "journey times",
+        "meaning": "how long trips take"
       }
     ]
   }
