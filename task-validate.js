@@ -26,13 +26,21 @@ const FUNCTION_WORDS = new Set(
 );
 
 // A word without simple endings, so "workers", "worked" and "working" all match "work".
+// A doubled last letter before -ed or -ing is undone too ("stemmed" -> "stem"), except
+// letters that are often doubled in the word itself ("filled" stays "fill").
+// Also used by word-bank.js to find saved phrases in my text.
 function stem(word) {
   let w = word.replace(/'s$/, "");
   if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
-  if (w.length > 5 && w.endsWith("ing")) w = w.slice(0, -3);
-  else if (w.length > 4 && w.endsWith("ed")) w = w.slice(0, -2);
+  if (w.length > 5 && w.endsWith("ing")) w = undouble(w.slice(0, -3));
+  else if (w.length > 4 && w.endsWith("ed")) w = undouble(w.slice(0, -2));
   else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
   return w.endsWith("e") && w.length > 3 ? w.slice(0, -1) : w;
+}
+
+function undouble(w) {
+  const last = w[w.length - 1];
+  return w.length > 3 && last === w[w.length - 2] && !"lsfzaeiou".includes(last) ? w.slice(0, -1) : w;
 }
 
 function contentWords(text) {
@@ -180,4 +188,4 @@ function tidyTaskCheck(result, text) {
   return notes;
 }
 
-module.exports = { validateTaskCheck, validateC1Version, tidyTaskCheck, sharedContentWords };
+module.exports = { validateTaskCheck, validateC1Version, tidyTaskCheck, sharedContentWords, stem };

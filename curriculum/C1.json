@@ -251,7 +251,7 @@
       "canDo": "I can choose exact words and natural word partnerships instead of general ones.",
       "tip": "Good, bad, big, thing, very and a lot are fine in speech but sound vague at C1. Replace them with precise words and natural partnerships: we 'pose a risk', 'raise concerns', 'have a significant impact on', 'meet a demand'.",
       "usefulLanguage": [
-        "pose a threat / a risk",
+        "pose a threat / risk",
         "raise concerns about",
         "have a significant impact on",
         "meet the demand for",
@@ -303,7 +303,7 @@
         "What ... is / was ...",
         "It is ... that ...",
         "Not only ... but also ...",
-        "Rarely / Seldom / Never before + auxiliary + subject",
+        "Rarely / Seldom / Never + auxiliary + subject",
         "The reason why ... is that ...",
         "All (that) ... is ..."
       ],
@@ -402,7 +402,7 @@
         "..., which means that ...",
         "Consequently, ...",
         "..., leading to ...",
-        "owing to / due to + noun"
+        "owing / due to + noun"
       ],
       "checklist": [
         {
