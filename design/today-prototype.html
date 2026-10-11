@@ -40,6 +40,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { background: var(--paper); color: var(--ink); font-family: var(--ui); font-size: 15px; line-height: 1.5; }
 .wrap { max-width: 1060px; margin: 0 auto; padding-inline: 16px; padding-block: 0 48px; }
 button { font: inherit; cursor: pointer; }
@@ -136,10 +137,33 @@ details.skill-more summary { cursor: pointer; color: var(--pencil); font-size: 1
 .next { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
 .why { font-family: var(--text); font-size: 16px; line-height: 1.6; margin: 0 0 4px; }
 .sample { font-size: 13px; color: var(--pencil); margin-top: 28px; }
+/* Topic controls, word bank */
+.task { margin-bottom: 10px; }
+.topic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 22px; font-size: 13px; }
+.linkbtn { border: 0; background: none; padding: 2px 0; color: var(--pencil); text-decoration: underline; text-underline-offset: 3px; }
+.linkbtn:hover { color: var(--ink); }
+.own { display: flex; flex-wrap: wrap; gap: 8px; margin: -10px 0 22px; }
+.own input { flex: 1 1 220px; min-width: 0; font: inherit; font-family: var(--text); font-size: 16px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); }
+.own .btn { padding: 8px 16px; }
+.try { font-size: 13px; color: var(--pencil); margin: 0 0 22px; }
+.try b { font-family: var(--text); font-weight: 500; color: var(--ink); font-size: 15px; }
+.bank { font-size: 13px; color: var(--pencil); white-space: nowrap; }
+.bank b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.phrases button { font: inherit; font-family: var(--text); font-size: 14px; color: var(--ink); padding: 3px 10px; border-radius: 999px; border: 0; background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
+.phrases button::after { content: " +"; color: var(--pencil); }
+.phrases button[aria-pressed="true"] { background: var(--ink); color: var(--ink-on); box-shadow: none; }
+.phrases button[aria-pressed="true"]::after { content: " \2713"; color: inherit; }
+.phrases li { padding: 0; box-shadow: none; }
+.saved-note { font-size: 13px; color: var(--pencil); min-height: 20px; margin: 8px 0 0; }
+.upgrade { margin-top: 18px; padding: 14px; border-radius: 6px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); }
+.upgrade p { margin: 0; }
+.upgrade .pair { font-family: var(--text); font-size: 17px; margin: 4px 0; }
+.upgrade .pair s { color: var(--pencil); text-decoration-color: var(--pencil); }
+.upgrade .btn { margin-top: 10px; padding: 8px 16px; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { mark.met, mark.notyet { animation: none; } }
 </style>
 </head>
-<body>
+<body style="margin:0">
 
 <div class="wrap">
   <header class="top">
@@ -153,6 +177,7 @@ details.skill-more summary { cursor: pointer; color: var(--pencil); font-size: 1
         <div class="stage"><i class="tick"></i><i class="tick"></i><i class="tick"></i></div>
       </div>
       <span>Skill 2 of 16</span>
+      <span class="bank">Word bank <b id="bank-count">12</b></span>
     </div>
   </header>
 
@@ -165,16 +190,26 @@ details.skill-more summary { cursor: pointer; color: var(--pencil); font-size: 1
         <p class="model">Fast-paced video games <mark>may</mark>, <mark>in some cases</mark>, improve players' ability to switch quickly between tasks.</p>
         <p class="model-topic">Model on another topic: video games</p>
         <p class="tip">Strong writers soften sweeping claims. One or two hedges are enough; too many and the claim says nothing.</p>
-        <ul class="phrases" aria-label="Useful language">
-          <li>may / might / could</li><li>tend to</li><li>arguably</li><li>it is likely that</li><li>to some extent</li><li>in many cases</li>
+        <ul class="phrases" aria-label="Useful language: tap to save to your word bank">
+          <li><button aria-pressed="false">may / might / could</button></li><li><button aria-pressed="false">tend to</button></li><li><button aria-pressed="false">arguably</button></li><li><button aria-pressed="false">it is likely that</button></li><li><button aria-pressed="true">to some extent</button></li><li><button aria-pressed="true">in many cases</button></li>
         </ul>
+        <p class="saved-note" id="saved-note" aria-live="polite"></p>
       </div>
       <details class="skill-more" id="skill-more" hidden><summary>Show the model and tips</summary></details>
     </aside>
 
     <section class="sheet" aria-label="Your writing">
       <p class="task-meta" id="task-meta">One sentence, 8 to 50 words</p>
-      <p class="task">Write one sentence that makes a careful general claim about <em>social media and friendship</em>.</p>
+      <p class="task">Write one sentence that makes a careful general claim about <em id="topic">social media and friendship</em>.</p>
+      <div class="topic-row" id="topic-row">
+        <button class="linkbtn" id="swap">Different topic</button>
+        <button class="linkbtn" id="own-open">My own topic</button>
+      </div>
+      <form class="own" id="own" hidden>
+        <input id="own-input" maxlength="80" placeholder="Type a topic, e.g. online gaming" aria-label="Your own topic">
+        <button class="btn quiet" type="submit">Use this topic</button>
+      </form>
+      <p class="try" id="try">Try to use from your word bank: <b>to some extent</b>, <b>in many cases</b></p>
       <div class="writing">
         <label for="draft" class="sr" hidden>Your sentence</label>
         <textarea id="draft" spellcheck="false" placeholder="Write your sentence here.">Social media destroys real friendships between teenagers.</textarea>
@@ -267,6 +302,20 @@ function link(id, on) {
   document.querySelectorAll('[data-k="' + id + '"]').forEach((el) => el.classList.toggle("focus", on));
 }
 
+const UPGRADES = [
+  [/\bdestroys?\b/i, "undermine", "To slowly weaken. Precise and formal."],
+  [/\bvery bad\b|\bbad\b/i, "harmful", "Causing damage. Says how something is bad."],
+  [/\bvery big\b|\bbig\b/i, "significant", "Large or important enough to matter."],
+  [/\bgood\b/i, "beneficial", "Having a helpful effect."],
+  [/\ba lot of\b/i, "a considerable amount of", "A large amount (formal)."]
+];
+function upgradeFor(text) {
+  for (const [re, word, meaning] of UPGRADES) { const m = text.match(re); if (m) return [m[0], word, meaning]; }
+  return null;
+}
+let bankCount = 12;
+function bump(n) { bankCount += n; document.getElementById("bank-count").textContent = bankCount; }
+
 function renderVerdict(items) {
   const pass = items.every((i) => i.met);
   const unmet = items.find((i) => !i.met);
@@ -283,6 +332,8 @@ function renderVerdict(items) {
     h += "</div></li>";
   }
   h += "</ul>";
+  const up = upgradeFor(draft.value);
+  if (up) h += '<div class="upgrade"><p class="note-name">Word upgrade</p><p class="pair"><s>' + esc(up[0]) + '</s>&ensp;' + esc(up[1]) + '</p><p class="note-why">' + esc(up[2]) + '</p><button class="btn quiet" id="save-up">Save to word bank</button></div>';
   if (pass) h += '<div class="next"><button class="btn" id="next">Next skill</button><button class="btn quiet" id="done">Done for today</button></div>';
   verdict.innerHTML = h;
   verdict.querySelectorAll(".note").forEach((n) => {
@@ -303,6 +354,8 @@ function renderVerdict(items) {
       if (rung >= HINTS.length) hb.remove(); else hb.textContent = "Next hint";
     });
   }
+  const su = document.getElementById("save-up");
+  if (su) su.addEventListener("click", () => { su.textContent = "Saved to your word bank"; su.disabled = true; bump(1); });
   const next = document.getElementById("next");
   if (next) next.addEventListener("click", () => { next.textContent = "Opening: Admit a point, then make yours"; next.disabled = true; });
   const done = document.getElementById("done");
@@ -330,6 +383,7 @@ function onCheck() {
   btn.disabled = true; btn.textContent = "Checking…";
   setTimeout(() => {
     tries++;
+    lockTopic();
     const items = check(text);
     const pass = items.every((i) => i.met);
     renderAnnotated(text, items);
@@ -349,6 +403,32 @@ function onRevise() {
   draft.focus();
   draft.setSelectionRange(draft.value.length, draft.value.length);
 }
+
+// Topics: code only, no AI.
+const TOPICS = ["social media and friendship", "learning languages with apps", "city life and stress", "a four-day working week", "reading on screens"];
+let topicAt = 0;
+const topicEl = document.getElementById("topic");
+document.getElementById("swap").addEventListener("click", () => {
+  topicAt = (topicAt + 1) % TOPICS.length;
+  topicEl.textContent = TOPICS[topicAt];
+});
+const own = document.getElementById("own");
+document.getElementById("own-open").addEventListener("click", () => { own.hidden = !own.hidden; if (!own.hidden) document.getElementById("own-input").focus(); });
+own.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = document.getElementById("own-input").value.trim();
+  if (v) { topicEl.textContent = v; own.hidden = true; }
+});
+function lockTopic() { document.getElementById("topic-row").hidden = true; own.hidden = true; }
+
+// Saving phrases to the word bank.
+const savedNote = document.getElementById("saved-note");
+document.querySelectorAll(".phrases button").forEach((b) => b.addEventListener("click", () => {
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", on);
+  bump(on ? 1 : -1);
+  savedNote.textContent = on ? "Saved \u201c" + b.textContent + "\u201d to your word bank" : "Removed from your word bank";
+}));
 
 skillMore.addEventListener("toggle", () => skill.classList.toggle("compact", !skillMore.open));
 document.getElementById("check").addEventListener("click", onCheck);

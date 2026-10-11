@@ -46,7 +46,10 @@ Soft versions (`--marker-soft`, `--notyet-soft`) are the same colors with transp
 - **Margin note:** a status mark (filled green tick for met, open plum circle for not yet), a short name, one plain reason. Linked to its highlight.
 - **Hint ladder:** "Get a hint", then "Next hint". Each rung is labelled "Hint 2 of 4: Name it".
 - **Skill card:** title, can-do line, model text with its key words highlighted, the model's topic, tip, useful-language chips. After a check it folds to the title and a "Show the model and tips" link.
-- **Loading:** the button itself says "Checking..." and is disabled. No spinners covering the page.
+- **Topic controls:** two quiet text buttons under the task, "Different topic" and "My own topic". They disappear once the writing is checked.
+- **Phrase chip:** round outline chip in Literata. Savable chips have a small "+" and turn into a filled chip with a tick when saved ("Saved to your word bank" appears briefly under the chips; no pop-up).
+- **Word upgrade:** a quiet note at the end of the verdict: the vague word from my text, the C1 alternative, its meaning, and a "Save to word bank" button.
+- - **Loading:** the button itself says "Checking..." and is disabled. No spinners covering the page.
 - **Empty states and errors:** say what to do next, in one sentence. Errors never apologize and never blame me.
 
 ## Words

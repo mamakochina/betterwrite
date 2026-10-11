@@ -22,7 +22,7 @@ Personal tool first, then a paid multi-user SaaS (~$10/month). So from day one:
 ## Golden rules
 1. **AI reads, judges and writes content. Code owns the counting, progress and what comes next.** The AI never decides whether I move up, or a pattern's status.
 2. One skill per task. Feedback is about that skill first, plus at most 2 other important issues. Everything else is saved quietly.
-3. No AI rewrites of my text. Use the hint ladder: locate, name the problem, show an example on a different topic, offer a partial frame. The only finished model text I see is the skill's model, always on a different topic from my task.
+3. No AI rewrites of my text. Use the hint ladder: locate, name the problem, show an example on a different topic, offer a partial frame. The only finished model text I see is the skill's model, always on a different topic from my task. One exception: a check may offer at most ONE "word upgrade" (a C1 alternative for one vague word), which I can save to my word bank. It is never put into my text for me.
 4. No decimal scores, XP or streaks. Verdicts are "meets C1" or "not yet", with evidence quoted from my text.
 5. A skill is proven only when I pass it more than once, on different days. One lucky answer never moves me up.
 6. Real mastery shows in free writing. A mistake pattern only counts as Retired after correct use in free writing.
@@ -51,8 +51,11 @@ The app must look and feel premium, even while I am its only user. **Every UI ch
 ## Each task, step by step
 1. Skill card: title, can-do goal, tip, useful language, model (different topic).
 2. My task: the task text with one topic (code picks a topic I have not used for this skill yet).
+   - **Different topic:** a button swaps in another topic from the skill's list that I have not used yet (code, no AI, free, as often as I like). When all 5 are used, it starts again from the least recently used.
+   - **My own topic:** I can type my own topic instead (max 80 characters). Code puts it into the task text.
+   - The topic is locked once I check my writing, so a retry is always on the same topic.
 3. I write. Quiet rule-based warnings may be on (existing feature).
-4. **Task check** (AI, schema-validated JSON): for each checklist item and accuracy: `met` or `not_yet`, a quote from my text as evidence (must be found in my text), and one plain-words reason. Plus up to 2 other important issues, plus tagged mistakes and correct uses for the ledger.
+4. **Task check** (AI, schema-validated JSON): for each checklist item and accuracy: `met` or `not_yet`, a quote from my text as evidence (must be found in my text), and one plain-words reason. Plus up to 2 other important issues, tagged mistakes and correct uses for the ledger, word-bank phrases I used correctly (see Word bank), and at most one word upgrade.
 5. Not yet: the hint ladder for the first unmet item. I rewrite and resubmit in the same session. After 3 tries the app shows the model again and moves on; the task stays not passed.
 6. Met: one short line on why it meets C1, then the next task or "done for today".
 
@@ -61,21 +64,41 @@ The app must look and feel premium, even while I am its only user. **Every UI ch
 - Task writing is saved with source `task`: its errors count like free writing; its correct uses count toward Improving, but Retired still needs a correct use in free writing.
 - Warm-ups from old mistakes can open a session (existing feature, max 2 sentences).
 
+## Word bank
+My personal bank of C1 words and phrases, proven by using them in my own writing, not by flashcards.
+- **Core list:** `vocab/C1.json`, written by Claude: 65 phrases in 10 groups by the job they do (careful claims, cause and effect, contrast, judging, emphasis, linking back, examples, formal verbs, word partnerships, problems and solutions). Each has a plain meaning and an example sentence. Each group is linked to the skills it helps.
+- **Saving:** one tap saves a phrase from the skill card's useful language, from the word bank page (core list), or from a check's word upgrade. Saved phrases have `user_id`.
+- **Status (code decides, constants at the top of the file):** Saved, then Tried (used once in a task or free write), then **Owned** (used correctly in 2 sessions on 2 different days).
+- **Finding uses:** code finds saved phrases in my text with a simple match (ignoring case and simple endings like -s, -ed, -ing). It sends only those to the task check, which says if each one is used correctly. No extra AI call.
+- **In the task:** under the task, up to 2 "try to use" phrases from my bank (Saved or Tried, from a group linked to today's skill, oldest first; code picks). Optional: never needed for a pass.
+- **Word bank page:** my phrases with meaning, example, status, and my own sentences that used them. Owned phrases move to the bottom.
+- No flashcard drills in the MVP.
+
+## Cost guards
+Most of the app is plain code and costs nothing: skill cards, topics, word bank matching, progress and word counts. Only checks and hints call the AI.
+- Never call the AI for empty text, or for text identical to the last check of the same task (show the saved result instead).
+- Max 3 tries per task (see above). Hints use the small model.
+- Use prompt caching for the fixed part of the check prompt (instructions + skill + level), if the provider supports it.
+- A daily limit of checks per user (constant, start at 20 for me; lower for the SaaS plans later). When reached: a calm message, no call.
+- Settings shows today's and this month's AI cost from the `ai_calls` log.
+- Rough budget: about $0.01 per sentence check and $0.02 per paragraph check, so about $1.50 to $2.50 a month for one daily session.
+
 ## Free write (kept)
 The current essay page stays as **Free write**: any text up to 1000 words, analyzed against C1. It is where patterns are proven in real writing, and it is where the level check happens. It is no longer the home screen.
 
 ## Build order (one slice at a time)
-1. Curriculum loader and checks (pure code, tests): reads `curriculum/C1.json`, rejects missing fields, checks every task has `{topic}`.
+1. Curriculum loader and checks (pure code, tests): reads `curriculum/C1.json` and `vocab/C1.json`, rejects missing fields, checks every task has `{topic}` and every word-bank group links to real skill ids.
 2. Progress logic (pure code, tests): current skill, passes, reviews, secure, stage done, topic choice. New table for task attempts (with `user_id`).
 3. Task check AI: prompt, schema and validator (evidence quotes must be in my text). Tests with mocked AI. Add a `test-tasks/` folder with good and weak answers for a few skills; a script runs them like `test-essays`.
 4. Today page as the new home screen, built to match `design/today-prototype.html` and `DESIGN.md`: skill card, task, writing box, verdict with highlighted evidence. Restyle `style.css` and the existing pages with the DESIGN.md tokens and self-hosted fonts.
 5. Hint ladder and retries for not-yet items (reuse the guided fix).
-6. Save task mistakes and correct uses to the ledger; move the essay page to Free write in the nav.
+6. Save task mistakes and correct uses to the ledger; move the essay page to Free write in the nav. Add the cost guards (same-text reuse, daily limit, cost line in Settings).
+7. Word bank: load `vocab/C1.json`, save phrases, status rules (pure code, tests first), "try to use" phrases on the task, use detection passed to the check, the word upgrade, and the word bank page.
 
-After step 6, I use the app daily for two weeks before building more.
+After step 7, I use the app daily for two weeks before building more.
 
 ## Parked (keep the code, hide it from the nav, do not extend)
-Blueprint and personalized topics, the lessons and quiz ladder (`lessons.json`). Their ideas may be folded into skill cards later. The ledger, progress page, warm-ups, settings and quiet warnings stay.
+Blueprint (its vocabulary list is replaced by the word bank), the lessons and quiz ladder (`lessons.json`). Their ideas may be folded into skill cards later. The ledger, progress page, warm-ups, settings and quiet warnings stay.
 
 ## NOT in the MVP (refuse scope creep)
 Accounts, payments, mobile app, XP or leaderboards, voice, teacher dashboards, curriculum files for other levels, AI-generated skills at runtime, decimal scores, full AI rewrites, multi-paragraph essays in the ladder.
@@ -106,6 +129,7 @@ Rule-based checks (regex and word lists, no AI) for predictable mistakes only. O
 ## Current state
 - **Spec changed on 2026-10-11** from a mistake tracker to this coach. Nothing of the coach is built yet. Next: build step 1.
 - Built under the old spec and kept: write and analyze (now Free write), ledger with correct uses, guided fix (hint ladder), warm-ups, profile (target level and goal), settings, progress page, quiet warnings. Parked: blueprint, lessons and quiz.
+- `vocab/C1.json`: 65 core C1 phrases in 10 groups, written by Claude.
 - `curriculum/C1.json`: 16 skills (6 sentence, 4 linked, 3 short paragraph, 3 full paragraph), written by Claude.
 - Stack: Node.js (built-in `http`, `node:sqlite`, `node:test`), plain web pages, local SQLite in `data/` (git-ignored), one npm package `@anthropic-ai/sdk`. Run: `npm start`, `npm test`, `npm run test-essays`.
 - AI calls go through a third-party provider via `ANTHROPIC_BASE_URL`, so costs are estimates. A shell variable overrides `.env`.

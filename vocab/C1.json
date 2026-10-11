@@ -1,0 +1,540 @@
+{
+  "level": "C1",
+  "about": "Core C1 word bank, written by Claude. Grouped by the job each phrase does in writing. 'skills' links each group to curriculum/C1.json. Edit freely.",
+  "groups": [
+    {
+      "id": "hedging",
+      "name": "Careful claims",
+      "skills": [
+        "c1-hedging",
+        "c1-formal-register"
+      ]
+    },
+    {
+      "id": "cause",
+      "name": "Cause and effect",
+      "skills": [
+        "c1-cause-chain",
+        "c1-problem-solution"
+      ]
+    },
+    {
+      "id": "contrast",
+      "name": "Contrast and concession",
+      "skills": [
+        "c1-concession",
+        "c1-contrast-linkers",
+        "c1-counterargument"
+      ]
+    },
+    {
+      "id": "judgement",
+      "name": "Weighing and judging",
+      "skills": [
+        "c1-weigh-and-judge",
+        "c1-developed-argument"
+      ]
+    },
+    {
+      "id": "emphasis",
+      "name": "Emphasis",
+      "skills": [
+        "c1-emphasis"
+      ]
+    },
+    {
+      "id": "reference",
+      "name": "Linking back",
+      "skills": [
+        "c1-summary-nouns"
+      ]
+    },
+    {
+      "id": "examples",
+      "name": "Examples",
+      "skills": [
+        "c1-example-comment"
+      ]
+    },
+    {
+      "id": "formal",
+      "name": "Formal verbs",
+      "skills": [
+        "c1-formal-register",
+        "c1-noun-phrase"
+      ]
+    },
+    {
+      "id": "collocation",
+      "name": "Strong word partnerships",
+      "skills": [
+        "c1-collocation",
+        "c1-noun-phrase"
+      ]
+    },
+    {
+      "id": "solution",
+      "name": "Problems and solutions",
+      "skills": [
+        "c1-problem-solution"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "v-tend-to",
+      "phrase": "tend to",
+      "meaning": "to usually happen or be true, but not always",
+      "example": "Teenagers tend to spend more time online during the holidays.",
+      "group": "hedging"
+    },
+    {
+      "id": "v-arguably",
+      "phrase": "arguably",
+      "meaning": "it is possible to argue this (a softer way to give your view)",
+      "example": "The bicycle is arguably the most useful invention for city life.",
+      "group": "hedging"
+    },
+    {
+      "id": "v-to-some-extent",
+      "phrase": "to some extent",
+      "meaning": "partly, not completely",
+      "example": "To some extent, our habits are shaped by the people around us.",
+      "group": "hedging"
+    },
+    {
+      "id": "v-it-is-likely-that",
+      "phrase": "it is likely that",
+      "meaning": "this will probably happen or is probably true",
+      "example": "It is likely that most offices will keep some remote work.",
+      "group": "hedging"
+    },
+    {
+      "id": "v-in-many-cases",
+      "phrase": "in many cases",
+      "meaning": "often, but not always",
+      "example": "In many cases, the cheapest option costs more in the long run.",
+      "group": "hedging"
+    },
+    {
+      "id": "v-there-is-some-evidence-that",
+      "phrase": "there is some evidence that",
+      "meaning": "research partly supports this",
+      "example": "There is some evidence that reading fiction improves empathy.",
+      "group": "hedging"
+    },
+    {
+      "id": "v-appear-to",
+      "phrase": "appear to",
+      "meaning": "to seem true from what we can see",
+      "example": "Younger voters appear to care more about housing than taxes.",
+      "group": "hedging"
+    },
+    {
+      "id": "v-it-could-be-argued-that",
+      "phrase": "it could be argued that",
+      "meaning": "a formal way to present a view",
+      "example": "It could be argued that exams test memory more than understanding.",
+      "group": "hedging"
+    },
+    {
+      "id": "v-give-rise-to",
+      "phrase": "give rise to",
+      "meaning": "to cause something, often a problem",
+      "example": "Rapid tourism can give rise to tension between visitors and residents.",
+      "group": "cause"
+    },
+    {
+      "id": "v-contribute-to",
+      "phrase": "contribute to",
+      "meaning": "to be one of the causes of something",
+      "example": "Poor sleep contributes to stress at work.",
+      "group": "cause"
+    },
+    {
+      "id": "v-result-in",
+      "phrase": "result in",
+      "meaning": "to cause a particular result",
+      "example": "The new bus lanes resulted in faster journeys across the city.",
+      "group": "cause"
+    },
+    {
+      "id": "v-stem-from",
+      "phrase": "stem from",
+      "meaning": "to be caused by (the cause comes after)",
+      "example": "Many arguments stem from a simple misunderstanding.",
+      "group": "cause"
+    },
+    {
+      "id": "v-in-turn",
+      "phrase": "in turn",
+      "meaning": "as the next step in a chain",
+      "example": "Higher rents push families out, which in turn empties local schools.",
+      "group": "cause"
+    },
+    {
+      "id": "v-as-a-consequence",
+      "phrase": "as a consequence",
+      "meaning": "as a result (formal)",
+      "example": "The factory closed; as a consequence, hundreds of jobs were lost.",
+      "group": "cause"
+    },
+    {
+      "id": "v-be-attributable-to",
+      "phrase": "be attributable to",
+      "meaning": "be caused by (very formal)",
+      "example": "Much of the improvement is attributable to better teacher training.",
+      "group": "cause"
+    },
+    {
+      "id": "v-that-said",
+      "phrase": "that said",
+      "meaning": "admitting a limit to what you just said",
+      "example": "The course is expensive. That said, it is the best in the region.",
+      "group": "contrast"
+    },
+    {
+      "id": "v-even-so",
+      "phrase": "even so",
+      "meaning": "despite what was just said",
+      "example": "The plan has risks. Even so, it is worth trying.",
+      "group": "contrast"
+    },
+    {
+      "id": "v-nevertheless",
+      "phrase": "nevertheless",
+      "meaning": "despite this (formal)",
+      "example": "The evidence is limited; nevertheless, the trend is clear.",
+      "group": "contrast"
+    },
+    {
+      "id": "v-admittedly",
+      "phrase": "admittedly",
+      "meaning": "I accept this point (before a 'but')",
+      "example": "Admittedly, the app is not perfect, but it saves hours each week.",
+      "group": "contrast"
+    },
+    {
+      "id": "v-while-it-is-true-that",
+      "phrase": "while it is true that",
+      "meaning": "accepting a point before your own",
+      "example": "While it is true that cars are convenient, they make cities louder.",
+      "group": "contrast"
+    },
+    {
+      "id": "v-whereas",
+      "phrase": "whereas",
+      "meaning": "showing a direct difference between two things",
+      "example": "Older readers prefer print, whereas younger readers use screens.",
+      "group": "contrast"
+    },
+    {
+      "id": "v-in-contrast",
+      "phrase": "in contrast",
+      "meaning": "showing that the next idea is very different",
+      "example": "Rural schools are small. In contrast, city schools can be huge.",
+      "group": "contrast"
+    },
+    {
+      "id": "v-on-balance",
+      "phrase": "on balance",
+      "meaning": "after considering both sides",
+      "example": "On balance, the benefits of the scheme outweigh its costs.",
+      "group": "judgement"
+    },
+    {
+      "id": "v-outweigh",
+      "phrase": "outweigh",
+      "meaning": "to be more important than",
+      "example": "The health benefits outweigh the inconvenience.",
+      "group": "judgement"
+    },
+    {
+      "id": "v-the-key-question-is-whether",
+      "phrase": "the key question is whether",
+      "meaning": "naming the real issue",
+      "example": "The key question is whether the change helps the people it targets.",
+      "group": "judgement"
+    },
+    {
+      "id": "v-a-compelling-argument",
+      "phrase": "a compelling argument",
+      "meaning": "a very convincing reason",
+      "example": "There is a compelling argument for free school meals.",
+      "group": "judgement"
+    },
+    {
+      "id": "v-fall-short-of",
+      "phrase": "fall short of",
+      "meaning": "to not reach a standard or goal",
+      "example": "The new law falls short of what campaigners wanted.",
+      "group": "judgement"
+    },
+    {
+      "id": "v-come-at-a-cost",
+      "phrase": "come at a cost",
+      "meaning": "to have a disadvantage or price",
+      "example": "Fast fashion is cheap, but it comes at a cost to the environment.",
+      "group": "judgement"
+    },
+    {
+      "id": "v-be-justified",
+      "phrase": "be justified",
+      "meaning": "to have a good reason",
+      "example": "A higher fee may be justified if the service improves.",
+      "group": "judgement"
+    },
+    {
+      "id": "v-what-is-striking-is",
+      "phrase": "what is striking is",
+      "meaning": "pointing to the most surprising thing",
+      "example": "What is striking is how quickly the habit spread.",
+      "group": "emphasis"
+    },
+    {
+      "id": "v-not-only--but-also",
+      "phrase": "not only ... but also",
+      "meaning": "adding a second, stronger point",
+      "example": "Not only is the plan cheaper, but it is also fairer.",
+      "group": "emphasis"
+    },
+    {
+      "id": "v-above-all",
+      "phrase": "above all",
+      "meaning": "most importantly",
+      "example": "Above all, children need time to play.",
+      "group": "emphasis"
+    },
+    {
+      "id": "v-crucially",
+      "phrase": "crucially",
+      "meaning": "this is the most important detail",
+      "example": "Crucially, the programme is free for all residents.",
+      "group": "emphasis"
+    },
+    {
+      "id": "v-this-trend",
+      "phrase": "this trend",
+      "meaning": "referring back to a change happening over time",
+      "example": "More people are cooking at home. This trend has hurt small restaurants.",
+      "group": "reference"
+    },
+    {
+      "id": "v-this-shift",
+      "phrase": "this shift",
+      "meaning": "referring back to a change from one thing to another",
+      "example": "Shops now prefer card payments. This shift worries older customers.",
+      "group": "reference"
+    },
+    {
+      "id": "v-such-an-approach",
+      "phrase": "such an approach",
+      "meaning": "referring back to a method",
+      "example": "Some schools ban phones entirely. Such an approach is easy to enforce.",
+      "group": "reference"
+    },
+    {
+      "id": "v-this-development",
+      "phrase": "this development",
+      "meaning": "referring back to something new that happened",
+      "example": "The town now has a fast train link. This development has raised house prices.",
+      "group": "reference"
+    },
+    {
+      "id": "v-these-concerns",
+      "phrase": "these concerns",
+      "meaning": "referring back to worries just described",
+      "example": "Parents fear the app collects data. These concerns are understandable.",
+      "group": "reference"
+    },
+    {
+      "id": "v-a-case-in-point-is",
+      "phrase": "a case in point is",
+      "meaning": "here is a clear example",
+      "example": "A case in point is the city's new night bus network.",
+      "group": "examples"
+    },
+    {
+      "id": "v-this-illustrates",
+      "phrase": "this illustrates",
+      "meaning": "this example shows",
+      "example": "This illustrates how small changes can have large effects.",
+      "group": "examples"
+    },
+    {
+      "id": "v-for-instance",
+      "phrase": "for instance",
+      "meaning": "for example",
+      "example": "Some sports, for instance swimming, are easy on the joints.",
+      "group": "examples"
+    },
+    {
+      "id": "v-what-this-shows-is-that",
+      "phrase": "what this shows is that",
+      "meaning": "drawing the lesson from an example",
+      "example": "What this shows is that trust takes years to build.",
+      "group": "examples"
+    },
+    {
+      "id": "v-enhance",
+      "phrase": "enhance",
+      "meaning": "to improve (quality, value, ability)",
+      "example": "Good lighting can enhance a small room.",
+      "group": "formal"
+    },
+    {
+      "id": "v-undermine",
+      "phrase": "undermine",
+      "meaning": "to slowly weaken",
+      "example": "Constant criticism can undermine a student's confidence.",
+      "group": "formal"
+    },
+    {
+      "id": "v-address-a-problem",
+      "phrase": "address (a problem)",
+      "meaning": "to deal with a problem",
+      "example": "The council has promised to address the housing shortage.",
+      "group": "formal"
+    },
+    {
+      "id": "v-acknowledge",
+      "phrase": "acknowledge",
+      "meaning": "to accept that something is true",
+      "example": "The report acknowledges that mistakes were made.",
+      "group": "formal"
+    },
+    {
+      "id": "v-highlight",
+      "phrase": "highlight",
+      "meaning": "to draw attention to",
+      "example": "The survey highlights the need for better public transport.",
+      "group": "formal"
+    },
+    {
+      "id": "v-facilitate",
+      "phrase": "facilitate",
+      "meaning": "to make easier (formal)",
+      "example": "Shared spaces facilitate conversation between colleagues.",
+      "group": "formal"
+    },
+    {
+      "id": "v-obtain",
+      "phrase": "obtain",
+      "meaning": "to get (formal)",
+      "example": "Students must obtain permission before leaving the campus.",
+      "group": "formal"
+    },
+    {
+      "id": "v-pose-a-threat-to",
+      "phrase": "pose a threat to",
+      "meaning": "to be a danger to",
+      "example": "Plastic waste poses a threat to marine life.",
+      "group": "collocation"
+    },
+    {
+      "id": "v-raise-concerns-about",
+      "phrase": "raise concerns about",
+      "meaning": "to make people worried about",
+      "example": "The plan has raised concerns about traffic.",
+      "group": "collocation"
+    },
+    {
+      "id": "v-have-a-significant-impact-on",
+      "phrase": "have a significant impact on",
+      "meaning": "to strongly affect",
+      "example": "Diet has a significant impact on concentration.",
+      "group": "collocation"
+    },
+    {
+      "id": "v-meet-the-demand-for",
+      "phrase": "meet the demand for",
+      "meaning": "to supply enough of what people want",
+      "example": "The city cannot meet the demand for affordable housing.",
+      "group": "collocation"
+    },
+    {
+      "id": "v-a-growing-body-of-evidence",
+      "phrase": "a growing body of evidence",
+      "meaning": "more and more research",
+      "example": "A growing body of evidence links green spaces to better mental health.",
+      "group": "collocation"
+    },
+    {
+      "id": "v-widen-the-gap-between",
+      "phrase": "widen the gap between",
+      "meaning": "to make a difference between groups bigger",
+      "example": "Private tutoring may widen the gap between rich and poor students.",
+      "group": "collocation"
+    },
+    {
+      "id": "v-take-into-account",
+      "phrase": "take into account",
+      "meaning": "to consider",
+      "example": "Any plan must take into account the needs of older residents.",
+      "group": "collocation"
+    },
+    {
+      "id": "v-play-a-key-role-in",
+      "phrase": "play a key role in",
+      "meaning": "to be very important in",
+      "example": "Libraries play a key role in community life.",
+      "group": "collocation"
+    },
+    {
+      "id": "v-draw-attention-to",
+      "phrase": "draw attention to",
+      "meaning": "to make people notice",
+      "example": "The campaign drew attention to food waste.",
+      "group": "collocation"
+    },
+    {
+      "id": "v-the-widespread-use-of",
+      "phrase": "the widespread use of",
+      "meaning": "the use of something by many people",
+      "example": "The widespread use of smartphones has changed how we read news.",
+      "group": "collocation"
+    },
+    {
+      "id": "v-a-growing-reliance-on",
+      "phrase": "a growing reliance on",
+      "meaning": "depending more and more on",
+      "example": "There is a growing reliance on apps for basic tasks.",
+      "group": "collocation"
+    },
+    {
+      "id": "v-tackle-the-problem-of",
+      "phrase": "tackle the problem of",
+      "meaning": "to make an effort to solve",
+      "example": "Cities are trying to tackle the problem of air pollution.",
+      "group": "solution"
+    },
+    {
+      "id": "v-a-viable-solution",
+      "phrase": "a viable solution",
+      "meaning": "a solution that can really work",
+      "example": "Car sharing is a viable solution for small towns.",
+      "group": "solution"
+    },
+    {
+      "id": "v-address-the-root-cause",
+      "phrase": "address the root cause",
+      "meaning": "to deal with the real reason behind a problem",
+      "example": "Fines alone will not address the root cause of littering.",
+      "group": "solution"
+    },
+    {
+      "id": "v-in-the-long-run",
+      "phrase": "in the long run",
+      "meaning": "over a long period of time",
+      "example": "Insulating homes saves money in the long run.",
+      "group": "solution"
+    },
+    {
+      "id": "v-be-a-step-in-the-right-direction",
+      "phrase": "be a step in the right direction",
+      "meaning": "to be a good start, though not enough",
+      "example": "The new bike lanes are a step in the right direction.",
+      "group": "solution"
+    }
+  ]
+}
