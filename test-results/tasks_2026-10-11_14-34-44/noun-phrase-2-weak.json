@@ -1,0 +1,74 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "not_yet",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The sentence starts with 'People' and a verb, so the idea is not packed into a noun phrase.",
+        "how_to_fix": "Turn the action in your first part into a noun phrase and use that phrase as the subject of the sentence.",
+        "example": "The growing popularity of remote work has reshaped city centres."
+      },
+      {
+        "id": "says-something",
+        "verdict": "not_yet",
+        "evidence": "it is very bad for the environment",
+        "reason": "The claim is vague: 'it' is unclear and 'very bad' does not name a specific effect.",
+        "how_to_fix": "Say exactly what the idea has caused or changed, using a precise word instead of 'very bad'.",
+        "example": "This has put heavy pressure on small local banks."
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now, and it is very bad for the environment",
+        "reason": "It is one complete sentence, easy to follow, with no long chain of 'of' phrases.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The grammar is correct and clear, with no errors that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about buying cheap clothes and the harm this does to the environment."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "a lot of",
+        "to": "large quantities of",
+        "meaning": "very big amounts of something"
+      }
+    ],
+    "summary": "Your sentence starts with 'people' and a vague 'it'; pack the buying habit into a noun phrase and name a clear effect.",
+    "c1_version": {
+      "text": "The surge in demand for cheap clothes has done serious harm to the environment.",
+      "changes": [
+        {
+          "from": "People buy a lot of cheap clothes now",
+          "to": "The surge in demand for cheap clothes",
+          "why": "This turns the action into a noun phrase, so the subject sounds formal and compact."
+        },
+        {
+          "from": "it is very bad for",
+          "to": "has done serious harm to",
+          "why": "This names the effect more precisely than 'very bad' and removes the vague 'it'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0222374,
+  "cacheReadTokens": 1202
+}

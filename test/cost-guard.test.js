@@ -23,13 +23,14 @@ function clear() {
   db.exec("DELETE FROM ai_calls");
 }
 
-test("task checks and essay analyses count as checks; hints and test runs do not", () => {
+test("task checks, essay analyses and rewrite feedback count as checks; hints and test runs do not", () => {
   clear();
   logCall(new Date(2026, 9, 11, 9, 0), "task_check");
   logCall(new Date(2026, 9, 11, 10, 0), "essay_analysis");
+  logCall(new Date(2026, 9, 11, 10, 15), "task_rewrite");
   logCall(new Date(2026, 9, 11, 10, 30), "task_hint");
   logCall(new Date(2026, 9, 11, 11, 0), "test_run");
-  assert.strictEqual(checksToday(1, NOW), 2);
+  assert.strictEqual(checksToday(1, NOW), 3);
 });
 
 test("checks from yesterday (my local day) and from other users do not count", () => {

@@ -36,6 +36,7 @@ function checkAnswer({ passed, tries = 1 }) {
       other_issues: passed ? [] : [{
         pattern: "other", title: "Claim too strong", quote: "every town", explanation: "Your claim is stronger than what most readers would accept.",
         how_to_fix: "Make the claim smaller, so it fits what is really true.", example: "Late trains annoy many commuters in larger cities.",
+        correct: "in many towns",
       }],
       mistakes: [],
       correct_uses: [],
@@ -147,6 +148,7 @@ test("not yet: fix these first, also check, points met, highlights, then revise 
   const first = groups.nth(0).locator(".item");
   await expect(first).toHaveCount(1);
   await expect(first.locator("h3")).toHaveText("An idea packed into a noun phrase");
+  await expect(first.locator(".yours")).toHaveText("In your text: Online shopping");
   await expect(first.locator(".fix")).toHaveText("How to fix: Put a describing word and a change in front of your topic, so the subject says what happened.");
   await expect(first.locator(".example span")).toHaveText("Example on another topic");
   await expect(first.locator(".example q")).toHaveText("The steady decline of local cinemas has left many villages without a meeting place.");
@@ -155,6 +157,14 @@ test("not yet: fix these first, also check, points met, highlights, then revise 
   // Also check: the other issue by its plain title, never the pattern id.
   await expect(groups.nth(1).locator(".label")).toHaveText("Also check");
   await expect(groups.nth(1).locator(".item h3")).toHaveText("Claim too strong");
+  // It shows my words, and the right words only when I ask for them.
+  const other = groups.nth(1).locator(".item");
+  await expect(other.locator(".yours")).toHaveText("In your text: every town");
+  await expect(other.locator(".right-words")).toBeHidden();
+  await expect(first.getByRole("button", { name: "Show the right words" })).toHaveCount(0);
+  await other.getByRole("button", { name: "Show the right words" }).click();
+  await expect(other.locator(".right-words")).toHaveText("Right words: in many towns");
+  await expect(other.getByRole("button", { name: "Show the right words" })).toHaveCount(0);
   await expect(page.locator("#verdict")).not.toContainText("Other");
 
   // The met points are folded into one row.
@@ -244,17 +254,43 @@ test("meets C1: an even stronger version, no try line, then next skill or done f
   await expect(page.getByRole("button", { name: "Next skill" })).toBeVisible();
   await expectNoSideScroll(page);
 
-  // Rewrite it yourself: my text to start from; code ticks each change that is now in it.
+  // Rewrite it yourself: my text to start from; code ticks each change that is now in it,
+  // and the small model (faked here) says briefly what works and what is still to fix.
+  const reviews = [];
+  await page.route("**/api/today/rewrite", async (route) => {
+    reviews.push(route.request().postDataJSON());
+    const all = reviews.length > 1;
+    await route.fulfill({ json: all
+      ? { good: "You now use “is forcing small shops to close”, which is more exact.", fix: "" }
+      : { good: "Your subject “The rapid rise of online shopping” now holds a whole idea.", fix: "“in every town” still overstates the claim." } });
+  });
   await page.getByRole("button", { name: "Rewrite it yourself" }).click();
   await expect(page.locator("#rewrite-text")).toHaveValue(TEXT);
+  // My unchanged text: no call, just a note.
+  await page.getByRole("button", { name: "Check my rewrite" }).click();
+  await expect(page.locator(".rewrite-feedback")).toHaveText("Change something in your text first, then check it.");
+  expect(reviews).toHaveLength(0);
   await page.locator("#rewrite-text").fill("The rapid rise of online shopping destroys small shops in every town.");
-  await page.getByRole("button", { name: "Compare with the changes" }).click();
+  await page.getByRole("button", { name: "Check my rewrite" }).click();
   await expect(page.locator(".rewrite-status")).toHaveText("1 of 2 changes are in. The ticked ones are done; look again at the others.");
   await expect(page.locator(".c1-change.done")).toHaveCount(1);
+  await expect(page.locator(".rewrite-feedback p")).toHaveText([
+    "What works: Your subject “The rapid rise of online shopping” now holds a whole idea.",
+    "Still to fix: “in every town” still overstates the claim.",
+  ]);
+  expect(reviews[0]).toEqual({ taskId: "task-1", text: "The rapid rise of online shopping destroys small shops in every town." });
+  // The same text again: the feedback stays, no new call.
+  await page.getByRole("button", { name: "Check my rewrite" }).click();
+  await expect(page.getByRole("button", { name: "Check my rewrite" })).toBeEnabled();
+  expect(reviews).toHaveLength(1);
   await page.locator("#rewrite-text").fill("the rapid rise of online shopping  is forcing small shops to close in many towns.");
-  await page.getByRole("button", { name: "Compare with the changes" }).click();
-  await expect(page.locator(".rewrite-status")).toHaveText("All 2 changes are in. Well done.");
+  await page.getByRole("button", { name: "Check my rewrite" }).click();
+  await expect(page.locator(".rewrite-status")).toHaveText("All 2 changes are in.");
   await expect(page.locator(".c1-change.done")).toHaveCount(2);
+  await expect(page.locator(".rewrite-feedback p")).toHaveText([
+    "What works: You now use “is forcing small shops to close”, which is more exact.",
+    "Still to fix: Nothing important. Well done.",
+  ]);
   await expectNoSideScroll(page);
 
   await page.getByRole("button", { name: "Done for today" }).click();
@@ -435,7 +471,7 @@ function notYetAnswer() {
       other_issues: [{
         pattern: "other", title: "A vague phrase", quote: "major shift",
         explanation: "“A major shift” says something changed, but not what. C1 writers name the change.",
-        how_to_fix: "Use a verb that shows the exact effect.", example: "Online banking has forced many branches to close.",
+        how_to_fix: "Use a verb that shows the exact effect.", example: "Online banking has forced many branches to close.", correct: "has transformed how",
       }],
       small_things: [
         { id: "capital", blocking: true, title: "Capital letter at the start", howToFix: "Start your first word with a capital letter." },

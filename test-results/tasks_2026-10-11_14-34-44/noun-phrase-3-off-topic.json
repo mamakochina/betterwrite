@@ -1,0 +1,63 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "The rise of the internet",
+        "reason": "'The rise of the internet' turns the idea of growing into a noun phrase that works as the subject.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has caused a major shift in how companies treat employees",
+        "reason": "You state a clear effect of the idea: a big change in how companies behave.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "The rise of the internet has caused a major shift in how companies treat employees.",
+        "reason": "It is one complete sentence with only one 'of' phrase, so it is easy to follow.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "has caused a major shift in how companies treat employees",
+        "reason": "Grammar is controlled: verb forms, articles and word order are all correct.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "not_yet",
+      "reason": "The sentence is about the internet and companies, and never mentions working from home."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your noun phrase and effect work well, but the sentence needs to be about working from home.",
+    "c1_version": {
+      "text": "The rise of working from home has caused a major shift in how companies treat employees.",
+      "changes": [
+        {
+          "from": "The rise of the internet",
+          "to": "The rise of working from home",
+          "why": "The task asks about working from home, so the noun phrase should name that idea."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.017455,
+  "cacheReadTokens": 1060
+}

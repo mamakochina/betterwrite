@@ -1,0 +1,64 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "the widespread shift to working from home",
+        "reason": "The subject packs the idea of people changing how they work into one formal noun phrase.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has blurred the line between office hours and family life",
+        "reason": "The sentence states a clear effect: work and private life are now harder to separate.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "the line between office hours and family life",
+        "reason": "It is one complete sentence, easy to follow, with no chain of 'of' phrases.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "has blurred the line between office hours and family life",
+        "reason": "Grammar is controlled throughout: the verb matches its subject and the tense fits a change that still affects us.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about working from home and what it has changed."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "This sentence meets C1 for the skill: a compact noun phrase as subject, followed by a clear effect, in one readable sentence.",
+    "c1_version": {
+      "text": "The widespread shift to working from home has blurred the line between office hours and family life.",
+      "changes": []
+    },
+    "small_things": [
+      {
+        "id": "capital",
+        "blocking": true,
+        "title": "Capital letter at the start",
+        "howToFix": "Start your first word with a capital letter."
+      }
+    ]
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.014662,
+  "cacheReadTokens": 995
+}

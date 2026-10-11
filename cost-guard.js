@@ -4,10 +4,10 @@
 const db = require("./db");
 const { AnalysisError } = require("./analyze");
 
-// Checks per user per day: task checks and Free write analyses together. Lower it for the
-// SaaS plans later. Failed calls count too, because they are paid for as well.
+// Checks per user per day: task checks, Free write analyses and rewrite feedback together.
+// Lower it for the SaaS plans later. Failed calls count too, because they are paid for as well.
 const DAILY_CHECK_LIMIT = 20;
-const CHECK_PURPOSES = ["task_check", "essay_analysis"];
+const CHECK_PURPOSES = ["task_check", "essay_analysis", "task_rewrite"];
 
 // ai_calls.created_at is SQLite's datetime('now'): UTC, as "YYYY-MM-DD HH:MM:SS".
 // This turns a moment into the same format, so the two can be compared as text.

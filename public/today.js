@@ -388,11 +388,12 @@ function judgedPoints(result) {
   return points;
 }
 
-// The other issues, by their plain titles (never the pattern id).
+// The other issues, by their plain titles (never the pattern id). "correct" = the right words,
+// shown only when I ask for them.
 function otherItems(result) {
   return (Array.isArray(result.other_issues) ? result.other_issues : []).map((issue, i) => ({
     key: "o-" + i, name: issue.title || "Worth a second look", met: false, quote: issue.quote || "", why: issue.explanation || "",
-    fix: issue.how_to_fix || "", example: issue.example || "",
+    fix: issue.how_to_fix || "", example: issue.example || "", correct: issue.correct || "",
   }));
 }
 
@@ -460,8 +461,9 @@ function drawHints(body) {
   body.append(list, hintButton, status);
 }
 
-// One feedback item: a mark (open plum circle, or a small grey dot), a plain title, the
-// reason, "How to fix:" and an example on another topic.
+// One feedback item: a mark (open plum circle, or a small grey dot), a plain title, my words it
+// is about, the reason, "How to fix:", an example on another topic, and (other issues only)
+// "Show the right words".
 function drawItem(list, item, dot) {
   const node = make("li", "item");
   node.dataset.k = item.key;
@@ -470,6 +472,11 @@ function drawItem(list, item, dot) {
   mark.setAttribute("aria-hidden", "true");
   const body = make("div");
   body.append(make("h3", "", item.name));
+  if (item.quote && !item.met) {
+    const yours = make("p", "yours");
+    yours.append(make("span", "", "In your text: "), make("q", "", item.quote));
+    body.append(yours);
+  }
   if (item.why) body.append(make("p", "why", item.why));
   if (item.fix) {
     const fix = make("p", "fix");
@@ -481,12 +488,28 @@ function drawItem(list, item, dot) {
     example.append(make("span", "", "Example on another topic"), make("q", "", item.example));
     body.append(example);
   }
+  if (item.correct) drawRightWords(body, item.correct);
   if (item.hints) drawHints(body);
   node.append(mark, body);
   for (const [type, on] of [["mouseenter", true], ["mouseleave", false], ["focusin", true], ["focusout", false]]) {
     node.addEventListener(type, () => link(item.key, on));
   }
   list.append(node);
+}
+
+// "Show the right words": the right form of my words, only when I ask (I try first).
+function drawRightWords(body, correct) {
+  const show = button("Show the right words", "words-btn");
+  const words = make("p", "right-words");
+  words.append(make("span", "", "Right words: "), make("q", "", correct));
+  words.hidden = true;
+  words.tabIndex = -1;
+  show.addEventListener("click", () => {
+    show.hidden = true;
+    words.hidden = false;
+    words.focus(); // the button is gone, so keep the keyboard on the words
+  });
+  body.append(show, words);
 }
 
 // A labelled group of items ("Fix these first", "Also check").
@@ -579,8 +602,9 @@ function hasPhrase(text, phrase) {
 }
 
 // "Rewrite it yourself": after seeing the C1 version, I write my text again with the changes.
-// Code (no AI, free) ticks each numbered change that is now in my rewrite. Practice only:
-// nothing is saved and it never changes my progress.
+// "Check my rewrite": code (no AI, free) ticks each numbered change that is now in my rewrite,
+// then the small model gives two short lines: what works, and what still needs work.
+// Practice only: nothing is saved and it never changes my progress.
 function drawRewrite(changes, mine, list) {
   const box = make("div", "rewrite");
   const open = button("Rewrite it yourself", "btn quiet");
@@ -592,19 +616,22 @@ function drawRewrite(changes, mine, list) {
   text.id = "rewrite-text";
   text.rows = 3;
   text.value = mine;
-  const compare = button("Compare with the changes", "btn");
+  const compare = button("Check my rewrite", "btn");
   const status = make("p", "rewrite-status");
   status.setAttribute("role", "status");
+  const review = make("div", "rewrite-feedback");
+  review.setAttribute("aria-live", "polite");
   const row = make("div", "btns");
   row.append(compare);
-  area.append(label, text, row, status);
+  area.append(label, text, row, status, review);
+  let reviewed = null; // the text the shown feedback is about, so the same text is not sent twice
 
   open.addEventListener("click", () => {
     open.hidden = true;
     area.hidden = false;
     text.focus();
   });
-  compare.addEventListener("click", () => {
+  compare.addEventListener("click", async () => {
     const items = list.querySelectorAll(".c1-change");
     let done = 0;
     changes.forEach((change, i) => {
@@ -612,8 +639,33 @@ function drawRewrite(changes, mine, list) {
       if (ok) done += 1;
       items[i].classList.toggle("done", ok);
     });
-    if (done === changes.length) status.textContent = "All " + changes.length + " changes are in. Well done.";
+    if (done === changes.length) status.textContent = "All " + changes.length + " changes are in.";
     else status.textContent = done + " of " + changes.length + " changes are in. The ticked ones are done; look again at the others.";
+
+    const rewrite = text.value.replace(/s+/g, " ").trim();
+    if (rewrite === reviewed) return; // the feedback on screen is already about this text
+    if (rewrite === "" || rewrite === mine.replace(/s+/g, " ").trim()) {
+      review.textContent = "";
+      review.append(make("p", "small", "Change something in your text first, then check it."));
+      return;
+    }
+    compare.disabled = true;
+    compare.textContent = "Reading your rewrite...";
+    review.textContent = "";
+    try {
+      const data = await api("/api/today/rewrite", { taskId, text: text.value });
+      const good = make("p");
+      good.append(make("b", "", "What works: "), data.good);
+      const fix = make("p");
+      fix.append(make("b", "", "Still to fix: "), data.fix || "Nothing important. Well done.");
+      review.append(good, fix);
+      reviewed = rewrite;
+    } catch (error) {
+      review.append(make("p", "small", error.message));
+    } finally {
+      compare.disabled = false;
+      compare.textContent = "Check my rewrite";
+    }
   });
   box.append(open, area);
   return box;

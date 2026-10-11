@@ -10,6 +10,7 @@ const { ACCURACY_ID } = require("./ladder");
 
 const MAX_OTHER_ISSUES = 2; // feedback is about the skill first, plus at most this many other issues
 const MAX_C1_CHANGES = 4; // the C1 version explains at most this many changes
+const MAX_CORRECT_WORDS = 8; // the right words for an other issue: just the quoted part, fixed
 const PHRASE_USES = ["correct", "wrong", "not_used"]; // how a found word bank phrase was used
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
@@ -40,9 +41,11 @@ Return:
 - other_issues: at most ${MAX_OTHER_ISSUES} other important problems that the checklist does not already cover (for example a grammar mistake a reader would notice), most important first. Each with:
   - pattern: its mistake tag (for the records only, never shown).
   - title: 2 to 5 plain words naming the problem, like "Missing comma" or "Wrong word form".
-  - quote: the exact quote.
-  - explanation: ONE sentence of at most 20 words saying what is wrong.
-  - how_to_fix and example: as for a "not_yet" verdict.
+  - quote: the exact quote: just the words with the problem (for a spelling slip, the misspelled word; for a wrong word pairing, the pairing).
+  - explanation: ONE sentence of at most 20 words saying exactly what is wrong with the quoted words, naming them (like "'bussiness' is spelled with one 's' too many." or "We do not 'fall into' a dilemma in English."). Never vague ("this word", "one letter").
+  - how_to_fix: ONE plain sentence saying what to do with these exact words. Never send the learner to a dictionary or another tool.
+  - example: as for a "not_yet" verdict, but leave it empty ("") when an example on another topic would not help, like a spelling slip.
+  - correct: the right form of the quoted words only, at most ${MAX_CORRECT_WORDS} words (like "business" or "face a dilemma"). The learner only sees it when they ask for it.
   Leave the list empty when there is nothing important. Do NOT report a missing capital letter at the start, spacing, or a missing full stop at the end: code checks those.
 - mistakes: EVERY mistake you can tag, each with its tag and the full sentence it appears in. These are saved quietly for the learner's records. Leave out capitals at the start, spacing and the final full stop here too.
 - correct_uses: sentences where the learner got one of the patterns below RIGHT in a spot where a learner could easily get it wrong, each with its tag and the full sentence. At most 2 per pattern. Be strict: only clear, non-trivial cases. An empty list is fine.
@@ -67,7 +70,7 @@ ${correctUseList}
 
 Hard rules:
 1. Quotes must be copied from the writing exactly, character for character. Never change, shorten or fix them. "evidence", "quote" and "from" are the smallest span that shows the point. "sentence" is the full sentence.
-2. Outside c1_version and word_upgrade, NEVER write a corrected version of any part of the writing, and never give replacement wording for the learner's words. Say what to do, and show it on another topic in "example". word_upgrade gives one word only, never a rewritten sentence.
+2. Outside c1_version, word_upgrade and the "correct" of other_issues, NEVER write a corrected version of any part of the writing, and never give replacement wording for the learner's words. Say what to do, and show it on another topic in "example". word_upgrade gives one word only, never a rewritten sentence.
 3. Judge only what each item describes. Do not fail a checklist item because of a problem that belongs to another item, to the accuracy line or to on_topic.
 4. Do not judge the length. Code checks the word count.
 5. Do not flag natural English. Choices a fluent writer could make are not mistakes. Do not invent mistakes to fill the lists.
@@ -144,8 +147,9 @@ function buildTaskSchema(skill) {
             explanation: { type: "string" },
             how_to_fix: { type: "string" },
             example: { type: "string" },
+            correct: { type: "string" },
           },
-          required: ["pattern", "title", "quote", "explanation", "how_to_fix", "example"],
+          required: ["pattern", "title", "quote", "explanation", "how_to_fix", "example", "correct"],
           additionalProperties: false,
         },
       },
@@ -226,4 +230,4 @@ function buildTaskSchema(skill) {
   };
 }
 
-module.exports = { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema, MAX_OTHER_ISSUES, MAX_C1_CHANGES, PHRASE_USES };
+module.exports = { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema, MAX_OTHER_ISSUES, MAX_C1_CHANGES, MAX_CORRECT_WORDS, PHRASE_USES };

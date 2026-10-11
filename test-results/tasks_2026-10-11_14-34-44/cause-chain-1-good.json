@@ -1,0 +1,66 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "chain",
+        "verdict": "met",
+        "evidence": "residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions",
+        "reason": "Trees cool the streets, cooling cuts air conditioning use, and that lowers bills and emissions: three linked steps.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "varied",
+        "verdict": "met",
+        "evidence": "As a result, residents rely less on air conditioning, which in turn reduces",
+        "reason": "You use 'When', 'As a result' and 'which in turn' as different links, not just 'because' and 'so'.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "logical",
+        "verdict": "met",
+        "evidence": "summer temperatures in those streets fall noticeably. As a result, residents rely less on air conditioning",
+        "reason": "Each step follows naturally: cooler streets mean less need for air conditioning, which means lower costs and emissions.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "which in turn reduces both their energy bills and the city's carbon emissions",
+        "reason": "Grammar is controlled throughout, with correct agreement, articles and word order, and no errors that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The writing clearly explains what happens when a city plants more trees along its streets."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "wrong_preposition",
+        "sentence": "As a result, residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "When a city plants more trees along its streets, summer temperatures in those streets fall noticeably."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your writing meets C1 here: it links three steps logically and uses varied linking phrases such as 'as a result' and 'which in turn'.",
+    "c1_version": {
+      "text": "When a city plants more trees along its streets, summer temperatures in those streets fall noticeably. As a result, residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0166276,
+  "cacheReadTokens": 1008
+}

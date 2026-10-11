@@ -130,7 +130,9 @@ test("the schema and the prompt ask for phrase uses and at most one word upgrade
   assert.deepStrictEqual(schema.properties.word_upgrade.items.required, ["from", "to", "meaning"]);
   const system = buildTaskSystemPrompt(curriculum, skill, stage);
   assert.ok(system.includes("word_upgrade: at most ONE"));
-  assert.ok(system.includes("Outside c1_version and word_upgrade, NEVER write a corrected version"));
+  assert.ok(system.includes('Outside c1_version, word_upgrade and the "correct" of other_issues, NEVER write a corrected version'));
+  // Other issues also carry their right words (shown only when I ask).
+  assert.ok(schema.properties.other_issues.items.required.includes("correct"));
 });
 
 test("the schema only allows this skill's checklist ids and accuracy", () => {
@@ -371,6 +373,20 @@ test("tidy: a broken word upgrade is dropped, the rest of the check is kept", ()
     assert.strictEqual(notes.length, 1);
     assert.strictEqual(answer.verdicts.length, 4);
   }
+});
+
+test("tidy: an other issue keeps short right words, and loses long, unchanged or missing ones", () => {
+  const issue = { pattern: "missing_article", title: "Missing small word", quote: "in a large city", explanation: "Test.", how_to_fix: "Add a word.", example: "" };
+  const answer = goodAnswer();
+  answer.other_issues = [
+    { ...issue, correct: "  in one  large city " }, // kept, spaces tidied
+    { ...issue, correct: "in a large city that is full of people who live there" }, // too long
+    { ...issue, correct: "In a large city" }, // the same as the quote
+    { ...issue }, // missing
+  ];
+  const notes = tidyTaskCheck(answer, text);
+  assert.deepStrictEqual(answer.other_issues.map((i) => i.correct), ["in one large city", "", "", ""]);
+  assert.strictEqual(notes.length, 2);
 });
 
 test("tidy: an answer without phrase uses or a word upgrade gets empty lists", () => {

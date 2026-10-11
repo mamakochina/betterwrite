@@ -1,0 +1,96 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "City life may, to some extent, makes people more stressed than people who lives in the countryside",
+        "reason": "The sentence makes one clear comparison: city life leads to more stress than country life.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "The words 'may' and 'to some extent' soften the claim so it fits what evidence can support.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "There are two hedges, so the claim is careful but still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "not_yet",
+        "evidence": "makes",
+        "reason": "The verb after 'may' has a wrong ending, and 'who lives' does not match 'people'.",
+        "how_to_fix": "Check each verb: after 'may' use the plain verb, and make verbs match plural subjects.",
+        "example": "A coach may ask players who train late to rest."
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence compares stress levels between city life and country life, which is the task topic."
+    },
+    "other_issues": [
+      {
+        "pattern": "other",
+        "title": "Wrong verb after 'may'",
+        "quote": "makes",
+        "explanation": "After 'may', the verb 'makes' must stay in its plain form with no 's' ending.",
+        "how_to_fix": "Take the 's' off 'makes' because 'may' already carries the meaning.",
+        "example": "Heavy rain may cause delays on the roads.",
+        "correct": "make"
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "title": "Verb does not match subject",
+        "quote": "who lives",
+        "explanation": "'who' here points to 'people', which is plural, so 'lives' needs the plural form.",
+        "how_to_fix": "Change 'lives' to the plural form that matches 'people'.",
+        "example": "Farmers who grow rice often rise before dawn.",
+        "correct": "who live"
+      }
+    ],
+    "mistakes": [
+      {
+        "pattern": "other",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      }
+    ],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your claim and hedging work well, but two verb forms need fixing before the accuracy is at C1.",
+    "c1_version": {
+      "text": "City life may, to some extent, make people more stressed than people who live in the countryside.",
+      "changes": [
+        {
+          "from": "makes people",
+          "to": "make people",
+          "why": "After 'may', the verb stays in its plain form without 's'."
+        },
+        {
+          "from": "who lives",
+          "to": "who live",
+          "why": "'People' is plural, so the verb needs the plural form."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.021513900000000002,
+  "cacheReadTokens": 1137
+}

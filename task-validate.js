@@ -5,12 +5,13 @@
 // - validateTaskCheck() returns a list of problems. Any problem rejects the whole answer
 //   (it would make the verdict wrong or unreadable). An empty list means the answer is valid.
 // - tidyTaskCheck() fixes smaller problems instead of rejecting: it removes an example that
-//   shares content words with my writing, and drops a broken C1 version. The rest of the
+//   shares content words with my writing, a broken "correct" of an other issue, and drops a
+//   broken C1 version. The rest of the
 //   check is still shown. It returns what it removed, so the server can log why.
 const { squash, isNonEmptyString } = require("./validate");
 const { PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { ACCURACY_ID } = require("./ladder");
-const { MAX_OTHER_ISSUES, MAX_C1_CHANGES, PHRASE_USES } = require("./task-prompt");
+const { MAX_OTHER_ISSUES, MAX_C1_CHANGES, MAX_CORRECT_WORDS, PHRASE_USES } = require("./task-prompt");
 
 const MAX_UPGRADE_WORDS = 4; // the C1 word of a word upgrade is a word or a short phrase, never a sentence
 
@@ -160,6 +161,8 @@ function validateC1Version(c1, text) {
 // removed and why (empty when nothing was). Run it after validateTaskCheck().
 // - "met" verdicts keep no how_to_fix or example.
 // - An example that shares content words with my writing is removed (it must be on another topic).
+// - An other issue's "correct" (the right words, shown when I ask) is kept only when it is short
+//   and really different from the quote; otherwise it becomes "" and the page shows no button.
 // - A broken C1 version is dropped (set to null): the check is still shown without it.
 // - Phrase uses are kept only for the word bank phrases code sent (bankPhrases), and the word
 //   upgrade only when its "from" is in my writing (missing lists become empty).
@@ -182,7 +185,10 @@ function tidyTaskCheck(result, text, bankPhrases = []) {
       clearExample(v, "verdicts[" + i + "]");
     }
   });
-  result.other_issues.forEach((issue, i) => clearExample(issue, "other_issues[" + i + "]"));
+  result.other_issues.forEach((issue, i) => {
+    clearExample(issue, "other_issues[" + i + "]");
+    issue.correct = tidyCorrect(issue, notes, "other_issues[" + i + "]");
+  });
 
   const c1Problems = validateC1Version(result.c1_version, text);
   if (c1Problems.length > 0) {
@@ -193,6 +199,17 @@ function tidyTaskCheck(result, text, bankPhrases = []) {
   result.phrase_uses = tidyPhraseUses(result.phrase_uses, bankPhrases, notes);
   result.word_upgrade = tidyWordUpgrade(result.word_upgrade, text, notes);
   return notes;
+}
+
+// The right words for an other issue: at most MAX_CORRECT_WORDS words, not the same as the quote.
+function tidyCorrect(issue, notes, label) {
+  if (!isNonEmptyString(issue.correct)) return "";
+  const correct = issue.correct.trim().replace(/\s+/g, " ");
+  if (correct.split(" ").length > MAX_CORRECT_WORDS || normal(correct) === normal(issue.quote)) {
+    notes.push(label + ": correct dropped: " + JSON.stringify(issue.correct));
+    return "";
+  }
+  return correct;
 }
 
 // The phrase uses, kept only for phrases code sent (bankPhrases), once each, with a known use.

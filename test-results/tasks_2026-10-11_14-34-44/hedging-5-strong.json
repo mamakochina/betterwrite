@@ -1,0 +1,57 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "Language-learning apps may help many beginners build a daily habit, although they seem less effective for learners who want to speak with confidence",
+        "reason": "It gives one clear general opinion: apps suit habit building more than confident speaking.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may help",
+        "reason": "The modal 'may' and the verb 'seem' soften both parts of the claim naturally.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "they seem less effective",
+        "reason": "There are only two hedges, 'may' and 'seem', so the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Language-learning apps may help many beginners build a daily habit",
+        "reason": "Grammar is controlled throughout, with correct agreement, articles and linking.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is a general claim about how well apps work for learning languages."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "This sentence meets C1 for hedging: it makes a clear claim and softens it with just two well-chosen hedges.",
+    "c1_version": {
+      "text": "Language-learning apps may help many beginners build a daily habit, although they seem less effective for learners who want to speak with confidence.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0157,
+  "cacheReadTokens": 1005
+}

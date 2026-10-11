@@ -5,6 +5,7 @@
 //   POST /api/today/check  -> checks one try with the AI, saves it, says if it is a pass
 //   POST /api/today/hint   -> one hint (small model) for the first "not yet" item of a task
 //   POST /api/today/reveal -> "Show me a C1 version": closes the task and sends its C1 version (no AI)
+//   POST /api/today/rewrite -> two short lines (small model) about my rewrite after the C1 version
 // GET /api/today also sends "words": my saved phrases and up to 2 "try to use" phrases.
 // Code decides what a check means (pass, secure, tries left, what comes next) and which item
 // gets the hints. The AI only judges and words the hints.
@@ -17,9 +18,10 @@
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, ACCURACY_ID } = require("./ladder");
-const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canPractise, MAX_TRIES_PER_TASK } = require("./today");
+const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, MAX_TRIES_PER_TASK } = require("./today");
 const { saveAttempt, getAttempts, saveReveal, savePractice } = require("./task-store");
 const { getTaskHint } = require("./task-hint");
+const { getRewriteFeedback } = require("./task-rewrite");
 const { saveTaskEvents } = require("./ledger-store");
 const { checkDailyLimit } = require("./cost-guard");
 const { squash } = require("./validate");
@@ -226,11 +228,37 @@ function reveal(body) {
   return { taskId: body.taskId, c1Version: last.result.c1_version, closed };
 }
 
+// POST /api/today/rewrite { taskId, text } -> { good, fix }
+// "Rewrite it yourself": brief feedback on my rewrite, only once I may see the C1 version of the
+// newest try. Practice only: nothing is saved except the cost, and it never changes my progress.
+// It counts toward the daily check limit, like a check.
+async function rewrite(body, curriculum, ai) {
+  const attempts = getAttempts(USER_ID);
+  const tries = attempts.filter((a) => a.taskId === body.taskId);
+  if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
+  const last = tries[tries.length - 1];
+  if (!hasC1(last.result) || !canSeeC1(taskState(attempts, body.taskId))) {
+    throw new AnalysisError("Rewriting comes after you have seen the C1 version.", 409);
+  }
+  checkDailyLimit(USER_ID);
+  const skill = findSkill(curriculum, last.skillId);
+  const c1 = last.result.c1_version;
+  return getRewriteFeedback(ai.askModel, {
+    skillTitle: skill.title,
+    canDo: skill.canDo,
+    original: last.text,
+    c1Text: c1.text,
+    changes: Array.isArray(c1.changes) ? c1.changes : [],
+    rewrite: body.text,
+  });
+}
+
 const POST_ROUTES = {
   "/api/today/topic": changeTopic,
   "/api/today/check": check,
   "/api/today/hint": hint,
   "/api/today/reveal": reveal,
+  "/api/today/rewrite": rewrite,
 };
 
 // Returns true if the request was for one of our routes (and has been answered).

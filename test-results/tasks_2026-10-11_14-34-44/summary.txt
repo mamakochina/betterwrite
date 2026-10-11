@@ -1,0 +1,17 @@
+cause-chain-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0166 | cached tokens read: 1008
+cause-chain-2-weak | expected not yet (varied) | got not yet (chain, varied) | OK | C1 version: 2 changes | upgrade: get -> earn | $0.0225 | cached tokens read: 1156
+controlling-idea-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0205 | cached tokens read: 1173
+controlling-idea-2-weak | expected not yet (topic-sentence, unity) | got not yet (topic-sentence, unity, on_topic) | OK | C1 version: 4 changes | upgrade: better -> well-paid | $0.0353 | cached tokens read: 1827
+hedging-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0152 | cached tokens read: 960
+hedging-2-no-hedge | expected not yet (hedged) | got not yet (hedged) | OK | C1 version: 2 changes | no upgrade | $0.0185 | cached tokens read: 1101
+hedging-3-overhedged | expected not yet (not-overhedged) | got not yet (not-overhedged) | OK | C1 version: 3 changes | no upgrade | $0.0192 | cached tokens read: 1095
+hedging-4-grammar | expected not yet (accuracy) | got not yet (accuracy) | OK | C1 version: 2 changes | no upgrade | $0.0215 | cached tokens read: 1137
+hedging-5-strong | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0157 | cached tokens read: 1005
+hedging-6-phrase-wrong | expected not yet (accuracy) | got not yet (accuracy) | OK | C1 version: 1 change | upgrade: harder -> more challenging | $0.0200 | cached tokens read: 1115
+noun-phrase-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0159 | cached tokens read: 977
+noun-phrase-2-weak | expected not yet (noun-phrase) | got not yet (noun-phrase, says-something) | OK | C1 version: 2 changes | upgrade: a lot of -> large quantities of | $0.0222 | cached tokens read: 1202
+noun-phrase-3-off-topic | expected not yet (on_topic) | got not yet (on_topic) | OK | C1 version: 1 change | no upgrade | $0.0175 | cached tokens read: 1060
+noun-phrase-4-lowercase | expected not yet (small:capital) | got not yet (small:capital) | OK | C1 version: 0 changes | no upgrade | $0.0147 | cached tokens read: 995
+
+14 of 14 as expected.
+Total cost (estimate): $0.275

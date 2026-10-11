@@ -229,6 +229,10 @@ test("a reveal closes the task: no more checks or hints, and the skill comes bac
   assert.strictEqual(first.data.result.c1_version, undefined);
   const id = first.data.taskId;
 
+  // Rewrite feedback only comes once the C1 version may be seen.
+  const early = await post("/api/today/rewrite", { taskId: id, text: "My new version of it." });
+  assert.strictEqual(early.status, 409);
+
   const shown = await post("/api/today/reveal", { taskId: id });
   assert.strictEqual(shown.status, 200);
   assert.deepStrictEqual(shown.data, { taskId: id, c1Version: { text: coachVersion(WEAK), changes: [] }, closed: true });
@@ -240,6 +244,27 @@ test("a reveal closes the task: no more checks or hints, and the skill comes bac
   assert.match(again.data.error, /seen the C1 version/);
   assert.strictEqual((await post("/api/today/hint", { taskId: id, rung: 1 })).status, 409);
   assert.strictEqual(apiCalls, callsBefore);
+
+  // "Rewrite it yourself": brief feedback from the small model. Empty text, the checked text
+  // or an unknown task get no AI call. Nothing is saved: no try, no ledger event.
+  const asked = [];
+  ai.askModel = async (request) => {
+    asked.push(request);
+    return { good: " You now name the shops. ", fix: "" };
+  };
+  const counts = () => ["task_attempts", "events"].map((t) => db.prepare("SELECT COUNT(*) AS n FROM " + t).get().n);
+  const before = counts();
+  assert.strictEqual((await post("/api/today/rewrite", { taskId: id, text: "  " })).status, 400);
+  assert.strictEqual((await post("/api/today/rewrite", { taskId: id, text: WEAK + "\n" })).status, 400);
+  assert.strictEqual((await post("/api/today/rewrite", { taskId: "nope", text: "Anything new." })).status, 400);
+  assert.strictEqual(asked.length, 0);
+  const feedback = await post("/api/today/rewrite", { taskId: id, text: "Online shopping has forced small shops to close." });
+  assert.strictEqual(feedback.status, 200);
+  assert.deepStrictEqual(feedback.data, { good: "You now name the shops.", fix: "" });
+  assert.strictEqual(asked[0].purpose, "task_rewrite");
+  assert.ok(asked[0].user.includes("<rewrite>\nOnline shopping has forced small shops to close.\n</rewrite>"));
+  assert.ok(asked[0].user.includes(coachVersion(WEAK)));
+  assert.deepStrictEqual(counts(), before);
 
   // The same skill, as a new task, on another topic. The revealed task stays not passed.
   const next = await get("/api/today");
