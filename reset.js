@@ -1,0 +1,38 @@
+// "Start fresh": deletes all of one user's learning data, so the app is like a first launch.
+// Kept on purpose: the AI cost log (ai_calls). It is a record of money really spent, and the
+// daily check limit counts it, so a reset must not hide costs or give extra checks.
+const db = require("./db");
+
+// The tables a reset empties for this user. phrase_uses comes before word_bank,
+// because each phrase use points to a row in word_bank.
+const TABLES = [
+  "events", // the ledger
+  "warmups",
+  "analyses", // Free write bands (progress page)
+  "task_attempts",
+  "task_reveals",
+  "task_practice",
+  "phrase_uses",
+  "word_bank",
+  "own_topic_words",
+  "profile", // no profile = the setup screen shows again
+];
+
+// Deletes everything in TABLES for this user, all or nothing (one transaction).
+// Returns how many rows were deleted from each table.
+function resetUserData(userId) {
+  const deleted = {};
+  db.exec("BEGIN");
+  try {
+    for (const table of TABLES) {
+      deleted[table] = Number(db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId).changes);
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+  return deleted;
+}
+
+module.exports = { resetUserData, TABLES };

@@ -55,9 +55,19 @@
       </dl>
       <p class="cost-note" id="cost-note">Estimates, worked out from the price list in config.js. Task checks and Free write analyses count as checks.</p>
     </section>
+
+    <section aria-labelledby="reset-title">
+      <h2 id="reset-title">Start fresh</h2>
+      <p class="cost-note">Deletes your ladder progress, task writing, ledger, warm-ups, Free write bands, word bank and setup, so the app starts again like the first time. The AI cost log is kept. This cannot be undone.</p>
+      <div class="btns reset-btns">
+        <button type="button" class="secondary" id="reset-button">Reset all my data</button>
+      </div>
+      <p id="reset-message" class="form-message" aria-live="polite"></p>
+    </section>
   </main>
 
   <script src="profile-form.js"></script>
   <script src="costs.js"></script>
+  <script src="reset.js"></script>
 </body>
 </html>

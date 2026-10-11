@@ -23,6 +23,7 @@ const { checkTask } = require("./task-check");
 const { handleTodayRoute } = require("./today-routes");
 const { handleWordBankRoute } = require("./word-bank-routes");
 const { checkDailyLimit, costSummary } = require("./cost-guard");
+const { resetUserData } = require("./reset");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
 const ai = { analyze: analyzeEssay, askModel: askSmallModel, writeTopic, checkTask: (input) => checkTask(input) };
@@ -204,6 +205,19 @@ function handleRequest(request, response) {
   // GET /api/costs: today's and this month's AI cost, and today's checks (Settings page).
   if (request.method === "GET" && urlPath === "/api/costs") {
     sendJson(response, 200, costSummary(USER_ID));
+    return;
+  }
+
+  // POST /api/reset: deletes all my learning data ("Start fresh" on the Settings page).
+  if (request.method === "POST" && urlPath === "/api/reset") {
+    try {
+      resetUserData(USER_ID);
+      topicCache.clear(); // blueprint topics belong to the old data
+      sendJson(response, 200, { ok: true });
+    } catch (error) {
+      console.error("Could not reset the data:", error);
+      sendJson(response, 500, { error: "Could not reset your data. Nothing was deleted. Check the server window." });
+    }
     return;
   }
 

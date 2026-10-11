@@ -698,6 +698,7 @@ input[type="file"] {
 .costs dt { font-size: 13px; color: var(--pencil); }
 .costs dd { margin: 0; font-family: var(--text); font-size: 22px; font-variant-numeric: tabular-nums; }
 .cost-note { font-size: 13px; color: var(--pencil); margin: 8px 0 0; max-width: 70ch; }
+.reset-btns { margin-top: 12px; }
 
 /* =====================================================================
    Today page: one column, the same order on every screen:
