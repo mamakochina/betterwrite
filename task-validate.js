@@ -1,10 +1,50 @@
 // Checks the AI's answer to a task check against our rules. Never trusts the AI.
-// validateTaskCheck returns a list of problems. An empty list means the answer is valid.
 // The schema in task-prompt.js already fixes the shape; these checks catch what a schema can't.
+//
+// Two kinds of checks:
+// - validateTaskCheck() returns a list of problems. Any problem rejects the whole answer
+//   (it would make the verdict wrong or unreadable). An empty list means the answer is valid.
+// - tidyTaskCheck() fixes smaller problems instead of rejecting: it removes an example that
+//   shares content words with my writing, and drops a broken C1 version. The rest of the
+//   check is still shown. It returns what it removed, so the server can log why.
 const { squash, isNonEmptyString } = require("./validate");
 const { PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { ACCURACY_ID } = require("./ladder");
-const { MAX_OTHER_ISSUES } = require("./task-prompt");
+const { MAX_OTHER_ISSUES, MAX_C1_CHANGES } = require("./task-prompt");
+
+// Small everyday words that do not count as "content words" when an example is compared
+// with my writing. Everything else of 3 letters or more counts.
+const FUNCTION_WORDS = new Set(
+  (
+    "a an the and or but if so as at by for from in into of on onto to with without about above after before " +
+    "between through during under over up down out off than then that this these those there here it its " +
+    "they them their we us our you your he him his she her me my is am are was were be been being have has " +
+    "had do does did can could may might must shall should will would not no nor all any both each few more " +
+    "most other some such only own same too very just also what which who whom whose when where why how " +
+    "because while although though since until unless whether yet even ever often many much one lot lots"
+  ).split(" ")
+);
+
+// A word without simple endings, so "workers", "worked" and "working" all match "work".
+function stem(word) {
+  let w = word.replace(/'s$/, "");
+  if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
+  if (w.length > 5 && w.endsWith("ing")) w = w.slice(0, -3);
+  else if (w.length > 4 && w.endsWith("ed")) w = w.slice(0, -2);
+  else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
+  return w.endsWith("e") && w.length > 3 ? w.slice(0, -1) : w;
+}
+
+function contentWords(text) {
+  const words = text.toLowerCase().match(/[a-z']+/g) || [];
+  return new Set(words.filter((w) => w.length >= 3 && !FUNCTION_WORDS.has(w)).map(stem));
+}
+
+// The content words an example shares with my writing (an empty list = a truly different topic).
+function sharedContentWords(example, writing) {
+  const mine = contentWords(writing);
+  return [...contentWords(example)].filter((w) => mine.has(w));
+}
 
 // Adds a problem when "value" is not a non-empty piece of my writing.
 function checkQuote(value, writing, label, problems) {
@@ -46,10 +86,20 @@ function validateTaskCheck(result, skill, text) {
       if (!v || (v.verdict !== "met" && v.verdict !== "not_yet")) problems.push(label + ': verdict must be "met" or "not_yet".');
       checkQuote(v && v.evidence, writing, label + ": evidence", problems);
       if (!v || !isNonEmptyString(v.reason)) problems.push(label + ": reason is missing.");
+      // A "not yet" must say what to do. (A missing example is allowed: tidyTaskCheck may drop it anyway.)
+      if (v && v.verdict === "not_yet" && !isNonEmptyString(v.how_to_fix)) problems.push(label + ": how_to_fix is missing.");
     });
     for (const id of neededIds) {
       if (!seen.has(id)) problems.push("verdicts: no verdict for " + id + ".");
     }
+  }
+
+  // On topic counts toward the pass, so it must be there.
+  const onTopic = result.on_topic;
+  if (!onTopic || (onTopic.verdict !== "met" && onTopic.verdict !== "not_yet")) {
+    problems.push('on_topic: verdict must be "met" or "not_yet".');
+  } else if (!isNonEmptyString(onTopic.reason)) {
+    problems.push("on_topic: reason is missing.");
   }
 
   if (!Array.isArray(result.other_issues) || result.other_issues.length > MAX_OTHER_ISSUES) {
@@ -58,8 +108,10 @@ function validateTaskCheck(result, skill, text) {
     result.other_issues.forEach((issue, i) => {
       const label = "other_issues[" + i + "]";
       if (!issue || !PATTERN_IDS.includes(issue.pattern)) problems.push(label + ": unknown pattern tag.");
+      if (!issue || !isNonEmptyString(issue.title)) problems.push(label + ": title is missing.");
       checkQuote(issue && issue.quote, writing, label + ": quote", problems);
       if (!issue || !isNonEmptyString(issue.explanation)) problems.push(label + ": explanation is missing.");
+      if (!issue || !isNonEmptyString(issue.how_to_fix)) problems.push(label + ": how_to_fix is missing.");
     });
   }
 
@@ -71,4 +123,61 @@ function validateTaskCheck(result, skill, text) {
   return problems;
 }
 
-module.exports = { validateTaskCheck };
+// Checks the C1 version: { text, changes: [{ from, to, why }] }. Returns a list of problems.
+// Every "from" must be in my writing and every "to" in the C1 text.
+function validateC1Version(c1, text) {
+  if (typeof c1 !== "object" || c1 === null || Array.isArray(c1)) return ["c1_version is not an object."];
+  const problems = [];
+  if (!isNonEmptyString(c1.text)) problems.push("c1_version: text is empty.");
+  if (!Array.isArray(c1.changes)) {
+    problems.push("c1_version: changes must be a list.");
+    return problems;
+  }
+  if (c1.changes.length > MAX_C1_CHANGES) problems.push("c1_version: more than " + MAX_C1_CHANGES + " changes.");
+  const writing = squash(text);
+  const better = isNonEmptyString(c1.text) ? squash(c1.text) : "";
+  c1.changes.forEach((change, i) => {
+    const label = "c1_version.changes[" + i + "]";
+    checkQuote(change && change.from, writing, label + ": from", problems);
+    if (!change || !isNonEmptyString(change.to)) problems.push(label + ": to is missing.");
+    else if (!better.includes(squash(change.to))) problems.push(label + ": to is not in the C1 text: " + JSON.stringify(change.to));
+    if (!change || !isNonEmptyString(change.why)) problems.push(label + ": why is missing.");
+  });
+  return problems;
+}
+
+// Fixes the small things in a valid answer, in place. Returns a list of notes saying what was
+// removed and why (empty when nothing was). Run it after validateTaskCheck().
+// - "met" verdicts keep no how_to_fix or example.
+// - An example that shares content words with my writing is removed (it must be on another topic).
+// - A broken C1 version is dropped (set to null): the check is still shown without it.
+function tidyTaskCheck(result, text) {
+  const notes = [];
+  const clearExample = (entry, label) => {
+    if (!isNonEmptyString(entry.example)) return;
+    const shared = sharedContentWords(entry.example, text);
+    if (shared.length > 0) {
+      notes.push(label + ": example removed, it shares words with the writing: " + shared.join(", "));
+      entry.example = "";
+    }
+  };
+
+  result.verdicts.forEach((v, i) => {
+    if (v.verdict === "met") {
+      v.how_to_fix = "";
+      v.example = "";
+    } else {
+      clearExample(v, "verdicts[" + i + "]");
+    }
+  });
+  result.other_issues.forEach((issue, i) => clearExample(issue, "other_issues[" + i + "]"));
+
+  const c1Problems = validateC1Version(result.c1_version, text);
+  if (c1Problems.length > 0) {
+    notes.push("c1_version dropped: " + c1Problems.join(" "));
+    result.c1_version = null;
+  }
+  return notes;
+}
+
+module.exports = { validateTaskCheck, validateC1Version, tidyTaskCheck, sharedContentWords };

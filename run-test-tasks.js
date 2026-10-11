@@ -3,8 +3,10 @@
 // Each run makes a new dated folder in "test-results" (tasks_<date-time>), so you can compare runs.
 // This costs real money (about a cent per answer), so it only runs when you ask.
 //
-// Each .json file in test-tasks is one answer: { skill, topic, expect, why, text }.
-// expect is "pass", or the list of checklist ids (or "accuracy") that should be "not yet".
+// Each .json file in test-tasks is one answer: { skill, topic, expect, why, text, c1MaxChanges? }.
+// expect is "pass", or the list of what should be "not yet": checklist ids, "accuracy",
+// "on_topic", or a small thing that blocks the pass as "small:<id>" (for example "small:capital").
+// c1MaxChanges (optional): the most changes the C1 version should make (for strong answers).
 const fs = require("node:fs");
 const path = require("node:path");
 const { loadCurriculum } = require("./curriculum");
@@ -13,12 +15,36 @@ const { checkTask } = require("./task-check");
 const TASK_FOLDER = path.join(__dirname, "test-tasks");
 const RESULTS_FOLDER = path.join(__dirname, "test-results");
 
+// Everything that came back "not yet": checklist ids and accuracy, "on_topic", and the small
+// things that block the pass ("small:capital", "small:final_punctuation").
+function notYetIds(result) {
+  const ids = result.verdicts.filter((v) => v.verdict === "not_yet").map((v) => v.id);
+  if (result.on_topic && result.on_topic.verdict === "not_yet") ids.push("on_topic");
+  for (const thing of result.small_things || []) if (thing.blocking) ids.push("small:" + thing.id);
+  return ids;
+}
+
 // Compares the check with what the answer should get. Returns "OK" or "MISMATCH: why".
-function compare(expect, passed, notYet) {
-  if (expect === "pass") return passed ? "OK" : "MISMATCH: should pass";
-  if (passed) return "MISMATCH: should be not yet";
-  const missing = expect.filter((id) => !notYet.includes(id));
-  return missing.length === 0 ? "OK" : "MISMATCH: should also be not yet: " + missing.join(", ");
+function compare(answer, passed, notYet, c1) {
+  const { expect } = answer;
+  if (expect === "pass" && !passed) return "MISMATCH: should pass";
+  if (expect !== "pass" && passed) return "MISMATCH: should be not yet";
+  if (expect !== "pass") {
+    const missing = expect.filter((id) => !notYet.includes(id));
+    if (missing.length > 0) return "MISMATCH: should also be not yet: " + missing.join(", ");
+  }
+  if (answer.c1MaxChanges !== undefined) {
+    if (!c1) return "MISMATCH: no C1 version";
+    if (c1.changes.length > answer.c1MaxChanges) {
+      return "MISMATCH: the C1 version should change at most " + answer.c1MaxChanges + ", it made " + c1.changes.length;
+    }
+  }
+  return "OK";
+}
+
+// "C1 version: 2 changes", or why there is none (dropped as broken).
+function c1Line(c1) {
+  return c1 ? "C1 version: " + c1.changes.length + (c1.changes.length === 1 ? " change" : " changes") : "no C1 version (dropped)";
 }
 
 async function main() {
@@ -52,14 +78,15 @@ async function main() {
       const outcome = await checkTask({ curriculum, skill, topic: answer.topic, text: answer.text, purpose: "test_run" });
       fs.writeFileSync(path.join(runFolder, name + ".json"), JSON.stringify(outcome, null, 2));
 
-      const notYet = outcome.result.verdicts.filter((v) => v.verdict === "not_yet").map((v) => v.id);
-      const verdict = compare(answer.expect, outcome.passed, notYet);
+      const notYet = notYetIds(outcome.result);
+      const c1 = outcome.result.c1_version;
+      const verdict = compare(answer, outcome.passed, notYet, c1);
       if (verdict !== "OK") mismatches++;
       const got = outcome.passed ? "pass" : "not yet (" + notYet.join(", ") + ")";
       const expected = answer.expect === "pass" ? "pass" : "not yet (" + answer.expect.join(", ") + ")";
       const cost = outcome.costUsd === null ? "unknown cost" : "$" + outcome.costUsd.toFixed(4);
       totalCost += outcome.costUsd || 0;
-      summary.push(name + " | expected " + expected + " | got " + got + " | " + verdict + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
+      summary.push(name + " | expected " + expected + " | got " + got + " | " + verdict + " | " + c1Line(c1) + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
       console.log(verdict);
     } catch (error) {
       // Save the error too, so a failed answer is visible in the results.

@@ -17,20 +17,42 @@ function checkAnswer({ passed, tries = 1 }) {
     passDays: passed ? 1 : 0,
     secure: false,
     wordNote: null,
+    // The server keeps the C1 version back until a pass or the last try.
+    c1Available: true,
     result: {
       verdicts: [
-        { id: "noun-phrase", verdict: passed ? "met" : "not_yet", evidence: "Online shopping", reason: "The subject is a simple noun, not an idea packed into a phrase." },
-        { id: "says-something", verdict: "met", evidence: "destroys small shops", reason: "It says what the idea has changed." },
-        { id: "readable", verdict: "met", evidence: TEXT, reason: "One complete, easy sentence." },
-        { id: "accuracy", verdict: "met", evidence: "in every town", reason: "No errors a fluent reader would notice." },
+        passed
+          ? { id: "noun-phrase", verdict: "met", evidence: "Online shopping", reason: "Your subject packs a whole idea into a few words.", how_to_fix: "", example: "" }
+          : {
+              id: "noun-phrase", verdict: "not_yet", evidence: "Online shopping", reason: "Your sentence starts with a simple name for the topic, not a full idea.",
+              how_to_fix: "Put a describing word and a change in front of your topic, so the subject says what happened.",
+              example: "The steady decline of local cinemas has left many villages without a meeting place.",
+            },
+        { id: "says-something", verdict: "met", evidence: "destroys small shops", reason: "You say what the idea has changed.", how_to_fix: "", example: "" },
+        { id: "readable", verdict: "met", evidence: TEXT, reason: "One complete, easy sentence.", how_to_fix: "", example: "" },
+        { id: "accuracy", verdict: "met", evidence: "in every town", reason: "No mistakes a reader would notice.", how_to_fix: "", example: "" },
       ],
-      other_issues: passed ? [] : [{ pattern: "other", quote: "every town", explanation: "This claim is stronger than the evidence." }],
+      on_topic: { verdict: "met", reason: "You write about online shopping." },
+      other_issues: passed ? [] : [{
+        pattern: "other", title: "Claim too strong", quote: "every town", explanation: "Your claim is stronger than what most readers would accept.",
+        how_to_fix: "Make the claim smaller, so it fits what is really true.", example: "Late trains annoy many commuters in larger cities.",
+      }],
       mistakes: [],
       correct_uses: [],
       summary: passed ? "The idea is packed into a noun phrase and the effect is clear." : "The sentence still starts from a simple noun.",
+      small_things: [],
+      ...(passed || triesLeft === 0 ? { c1_version: C1_VERSION } : {}),
     },
   };
 }
+
+const C1_VERSION = {
+  text: "The rapid rise of online shopping is forcing small shops to close in many towns.",
+  changes: [
+    { from: "Online shopping", to: "The rapid rise of online shopping", why: "The subject now holds a whole idea, not just a name." },
+    { from: "destroys small shops in every town", to: "is forcing small shops to close in many towns", why: "This is more exact and does not overstate the claim." },
+  ],
+};
 
 // The setup screen is skipped once a profile exists. Checks are faked; "sent" keeps what the page sent.
 async function setUp(page, answer) {
@@ -95,12 +117,27 @@ test("not yet: highlighted evidence, notes linked to it, locked topic, then revi
 
   await expect(page.locator(".stamp-word")).toHaveText("Not yet");
   expect(sent[0]).toEqual({ skillId: "c1-noun-phrase", topic: "online shopping", text: TEXT, taskId: null });
-  await expect(page.locator(".stamp-sub")).toHaveText("3 of 4 met. Fix the open point yourself, then check again.");
+  await expect(page.locator(".stamp-sub")).toHaveText("4 of 5 met. Fix the open point yourself, then check again.");
   await expect(page.locator("#annotated")).toHaveText(TEXT);
   await expect(page.locator("#annotated mark.notyet").first()).toHaveText("Online shopping");
-  await expect(page.locator(".note")).toHaveCount(5); // 3 checklist items, accuracy, 1 other issue
+  await expect(page.locator(".note")).toHaveCount(6); // 3 checklist items, on topic, accuracy, 1 other issue
   await expect(page.locator(".note").first()).toContainText("An idea packed into a noun phrase");
+  await expect(page.locator(".note").nth(3)).toContainText("On topic");
   await expect(page.locator(".notes-label")).toHaveText("Also worth fixing");
+
+  // A not-yet note teaches: what to do, and an example on another topic.
+  const first = page.locator(".note").first();
+  await expect(first.locator(".note-fix")).toHaveText("Put a describing word and a change in front of your topic, so the subject says what happened.");
+  await expect(first.locator(".note-example")).toHaveText("Example on another topic: The steady decline of local cinemas has left many villages without a meeting place.");
+  await expect(page.locator(".note-fix")).toHaveCount(2); // met notes have none
+
+  // The other issue shows its plain title, never the pattern id.
+  await expect(page.locator(".note").last().locator(".note-name")).toHaveText("Claim too strong: not yet");
+  await expect(page.locator(".margin-verdict")).not.toContainText("Other");
+
+  // The C1 version is not on the page yet; I can ask for it.
+  await expect(page.locator(".c1-version")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Show me a C1 version" })).toBeVisible();
 
   // Focusing a note lights up its highlight.
   await page.locator(".note").first().focus();
@@ -130,6 +167,11 @@ test("meets C1: next skill or done for today", async ({ page }) => {
   await expect(page.locator(".stamp-word")).toHaveText("Meets C1");
   await expect(page.locator(".stamp-sub")).toHaveText("One more pass on another day makes this skill secure.");
   await expect(page.locator("#revise")).toBeHidden();
+  // After a pass: my writing at C1, with each change and why.
+  await expect(page.locator(".c1-version .model")).toHaveText(C1_VERSION.text);
+  await expect(page.locator(".c1-version .model mark")).toHaveText(["The rapid rise of online shopping", "is forcing small shops to close in many towns"]);
+  await expect(page.locator(".c1-change")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Show me a C1 version" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Next skill" })).toBeVisible();
   await page.getByRole("button", { name: "Done for today" }).click();
   await expect(page.locator("#rest-title")).toHaveText("Done for today");
@@ -215,7 +257,9 @@ test("the last try: the model again, no revise, no hints, then move on", async (
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
 
-  await expect(page.locator(".stamp-sub").first()).toHaveText("3 of 4 met. That was your last try, so this task stays not passed.");
+  await expect(page.locator(".stamp-sub").first()).toHaveText("4 of 5 met. That was your last try, so this task stays not passed.");
+  await expect(page.locator(".c1-version .model")).toHaveText(C1_VERSION.text);
+  await expect(page.getByRole("button", { name: "Show me a C1 version" })).toHaveCount(0);
   await expect(page.locator(".model-again .model")).toContainText("The sudden arrival of rental e-scooters");
   await expect(page.locator(".model-again .model mark").first()).toHaveText("The sudden arrival of rental e-scooters");
   await expect(page.locator("#revise")).toBeHidden();
@@ -231,6 +275,45 @@ test("the last try: the model again, no revise, no hints, then move on", async (
   await page.getByRole("button", { name: "Move on" }).click();
   await expect(page.locator("#rest-title")).toHaveText("Nothing more for today");
   await expect(page.locator("#rest-text")).toHaveText("You used every try on “Pack an idea into a noun phrase” today. It comes back tomorrow on a new topic.");
+});
+
+test("Show me a C1 version: the task closes, then Try it on a new topic", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  const asked = [];
+  await page.route("**/api/today/reveal", async (route) => {
+    asked.push(JSON.parse(route.request().postData()));
+    await route.fulfill({ json: { taskId: "task-1", c1Version: C1_VERSION, closed: true } });
+  });
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await page.getByRole("button", { name: "Show me a C1 version" }).click();
+
+  expect(asked).toEqual([{ taskId: "task-1" }]);
+  await expect(page.locator(".c1-version .model")).toHaveText(C1_VERSION.text);
+  await expect(page.locator(".c1-change").first()).toContainText("The subject now holds a whole idea");
+  // The task is closed: no revise, no hints, one main button.
+  await expect(page.locator("#revise")).toBeHidden();
+  await expect(page.locator(".hint-btn")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Show me a C1 version" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Try it on a new topic" })).toBeFocused();
+  await expectNoSideScroll(page);
+
+  await page.getByRole("button", { name: "Try it on a new topic" }).click();
+  await expect(page.locator(".margin-verdict")).toBeEmpty();
+  await expect(page.locator("#draft")).toBeVisible();
+});
+
+test("a refused reveal shows the server's message and keeps the button", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  await page.route("**/api/today/reveal", (route) => route.fulfill({ status: 409, json: { error: "There is no C1 version for this try. Check your writing again to get one." } }));
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await page.getByRole("button", { name: "Show me a C1 version" }).click();
+  await expect(page.locator(".reveal-status")).toHaveText("There is no C1 version for this try. Check your writing again to get one.");
+  await expect(page.getByRole("button", { name: "Show me a C1 version" })).toBeEnabled();
+  await expect(page.locator(".c1-version")).toHaveCount(0);
 });
 
 // Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare.

@@ -35,12 +35,6 @@ function countWords(text) {
   return words[0] === "" ? 0 : words.length;
 }
 
-// "missing_article" -> "Missing article"
-function patternName(id) {
-  const words = id.replace(/_/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
 function showMessage(text) {
   message.textContent = text || "";
 }
@@ -225,7 +219,8 @@ function updateCount() {
   count.textContent = "";
   count.append(make("b", "", String(n)), (n === 1 ? " word" : " words") + ", aim for " + min + " to " + max);
   // After the first check: which try this is (the one on screen, or the one I am writing).
-  if (taskId !== null) {
+  // Only with real numbers from the server (an old server sends none: show nothing then).
+  if (taskId !== null && Number.isInteger(tries) && Number.isInteger(page.maxTries)) {
     const now = annotated.hidden ? tries + 1 : tries;
     count.append(make("span", "count-try", "Try " + Math.min(now, page.maxTries) + " of " + page.maxTries));
   }
@@ -249,21 +244,39 @@ document.fonts.ready.then(growDraft);
 
 // ---- The check ----
 
-// One note per checklist item, then the accuracy line, in the skill's order.
+// One note per checklist item, then "on topic", then the accuracy line, then any small thing
+// that blocks the pass (a capital at the start, the full stop at the end).
+// Older saved results may lack the newer fields: a missing field is treated as empty.
 function verdictItems(result) {
   const names = new Map(page.skill.checklist.map((item) => [item.id, item.name]));
   names.set(ACCURACY_ID, "C1 accuracy");
   const order = [...page.skill.checklist.map((item) => item.id), ACCURACY_ID];
-  return order
-    .map((id) => result.verdicts.find((v) => v.id === id))
-    .filter(Boolean)
-    .map((v) => ({ key: "c-" + v.id, name: names.get(v.id), met: v.verdict === "met", quote: v.evidence, why: v.reason }));
+  const item = (v) => ({
+    key: "c-" + v.id, name: names.get(v.id), met: v.verdict === "met", quote: v.evidence, why: v.reason,
+    fix: v.how_to_fix, example: v.example,
+  });
+  const verdicts = order.map((id) => (result.verdicts || []).find((v) => v.id === id)).filter(Boolean);
+  const items = verdicts.filter((v) => v.id !== ACCURACY_ID).map(item);
+  if (result.on_topic) {
+    items.push({ key: "topic", name: "On topic", met: result.on_topic.verdict === "met", quote: "", why: result.on_topic.reason });
+  }
+  items.push(...verdicts.filter((v) => v.id === ACCURACY_ID).map(item));
+  for (const thing of smallThings(result).filter((t) => t.blocking)) {
+    items.push({ key: "s-" + thing.id, name: thing.title, met: false, quote: "", why: thing.howToFix });
+  }
+  return items;
 }
 
+// The other issues, by their plain titles (never the pattern id).
 function otherItems(result) {
-  return result.other_issues.map((issue, i) => ({
-    key: "o-" + i, name: patternName(issue.pattern), met: false, quote: issue.quote, why: issue.explanation,
+  return (result.other_issues || []).map((issue, i) => ({
+    key: "o-" + i, name: issue.title || "Also worth fixing", met: false, quote: issue.quote, why: issue.explanation,
+    fix: issue.how_to_fix, example: issue.example,
   }));
+}
+
+function smallThings(result) {
+  return Array.isArray(result.small_things) ? result.small_things : [];
 }
 
 // My text with the evidence highlighted. "Not yet" quotes are placed first, so they win
@@ -336,12 +349,87 @@ function drawNote(list, item) {
   name.append(make("span", "sr-only", item.met ? ": met" : ": not yet"));
   body.append(name, make("p", "note-why", item.why));
   if (item.quote) body.append(make("p", "note-quote", "“" + item.quote + "”"));
+  // A "not yet" teaches: what to do, and an example on another topic.
+  if (!item.met && item.fix) body.append(make("p", "note-fix", item.fix));
+  if (!item.met && item.example) {
+    const example = make("p", "note-example");
+    example.append(make("span", "note-example-label", "Example on another topic: "), item.example);
+    body.append(example);
+  }
   if (item.hints) drawHints(body);
   note.append(icon, body);
   for (const [type, on] of [["mouseenter", true], ["mouseleave", false], ["focus", true], ["blur", false]]) {
     note.addEventListener(type, () => link(item.key, on));
   }
   list.append(note);
+}
+
+// The C1 version of my writing: the text with each change highlighted, then every change
+// with its reason. c1 = { text, changes: [{ from, to, why }] }. Added as plain text.
+function drawC1(c1) {
+  const box = make("div", "c1-version");
+  const text = make("p", "model");
+  const spans = (c1.changes || [])
+    .map((change) => findSpan(c1.text, change.to))
+    .filter(Boolean)
+    .sort((a, b) => a[0] - b[0])
+    .filter((span, i, all) => i === 0 || span[0] >= all[i - 1][1])
+    .map(([start, end]) => ({ start, end }));
+  fillMarked(text, c1.text, spans);
+  box.append(make("p", "notes-label", "Your writing at C1"), text);
+
+  if (c1.changes && c1.changes.length > 0) {
+    const list = make("ul", "notes c1-changes");
+    for (const change of c1.changes) {
+      const item = make("li", "c1-change");
+      const words = make("p", "note-name");
+      words.append(make("s", "", change.from), " → ", change.to);
+      item.append(words, make("p", "note-why", change.why));
+      list.append(item);
+    }
+    box.append(list);
+  }
+  verdictBox.append(box);
+}
+
+// "Show me a C1 version": before my last try, I can ask for it. The task then closes (no more
+// checks, it stays not passed), and the main button starts the skill again on a new topic.
+function drawRevealOffer() {
+  const offer = make("div", "reveal");
+  const button = make("button", "btn quiet", "Show me a C1 version");
+  button.type = "button";
+  const status = make("p", "reveal-status");
+  status.setAttribute("role", "status");
+  offer.append(
+    make("p", "word-note", "Stuck? See a C1 version of your writing. This task then closes, and you try the skill again on a new topic."),
+    button,
+    status
+  );
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "Opening...";
+    status.textContent = "";
+    try {
+      const data = await api("/api/today/reveal", { taskId });
+      offer.remove();
+      el("revise").hidden = true;
+      verdictBox.querySelectorAll(".hint-btn").forEach((node) => (node.hidden = true));
+      drawC1(data.c1Version);
+      const next = make("div", "next");
+      const again = make("button", "btn", "Try it on a new topic");
+      again.type = "button";
+      again.addEventListener("click", () => load());
+      next.append(again);
+      verdictBox.append(next);
+      again.focus();
+    } catch (error) {
+      status.textContent = error.message;
+      button.disabled = false;
+      button.textContent = "Show me a C1 version";
+    }
+  });
+  verdictBox.append(offer);
 }
 
 // The verdict in the margin.
@@ -382,8 +470,19 @@ function drawVerdict(check) {
     verdictBox.append(more);
   }
 
-  // Length is only a quiet note, never a reason for "not yet".
+  // Length and double spaces are only quiet notes, never a reason for "not yet".
   if (check.wordNote) verdictBox.append(make("p", "word-note", check.wordNote.note));
+  for (const thing of smallThings(check.result).filter((t) => !t.blocking)) {
+    verdictBox.append(make("p", "word-note", thing.title + ": " + thing.howToFix));
+  }
+
+  // The C1 version of my writing: shown after a pass or the last try (the server only sends
+  // it then). Before that, I can ask for it, which closes the task.
+  if (check.result.c1_version) {
+    drawC1(check.result.c1_version);
+  } else if (!check.passed && !lastTry && check.c1Available) {
+    drawRevealOffer();
+  }
 
   // Every try used: the model again, to compare, then move on.
   if (lastTry) {
@@ -529,7 +628,7 @@ async function load() {
   // A task I started today comes back as I left it: checked, with its verdict and hints.
   const open = page.open;
   if (open && open.result) {
-    showChecked({ passed: false, result: open.result, wordNote: null, triesLeft: open.triesLeft, hintItem: open.hintItem });
+    showChecked({ passed: false, result: open.result, wordNote: null, triesLeft: open.triesLeft, hintItem: open.hintItem, c1Available: open.c1Available });
   } else {
     showWriting();
   }

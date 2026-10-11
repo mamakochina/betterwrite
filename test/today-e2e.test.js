@@ -20,6 +20,9 @@ const WEAK = "Online shopping is popular and people like it.";
 let baseUrl;
 let apiCalls = 0;
 
+// The C1 version the fake API writes for a text.
+const coachVersion = (writing) => "In a coach's words: " + writing;
+
 // The fake API: every item is "met" for GOOD, the first checklist item is "not yet" otherwise.
 // Evidence quotes are copied from the writing, so the real validator accepts them.
 function fakeCreateMessage(request) {
@@ -28,17 +31,17 @@ function fakeCreateMessage(request) {
   const firstWord = writing.split(" ")[0];
   const ids = request.output_config.format.schema.properties.verdicts.items.properties.id.enum;
   const answer = {
-    verdicts: ids.map((id, i) => ({
-      id,
-      verdict: writing === GOOD || i > 0 ? "met" : "not_yet",
-      evidence: firstWord,
-      reason: "A plain reason.",
-    })),
+    verdicts: ids.map((id, i) => {
+      const met = writing === GOOD || i > 0;
+      return { id, verdict: met ? "met" : "not_yet", evidence: firstWord, reason: "A plain reason.", how_to_fix: met ? "" : "Do this.", example: "" };
+    }),
+    on_topic: { verdict: "met", reason: "You stay on the topic." },
     other_issues: [],
     // A "discuss about" text gets one tagged mistake, so the ledger saving can be tested.
     mistakes: writing.includes("discuss about") ? [{ pattern: "discuss_about", sentence: writing }] : [],
     correct_uses: [],
     summary: "One short summary.",
+    c1_version: { text: coachVersion(writing), changes: [] },
   };
   return {
     model: TASK_MODEL,
@@ -128,12 +131,16 @@ test("first try: not yet, saved, and the task stays open with its topic after a 
   assert.strictEqual(data.result.verdicts[0].verdict, "not_yet");
   assert.ok(data.taskId);
   taskId = data.taskId;
+  // The C1 version is kept on the server until I may see it.
+  assert.strictEqual(data.result.c1_version, undefined);
+  assert.strictEqual(data.c1Available, true);
 
   const reload = await get("/api/today");
   assert.strictEqual(reload.data.topic, "my city's buses");
   assert.strictEqual(reload.data.open.taskId, taskId);
   assert.strictEqual(reload.data.open.text, WEAK);
   assert.strictEqual(reload.data.open.result.verdicts[0].verdict, "not_yet");
+  assert.strictEqual(reload.data.open.result.c1_version, undefined);
 });
 
 test("the same text again: the saved result comes back, with no AI call and no try used", async () => {
@@ -179,6 +186,8 @@ test("second try: meets C1 (decided by code), and the next skill opens", async (
   assert.strictEqual(data.tries, 2);
   assert.strictEqual(data.passDays, 1);
   assert.strictEqual(data.secure, false);
+  // After a pass, the C1 version of my writing comes with the answer.
+  assert.strictEqual(data.result.c1_version.text, coachVersion(GOOD));
 
   const rows = db.prepare("SELECT task_id, passed FROM task_attempts ORDER BY id").all();
   assert.deepStrictEqual(rows.map((r) => [r.task_id, r.passed]), [[taskId, 0], [taskId, 1]]);
@@ -202,6 +211,47 @@ test("a failed AI call saves nothing", async () => {
   assert.strictEqual(status, 502);
   assert.match(data.error, /not valid JSON/);
   assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_attempts").get().n, before);
+});
+
+// ---- "Show me a C1 version" (golden rule 3) ----
+
+test("a reveal before any check is refused", async () => {
+  assert.strictEqual((await post("/api/today/reveal", {})).status, 400);
+  const { status, data } = await post("/api/today/reveal", { taskId: "never-checked" });
+  assert.strictEqual(status, 400);
+  assert.match(data.error, /Check your writing first/);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_reveals").get().n, 0);
+});
+
+test("a reveal closes the task: no more checks or hints, and the skill comes back on a new topic", async () => {
+  const first = await post("/api/today/check", { skillId: SKILL2.id, topic: SKILL2.topics[0], text: WEAK });
+  assert.strictEqual(first.data.passed, false);
+  assert.strictEqual(first.data.result.c1_version, undefined);
+  const id = first.data.taskId;
+
+  const shown = await post("/api/today/reveal", { taskId: id });
+  assert.strictEqual(shown.status, 200);
+  assert.deepStrictEqual(shown.data, { taskId: id, c1Version: { text: coachVersion(WEAK), changes: [] }, closed: true });
+
+  // The task is closed: a check (even with good writing) and a hint are refused, with no AI call.
+  const callsBefore = apiCalls;
+  const again = await post("/api/today/check", { taskId: id, skillId: SKILL2.id, topic: SKILL2.topics[0], text: GOOD });
+  assert.strictEqual(again.status, 409);
+  assert.match(again.data.error, /seen the C1 version/);
+  assert.strictEqual((await post("/api/today/hint", { taskId: id, rung: 1 })).status, 409);
+  assert.strictEqual(apiCalls, callsBefore);
+
+  // The same skill, as a new task, on another topic. The revealed task stays not passed.
+  const next = await get("/api/today");
+  assert.deepStrictEqual([next.data.kind, next.data.skill.id, next.data.open], ["learn", SKILL2.id, null]);
+  assert.notStrictEqual(next.data.topic, SKILL2.topics[0]);
+  assert.strictEqual(next.data.ladder[0].skills[1].passed, false);
+
+  // A pass still needs my own writing: the coach's C1 version is refused on the new task too.
+  const copied = await post("/api/today/check", { skillId: SKILL2.id, topic: next.data.topic, text: coachVersion(WEAK) });
+  assert.strictEqual(copied.status, 409);
+  assert.match(copied.data.error, /coach's C1 version/);
+  assert.strictEqual(apiCalls, callsBefore);
 });
 
 // ---- Hints and the 3-try limit (build step 5) ----
@@ -240,6 +290,9 @@ test("hints, then 3 tries: the third not yet closes the task, a 4th try is refus
   const three = await post("/api/today/check", { ...body, taskId: id, text: "We discuss about online shopping a lot." });
   assert.strictEqual(two.data.tries, 2);
   assert.deepStrictEqual([three.data.tries, three.data.triesLeft, three.data.hintItem, three.data.passed], [3, 0, null, false]);
+  // After the last try, the C1 version comes with the answer.
+  assert.strictEqual(two.data.result.c1_version, undefined);
+  assert.strictEqual(three.data.result.c1_version.text, coachVersion("We discuss about online shopping a lot."));
 
   // Their mistakes went to the ledger as task events, both in the session of this task.
   const events = db.prepare("SELECT pattern, sentence, outcome, session_id, source FROM events ORDER BY id").all();

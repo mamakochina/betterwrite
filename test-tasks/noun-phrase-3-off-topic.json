@@ -1,0 +1,7 @@
+{
+  "skill": "c1-noun-phrase",
+  "topic": "working from home",
+  "expect": ["on_topic"],
+  "why": "A good noun phrase and a clear effect, but it is about the internet, not about working from home (the sentence from real use, with its capital, full stop and spacing fixed).",
+  "text": "The rise of the internet has caused a major shift in how companies treat employees."
+}

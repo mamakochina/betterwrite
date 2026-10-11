@@ -787,10 +787,17 @@ details.skill-more summary:hover { color: var(--ink); }
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.hint-status { margin: 6px 0 0; font-size: 13px; color: var(--pencil); }
-.hint-status:empty { display: none; }
+.hint-status, .reveal-status { margin: 6px 0 0; font-size: 13px; color: var(--pencil); }
+.hint-status:empty, .reveal-status:empty { display: none; }
 
 /* After the last try: the model again, to compare. */
+.note-fix { margin: 6px 0 0; }
+.note-example { font-family: var(--text); font-size: 14px; margin: 4px 0 0; }
+.note-example-label { font-family: var(--ui); color: var(--pencil); }
+.c1-version { margin-top: 24px; padding-top: 4px; border-top: 1px solid var(--rule); }
+.c1-change s { color: var(--pencil); }
+.reveal { margin-top: 20px; }
+.reveal .word-note { margin: 0 0 10px; }
 .model-again { margin-top: 24px; padding-top: 4px; border-top: 1px solid var(--rule); }
 .model-again .stamp-sub { margin: 0; }
 

@@ -2,7 +2,7 @@
 // Pure code, no database, no AI. Dates are built in local time (October 2026).
 const test = require("node:test");
 const assert = require("node:assert");
-const { planToday, skillCard, todayPage, taskState, firstUnmet, MAX_TRIES_PER_TASK } = require("../today");
+const { planToday, skillCard, todayPage, taskState, firstUnmet, canSeeC1, publicResult, hasC1, MAX_TRIES_PER_TASK } = require("../today");
 const { loadCurriculum } = require("../curriculum");
 
 const { curriculum } = loadCurriculum();
@@ -52,6 +52,7 @@ test("a task I started today and have not passed stays on screen, with its topic
     triesLeft: 1,
     text: "Second try.",
     result: { summary: "x" },
+    c1Available: false,
     hintItem: null, // this fake result has no verdicts
   });
 });
@@ -66,10 +67,49 @@ function verdicts(skill, notYet = []) {
 test("taskState counts tries, tries left and a used-up task", () => {
   const tries = [1, 2, 3].map((h) => attempt(S1, false, at(11, h), { taskId: "t" }));
   assert.strictEqual(MAX_TRIES_PER_TASK, 3);
-  assert.deepStrictEqual(taskState(tries.slice(0, 1), "t"), { tries: 1, passed: false, triesLeft: 2, usedUp: false });
-  assert.deepStrictEqual(taskState(tries, "t"), { tries: 3, passed: false, triesLeft: 0, usedUp: true });
+  assert.deepStrictEqual(taskState(tries.slice(0, 1), "t"), { tries: 1, passed: false, revealed: false, triesLeft: 2, usedUp: false });
+  assert.deepStrictEqual(taskState(tries, "t"), { tries: 3, passed: false, revealed: false, triesLeft: 0, usedUp: true });
   const passedOnThird = [...tries.slice(0, 2), attempt(S1, true, at(11, 3), { taskId: "t" })];
-  assert.deepStrictEqual(taskState(passedOnThird, "t"), { tries: 3, passed: true, triesLeft: 0, usedUp: false });
+  assert.deepStrictEqual(taskState(passedOnThird, "t"), { tries: 3, passed: true, revealed: false, triesLeft: 0, usedUp: false });
+});
+
+// ---- The C1 version (golden rule 3) ----
+
+const C1 = { text: "A C1 version.", changes: [] };
+
+test("a revealed task is closed: no tries left, not passed, not used up", () => {
+  const tries = [attempt(S1, false, at(11, 9), { taskId: "t", revealed: true })];
+  assert.deepStrictEqual(taskState(tries, "t"), { tries: 1, passed: false, revealed: true, triesLeft: 0, usedUp: false });
+});
+
+test("the C1 version is held back until a pass, the last try or a reveal", () => {
+  const result = { summary: "x", c1_version: C1 };
+  const open = { passed: false, revealed: false, usedUp: false };
+  assert.strictEqual(canSeeC1(open), false);
+  assert.deepStrictEqual(publicResult(result, open), { summary: "x" });
+  assert.deepStrictEqual(result.c1_version, C1, "the saved result is not changed");
+  for (const shown of [{ ...open, passed: true }, { ...open, revealed: true }, { ...open, usedUp: true }]) {
+    assert.deepStrictEqual(publicResult(result, shown), result);
+  }
+  assert.strictEqual(publicResult(null, open), null);
+  assert.deepStrictEqual([hasC1(result), hasC1({ summary: "x" }), hasC1({ c1_version: null }), hasC1(null)], [true, false, false, false]);
+});
+
+test("an open task never sends its C1 version, only that one is available", () => {
+  const plan = planToday(SKILLS, [attempt(S1, false, at(11, 9), { result: { summary: "x", c1_version: C1 } })], NOW);
+  assert.deepStrictEqual(plan.open.result, { summary: "x" });
+  assert.strictEqual(plan.open.c1Available, true);
+});
+
+test("after a reveal, the same skill comes back at once as a new task on a new topic", () => {
+  const seen = attempt(S1, false, at(11, 9), { taskId: "seen", revealed: true });
+  const plan = planToday(SKILLS, [seen], NOW);
+  assert.deepStrictEqual([plan.kind, plan.skillId, plan.open, plan.resting], ["learn", S1, null, null]);
+  assert.notStrictEqual(todayPage(curriculum, [seen], NOW).topic, seen.topic);
+
+  // A review I revealed comes back as a review of the same skill, not the current skill.
+  const review = [attempt(S1, true, at(9)), attempt(S1, false, at(11, 9), { taskId: "rev", revealed: true })];
+  assert.deepStrictEqual([planToday(SKILLS, review, NOW).kind, planToday(SKILLS, review, NOW).skillId], ["review", S1]);
 });
 
 test("firstUnmet: the first not-yet checklist item in skill order, then accuracy, else null", () => {

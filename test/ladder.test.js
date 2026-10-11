@@ -6,6 +6,7 @@ const assert = require("node:assert");
 const {
   getLadder,
   isPass,
+  isTaskPass,
   nextTopic,
   checkOwnTopic,
   fillTask,
@@ -203,6 +204,20 @@ test("a missing item is not a pass", () => {
   assert.strictEqual(isPass(SKILLS[0], [met("a"), met("accuracy")]), false);
   assert.strictEqual(isPass(SKILLS[0], [met("a"), met("b")]), false);
   assert.strictEqual(isPass(SKILLS[0], []), false);
+});
+
+test("a task pass also needs on topic met and no blocking small thing", () => {
+  const allMet = [met("a"), met("b"), met("accuracy")];
+  const good = "Remote work may, in some cases, reduce stress.";
+  const result = (onTopic) => ({ verdicts: allMet, on_topic: onTopic });
+  assert.strictEqual(isTaskPass(SKILLS[0], result({ verdict: "met" }), good), true);
+  assert.strictEqual(isTaskPass(SKILLS[0], result({ verdict: "not_yet" }), good), false);
+  assert.strictEqual(isTaskPass(SKILLS[0], result(undefined), good), false, "an old result without on topic is never a new pass");
+  assert.strictEqual(isTaskPass(SKILLS[0], result({ verdict: "met" }), "remote work may reduce stress."), false);
+  assert.strictEqual(isTaskPass(SKILLS[0], result({ verdict: "met" }), "Remote work may reduce stress"), false);
+  assert.strictEqual(isTaskPass(SKILLS[0], result({ verdict: "met" }), "Remote work  may reduce stress."), true, "a double space is only a note");
+  assert.strictEqual(isTaskPass(SKILLS[0], { verdicts: [met("a"), notYet("b"), met("accuracy")], on_topic: { verdict: "met" } }, good), false);
+  assert.strictEqual(isTaskPass(SKILLS[0], null, good), false);
 });
 
 // ---- Topic choice ----

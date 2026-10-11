@@ -4,6 +4,8 @@
 //
 // Order for a session (CLAUDE.md):
 // 1. A task I already started today and have not passed yet (the topic stays locked).
+//    If I asked to see the C1 version of that task, it is closed: the same skill comes
+//    back at once as a new task, on a new topic.
 // 2. At most 1 due review.
 // 3. The current skill (the first one I have never passed).
 // 4. Nothing left: every skill is passed and no review is due today, or the current
@@ -16,13 +18,35 @@ const { getLadder, nextTopic, fillTask, dayOf, ACCURACY_ID } = require("./ladder
 
 const MAX_TRIES_PER_TASK = 3; // checks per task; also a cost guard
 
-// One task's state: { tries, passed, triesLeft, usedUp }.
+// One task's state: { tries, passed, revealed, triesLeft, usedUp }.
+// revealed = I asked to see the C1 version: the task is closed and stays not passed.
 // usedUp = every try used and none passed: the task is over, and stays not passed.
 function taskState(attempts, taskId) {
-  const tries = attempts.filter((a) => a.taskId === taskId).length;
-  const passed = attempts.some((a) => a.taskId === taskId && a.passed);
-  const triesLeft = passed ? 0 : Math.max(0, MAX_TRIES_PER_TASK - tries);
-  return { tries, passed, triesLeft, usedUp: !passed && triesLeft === 0 };
+  const mine = attempts.filter((a) => a.taskId === taskId);
+  const passed = mine.some((a) => a.passed);
+  const revealed = !passed && mine.some((a) => a.revealed);
+  const triesLeft = passed || revealed ? 0 : Math.max(0, MAX_TRIES_PER_TASK - mine.length);
+  return { tries: mine.length, passed, revealed, triesLeft, usedUp: !passed && !revealed && triesLeft === 0 };
+}
+
+// The C1 version of my writing may only be seen after a pass, after my last try, or when I
+// asked for it (golden rule 3). Until then the server keeps it.
+function canSeeC1(state) {
+  return state.passed || state.revealed || state.usedUp;
+}
+
+// A check's result as the browser may see it: without the C1 version while it is held back.
+// Old results without the newer fields are sent as they are.
+function publicResult(result, state) {
+  if (!result || canSeeC1(state)) return result;
+  const copy = { ...result };
+  delete copy.c1_version;
+  return copy;
+}
+
+// True when a check's result holds a C1 version (it may still be held back).
+function hasC1(result) {
+  return Boolean(result && result.c1_version && result.c1_version.text);
 }
 
 // The item the hints are about: the first "not yet" in the skill's order (checklist
@@ -35,7 +59,9 @@ function firstUnmet(skill, verdicts) {
 
 // The task on screen today. Returns { kind, skillId, open, resting, ladder }:
 // - kind: "learn" (a new skill), "review" (a skill I passed before) or "done" (nothing to do)
-// - open: { taskId, topic, tries, triesLeft, text, result, hintItem } for a started task, otherwise null
+// - open: { taskId, topic, tries, triesLeft, text, result, c1Available, hintItem } for a started
+//   task, otherwise null. result has no C1 version yet (see publicResult); c1Available says
+//   whether "Show me a C1 version" can show one.
 // - resting: the current skill's id when it used up its tries today, otherwise null
 function planToday(skills, attempts, now = new Date()) {
   const ladder = getLadder(skills, attempts, now);
@@ -58,12 +84,17 @@ function planToday(skills, attempts, now = new Date()) {
           tries: state.tries,
           triesLeft: state.triesLeft,
           text: last.text,
-          result: last.result,
+          result: publicResult(last.result, state),
+          c1Available: hasC1(last.result),
           hintItem: last.result ? firstUnmet(skill, last.result.verdicts) : null,
         },
         resting: null,
         ladder,
       };
+    }
+    // I asked to see the C1 version of my last task: the same skill again, on a new topic.
+    if (state.revealed) {
+      return { kind: isReview(last.skillId) ? "review" : "learn", skillId: last.skillId, open: null, resting: null, ladder };
     }
   }
 
@@ -132,4 +163,15 @@ function todayPage(curriculum, attempts, now = new Date()) {
   };
 }
 
-module.exports = { planToday, skillCard, ladderView, todayPage, taskState, firstUnmet, MAX_TRIES_PER_TASK };
+module.exports = {
+  planToday,
+  skillCard,
+  ladderView,
+  todayPage,
+  taskState,
+  firstUnmet,
+  canSeeC1,
+  publicResult,
+  hasC1,
+  MAX_TRIES_PER_TASK,
+};

@@ -12,7 +12,9 @@ Each `.json` file here is one answer to a task, for checking the task check prom
 }
 ```
 
-`expect` is `"pass"`, or a list of the checklist ids (or `"accuracy"`) that should come back "not yet", for example `["hedged"]`. A weak answer may get other items "not yet" too; only the listed ones must.
+`expect` is `"pass"`, or a list of what should come back "not yet", for example `["hedged"]`. It can hold checklist ids, `"accuracy"`, `"on_topic"` (the writing is not about the task's topic), and small things that code finds and that block the pass, written as `"small:capital"` (no capital letter at the start) or `"small:final_punctuation"` (no . ! or ? at the end). A weak answer may get other items "not yet" too; only the listed ones must.
+
+`c1MaxChanges` (optional) is the most changes the C1 version may make, for strong answers: a strong text should come back with very few changes. Every result line says how many changes the C1 version made, or "no C1 version (dropped)" when code found it broken (a change that was not really in the text).
 
 Run them all with `npm run test-tasks` from the project folder. Results are saved in `test-results/tasks_<date-time>/`, and `summary.txt` has one line per answer with OK or MISMATCH.
 Each run costs real money (about a cent per answer). Re-run after every prompt or curriculum change: good answers should pass, weak answers should get the right "not yet".

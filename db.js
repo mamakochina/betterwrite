@@ -100,6 +100,18 @@ db.exec(`
   )
 `);
 
+// C1 versions I asked to see ("Show me a C1 version"): one row per task. A revealed task is
+// closed: no more checks, and it stays not passed.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS task_reveals (
+    id       INTEGER PRIMARY KEY,
+    user_id  INTEGER NOT NULL REFERENCES users(user_id),
+    task_id  TEXT NOT NULL,
+    date     TEXT NOT NULL,
+    UNIQUE (user_id, task_id)
+  )
+`);
+
 // For now there is only one user: you (user_id = 1).
 // "OR IGNORE" means: do nothing if user 1 already exists.
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (1)");

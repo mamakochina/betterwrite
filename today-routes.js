@@ -3,15 +3,18 @@
 //   POST /api/today/topic  -> another topic from the list, or my own topic (no AI)
 //   POST /api/today/check  -> checks one try with the AI, saves it, says if it is a pass
 //   POST /api/today/hint   -> one hint (small model) for the first "not yet" item of a task
+//   POST /api/today/reveal -> "Show me a C1 version": closes the task and sends its C1 version (no AI)
 // Code decides what a check means (pass, secure, tries left, what comes next) and which item
 // gets the hints. The AI only judges and words the hints.
+// The C1 version of my writing comes with each check, but the server keeps it until I may
+// see it: after a pass, after my last try, or after "Show me a C1 version" (golden rule 3).
 // Cost guards: the same text as the task's last check gets the saved result back (no AI
 // call, no try used), and the daily limit of checks is enforced before any AI call.
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, ACCURACY_ID } = require("./ladder");
-const { todayPage, planToday, taskState, firstUnmet, MAX_TRIES_PER_TASK } = require("./today");
-const { saveAttempt, getAttempts } = require("./task-store");
+const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, MAX_TRIES_PER_TASK } = require("./today");
+const { saveAttempt, getAttempts, saveReveal } = require("./task-store");
 const { getTaskHint } = require("./task-hint");
 const { saveTaskEvents } = require("./ledger-store");
 const { checkDailyLimit } = require("./cost-guard");
@@ -54,6 +57,12 @@ function changeTopic(body, curriculum) {
   return { topic, taskText: fillTask(skill, topic) };
 }
 
+// True when the text is a C1 version the coach wrote for one of my tries (spaces aside).
+function isCoachText(attempts, text) {
+  const mine = squash(text);
+  return attempts.some((a) => hasC1(a.result) && squash(a.result.c1_version.text) === mine);
+}
+
 // The answer to a check, from the tries saved so far. lastResult/lastPassed = the newest try.
 function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, extra = {}) {
   const after = getAttempts(USER_ID);
@@ -64,7 +73,8 @@ function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, ex
     tries: task.tries,
     triesLeft: task.triesLeft,
     passed: lastPassed,
-    result: lastResult,
+    result: publicResult(lastResult, task),
+    c1Available: hasC1(lastResult),
     // Hints only while there is a try left to use them in.
     hintItem: task.triesLeft > 0 ? firstUnmet(skill, lastResult.verdicts) : null,
     wordNote: wordCountNote(curriculum.stages.find((s) => s.stage === skill.stage), text),
@@ -97,6 +107,9 @@ async function check(body, curriculum, ai) {
     }
     const state = taskState(attempts, taskId);
     if (state.passed) throw new AnalysisError("This task is already passed. Reload the page.", 409);
+    if (state.revealed) {
+      throw new AnalysisError("You have seen the C1 version of this task, so it is closed. Try the skill on a new topic.", 409);
+    }
     if (state.usedUp) {
       throw new AnalysisError("You have used your " + MAX_TRIES_PER_TASK + " tries for this task. Reload the page to move on.", 409);
     }
@@ -108,6 +121,11 @@ async function check(body, curriculum, ai) {
     if (typeof body.text === "string" && last.result && squash(body.text) === squash(last.text)) {
       return checkAnswer(curriculum, skill, taskId, last.text, last.result, last.passed, { reused: true });
     }
+  }
+
+  // A pass needs my own writing: a C1 version the coach wrote is never checked.
+  if (typeof body.text === "string" && isCoachText(attempts, body.text)) {
+    throw new AnalysisError("That is the coach's C1 version. Write it in your own words.", 409);
   }
 
   checkDailyLimit(USER_ID);
@@ -134,6 +152,7 @@ async function hint(body, curriculum, ai) {
   if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
   const state = taskState(attempts, body.taskId);
   if (state.passed) throw new AnalysisError("This task is already passed.", 409);
+  if (state.revealed) throw new AnalysisError("No more hints: you have seen the C1 version of this task.", 409);
   if (state.usedUp) throw new AnalysisError("No more hints: every try of this task is used.", 409);
 
   const last = tries[tries.length - 1];
@@ -147,7 +166,33 @@ async function hint(body, curriculum, ai) {
   return { ...(await getTaskHint(ai.askModel, item, body.rung)), itemId };
 }
 
-const POST_ROUTES = { "/api/today/topic": changeTopic, "/api/today/check": check, "/api/today/hint": hint };
+// POST /api/today/reveal { taskId } -> { taskId, c1Version, closed }
+// closed = true when this reveal closed the task (false when it was already passed or used up).
+// "Show me a C1 version": sends the C1 version of the newest try. Before a pass or the last
+// try, this closes the task: no more checks or hints, and it stays not passed. The same skill
+// then comes back as a new task on a new topic. No AI call: the version came with the check.
+function reveal(body) {
+  const attempts = getAttempts(USER_ID);
+  const tries = attempts.filter((a) => a.taskId === body.taskId);
+  if (typeof body.taskId !== "string" || tries.length === 0) {
+    throw new AnalysisError("Check your writing first. The C1 version comes after you have tried.", 400);
+  }
+  const last = tries[tries.length - 1];
+  if (!hasC1(last.result)) {
+    throw new AnalysisError("There is no C1 version for this try. Check your writing again to get one.", 409);
+  }
+  const state = taskState(attempts, body.taskId);
+  const closed = !state.passed && !state.usedUp; // a passed or used-up task is already over
+  if (closed) saveReveal(USER_ID, body.taskId);
+  return { taskId: body.taskId, c1Version: last.result.c1_version, closed };
+}
+
+const POST_ROUTES = {
+  "/api/today/topic": changeTopic,
+  "/api/today/check": check,
+  "/api/today/hint": hint,
+  "/api/today/reveal": reveal,
+};
 
 // Returns true if the request was for one of our routes (and has been answered).
 // readBody is the body reader from server.js; ai holds { checkTask, askModel }.

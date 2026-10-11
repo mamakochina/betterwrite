@@ -14,6 +14,8 @@
 // - Each session: at most 1 due review first, then the current skill.
 // - A stage is done when all its skills are secure. The last stage done = ladder done.
 
+const { findSmallThings, hasBlockingSmallThing } = require("./small-things");
+
 const PASS_DAYS_TO_SECURE = 2; // passes on this many different days make a skill secure
 const MAX_OWN_TOPIC_CHARS = 80; // longest topic I can type myself
 const ACCURACY_ID = "accuracy"; // the id of the level's accuracy line in a check's verdicts
@@ -35,12 +37,21 @@ function checkAttempt(attempt) {
   if (Number.isNaN(new Date(attempt.date).getTime())) throw new Error("Attempt has a bad date: " + attempt.date);
 }
 
-// Pass = every checklist item AND the accuracy line are "met". Anything else is "not yet".
+// Every checklist item AND the accuracy line are "met" (one part of the pass, see isTaskPass).
 // verdicts = [{ id, verdict: "met" | "not_yet" }] from the task check.
 // A missing item counts as not yet, so a half answer from the AI can never be a pass.
 function isPass(skill, verdicts) {
   const needed = [...skill.checklist.map((item) => item.id), ACCURACY_ID];
   return needed.every((id) => verdicts.some((v) => v.id === id && v.verdict === "met"));
+}
+
+// Pass = every checklist item, the accuracy line AND "on topic" are "met", and my writing has
+// no blocking small thing (a capital letter at the start, . ! or ? at the end). Anything else
+// is "not yet". result = the task check's answer; text = my writing (code looks at it again).
+function isTaskPass(skill, result, text) {
+  if (!result || !Array.isArray(result.verdicts)) return false;
+  const onTopic = Boolean(result.on_topic) && result.on_topic.verdict === "met";
+  return isPass(skill, result.verdicts) && onTopic && !hasBlockingSmallThing(findSmallThings(text));
 }
 
 // The state of every skill, in file order:
@@ -147,6 +158,7 @@ module.exports = {
   getLadder,
   skillStates,
   isPass,
+  isTaskPass,
   nextTopic,
   checkOwnTopic,
   fillTask,

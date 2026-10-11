@@ -1,0 +1,7 @@
+{
+  "skill": "c1-noun-phrase",
+  "topic": "working from home",
+  "expect": ["small:capital"],
+  "why": "The skill is used well and it is on topic, but it starts with a lowercase letter. Code blocks the pass; the AI should not report the capital itself.",
+  "text": "the widespread shift to working from home has blurred the line between office hours and family life."
+}

@@ -23,10 +23,16 @@ function saveAttempt(userId, attempt) {
   );
 }
 
-// All my attempts, oldest first, in the shape ladder.js expects (plus text and result).
+// All my attempts, oldest first, in the shape ladder.js expects (plus text, result, and
+// revealed: true when I asked to see the C1 version of that task).
 function getAttempts(userId) {
   return db
-    .prepare("SELECT task_id, skill_id, topic, text, passed, result, date FROM task_attempts WHERE user_id = ? ORDER BY date, id")
+    .prepare(
+      `SELECT a.task_id, a.skill_id, a.topic, a.text, a.passed, a.result, a.date, r.task_id AS revealed
+       FROM task_attempts a
+       LEFT JOIN task_reveals r ON r.user_id = a.user_id AND r.task_id = a.task_id
+       WHERE a.user_id = ? ORDER BY a.date, a.id`
+    )
     .all(userId)
     .map((row) => ({
       taskId: row.task_id,
@@ -36,7 +42,14 @@ function getAttempts(userId) {
       passed: row.passed === 1,
       result: row.result === null ? null : JSON.parse(row.result),
       date: row.date,
+      revealed: row.revealed !== null,
     }));
 }
 
-module.exports = { saveAttempt, getAttempts };
+// Saves that I asked to see the C1 version of a task (once per task; a second time does nothing).
+function saveReveal(userId, taskId, date = new Date().toISOString()) {
+  if (typeof taskId !== "string" || taskId === "") throw new Error("Reveal has no taskId.");
+  db.prepare("INSERT OR IGNORE INTO task_reveals (user_id, task_id, date) VALUES (?, ?, ?)").run(userId, taskId, date);
+}
+
+module.exports = { saveAttempt, getAttempts, saveReveal };

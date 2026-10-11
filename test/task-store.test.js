@@ -5,7 +5,7 @@ process.env.BETTERWRITE_DB = ":memory:";
 const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
-const { saveAttempt, getAttempts } = require("../task-store");
+const { saveAttempt, getAttempts, saveReveal } = require("../task-store");
 
 const base = { taskId: "task-1", skillId: "c1-hedging", topic: "online shopping", text: "It could be argued that ...", passed: false };
 
@@ -19,7 +19,23 @@ test("an attempt is saved with user_id and comes back in the shape ladder.js use
   const rows = db.prepare("SELECT * FROM task_attempts").all();
   assert.strictEqual(rows.length, 1);
   assert.strictEqual(rows[0].user_id, 1);
-  assert.deepStrictEqual(getAttempts(1), [{ ...base, result: { items: [] }, date: "2026-10-11T10:00:00.000Z" }]);
+  assert.deepStrictEqual(getAttempts(1), [{ ...base, result: { items: [] }, date: "2026-10-11T10:00:00.000Z", revealed: false }]);
+});
+
+test("a reveal marks every try of that task, once, and only for that user", () => {
+  clear();
+  db.exec("DELETE FROM task_reveals");
+  db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (2)");
+  saveAttempt(1, { ...base, taskId: "seen" });
+  saveAttempt(1, { ...base, taskId: "seen" });
+  saveAttempt(1, { ...base, taskId: "other" });
+  saveAttempt(2, { ...base, taskId: "seen" });
+  saveReveal(1, "seen");
+  saveReveal(1, "seen"); // a second time does nothing
+  assert.deepStrictEqual(getAttempts(1).map((a) => [a.taskId, a.revealed]), [["seen", true], ["seen", true], ["other", false]]);
+  assert.deepStrictEqual(getAttempts(2).map((a) => a.revealed), [false]);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_reveals").get().n, 1);
+  assert.throws(() => saveReveal(1, ""));
 });
 
 test("passed comes back as true or false, and no result as null", () => {

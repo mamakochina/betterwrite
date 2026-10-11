@@ -8,9 +8,10 @@ const Anthropic = require("@anthropic-ai/sdk");
 const db = require("./db");
 const { TASK_MODEL, TASK_EFFORT, MAX_TOKENS } = require("./config");
 const { AnalysisError, countWords, getClient, workOutCost } = require("./analyze");
-const { isPass, fillTask, wordCountNote } = require("./ladder");
+const { isTaskPass, fillTask, wordCountNote } = require("./ladder");
 const { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema } = require("./task-prompt");
-const { validateTaskCheck } = require("./task-validate");
+const { validateTaskCheck, tidyTaskCheck } = require("./task-validate");
+const { findSmallThings } = require("./small-things");
 
 // A safety and cost cap only. The real word limits are per stage and only give a quiet note.
 const MAX_TASK_WORDS = 600;
@@ -46,8 +47,10 @@ function buildRequest(curriculum, skill, taskText, text) {
 
 // Checks one try. input = { curriculum, skill, topic, text, userId?, purpose? }.
 // Returns { result, passed, wordNote, costUsd, cacheReadTokens }:
-// - result: the AI's checked answer (verdicts, other_issues, mistakes, correct_uses, summary)
-// - passed: decided by code: every checklist item and the accuracy line are "met"
+// - result: the AI's checked answer (verdicts, on_topic, other_issues, mistakes, correct_uses,
+//   summary, c1_version), plus small_things (found by code in small-things.js)
+// - passed: decided by code (isTaskPass): every checklist item, accuracy and on topic are
+//   "met", and no small thing blocks
 // - wordNote: a quiet note when the length is outside the stage's limits, otherwise null
 async function checkTask(input, createMessage = callTheApi) {
   const { curriculum, skill, topic, text, userId = 1, purpose = "task_check" } = input;
@@ -112,10 +115,16 @@ async function checkTask(input, createMessage = callTheApi) {
     throw new AnalysisError("The AI's answer did not pass our checks. Try again.", 502);
   }
 
+  // Smaller problems are fixed instead of rejected: an example that uses my own words is
+  // removed, and a broken C1 version is dropped. The rest of the check is still good.
+  const notes = tidyTaskCheck(result, text);
+  if (notes.length > 0) console.error("AI answer tidied:", notes);
+  result.small_things = findSmallThings(text);
+
   logCall(true);
   return {
     result,
-    passed: isPass(skill, result.verdicts),
+    passed: isTaskPass(skill, result, text),
     wordNote: wordCountNote(curriculum.stages.find((s) => s.stage === skill.stage), text),
     costUsd: cost,
     cacheReadTokens: cacheRead,

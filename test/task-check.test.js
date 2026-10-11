@@ -9,7 +9,7 @@ const { TASK_MODEL } = require("../config");
 const { workOutCost } = require("../analyze");
 const { loadCurriculum } = require("../curriculum");
 const { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema } = require("../task-prompt");
-const { validateTaskCheck } = require("../task-validate");
+const { validateTaskCheck, validateC1Version, tidyTaskCheck, sharedContentWords } = require("../task-validate");
 const { checkTask, buildRequest, MAX_TASK_WORDS } = require("../task-check");
 
 const { curriculum } = loadCurriculum();
@@ -22,17 +22,36 @@ const text = "Living in a large city may, to some extent, make people more anxio
 function goodAnswer() {
   return {
     verdicts: [
-      { id: "claim", verdict: "met", evidence: "make people more anxious", reason: "It makes one clear general claim." },
-      { id: "hedged", verdict: "met", evidence: "may, to some extent,", reason: "The claim is softened." },
-      { id: "not-overhedged", verdict: "met", evidence: "may, to some extent,", reason: "Two hedges, and the claim still says something." },
-      { id: "accuracy", verdict: "met", evidence: "Living in a large city", reason: "The grammar is controlled." },
+      { id: "claim", verdict: "met", evidence: "make people more anxious", reason: "It makes one clear general claim.", how_to_fix: "", example: "" },
+      { id: "hedged", verdict: "met", evidence: "may, to some extent,", reason: "The claim is softened.", how_to_fix: "", example: "" },
+      { id: "not-overhedged", verdict: "met", evidence: "may, to some extent,", reason: "Two hedges, and the claim still says something.", how_to_fix: "", example: "" },
+      { id: "accuracy", verdict: "met", evidence: "Living in a large city", reason: "The grammar is controlled.", how_to_fix: "", example: "" },
     ],
+    on_topic: { verdict: "met", reason: "You write about city life and stress." },
     other_issues: [],
     mistakes: [],
     correct_uses: [],
     summary: "A clear claim, carefully softened, as a C1 writer would make it.",
+    c1_version: {
+      text: "Living in a large city may, to some extent, make people more anxious than they tend to realise.",
+      changes: [{ from: "than they realise", to: "than they tend to realise", why: "This softens the end of the claim a little." }],
+    },
   };
 }
+
+// A "not yet" verdict as the AI should write it: what to do, and an example on another topic.
+function notYet(verdict) {
+  return {
+    ...verdict,
+    verdict: "not_yet",
+    reason: "Your claim is stated as a fact.",
+    how_to_fix: "Add one word that softens your claim.",
+    example: "Gardening might lower blood pressure.",
+  };
+}
+
+// What checkTask() returns as result: the AI's answer plus the small things found by code.
+const withSmallThings = (answer, smallThings = []) => ({ ...answer, small_things: smallThings });
 
 // A fake API response, shaped like the real one.
 function fakeResponse(answer, extra = {}) {
@@ -98,6 +117,23 @@ test("the user message holds the task with its topic and my writing, in tags", (
 test("the schema only allows this skill's checklist ids and accuracy", () => {
   const schema = buildTaskSchema(skill);
   assert.deepStrictEqual(schema.properties.verdicts.items.properties.id.enum, ["claim", "hedged", "not-overhedged", "accuracy"]);
+});
+
+test("the schema asks for on topic, fixes, examples, titles and the C1 version", () => {
+  const schema = buildTaskSchema(skill);
+  assert.ok(schema.required.includes("on_topic"));
+  assert.ok(schema.required.includes("c1_version"));
+  assert.deepStrictEqual(schema.properties.verdicts.items.required.slice(-2), ["how_to_fix", "example"]);
+  assert.ok(schema.properties.other_issues.items.required.includes("title"));
+  assert.deepStrictEqual(schema.properties.c1_version.properties.changes.items.required, ["from", "to", "why"]);
+});
+
+test("the prompt asks for plain words and leaves capitals, spacing and the full stop to code", () => {
+  const system = buildTaskSystemPrompt(curriculum, skill, stage);
+  assert.ok(system.includes("at most 20 words"));
+  assert.ok(system.includes('"you"'));
+  assert.ok(system.includes("Do NOT report a missing capital letter at the start, spacing, or a missing full stop"));
+  assert.ok(system.includes("completely different topic"));
 });
 
 test("the request uses the task model, structured output and the filled-in task", async () => {
@@ -172,7 +208,7 @@ test("a missing reason or summary is rejected", () => {
 });
 
 test("other issues: at most 2, real quotes, known tags", () => {
-  const issue = { pattern: "missing_article", quote: "in a large city", explanation: "Test." };
+  const issue = { pattern: "missing_article", title: "Missing small word", quote: "in a large city", explanation: "Test.", how_to_fix: "Add a word.", example: "" };
   const two = goodAnswer();
   two.other_issues = [issue, issue];
   assert.deepStrictEqual(validateTaskCheck(two, skill, text), []);
@@ -210,13 +246,91 @@ test("an answer that is not an object is rejected", () => {
   }
 });
 
+test("a not-yet verdict must say what to do", () => {
+  const answer = goodAnswer();
+  answer.verdicts[1] = { ...notYet(answer.verdicts[1]), how_to_fix: "" };
+  assertProblem(validateTaskCheck(answer, skill, text), "how_to_fix is missing");
+
+  const ok = goodAnswer();
+  ok.verdicts[1] = notYet(ok.verdicts[1]);
+  assert.deepStrictEqual(validateTaskCheck(ok, skill, text), []);
+});
+
+test("on topic must be judged, with a reason", () => {
+  const none = goodAnswer();
+  delete none.on_topic;
+  assertProblem(validateTaskCheck(none, skill, text), "on_topic: verdict must be");
+
+  const noReason = goodAnswer();
+  noReason.on_topic.reason = "";
+  assertProblem(validateTaskCheck(noReason, skill, text), "on_topic: reason is missing");
+});
+
+test("other issues need a plain title and a fix", () => {
+  const issue = { pattern: "missing_article", title: "Missing small word", quote: "in a large city", explanation: "Test.", how_to_fix: "Add a word.", example: "" };
+  const noTitle = goodAnswer();
+  noTitle.other_issues = [{ ...issue, title: " " }];
+  assertProblem(validateTaskCheck(noTitle, skill, text), "title is missing");
+
+  const noFix = goodAnswer();
+  noFix.other_issues = [{ ...issue, how_to_fix: "" }];
+  assertProblem(validateTaskCheck(noFix, skill, text), "how_to_fix is missing");
+});
+
+test("a broken C1 version never rejects the whole answer", () => {
+  const answer = goodAnswer();
+  answer.c1_version = { text: "", changes: [] };
+  assert.deepStrictEqual(validateTaskCheck(answer, skill, text), []);
+});
+
+test("the C1 version: from in my writing, to in the C1 text, at most 4 changes, text not empty", () => {
+  const good = goodAnswer().c1_version;
+  assert.deepStrictEqual(validateC1Version(good, text), []);
+
+  const from = { ...good, changes: [{ ...good.changes[0], from: "than you realise" }] };
+  assert.ok(validateC1Version(from, text).some((p) => p.includes("from is not in the writing")));
+
+  const to = { ...good, changes: [{ ...good.changes[0], to: "than they ever imagine" }] };
+  assert.ok(validateC1Version(to, text).some((p) => p.includes("to is not in the C1 text")));
+
+  const five = { ...good, changes: Array(5).fill(good.changes[0]) };
+  assert.ok(validateC1Version(five, text).some((p) => p.includes("more than 4 changes")));
+
+  assert.ok(validateC1Version({ text: " ", changes: [] }, text).some((p) => p.includes("text is empty")));
+  assert.ok(validateC1Version({ ...good, changes: [{ ...good.changes[0], why: "" }] }, text).some((p) => p.includes("why is missing")));
+  assert.deepStrictEqual(validateC1Version(null, text), ["c1_version is not an object."]);
+});
+
+test("tidy: drops a broken C1 version, clears met fixes, removes examples on my topic", () => {
+  const answer = goodAnswer();
+  answer.verdicts[0].how_to_fix = "Leftover text.";
+  answer.verdicts[1] = { ...notYet(answer.verdicts[1]), example: "Some people feel anxious at parties." };
+  answer.verdicts[2] = notYet(answer.verdicts[2]);
+  answer.c1_version.text = "";
+  const notes = tidyTaskCheck(answer, text);
+
+  assert.strictEqual(answer.verdicts[0].how_to_fix, "");
+  assert.strictEqual(answer.verdicts[1].example, "", "shares 'people' and 'anxious' with my writing");
+  assert.strictEqual(answer.verdicts[2].example, "Gardening might lower blood pressure.");
+  assert.strictEqual(answer.c1_version, null);
+  assert.strictEqual(notes.length, 2);
+});
+
+test("shared content words ignore small words and simple endings", () => {
+  assert.deepStrictEqual(sharedContentWords("The garden is in the city.", "Cities may cause stress."), ["city"]);
+  assert.deepStrictEqual(sharedContentWords("Nobody worked on Sunday.", "Working from home may help."), ["work"]);
+  // The shared words come back as stems ("true" -> "tru").
+  assert.deepStrictEqual(sharedContentWords("It may be true for them.", "This may be true for you."), ["tru"]);
+  assert.deepStrictEqual(sharedContentWords("Gardening might lower blood pressure.", text), []);
+});
+
 // ---- The check ----
 
 test("every item met: code says passed, and the call is logged with its cost", async () => {
   clearCalls();
   const outcome = await checkTask(input(), fakeApi(fakeResponse(goodAnswer())));
   assert.strictEqual(outcome.passed, true);
-  assert.deepStrictEqual(outcome.result, goodAnswer());
+  assert.deepStrictEqual(outcome.result, withSmallThings(goodAnswer()));
 
   const [call] = aiCalls();
   assert.strictEqual(call.user_id, 1);
@@ -228,16 +342,69 @@ test("every item met: code says passed, and the call is logged with its cost", a
 
 test("one checklist item not yet: not a pass, even if the AI's summary sounds positive", async () => {
   const answer = goodAnswer();
-  answer.verdicts[1].verdict = "not_yet";
+  answer.verdicts[1] = notYet(answer.verdicts[1]);
   const outcome = await checkTask(input(), fakeApi(fakeResponse(answer)));
   assert.strictEqual(outcome.passed, false);
 });
 
 test("accuracy not yet: not a pass", async () => {
   const answer = goodAnswer();
-  answer.verdicts[3].verdict = "not_yet";
+  answer.verdicts[3] = notYet(answer.verdicts[3]);
   const outcome = await checkTask(input(), fakeApi(fakeResponse(answer)));
   assert.strictEqual(outcome.passed, false);
+});
+
+test("off topic: not a pass, even when every checklist item and accuracy are met", async () => {
+  const answer = goodAnswer();
+  answer.on_topic = { verdict: "not_yet", reason: "You write about the internet, not about city life." };
+  const outcome = await checkTask(input(), fakeApi(fakeResponse(answer)));
+  assert.strictEqual(outcome.passed, false);
+});
+
+test("a lowercase start or a missing full stop blocks the pass; a double space does not", async () => {
+  const lower = "living in a large city may, to some extent, make people more anxious than they realise.";
+  const noStop = "Living in a large city may, to some extent, make people more anxious than they realise";
+  const doubleSpace = "Living in a large city may, to some extent, make people  more anxious than they realise.";
+  const quote = (t) => t.slice(0, 20); // a quote that is in every version
+  for (const [writing, passed, ids] of [
+    [lower, false, ["capital"]],
+    [noStop, false, ["final_punctuation"]],
+    [doubleSpace, true, ["double_space"]],
+  ]) {
+    const answer = goodAnswer();
+    answer.verdicts.forEach((v) => (v.evidence = quote(writing)));
+    const outcome = await checkTask(input({ text: writing }), fakeApi(fakeResponse(answer)));
+    assert.strictEqual(outcome.passed, passed, writing);
+    assert.deepStrictEqual(outcome.result.small_things.map((t) => t.id), ids);
+  }
+});
+
+test("the sentence from real use (off topic, lowercase, double space) is not a pass", async () => {
+  const writing = "the rise of  the internet has caused a major shift in how companies treat employees";
+  const answer = goodAnswer(); // even if the AI wrongly said every item is met
+  answer.verdicts.forEach((v) => (v.evidence = "the rise of the internet"));
+  answer.c1_version = null;
+  const outcome = await checkTask(input({ text: writing }), fakeApi(fakeResponse(answer)));
+  assert.strictEqual(outcome.passed, false);
+  assert.deepStrictEqual(outcome.result.small_things.map((t) => t.id), ["capital", "final_punctuation", "double_space"]);
+});
+
+test("a broken C1 version is dropped, and the rest of the check is still shown", async () => {
+  clearCalls();
+  const answer = goodAnswer();
+  answer.c1_version.changes[0].from = "than they think"; // not in my writing
+  const outcome = await checkTask(input(), fakeApi(fakeResponse(answer)));
+  assert.strictEqual(outcome.result.c1_version, null);
+  assert.strictEqual(outcome.passed, true);
+  assert.strictEqual(aiCalls()[0].success, 1);
+});
+
+test("an example that uses words from my writing is removed, the rest is kept", async () => {
+  const answer = goodAnswer();
+  answer.verdicts[1] = { ...notYet(answer.verdicts[1]), example: "Big cities might make people anxious." };
+  const outcome = await checkTask(input(), fakeApi(fakeResponse(answer)));
+  assert.strictEqual(outcome.result.verdicts[1].example, "");
+  assert.strictEqual(outcome.result.verdicts[1].how_to_fix, "Add one word that softens your claim.");
 });
 
 test("empty text never calls the AI", async () => {
