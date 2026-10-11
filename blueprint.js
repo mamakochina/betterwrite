@@ -72,6 +72,52 @@ const FRAMES = {
   ],
 };
 
+// Harder frames for a C1 or C2 target (longer, more complex sentences).
+const ADVANCED_FRAMES = {
+  discuss_about: [
+    "Having discussed ___ at length, we concluded that ___.",
+    "The committee will discuss ___ before deciding whether ___.",
+    "Not until we had discussed ___ did we realise ___.",
+    "What we must discuss, above all, is ___.",
+  ],
+  missing_article: [
+    "It was ___ unprecedented decision, and the consequences of ___ were far-reaching.",
+    "She is ___ authority on ___, yet ___ public rarely hears her.",
+    "___ evidence suggests that ___ rise in ___ is unlikely to continue.",
+    "To ___ extent can ___ government be held responsible for ___?",
+  ],
+  subject_verb_agreement: [
+    "Neither the manager nor the employees ___ willing to ___.",
+    "A large number of ___ have ___, whereas the number of ___ remains ___.",
+    "The findings, together with the data from ___, ___ that ___.",
+    "Each of the proposals ___, although some of them ___.",
+  ],
+  overused_i_think: [
+    "On balance, the evidence points to ___.",
+    "It could be argued that ___, though ___.",
+    "What strikes me most is that ___.",
+    "Admittedly, ___; nevertheless, ___.",
+  ],
+  repetitive_sentence_openers: [
+    "Having ___, I ___.",
+    "Rarely does ___ without ___.",
+    "Whereas ___, ___.",
+    "Despite ___, the result was ___.",
+  ],
+  wrong_preposition: [
+    "She is known for her commitment to ___, and she insists on ___.",
+    "The report is concerned with ___ rather than with ___.",
+    "He was accused of ___, but he objected to ___.",
+    "The decision resulted in ___ and contributed to ___.",
+  ],
+  tense_error: [
+    "By the time I ___, they had already ___ (past perfect).",
+    "If I had known ___, I would have ___ (third conditional).",
+    "Had it not been for ___, we would ___.",
+    "I have been ___ since ___, and I will have ___ by ___.",
+  ],
+};
+
 const GENERIC_FRAMES = [
   "One example of this is ___.",
   "Because ___, I decided to ___.",
@@ -146,9 +192,17 @@ function buildChallenge(focus) {
   };
 }
 
+// The frames for a pattern, at the difficulty of the target level.
+function framesFor(patternId, profile) {
+  const advanced = profile && (profile.targetLevel === "C1" || profile.targetLevel === "C2");
+  return (advanced && ADVANCED_FRAMES[patternId]) || FRAMES[patternId] || GENERIC_FRAMES;
+}
+
 // Builds the whole blueprint. writeTopic(patternId) may return a topic, or null / throw.
 // Returns the blueprint and where the topic came from: "ai" or "fallback".
-async function makeBlueprint(rows, writeTopic) {
+// "profile" is { targetLevel, goal } or null. It changes how hard the frames are
+// (C1/C2 get the harder set) and is passed to writeTopic so the topic fits the goal.
+async function makeBlueprint(rows, writeTopic, profile = null) {
   const focus = chooseFocus(rows);
 
   if (!focus) {
@@ -164,12 +218,12 @@ async function makeBlueprint(rows, writeTopic) {
 
   let topic = null;
   try {
-    topic = cleanTopic(await writeTopic(focus.pattern));
+    topic = cleanTopic(await writeTopic(focus.pattern, profile));
   } catch (error) {
     console.error("Could not get a topic from the AI:", error.message);
   }
 
-  const frames = FRAMES[focus.pattern] || GENERIC_FRAMES;
+  const frames = framesFor(focus.pattern, profile);
   return {
     focus: { pattern: focus.pattern, label: patternLabel(focus.pattern), status: focus.status, errors: focus.errors },
     topic: topic || FALLBACK_TOPICS[focus.pattern] || GENERIC_TOPIC,
@@ -180,4 +234,4 @@ async function makeBlueprint(rows, writeTopic) {
   };
 }
 
-module.exports = { chooseFocus, cleanTopic, buildChallenge, makeBlueprint, FRAMES, FALLBACK_TOPICS };
+module.exports = { chooseFocus, cleanTopic, buildChallenge, makeBlueprint, framesFor, FRAMES, ADVANCED_FRAMES, FALLBACK_TOPICS };

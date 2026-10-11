@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterWrite - Settings</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="profile-guard.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a class="brand" href="index.html">BetterWrite</a>
+      <a href="index.html">Write</a>
+      <a href="ledger.html">My ledger</a>
+      <a href="warmup.html">Warm-up</a>
+      <a href="progress.html">Progress</a>
+      <a href="settings.html" aria-current="page">Settings</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Settings</h1>
+    <p class="lead">Your target level and writing goal are used in the feedback and in the blueprint.</p>
+
+    <form id="profile-form" data-mode="settings">
+      <fieldset class="choices">
+        <legend>Target level: the level you want to reach</legend>
+        <label><input type="radio" name="targetLevel" value="B1"> B1</label>
+        <label><input type="radio" name="targetLevel" value="B2"> B2</label>
+        <label><input type="radio" name="targetLevel" value="C1"> C1</label>
+        <label><input type="radio" name="targetLevel" value="C2"> C2</label>
+      </fieldset>
+
+      <fieldset class="choices">
+        <legend>Writing goal: what you write for</legend>
+        <label><input type="radio" name="goal" value="General"> General</label>
+        <label><input type="radio" name="goal" value="Academic"> Academic</label>
+        <label><input type="radio" name="goal" value="Professional"> Professional</label>
+        <label><input type="radio" name="goal" value="IELTS/TOEFL"> IELTS/TOEFL</label>
+      </fieldset>
+      <button type="submit">Save</button>
+      <p id="message" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script src="profile-form.js"></script>
+</body>
+</html>

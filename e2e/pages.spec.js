@@ -2,6 +2,11 @@
 // and dark mode, and checks that key things are visible and nothing overflows.
 const { test, expect } = require("@playwright/test");
 
+// The setup screen is skipped once a profile exists, so save one first (these tests are not about setup).
+test.beforeEach(async ({ request }) => {
+  await request.put("/api/profile", { data: JSON.stringify({ targetLevel: "B2", goal: "General" }) });
+});
+
 const SIZES = [
   { name: "360px", width: 360, height: 740 },
   { name: "1280px", width: 1280, height: 800 },

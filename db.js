@@ -73,6 +73,16 @@ db.exec(`
   )
 `);
 
+// The profile: the level I want to reach and what I write for. One row per user.
+// No row yet = first launch, so the app shows the setup screen.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS profile (
+    user_id      INTEGER PRIMARY KEY REFERENCES users(user_id),
+    target_level TEXT NOT NULL,
+    goal         TEXT NOT NULL
+  )
+`);
+
 // For now there is only one user: you (user_id = 1).
 // "OR IGNORE" means: do nothing if user 1 already exists.
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (1)");

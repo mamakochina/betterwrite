@@ -86,7 +86,7 @@ test("the AI only receives the pattern id that code chose", async () => {
   const seen = [];
   const rows = [row("discuss_about", "Learning", 2), row("missing_article", "Learning", 7)];
   const blueprint = await makeBlueprint(rows, async (...args) => { seen.push(args); return "Describe your week."; });
-  assert.deepStrictEqual(seen, [["missing_article"]]);
+  assert.deepStrictEqual(seen, [["missing_article", null]]);
   assert.strictEqual(blueprint.focus.pattern, "missing_article");
   assert.strictEqual(blueprint.topic, "Describe your week.");
   assert.strictEqual(blueprint.topicSource, "ai");

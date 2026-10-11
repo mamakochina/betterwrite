@@ -56,6 +56,11 @@ function showResult(analysis) {
   document.getElementById("band").textContent = analysis.band;
   document.getElementById("band-evidence").textContent = analysis.band_evidence;
 
+  // Only present when the AI answered with the target comparison.
+  const targetFeedback = document.getElementById("target-feedback");
+  targetFeedback.textContent = analysis.target_feedback || "";
+  targetFeedback.hidden = !analysis.target_feedback;
+
   fillList(document.getElementById("strengths"), analysis.strengths.map((s) => [s]));
 
   // One id for this feedback screen: all guided-fix attempts on it count as one practice session.

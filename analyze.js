@@ -3,9 +3,10 @@
 const Anthropic = require("@anthropic-ai/sdk");
 const db = require("./db");
 const { MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES } = require("./config");
-const { SYSTEM_PROMPT, ANALYSIS_SCHEMA } = require("./prompt");
+const { buildSystemPrompt, ANALYSIS_SCHEMA } = require("./prompt");
 const { validateAnalysis } = require("./validate");
 const { findSentence } = require("./guided-fix");
+const { getProfile } = require("./profile");
 
 // An error whose message is safe to show to the user.
 // "status" is the HTTP status code the server will send back.
@@ -60,7 +61,7 @@ async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
       // If the model declines a request, the API retries it on another model.
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      system: SYSTEM_PROMPT,
+      system: buildSystemPrompt(getProfile(userId)),
       output_config: {
         effort: EFFORT,
         format: { type: "json_schema", schema: ANALYSIS_SCHEMA },

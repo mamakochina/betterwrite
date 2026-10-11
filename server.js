@@ -17,6 +17,7 @@ const { saveAnalysisEvents, getLedger, getAnalyses, countAnalyses, exportLedger,
 const { makeBlueprint } = require("./blueprint");
 const { writeTopic } = require("./blueprint-ai");
 const { makeProgress } = require("./progress");
+const { getProfile, saveProfile } = require("./profile");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
 const ai = { analyze: analyzeEssay, askModel: askSmallModel, writeTopic };
@@ -113,15 +114,33 @@ const topicCache = new Map();
 async function handleBlueprint(response) {
   try {
     const sessions = countAnalyses(USER_ID);
+    const profile = getProfile(USER_ID);
     const cachedWriter = async (pattern) => {
-      const key = pattern + "|" + sessions;
-      if (!topicCache.has(key)) topicCache.set(key, await ai.writeTopic(pattern));
+      // The target and goal are in the key, so changing them gives a new topic.
+      const key = pattern + "|" + sessions + "|" + (profile ? profile.targetLevel + "|" + profile.goal : "");
+      if (!topicCache.has(key)) topicCache.set(key, await ai.writeTopic(pattern, profile));
       return topicCache.get(key);
     };
-    sendJson(response, 200, await makeBlueprint(getLedger(USER_ID), cachedWriter));
+    sendJson(response, 200, await makeBlueprint(getLedger(USER_ID), cachedWriter, profile));
   } catch (error) {
     console.error("Blueprint error:", error);
     sendJson(response, 500, { error: "Could not build the blueprint." });
+  }
+}
+
+// GET /api/profile: the saved target and goal (null before the first setup).
+// PUT /api/profile: saves them.
+async function handleProfile(request, response) {
+  if (request.method === "GET") {
+    sendJson(response, 200, { profile: getProfile(USER_ID) });
+    return;
+  }
+  try {
+    const body = JSON.parse(await readBody(request));
+    sendJson(response, 200, { profile: saveProfile(USER_ID, body.targetLevel, body.goal) });
+  } catch (error) {
+    const message = error instanceof SyntaxError ? "That request was not valid JSON." : error.message;
+    sendJson(response, 400, { error: message });
   }
 }
 
@@ -140,6 +159,11 @@ function handleRequest(request, response) {
   if (handleGuidedFixRoute(request, response, urlPath, readBody, ai)) return;
 
   if (handlePracticeRoute(request, response, urlPath, readBody, ai)) return;
+
+  if (urlPath === "/api/profile" && (request.method === "GET" || request.method === "PUT")) {
+    handleProfile(request, response);
+    return;
+  }
 
   if (request.method === "POST" && urlPath === "/api/import") {
     handleImport(request, response);

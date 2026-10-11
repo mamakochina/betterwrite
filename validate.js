@@ -29,6 +29,11 @@ function validateAnalysis(result, essay) {
     problems.push("band_evidence is missing.");
   }
 
+  // Optional, so older saved results still pass. Shown on the page when present.
+  if (result.target_feedback !== undefined && !isNonEmptyString(result.target_feedback)) {
+    problems.push("target_feedback must be a non-empty string when present.");
+  }
+
   if (!Array.isArray(result.strengths) || result.strengths.length < 2 || result.strengths.length > 3) {
     problems.push("strengths must be a list of 2 or 3 items.");
   } else if (!result.strengths.every(isNonEmptyString)) {

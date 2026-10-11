@@ -3,6 +3,11 @@
 // is running without a key (see playwright.config.js).
 const { test, expect } = require("@playwright/test");
 
+// The setup screen is skipped once a profile exists, so save one first (these tests are not about setup).
+test.beforeEach(async ({ request }) => {
+  await request.put("/api/profile", { data: JSON.stringify({ targetLevel: "B2", goal: "General" }) });
+});
+
 const words = (n) => Array.from({ length: n }, (_, i) => "word" + i).join(" ");
 
 const FAKE_ANALYSIS = {

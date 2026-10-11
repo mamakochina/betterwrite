@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterWrite - Setup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <span class="brand">BetterWrite</span>
+    </nav>
+  </header>
+  <main>
+    <h1>Welcome</h1>
+    <p class="lead">Two quick choices, so the feedback fits you. You can change them any time in Settings.</p>
+
+    <form id="profile-form" data-mode="setup">
+      <fieldset class="choices">
+        <legend>Target level: the level you want to reach</legend>
+        <label><input type="radio" name="targetLevel" value="B1"> B1</label>
+        <label><input type="radio" name="targetLevel" value="B2"> B2</label>
+        <label><input type="radio" name="targetLevel" value="C1"> C1</label>
+        <label><input type="radio" name="targetLevel" value="C2"> C2</label>
+      </fieldset>
+
+      <fieldset class="choices">
+        <legend>Writing goal: what you write for</legend>
+        <label><input type="radio" name="goal" value="General"> General</label>
+        <label><input type="radio" name="goal" value="Academic"> Academic</label>
+        <label><input type="radio" name="goal" value="Professional"> Professional</label>
+        <label><input type="radio" name="goal" value="IELTS/TOEFL"> IELTS/TOEFL</label>
+      </fieldset>
+      <button type="submit">Start writing</button>
+      <p id="message" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script src="profile-form.js"></script>
+</body>
+</html>

@@ -2,6 +2,11 @@
 // The API answers are faked, so the AI is never called.
 const { test, expect } = require("@playwright/test");
 
+// The setup screen is skipped once a profile exists, so save one first (these tests are not about setup).
+test.beforeEach(async ({ request }) => {
+  await request.put("/api/profile", { data: JSON.stringify({ targetLevel: "B2", goal: "General" }) });
+});
+
 const FAKE_BLUEPRINT = {
   focus: { pattern: "discuss_about", label: "discuss about", status: "Learning", errors: 3 },
   topic: "Describe a decision you made with other people.",

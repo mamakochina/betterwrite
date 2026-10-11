@@ -413,3 +413,32 @@ button.secondary {
   font: inherit;
   margin-bottom: 0.5rem;
 }
+
+/* Setup and Settings (target level and goal) */
+.choices {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.choices legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px; /* easy to tap on a phone */
+}
+
+.target-feedback {
+  color: var(--text);
+  font-style: italic;
+}

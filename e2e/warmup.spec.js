@@ -1,6 +1,11 @@
 // Browser tests for the warm-up page. The AI is never called: the browser requests are faked.
 const { test, expect } = require("@playwright/test");
 
+// The setup screen is skipped once a profile exists, so save one first (these tests are not about setup).
+test.beforeEach(async ({ request }) => {
+  await request.put("/api/profile", { data: JSON.stringify({ targetLevel: "B2", goal: "General" }) });
+});
+
 const WARMUP = {
   id: "w-1",
   items: [
