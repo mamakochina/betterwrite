@@ -1,0 +1,101 @@
+// Tests for saving, exporting and importing ledger events (ledger-store.js).
+// Uses a temporary in-memory database, so your real data is never touched.
+process.env.BETTERWRITE_DB = ":memory:";
+
+const test = require("node:test");
+const assert = require("node:assert");
+const db = require("../db");
+const { saveAnalysisEvents, getLedger, exportLedger, importLedger } = require("../ledger-store");
+
+const analysis = {
+  mistakes: [
+    { pattern: "discuss_about", sentence: "We discuss about it." },
+    { pattern: "missing_article", sentence: "I saw dog." },
+    { pattern: "discuss_about", sentence: "They discussed about money." },
+  ],
+};
+
+function clear() {
+  db.exec("DELETE FROM events");
+}
+
+test("each tagged mistake is saved as an error event with user_id", () => {
+  clear();
+  assert.strictEqual(saveAnalysisEvents(1, analysis), 3);
+  const rows = db.prepare("SELECT * FROM events").all();
+  assert.strictEqual(rows.length, 3);
+  assert.ok(rows.every((row) => row.user_id === 1 && row.outcome === "error" && row.source === "free_writing"));
+});
+
+test("one analysis is one session; a second analysis is a different session", () => {
+  clear();
+  saveAnalysisEvents(1, analysis);
+  saveAnalysisEvents(1, analysis);
+  const sessions = db.prepare("SELECT COUNT(DISTINCT session_id) AS n FROM events").get().n;
+  assert.strictEqual(sessions, 2);
+});
+
+test("an analysis with no mistakes saves nothing", () => {
+  clear();
+  assert.strictEqual(saveAnalysisEvents(1, { mistakes: [] }), 0);
+  assert.deepStrictEqual(getLedger(1), []);
+});
+
+test("the ledger shows errors, opportunities and examples per pattern", () => {
+  clear();
+  saveAnalysisEvents(1, analysis);
+  const rows = getLedger(1);
+  const discuss = rows.find((row) => row.pattern === "discuss_about");
+  assert.strictEqual(discuss.errors, 2);
+  assert.strictEqual(discuss.opportunities, 2);
+  assert.strictEqual(discuss.status, "Learning");
+  assert.strictEqual(discuss.examples.length, 2);
+});
+
+test("other users' events are not mixed in", () => {
+  clear();
+  db.prepare("INSERT OR IGNORE INTO users (user_id) VALUES (2)").run();
+  saveAnalysisEvents(2, analysis);
+  assert.deepStrictEqual(getLedger(1), []);
+  assert.strictEqual(getLedger(2).length, 2);
+});
+
+test("export then import into an empty ledger gives the same events", () => {
+  clear();
+  saveAnalysisEvents(1, analysis);
+  const exported = JSON.parse(JSON.stringify(exportLedger(1)));
+  clear();
+  assert.deepStrictEqual(importLedger(1, exported), { added: 3, skipped: 0 });
+  assert.deepStrictEqual(exportLedger(1).events, exported.events);
+});
+
+test("importing the same file twice adds nothing the second time", () => {
+  clear();
+  saveAnalysisEvents(1, analysis);
+  const exported = exportLedger(1);
+  assert.deepStrictEqual(importLedger(1, exported), { added: 0, skipped: 3 });
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM events").get().n, 3);
+});
+
+test("a file with one bad event is rejected and changes nothing", () => {
+  clear();
+  const good = { pattern: "tense_error", sentence: "I go.", outcome: "error", sessionId: "a", source: "free_writing", date: "2026-10-01T10:00:00.000Z" };
+  const bad = { ...good, outcome: "maybe" };
+  assert.throws(() => importLedger(1, { app: "betterwrite", version: 1, events: [good, bad] }), /Event 2.*Unknown outcome/);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM events").get().n, 0);
+});
+
+test("unknown patterns and wrong files are rejected", () => {
+  clear();
+  const event = { pattern: "made_up", sentence: "x", outcome: "error", sessionId: "a", source: "free_writing", date: "2026-10-01T10:00:00.000Z" };
+  assert.throws(() => importLedger(1, { app: "betterwrite", events: [event] }), /Unknown pattern/);
+  assert.throws(() => importLedger(1, { hello: "world" }), /not a BetterWrite export/);
+  assert.throws(() => importLedger(1, null), /not a BetterWrite export/);
+});
+
+test("imported events always belong to the importing user", () => {
+  clear();
+  const event = { pattern: "tense_error", sentence: "I go.", outcome: "error", sessionId: "a", source: "free_writing", date: "2026-10-01T10:00:00.000Z", user_id: 99 };
+  importLedger(1, { app: "betterwrite", events: [event] });
+  assert.strictEqual(db.prepare("SELECT user_id FROM events").get().user_id, 1);
+});

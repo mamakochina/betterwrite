@@ -8,7 +8,8 @@ const { DatabaseSync } = require("node:sqlite");
 const dataFolder = path.join(__dirname, "data");
 fs.mkdirSync(dataFolder, { recursive: true });
 
-const db = new DatabaseSync(path.join(dataFolder, "betterwrite.db"));
+// Tests set BETTERWRITE_DB=:memory: so they never touch your real data.
+const db = new DatabaseSync(process.env.BETTERWRITE_DB || path.join(dataFolder, "betterwrite.db"));
 
 // Every table in this app has a user_id column.
 // "users" is the table that user_id points to.
@@ -31,6 +32,20 @@ db.exec(`
     output_tokens INTEGER NOT NULL,
     cost_usd      REAL,
     success       INTEGER NOT NULL
+  )
+`);
+
+// The ledger: one row per piece of evidence (see ledger.js for what the values mean).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS events (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(user_id),
+    pattern    TEXT NOT NULL,
+    sentence   TEXT NOT NULL,
+    outcome    TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    source     TEXT NOT NULL,
+    date       TEXT NOT NULL
   )
 `);
 

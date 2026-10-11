@@ -135,4 +135,4 @@ function summarize(events, now = new Date()) {
   return rows.sort((a, b) => a.pattern.localeCompare(b.pattern));
 }
 
-module.exports = { computeStatus, summarize };
+module.exports = { computeStatus, summarize, checkEvent };

@@ -8,7 +8,11 @@ const path = require("node:path");
 require("./db"); // opens the database and creates the tables
 const { analyzeEssay, AnalysisError } = require("./analyze");
 
+const { saveAnalysisEvents, getLedger, exportLedger, importLedger } = require("./ledger-store");
+
 const PORT = 3000;
+const USER_ID = 1; // the only user until we add login
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 const PUBLIC_FOLDER = path.join(__dirname, "public");
 const MAX_BODY_BYTES = 20 * 1024; // 250 words is about 2 KB, so this is generous
 
@@ -29,14 +33,14 @@ function sendJson(response, status, data) {
 }
 
 // Reads the whole request body as text. Rejects if it is too big.
-function readBody(request) {
+function readBody(request, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     let body = "";
     let tooBig = false;
     request.on("data", (chunk) => {
       if (tooBig) return; // ignore the rest, but let it finish arriving
       body += chunk;
-      if (body.length > MAX_BODY_BYTES) {
+      if (body.length > maxBytes) {
         tooBig = true;
         body = "";
       }
@@ -56,6 +60,12 @@ async function handleAnalyze(request, response) {
       throw new AnalysisError("Send the essay as { \"text\": \"...\" }.", 400);
     }
     const { analysis } = await analyzeEssay(body.text); // user_id 1 until we add login
+    try {
+      saveAnalysisEvents(USER_ID, analysis);
+    } catch (error) {
+      // The analysis worked, so still show it even if saving to the ledger failed.
+      console.error("Could not save ledger events:", error);
+    }
     sendJson(response, 200, analysis);
   } catch (error) {
     if (error instanceof AnalysisError) {
@@ -69,11 +79,46 @@ async function handleAnalyze(request, response) {
   }
 }
 
+// POST /api/import: adds events from an export file.
+async function handleImport(request, response) {
+  try {
+    const data = JSON.parse(await readBody(request, MAX_IMPORT_BYTES));
+    sendJson(response, 200, importLedger(USER_ID, data));
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      sendJson(response, 400, { error: "That file is not valid JSON." });
+    } else if (error instanceof AnalysisError) {
+      sendJson(response, error.status, { error: "That file is too big." });
+    } else {
+      sendJson(response, 400, { error: error.message });
+    }
+  }
+}
+
 const server = http.createServer((request, response) => {
   const urlPath = request.url.split("?")[0];
 
   if (request.method === "POST" && urlPath === "/api/analyze") {
     handleAnalyze(request, response);
+    return;
+  }
+
+  if (request.method === "POST" && urlPath === "/api/import") {
+    handleImport(request, response);
+    return;
+  }
+
+  if (request.method === "GET" && urlPath === "/api/ledger") {
+    sendJson(response, 200, getLedger(USER_ID));
+    return;
+  }
+
+  if (request.method === "GET" && urlPath === "/api/export") {
+    response.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="betterwrite-ledger.json"',
+    });
+    response.end(JSON.stringify(exportLedger(USER_ID), null, 2));
     return;
   }
 
