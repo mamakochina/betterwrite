@@ -73,27 +73,29 @@ const FRAMES = {
 };
 
 // Harder frames for a C1 or C2 target (longer, more complex sentences).
+// The hard part is the grammar, not the subject: the nouns are blanks, so the
+// frames fit any topic (a casual one about friends or a formal one).
 const ADVANCED_FRAMES = {
   discuss_about: [
-    "Having discussed ___ at length, we concluded that ___.",
-    "The committee will discuss ___ before deciding whether ___.",
-    "Not until we had discussed ___ did we realise ___.",
-    "What we must discuss, above all, is ___.",
+    "Having discussed ___, we decided ___.",
+    "Not until we had discussed ___ did we ___.",
+    "What we never discussed was ___.",
+    "___ is something we discussed for ___.",
   ],
   missing_article: [
-    "It was ___ unprecedented decision, and the consequences of ___ were far-reaching.",
-    "She is ___ authority on ___, yet ___ public rarely hears her.",
-    "___ evidence suggests that ___ rise in ___ is unlikely to continue.",
-    "To ___ extent can ___ government be held responsible for ___?",
+    "It was ___ unusual choice, and ___ result surprised everyone.",
+    "___ person I admire most is ___ who ___.",
+    "___ more I learn about ___, ___ more I ___.",
+    "There is ___ difference between ___ and ___ that most people miss.",
   ],
   subject_verb_agreement: [
-    "Neither the manager nor the employees ___ willing to ___.",
-    "A large number of ___ have ___, whereas the number of ___ remains ___.",
-    "The findings, together with the data from ___, ___ that ___.",
-    "Each of the proposals ___, although some of them ___.",
+    "Neither the ___ nor the ___ ___ (verb) ___.",
+    "Each of the ___ ___ (verb) ___.",
+    "The ___, along with ___, ___ (verb) ___.",
+    "A number of ___ ___ (verb), whereas the number of ___ ___ (verb).",
   ],
   overused_i_think: [
-    "On balance, the evidence points to ___.",
+    "On balance, ___.",
     "It could be argued that ___, though ___.",
     "What strikes me most is that ___.",
     "Admittedly, ___; nevertheless, ___.",
@@ -105,10 +107,10 @@ const ADVANCED_FRAMES = {
     "Despite ___, the result was ___.",
   ],
   wrong_preposition: [
-    "She is known for her commitment to ___, and she insists on ___.",
-    "The report is concerned with ___ rather than with ___.",
-    "He was accused of ___, but he objected to ___.",
-    "The decision resulted in ___ and contributed to ___.",
+    "___ is known for ___ and insists on ___.",
+    "The problem has less to do with ___ than with ___.",
+    "___ objected to ___ but agreed with ___.",
+    "___ resulted in ___ and contributed to ___.",
   ],
   tense_error: [
     "By the time I ___, they had already ___ (past perfect).",
@@ -200,18 +202,21 @@ function framesFor(patternId, profile) {
 
 // Vocabulary for the blueprint. Plain lists chosen by code from the target level and the goal:
 // no AI. They are words and linking phrases, never ideas or arguments.
+// The level words are neutral: they work in a casual piece and in a formal one.
+// Only goals with their own style (Academic, Professional, exams) add words, so the
+// list never mixes very formal and very casual phrases. At most 3 + 2 = 5 items.
 const LEVEL_VOCAB = {
-  B1: ["however", "for example", "as a result", "in my opinion", "on the other hand", "in addition"],
-  B2: ["nevertheless", "as far as I am concerned", "a major advantage", "contribute to", "in contrast", "to a large extent"],
-  C1: ["notwithstanding", "it is widely acknowledged that", "undermine", "a compelling case", "by and large", "to a certain degree"],
-  C2: ["inasmuch as", "ostensibly", "exacerbate", "a nuanced view", "by the same token", "hinge on"],
+  B1: ["however", "for example", "as a result"],
+  B2: ["even so", "in contrast", "to a large extent"],
+  C1: ["by and large", "to a certain degree", "it turns out that"],
+  C2: ["by the same token", "in hindsight", "hinge on"],
 };
 
 const GOAL_VOCAB = {
-  General: ["to be honest", "as a matter of fact", "these days"],
-  Academic: ["furthermore", "it can be argued that", "evidence suggests"],
-  Professional: ["I am writing to", "please find attached", "at your earliest convenience"],
-  "IELTS/TOEFL": ["it is often claimed that", "the main reason is", "in conclusion"],
+  General: [],
+  Academic: ["it can be argued that", "evidence suggests"],
+  Professional: ["I am writing to", "at your earliest convenience"],
+  "IELTS/TOEFL": ["it is often claimed that", "in conclusion"],
 };
 
 // The vocabulary for this profile: the level list first, then the goal list. Empty with no profile.

@@ -73,8 +73,10 @@ test("the blueprint lists vocabulary for the level", async ({ page }) => {
   );
   await page.goto("/");
   const box = page.locator("#blueprint");
+  await expect(box.getByText("nevertheless")).toBeHidden(); // folded away at first
+  await box.locator("summary").click();
   await expect(box).toContainText("Useful vocabulary for your level");
-  await expect(box).toContainText("nevertheless");
+  await expect(box.getByText("nevertheless")).toBeVisible();
   await expect(box).toContainText("contribute to");
   await expectNoSideScroll(page);
 });

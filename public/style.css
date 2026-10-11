@@ -362,6 +362,7 @@ button.secondary {
 .blueprint-focus { font-weight: 600; }
 .blueprint-topic { font-size: 1.1rem; }
 .blueprint-slip { color: var(--muted); }
+.blueprint summary { cursor: pointer; margin-top: 1rem; color: var(--muted); }
 
 /* Progress page: one bar per essay */
 .band-list {

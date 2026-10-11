@@ -29,22 +29,26 @@ function showBlueprint(blueprint) {
   add(blueprintBox, "h3", "Topic");
   add(blueprintBox, "p", blueprint.topic, "blueprint-topic");
 
-  add(blueprintBox, "h3", "Structure");
-  addList(blueprintBox, "ol", blueprint.structure);
-
   add(blueprintBox, "h3", "Language frames");
   addList(blueprintBox, "ul", blueprint.frames);
-
-  if (blueprint.vocab && blueprint.vocab.length > 0) {
-    add(blueprintBox, "h3", "Useful vocabulary for your level");
-    addList(blueprintBox, "ul", blueprint.vocab);
-  }
 
   add(blueprintBox, "h3", "Your challenge");
   add(blueprintBox, "p", blueprint.challenge.text);
   if (blueprint.challenge.lastSlip) {
     add(blueprintBox, "p", "Your last slip: “" + blueprint.challenge.lastSlip + "”", "blueprint-slip");
   }
+
+  // The structure and vocabulary are extra help, so they stay folded until you open them.
+  // <details> is a plain HTML fold-out: no script needed to open or close it.
+  const more = document.createElement("details");
+  add(more, "summary", "More help: structure and vocabulary");
+  add(more, "h3", "Structure");
+  addList(more, "ol", blueprint.structure);
+  if (blueprint.vocab && blueprint.vocab.length > 0) {
+    add(more, "h3", "Useful vocabulary for your level");
+    addList(more, "ul", blueprint.vocab);
+  }
+  blueprintBox.appendChild(more);
 }
 
 async function loadBlueprint() {
