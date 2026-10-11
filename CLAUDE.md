@@ -83,7 +83,8 @@ MVP slices 1 and 2 are built. Next: use the app for two weeks, then decide what 
 - `ledger-store.js`: saves, loads, exports and imports events in SQLite.
 - `db.js`: opens the database, creates `users`, `ai_calls`, `events`. Every table has `user_id` (always 1 for now). `BETTERWRITE_DB=:memory:` is used by tests.
 - `public/`: `index.html` and `script.js` (write and analyze), `ledger.html` and `ledger.js` (ledger page, export and import).
-- `test/`: validator, ledger rule and ledger store tests (45 tests).
+- `public/checks.js`: quiet rule-based writing checks (regex and word counts, no AI): discuss about, people is/was, "I think" 3+, same sentence opener 3 in a row, good/very 3+ each. `rulesToSkip()` turns off a rule when the ledger marks its pattern Improving or Retired. Used by `script.js` and by the tests.
+- `test/`: validator, ledger rule, ledger store and writing-check tests (61 tests).
 - `test-essays/` and `test-results/`: starter essays, and dated results from `npm run test-essays`.
 
 **Ledger rules (numbers are constants at the top of `ledger.js`)**
@@ -91,6 +92,8 @@ MVP slices 1 and 2 are built. Next: use the app for two weeks, then decide what 
 - Improving: 3+ correct uses across 2+ sessions (practice counts). Retired: 5+ correct across 3+ sessions, at least one in free writing, and no error in the last 14 days.
 - Relapse = an error in a new session after 3 correct uses. 1 open relapse moves down one level, 2 or more go to Learning. A relapse never expires; it clears after 2 new correct uses in sessions other than the relapse session. Earlier correct uses still count.
 - Summary shows errors (headline) and opportunities (errors + correct). Avoided is separate.
+
+**Quiet warnings (on the writing page):** off by default, a checkbox turns them on. Wavy underlines (drawn on a see-through layer behind the textarea) appear 2 seconds after you stop typing and vanish when you type. A short note line under the box explains them. No pop-ups.
 
 **Known limits**
 - Only "error" events are saved so far. The AI does not report correct uses or avoided patterns yet, so every pattern stays Learning until a later step adds them.
