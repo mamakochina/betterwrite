@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterWrite - Warm-up</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a class="brand" href="index.html">BetterWrite</a>
+      <a href="index.html">Write</a>
+      <a href="ledger.html">My ledger</a>
+      <a href="warmup.html" aria-current="page">Warm-up</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Warm-up</h1>
+
+    <p class="lead" id="intro" hidden>Each sentence below has a mistake from a pattern you have made before. Rewrite it correctly, keeping the meaning.</p>
+    <p id="nothing" hidden></p>
+
+    <form id="warmup-form" hidden>
+      <div id="items"></div>
+      <button type="submit" id="submit">Check my answers</button>
+    </form>
+
+    <p id="message"></p>
+  </main>
+
+  <script src="warmup.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+// Browser tests for the warm-up page. The AI is never called: the browser requests are faked.
+const { test, expect } = require("@playwright/test");
+
+const WARMUP = {
+  id: "w-1",
+  items: [
+    { pattern: "discuss_about", sentence: "The club will discuss about the trip." },
+    { pattern: "missing_article", sentence: "She bought car yesterday." },
+  ],
+  nextDue: null,
+};
+
+async function expectNoSideScroll(page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+test("shows the sentences, sends my fixes, shows the verdicts", async ({ page }) => {
+  await page.route("**/api/warmup", (route) => route.fulfill({ json: WARMUP }));
+  let sent = null;
+  await page.route("**/api/warmup/answers", (route) => {
+    sent = route.request().postDataJSON();
+    route.fulfill({
+      json: {
+        results: [
+          { pattern: "discuss_about", correct: true, note: "Good." },
+          { pattern: "missing_article", correct: false, note: "Still missing an article." },
+        ],
+        nextDue: "2026-10-14T12:00:00.000Z",
+      },
+    });
+  });
+
+  await page.goto("/warmup.html");
+  await expect(page.locator(".pattern")).toHaveCount(2);
+  await expectNoSideScroll(page);
+
+  await page.locator("#answer-0").fill("The club will discuss the trip.");
+  await page.locator("#submit").click();
+
+  await expect(page.locator(".verdict").first()).toContainText("Correct");
+  await expect(page.locator(".verdict").nth(1)).toContainText("Not yet. Still missing an article.");
+  await expect(page.locator("#message")).toContainText("1 of 2 correct");
+  expect(sent.id).toBe("w-1");
+  expect(sent.answers[0]).toBe("The club will discuss the trip.");
+  await expectNoSideScroll(page);
+});
+
+test("an empty answer is not sent", async ({ page }) => {
+  await page.route("**/api/warmup", (route) => route.fulfill({ json: WARMUP }));
+  let called = false;
+  await page.route("**/api/warmup/answers", (route) => {
+    called = true;
+    route.abort();
+  });
+  await page.goto("/warmup.html");
+  await page.locator("#answer-1").fill("   ");
+  await page.locator("#submit").click();
+  await expect(page.locator("#message")).toContainText("Please fix every sentence");
+  expect(called).toBe(false);
+});
+
+test("says when nothing is due", async ({ page }) => {
+  await page.route("**/api/warmup", (route) => route.fulfill({ json: { id: null, items: [], nextDue: "2026-10-14T12:00:00.000Z" } }));
+  await page.goto("/warmup.html");
+  await expect(page.locator("#nothing")).toContainText("Nothing to practice right now");
+  await expect(page.locator("#warmup-form")).toBeHidden();
+});
+
+test("shows the server's message when the AI fails", async ({ page }) => {
+  await page.route("**/api/warmup", (route) => route.fulfill({ json: WARMUP }));
+  await page.route("**/api/warmup/answers", (route) =>
+    route.fulfill({ status: 502, json: { error: "The AI service had a problem. Wait a moment and try again." } })
+  );
+  await page.goto("/warmup.html");
+  await page.locator("#submit").click();
+  await expect(page.locator("#message")).toContainText("The AI service had a problem");
+  await expect(page.locator("#submit")).toBeEnabled(); // I can try again
+});
