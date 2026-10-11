@@ -60,3 +60,34 @@ Accounts, payments, mobile app, XP or leaderboards, voice, teacher dashboards, m
 ## Testing
 - Automated tests for the ledger rules.
 - Keep a folder of 5-10 of my own essays and their analysis output. Re-run them after every prompt change to check for unstable results and false corrections.
+
+## Current state (updated after build steps 1-7)
+MVP slices 1 and 2 are built. Next: use the app for two weeks, then decide what to build.
+
+**Stack:** Node.js (built-in `http`, `node:sqlite`, `node:test`), plain web page, local SQLite in `data/` (git-ignored). One npm package: `@anthropic-ai/sdk`. Repo: private GitHub `mamakochina/betterwrite`.
+
+**Run:** `npm start` (http://localhost:3000), `npm test`, `npm run test-essays` (calls the AI, costs a few cents).
+
+**Files**
+- `server.js`: web server and API: `POST /api/analyze`, `GET /api/ledger`, `GET /api/export`, `POST /api/import`. Serves only `public/`.
+- `analyze.js`, `prompt.js`, `validate.js`, `patterns.js`, `config.js`: AI analysis. Model name, effort and word limits are in `config.js` (single config line). Output is checked by schema and by `validate.js`. Every call is logged to `ai_calls` (tokens and estimated cost).
+- `ledger.js`: pure status rules (Learning, Improving, Retired) and `summarize()`. No database, no AI.
+- `ledger-store.js`: saves, loads, exports and imports events in SQLite.
+- `db.js`: opens the database, creates `users`, `ai_calls`, `events`. Every table has `user_id` (always 1 for now). `BETTERWRITE_DB=:memory:` is used by tests.
+- `public/`: `index.html` and `script.js` (write and analyze), `ledger.html` and `ledger.js` (ledger page, export and import).
+- `test/`: validator, ledger rule and ledger store tests (45 tests).
+- `test-essays/` and `test-results/`: starter essays, and dated results from `npm run test-essays`.
+
+**Ledger rules (numbers are constants at the top of `ledger.js`)**
+- Session = one analysis. Several events in one session count as one session. Avoided never counts as correct or as an error.
+- Improving: 3+ correct uses across 2+ sessions (practice counts). Retired: 5+ correct across 3+ sessions, at least one in free writing, and no error in the last 14 days.
+- Relapse = an error in a new session after 3 correct uses. 1 open relapse moves down one level, 2 or more go to Learning. A relapse never expires; it clears after 2 new correct uses in sessions other than the relapse session. Earlier correct uses still count.
+- Summary shows errors (headline) and opportunities (errors + correct). Avoided is separate.
+
+**Known limits**
+- Only "error" events are saved so far. The AI does not report correct uses or avoided patterns yet, so every pattern stays Learning until a later step adds them.
+- Cost numbers use Anthropic's price table, so they are estimates (I use a third-party provider via `ANTHROPIC_BASE_URL`).
+- A shell variable `ANTHROPIC_BASE_URL` overrides `.env` (a variable already set in the shell wins). If the key is "rejected", check that variable.
+- Issues are 0-3 (not 2-3) so a clean essay is not forced to invent errors.
+
+**Safety (checked)** `.env`, `data/` and `node_modules/` are git-ignored. No key is in any commit or tracked file, and nothing in `public/` mentions a key. The browser only talks to this server, never to the AI. The key I pasted in chat earlier should be rotated.
