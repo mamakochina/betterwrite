@@ -1,0 +1,172 @@
+// End-to-end test of the Today page routes: real server, real database (in memory), the real
+// task check with a FAKE API underneath, so it never calls the AI.
+// Flow: load today -> change topic -> check (not yet) -> check again (meets C1) -> next skill.
+process.env.BETTERWRITE_DB = ":memory:";
+
+const test = require("node:test");
+const assert = require("node:assert");
+const db = require("../db");
+const { server, ai } = require("../server");
+const { checkTask } = require("../task-check");
+const { TASK_MODEL } = require("../config");
+const { loadCurriculum } = require("../curriculum");
+
+const { curriculum } = loadCurriculum();
+const [SKILL1, SKILL2] = curriculum.skills;
+const GOOD = "The rapid growth of online shopping has forced many small shops to close.";
+const WEAK = "Online shopping is popular and people like it.";
+
+let baseUrl;
+let apiCalls = 0;
+
+// The fake API: every item is "met" for GOOD, the first checklist item is "not yet" otherwise.
+// Evidence quotes are copied from the writing, so the real validator accepts them.
+function fakeCreateMessage(request) {
+  apiCalls++;
+  const writing = request.messages[0].content.split("<writing>\n")[1].split("\n</writing>")[0];
+  const firstWord = writing.split(" ")[0];
+  const ids = request.output_config.format.schema.properties.verdicts.items.properties.id.enum;
+  const answer = {
+    verdicts: ids.map((id, i) => ({
+      id,
+      verdict: writing === GOOD || i > 0 ? "met" : "not_yet",
+      evidence: firstWord,
+      reason: "A plain reason.",
+    })),
+    other_issues: [],
+    mistakes: [],
+    correct_uses: [],
+    summary: "One short summary.",
+  };
+  return {
+    model: TASK_MODEL,
+    stop_reason: "end_turn",
+    usage: { input_tokens: 100, output_tokens: 200 },
+    content: [{ type: "text", text: JSON.stringify(answer) }],
+  };
+}
+
+test.before(async () => {
+  ai.checkTask = (input) => checkTask(input, async (request) => fakeCreateMessage(request));
+  await new Promise((resolve) => server.listen(0, resolve));
+  baseUrl = "http://localhost:" + server.address().port;
+});
+
+test.after(() => server.close());
+
+async function get(path) {
+  const response = await fetch(baseUrl + path);
+  return { status: response.status, data: await response.json() };
+}
+
+async function post(path, body) {
+  const response = await fetch(baseUrl + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return { status: response.status, data: await response.json() };
+}
+
+test("the home page is the Today page", async () => {
+  const page = await (await fetch(baseUrl + "/")).text();
+  assert.ok(page.includes("today.js"));
+  const font = await fetch(baseUrl + "/fonts/literata.woff2");
+  assert.strictEqual(font.status, 200);
+  assert.strictEqual(font.headers.get("content-type"), "font/woff2");
+});
+
+test("first day: skill 1 with its first topic, no AI call", async () => {
+  const { status, data } = await get("/api/today");
+  assert.strictEqual(status, 200);
+  assert.strictEqual(data.kind, "learn");
+  assert.strictEqual(data.skill.id, SKILL1.id);
+  assert.strictEqual(data.topic, SKILL1.topics[0]);
+  assert.strictEqual(data.open, null);
+  assert.strictEqual(apiCalls, 0);
+});
+
+test("Different topic gives the next topic, and own topics are cleaned up and limited", async () => {
+  const next = await post("/api/today/topic", { skillId: SKILL1.id, current: SKILL1.topics[0] });
+  assert.strictEqual(next.data.topic, SKILL1.topics[1]);
+  assert.ok(next.data.taskText.includes(SKILL1.topics[1]));
+
+  const own = await post("/api/today/topic", { skillId: SKILL1.id, own: "  my   city's buses " });
+  assert.strictEqual(own.data.topic, "my city's buses");
+
+  const tooLong = await post("/api/today/topic", { skillId: SKILL1.id, own: "x".repeat(81) });
+  assert.strictEqual(tooLong.status, 400);
+  assert.match(tooLong.data.error, /under 80 characters/);
+
+  const unknown = await post("/api/today/topic", { skillId: "nope" });
+  assert.strictEqual(unknown.status, 400);
+});
+
+test("empty text is refused without calling the AI", async () => {
+  const { status, data } = await post("/api/today/check", { skillId: SKILL1.id, topic: SKILL1.topics[0], text: "   " });
+  assert.strictEqual(status, 400);
+  assert.strictEqual(data.error, "Write something first.");
+  assert.strictEqual(apiCalls, 0);
+});
+
+test("a skill that is not today's task cannot be checked", async () => {
+  const { status } = await post("/api/today/check", { skillId: SKILL2.id, topic: SKILL2.topics[0], text: GOOD });
+  assert.strictEqual(status, 409);
+  assert.strictEqual(apiCalls, 0);
+});
+
+let taskId;
+
+test("first try: not yet, saved, and the task stays open with its topic after a reload", async () => {
+  const { status, data } = await post("/api/today/check", { skillId: SKILL1.id, topic: "my city's buses", text: WEAK });
+  assert.strictEqual(status, 200);
+  assert.strictEqual(data.passed, false);
+  assert.strictEqual(data.tries, 1);
+  assert.strictEqual(data.passDays, 0);
+  assert.strictEqual(data.result.verdicts[0].verdict, "not_yet");
+  assert.ok(data.taskId);
+  taskId = data.taskId;
+
+  const reload = await get("/api/today");
+  assert.strictEqual(reload.data.topic, "my city's buses");
+  assert.strictEqual(reload.data.open.taskId, taskId);
+  assert.strictEqual(reload.data.open.text, WEAK);
+  assert.strictEqual(reload.data.open.result.verdicts[0].verdict, "not_yet");
+});
+
+test("a retry cannot change the topic", async () => {
+  const { status, data } = await post("/api/today/check", { taskId, skillId: SKILL1.id, topic: SKILL1.topics[2], text: GOOD });
+  assert.strictEqual(status, 400);
+  assert.match(data.error, /cannot change/);
+});
+
+test("second try: meets C1 (decided by code), and the next skill opens", async () => {
+  const { data } = await post("/api/today/check", { taskId, skillId: SKILL1.id, topic: "my city's buses", text: GOOD });
+  assert.strictEqual(data.passed, true);
+  assert.strictEqual(data.tries, 2);
+  assert.strictEqual(data.passDays, 1);
+  assert.strictEqual(data.secure, false);
+
+  const rows = db.prepare("SELECT task_id, passed FROM task_attempts ORDER BY id").all();
+  assert.deepStrictEqual(rows.map((r) => [r.task_id, r.passed]), [[taskId, 0], [taskId, 1]]);
+
+  const again = await post("/api/today/check", { taskId, skillId: SKILL1.id, topic: "my city's buses", text: GOOD });
+  assert.strictEqual(again.status, 409);
+
+  const next = await get("/api/today");
+  assert.strictEqual(next.data.skill.id, SKILL2.id);
+  assert.strictEqual(next.data.position, 2);
+  assert.strictEqual(next.data.ladder[0].skills[0].passed, true);
+});
+
+test("a failed AI call saves nothing", async () => {
+  const before = db.prepare("SELECT COUNT(*) AS n FROM task_attempts").get().n;
+  const saved = ai.checkTask;
+  const broken = { model: TASK_MODEL, stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 }, content: [{ type: "text", text: "not json" }] };
+  ai.checkTask = (input) => checkTask(input, async () => broken);
+  const { status, data } = await post("/api/today/check", { skillId: SKILL2.id, topic: SKILL2.topics[0], text: GOOD });
+  ai.checkTask = saved;
+  assert.strictEqual(status, 502);
+  assert.match(data.error, /not valid JSON/);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_attempts").get().n, before);
+});

@@ -16,6 +16,7 @@ const TOPICS_PER_SKILL = 5;
 const MIN_CHECKLIST_ITEMS = 2;
 const MAX_CHECKLIST_ITEMS = 5;
 const WORDS_PER_TOPIC = 6;
+const MAX_MODEL_HIGHLIGHTS = 4; // key words marked in a model text on the skill card
 
 // An error that carries the full list of problems.
 class CurriculumError extends Error {
@@ -110,7 +111,7 @@ function checkCurriculum(curriculum) {
       const itemIds = new Set();
       skill.checklist.forEach((item, j) => {
         const itemLabel = `${label}, checklist item ${j + 1}`;
-        checkTextFields(item, ["id", "text"], itemLabel, problems);
+        checkTextFields(item, ["id", "name", "text"], itemLabel, problems);
         if (itemIds.has(item.id)) problems.push(`${itemLabel}: the id "${item.id}" is used twice`);
         // The task check judges the level's accuracy line under this id, so a checklist item can't use it.
         if (item.id === ACCURACY_ID) problems.push(`${itemLabel}: the id "${ACCURACY_ID}" is kept for the accuracy line`);
@@ -118,7 +119,7 @@ function checkCurriculum(curriculum) {
       });
     }
 
-    // Model: on a topic that is not a task topic, and inside the stage's word limits.
+    // Model: on a topic that is not a task topic, inside the stage's word limits, with its key words.
     if (!skill.model || typeof skill.model !== "object") {
       problems.push(`${label}: "model" is missing`);
     } else {
@@ -130,6 +131,15 @@ function checkCurriculum(curriculum) {
         const count = countWords(skill.model.text);
         const [min, max] = stage.words;
         if (count < min || count > max) problems.push(`${label}: the model has ${count} words, stage ${stage.stage} needs ${min}-${max}`);
+      }
+      // Highlight: the model's key words, marked on the skill card. Each is copied exactly from the text.
+      const highlight = skill.model.highlight;
+      if (!Array.isArray(highlight) || highlight.length === 0 || highlight.length > MAX_MODEL_HIGHLIGHTS || !highlight.every(isText)) {
+        problems.push(`${label}, model: "highlight" should list 1-${MAX_MODEL_HIGHLIGHTS} key phrases from the text`);
+      } else if (isText(skill.model.text)) {
+        for (const phrase of highlight) {
+          if (!skill.model.text.includes(phrase)) problems.push(`${label}, model: the highlight "${phrase}" is not in the model text`);
+        }
       }
     }
 

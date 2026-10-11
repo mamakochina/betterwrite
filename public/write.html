@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Better Write: Free write</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="profile-guard.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav aria-label="Main">
+      <a class="brand" href="index.html">Better Write</a>
+      <a href="index.html">Today</a>
+      <a href="write.html" aria-current="page">Free write</a>
+      <a href="ledger.html">My ledger</a>
+      <a href="warmup.html">Warm-up</a>
+      <a href="progress.html">Progress</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Free write</h1>
+    <p class="lead">Write as much or as little as you like.</p>
+
+    <section id="blueprint" class="blueprint" aria-live="polite">
+      <p id="blueprint-status">Preparing your blueprint...</p>
+    </section>
+
+    <label class="toggle">
+      <input type="checkbox" id="warnings-toggle"> Quiet warnings (underlines after you pause)
+    </label>
+
+    <div class="editor">
+      <div id="backdrop" aria-hidden="true"></div>
+      <textarea id="essay" rows="14" placeholder="Start writing here..."></textarea>
+    </div>
+    <p id="warning-notes"></p>
+
+    <p id="word-count">0 words</p>
+
+    <button id="submit">Submit</button>
+    <p id="message"></p>
+
+    <section id="result" hidden>
+      <h2 id="band"></h2>
+      <p id="band-evidence"></p>
+      <p id="target-feedback" class="target-feedback" hidden></p>
+
+      <h3>Strengths</h3>
+      <ul id="strengths"></ul>
+
+      <h3>Top issues</h3>
+      <ul id="issues"></ul>
+    </section>
+  </main>
+
+  <script src="checks.js"></script>
+  <script src="guided-fix.js"></script>
+  <script src="blueprint-view.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -26,7 +26,7 @@ async function expectNoSideScroll(page) {
 
 test.describe("writing page", () => {
   test("loads, counts words, no side scroll", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/write.html");
     await expect(page.locator("#word-count")).toHaveText("0 words");
     await page.locator("#essay").fill(words(5));
     await expect(page.locator("#word-count")).toHaveText("5 words");
@@ -34,7 +34,7 @@ test.describe("writing page", () => {
   });
 
   test("empty text shows a warning", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/write.html");
     await page.locator("#submit").click();
     await expect(page.locator("#message")).toContainText("Write something first");
     await page.locator("#essay").fill(words(1200));
@@ -44,7 +44,7 @@ test.describe("writing page", () => {
 
   test("shows the result when the AI works", async ({ page }) => {
     await page.route("**/api/analyze", (route) => route.fulfill({ json: FAKE_ANALYSIS }));
-    await page.goto("/");
+    await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
     await expect(page.locator("#band")).toHaveText("solid B2");
@@ -56,7 +56,7 @@ test.describe("writing page", () => {
     await page.route("**/api/analyze", (route) =>
       route.fulfill({ status: 502, json: { error: "The AI service had a problem. Wait a moment and try again." } })
     );
-    await page.goto("/");
+    await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
     await expect(page.locator("#message")).toContainText("The AI service had a problem");
@@ -66,7 +66,7 @@ test.describe("writing page", () => {
 
   test("shows a friendly message if the reply is not JSON", async ({ page }) => {
     await page.route("**/api/analyze", (route) => route.fulfill({ status: 500, body: "<html>oops</html>" }));
-    await page.goto("/");
+    await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
     await expect(page.locator("#message")).toContainText("Something went wrong");
@@ -74,14 +74,14 @@ test.describe("writing page", () => {
 
   test("shows a message when the server cannot be reached", async ({ page }) => {
     await page.route("**/api/analyze", (route) => route.abort());
-    await page.goto("/");
+    await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
     await expect(page.locator("#message")).toContainText("Could not reach the server");
   });
 
   test("real server without an API key shows a friendly message", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
     await expect(page.locator("#message")).toContainText("API key is missing");

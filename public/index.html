@@ -3,60 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BetterWrite - Write</title>
+  <title>Better Write: Today</title>
+  <link rel="preload" href="fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="profile-guard.js"></script>
 </head>
-<body>
+<body class="today-page">
   <header class="site-header">
-    <nav>
-      <a class="brand" href="index.html">BetterWrite</a>
-      <a href="index.html" aria-current="page">Write</a>
+    <nav aria-label="Main">
+      <a class="brand" href="index.html">Better Write</a>
+      <a href="index.html" aria-current="page">Today</a>
+      <a href="write.html">Free write</a>
       <a href="ledger.html">My ledger</a>
       <a href="warmup.html">Warm-up</a>
       <a href="progress.html">Progress</a>
       <a href="settings.html">Settings</a>
     </nav>
   </header>
-  <main>
-    <h1>Write</h1>
-    <p class="lead">Write as much or as little as you like.</p>
 
-    <section id="blueprint" class="blueprint" aria-live="polite">
-      <p id="blueprint-status">Preparing your blueprint...</p>
-    </section>
+  <div class="wrap">
+    <!-- The C1 ladder: one tick per skill, grouped by stage. Filled by today.js. -->
+    <div class="ladder" id="ladder" hidden></div>
 
-    <label class="toggle">
-      <input type="checkbox" id="warnings-toggle"> Quiet warnings (underlines after you pause)
-    </label>
+    <p class="page-message" id="page-message" hidden></p>
 
-    <div class="editor">
-      <div id="backdrop" aria-hidden="true"></div>
-      <textarea id="essay" rows="14" placeholder="Start writing here..."></textarea>
+    <div class="grid" id="grid" hidden>
+      <aside class="skill" id="skill">
+        <p class="kicker" id="kicker"></p>
+        <h1 class="margin-h" id="skill-title"></h1>
+        <p class="cando" id="skill-cando"></p>
+        <div class="full-only">
+          <p class="model" id="model"></p>
+          <p class="model-topic" id="model-topic"></p>
+          <p class="tip" id="tip"></p>
+          <ul class="phrases" id="phrases" aria-label="Useful language"></ul>
+        </div>
+        <details class="skill-more" id="skill-more" hidden><summary>Show the model and tips</summary></details>
+      </aside>
+
+      <section class="sheet" aria-label="Your writing">
+        <p class="task-meta" id="task-meta"></p>
+        <p class="task" id="task"></p>
+        <div class="topic-row" id="topic-row">
+          <button type="button" class="linkbtn" id="swap">Different topic</button>
+          <button type="button" class="linkbtn" id="own-open" aria-expanded="false" aria-controls="own">My own topic</button>
+        </div>
+        <form class="own" id="own" hidden>
+          <input id="own-input" maxlength="80" placeholder="Type a topic, for example online gaming" aria-label="Your own topic">
+          <button class="btn quiet" type="submit">Use this topic</button>
+        </form>
+        <div class="writing">
+          <label for="draft" class="sr-only">Your writing</label>
+          <textarea id="draft" spellcheck="false"></textarea>
+          <div class="annotated" id="annotated" hidden></div>
+        </div>
+        <div class="sheet-foot">
+          <span class="count" id="count"></span>
+          <div class="actions">
+            <button type="button" class="btn" id="check"></button>
+            <button type="button" class="btn" id="revise" hidden></button>
+          </div>
+        </div>
+        <p class="form-message" id="message" role="status"></p>
+      </section>
+
+      <section class="margin-verdict" id="verdict" aria-live="polite"></section>
     </div>
-    <p id="warning-notes"></p>
 
-    <p id="word-count">0 words</p>
-
-    <button id="submit">Submit</button>
-    <p id="message"></p>
-
-    <section id="result" hidden>
-      <h2 id="band"></h2>
-      <p id="band-evidence"></p>
-      <p id="target-feedback" class="target-feedback" hidden></p>
-
-      <h3>Strengths</h3>
-      <ul id="strengths"></ul>
-
-      <h3>Top issues</h3>
-      <ul id="issues"></ul>
+    <section class="rest" id="rest" hidden>
+      <h1 class="margin-h" id="rest-title"></h1>
+      <p class="cando" id="rest-text"></p>
     </section>
-  </main>
+  </div>
 
-  <script src="checks.js"></script>
-  <script src="guided-fix.js"></script>
-  <script src="blueprint-view.js"></script>
-  <script src="script.js"></script>
+  <script src="today.js"></script>
 </body>
 </html>

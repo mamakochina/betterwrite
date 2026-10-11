@@ -15,8 +15,13 @@ const SCHEMES = ["light", "dark"];
 
 const PAGES = [
   {
-    name: "write page",
+    name: "Today page",
     path: "/index.html",
+    visible: ["#skill-title", "#task", "#draft", "#check", "#ladder", ".site-header"],
+  },
+  {
+    name: "Free write page",
+    path: "/write.html",
     visible: ["h1", "#essay", "#word-count", "#submit", ".site-header"],
   },
   {
@@ -64,7 +69,7 @@ for (const size of SIZES) {
         });
       }
 
-      test("both pages use the one shared stylesheet", async ({ page }) => {
+      test("every page uses the one shared stylesheet", async ({ page }) => {
         for (const p of PAGES) {
           await page.goto(p.path);
           await expect(page.locator("link[rel=stylesheet]")).toHaveCount(1);
@@ -94,7 +99,7 @@ for (const size of SIZES) {
             },
           })
         );
-        await page.goto("/index.html");
+        await page.goto("/write.html");
         await page.locator("#essay").fill("word ".repeat(150));
         await page.locator("#submit").click();
         await expect(page.locator("#result")).toBeVisible();

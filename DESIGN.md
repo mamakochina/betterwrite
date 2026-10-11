@@ -36,7 +36,7 @@ Soft versions (`--marker-soft`, `--notyet-soft`) are the same colors with transp
 ## Layout
 - Desktop: the sheet on the left (flexible), the margin on the right (320px), 40px apart, max page width 1060px.
 - Phone (under 880px): the skill on top, then the sheet, then the notes. 16px side gutters. Nothing scrolls sideways at 360px.
-- The header holds the brand and the ladder: 16 small ticks grouped by stage (done = ink, current = marker).
+- The header holds the brand, the nav and (on Today) the ladder: one small tick per skill, grouped by stage (done = ink, current = marker).
 - Spacing steps: 4, 8, 12, 16, 20, 28, 40px. Radius: 6px for panels, full round for buttons and chips.
 - Only the sheet has a shadow. Other things are separated by space, not boxes.
 

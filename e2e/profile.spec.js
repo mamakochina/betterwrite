@@ -24,7 +24,7 @@ async function fakeProfileApi(page, start = null) {
   return state;
 }
 
-test("first launch: any page sends me to the setup screen, and saving goes to the writing page", async ({ page }) => {
+test("first launch: any page sends me to the setup screen, and saving goes to the Today page", async ({ page }) => {
   const state = await fakeProfileApi(page);
   await page.goto("/");
   await expect(page).toHaveURL(/setup\.html$/);
@@ -47,7 +47,7 @@ test("first launch: any page sends me to the setup screen, and saving goes to th
 test("later launches skip the setup screen", async ({ page }) => {
   await fakeProfileApi(page, { targetLevel: "B2", goal: "General" });
   await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("Write");
+  await expect(page.locator("#skill-title")).not.toBeEmpty();
   await expect(page).not.toHaveURL(/setup/);
 
   // Opening the setup page by hand also goes straight on.
@@ -87,7 +87,7 @@ test("the analysis result shows how the writing compares to the target", async (
       },
     })
   );
-  await page.goto("/");
+  await page.goto("/write.html");
   await page.locator("#essay").fill("word ".repeat(150));
   await page.locator("#submit").click();
   await expect(page.locator("#target-feedback")).toContainText("one step below C1");

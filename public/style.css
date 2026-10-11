@@ -1,133 +1,299 @@
-/* One stylesheet for every page. Colors are variables so dark mode only
-   has to change them in one place. */
+/* One stylesheet for every page, built on the tokens in DESIGN.md.
+   Colors are variables, so dark mode only changes them in one place.
+   The highlighter (--marker) is the one bold element; everything else stays quiet. */
+
+/* ---- Fonts (self-hosted: Google Fonts is often blocked or slow in mainland China) ---- */
+@font-face {
+  font-family: "Literata";
+  src: url("fonts/literata.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---- Tokens ---- */
 :root {
-  --bg: #f7f7f4;
-  --surface: #ffffff;
-  --text: #1f2933;
-  --muted: #5f6b76;
-  --border: #dcdcd4;
-  --accent: #3b6ea5;
-  --accent-text: #ffffff;
-  --good: #2f7d4f;
-  --warn: #a15c00;
-  --bad: #b3372f;
-  color-scheme: light dark;
+  --paper: #eef1f4;   /* page background */
+  --sheet: #ffffff;   /* writing sheet, raised panels */
+  --ink: #18202c;     /* text, primary button */
+  --pencil: #596476;  /* secondary text */
+  --rule: #d6dce4;    /* lines, borders */
+  --marker: #f6d84c;  /* highlighter: evidence, current step */
+  --marker-soft: rgba(246, 216, 76, 0.45);
+  --met: #1d7a4c;     /* "met" only */
+  --notyet: #9c3557;  /* "not yet" only */
+  --notyet-soft: rgba(156, 53, 87, 0.1);
+  --ink-on: #ffffff;  /* text on an ink background */
+  --shadow: 0 1px 2px rgba(24, 32, 44, 0.06), 0 8px 24px rgba(24, 32, 44, 0.06);
+  --text: "Literata", "Iowan Old Style", Georgia, serif;
+  --ui: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #15181c;
-    --surface: #1e2227;
-    --text: #e6e8ea;
-    --muted: #9aa5b0;
-    --border: #333a42;
-    --accent: #7fb0e3;
-    --accent-text: #11161b;
-    --good: #6fcf97;
-    --warn: #e0a84f;
-    --bad: #f08a80;
+  :root:not([data-theme="light"]) {
+    --paper: #12161c;
+    --sheet: #1a1f27;
+    --ink: #e7eaef;
+    --pencil: #9ba5b4;
+    --rule: #2d3440;
+    --marker-soft: rgba(246, 216, 76, 0.26);
+    --met: #62c592;
+    --notyet: #e790ad;
+    --notyet-soft: rgba(231, 144, 173, 0.12);
+    --ink-on: #12161c;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
   }
 }
+:root[data-theme="dark"] {
+  --paper: #12161c;
+  --sheet: #1a1f27;
+  --ink: #e7eaef;
+  --pencil: #9ba5b4;
+  --rule: #2d3440;
+  --marker-soft: rgba(246, 216, 76, 0.26);
+  --met: #62c592;
+  --notyet: #e790ad;
+  --notyet-soft: rgba(231, 144, 173, 0.12);
+  --ink-on: #12161c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
 
+/* ---- Base ---- */
 * {
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 1rem;
-  line-height: 1.6;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-/* Top bar shared by all pages */
-.site-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-
-.site-header nav {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 12px 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-}
-
-.brand {
-  font-weight: 700;
-  font-size: 1.1rem;
-  margin-right: auto;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.site-header a:not(.brand) {
-  color: var(--muted);
-  text-decoration: none;
-  padding: 4px 0;
-  border-bottom: 2px solid transparent;
-}
-
-.site-header a[aria-current="page"] {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-}
-
-main {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 24px 16px 48px;
+h1,
+h2,
+h3 {
+  font-family: var(--text);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: 1.75rem;
+  font-size: 28px;
   line-height: 1.25;
   margin: 0 0 8px;
 }
 
 h2 {
-  font-size: 1.4rem;
-  margin: 0 0 4px;
+  font-size: 22px;
+  line-height: 1.3;
+  margin: 28px 0 8px;
 }
 
 h3 {
-  font-size: 1.1rem;
-  margin: 24px 0 8px;
+  font-size: 18px;
+  margin: 20px 0 8px;
 }
 
 a {
-  color: var(--accent);
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .lead {
-  color: var(--muted);
+  color: var(--pencil);
   margin: 0 0 20px;
+}
+
+ul {
+  padding-left: 20px;
+}
+
+/* ---- Header and nav, shared by all pages ---- */
+.site-header nav {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 20px 16px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+}
+
+.brand {
+  font-family: var(--text);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  margin-right: auto;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-header a:not(.brand) {
+  color: var(--pencil);
+  font-size: 14px;
+  text-decoration: none;
+  padding: 2px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.site-header a:not(.brand):hover {
+  color: var(--ink);
+}
+
+.site-header a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--marker);
+}
+
+/* Other pages: a reading column under the brand, at most 720px wide. */
+main {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+main > * {
+  max-width: 720px;
+}
+
+/* ---- Buttons: primary (ink, round) and quiet (outline only) ---- */
+button,
+.btn {
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 22px;
+  background: var(--ink);
+  color: var(--ink-on);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.btn.quiet,
+button.secondary {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.btn.quiet:hover,
+button.secondary:hover {
+  box-shadow: inset 0 0 0 1px var(--pencil);
+}
+
+button.secondary {
+  padding: 7px 16px;
+  font-size: 14px;
+}
+
+.linkbtn {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 2px 0;
+  color: var(--pencil);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.linkbtn:hover {
+  color: var(--ink);
+}
+
+/* ---- Form fields ---- */
+textarea,
+input[type="text"],
+input:not([type]) {
+  font: inherit;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 10px 12px;
 }
 
 textarea {
   width: 100%;
-  padding: 12px;
-  font: inherit;
-  font-size: 1.05rem;
+  font-family: var(--text);
+  font-size: 17px;
   line-height: 1.6;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
   resize: vertical;
 }
 
-/* Quiet warnings: the essay textarea sits on top of a "backdrop" holding the
-   same text. The backdrop draws the underlines; the textarea is see-through. */
+input[type="file"] {
+  max-width: 100%;
+  color: var(--ink);
+}
+
+/* Messages under a button. The scripts set the class to "warning" or "ok". */
+#message.warning,
+.form-message {
+  color: var(--notyet);
+}
+
+#message.ok {
+  color: var(--met);
+}
+
+#message:empty {
+  display: none;
+}
+
+/* ---- Free write page ---- */
+.toggle {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--pencil);
+  font-size: 14px;
+}
+
+/* The essay is the writing sheet. Quiet warnings: the textarea sits on top of a
+   "backdrop" holding the same text; the backdrop draws the underlines. */
 .editor {
   position: relative;
-  background: var(--surface);
-  border-radius: 8px;
+  background: var(--sheet);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
 }
 
 #essay,
@@ -135,12 +301,12 @@ textarea {
   display: block;
   width: 100%;
   margin: 0;
-  padding: 12px;
-  font: inherit;
-  font-size: 1.05rem;
-  line-height: 1.6;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 20px 24px;
+  font-family: var(--text);
+  font-size: 18px;
+  line-height: 1.7;
+  border: 0;
+  border-radius: 6px;
   overflow-y: scroll;
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -151,12 +317,15 @@ textarea {
   background: transparent;
 }
 
+#essay:focus {
+  outline: none;
+}
+
 #backdrop {
   position: absolute;
   top: 0;
   left: 0;
   height: 100%;
-  border-color: transparent;
   color: transparent;
   pointer-events: none;
 }
@@ -164,80 +333,86 @@ textarea {
 #backdrop mark {
   background: transparent;
   color: transparent;
-  text-decoration: underline wavy var(--warn);
-  text-underline-offset: 3px;
-}
-
-.toggle {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 0.95rem;
+  text-decoration: underline wavy var(--notyet);
+  text-underline-offset: 4px;
 }
 
 #warning-notes {
-  color: var(--warn);
-  font-size: 0.95rem;
+  color: var(--notyet);
+  font-size: 14px;
   min-height: 1.2em;
   margin: 8px 0 0;
 }
 
-textarea:focus-visible,
-button:focus-visible,
-a:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 #word-count {
-  color: var(--muted);
+  color: var(--pencil);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   margin: 8px 0 16px;
 }
 
-
-button {
-  padding: 10px 24px;
-  font: inherit;
-  font-weight: 600;
-  background: var(--accent);
-  color: var(--accent-text);
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: wait;
-}
-
 #result {
-  margin-top: 24px;
-  padding: 16px 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-#result h3:first-of-type {
-  margin-top: 16px;
+  margin-top: 28px;
+  padding: 20px 24px;
+  background: var(--sheet);
+  border-radius: 6px;
 }
 
 #result li {
   margin-bottom: 8px;
 }
 
-ul {
-  padding-left: 20px;
+.target-feedback {
+  font-family: var(--text);
 }
 
-/* Ledger page */
+/* Pre-writing blueprint (Free write page) */
+.blueprint {
+  margin: 0 0 28px;
+  padding: 16px 20px;
+  background: var(--sheet);
+  border-radius: 6px;
+}
+.blueprint h2 { margin-top: 0; }
+.blueprint-focus { font-weight: 600; }
+.blueprint-topic { font-family: var(--text); font-size: 17px; }
+.blueprint-slip { color: var(--pencil); }
+.blueprint summary { cursor: pointer; margin-top: 16px; color: var(--pencil); }
+
+/* Guided fix (under each of the top 2 issues) */
+.guided-fix {
+  margin-top: 8px;
+}
+
+.fix-panel {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.fix-panel textarea {
+  margin: 8px 0;
+  font-size: 16px;
+}
+
+.hint {
+  margin-bottom: 8px;
+}
+
+.hint p {
+  margin: 2px 0;
+}
+
+.attempt-result[data-outcome="correct"] {
+  color: var(--met);
+}
+
+/* ---- Ledger page ---- */
 .pattern {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 4px 16px;
+  background: var(--sheet);
+  border-radius: 6px;
+  padding: 4px 20px 12px;
   margin-bottom: 12px;
   overflow-wrap: anywhere;
 }
@@ -252,25 +427,25 @@ ul {
 }
 
 .status {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .status.learning {
-  color: var(--bad);
+  color: var(--notyet);
 }
 
 .status.improving {
-  color: var(--warn);
+  color: var(--ink);
 }
 
 .status.retired {
-  color: var(--good);
+  color: var(--met);
 }
 
 .backup {
-  margin-top: 32px;
+  margin-top: 40px;
   padding-top: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--rule);
 }
 
 .backup p {
@@ -280,123 +455,9 @@ ul {
   gap: 8px 16px;
 }
 
-input[type="file"] {
-  max-width: 100%;
-  color: var(--text);
-}
-
-/* Message under the button. The scripts set the class to "warning" or "ok". */
-#message.warning {
-  color: var(--bad);
-}
-
-#message.ok {
-  color: var(--good);
-}
-
-#message:empty {
-  display: none;
-}
-
-/* Guided fix (under each of the top 2 issues) */
-.guided-fix {
-  margin-top: 8px;
-}
-
-.fix-panel {
-  margin-top: 8px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-}
-
-.fix-panel textarea {
-  width: 100%;
-  margin: 8px 0;
-  font-size: 1rem;
-}
-
-.hint {
-  margin-bottom: 8px;
-}
-
-.hint p {
-  margin: 2px 0;
-}
-
-.attempt-result[data-outcome="correct"] {
-  color: var(--good);
-}
-
-button.secondary {
-  padding: 6px 14px;
-  font-size: 14px;
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--muted);
-}
-
-/* Warm-up page (verdict under each sentence) */
-.verdict:empty {
-  display: none;
-}
-
-.verdict.ok {
-  color: var(--good);
-}
-
-.verdict.warning {
-  color: var(--bad);
-}
-
-/* Pre-writing blueprint (writing page) */
-.blueprint {
-  margin: 0 0 1.5rem;
-  padding: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-.blueprint h2 { margin-top: 0; }
-.blueprint-focus { font-weight: 600; }
-.blueprint-topic { font-size: 1.1rem; }
-.blueprint-slip { color: var(--muted); }
-.blueprint summary { cursor: pointer; margin-top: 1rem; color: var(--muted); }
-
-/* Progress page: one bar per essay */
-.band-list {
-  list-style: none;
-  padding: 0;
-}
-.band-list li {
-  display: grid;
-  grid-template-columns: 6.5rem 6.5rem 1fr;
-  gap: 0.5rem;
-  align-items: center;
-  margin: 0.4rem 0;
-}
-.band-date { color: var(--muted); }
-.band-track {
-  display: block;
-  height: 0.8rem;
-  background: var(--border);
-  border-radius: 4px;
-}
-.band-bar {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  border-radius: 4px;
-}
-@media (max-width: 480px) {
-  .band-list li { grid-template-columns: 5.5rem 1fr; }
-  .band-track { grid-column: 1 / -1; }
-}
-
-/* Lesson and quiz on the ledger page */
+/* Lesson and quiz on the ledger page (parked) */
 .practice {
-  margin-top: 0.75rem;
+  margin-top: 12px;
 }
 .practice summary {
   cursor: pointer;
@@ -406,25 +467,68 @@ button.secondary {
 .practice input:not([type]),
 .practice textarea {
   width: 100%;
-  box-sizing: border-box;
-  font: inherit;
-  margin-bottom: 0.5rem;
+  margin-bottom: 8px;
 }
 
-/* Setup and Settings (target level and goal) */
+/* ---- Warm-up page (verdict under each sentence) ---- */
+.verdict:empty {
+  display: none;
+}
+
+.verdict.ok {
+  color: var(--met);
+}
+
+.verdict.warning {
+  color: var(--notyet);
+}
+
+/* ---- Progress page: one bar per essay ---- */
+.band-list {
+  list-style: none;
+  padding: 0;
+}
+.band-list li {
+  display: grid;
+  grid-template-columns: 6.5rem 6.5rem 1fr;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+}
+.band-date { color: var(--pencil); font-variant-numeric: tabular-nums; }
+.band-track {
+  display: block;
+  height: 6px;
+  background: var(--rule);
+  border-radius: 3px;
+}
+.band-bar {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  border-radius: 3px;
+}
+@media (max-width: 480px) {
+  .band-list li { grid-template-columns: 5.5rem 1fr; }
+  .band-track { grid-column: 1 / -1; }
+}
+
+/* ---- Setup and Settings (target level and goal) ---- */
 .choices {
   margin: 0 0 20px;
   padding: 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+  border: 0;
+  border-radius: 6px;
+  background: var(--sheet);
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
 }
 
 .choices legend {
-  padding: 0 6px;
+  float: left;
+  width: 100%;
+  padding: 0;
   font-weight: 600;
 }
 
@@ -435,7 +539,237 @@ button.secondary {
   min-height: 44px; /* easy to tap on a phone */
 }
 
-.target-feedback {
-  color: var(--text);
-  font-style: italic;
+/* =====================================================================
+   Today page: a writing sheet on the left, the coach's margin on the right
+   (stacks on phones: skill, sheet, notes). See design/today-prototype.html.
+   ===================================================================== */
+.wrap {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
+
+.page-message {
+  color: var(--notyet);
+}
+
+/* The ladder: one tick per skill, grouped by stage (done = ink, current = marker). */
+.ladder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--pencil);
+  font-size: 13px;
+  padding: 4px 0 28px;
+}
+.ladder > span { white-space: nowrap; }
+.ladder b { color: var(--ink); font-weight: 600; }
+.ticks { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.stage { display: flex; gap: 3px; }
+.tick { width: 14px; height: 6px; border-radius: 3px; background: var(--rule); }
+.tick.done { background: var(--ink); }
+.tick.now { background: var(--marker); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
+@media (max-width: 480px) {
+  .ticks { gap: 6px 7px; }
+  .tick { width: 9px; }
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-areas: "sheet skill" "sheet verdict";
+  gap: 0 40px;
+  align-items: start;
+}
+.sheet {
+  grid-area: sheet;
+  background: var(--sheet);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  padding: 40px 48px 32px;
+  min-width: 0;
+}
+.skill { grid-area: skill; min-width: 0; }
+.margin-verdict { grid-area: verdict; min-width: 0; margin-top: 28px; }
+.margin-verdict:empty { display: none; }
+@media (max-width: 880px) {
+  .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "skill" "sheet" "verdict"; gap: 20px; }
+  .sheet { padding: 24px 20px 20px; }
+  .margin-verdict { margin-top: 0; }
+}
+
+/* Sheet: the task */
+.task-meta { font-size: 13px; color: var(--pencil); margin: 0 0 6px; }
+.task {
+  font-family: var(--text);
+  font-size: 19px;
+  line-height: 1.45;
+  margin: 0 0 10px;
+  max-width: 34em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.task em { font-style: normal; background: linear-gradient(transparent 62%, var(--marker-soft) 62%); }
+.topic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 22px; font-size: 13px; }
+.own { display: flex; flex-wrap: wrap; gap: 8px; margin: -10px 0 22px; }
+.own input {
+  flex: 1 1 220px;
+  min-width: 0;
+  font-family: var(--text);
+  font-size: 16px;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+.own .btn { padding: 8px 16px; }
+
+/* Sheet: my writing. The textarea and the annotated copy look exactly the same. */
+.writing { position: relative; border-top: 1px solid var(--rule); padding-top: 24px; }
+.today-page textarea#draft,
+.annotated {
+  display: block;
+  width: 100%;
+  min-height: 168px;
+  font-family: var(--text);
+  font-size: 22px;
+  line-height: 1.7;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+body[data-stage="3"] textarea#draft,
+body[data-stage="4"] textarea#draft,
+body[data-stage="5"] textarea#draft,
+body[data-stage="3"] .annotated,
+body[data-stage="4"] .annotated,
+body[data-stage="5"] .annotated {
+  min-height: 320px;
+}
+.today-page textarea#draft:focus { outline: none; }
+.today-page textarea#draft:focus-visible { box-shadow: -12px 0 0 -10px var(--rule); }
+textarea#draft::placeholder { color: var(--pencil); opacity: 0.7; }
+.annotated { white-space: pre-wrap; cursor: default; }
+
+/* The highlighter: evidence for each margin note. */
+mark { color: inherit; background: none; padding: 0 1px; border-radius: 2px; transition: box-shadow 0.15s; }
+.annotated mark.met,
+.annotated mark.notyet {
+  background-image: linear-gradient(var(--marker-soft), var(--marker-soft));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: sweep 0.55s ease-out both;
+}
+.annotated mark.notyet {
+  background-image: linear-gradient(var(--notyet-soft), var(--notyet-soft));
+  text-decoration: underline wavy var(--notyet);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+mark.focus { box-shadow: 0 0 0 2px var(--marker); }
+mark.notyet.focus { box-shadow: 0 0 0 2px var(--notyet); }
+@keyframes sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+
+.sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.count { font-size: 13px; color: var(--pencil); font-variant-numeric: tabular-nums; }
+.count b { color: var(--ink); font-weight: 600; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.form-message { margin: 12px 0 0; }
+.form-message:empty { display: none; }
+
+/* Margin: the skill card */
+.margin-h {
+  font-family: var(--text);
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  margin: 4px 0 6px;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.kicker { font-size: 13px; color: var(--pencil); margin: 0; }
+.cando { margin: 0 0 18px; color: var(--pencil); }
+.model {
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 0 0 6px;
+  padding-left: 14px;
+  border-left: 2px solid var(--marker);
+  white-space: pre-line; /* essay models keep their paragraphs */
+}
+.model mark { background: var(--marker-soft); }
+.model-topic { font-size: 13px; color: var(--pencil); margin: 0 0 18px; padding-left: 16px; }
+.tip { margin: 0 0 16px; }
+.phrases { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.phrases li {
+  font-family: var(--text);
+  font-size: 14px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+details.skill-more summary { cursor: pointer; color: var(--pencil); font-size: 13px; margin-top: 4px; width: fit-content; }
+details.skill-more summary:hover { color: var(--ink); }
+.compact .full-only { display: none; }
+
+/* Margin: the verdict */
+.stamp { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+.stamp-word { font-family: var(--text); font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.stamp-word.met { color: var(--met); }
+.stamp-word.notyet { color: var(--notyet); }
+.why { font-family: var(--text); font-size: 16px; line-height: 1.6; margin: 0 0 4px; }
+.stamp-sub { color: var(--pencil); margin: 0 0 18px; }
+.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.notes-label { font-size: 13px; color: var(--pencil); margin: 20px 0 4px; }
+.note {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 10px 10px 6px;
+  border-radius: 6px;
+  cursor: default;
+}
+.note:hover,
+.note.focus { background: var(--sheet); }
+.mark-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  margin-top: 2px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+.mark-icon.met { background: var(--met); color: var(--ink-on); }
+.mark-icon.notyet { box-shadow: inset 0 0 0 2px var(--notyet); }
+.note-name { font-weight: 600; margin: 0; }
+.note-why { margin: 2px 0 0; color: var(--pencil); }
+.note-quote { font-family: var(--text); font-size: 14px; margin: 4px 0 0; overflow-wrap: anywhere; }
+.word-note { font-size: 13px; color: var(--pencil); margin: 16px 0 0; }
+.next { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Done for today, or nothing left */
+.rest { max-width: 34em; padding: 40px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .annotated mark.met,
+  .annotated mark.notyet { animation: none; }
+  mark { transition: none; }
 }

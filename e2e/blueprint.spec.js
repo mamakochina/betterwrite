@@ -32,7 +32,7 @@ async function expectNoSideScroll(page) {
 
 test("the blueprint shows topic, structure, frames and challenge before writing", async ({ page }) => {
   await page.route("**/api/blueprint", (route) => route.fulfill({ json: FAKE_BLUEPRINT }));
-  await page.goto("/");
+  await page.goto("/write.html");
   const box = page.locator("#blueprint");
   await expect(box).toContainText("Focus: discuss about (Learning)");
   await expect(box).toContainText("Describe a decision you made with other people.");
@@ -45,7 +45,7 @@ test("the blueprint shows topic, structure, frames and challenge before writing"
 
 test("writing still works if the blueprint cannot load", async ({ page }) => {
   await page.route("**/api/blueprint", (route) => route.fulfill({ status: 500, json: { error: "x" } }));
-  await page.goto("/");
+  await page.goto("/write.html");
   await expect(page.locator("#blueprint")).toContainText("could not be loaded");
   await page.locator("#essay").fill("one two three");
   await expect(page.locator("#word-count")).toHaveText("3 words");
@@ -71,7 +71,7 @@ test("the blueprint lists vocabulary for the level", async ({ page }) => {
   await page.route("**/api/blueprint", (route) =>
     route.fulfill({ json: { ...FAKE_BLUEPRINT, vocab: ["nevertheless", "contribute to"] } })
   );
-  await page.goto("/");
+  await page.goto("/write.html");
   const box = page.locator("#blueprint");
   await expect(box.getByText("nevertheless")).toBeHidden(); // folded away at first
   await box.locator("summary").click();

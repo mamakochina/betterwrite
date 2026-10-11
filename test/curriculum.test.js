@@ -132,6 +132,23 @@ test("a model text outside the stage word limits is reported", () => {
   assertProblem(checkCurriculum(c), "the model has 2 words, stage 1 needs 8-50");
 });
 
+test("a model highlight that is missing, too long a list, or not in the text is reported", () => {
+  const c = curriculumCopy();
+  delete c.skills[0].model.highlight;
+  c.skills[1].model.highlight = ["a", "b", "c", "d", "e"];
+  c.skills[2].model.highlight = ["words that are not there"];
+  const problems = checkCurriculum(c);
+  assertProblem(problems, `skill ${c.skills[0].id}, model: "highlight" should list 1-4`);
+  assertProblem(problems, `skill ${c.skills[1].id}, model: "highlight" should list 1-4`);
+  assertProblem(problems, 'the highlight "words that are not there" is not in the model text');
+});
+
+test("a checklist item without a short name is reported", () => {
+  const c = curriculumCopy();
+  delete c.skills[0].checklist[1].name;
+  assertProblem(checkCurriculum(c), `skill ${c.skills[0].id}, checklist item 2: "name" is missing`);
+});
+
 test("a skill with 4 topics, or a topic used twice, is reported", () => {
   const c = curriculumCopy();
   c.skills[0].topics.pop();

@@ -58,7 +58,7 @@ async function post(path, body) {
 }
 
 test("the feedback screen files are served", async () => {
-  const page = await (await fetch(baseUrl + "/")).text();
+  const page = await (await fetch(baseUrl + "/write.html")).text();
   assert.ok(page.includes("guided-fix.js"));
   const script = await fetch(baseUrl + "/guided-fix.js");
   assert.strictEqual(script.status, 200);

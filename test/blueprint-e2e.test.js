@@ -132,7 +132,7 @@ test("the export includes the band history, and importing it twice adds nothing 
 });
 
 test("the pages are served", async () => {
-  const writing = await (await fetch(base + "/")).text();
+  const writing = await (await fetch(base + "/write.html")).text();
   assert.match(writing, /id="blueprint"/);
   const progressPage = await fetch(base + "/progress.html");
   assert.strictEqual(progressPage.status, 200);

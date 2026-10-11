@@ -67,20 +67,24 @@
       "checklist": [
         {
           "id": "noun-phrase",
+          "name": "An idea packed into a noun phrase",
           "text": "The subject or object of the sentence is a noun phrase built from a verb or adjective idea (for example 'the rapid growth of', 'the decision to'), not a simple word like 'it' or 'people'."
         },
         {
           "id": "says-something",
+          "name": "Says what it causes or changes",
           "text": "The sentence then says something clear about that idea: an effect, a judgement or a consequence."
         },
         {
           "id": "readable",
+          "name": "One clear, readable sentence",
           "text": "It is one complete sentence and still easy to follow (no chain of three or more 'of' phrases)."
         }
       ],
       "model": {
         "topic": "Electric scooters in cities",
-        "text": "The sudden arrival of rental e-scooters in European cities has forced local councils to rethink how pavement space is shared."
+        "text": "The sudden arrival of rental e-scooters in European cities has forced local councils to rethink how pavement space is shared.",
+        "highlight": ["The sudden arrival of rental e-scooters", "has forced"]
       },
       "task": "Write ONE sentence about {topic}. Turn an idea into a noun phrase and say what it has caused or changed.",
       "topics": [
@@ -113,20 +117,24 @@
       "checklist": [
         {
           "id": "claim",
+          "name": "One clear claim",
           "text": "The sentence makes one clear claim (an opinion or generalisation) about the topic."
         },
         {
           "id": "hedged",
+          "name": "The claim is hedged",
           "text": "The claim is softened with at least one hedge (a modal like may/could, 'tend to', 'arguably', 'to some extent', 'in many cases')."
         },
         {
           "id": "not-overhedged",
+          "name": "Not over-hedged",
           "text": "It uses no more than two hedges, so the claim still says something."
         }
       ],
       "model": {
         "topic": "Video games",
-        "text": "Fast-paced video games may, in some cases, improve players' ability to switch quickly between tasks."
+        "text": "Fast-paced video games may, in some cases, improve players' ability to switch quickly between tasks.",
+        "highlight": ["may", "in some cases"]
       },
       "task": "Write ONE sentence that makes a careful general claim about {topic}.",
       "topics": [
@@ -157,20 +165,24 @@
       "checklist": [
         {
           "id": "concedes",
+          "name": "Admits a point fairly",
           "text": "One part of the sentence fairly accepts a point from the other side."
         },
         {
           "id": "counters",
+          "name": "Your own point leads",
           "text": "The other part makes the writer's own point, and it is clearly the main point."
         },
         {
           "id": "linked",
+          "name": "Joined with a concession word",
           "text": "The two parts are joined in one sentence with a correct concession word (while, although, admittedly ... but, despite the fact that)."
         }
       ],
       "model": {
         "topic": "Homework for young children",
-        "text": "While homework can teach young children some independence, it often takes time away from play, which matters just as much for their development."
+        "text": "While homework can teach young children some independence, it often takes time away from play, which matters just as much for their development.",
+        "highlight": ["While"]
       },
       "task": "Write ONE sentence about {topic} that admits a point from the other side and then makes your own point.",
       "topics": [
@@ -200,20 +212,24 @@
       "checklist": [
         {
           "id": "participle",
+          "name": "A participle clause",
           "text": "The sentence contains a participle clause (-ing, -ed, or having + past participle) that adds background or a reason."
         },
         {
           "id": "subject-match",
+          "name": "The subject matches",
           "text": "The subject of the main clause is the one who does or receives the action in the participle clause (no dangling participle)."
         },
         {
           "id": "complete",
+          "name": "Complete and punctuated",
           "text": "It is one complete, correctly punctuated sentence (a comma after an opening participle clause)."
         }
       ],
       "model": {
         "topic": "Small family farms",
-        "text": "Squeezed by supermarket prices, many small farms have started selling directly to customers at weekend markets."
+        "text": "Squeezed by supermarket prices, many small farms have started selling directly to customers at weekend markets.",
+        "highlight": ["Squeezed by supermarket prices"]
       },
       "task": "Write ONE sentence about {topic} that starts with (or includes) a participle clause.",
       "topics": [
@@ -245,20 +261,24 @@
       "checklist": [
         {
           "id": "no-vague",
+          "name": "No vague words",
           "text": "The sentence avoids vague words: good, bad, big, nice, thing(s), stuff, very, a lot (of)."
         },
         {
           "id": "collocation",
+          "name": "A strong collocation",
           "text": "It uses at least one strong, natural collocation (a verb + noun or adjective + noun partnership a fluent writer would use)."
         },
         {
           "id": "natural",
+          "name": "Natural word partners",
           "text": "Every word choice sounds natural; no word is paired with the wrong partner (for example 'make a crime', 'do a mistake')."
         }
       ],
       "model": {
         "topic": "Plastic packaging",
-        "text": "Single-use packaging poses a growing threat to marine wildlife, and consumers are increasingly demanding alternatives."
+        "text": "Single-use packaging poses a growing threat to marine wildlife, and consumers are increasingly demanding alternatives.",
+        "highlight": ["poses a growing threat", "increasingly demanding alternatives"]
       },
       "task": "Write ONE sentence about {topic} with precise words and at least one strong collocation. Do not use good, bad, big, thing, very or a lot.",
       "topics": [
@@ -290,20 +310,24 @@
       "checklist": [
         {
           "id": "structure",
+          "name": "An emphasis structure",
           "text": "The sentence uses an emphasis structure: a cleft (What ..., It is ... that ...), inversion (Not only ..., Rarely ..., Never before ...), or 'The reason why ... is that ...'."
         },
         {
           "id": "correct-form",
+          "name": "The structure is correct",
           "text": "The structure is grammatically correct (with inversion the auxiliary comes before the subject; 'Not only' has its 'but (also)')."
         },
         {
           "id": "focus",
+          "name": "The key idea is emphasised",
           "text": "The emphasised part is the most important idea in the sentence."
         }
       ],
       "model": {
         "topic": "Learning to cook",
-        "text": "What most beginner cooks underestimate is how much time careful preparation saves later."
+        "text": "What most beginner cooks underestimate is how much time careful preparation saves later.",
+        "highlight": ["What most beginner cooks underestimate is"]
       },
       "task": "Write ONE sentence about {topic} that uses a cleft sentence or inversion to emphasise the key point.",
       "topics": [
@@ -334,20 +358,24 @@
       "checklist": [
         {
           "id": "summary-noun",
+          "name": "Links back with a summary noun",
           "text": "At least one sentence refers back to the previous idea with this / these / such + a summary noun (trend, shift, approach, concern ...)."
         },
         {
           "id": "accurate",
+          "name": "The summary noun fits",
           "text": "The summary noun accurately describes the idea it refers to."
         },
         {
           "id": "moves-forward",
+          "name": "Each sentence moves on",
           "text": "The sentences do not just repeat the same key words; each one moves the idea forward."
         }
       ],
       "model": {
         "topic": "Cashless payments",
-        "text": "Many cafés in my city no longer accept cash. This shift is convenient for most customers, but it shuts out people who do not have a bank card. Such exclusion is easy to overlook when almost everyone around you pays by phone."
+        "text": "Many cafés in my city no longer accept cash. This shift is convenient for most customers, but it shuts out people who do not have a bank card. Such exclusion is easy to overlook when almost everyone around you pays by phone.",
+        "highlight": ["This shift", "Such exclusion"]
       },
       "task": "Write 2-3 linked sentences about {topic}. Link back to an earlier idea with this / these / such + a summary noun.",
       "topics": [
@@ -379,20 +407,24 @@
       "checklist": [
         {
           "id": "chain",
+          "name": "At least two linked steps",
           "text": "The sentences show at least two linked steps (A leads to B, and B leads to C)."
         },
         {
           "id": "varied",
+          "name": "Varied cause-and-effect links",
           "text": "They use at least two different cause-and-effect links, not just 'because' and 'so'."
         },
         {
           "id": "logical",
+          "name": "Each step follows",
           "text": "Each step follows logically from the one before."
         }
       ],
       "model": {
         "topic": "Cheap flights",
-        "text": "Budget airlines have made weekend trips abroad affordable for millions of people. As a result, popular old towns now receive far more visitors than they were built for, which in turn pushes up rents and drives local residents out."
+        "text": "Budget airlines have made weekend trips abroad affordable for millions of people. As a result, popular old towns now receive far more visitors than they were built for, which in turn pushes up rents and drives local residents out.",
+        "highlight": ["As a result", "which in turn"]
       },
       "task": "Write 2-3 sentences explaining a chain of causes and effects about {topic}.",
       "topics": [
@@ -423,20 +455,24 @@
       "checklist": [
         {
           "id": "point",
+          "name": "A clear point first",
           "text": "The first sentence makes a clear point."
         },
         {
           "id": "specific-example",
+          "name": "A specific example",
           "text": "There is a specific example (a concrete situation, place, group or figure), not a vague one like 'many things'."
         },
         {
           "id": "comment",
+          "name": "A comment on the example",
           "text": "A sentence after the example explains what it shows or why it matters."
         }
       ],
       "model": {
         "topic": "Public libraries",
-        "text": "Public libraries have quietly become much more than places to borrow books. In many towns, for example, they now run free coding clubs and help older residents fill in online forms. This shows how a library can fill gaps that no other public service covers."
+        "text": "Public libraries have quietly become much more than places to borrow books. In many towns, for example, they now run free coding clubs and help older residents fill in online forms. This shows how a library can fill gaps that no other public service covers.",
+        "highlight": ["for example", "This shows how"]
       },
       "task": "Write 2-3 sentences about {topic}: make a point, give a specific example, then comment on it.",
       "topics": [
@@ -468,20 +504,24 @@
       "checklist": [
         {
           "id": "contrast",
+          "name": "A real contrast",
           "text": "The second idea contrasts with or limits the first in a logical way."
         },
         {
           "id": "linker",
+          "name": "A fitting linker",
           "text": "The contrast is marked with a sentence linker (However, Nevertheless, That said, Even so, In contrast ...) that fits the meaning."
         },
         {
           "id": "punctuation",
+          "name": "The linker is punctuated",
           "text": "The linker is punctuated correctly (a full stop or semicolon before it, a comma after it), not joined with only a comma."
         }
       ],
       "model": {
         "topic": "Open-plan offices",
-        "text": "Open-plan offices make it easier for colleagues to share ideas and ask quick questions. That said, the constant noise can make it hard to concentrate on tasks that need deep focus."
+        "text": "Open-plan offices make it easier for colleagues to share ideas and ask quick questions. That said, the constant noise can make it hard to concentrate on tasks that need deep focus.",
+        "highlight": ["That said"]
       },
       "task": "Write 2-3 sentences about {topic} where one idea contrasts with or limits another.",
       "topics": [
@@ -512,20 +552,24 @@
       "checklist": [
         {
           "id": "topic-sentence",
+          "name": "A controlling idea",
           "text": "The first sentence makes a clear point (a controlling idea), not just a topic announcement."
         },
         {
           "id": "unity",
+          "name": "Every sentence supports it",
           "text": "Every other sentence supports or develops that point; none drifts to a different topic."
         },
         {
           "id": "development",
+          "name": "Developed with detail",
           "text": "The point is developed with at least two supporting details, reasons or examples."
         }
       ],
       "model": {
         "topic": "Why people keep pets",
-        "text": "For many people who live alone, a pet provides a structure that their days would otherwise lack. A dog needs to be walked at the same times every morning and evening, whatever the weather, which takes its owner outside and into contact with neighbours. Even a cat, though more independent, has to be fed and cared for, giving its owner a small but real sense of responsibility. In this way, pets offer more than company: they quietly organise the lives of the people who look after them."
+        "text": "For many people who live alone, a pet provides a structure that their days would otherwise lack. A dog needs to be walked at the same times every morning and evening, whatever the weather, which takes its owner outside and into contact with neighbours. Even a cat, though more independent, has to be fed and cared for, giving its owner a small but real sense of responsibility. In this way, pets offer more than company: they quietly organise the lives of the people who look after them.",
+        "highlight": ["a pet provides a structure that their days would otherwise lack", "In this way"]
       },
       "task": "Write a short paragraph (80-130 words) about {topic}. Start with a topic sentence that makes a clear point, and develop only that point.",
       "topics": [
@@ -558,20 +602,24 @@
       "checklist": [
         {
           "id": "opposing",
+          "name": "The other side is stated",
           "text": "The paragraph clearly states an opposing view and attributes it (Some argue ..., Critics claim ...)."
         },
         {
           "id": "fair",
+          "name": "Presented fairly",
           "text": "The opposing view is presented fairly, with a reason someone might hold it."
         },
         {
           "id": "rebuttal",
+          "name": "Answered clearly",
           "text": "The writer answers it with a specific reason or example, and their own position is clear by the end."
         }
       ],
       "model": {
         "topic": "Banning homework",
-        "text": "Some argue that homework should be banned in primary schools because it adds stress to children's evenings and leaves less time for family life. There is some truth in this, since long, repetitive worksheets rarely teach much. However, this argument overlooks the value of short, well-designed tasks, such as reading aloud with a parent for fifteen minutes each evening. Tasks like these build habits that school time alone cannot. The answer, therefore, is better homework rather than none at all."
+        "text": "Some argue that homework should be banned in primary schools because it adds stress to children's evenings and leaves less time for family life. There is some truth in this, since long, repetitive worksheets rarely teach much. However, this argument overlooks the value of short, well-designed tasks, such as reading aloud with a parent for fifteen minutes each evening. Tasks like these build habits that school time alone cannot. The answer, therefore, is better homework rather than none at all.",
+        "highlight": ["Some argue that", "There is some truth in this", "this argument overlooks"]
       },
       "task": "Write a short paragraph (80-130 words) about {topic}. Present a view you disagree with fairly, then answer it.",
       "topics": [
@@ -603,24 +651,29 @@
       "checklist": [
         {
           "id": "problem",
+          "name": "A specific problem",
           "text": "The paragraph clearly states a specific problem."
         },
         {
           "id": "cause",
+          "name": "A cause",
           "text": "It explains at least one cause of the problem."
         },
         {
           "id": "solution",
+          "name": "A concrete solution",
           "text": "It proposes a concrete solution (not just 'the government should do something')."
         },
         {
           "id": "evaluation",
+          "name": "The solution is weighed",
           "text": "It briefly evaluates the solution: its limits, cost, or what it would need to succeed."
         }
       ],
       "model": {
         "topic": "Food waste in supermarkets",
-        "text": "A large share of the food wasted in many countries never reaches a kitchen: it is thrown away by supermarkets before it can be sold. This is largely due to cautious 'best before' dates and customers' expectation of perfect-looking fruit and vegetables. One way to tackle this would be to require large stores to give unsold edible food to charities. Such a law would not solve the problem entirely, since charities have limited storage space, but it would turn wasted food into free meals."
+        "text": "A large share of the food wasted in many countries never reaches a kitchen: it is thrown away by supermarkets before it can be sold. This is largely due to cautious 'best before' dates and customers' expectation of perfect-looking fruit and vegetables. One way to tackle this would be to require large stores to give unsold edible food to charities. Such a law would not solve the problem entirely, since charities have limited storage space, but it would turn wasted food into free meals.",
+        "highlight": ["This is largely due to", "One way to tackle this would be to", "would not solve the problem entirely"]
       },
       "task": "Write a short paragraph (80-130 words) about {topic}: the problem, its cause, a solution, and how well the solution would work.",
       "topics": [
@@ -652,28 +705,34 @@
       "checklist": [
         {
           "id": "position",
+          "name": "A clear position",
           "text": "The topic sentence states a clear position."
         },
         {
           "id": "two-reasons",
+          "name": "Two supported reasons",
           "text": "There are two distinct reasons, each supported with an example, explanation or evidence."
         },
         {
           "id": "concession",
+          "name": "A concession, answered",
           "text": "There is a concession or counterargument, and it is answered."
         },
         {
           "id": "conclusion",
+          "name": "A closing implication",
           "text": "The last sentence rounds off the argument (an implication or consequence) instead of repeating the first sentence."
         },
         {
           "id": "flow",
+          "name": "Reads as one argument",
           "text": "Ideas are linked with varied connectors and reference words, so it reads as one argument, not a list."
         }
       ],
       "model": {
         "topic": "Free public transport",
-        "text": "There are strong grounds for making public transport free in large cities. The most convincing reason is environmental: every journey that moves from a private car to a bus or tram reduces both emissions and congestion, and removing the fare gives people a simple daily reason to make that switch. Equally important is fairness. Low-income workers, who often live furthest from their jobs, spend a far larger share of their wages on fares than wealthier commuters do, so free travel would put money back where it is most needed. Admittedly, the cost would have to be covered by taxes, and critics fear that free services would become overcrowded and poorly maintained. Yet cities already spend heavily on roads and on treating the health effects of air pollution, and part of that money could be redirected to buses and trains. Ultimately, free transport is less a gift to passengers than an investment in a cleaner and fairer city."
+        "text": "There are strong grounds for making public transport free in large cities. The most convincing reason is environmental: every journey that moves from a private car to a bus or tram reduces both emissions and congestion, and removing the fare gives people a simple daily reason to make that switch. Equally important is fairness. Low-income workers, who often live furthest from their jobs, spend a far larger share of their wages on fares than wealthier commuters do, so free travel would put money back where it is most needed. Admittedly, the cost would have to be covered by taxes, and critics fear that free services would become overcrowded and poorly maintained. Yet cities already spend heavily on roads and on treating the health effects of air pollution, and part of that money could be redirected to buses and trains. Ultimately, free transport is less a gift to passengers than an investment in a cleaner and fairer city.",
+        "highlight": ["The most convincing reason is", "Equally important is", "Admittedly", "Ultimately"]
       },
       "task": "Write one paragraph (150-220 words) arguing for or against this: {topic}.",
       "topics": [
@@ -708,24 +767,29 @@
       "checklist": [
         {
           "id": "no-informal",
+          "name": "No informal words",
           "text": "No contractions, slang or chatty words (kids, stuff, a lot of, get, pretty, really)."
         },
         {
           "id": "impersonal",
+          "name": "An impersonal voice",
           "text": "Opinions are expressed mainly with impersonal structures (It could be argued ..., This suggests ...) rather than repeated 'I think'."
         },
         {
           "id": "consistent",
+          "name": "Formal throughout",
           "text": "The register stays formal from the first sentence to the last."
         },
         {
           "id": "argument",
+          "name": "Still makes a point",
           "text": "The paragraph still makes and supports a clear point; formal does not mean empty."
         }
       ],
       "model": {
         "topic": "Advertising to children",
-        "text": "It is widely accepted that young children struggle to distinguish advertising from ordinary entertainment. This makes them particularly vulnerable to marketing for unhealthy food, which is frequently presented through cartoon characters and online games. There is evidence to suggest that exposure to such advertising increases children's requests for the products concerned, placing considerable pressure on parents. Some countries, including Sweden and Norway, already restrict television advertising aimed at young children. It could be argued that responsibility lies with families rather than with legislators. However, parents cannot realistically monitor every advertisement their children encounter across television, mobile apps, games and video platforms, many of which are designed to hold attention for as long as possible. For this reason, restrictions on food advertising aimed at young audiences appear to be a proportionate measure. They would not remove the influence of marketing entirely, but they would reduce it at the age when children are least able to resist it."
+        "text": "It is widely accepted that young children struggle to distinguish advertising from ordinary entertainment. This makes them particularly vulnerable to marketing for unhealthy food, which is frequently presented through cartoon characters and online games. There is evidence to suggest that exposure to such advertising increases children's requests for the products concerned, placing considerable pressure on parents. Some countries, including Sweden and Norway, already restrict television advertising aimed at young children. It could be argued that responsibility lies with families rather than with legislators. However, parents cannot realistically monitor every advertisement their children encounter across television, mobile apps, games and video platforms, many of which are designed to hold attention for as long as possible. For this reason, restrictions on food advertising aimed at young audiences appear to be a proportionate measure. They would not remove the influence of marketing entirely, but they would reduce it at the age when children are least able to resist it.",
+        "highlight": ["It is widely accepted that", "There is evidence to suggest that", "It could be argued that"]
       },
       "task": "Write one paragraph (150-220 words) about {topic} in a formal, impersonal style, as if for an academic or professional reader.",
       "topics": [
@@ -757,24 +821,29 @@
       "checklist": [
         {
           "id": "both-views",
+          "name": "Both views explained",
           "text": "Both views are explained, each with at least one real reason."
         },
         {
           "id": "comparison",
+          "name": "The views are compared",
           "text": "The writer directly compares the two views (which reason is stronger and why), not just lists them."
         },
         {
           "id": "judgement",
+          "name": "A clear judgement",
           "text": "The paragraph ends with a clear judgement that follows from that comparison."
         },
         {
           "id": "balance",
+          "name": "A balanced tone",
           "text": "The tone is balanced; neither view is mocked or dismissed without a reason."
         }
       ],
       "model": {
         "topic": "Zoos",
-        "text": "People disagree sharply about whether zoos still have a place in modern society. Supporters point to their role in conservation: captive breeding helped return the Arabian oryx to the wild after it had disappeared there, and zoos introduce millions of visitors to animals they would otherwise never see. Critics, on the other hand, argue that even the best enclosure cannot meet the needs of wide-ranging animals such as elephants or polar bears, and that many zoos exist mainly to sell tickets. The key question, then, is not whether zoos are good or bad, but which zoos and which animals. Breeding endangered species for release into protected habitats, and funding the research that makes such programmes possible, is a strong justification; keeping large, intelligent animals in small spaces for entertainment is not. On balance, zoos deserve a place only if they are judged by what they contribute to conservation rather than by their visitor numbers."
+        "text": "People disagree sharply about whether zoos still have a place in modern society. Supporters point to their role in conservation: captive breeding helped return the Arabian oryx to the wild after it had disappeared there, and zoos introduce millions of visitors to animals they would otherwise never see. Critics, on the other hand, argue that even the best enclosure cannot meet the needs of wide-ranging animals such as elephants or polar bears, and that many zoos exist mainly to sell tickets. The key question, then, is not whether zoos are good or bad, but which zoos and which animals. Breeding endangered species for release into protected habitats, and funding the research that makes such programmes possible, is a strong justification; keeping large, intelligent animals in small spaces for entertainment is not. On balance, zoos deserve a place only if they are judged by what they contribute to conservation rather than by their visitor numbers.",
+        "highlight": ["Supporters point to", "Critics, on the other hand,", "The key question, then,", "On balance"]
       },
       "task": "Write one paragraph (150-220 words) that discusses both views and gives your own judgement: {topic}",
       "topics": [
@@ -807,24 +876,29 @@
       "checklist": [
         {
           "id": "context",
+          "name": "Specific context",
           "text": "The introduction opens with specific context for the question, not a general statement like 'Nowadays ... is very important'."
         },
         {
           "id": "thesis",
+          "name": "A clear thesis",
           "text": "One clear sentence in the introduction states the writer's position on the question."
         },
         {
           "id": "signpost",
+          "name": "Signals the direction",
           "text": "The introduction signals the main points or direction of the essay."
         },
         {
           "id": "delivers",
+          "name": "The essay delivers",
           "text": "The body of the essay develops the points the introduction promised, in that order, and the position does not change."
         }
       ],
       "model": {
         "topic": "Should public libraries be replaced by digital services?",
-        "text": "In recent years, many local councils have cut library budgets, arguing that e-books and online databases can now do the same job for a fraction of the cost. This raises the question of whether the physical library still deserves public money. This essay argues that it does, because libraries guarantee equal access to information and remain one of the few free public spaces in most towns.\n\nThe first reason is access. Digital services assume that every user owns a reliable device, has a stable internet connection and knows how to search effectively. For many older residents, low-income families and recent migrants, none of these can be taken for granted. A library, by contrast, offers computers and printers and, crucially, staff who can help people use them.\n\nBeyond access to information, libraries offer something no website can: a quiet, warm space that anyone may use without paying. Students without a desk at home revise there, parents bring young children to reading sessions, and isolated people find a reason to leave the house. Replacing this with an app would save money only by moving the cost elsewhere, into weaker exam results and greater loneliness.\n\nAdmittedly, digital services are valuable, and libraries should keep expanding them. Yet they work best as an addition to the building, not as a replacement for it.\n\nIn short, closing libraries in the name of efficiency would widen the very inequalities that public services exist to reduce."
+        "text": "In recent years, many local councils have cut library budgets, arguing that e-books and online databases can now do the same job for a fraction of the cost. This raises the question of whether the physical library still deserves public money. This essay argues that it does, because libraries guarantee equal access to information and remain one of the few free public spaces in most towns.\n\nThe first reason is access. Digital services assume that every user owns a reliable device, has a stable internet connection and knows how to search effectively. For many older residents, low-income families and recent migrants, none of these can be taken for granted. A library, by contrast, offers computers and printers and, crucially, staff who can help people use them.\n\nBeyond access to information, libraries offer something no website can: a quiet, warm space that anyone may use without paying. Students without a desk at home revise there, parents bring young children to reading sessions, and isolated people find a reason to leave the house. Replacing this with an app would save money only by moving the cost elsewhere, into weaker exam results and greater loneliness.\n\nAdmittedly, digital services are valuable, and libraries should keep expanding them. Yet they work best as an addition to the building, not as a replacement for it.\n\nIn short, closing libraries in the name of efficiency would widen the very inequalities that public services exist to reduce.",
+        "highlight": ["In recent years", "This raises the question of whether", "This essay argues that it does"]
       },
       "task": "Write a short essay (220-300 words): {topic} Focus on your introduction.",
       "topics": [
@@ -857,24 +931,29 @@
       "checklist": [
         {
           "id": "one-idea",
+          "name": "One idea per paragraph",
           "text": "The essay has 2-3 body paragraphs, each built around one main idea."
         },
         {
           "id": "topic-sentences",
+          "name": "Topic sentences",
           "text": "Each body paragraph begins with a topic sentence that connects to the essay's position."
         },
         {
           "id": "transitions",
+          "name": "Paragraphs link back",
           "text": "Later paragraphs link back to earlier ones (for example 'Beyond the cost, ...'), so the essay reads as one argument, not a list."
         },
         {
           "id": "support",
+          "name": "Ideas are supported",
           "text": "Each main idea is supported with an explanation, example or evidence."
         }
       ],
       "model": {
         "topic": "Do professional athletes earn too much?",
-        "text": "Top footballers and basketball players now earn more in a week than many nurses earn in a year, and the gap keeps growing. Critics see this as proof that society values entertainment over essential work. While the figures are certainly striking, I believe that athletes' pay reflects how the sports market works rather than a moral failure, and that the comparison with other professions is misleading.\n\nThe main reason for these salaries is the enormous income that elite sport generates. Broadcasting deals, sponsorship and ticket sales bring billions into the leading leagues, and the players are the reason fans pay. If clubs did not pass a large share of that money to the people on the pitch, it would simply go to owners and shareholders instead.\n\nThis market logic also explains why comparing athletes with nurses or teachers, though understandable, is unfair. Their pay is set mainly by public budgets, not by global audiences. The real issue, therefore, is not what athletes earn but how little governments choose to spend on public services, which is a political decision rather than a sporting one.\n\nThat said, very few athletes ever reach these heights. Most professionals in smaller sports earn modest wages, and their careers often end in their early thirties. Focusing on a handful of superstars therefore gives a distorted picture of the profession as a whole.\n\nOverall, huge salaries at the top are a symptom of the commercial power of sport. If they make us uncomfortable, the more useful question is why essential workers are paid so little."
+        "text": "Top footballers and basketball players now earn more in a week than many nurses earn in a year, and the gap keeps growing. Critics see this as proof that society values entertainment over essential work. While the figures are certainly striking, I believe that athletes' pay reflects how the sports market works rather than a moral failure, and that the comparison with other professions is misleading.\n\nThe main reason for these salaries is the enormous income that elite sport generates. Broadcasting deals, sponsorship and ticket sales bring billions into the leading leagues, and the players are the reason fans pay. If clubs did not pass a large share of that money to the people on the pitch, it would simply go to owners and shareholders instead.\n\nThis market logic also explains why comparing athletes with nurses or teachers, though understandable, is unfair. Their pay is set mainly by public budgets, not by global audiences. The real issue, therefore, is not what athletes earn but how little governments choose to spend on public services, which is a political decision rather than a sporting one.\n\nThat said, very few athletes ever reach these heights. Most professionals in smaller sports earn modest wages, and their careers often end in their early thirties. Focusing on a handful of superstars therefore gives a distorted picture of the profession as a whole.\n\nOverall, huge salaries at the top are a symptom of the commercial power of sport. If they make us uncomfortable, the more useful question is why essential workers are paid so little.",
+        "highlight": ["The main reason for these salaries is", "This market logic also explains why", "That said"]
       },
       "task": "Write a short essay (220-300 words): {topic} Focus on your body paragraphs and how they link.",
       "topics": [
@@ -907,28 +986,34 @@
       "checklist": [
         {
           "id": "answers",
+          "name": "Answers the question",
           "text": "The conclusion clearly answers the question, restating the position in new words (not copied from the introduction)."
         },
         {
           "id": "synthesis",
+          "name": "Draws the points together",
           "text": "It briefly draws the main points together."
         },
         {
           "id": "final-thought",
+          "name": "A final thought",
           "text": "It ends with a final thought: an implication, a recommendation or a wider perspective."
         },
         {
           "id": "no-new",
+          "name": "No new arguments",
           "text": "No new argument or evidence appears for the first time in the conclusion."
         },
         {
           "id": "whole",
+          "name": "A complete essay shape",
           "text": "The essay as a whole has an introduction, 2-3 body paragraphs and a conclusion, clearly separated into paragraphs."
         }
       ],
       "model": {
         "topic": "Should children learn to cook at school?",
-        "text": "As ready meals and food delivery apps become part of everyday life, fewer young people learn to cook at home. Many educators therefore argue that cooking should become a compulsory school subject. I believe that it should, provided it is taught as a practical life skill rather than as an occasional treat.\n\nThe strongest argument is health. Children who can prepare simple meals from fresh ingredients are less dependent on processed food, which is often high in salt, sugar and fat. Habits formed early tend to last, so a few hours of cooking each term could bring benefits that continue well into adulthood.\n\nCooking also connects naturally with other subjects. Measuring ingredients uses maths, following a recipe practises careful reading, and planning a meal on a budget teaches basic money skills. In this sense, cooking lessons need not take time away from the core curriculum; they can reinforce it.\n\nThe main obstacle is practical. Many schools lack suitable kitchens, and teachers would need training. These costs are real, but they could be reduced by sharing facilities between schools or by starting with simple dishes that need little equipment.\n\nIn conclusion, cooking deserves a regular place in the timetable because it protects children's health and builds skills they will use every day. Schools that teach children to feed themselves well are not adding one more subject; they are preparing a generation to rely less on convenience food and more on itself."
+        "text": "As ready meals and food delivery apps become part of everyday life, fewer young people learn to cook at home. Many educators therefore argue that cooking should become a compulsory school subject. I believe that it should, provided it is taught as a practical life skill rather than as an occasional treat.\n\nThe strongest argument is health. Children who can prepare simple meals from fresh ingredients are less dependent on processed food, which is often high in salt, sugar and fat. Habits formed early tend to last, so a few hours of cooking each term could bring benefits that continue well into adulthood.\n\nCooking also connects naturally with other subjects. Measuring ingredients uses maths, following a recipe practises careful reading, and planning a meal on a budget teaches basic money skills. In this sense, cooking lessons need not take time away from the core curriculum; they can reinforce it.\n\nThe main obstacle is practical. Many schools lack suitable kitchens, and teachers would need training. These costs are real, but they could be reduced by sharing facilities between schools or by starting with simple dishes that need little equipment.\n\nIn conclusion, cooking deserves a regular place in the timetable because it protects children's health and builds skills they will use every day. Schools that teach children to feed themselves well are not adding one more subject; they are preparing a generation to rely less on convenience food and more on itself.",
+        "highlight": ["In conclusion", "are not adding one more subject"]
       },
       "task": "Write a short essay (220-300 words): {topic} Focus on your conclusion.",
       "topics": [

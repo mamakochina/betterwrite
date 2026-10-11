@@ -1,6 +1,6 @@
 // A small web server using only Node's built-in tools.
 // It sends the files from the "public" folder to the browser,
-// and has a few API routes (analyze, ledger, blueprint, progress, export, import).
+// and has a few API routes (today, analyze, ledger, blueprint, progress, export, import).
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -18,9 +18,16 @@ const { makeBlueprint } = require("./blueprint");
 const { writeTopic } = require("./blueprint-ai");
 const { makeProgress } = require("./progress");
 const { getProfile, saveProfile } = require("./profile");
+const { loadCurriculum } = require("./curriculum");
+const { checkTask } = require("./task-check");
+const { handleTodayRoute } = require("./today-routes");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
-const ai = { analyze: analyzeEssay, askModel: askSmallModel, writeTopic };
+const ai = { analyze: analyzeEssay, askModel: askSmallModel, writeTopic, checkTask: (input) => checkTask(input) };
+
+// The curriculum is read and checked once, at start. A broken file stops the server
+// with the full list of problems, instead of failing halfway through a session.
+const { curriculum } = loadCurriculum();
 
 const PORT = process.env.PORT || 3000; // the browser tests use a different port
 const USER_ID = 1; // the only user until we add login
@@ -37,6 +44,8 @@ const FILE_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
 };
 
 function sendJson(response, status, data) {
@@ -150,6 +159,8 @@ function handleRequest(request, response) {
   const urlPath = request.url.split("?")[0];
 
   if (handleWarmup(request, response, urlPath, warmupAi)) return;
+
+  if (handleTodayRoute(request, response, urlPath, readBody, curriculum, ai)) return;
 
   if (request.method === "POST" && urlPath === "/api/analyze") {
     handleAnalyze(request, response);
