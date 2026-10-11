@@ -83,6 +83,23 @@ db.exec(`
   )
 `);
 
+// Task attempts: one row per check (try) of a task on the Today page (see ladder.js).
+// Tries of the same task share a task_id. passed is 1 (meets C1) or 0 (not yet).
+// result is the task check's answer as JSON text (filled from build step 3).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS task_attempts (
+    id       INTEGER PRIMARY KEY,
+    user_id  INTEGER NOT NULL REFERENCES users(user_id),
+    task_id  TEXT NOT NULL,
+    skill_id TEXT NOT NULL,
+    topic    TEXT NOT NULL,
+    text     TEXT NOT NULL,
+    passed   INTEGER NOT NULL,
+    result   TEXT,
+    date     TEXT NOT NULL
+  )
+`);
+
 // For now there is only one user: you (user_id = 1).
 // "OR IGNORE" means: do nothing if user 1 already exists.
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (1)");

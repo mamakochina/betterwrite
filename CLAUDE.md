@@ -149,6 +149,7 @@ Rule-based checks (regex and word lists, no AI) for predictable mistakes only. O
 ## Current state
 - **Spec changed on 2026-10-11** from a mistake tracker to this coach.
 - **Build step 1 done (2026-10-11):** `curriculum.js` loads and checks the curriculum and both word bank files (`test/curriculum.test.js`). The checks found one curriculum fix: the c1-contrast-linkers model was on a task topic ("working from home"), now on "Open-plan offices". Next: build step 2 (progress logic).
+- **Build step 2 done (2026-10-11):** `ladder.js` holds the progress rules (current skill, passes, reviews, secure, stages, ladder done, pass rule, topic choice, own topic, word count note), `task-store.js` saves attempts in the new `task_attempts` table (`test/ladder.test.js`, `test/task-store.test.js`). Named `ladder.js` because `progress.js` is the band-over-time page. Next: build step 3 (task check AI).
 - Built under the old spec and kept: write and analyze (now Free write), ledger with correct uses, guided fix (hint ladder), warm-ups, profile (target level and goal), settings, progress page, quiet warnings. Parked: blueprint, lessons and quiz.
 - `vocab/topics-C1.json`: 6 words for each of the 95 task topics, written by Claude.
 - `vocab/C1.json`: 65 core C1 phrases in 10 groups, written by Claude.
