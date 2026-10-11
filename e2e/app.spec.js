@@ -33,13 +33,11 @@ test.describe("writing page", () => {
     await expectNoSideScroll(page);
   });
 
-  test("empty and too-short text shows a warning", async ({ page }) => {
+  test("empty text shows a warning", async ({ page }) => {
     await page.goto("/");
     await page.locator("#submit").click();
-    await expect(page.locator("#message")).toContainText("Too short");
-    await page.locator("#essay").fill(words(130));
-    await expect(page.locator("#word-count")).toHaveClass(/in-range/);
-    await page.locator("#essay").fill(words(300));
+    await expect(page.locator("#message")).toContainText("Write something first");
+    await page.locator("#essay").fill(words(1200));
     await page.locator("#submit").click();
     await expect(page.locator("#message")).toContainText("Too long");
   });

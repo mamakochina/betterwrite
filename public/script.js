@@ -1,5 +1,5 @@
-const MIN_WORDS = 120;
-const MAX_WORDS = 250;
+const MIN_WORDS = 1; // any text is fine
+const MAX_WORDS = 1000; // a cost cap, same as config.js
 
 const essayBox = document.getElementById("essay");
 const wordCountText = document.getElementById("word-count");
@@ -14,8 +14,6 @@ function updateWordCount() {
   const count = countWords(essayBox.value);
   wordCountText.textContent = count + (count === 1 ? " word" : " words");
 
-  const inRange = count >= MIN_WORDS && count <= MAX_WORDS;
-  wordCountText.classList.toggle("in-range", inRange);
 }
 
 // Run every time the text changes.
@@ -88,7 +86,7 @@ submitButton.addEventListener("click", async function () {
   const count = countWords(essayBox.value);
 
   if (count < MIN_WORDS) {
-    showMessage("Too short: " + count + " words. Write at least " + MIN_WORDS + ".", "warning");
+    showMessage("Write something first.", "warning");
     return;
   }
   if (count > MAX_WORDS) {

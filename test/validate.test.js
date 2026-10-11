@@ -70,10 +70,14 @@ test("a band that is not on the list is rejected", () => {
   }
 });
 
-test("strengths must be 2 or 3", () => {
+test("strengths must be 1 to 3", () => {
   const one = goodAnswer();
   one.strengths = ["Only one."];
-  assert.ok(validateAnalysis(one, essay).length > 0);
+  assert.deepStrictEqual(validateAnalysis(one, essay), []);
+
+  const none = goodAnswer();
+  none.strengths = [];
+  assert.ok(validateAnalysis(none, essay).length > 0);
 
   const four = goodAnswer();
   four.strengths = ["a", "b", "c", "d"];

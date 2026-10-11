@@ -13,7 +13,7 @@ Return:
 - band: a CEFR-style band for the whole essay (low, solid or high, plus A1 to C2).
 - band_evidence: ONE sentence that justifies the band using something specific from the essay.
 - target_feedback: 1 or 2 sentences on how this writing compares to the writer's target level, and what is the main thing between this writing and the next level on the way to that target. Name the next level (for example "to move from solid B1 toward B2, ..."). Do not repeat the band evidence.
-- strengths: 2 or 3 specific things the writer does well.
+- strengths: 1 to 3 specific things the writer does well (1 or 2 for a very short text; never invent one).
 - issues: the 0 to 3 most important problems, most important first. For each: the pattern tag, the exact quote, and a short explanation of what is wrong in plain words.
 - mistakes: EVERY mistake you can tag, each with its pattern tag and the full sentence it appears in.
 

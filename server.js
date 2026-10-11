@@ -26,7 +26,7 @@ const PORT = process.env.PORT || 3000; // the browser tests use a different port
 const USER_ID = 1; // the only user until we add login
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 const PUBLIC_FOLDER = path.join(__dirname, "public");
-const MAX_BODY_BYTES = 20 * 1024; // 250 words is about 2 KB, so this is generous
+const MAX_BODY_BYTES = 20 * 1024; // 1000 words is about 7 KB, so this is generous
 
 if (!process.env.ANTHROPIC_API_KEY) {
   console.log("Note: ANTHROPIC_API_KEY is not set. Add it to the .env file to enable analysis.");

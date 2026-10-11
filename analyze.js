@@ -48,7 +48,8 @@ function getClient() {
 async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
   const words = countWords(text);
   if (words < MIN_WORDS || words > MAX_WORDS) {
-    throw new AnalysisError("The essay must be " + MIN_WORDS + " to " + MAX_WORDS + " words. Yours is " + words + ".", 400);
+    const why = words < MIN_WORDS ? "Write something first." : "That is too long: " + words + " words. Keep it under " + MAX_WORDS + ".";
+    throw new AnalysisError(why, 400);
   }
 
   const anthropic = getClient();

@@ -17,8 +17,8 @@ const EFFORT = "medium";
 const MAX_TOKENS = 16000;
 
 // Essay length limits (the server checks these again, the browser can be tricked).
-const MIN_WORDS = 120;
-const MAX_WORDS = 250;
+const MIN_WORDS = 1; // any text is fine, as long as there is some
+const MAX_WORDS = 1000; // only a cost and safety cap
 
 // Price in US dollars per 1 million tokens: [input, output].
 // Used to work out the cost of each AI call. Add a line if you switch models.

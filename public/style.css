@@ -195,10 +195,6 @@ input:focus-visible {
   margin: 8px 0 16px;
 }
 
-/* script.js adds this when the count is inside 120-250 */
-#word-count.in-range {
-  color: var(--good);
-}
 
 button {
   padding: 10px 24px;

@@ -34,8 +34,8 @@ function validateAnalysis(result, essay) {
     problems.push("target_feedback must be a non-empty string when present.");
   }
 
-  if (!Array.isArray(result.strengths) || result.strengths.length < 2 || result.strengths.length > 3) {
-    problems.push("strengths must be a list of 2 or 3 items.");
+  if (!Array.isArray(result.strengths) || result.strengths.length < 1 || result.strengths.length > 3) {
+    problems.push("strengths must be a list of 1 to 3 items.");
   } else if (!result.strengths.every(isNonEmptyString)) {
     problems.push("every strength must be a non-empty string.");
   }

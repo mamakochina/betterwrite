@@ -32,7 +32,7 @@ Personal tool first, then a paid multi-user SaaS (~$10/month). So from day one:
 - Write the status logic as a small separate piece of code with automated tests, before connecting it to the AI.
 
 ## MVP (build in this order, one slice at a time)
-1. Write + analyze: text box (120-250 words), word count, submit. AI returns schema-validated JSON: a CEFR-style band, 2-3 strengths, top 2-3 issues, and tagged mistakes with quoted spans.
+1. Write + analyze: text box (any length up to 1000 words), word count, submit. AI returns schema-validated JSON: a CEFR-style band, 2-3 strengths, top 2-3 issues, and tagged mistakes with quoted spans.
 2. Ledger: save evidence events, compute status, show the ledger page.
 3. Guided fix using the hint ladder.
 4. Lessons and a quiz ladder for my top 3-5 mistakes (pick, fill, rewrite, write my own sentence, use in free writing).
