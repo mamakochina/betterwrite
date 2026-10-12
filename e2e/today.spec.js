@@ -654,6 +654,34 @@ test("practice for a skill I have not passed shows the server's message and the 
   await expect(page.locator("#practice-back")).toBeVisible();
 });
 
+// The rest card: "Take the C1 level check" only when the whole ladder is done.
+async function restingToday(page, ladderDone) {
+  await page.route("**/api/today", async (route) => {
+    const real = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...real, kind: "done", ladderDone, resting: null, grammarFix: null } });
+  });
+}
+
+test("the ladder is done: the rest card offers the C1 level check", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  await restingToday(page, true);
+  await page.goto("/");
+  await expect(page.locator("#rest-title")).toHaveText("The C1 ladder is done");
+  await expect(page.locator("#rest-text")).toHaveText("Every skill is secure.");
+  const link = page.locator("#rest-actions").getByRole("link", { name: "Take the C1 level check" });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", "level.html");
+  await expectNoSideScroll(page);
+});
+
+test("nothing more for today with the ladder not done: no level check link", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  await restingToday(page, false);
+  await page.goto("/");
+  await expect(page.locator("#rest-title")).toHaveText("Nothing more for today");
+  await expect(page.locator("#rest-actions")).toBeHidden();
+});
+
 // Saves a full-page picture in e2e-output/ (to compare with design/today-v2.html by eye),
 // and compares it with the saved snapshot.
 async function snap(page, testInfo, name) {

@@ -1,4 +1,4 @@
-// Browser tests for the progress page, and that Free write no longer shows the parked blueprint.
+// Browser tests for the progress page (with the C1 level checks), and that Free write no longer shows the parked blueprint.
 // The API answers are faked, so the AI is never called.
 const { test, expect } = require("@playwright/test");
 
@@ -20,6 +20,10 @@ const FAKE_PROGRESS = {
   bands: [
     { date: "2026-10-01T00:00:00Z", band: "low B1", level: 6 },
     { date: "2026-10-08T00:00:00Z", band: "solid B1", level: 7 },
+  ],
+  levels: [
+    { date: "2026-10-02T12:00:00Z", band: "solid B2", level: 10, kind: "placement" },
+    { date: "2026-10-09T12:00:00Z", band: "low C1", level: 12, kind: "level_check" },
   ],
   maxLevel: 17,
   patterns: { learning: 1, improving: 0, retired: 1, retiredPatterns: ["tense_error"] },
@@ -56,8 +60,31 @@ test("the progress page shows the band over time and retired patterns", async ({
   await expectNoSideScroll(page);
 });
 
+test("the progress page lists the placement and the C1 level checks first", async ({ page }) => {
+  await page.route("**/api/progress", (route) => route.fulfill({ json: FAKE_PROGRESS }));
+  await page.goto("/progress.html");
+  await expect(page.locator("main h2")).toHaveText(["C1 level checks", "Free write band over time", "Patterns"]);
+  const levels = page.locator("#levels li");
+  await expect(levels).toHaveCount(2);
+  await expect(levels.locator(".band-name")).toHaveText(["solid B2", "low C1"]);
+  await expect(levels.locator(".band-kind")).toHaveText(["Placement", "Level check"]);
+  // The Free write list has no such label.
+  await expect(page.locator("#bands .band-kind")).toHaveCount(0);
+  await expect(page.locator("#levels-empty")).toBeHidden();
+  await expect(page.getByRole("link", { name: "Take a C1 level check" })).toHaveAttribute("href", "level.html");
+  await expectNoSideScroll(page);
+});
+
 test("the progress page explains an empty state", async ({ page }) => {
   await page.goto("/progress.html"); // the test server has an empty database
   await expect(page.locator("#bands-empty")).toBeVisible();
   await expect(page.locator("#retired-empty")).toBeVisible();
+});
+
+test("no level check yet: the level list says so", async ({ page }) => {
+  await page.route("**/api/progress", (route) => route.fulfill({ json: { ...FAKE_PROGRESS, levels: [] } }));
+  await page.goto("/progress.html");
+  await expect(page.locator("#levels-empty")).toHaveText("No level check yet. Take one any time: one essay on a new question, judged on the whole C1 level.");
+  await expect(page.locator("#levels li")).toHaveCount(0);
+  await expect(page.locator("#bands li")).toHaveCount(2);
 });

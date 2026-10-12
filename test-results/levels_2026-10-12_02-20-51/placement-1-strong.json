@@ -1,0 +1,90 @@
+{
+  "result": {
+    "skills": [
+      {
+        "id": "c1-noun-phrase",
+        "shown": "yes",
+        "evidence": "The opportunity to work, travel or volunteer for several months tends to give young people a clearer sense of what they want to study",
+        "reason": "You put a whole idea into the start of the sentence, then say clearly what it leads to."
+      },
+      {
+        "id": "c1-hedging",
+        "shown": "yes",
+        "evidence": "A gap year before university can, in many cases, be a wise investment",
+        "reason": "You make a clear claim and soften it with two careful words, so it still says something."
+      },
+      {
+        "id": "c1-concession",
+        "shown": "yes",
+        "evidence": "Admittedly, not every family can afford to support a year without income, but this is an argument for funded schemes, not against the gap year itself.",
+        "reason": "You fairly accept the money problem, then make your own point the stronger part of the sentence."
+      },
+      {
+        "id": "c1-participle",
+        "shown": "yes",
+        "evidence": "Having spent a year earning their own money, many students also return",
+        "reason": "Your opening -ing part gives background, and the students are clearly the ones who did it."
+      },
+      {
+        "id": "c1-collocation",
+        "shown": "yes",
+        "evidence": "return with a stronger work ethic",
+        "reason": "You choose exact, natural word partners that a fluent writer would use, with no vague words."
+      },
+      {
+        "id": "c1-emphasis",
+        "shown": "no",
+        "evidence": "",
+        "reason": "No sentence uses a special word order, like starting with 'What' or 'Not only', to highlight the key idea."
+      },
+      {
+        "id": "c1-summary-nouns",
+        "shown": "yes",
+        "evidence": "This concern",
+        "reason": "You sum up the other side's worry in one fitting noun and then move the idea forward."
+      },
+      {
+        "id": "c1-cause-chain",
+        "shown": "yes",
+        "evidence": "tends to give young people a clearer sense of what they want to study, which reduces the risk of choosing the wrong course",
+        "reason": "You show two linked steps: the year gives a clearer sense, and that then lowers a risk."
+      },
+      {
+        "id": "c1-example-comment",
+        "shown": "yes",
+        "evidence": "A student who defers her place to work in a hospital for nine months, for example, is unlikely to lose interest in medicine. If anything, the experience confirms her choice and makes her lectures more meaningful.",
+        "reason": "You give a clear, real-life case and then explain what it shows about your point."
+      },
+      {
+        "id": "c1-contrast-linkers",
+        "shown": "yes",
+        "evidence": "However, it rests on the assumption that the year is unplanned.",
+        "reason": "You start a new sentence with a fitting contrast word and use a full stop and comma correctly."
+      },
+      {
+        "id": "c1-controlling-idea",
+        "shown": "yes",
+        "evidence": "A gap year before university can, in many cases, be a wise investment rather than a lost year.",
+        "reason": "Your first sentence sets a clear point, and every later sentence supports it with reasons and an example."
+      },
+      {
+        "id": "c1-counterargument",
+        "shown": "yes",
+        "evidence": "Some argue that a break interrupts the habit of studying and that students may never return to education.",
+        "reason": "You state the other view fairly, give its reason, then answer it with a reason and an example."
+      },
+      {
+        "id": "c1-problem-solution",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You argue an opinion; you do not explain one problem, its cause, and a solution with its limits."
+      }
+    ],
+    "band": "high C1",
+    "band_reason": "Your paragraph is clear, well organised and almost free of mistakes. You use a wide range of careful, formal language. Only a few ways of highlighting ideas are still missing.",
+    "mistakes": [],
+    "summary": "You already argue clearly, fairly and accurately at C1, so a good place to start is ways to highlight your key idea through sentence order."
+  },
+  "wordNote": null,
+  "costUsd": 0.05666
+}

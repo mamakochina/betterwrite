@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Better Write: Placement</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="profile-guard.js"></script>
+</head>
+<body class="pg-placement">
+  <!-- Part of the first launch, right after setup, so no nav yet (like setup.html). -->
+  <header class="site-header">
+    <div class="col">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Better Write</a>
+    </div>
+  </header>
+  <!-- The placement check: one paragraph, once. Each C1 skill of stages 1-3 it clearly shows
+       counts as one pass (the server decides). Filled by placement.js. -->
+  <main class="col page">
+    <h1>Find your starting point</h1>
+    <p class="lead">Write one paragraph, and the coach finds the C1 skills you already use. You skip the full lesson for each of them, and review it once on another day.</p>
+
+    <p class="page-message" id="page-message" hidden></p>
+
+    <div class="check-steps" id="placement-form" hidden>
+      <section aria-labelledby="questions-title">
+        <h2 id="questions-title">Choose a question</h2>
+        <fieldset class="choices questions" id="questions">
+          <legend class="sr-only">The question you answer</legend>
+        </fieldset>
+      </section>
+
+      <div class="write-step">
+        <section class="task-block" aria-labelledby="task-meta">
+          <p class="step-head" id="task-meta"></p>
+          <p class="task" id="task"></p>
+        </section>
+        <section class="composer" aria-labelledby="draft-label">
+          <label for="draft" class="composer-label" id="draft-label">Your paragraph</label>
+          <textarea class="paper" id="draft" placeholder="Write your paragraph here."></textarea>
+          <div class="composer-foot">
+            <span class="count" id="count"></span>
+            <div class="btns">
+              <button type="button" class="btn quiet" id="skip">Skip: start at skill 1</button>
+              <button type="button" class="btn" id="check">Check my paragraph</button>
+            </div>
+          </div>
+          <p class="form-message" id="message" role="status"></p>
+        </section>
+      </div>
+    </div>
+
+    <div class="feedback" id="placement-result" aria-live="polite"></div>
+  </main>
+
+  <script src="check-page.js"></script>
+  <script src="placement.js"></script>
+</body>
+</html>

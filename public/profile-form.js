@@ -50,7 +50,7 @@ form.addEventListener("submit", async (event) => {
     });
     if (!response.ok) throw new Error(result.error || "Could not save.");
     if (mode === "setup") {
-      location.href = "index.html";
+      location.href = "placement.html"; // first launch: the placement check comes next (once)
     } else {
       showMessage("Saved. Your next analysis and blueprint will use these.", "ok");
     }

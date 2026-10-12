@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Better Write: C1 level check</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="profile-guard.js"></script>
+</head>
+<body class="pg-level">
+  <header class="site-header">
+    <div class="col">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Better Write</a>
+      <!-- Two groups: practise (Today, Warm-up, Free write) and review (Word bank, My ledger, Progress). -->
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" class="n-today">Today</a>
+        <a href="warmup.html" class="n-warmup">Warm-up</a>
+        <a href="write.html" class="n-write">Free write</a>
+        <span class="nav-gap" aria-hidden="true"></span>
+        <a href="words.html" class="n-words">Word bank</a>
+        <a href="ledger.html" class="n-ledger">My ledger</a>
+        <a href="progress.html" class="n-progress">Progress</a>
+      </nav>
+      <a href="settings.html" class="settings-link" aria-label="Settings"><span>Settings</span></a>
+    </div>
+  </header>
+  <!-- The C1 level check: one essay on a new question, judged on the whole C1 level.
+       Opened from the Today page when the ladder is done, from Free write ("Band check")
+       and from Progress. Filled by level.js. -->
+  <main class="col page">
+    <h1>C1 level check</h1>
+    <p class="lead">One essay on a new question, judged on the whole C1 level. You get a band with evidence from your text, and what is still missing.</p>
+
+    <p class="page-message" id="page-message" hidden></p>
+    <p class="level-done" id="level-done" hidden>You have finished the C1 ladder. This essay shows where you stand now.</p>
+
+    <div class="check-steps" id="level-form" hidden>
+      <div class="write-step">
+        <section class="task-block" aria-labelledby="task-meta">
+          <p class="step-head" id="task-meta"></p>
+          <p class="task" id="task"></p>
+        </section>
+        <section class="composer" aria-labelledby="draft-label">
+          <label for="draft" class="composer-label" id="draft-label">Your essay</label>
+          <textarea class="paper" id="draft" placeholder="Write your essay here."></textarea>
+          <div class="composer-foot">
+            <span class="count" id="count"></span>
+            <div class="btns">
+              <button type="button" class="btn" id="check">Check my essay</button>
+            </div>
+          </div>
+          <p class="form-message" id="message" role="status"></p>
+        </section>
+      </div>
+      <p class="small level-last" id="level-last" hidden></p>
+    </div>
+
+    <div class="feedback" id="level-result" aria-live="polite"></div>
+  </main>
+
+  <script src="check-page.js"></script>
+  <script src="level.js"></script>
+</body>
+</html>

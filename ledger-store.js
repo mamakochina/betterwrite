@@ -121,6 +121,23 @@ function saveTaskEvents(userId, taskId, result) {
   return errors.length + corrects.length;
 }
 
+// Saves the mistakes of the placement paragraph as "error" events of free writing (CLAUDE.md:
+// the placement paragraph counts as free writing). The whole paragraph is one session; the same
+// sentence and tag are saved once. Returns the number of events saved.
+function saveFreeWritingMistakes(userId, sessionId, mistakes) {
+  const date = new Date().toISOString();
+  const insert = db.prepare(
+    "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  );
+  const saved = [];
+  for (const mistake of mistakes) {
+    if (saved.some((m) => m.pattern === mistake.pattern && m.sentence === mistake.sentence)) continue;
+    insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date);
+    saved.push(mistake);
+  }
+  return saved.length;
+}
+
 // Saves one practice answer (a guided-fix attempt, a quiz answer or a warm-up answer) as ONE
 // "practice" event. outcome ("correct" or "error") comes from the judge or from code.
 // sessionId groups the answers that belong together. The ledger rules decide what it means
@@ -215,4 +232,4 @@ function importLedger(userId, data) {
   return { added, skipped: data.events.length - added };
 }
 
-module.exports = { getEvents, saveAnalysisEvents, pickCorrectUses, pickTaskEvents, saveTaskEvents, savePracticeEvent, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger };
+module.exports = { getEvents, saveAnalysisEvents, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger };

@@ -215,6 +215,49 @@ test("a topic in the words file that is not a task topic is reported", () => {
 
 // ---- The loader ----
 
+// ---- Placement and level check ----
+
+test("the real placement has 3 topics and the level check at least 6 questions, none a task topic", () => {
+  assert.strictEqual(REAL.curriculum.placement.topics.length, 3);
+  assert.ok(REAL.curriculum.levelCheck.questions.length >= 6);
+  for (const topic of [...REAL.curriculum.placement.topics, ...REAL.curriculum.levelCheck.questions]) {
+    assert.ok(!taskTopics.includes(topic), topic);
+  }
+});
+
+test("a missing placement or level check is reported", () => {
+  const c = curriculumCopy();
+  delete c.placement;
+  delete c.levelCheck;
+  const problems = checkCurriculum(c);
+  assertProblem(problems, 'curriculum: "placement" is missing');
+  assertProblem(problems, 'curriculum: "levelCheck" is missing');
+});
+
+test("placement needs exactly 3 topics and a task with {topic}", () => {
+  const c = curriculumCopy();
+  c.placement.topics.pop();
+  c.placement.task = "Write a paragraph.";
+  const problems = checkCurriculum(c);
+  assertProblem(problems, 'placement: "topics" should be a list of 3');
+  assertProblem(problems, "placement: the task has no {topic}");
+});
+
+test("a level check question that is a task topic, or is there twice, is reported", () => {
+  const c = curriculumCopy();
+  c.levelCheck.questions[0] = taskTopics[0];
+  c.levelCheck.questions[1] = c.levelCheck.questions[2];
+  const problems = checkCurriculum(c);
+  assertProblem(problems, "is also a task topic");
+  assertProblem(problems, "is in the list twice");
+});
+
+test("level check word limits must be [min, max]", () => {
+  const c = curriculumCopy();
+  c.levelCheck.words = [300, 220];
+  assertProblem(checkCurriculum(c), 'levelCheck: "words" should be [min, max]');
+});
+
 // Writes the three files into a temporary folder, so loadCurriculum() can read them.
 function writeFolder({ curriculum, coreWords, topicWords }) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "betterwrite-curriculum-"));

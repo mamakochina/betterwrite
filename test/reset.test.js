@@ -24,6 +24,8 @@ function fill(userId) {
   db.prepare("INSERT INTO phrase_uses (user_id, phrase_id, session_id, source, sentence, correct, date) VALUES (?, ?, 't', 'task', 's', 1, ?)").run(userId, phrase.lastInsertRowid, d);
   db.prepare("INSERT INTO own_topic_words (user_id, topic_key, topic, words, date) VALUES (?, 'k', 'k', '[]', ?)").run(userId, d);
   db.prepare("INSERT INTO topic_ideas (user_id, topic_key, topic, ideas, date) VALUES (?, 'k', 'k', '{}', ?)").run(userId, d);
+  db.prepare("INSERT INTO placement (user_id, status, date) VALUES (?, 'skipped', ?)").run(userId, d);
+  db.prepare("INSERT INTO level_checks (user_id, question, text, result, band, date) VALUES (?, 'q', 'x', '{}', 'solid B2', ?)").run(userId, d);
   db.prepare("INSERT INTO ai_calls (user_id, purpose, model, input_tokens, output_tokens, cost_usd, success) VALUES (?, 'task_check', 'm', 1, 1, 0.01, 1)").run(userId);
 }
 

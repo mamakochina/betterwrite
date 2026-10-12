@@ -1,0 +1,11 @@
+{
+  "kind": "placement",
+  "topic": "Should a town try to attract big companies or support its small local businesses?",
+  "why": "A weaker paragraph around high B1 / low B2 with real B2-learner mistakes: missing articles ('for future of the town'), 'informations', comma splices ('..., after the new shopping centre ...'), 'discuss about', agreement slips ('big supermarket open', 'every town look'), 'many of this jobs', 'bad paid'. Plain subjects, vague words, no stage 1-3 skill used correctly.",
+  "expect": {
+    "shown": [],
+    "notShown": ["c1-noun-phrase", "c1-participle", "c1-emphasis", "c1-collocation", "c1-summary-nouns", "c1-contrast-linkers"],
+    "bands": ["solid B1", "high B1", "low B2"]
+  },
+  "text": "In my opinion a town should support the small local business more than big companies. Big companies can bring many jobs, this is true, but they also take the money out of town. When big supermarket open in the town, many small shop must close because they can not compete with the low prices. For example in my city there was a nice bakery near my house, after the new shopping centre was opened the bakery closed in one year. The people lost a place where they meet each other. Also the small business give more informations to customers and they know them personally. Some people want to discuss about the jobs, they say big companies give more work. But many of this jobs are bad paid and not stable. The local shops are part of identity of the town, if they disappear every town look the same. I think the mayor should help them with lower taxes and he should organise markets in the centre. Of course it cost money but it is important for future of the town. So in conclusion the small business is better for town and for the people who live there."
+}

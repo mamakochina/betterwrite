@@ -1,0 +1,9 @@
+level-1-c1 | band high C1 | OK | $0.0243
+level-2-solid-b2 | band high B1 | OK | $0.0253
+level-3-off-question | band high B2 | OK | $0.0243
+placement-1-strong | band high C1 | shown (11): c1-noun-phrase, c1-hedging, c1-concession, c1-participle, c1-collocation, c1-summary-nouns, c1-cause-chain, c1-example-comment, c1-contrast-linkers, c1-controlling-idea, c1-counterargument | MISMATCH: band should be high B2 or low C1 or solid C1, got high C1 | $0.0567
+placement-2-solid-b2 | band high B1 | shown (1): c1-contrast-linkers | OK | $0.0478
+placement-3-weak | band high B1 | shown (0):  | OK | $0.0673
+
+5 of 6 as expected.
+Total cost (estimate): $0.246

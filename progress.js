@@ -25,8 +25,9 @@ function patternCounts(rows) {
   return counts;
 }
 
-function makeProgress(analyses, rows) {
-  return { bands: bandHistory(analyses), maxLevel: BANDS.length - 1, patterns: patternCounts(rows) };
+// levels = my placement and C1 level check bands over time (levelHistory() in level-check.js).
+function makeProgress(analyses, rows, levels = []) {
+  return { bands: bandHistory(analyses), levels, maxLevel: BANDS.length - 1, patterns: patternCounts(rows) };
 }
 
 module.exports = { bandHistory, patternCounts, makeProgress };

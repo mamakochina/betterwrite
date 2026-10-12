@@ -16,6 +16,8 @@ const TABLES = [
   "word_bank",
   "own_topic_words",
   "topic_ideas",
+  "placement", // no placement = it is offered again after setup
+  "level_checks", // C1 level check bands (progress page)
   "profile", // no profile = the setup screen shows again
 ];
 

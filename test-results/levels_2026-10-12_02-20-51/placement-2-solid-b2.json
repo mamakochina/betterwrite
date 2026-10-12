@@ -1,0 +1,95 @@
+{
+  "result": {
+    "skills": [
+      {
+        "id": "c1-noun-phrase",
+        "shown": "no",
+        "evidence": "",
+        "reason": "Your sentences start with simple words like \"technology\", \"people\" or \"families\", not a packed idea as the subject."
+      },
+      {
+        "id": "c1-hedging",
+        "shown": "no",
+        "evidence": "",
+        "reason": "Your claims use general words like \"not good\" instead of careful softening words like \"may\" or \"tend to\"."
+      },
+      {
+        "id": "c1-concession",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You never accept the other side's point and make your own in one sentence with a word like \"although\"."
+      },
+      {
+        "id": "c1-participle",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You did not start or extend a sentence with an -ing or -ed part to add background."
+      },
+      {
+        "id": "c1-collocation",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You often use general words like \"good\", \"a lot\" and \"things\" instead of exact, strong word partners."
+      },
+      {
+        "id": "c1-emphasis",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You did not use a special sentence pattern, like \"What matters is...\", to highlight your main idea."
+      },
+      {
+        "id": "c1-summary-nouns",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You link back with \"this\" alone, not \"this\" plus a word that sums up the idea, like \"this habit\"."
+      },
+      {
+        "id": "c1-cause-chain",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You show one cause and effect with \"so\", but not a chain of steps with different linking words."
+      },
+      {
+        "id": "c1-example-comment",
+        "shown": "no",
+        "evidence": "",
+        "reason": "Your examples are clear, but your comment on them is short and simple, saying only it is \"a good idea\"."
+      },
+      {
+        "id": "c1-contrast-linkers",
+        "shown": "yes",
+        "evidence": "On the other hand, technology also has some good points.",
+        "reason": "You start a new sentence with a fitting contrast phrase and put the comma in the right place."
+      },
+      {
+        "id": "c1-controlling-idea",
+        "shown": "no",
+        "evidence": "",
+        "reason": "Your first sentence says technology is not good, but the paragraph then moves to good points and a mixed ending."
+      },
+      {
+        "id": "c1-counterargument",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You do not say who holds an opposite view, like \"Some people argue...\", and then answer them."
+      },
+      {
+        "id": "c1-problem-solution",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You give a problem, a cause and a solution, but you do not say what the solution's limits are."
+      }
+    ],
+    "band": "high B1",
+    "band_reason": "Your writing is clear, well organised and nearly free of mistakes, but your words and sentence patterns are mostly simple and general.",
+    "mistakes": [
+      {
+        "pattern": "other",
+        "sentence": "Families can make video calls when someone lives far away, and my grandmother can see her grandchildren every week even if she lives in another city."
+      }
+    ],
+    "summary": "You already link contrasting ideas well across sentences, so start with exact word choice and careful, softened claims."
+  },
+  "wordNote": null,
+  "costUsd": 0.047792
+}

@@ -1,0 +1,35 @@
+{
+  "result": {
+    "band": "high C1",
+    "band_reason": "You answer the question fully with a clear, balanced position. Your essay is well organised, your language is precise and formal, and there are no mistakes that a reader would notice.",
+    "evidence": [
+      {
+        "quote": "Beyond these personal gains, however, lies a less attractive reality.",
+        "point": "You sum up the last paragraph in a few words and change the usual word order to move smoothly to the other side.",
+        "kind": "strength"
+      },
+      {
+        "quote": "I would argue that it is a positive development only when self-employment is a choice rather than a last resort.",
+        "point": "Your introduction states a clear and careful position that the whole essay then follows.",
+        "kind": "strength"
+      },
+      {
+        "quote": "the label 'self-employed' arguably disguises insecurity rather than describing freedom",
+        "point": "You choose exact words and make your claim only as strong as your evidence allows.",
+        "kind": "strength"
+      },
+      {
+        "quote": "If governments extended basic rights such as sick pay and pensions to the self-employed",
+        "point": "Your solution is sensible, but you do not mention its costs or limits, so the final judgement feels slightly quick.",
+        "kind": "limit"
+      }
+    ],
+    "missing": [
+      "When you suggest a solution, add a sentence about its costs or limits to show deeper thinking.",
+      "Give each body paragraph one more sentence of explanation, so each example leads to a fuller point."
+    ],
+    "summary": "You write confidently at C1 and are close to the level above it."
+  },
+  "wordNote": null,
+  "costUsd": 0.024348
+}

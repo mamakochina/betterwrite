@@ -21,10 +21,13 @@ async function fakeProfileApi(page, start = null) {
   });
   // The pages behind the setup screen call these; keep them quiet and offline.
   await page.route("**/api/blueprint", (route) => route.fulfill({ status: 500, json: { error: "x" } }));
+  await page.route("**/api/placement", (route) =>
+    route.fulfill({ json: { status: "open", topics: ["Question one?", "Question two?", "Question three?"], task: "Answer this: {topic}", words: [150, 220] } })
+  );
   return state;
 }
 
-test("first launch: any page sends me to the setup screen, and saving goes to the Today page", async ({ page }) => {
+test("first launch: any page sends me to the setup screen, and saving goes to the placement check", async ({ page }) => {
   const state = await fakeProfileApi(page);
   await page.goto("/");
   await expect(page).toHaveURL(/setup\.html$/);
@@ -40,7 +43,11 @@ test("first launch: any page sends me to the setup screen, and saving goes to th
   await page.getByLabel("IELTS/TOEFL").check();
   await page.getByRole("button", { name: "Start writing" }).click();
 
-  await expect(page).toHaveURL(/index\.html$/);
+  // The placement check comes next (once), before the first task. Its answer is faked here
+  // (its own tests: e2e/placement.spec.js).
+  await expect(page).toHaveURL(/placement\.html$/);
+  await expect(page.locator("h1")).toHaveText("Find your starting point");
+  await expect(page.locator("#placement-form")).toBeVisible();
   expect(state.puts).toEqual([{ targetLevel: "C1", goal: "IELTS/TOEFL" }]);
 });
 

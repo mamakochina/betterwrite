@@ -1,0 +1,36 @@
+{
+  "result": {
+    "band": "high B2",
+    "band_reason": "Your English is clear, exact and well organised, but the essay talks about getting people to exercise, not about paying for stadiums for professional teams, so it cannot reach C1.",
+    "evidence": [
+      {
+        "quote": "This essay argues that encouraging ordinary citizens to exercise should be a central aim of public health policy.",
+        "point": "Your main claim is clear, but it answers a different question from the one you were given.",
+        "kind": "limit"
+      },
+      {
+        "quote": "depends less on grand projects than on everyday opportunities to move",
+        "point": "This is the only hint about stadiums, and it stays too indirect to count as a real answer.",
+        "kind": "limit"
+      },
+      {
+        "quote": "Admittedly, persuading people to change their habits is notoriously difficult",
+        "point": "You accept a weak point in your own view before answering it, which is a clear C1 skill.",
+        "kind": "strength"
+      },
+      {
+        "quote": "conditions that place a heavy and growing burden on national health services",
+        "point": "You sum up the earlier idea in a short phrase and use exact, natural word partners.",
+        "kind": "strength"
+      }
+    ],
+    "missing": [
+      "Read the question slowly and make sure every paragraph is about public money for stadiums for professional teams.",
+      "Weigh the real arguments on this topic, such as jobs and tourism against high costs and who gains the profit.",
+      "Say clearly in your opening and your ending whether governments should or should not pay for these stadiums."
+    ],
+    "summary": "Your language already works at C1, but you need to answer the exact question asked to show it."
+  },
+  "wordNote": null,
+  "costUsd": 0.024312
+}

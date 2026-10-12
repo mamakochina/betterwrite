@@ -17,6 +17,8 @@ const MIN_CHECKLIST_ITEMS = 2;
 const MAX_CHECKLIST_ITEMS = 5;
 const WORDS_PER_TOPIC = 6;
 const MAX_MODEL_HIGHLIGHTS = 4; // key words marked in a model text on the skill card
+const PLACEMENT_TOPICS = 3; // the placement check: I choose one of 3 topics
+const MIN_LEVEL_QUESTIONS = 6; // the C1 level check: enough questions that each check can be new
 
 // An error that carries the full list of problems.
 class CurriculumError extends Error {
@@ -169,7 +171,38 @@ function checkCurriculum(curriculum) {
   for (const stage of stages) {
     if (!skills.some((skill) => skill.stage === stage.stage)) problems.push(`stage ${stage.stage}: has no skills`);
   }
+
+  // The placement check (3 topics to choose from) and the C1 level check (its questions).
+  checkWritingCheck(curriculum.placement, "placement", "topics", PLACEMENT_TOPICS, PLACEMENT_TOPICS, allTopics, problems);
+  checkWritingCheck(curriculum.levelCheck, "levelCheck", "questions", MIN_LEVEL_QUESTIONS, Infinity, allTopics, problems);
   return problems;
+}
+
+// Checks the placement or level check part: { task with {topic}, words [min, max], and a list of
+// topics or questions }. Their topics are new, so none may be a task topic or be used twice.
+function checkWritingCheck(part, label, listName, min, max, taskTopics, problems) {
+  if (!part || typeof part !== "object") {
+    problems.push(`curriculum: "${label}" is missing`);
+    return;
+  }
+  if (!isText(part.task)) problems.push(`${label}: "task" is missing or empty`);
+  else if (!part.task.includes("{topic}")) problems.push(`${label}: the task has no {topic}`);
+  const words = part.words;
+  if (!(Array.isArray(words) && words.length === 2 && words.every((n) => Number.isInteger(n) && n > 0) && words[0] < words[1])) {
+    problems.push(`${label}: "words" should be [min, max], two whole numbers with min below max`);
+  }
+  const list = part[listName];
+  if (!Array.isArray(list) || list.length < min || list.length > max || !list.every(isText)) {
+    const size = min === max ? `${min}` : `at least ${min}`;
+    problems.push(`${label}: "${listName}" should be a list of ${size}`);
+    return;
+  }
+  const seen = new Set();
+  for (const topic of list) {
+    if (seen.has(sameText(topic))) problems.push(`${label}: "${topic}" is in the list twice`);
+    if (taskTopics.has(sameText(topic))) problems.push(`${label}: "${topic}" is also a task topic`);
+    seen.add(sameText(topic));
+  }
 }
 
 // Checks vocab/C1.json (the core word bank). skillIds = the ids from the curriculum.

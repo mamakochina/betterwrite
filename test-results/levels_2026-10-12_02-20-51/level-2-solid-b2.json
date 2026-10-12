@@ -1,0 +1,36 @@
+{
+  "result": {
+    "band": "high B1",
+    "band_reason": "You answer the question clearly with a good plan and mostly correct English, but your words and sentences are simple and repeated, and your ideas are not developed deeply enough for C1.",
+    "evidence": [
+      {
+        "quote": "I have a friend who had this problem with his credit card and it took him two years to pay everything back.",
+        "point": "A real, specific example supports your point well, but you do not explain what it shows or why it matters.",
+        "kind": "strength"
+      },
+      {
+        "quote": "teachers have not enough time",
+        "point": "The word order here is wrong, and this kind of basic mistake keeps the writing below C1 accuracy.",
+        "kind": "limit"
+      },
+      {
+        "quote": "Nowadays money is very important in our life.",
+        "point": "The opening is very general and uses 'very' instead of a more exact word, so it sounds simple, not formal.",
+        "kind": "limit"
+      },
+      {
+        "quote": "It is a very important skill and everybody needs it.",
+        "point": "Your ending only repeats earlier ideas in simple words and does not leave the reader with a new final thought.",
+        "kind": "limit"
+      }
+    ],
+    "missing": [
+      "Use more exact, formal words and common word partners instead of general words like 'important', 'useful' and 'very'.",
+      "After each example, add a sentence explaining why it matters and how it proves your main point.",
+      "Write an ending that answers the question and adds a final insight, instead of repeating what you already said."
+    ],
+    "summary": "You write clear, well-organised essays with mostly correct English, but you need a wider, more precise range of language and deeper ideas to reach C1."
+  },
+  "wordNote": null,
+  "costUsd": 0.025304
+}

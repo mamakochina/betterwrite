@@ -1,0 +1,175 @@
+{
+  "result": {
+    "skills": [
+      {
+        "id": "c1-noun-phrase",
+        "shown": "no",
+        "evidence": "",
+        "reason": "Your sentences start with simple words like 'people' or 'it', not a whole idea packed into a few nouns."
+      },
+      {
+        "id": "c1-hedging",
+        "shown": "no",
+        "evidence": "",
+        "reason": "Your claims are said strongly, without careful softening words like 'tend to' or 'in many cases'."
+      },
+      {
+        "id": "c1-concession",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You accept the other side's point, but not yet with a word like 'although' or 'while' in one correct sentence."
+      },
+      {
+        "id": "c1-participle",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You do not yet use an -ing or -ed group of words to add background at the start of a sentence."
+      },
+      {
+        "id": "c1-collocation",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You still use general words like 'nice' and 'bad', and some word pairs do not sound natural yet."
+      },
+      {
+        "id": "c1-emphasis",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You do not yet use a special sentence shape, like 'What matters is...', to highlight your key idea."
+      },
+      {
+        "id": "c1-summary-nouns",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You do not yet sum up an earlier idea with 'this' or 'such' plus a word like 'trend'."
+      },
+      {
+        "id": "c1-cause-chain",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You show one thing leading to another, but with small mistakes and only simple linking words like 'because'."
+      },
+      {
+        "id": "c1-example-comment",
+        "shown": "no",
+        "evidence": "",
+        "reason": "Your bakery example is good, but the sentences around it still have mistakes in joining and verb time."
+      },
+      {
+        "id": "c1-contrast-linkers",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You show contrast only with 'but', not with words like 'However' after a full stop."
+      },
+      {
+        "id": "c1-controlling-idea",
+        "shown": "no",
+        "evidence": "",
+        "reason": "Your first sentence gives a clear view, but it has a small mistake, so it is not yet fully correct."
+      },
+      {
+        "id": "c1-counterargument",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You mention the other side's view, but that sentence has mistakes and the view is only briefly explained."
+      },
+      {
+        "id": "c1-problem-solution",
+        "shown": "no",
+        "evidence": "",
+        "reason": "You give a problem and real solutions, but the explanation still has many small mistakes."
+      }
+    ],
+    "band": "high B1",
+    "band_reason": "Your ideas are clear and well organised, with an example, the other side's view and solutions. But there are many basic mistakes, like missing 'the', verbs not matching, and sentences joined only by commas.",
+    "mistakes": [
+      {
+        "pattern": "missing_article",
+        "sentence": "In my opinion a town should support the small local business more than big companies."
+      },
+      {
+        "pattern": "missing_article",
+        "sentence": "When big supermarket open in the town, many small shop must close because they can not compete with the low prices."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "When big supermarket open in the town, many small shop must close because they can not compete with the low prices."
+      },
+      {
+        "pattern": "other",
+        "sentence": "When big supermarket open in the town, many small shop must close because they can not compete with the low prices."
+      },
+      {
+        "pattern": "comma_splice",
+        "sentence": "For example in my city there was a nice bakery near my house, after the new shopping centre was opened the bakery closed in one year."
+      },
+      {
+        "pattern": "wrong_preposition",
+        "sentence": "For example in my city there was a nice bakery near my house, after the new shopping centre was opened the bakery closed in one year."
+      },
+      {
+        "pattern": "tense_error",
+        "sentence": "The people lost a place where they meet each other."
+      },
+      {
+        "pattern": "missing_article",
+        "sentence": "The people lost a place where they meet each other."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "Also the small business give more informations to customers and they know them personally."
+      },
+      {
+        "pattern": "uncountable_noun",
+        "sentence": "Also the small business give more informations to customers and they know them personally."
+      },
+      {
+        "pattern": "pronoun_reference",
+        "sentence": "Also the small business give more informations to customers and they know them personally."
+      },
+      {
+        "pattern": "discuss_about",
+        "sentence": "Some people want to discuss about the jobs, they say big companies give more work."
+      },
+      {
+        "pattern": "comma_splice",
+        "sentence": "Some people want to discuss about the jobs, they say big companies give more work."
+      },
+      {
+        "pattern": "other",
+        "sentence": "But many of this jobs are bad paid and not stable."
+      },
+      {
+        "pattern": "word_form",
+        "sentence": "But many of this jobs are bad paid and not stable."
+      },
+      {
+        "pattern": "missing_article",
+        "sentence": "The local shops are part of identity of the town, if they disappear every town look the same."
+      },
+      {
+        "pattern": "comma_splice",
+        "sentence": "The local shops are part of identity of the town, if they disappear every town look the same."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "The local shops are part of identity of the town, if they disappear every town look the same."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "Of course it cost money but it is important for future of the town."
+      },
+      {
+        "pattern": "missing_article",
+        "sentence": "Of course it cost money but it is important for future of the town."
+      },
+      {
+        "pattern": "missing_article",
+        "sentence": "So in conclusion the small business is better for town and for the people who live there."
+      }
+    ],
+    "summary": "Your paragraph is well planned with a clear view, an example and solutions; start by fixing basic accuracy, then build the C1 skills one by one."
+  },
+  "wordNote": null,
+  "costUsd": 0.06726
+}

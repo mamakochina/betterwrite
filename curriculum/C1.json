@@ -2,6 +2,29 @@
   "level": "C1",
   "about": "The C1 skill ladder. File order is teaching order. Written by Claude; edit freely. The app only reads this file.",
   "accuracy": "Consistently good grammatical control. An occasional small slip is fine if a fluent reader would barely notice it. Any error that blocks meaning, or a basic error such as subject-verb agreement or a missing article, means not yet.",
+  "placement": {
+    "task": "Write one paragraph (150-220 words) that answers this question: {topic} Give your view and support it.",
+    "words": [150, 220],
+    "topics": [
+      "Should young people take a gap year before they start university or work?",
+      "How has technology changed the way families spend time together?",
+      "Should a town try to attract big companies or support its small local businesses?"
+    ]
+  },
+  "levelCheck": {
+    "task": "Write a short essay (220-300 words) that answers this question: {topic} Use an introduction, body paragraphs and a conclusion.",
+    "words": [220, 300],
+    "questions": [
+      "Some people argue that zoos should close because keeping wild animals in captivity is wrong. To what extent do you agree?",
+      "Should governments use public money to build stadiums for professional sports teams?",
+      "More and more people now work for themselves instead of for a company. Is this a positive development?",
+      "Should voting be compulsory in national elections?",
+      "Some people think space exploration is a waste of money while there are so many problems on Earth. Discuss both views and give your own opinion.",
+      "Is protecting the environment mainly the job of individuals or of governments?",
+      "Should employees be allowed to bring their pets to work?",
+      "Should schools teach children how to manage money?"
+    ]
+  },
   "stages": [
     {
       "stage": 1,

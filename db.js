@@ -190,6 +190,33 @@ db.exec(`
   )
 `);
 
+// The placement check (first launch, once): one row per user. status is "done" (I wrote the
+// paragraph: topic, text and the AI's result as JSON are kept) or "skipped" (I started at skill 1).
+// The skills it showed are saved as passes in task_attempts (placement.js).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS placement (
+    user_id INTEGER PRIMARY KEY REFERENCES users(user_id),
+    status  TEXT NOT NULL,
+    topic   TEXT,
+    text    TEXT,
+    result  TEXT,
+    date    TEXT NOT NULL
+  )
+`);
+
+// C1 level checks: one row per essay. band is copied out of result (JSON) for the progress page.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS level_checks (
+    id       INTEGER PRIMARY KEY,
+    user_id  INTEGER NOT NULL REFERENCES users(user_id),
+    question TEXT NOT NULL,
+    text     TEXT NOT NULL,
+    result   TEXT NOT NULL,
+    band     TEXT NOT NULL,
+    date     TEXT NOT NULL
+  )
+`);
+
 // For now there is only one user: you (user_id = 1).
 // "OR IGNORE" means: do nothing if user 1 already exists.
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (1)");

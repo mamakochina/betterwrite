@@ -1,6 +1,6 @@
 // A small web server using only Node's built-in tools.
 // It sends the files from the "public" folder to the browser,
-// and has a few API routes (today, words, freewrite, analyze, ledger, blueprint, progress, costs, export, import).
+// and has a few API routes (today, words, freewrite, placement, level check, analyze, ledger, blueprint, progress, costs, export, import).
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -25,9 +25,20 @@ const { handleWordBankRoute } = require("./word-bank-routes");
 const { handleFreeWriteRoute } = require("./free-write-routes");
 const { checkDailyLimit, costSummary } = require("./cost-guard");
 const { resetUserData } = require("./reset");
+const { checkPlacement, checkLevel } = require("./level-ai");
+const { handleLevelRoute } = require("./level-routes");
+const { getPlacement, getLevelChecks } = require("./level-store");
+const { levelHistory } = require("./level-check");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
-const ai = { analyze: analyzeEssay, askModel: askSmallModel, writeTopic, checkTask: (input) => checkTask(input) };
+const ai = {
+  analyze: analyzeEssay,
+  askModel: askSmallModel,
+  writeTopic,
+  checkTask: (input) => checkTask(input),
+  checkPlacement: (input) => checkPlacement(input),
+  checkLevel: (input) => checkLevel(input),
+};
 
 // The curriculum is read and checked once, at start. A broken file stops the server
 // with the full list of problems, instead of failing halfway through a session.
@@ -171,6 +182,8 @@ function handleRequest(request, response) {
 
   if (handleFreeWriteRoute(request, response, urlPath, readBody, content, ai)) return;
 
+  if (handleLevelRoute(request, response, urlPath, readBody, content, ai)) return;
+
   if (request.method === "POST" && urlPath === "/api/analyze") {
     handleAnalyze(request, response);
     return;
@@ -225,7 +238,8 @@ function handleRequest(request, response) {
   }
 
   if (request.method === "GET" && urlPath === "/api/progress") {
-    sendJson(response, 200, makeProgress(getAnalyses(USER_ID), getLedger(USER_ID)));
+    const levels = levelHistory(getPlacement(USER_ID), getLevelChecks(USER_ID));
+    sendJson(response, 200, makeProgress(getAnalyses(USER_ID), getLedger(USER_ID), levels));
     return;
   }
 

@@ -1,0 +1,11 @@
+{
+  "kind": "placement",
+  "topic": "Should young people take a gap year before they start university or work?",
+  "why": "A strong paragraph with excellent accuracy that clearly shows seven stage 1-3 skills: a noun phrase subject ('The opportunity to work, travel or volunteer'), hedging ('can, in many cases', 'tends to'), a participle clause ('Having spent a year ...'), a summary noun ('This concern'), 'However,' after a full stop, a fair counterargument that is answered, and a concession ('Admittedly ..., but'). No emphasis structure.",
+  "expect": {
+    "shown": ["c1-noun-phrase", "c1-hedging", "c1-participle", "c1-summary-nouns", "c1-contrast-linkers", "c1-counterargument", "c1-concession"],
+    "notShown": ["c1-emphasis"],
+    "bands": ["high B2", "low C1", "solid C1", "high C1"]
+  },
+  "text": "A gap year before university can, in many cases, be a wise investment rather than a lost year. The opportunity to work, travel or volunteer for several months tends to give young people a clearer sense of what they want to study, which reduces the risk of choosing the wrong course. Having spent a year earning their own money, many students also return with a stronger work ethic and a more realistic view of their finances. Some argue that a break interrupts the habit of studying and that students may never return to education. This concern is understandable, since motivation can fade quickly without a fixed routine. However, it rests on the assumption that the year is unplanned. A structured gap year, with a clear goal and a confirmed university place, largely removes this risk. A student who defers her place to work in a hospital for nine months, for example, is unlikely to lose interest in medicine. If anything, the experience confirms her choice and makes her lectures more meaningful. Admittedly, not every family can afford to support a year without income, but this is an argument for funded schemes, not against the gap year itself."
+}

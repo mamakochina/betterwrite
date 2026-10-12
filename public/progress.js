@@ -9,19 +9,28 @@ function add(parent, tag, text, className) {
   return element;
 }
 
-function showProgress(progress) {
-  // One bar per essay. The bar length is the band's place on the A1-C2 scale.
-  const bandList = document.getElementById("bands");
-  bandList.textContent = "";
-  document.getElementById("bands-empty").hidden = progress.bands.length > 0;
-  for (const entry of progress.bands) {
-    const item = add(bandList, "li", "");
+// One bar per entry. The bar length is the band's place on the A1-C2 scale.
+// label (optional) names where the band came from ("Placement", "Level check").
+function showBands(listId, emptyId, entries, maxLevel, label) {
+  const list = document.getElementById(listId);
+  list.textContent = "";
+  document.getElementById(emptyId).hidden = entries.length > 0;
+  for (const entry of entries) {
+    const item = add(list, "li", "");
     add(item, "span", new Date(entry.date).toLocaleDateString(), "band-date");
     add(item, "strong", entry.band, "band-name");
     const track = add(item, "span", "", "band-track");
     const bar = add(track, "span", "", "band-bar");
-    bar.style.width = ((entry.level + 1) / (progress.maxLevel + 1)) * 100 + "%";
+    bar.style.width = ((entry.level + 1) / (maxLevel + 1)) * 100 + "%";
+    if (label) add(item, "span", label(entry), "band-kind");
   }
+}
+
+function showProgress(progress) {
+  // The placement band and the C1 level checks, then the Free write essays.
+  const kind = (entry) => (entry.kind === "placement" ? "Placement" : "Level check");
+  showBands("levels", "levels-empty", progress.levels || [], progress.maxLevel, kind);
+  showBands("bands", "bands-empty", progress.bands, progress.maxLevel);
 
   const counts = progress.patterns;
   document.getElementById("pattern-counts").textContent =

@@ -1,0 +1,11 @@
+{
+  "kind": "placement",
+  "topic": "How has technology changed the way families spend time together?",
+  "why": "A typical solid B2 paragraph: clear, organised and mostly correct, but plain. Simple subjects ('people', 'families'), 'I think', vague words ('a lot', 'good'), basic linkers ('Also', 'For example'), no participle clause, no summary noun, no emphasis structure and no opposing view attributed to anyone.",
+  "expect": {
+    "shown": [],
+    "notShown": ["c1-noun-phrase", "c1-participle", "c1-emphasis", "c1-collocation", "c1-summary-nouns", "c1-counterargument"],
+    "bands": ["high B1", "low B2", "solid B2", "high B2"]
+  },
+  "text": "I think technology has changed family life a lot, and in some ways it is not good. In the past, families watched TV together in the evening and talked about their day. Now everyone has their own phone or tablet, so people often sit in the same room but they do not really talk. For example, in my family my brother plays games on his computer and my parents check their emails after dinner. Also, children spend many hours on social media and they do not go outside as much as before. On the other hand, technology also has some good points. Families can make video calls when someone lives far away, and my grandmother can see her grandchildren every week even if she lives in another city. We also use a group chat to organise things like birthdays and holidays. In my opinion, technology is not the problem, but people must use it in a better way. For example, families can decide to have no phones during dinner. I think this is a good idea because then everyone can talk and spend real time together. To sum up, technology has good and bad effects on family life."
+}

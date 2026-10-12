@@ -136,6 +136,16 @@ test("Different topic and My own topic bring new ideas and words; the topic stay
   await expect(page.locator("#fw-topic")).toHaveText("space tourism");
 });
 
+test("the band check link under the lead opens the C1 level check", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/write.html");
+  const link = page.locator("#band-check");
+  await expect(link).toHaveText("Band check: take the C1 level check");
+  await expect(link).toHaveAttribute("href", "level.html");
+  await expect(page.locator(".lead + .band-check #band-check")).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
 test("nothing to try or watch: those parts stay hidden; failed ideas say what to do", async ({ page }) => {
   await setUp(page, { ...PAGE, tryToUse: [], watchOut: null });
   await page.route("**/api/freewrite/ideas", (route) => route.fulfill({ status: 502, json: { error: "Could not find ideas for this topic. Try again." } }));

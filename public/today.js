@@ -930,6 +930,7 @@ function showRest(title, text) {
   el("rest-title").textContent = title;
   el("rest-text").textContent = text;
   el("rest").hidden = false;
+  el("rest-actions").hidden = !page.ladderDone; // the ladder is done: offer the C1 level check
   const offer = drawFixOffer();
   el("rest-fix").textContent = "";
   if (offer) el("rest-fix").append(offer);
