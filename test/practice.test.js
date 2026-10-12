@@ -6,13 +6,14 @@ const test = require("node:test");
 const assert = require("node:assert");
 const http = require("node:http");
 const db = require("../db");
-const { LESSONS, STEPS, publicLessons, gradeAnswer } = require("../practice");
+const { LESSONS, STEPS, publicLessons, gradeAnswer, normalize, fillIn } = require("../practice");
 const { handlePracticeRoute } = require("../practice-routes");
 const { getLedger } = require("../ledger-store");
 const { PATTERN_IDS } = require("../patterns");
 const { computeStatus } = require("../ledger");
 
-const FIVE = ["discuss_about", "missing_article", "subject_verb_agreement", "tense_error", "wrong_preposition"];
+// Every pattern has a lesson (the grammar fixes), except "other", which is not one thing to learn.
+const ALL = PATTERN_IDS.filter((id) => id !== "other");
 const noAi = async () => {
   throw new Error("the AI should not be called");
 };
@@ -21,13 +22,13 @@ function words(text) {
   return text.trim().split(/\s+/).length;
 }
 
-test("lessons.json has exactly the five patterns, all known to the app", () => {
-  assert.deepStrictEqual(Object.keys(LESSONS).sort(), [...FIVE].sort());
-  FIVE.forEach((id) => assert.ok(PATTERN_IDS.includes(id)));
+test("lessons.json has a lesson for every pattern except other, and nothing else", () => {
+  assert.deepStrictEqual(Object.keys(LESSONS).sort(), [...ALL].sort());
+  assert.strictEqual(ALL.length, 19);
 });
 
 test("each lesson is under 150 words with 2-3 examples and 1-2 traps", () => {
-  for (const id of FIVE) {
+  for (const id of ALL) {
     const { when, pattern, examples, traps } = LESSONS[id].lesson;
     assert.ok(when && pattern, id + " needs when and pattern");
     assert.ok(examples.length >= 2 && examples.length <= 3, id + " examples");
@@ -38,7 +39,7 @@ test("each lesson is under 150 words with 2-3 examples and 1-2 traps", () => {
 });
 
 test("each pattern has questions for every step, and the answers are consistent", () => {
-  for (const id of FIVE) {
+  for (const id of ALL) {
     const quiz = LESSONS[id].quiz;
     assert.ok(quiz.pick.length >= 1 && quiz.fill.length >= 1 && quiz.rewrite.length >= 1);
     assert.ok(typeof quiz.own === "string" && quiz.own !== "");
@@ -46,6 +47,43 @@ test("each pattern has questions for every step, and the answers are consistent"
     quiz.fill.forEach((q) => assert.ok(q.prompt.includes("___") && q.answers.length > 0));
     quiz.rewrite.forEach((q) => assert.ok(q.answers.length > 0));
   }
+});
+
+test("every quiz question is well made: 2 per step, 3 different options, one gap, real rewrites", () => {
+  for (const id of ALL) {
+    const entry = LESSONS[id];
+    const quiz = entry.quiz;
+    assert.ok(entry.title, id + " title");
+    for (const step of ["pick", "fill", "rewrite"]) assert.strictEqual(quiz[step].length, 2, id + " " + step);
+    for (const q of quiz.pick) {
+      assert.strictEqual(q.options.length, 3, id + " pick options");
+      assert.strictEqual(new Set(q.options).size, 3, id + " pick options differ");
+      assert.ok(Number.isInteger(q.answer) && q.options[q.answer], id + " pick answer");
+    }
+    for (const q of quiz.fill) {
+      assert.strictEqual(q.prompt.split("___").length, 2, id + " fill has one gap: " + q.prompt);
+      assert.strictEqual(new Set(q.answers.map(normalize)).size, q.answers.length, id + " fill answers differ");
+    }
+    for (const q of quiz.rewrite) {
+      // A rewrite may start with an instruction ("Make it formal: ..."); the sentence comes after it.
+      const sentence = q.prompt.includes(": ") ? q.prompt.slice(q.prompt.indexOf(": ") + 2) : q.prompt;
+      for (const answer of q.answers) {
+        assert.notStrictEqual(normalize(answer), normalize(sentence), id + " a rewrite answer must change something: " + answer);
+      }
+    }
+  }
+});
+
+test("fillIn puts the answer in the gap and leaves out a hint word in brackets", () => {
+  assert.strictEqual(fillIn("The rapid ___ (develop) of technology.", "development"), "The rapid development of technology.");
+  assert.strictEqual(fillIn("We will ___ the budget.", "discuss"), "We will discuss the budget.");
+});
+
+test("fill with a hint word: the saved sentence and the correct version have no brackets", async () => {
+  const wrong = await gradeAnswer({ pattern: "word_form", step: "fill", item: 0, answer: "develop" }, noAi);
+  assert.strictEqual(wrong.outcome, "error");
+  assert.strictEqual(wrong.sentence, "The rapid develop of technology changes how we work.");
+  assert.strictEqual(wrong.expected, "The rapid development of technology changes how we work.");
 });
 
 test("the browser copy of the lessons has no answers", () => {
@@ -121,7 +159,7 @@ test("routes: answers are saved as practice events, one quiz run = one session",
   const post = (body) => fetch(base + "/api/practice", { method: "POST", body: JSON.stringify(body) }).then((r) => r.json());
   try {
     const lessons = await (await fetch(base + "/api/lessons")).json();
-    assert.deepStrictEqual(Object.keys(lessons).sort(), [...FIVE].sort());
+    assert.deepStrictEqual(Object.keys(lessons).sort(), [...ALL].sort());
 
     const a = await post({ pattern: "discuss_about", step: "pick", item: 0, answer: 1, quizId: "run1" });
     assert.strictEqual(a.outcome, "correct");

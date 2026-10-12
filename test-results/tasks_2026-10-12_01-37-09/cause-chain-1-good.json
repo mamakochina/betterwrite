@@ -1,0 +1,66 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "chain",
+        "verdict": "met",
+        "evidence": "residents rely less on air conditioning, which in turn reduces both their energy bills",
+        "reason": "Trees cool the streets, cooler streets cut air conditioning use, and that lowers bills and emissions: three clear linked steps.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "varied",
+        "verdict": "met",
+        "evidence": "As a result, residents rely less on air conditioning, which in turn reduces",
+        "reason": "It uses 'When', 'As a result' and 'which in turn' as different links, not just 'because' and 'so'.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "logical",
+        "verdict": "met",
+        "evidence": "summer temperatures in those streets fall noticeably",
+        "reason": "Each step follows sensibly from the one before, with no jump or missing link.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "residents rely less on air conditioning",
+        "reason": "Grammar is controlled throughout, with correct prepositions, articles and a well-formed relative clause.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The writing clearly explains what happens when a city plants more trees."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "wrong_preposition",
+        "sentence": "As a result, residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions."
+      },
+      {
+        "pattern": "relative_clause_error",
+        "sentence": "As a result, residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "This writing meets C1 for this skill because it links three steps logically with varied, natural cause-and-effect phrases.",
+    "c1_version": {
+      "text": "When a city plants more trees along its streets, summer temperatures in those streets fall noticeably. As a result, residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0202923,
+  "cacheReadTokens": 1334
+}

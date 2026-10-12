@@ -1,0 +1,74 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "chain",
+        "verdict": "not_yet",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "There is only one step from reading reviews to shops wanting them; the middle step is missing.",
+        "how_to_fix": "Add a middle step that shows how reading reviews changes what people do, then link it to what shops do.",
+        "example": "Cheap flights attract more tourists, which crowds the old town and pushes local families to move away."
+      },
+      {
+        "id": "varied",
+        "verdict": "not_yet",
+        "evidence": "Online reviews are important because people read them",
+        "reason": "Only 'because' and 'So' are used as links between ideas.",
+        "how_to_fix": "Use at least one link that is not 'because' or 'so', such as 'as a result' or 'which leads to'.",
+        "example": "Fuel prices rose; consequently, farmers paid more to move crops, and this raised the cost of bread."
+      },
+      {
+        "id": "logical",
+        "verdict": "met",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "The second idea follows sensibly from the first, and a reader can easily fill the small gap.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "people read them before they buy something in a shop or online",
+        "reason": "Grammar is accurate and clear throughout, with no errors that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The writing clearly explains why online reviews matter and how shops react to them."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "get",
+        "to": "earn",
+        "meaning": "gain through good work or quality"
+      }
+    ],
+    "summary": "You need a middle step and more varied links to turn this into a real chain of causes and effects.",
+    "c1_version": {
+      "text": "Online reviews are important because people read them before they buy something in a shop or online. Positive reviews therefore lead to more sales, and as a result shops want to earn them from their customers.",
+      "changes": [
+        {
+          "from": "So shops",
+          "to": "Positive reviews therefore lead to more sales, and as a result shops",
+          "why": "This adds the missing middle step and uses two different cause-and-effect links."
+        },
+        {
+          "from": "get good reviews",
+          "to": "earn them",
+          "why": "'Earn' is more precise than 'get' and avoids repeating 'good reviews'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0262589,
+  "cacheReadTokens": 1542
+}

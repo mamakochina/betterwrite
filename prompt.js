@@ -19,7 +19,7 @@ Return:
 - mistakes: EVERY mistake you can tag, each with its pattern tag and the full sentence it appears in.
 - correct_uses: sentences where the writer got one of the patterns below RIGHT in a spot where a learner could easily get it wrong. Each with its pattern tag and the full sentence. At most 2 per pattern (pick the clearest). This is evidence that the writer has learned the skill, so be strict: only clear, non-trivial cases.
 
-Mistake tags (use only these ids):
+Mistake tags (use only these ids). If a mistake fits two tags, use the most specific one. Use "other" only when no tag fits.
 ${patternList}
 
 Patterns that can be tagged as correct uses (use only these ids in correct_uses):

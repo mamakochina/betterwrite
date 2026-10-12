@@ -1,0 +1,93 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "tend to make workers happier",
+        "reason": "The main claim is clear: a four-day week makes workers happier. The second part adds a contrast without hiding it.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "it is arguably harder for small firms",
+        "reason": "'Tend to' and 'arguably' both soften the claims, so they are not stated as absolute facts.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "tend to make workers happier, although it is arguably harder",
+        "reason": "There are only two hedges, so the sentence still says something clear and firm.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "not_yet",
+        "evidence": "week tend",
+        "reason": "The verb 'tend' does not match the single subject 'week'.",
+        "how_to_fix": "Check which word is the subject of the verb, and give the verb the ending that goes with one thing.",
+        "example": "My neighbour's dog barks whenever a stranger passes."
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about the effects of a four-day working week."
+    },
+    "other_issues": [
+      {
+        "pattern": "subject_verb_agreement",
+        "title": "Verb does not match",
+        "quote": "week tend",
+        "explanation": "'Week' is one thing, so 'tend' needs the ending used with a single subject.",
+        "how_to_fix": "Add the ending to 'tend' that goes with one subject, as you would with 'she' or 'it'.",
+        "example": "",
+        "correct": "week tends"
+      }
+    ],
+    "mistakes": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "A four-day working week tend to make workers happier, although it is arguably harder for small firms to organise."
+      }
+    ],
+    "correct_uses": [],
+    "phrase_uses": [
+      {
+        "phrase": "tend to",
+        "use": "wrong"
+      },
+      {
+        "phrase": "arguably",
+        "use": "correct"
+      }
+    ],
+    "word_upgrade": [
+      {
+        "from": "harder",
+        "to": "more challenging",
+        "meaning": "needing more effort and skill to deal with"
+      }
+    ],
+    "summary": "Your hedging works well, but the verb 'tend' must match the single subject 'week' before this meets C1.",
+    "c1_version": {
+      "text": "A four-day working week tends to make workers happier, although it is arguably harder for small firms to organise.",
+      "changes": [
+        {
+          "from": "week tend to",
+          "to": "week tends to",
+          "why": "The subject 'week' is one thing, so the verb needs the matching ending."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.025853400000000002,
+  "cacheReadTokens": 1517
+}

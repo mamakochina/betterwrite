@@ -96,7 +96,9 @@
       ],
       "patterns": [
         "missing_article",
-        "wrong_preposition"
+        "wrong_preposition",
+        "word_form",
+        "uncountable_noun"
       ]
     },
     {
@@ -146,7 +148,8 @@
       ],
       "patterns": [
         "subject_verb_agreement",
-        "overused_i_think"
+        "overused_i_think",
+        "gerund_infinitive"
       ]
     },
     {
@@ -193,7 +196,8 @@
         "children having smartphones"
       ],
       "patterns": [
-        "tense_error"
+        "tense_error",
+        "comma_splice"
       ]
     },
     {
@@ -241,7 +245,8 @@
       ],
       "patterns": [
         "tense_error",
-        "subject_verb_agreement"
+        "subject_verb_agreement",
+        "passive_form"
       ]
     },
     {
@@ -290,7 +295,9 @@
       ],
       "patterns": [
         "wrong_preposition",
-        "other"
+        "other",
+        "collocation_error",
+        "word_form"
       ]
     },
     {
@@ -338,7 +345,8 @@
         "preparing for an exam"
       ],
       "patterns": [
-        "subject_verb_agreement"
+        "subject_verb_agreement",
+        "word_order"
       ]
     },
     {
@@ -387,7 +395,8 @@
       ],
       "patterns": [
         "missing_article",
-        "repetitive_sentence_openers"
+        "repetitive_sentence_openers",
+        "pronoun_reference"
       ]
     },
     {
@@ -435,7 +444,9 @@
         "online reviews"
       ],
       "patterns": [
-        "tense_error"
+        "tense_error",
+        "comma_splice",
+        "relative_clause_error"
       ]
     },
     {
@@ -484,7 +495,8 @@
       ],
       "patterns": [
         "missing_article",
-        "overused_i_think"
+        "overused_i_think",
+        "pronoun_reference"
       ]
     },
     {
@@ -532,7 +544,8 @@
         "using AI to write"
       ],
       "patterns": [
-        "repetitive_sentence_openers"
+        "repetitive_sentence_openers",
+        "comma_splice"
       ]
     },
     {
@@ -631,7 +644,8 @@
       ],
       "patterns": [
         "overused_i_think",
-        "tense_error"
+        "tense_error",
+        "comma_splice"
       ]
     },
     {
@@ -685,7 +699,8 @@
       ],
       "patterns": [
         "missing_article",
-        "subject_verb_agreement"
+        "subject_verb_agreement",
+        "conditional_form"
       ]
     },
     {
@@ -747,7 +762,8 @@
         "repetitive_sentence_openers",
         "missing_article",
         "subject_verb_agreement",
-        "tense_error"
+        "tense_error",
+        "comma_splice"
       ]
     },
     {
@@ -801,7 +817,10 @@
       ],
       "patterns": [
         "overused_i_think",
-        "missing_article"
+        "missing_article",
+        "register_slip",
+        "passive_form",
+        "missing_subject"
       ]
     },
     {
@@ -911,7 +930,8 @@
       "patterns": [
         "overused_i_think",
         "missing_article",
-        "tense_error"
+        "tense_error",
+        "register_slip"
       ]
     },
     {
@@ -966,7 +986,8 @@
       "patterns": [
         "repetitive_sentence_openers",
         "missing_article",
-        "subject_verb_agreement"
+        "subject_verb_agreement",
+        "pronoun_reference"
       ]
     },
     {

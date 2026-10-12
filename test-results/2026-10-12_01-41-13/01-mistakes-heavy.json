@@ -1,0 +1,78 @@
+{
+  "band": "solid B1",
+  "band_evidence": "The essay links clear ideas with \"so\", \"because\", \"for example\" and a correct \"if\" sentence, but basic errors like \"many people is\" and \"Last year, I go\" still appear often.",
+  "target_feedback": "This writing is still well below C1, which needs accurate grammar, varied sentence structures and more precise, developed arguments. To move from solid B1 toward B2, the main step is controlling the basics (verb agreement, past tenses and articles) so that errors no longer appear in simple sentences, and then developing each idea with reasons rather than listing suggestions.",
+  "strengths": [
+    "The essay has a clear shape: it introduces the problem, gives a personal example, offers practical suggestions and ends with a conclusion.",
+    "The personal story about the mountain village is used as evidence to support the main argument.",
+    "Ideas are connected with linking words such as \"so\", \"because\", \"For example\" and \"If\"."
+  ],
+  "issues": [
+    {
+      "pattern": "subject_verb_agreement",
+      "quote": "many people is",
+      "explanation": "\"People\" is a plural noun, so the verb does not match it. The same problem appears with \"People in the village does\".",
+      "sentence": "Nowadays, many people is worried about the environment."
+    },
+    {
+      "pattern": "tense_error",
+      "quote": "Last year, I go",
+      "explanation": "\"Last year\" describes a finished past event, but the verbs \"go\" and \"see\" are in the present tense, which also clashes with \"was\" later in the same sentence.",
+      "sentence": "Last year, I go to a small village in the mountains and I see how clean the air was there."
+    },
+    {
+      "pattern": "missing_article",
+      "quote": "make difference",
+      "explanation": "A singular countable noun here needs an article in front of it. The same thing happens with \"to city\" and \"have important role\".",
+      "sentence": "I believe that every person can make difference if they change small habits."
+    }
+  ],
+  "mistakes": [
+    {
+      "pattern": "subject_verb_agreement",
+      "sentence": "Nowadays, many people is worried about the environment."
+    },
+    {
+      "pattern": "discuss_about",
+      "sentence": "In my country, we need to discuss about this problem more seriously."
+    },
+    {
+      "pattern": "tense_error",
+      "sentence": "Last year, I go to a small village in the mountains and I see how clean the air was there."
+    },
+    {
+      "pattern": "subject_verb_agreement",
+      "sentence": "People in the village does not have many cars, so they walk everywhere."
+    },
+    {
+      "pattern": "missing_article",
+      "sentence": "When I came back to city, I felt tired and the noise was too much for me."
+    },
+    {
+      "pattern": "missing_article",
+      "sentence": "I believe that every person can make difference if they change small habits."
+    },
+    {
+      "pattern": "missing_article",
+      "sentence": "Schools also have important role, because children learn good habits when they are young."
+    }
+  ],
+  "correct_uses": [
+    {
+      "pattern": "conditional_form",
+      "sentence": "If we start now, we will leave a better planet for our children and the next generations."
+    },
+    {
+      "pattern": "tense_error",
+      "sentence": "I was surprised because they seemed very happy and healthy."
+    },
+    {
+      "pattern": "wrong_preposition",
+      "sentence": "The government should build more parks, and the citizens should use public transport instead of cars."
+    },
+    {
+      "pattern": "comma_splice",
+      "sentence": "For example, we can turn off the lights when we leave a room, and we can bring our own bag to the supermarket."
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "makes people more stressed than people who lives in the countryside",
+        "reason": "The sentence gives one clear opinion: city life brings more stress than country life.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "It softens the claim with 'may' and 'to some extent', so it does not sound absolute.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "There are only two hedges, so the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "not_yet",
+        "evidence": "makes people more stressed than people who lives",
+        "reason": "Two basic verb slips: a verb ending after 'may' and a verb that does not match its subject.",
+        "how_to_fix": "Check each verb: keep the plain form after 'may', and match the verb to its subject after 'who'.",
+        "example": "Coffee may help workers who sleep badly stay alert."
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence compares stress in city life with stress in the countryside, which is the task topic."
+    },
+    "other_issues": [
+      {
+        "pattern": "other",
+        "title": "Verb form after may",
+        "quote": "makes",
+        "explanation": "After 'may', the verb 'makes' must stay in its plain form, without the 's' ending.",
+        "how_to_fix": "Remove the 's' ending from 'makes', because a verb after 'may' never changes its form.",
+        "example": "Rain may, in some cases, cause floods.",
+        "correct": "make"
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "title": "Verb does not match subject",
+        "quote": "people who lives",
+        "explanation": "'People' is plural, so 'who lives' has the wrong verb ending.",
+        "how_to_fix": "Change 'lives' so that it matches the plural word 'people'.",
+        "example": "Teachers who work late often feel tired.",
+        "correct": "people who live"
+      }
+    ],
+    "mistakes": [
+      {
+        "pattern": "other",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      }
+    ],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your claim is clear and carefully hedged, but two verb slips ('makes' and 'lives') still need fixing.",
+    "c1_version": {
+      "text": "City life may, to some extent, make people more stressed than those who live in the countryside.",
+      "changes": [
+        {
+          "from": "makes",
+          "to": "make",
+          "why": "A verb after 'may' stays in its plain form, with no 's'."
+        },
+        {
+          "from": "people who lives",
+          "to": "those who live",
+          "why": "The verb must match the plural subject, and 'those' avoids repeating 'people'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0261499,
+  "cacheReadTokens": 1497
+}

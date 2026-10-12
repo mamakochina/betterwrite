@@ -92,35 +92,66 @@
       "own": "Write one sentence about what people, your family or everyone you know does every day."
     }
   },
-  "tense_error": {
-    "title": "verb tense",
+  "overused_i_think": {
+    "title": "giving an opinion without \"I think\"",
     "lesson": {
-      "when": "Use this when the time of the action is clear. The verb form must match that time.",
-      "pattern": "Finished time (yesterday, last year, in 2020): past simple. Time up to now (for, since, so far): present perfect.",
+      "when": "Use this when you give your view more than once. \"I think\" at the start of sentence after sentence sounds simple. C1 writers vary how they show a view.",
+      "pattern": "In my view, ... / Arguably, ... / It seems clear that ... / It could be argued that ... Or state the point and give a reason.",
       "examples": [
-        "I saw him yesterday.",
-        "I have lived here since 2020.",
-        "Last year we went to Spain."
+        "In my view, the plan is too expensive.",
+        "Arguably, cities need fewer cars.",
+        "It could be argued that exams test memory, not skill."
       ],
       "traps": [
-        "Never mix present perfect with a finished time: not \"I have seen him yesterday\".",
-        "Keep one tense inside a story. Do not jump between past and present."
+        "One \"I think\" is fine. The problem is three or four close together.",
+        "In a formal essay, an impersonal phrase (\"It could be argued that\") often works better than \"I\"."
       ]
     },
     "quiz": {
       "pick": [
-        { "prompt": "Choose the correct sentence.", "options": ["I have seen him yesterday.", "I saw him yesterday.", "I see him yesterday."], "answer": 1 },
-        { "prompt": "Choose the correct sentence.", "options": ["I live here since 2020.", "I have lived here since 2020.", "I am living here since 2020."], "answer": 1 }
+        { "prompt": "Which sounds more like C1 writing?", "options": ["I think cars are a problem. I think we need more buses.", "In my view, cars are a problem, so we need more buses.", "I think cars are a problem, I think we need more buses."], "answer": 1 },
+        { "prompt": "Choose the best opening for a formal essay.", "options": ["I think that social media is bad.", "I think, I believe social media is bad.", "It could be argued that social media does more harm than good."], "answer": 2 }
       ],
       "fill": [
-        { "prompt": "Last year we ___ to Spain.", "answers": ["went"] },
-        { "prompt": "I ___ my keys, so I can't get in.", "answers": ["have lost"] }
+        { "prompt": "In my ___, the new law is unfair.", "answers": ["view", "opinion"] },
+        { "prompt": "It could ___ argued that the city needs more parks.", "answers": ["be"] }
       ],
       "rewrite": [
-        { "prompt": "Yesterday I go to the market.", "answers": ["Yesterday I went to the market."] },
-        { "prompt": "I am here since Monday.", "answers": ["I have been here since Monday."] }
+        { "prompt": "Start with \"In my view,\": I think the tax is too high.", "answers": ["In my view, the tax is too high.", "In my view the tax is too high."] },
+        { "prompt": "Start with \"Arguably,\": I think online courses are the future of education.", "answers": ["Arguably, online courses are the future of education."] }
       ],
-      "own": "Write one sentence about something you did yesterday or last week."
+      "own": "Write one sentence giving your opinion on public transport, without \"I think\" or \"I believe\"."
+    }
+  },
+  "repetitive_sentence_openers": {
+    "title": "varied sentence openings",
+    "lesson": {
+      "when": "Use this when several sentences in a row start the same way (\"The ... The ... The ...\"). Varied openings make writing flow and show how ideas connect.",
+      "pattern": "Open with a linking phrase (As a result, ...), a time or place phrase (In many cities, ...), a clause (Although ..., / When ...,) or This + noun (This change ...).",
+      "examples": [
+        "Many shops closed. As a result, the town centre emptied.",
+        "Although rents are high, young people still move to the city.",
+        "In many countries, this trend is growing."
+      ],
+      "traps": [
+        "Do not start every sentence with a linker either: \"Moreover ... Furthermore ... Moreover\" is just as repetitive.",
+        "After an opening phrase, keep the subject clear."
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Which reads best?", "options": ["The town is small. The town is quiet. The town is cheap.", "The town is small and quiet. As a result, it is also cheap.", "The town is small. The town is quiet, the town is cheap."], "answer": 1 },
+        { "prompt": "Which pair has the better second sentence?", "options": ["Prices went up. Prices made people angry.", "Prices went up. This rise made people angry.", "Prices went up. Prices it made people angry."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "Many offices closed during the crisis. As a ___, city centres became quiet.", "answers": ["result", "consequence"] },
+        { "prompt": "___ rents are high, young people still move to the city.", "answers": ["Although", "Though", "Even though", "While", "Whilst"] }
+      ],
+      "rewrite": [
+        { "prompt": "Make one sentence that starts with \"Because\": The bus was late. I missed the meeting.", "answers": ["Because the bus was late, I missed the meeting."] },
+        { "prompt": "Start the second sentence with \"This decision\": The council closed the library. The council made many parents angry.", "answers": ["The council closed the library. This decision made many parents angry.", "The council closed the library. This decision angered many parents."] }
+      ],
+      "own": "Write two sentences about your town. Do not start them with the same word."
     }
   },
   "wrong_preposition": {
@@ -152,6 +183,409 @@
         { "prompt": "She is married with a doctor.", "answers": ["She is married to a doctor."] }
       ],
       "own": "Write one sentence using \"interested\", \"depend\" or \"good\" with the right preposition."
+    }
+  },
+  "tense_error": {
+    "title": "verb tense",
+    "lesson": {
+      "when": "Use this when the time of the action is clear. The verb form must match that time.",
+      "pattern": "Finished time (yesterday, last year, in 2020): past simple. Time up to now (for, since, so far): present perfect.",
+      "examples": [
+        "I saw him yesterday.",
+        "I have lived here since 2020.",
+        "Last year we went to Spain."
+      ],
+      "traps": [
+        "Never mix present perfect with a finished time: not \"I have seen him yesterday\".",
+        "Keep one tense inside a story. Do not jump between past and present."
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct sentence.", "options": ["I have seen him yesterday.", "I saw him yesterday.", "I see him yesterday."], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["I live here since 2020.", "I have lived here since 2020.", "I am living here since 2020."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "Last year we ___ to Spain.", "answers": ["went"] },
+        { "prompt": "I ___ my keys, so I can't get in.", "answers": ["have lost"] }
+      ],
+      "rewrite": [
+        { "prompt": "Yesterday I go to the market.", "answers": ["Yesterday I went to the market."] },
+        { "prompt": "I am here since Monday.", "answers": ["I have been here since Monday."] }
+      ],
+      "own": "Write one sentence about something you did yesterday or last week."
+    }
+  },
+  "comma_splice": {
+    "title": "joining two sentences (no comma splice)",
+    "lesson": {
+      "when": "Use this when you put two full sentences, each with its own subject and verb, side by side. A comma alone cannot join them.",
+      "pattern": "Use a full stop, a semicolon, or a joining word: and, but, so, because, although. \"However\" and \"therefore\" need a full stop or a semicolon before them.",
+      "examples": [
+        "Prices rose. People bought less.",
+        "Prices rose; as a result, people bought less.",
+        "Prices rose, so people bought less."
+      ],
+      "traps": [
+        "Not \"The plan is cheap, however it is slow.\" Write \"The plan is cheap; however, it is slow.\"",
+        "\"It\" and \"this\" often start a new sentence: \"I like the city. It is lively.\""
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct sentence.", "options": ["The film was long, I fell asleep.", "The film was long, so I fell asleep.", "The film was long I fell asleep."], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["The plan is cheap, however, it is slow.", "The plan is cheap; however, it is slow.", "The plan is cheap however it is slow."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "The roads were icy, ___ many schools closed.", "answers": ["so", "and"] },
+        { "prompt": "The test was hard, ___ most students passed.", "answers": ["but", "yet"] }
+      ],
+      "rewrite": [
+        { "prompt": "My phone died, I could not call you.", "answers": ["My phone died, so I could not call you.", "My phone died. I could not call you.", "My phone died; I could not call you.", "My phone died and I could not call you.", "My phone died, and I could not call you.", "Because my phone died, I could not call you.", "I could not call you because my phone died.", "My phone died, which is why I could not call you."] },
+        { "prompt": "Use a semicolon: The museum is free, however, few people visit it.", "answers": ["The museum is free; however, few people visit it.", "The museum is free; however few people visit it."] }
+      ],
+      "own": "Write one sentence that joins two ideas about travel, with a semicolon or a joining word like so, but or because."
+    }
+  },
+  "word_order": {
+    "title": "word order",
+    "lesson": {
+      "when": "Use this when a question sits inside a sentence (I wonder what ...), and when you place words like often, always and rarely.",
+      "pattern": "A question inside a sentence keeps normal order: subject, then verb. Often, always and rarely go before the main verb but after \"be\": People often forget. She is always late.",
+      "examples": [
+        "I don't know what the answer is.",
+        "Can you tell me where the station is?",
+        "Young people rarely read newspapers."
+      ],
+      "traps": [
+        "Not \"I wonder why did he leave.\" Write \"I wonder why he left.\"",
+        "Not \"Always I check my email.\" Write \"I always check my email.\""
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct sentence.", "options": ["I don't know where is the station.", "I don't know where the station is.", "I don't know where does the station is."], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["She goes often to the gym.", "She often goes to the gym.", "She to the gym often goes."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "Could you tell me where the toilets ___?", "answers": ["are"] },
+        { "prompt": "Nobody knows how much the new stadium ___.", "answers": ["cost", "costs", "will cost"] }
+      ],
+      "rewrite": [
+        { "prompt": "I don't know what is his name.", "answers": ["I don't know what his name is.", "I do not know what his name is."] },
+        { "prompt": "Always I drink coffee in the morning.", "answers": ["I always drink coffee in the morning.", "In the morning I always drink coffee.", "In the morning, I always drink coffee."] }
+      ],
+      "own": "Write one sentence that starts with \"I wonder\" or \"I don't know\" and has a question inside it (what, why, where or how)."
+    }
+  },
+  "collocation_error": {
+    "title": "word partnerships (collocations)",
+    "lesson": {
+      "when": "Use this when two words usually go together. English has fixed partners: we make a decision but do research. They are not logical, so learn them in pairs.",
+      "pattern": "make a mistake, a decision, progress; do research, harm, damage; pay attention; heavy rain, heavy traffic; take a risk; a strong argument.",
+      "examples": [
+        "The company made a costly mistake.",
+        "Scientists have done a lot of research on sleep.",
+        "Heavy traffic slows the whole city down."
+      ],
+      "traps": [
+        "Translating from your own language often gives the wrong partner: \"strong rain\" should be \"heavy rain\".",
+        "When you learn a new noun, learn the verb that goes with it: make progress, raise a question."
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct sentence.", "options": ["She did a big mistake.", "She made a big mistake.", "She took a big mistake."], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["We need to make more research.", "We need to do more research.", "We need to take more research."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "Please ___ attention to the last slide.", "answers": ["pay"] },
+        { "prompt": "The flight was cancelled because of ___ rain.", "answers": ["heavy"] }
+      ],
+      "rewrite": [
+        { "prompt": "Smoking makes a lot of damage to your lungs.", "answers": ["Smoking does a lot of damage to your lungs.", "Smoking causes a lot of damage to your lungs.", "Smoking does a lot of harm to your lungs."] },
+        { "prompt": "Our team did good progress this month.", "answers": ["Our team made good progress this month."] }
+      ],
+      "own": "Write one sentence about work or study with one of these: make a decision, do research, pay attention, take a risk."
+    }
+  },
+  "word_form": {
+    "title": "word forms (economic or economical)",
+    "lesson": {
+      "when": "Use this when an idea has a word family: a noun, a verb, an adjective and an adverb. The word's job in the sentence decides its form.",
+      "pattern": "After a, the or of: a noun (the development of). Before a noun: an adjective (a successful plan). With a verb: an adverb (grow quickly).",
+      "examples": [
+        "The development of the city took ten years.",
+        "She is a successful lawyer.",
+        "Exercise is beneficial for older people."
+      ],
+      "traps": [
+        "Some pairs mean different things: economic (about the economy) and economical (cheap to run).",
+        "Not \"it is benefit\": benefit is a noun or a verb; the adjective is beneficial."
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct sentence.", "options": ["He is a very success businessman.", "He is a very successful businessman.", "He is a very successfully businessman."], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["This small car is very economic.", "This small car is very economical.", "This small car is very economy."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "The rapid ___ (develop) of technology changes how we work.", "answers": ["development"] },
+        { "prompt": "Regular exercise is ___ (benefit) for your health.", "answers": ["beneficial"] }
+      ],
+      "rewrite": [
+        { "prompt": "The government wants to reduce the poor in rural areas.", "answers": ["The government wants to reduce poverty in rural areas."] },
+        { "prompt": "She spoke very confident at the meeting.", "answers": ["She spoke very confidently at the meeting."] }
+      ],
+      "own": "Write one sentence that uses one of these words correctly: development, successful, beneficial, economical."
+    }
+  },
+  "uncountable_noun": {
+    "title": "uncountable nouns (information, advice)",
+    "lesson": {
+      "when": "Use this with nouns that English treats as a mass, not as separate things: information, advice, research, equipment, furniture, evidence, knowledge, progress.",
+      "pattern": "No a/an and no -s. Use much, a lot of, some, little or a great deal of. To count them: a piece of advice, an item of equipment.",
+      "examples": [
+        "She gave me some useful advice.",
+        "There is little evidence for this claim.",
+        "The study collected a great deal of information."
+      ],
+      "traps": [
+        "The verb is singular: \"The information is wrong\", not \"are\".",
+        "Not \"many researches\": say \"a lot of research\" or \"many studies\"."
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct sentence.", "options": ["Can you give me some advices?", "Can you give me some advice?", "Can you give me an advice?"], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["There are many informations online.", "There is a lot of information online.", "There is many information online."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "She gave me a useful piece of ___.", "answers": ["advice", "information"] },
+        { "prompt": "There ___ little evidence that the policy works.", "answers": ["is"] }
+      ],
+      "rewrite": [
+        { "prompt": "We bought new furnitures for the office.", "answers": ["We bought new furniture for the office.", "We bought some new furniture for the office.", "We bought new pieces of furniture for the office."] },
+        { "prompt": "Many researches show that sleep matters.", "answers": ["A lot of research shows that sleep matters.", "Much research shows that sleep matters.", "Many studies show that sleep matters.", "Research shows that sleep matters.", "A great deal of research shows that sleep matters.", "Lots of research shows that sleep matters."] }
+      ],
+      "own": "Write one sentence that uses information, advice, evidence or research correctly."
+    }
+  },
+  "gerund_infinitive": {
+    "title": "-ing or to + verb",
+    "lesson": {
+      "when": "Use this when a verb is followed by another verb. Some verbs take -ing, some take to + verb, and you have to learn which.",
+      "pattern": "+ -ing: enjoy, avoid, consider, suggest, keep, mind, look forward to. + to: decide, want, hope, plan, refuse, manage, afford, tend.",
+      "examples": [
+        "Many people avoid paying in cash.",
+        "The council decided to close the library.",
+        "I look forward to hearing from you."
+      ],
+      "traps": [
+        "After a preposition, always -ing: interested in learning, before leaving.",
+        "In \"look forward to\" and \"be used to\", \"to\" is a preposition, so -ing follows: \"used to working late\"."
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct sentence.", "options": ["I enjoy to swim in the sea.", "I enjoy swimming in the sea.", "I enjoy swim in the sea."], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["We look forward to meet you.", "We look forward to meeting you.", "We look forward meeting you."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "They finally decided ___ (sell) the old factory.", "answers": ["to sell"] },
+        { "prompt": "Would you mind ___ (close) the window?", "answers": ["closing"] }
+      ],
+      "rewrite": [
+        { "prompt": "She avoided to answer the question.", "answers": ["She avoided answering the question."] },
+        { "prompt": "I am interested in learn Spanish.", "answers": ["I am interested in learning Spanish."] }
+      ],
+      "own": "Write one sentence with enjoy, avoid, decide or look forward to, followed by the right verb form."
+    }
+  },
+  "relative_clause_error": {
+    "title": "who, which, that, whose, where",
+    "lesson": {
+      "when": "Use this when you add information about a noun with who, which, that, whose or where.",
+      "pattern": "who = people, which = things, that = people or things (no comma), whose = belonging to, where = places. The relative word replaces it, him or them: do not repeat them.",
+      "examples": [
+        "The people who live here love the park.",
+        "The report, which came out in May, was ignored.",
+        "This is the town where I grew up."
+      ],
+      "traps": [
+        "Not \"the book that I read it\": the book that I read.",
+        "Extra information between commas uses who or which, never that: \"My car, which is old, ...\""
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct sentence.", "options": ["The man which lives next door is a doctor.", "The man who lives next door is a doctor.", "The man who he lives next door is a doctor."], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["The film that I saw it was boring.", "The film that I saw was boring.", "The film what I saw was boring."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "This is the café ___ we first met.", "answers": ["where", "in which"] },
+        { "prompt": "She is the writer ___ novel won the prize.", "answers": ["whose"] }
+      ],
+      "rewrite": [
+        { "prompt": "Paris, that is the capital of France, is very expensive.", "answers": ["Paris, which is the capital of France, is very expensive."] },
+        { "prompt": "The students who works hard will pass.", "answers": ["The students who work hard will pass.", "The student who works hard will pass."] }
+      ],
+      "own": "Write one sentence about a person or a place you know, using who, which, whose or where."
+    }
+  },
+  "pronoun_reference": {
+    "title": "clear it, this and they",
+    "lesson": {
+      "when": "Use this when it, this, they or which points back to something. The reader must know at once what the word means.",
+      "pattern": "If \"this\" could mean several things, add a noun: this decision, this problem, these costs. Use \"it\" for one clear thing and \"they\" for a clear plural.",
+      "examples": [
+        "The city banned cars from the centre. This decision cut pollution.",
+        "Rents and bills keep rising. These costs push families out.",
+        "The museum reopened, and it now has twice as many visitors."
+      ],
+      "traps": [
+        "\"People\" is plural: point back to it with \"they\", not \"it\".",
+        "When \"which\" or \"this\" points to a whole idea and could confuse, name the idea: \"a change that ...\"."
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the clearest version.", "options": ["Prices rose and wages fell. This worried them it.", "Prices rose and wages fell. This combination worried people.", "Prices rose and wages fell. It worried people it."], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["Many people use social media. It spends hours on it.", "Many people use social media. They spend hours on it.", "Many people use social media. He spends hours on it."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "Rents and bills keep rising. ___ costs push young families out of the city.", "answers": ["These", "Such"] },
+        { "prompt": "The government closed several hospitals. This ___ angered many doctors.", "answers": ["decision", "move", "policy", "step", "measure", "closure", "action", "change", "plan"] }
+      ],
+      "rewrite": [
+        { "prompt": "Add the noun \"rule\" after \"This\": The school banned phones. This made students angry.", "answers": ["The school banned phones. This rule made students angry."] },
+        { "prompt": "People in big cities are often stressed because it works long hours.", "answers": ["People in big cities are often stressed because they work long hours."] }
+      ],
+      "own": "Write two sentences about a change in your town. Start the second with \"This\" + a noun (like \"This change\")."
+    }
+  },
+  "missing_subject": {
+    "title": "it and there as subjects",
+    "lesson": {
+      "when": "Use this when a sentence seems to need no subject. English sentences always need one, even an empty one: it or there.",
+      "pattern": "It is + adjective + to ... (It is important to rest). There is / There are + noun (There are many problems). It for weather, time and distance.",
+      "examples": [
+        "It is difficult to find a cheap flat here.",
+        "There are several reasons for this.",
+        "It takes two hours to get to the coast."
+      ],
+      "traps": [
+        "Not \"Is important to ...\": It is important to ...",
+        "\"There\" brings in something new; \"it\" points to a known thing: \"There is a park near me. It is beautiful.\""
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct sentence.", "options": ["Is very important to sleep well.", "It is very important to sleep well.", "This is very important sleep well."], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["In my city has many parks.", "In my city there are many parks.", "In my city it have many parks."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "___ are several reasons why people move abroad.", "answers": ["There"] },
+        { "prompt": "___ is not easy to learn a language as an adult.", "answers": ["It"] }
+      ],
+      "rewrite": [
+        { "prompt": "Is possible that prices will fall next year.", "answers": ["It is possible that prices will fall next year."] },
+        { "prompt": "Have many problems with traffic in this area.", "answers": ["There are many problems with traffic in this area.", "There are a lot of problems with traffic in this area.", "This area has many problems with traffic.", "We have many problems with traffic in this area."] }
+      ],
+      "own": "Write one sentence that starts with \"It is\" + an adjective, or with \"There are\"."
+    }
+  },
+  "conditional_form": {
+    "title": "if sentences (conditionals)",
+    "lesson": {
+      "when": "Use this when you write about a possible, an imagined or an unreal past situation with \"if\".",
+      "pattern": "Possible: If + present, will. Imagined: If + past, would. Unreal past: If + had + past participle, would have + past participle.",
+      "examples": [
+        "If the city builds more bike lanes, more people will cycle.",
+        "If I lived by the sea, I would swim every day.",
+        "If we had saved more, we would have bought the house."
+      ],
+      "traps": [
+        "No \"will\" or \"would\" in the if-part: not \"If I will see him\" or \"If I would know\".",
+        "Formal writing often uses \"were\" for everyone: \"If the plan were cheaper, ...\""
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct sentence.", "options": ["If I will have time, I will call you.", "If I have time, I will call you.", "If I had time, I will call you."], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["If I would know the answer, I would tell you.", "If I knew the answer, I would tell you.", "If I know the answer, I would tell you."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "If the government ___ (cut) taxes, people would spend more.", "answers": ["cut"] },
+        { "prompt": "If they had left earlier, they would ___ (catch) the train.", "answers": ["have caught"] }
+      ],
+      "rewrite": [
+        { "prompt": "If it will rain tomorrow, the match will be cancelled.", "answers": ["If it rains tomorrow, the match will be cancelled.", "The match will be cancelled if it rains tomorrow."] },
+        { "prompt": "If I would be rich, I would buy a farm.", "answers": ["If I were rich, I would buy a farm.", "If I was rich, I would buy a farm."] }
+      ],
+      "own": "Write one sentence starting with \"If\" about what you would do with more free time."
+    }
+  },
+  "passive_form": {
+    "title": "the passive (is made, was built)",
+    "lesson": {
+      "when": "Use this when the action matters more than who did it, as in formal and academic writing: the bridge was built, decisions are made.",
+      "pattern": "be (in the right tense) + past participle: is made, was built, has been shown, will be decided, can be seen.",
+      "examples": [
+        "The bridge was built in 1932.",
+        "Most decisions are made by a small group.",
+        "It has been shown that sleep improves memory."
+      ],
+      "traps": [
+        "Use the past participle, not the base verb: not \"was build\" but \"was built\".",
+        "Do not drop \"be\": not \"This book written in 1990\" but \"This book was written in 1990\"."
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct sentence.", "options": ["The museum was build in 1900.", "The museum was built in 1900.", "The museum built in 1900."], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["English is speak in many countries.", "English is spoken in many countries.", "English speaks in many countries."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "The results will ___ announced next week.", "answers": ["be"] },
+        { "prompt": "This problem has ___ ignored for years.", "answers": ["been"] }
+      ],
+      "rewrite": [
+        { "prompt": "The new hospital was open by the mayor last year.", "answers": ["The new hospital was opened by the mayor last year."] },
+        { "prompt": "Start with \"The report\": The committee published the report in May.", "answers": ["The report was published by the committee in May.", "The report was published in May by the committee.", "The report was published in May."] }
+      ],
+      "own": "Write one sentence in the passive about something that was built, made or invented."
+    }
+  },
+  "register_slip": {
+    "title": "formal words in formal writing",
+    "lesson": {
+      "when": "Use this in essays, reports and formal emails. Chatty words that are fine with friends sound careless there.",
+      "pattern": "kids → children; a lot of → many, much, a great deal of; get → obtain, become, receive; stuff → items, issues; don't → do not.",
+      "examples": [
+        "Many children spend hours online.",
+        "The plan received a great deal of criticism.",
+        "The company does not offer refunds."
+      ],
+      "traps": [
+        "No short forms in an essay: do not, cannot, it is.",
+        "Avoid \"and so on\" and \"etc.\": give one more clear example instead."
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the best sentence for an essay.", "options": ["Kids today have loads of stuff to do online.", "Children today have a wide range of activities online.", "Children today got lots of things online."], "answer": 1 },
+        { "prompt": "Choose the best sentence for a report.", "options": ["The results weren't that great.", "The results were disappointing.", "The results were kinda bad."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "Many ___ (kids) spend more than three hours a day on their phones.", "answers": ["children", "young people", "teenagers", "adolescents"] },
+        { "prompt": "The new law received a great ___ of criticism.", "answers": ["deal"] }
+      ],
+      "rewrite": [
+        { "prompt": "Make it formal: The government can't fix this problem.", "answers": ["The government cannot fix this problem.", "The government cannot solve this problem.", "The government is unable to solve this problem.", "The government is unable to fix this problem."] },
+        { "prompt": "Make it formal: A lot of people think the plan is too expensive.", "answers": ["Many people think the plan is too expensive.", "Many people think that the plan is too expensive.", "Many people believe the plan is too expensive.", "Many people believe that the plan is too expensive.", "Many people consider the plan too expensive.", "A great many people think the plan is too expensive."] }
+      ],
+      "own": "Write one formal sentence, as in an essay, about young people and technology. Use no short forms or chatty words."
     }
   }
 }

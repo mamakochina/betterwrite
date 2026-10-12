@@ -1,0 +1,46 @@
+{
+  "band": "high B2",
+  "band_evidence": "The essay is accurate and natural throughout, with idiomatic phrasing like \"I could barely order a coffee\" and \"Progress is rarely a straight line,\" but its sentences are mostly simple or joined with basic linkers, with few of the complex structures typical of C1.",
+  "target_feedback": "To move from high B2 toward C1, the main step is to show a wider grammatical and lexical range, such as varied complex sentences, less common vocabulary and more nuanced reflection, while developing ideas in more depth across clearly organised paragraphs instead of one short narrative block.",
+  "strengths": [
+    "Natural, idiomatic phrasing that sounds like a fluent writer, for example \"I could barely order a coffee\" and \"Progress is rarely a straight line.\"",
+    "Accurate control of tenses across a clear story, moving between past simple, present simple and present perfect without errors.",
+    "Effective use of contrast linkers (\"but\", \"However\", \"yet\") to connect ideas and give the text a clear arc."
+  ],
+  "issues": [],
+  "mistakes": [],
+  "correct_uses": [
+    {
+      "pattern": "tense_error",
+      "sentence": "When I started studying English three years ago, I could barely order a coffee."
+    },
+    {
+      "pattern": "tense_error",
+      "sentence": "However, I have learned to laugh with them instead of feeling ashamed."
+    },
+    {
+      "pattern": "gerund_infinitive",
+      "sentence": "The biggest change came when I stopped treating English as a school subject and began using it for things I enjoy."
+    },
+    {
+      "pattern": "gerund_infinitive",
+      "sentence": "However, I have learned to laugh with them instead of feeling ashamed."
+    },
+    {
+      "pattern": "comma_splice",
+      "sentence": "Progress is rarely a straight line, yet every small conversation teaches me something that no textbook could."
+    },
+    {
+      "pattern": "word_order",
+      "sentence": "When I started studying English three years ago, I could barely order a coffee."
+    },
+    {
+      "pattern": "subject_verb_agreement",
+      "sentence": "Progress is rarely a straight line, yet every small conversation teaches me something that no textbook could."
+    },
+    {
+      "pattern": "wrong_preposition",
+      "sentence": "Today I read novels, write long emails at work, and even argue about films with my colleagues."
+    }
+  ]
+}

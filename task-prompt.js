@@ -62,7 +62,7 @@ Return:
   - text: keep their ideas, their topic and roughly their length (the same number of sentences). Change only what makes a real difference for this skill and for C1; keep everything else exactly as they wrote it. If the writing is already strong, change very little. Start with a capital letter and end with a full stop.
   - changes: at most ${MAX_C1_CHANGES}, the most useful first. Each with "from" (an exact quote from the learner's writing), "to" (the exact words that replace it, copied from your text) and "why" (one plain sentence, at most 20 words). Keep "from" and "to" short: just the words that changed, with a word or two around them if needed.
 
-Mistake tags (use only these ids):
+Mistake tags (use only these ids). If a mistake fits two tags, use the most specific one. Use "other" only when no tag fits.
 ${patternList}
 
 Patterns that can be tagged as correct uses (use only these ids in correct_uses):

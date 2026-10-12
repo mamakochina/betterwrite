@@ -1,0 +1,17 @@
+cause-chain-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0203 | cached tokens read: 1334
+cause-chain-2-weak | expected not yet (varied) | got not yet (chain, varied) | OK | C1 version: 2 changes | upgrade: get -> earn | $0.0263 | cached tokens read: 1542
+controlling-idea-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0245 | cached tokens read: 1438
+controlling-idea-2-weak | expected not yet (topic-sentence, unity) | got not yet (topic-sentence, unity, development, on_topic) | OK | C1 version: 4 changes | upgrade: better jobs -> career opportunities | $0.0403 | cached tokens read: 2158
+hedging-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0175 | cached tokens read: 1260
+hedging-2-no-hedge | expected not yet (hedged) | got not yet (hedged) | OK | C1 version: 2 changes | upgrade: real -> genuine | $0.0239 | cached tokens read: 1466
+hedging-3-overhedged | expected not yet (not-overhedged) | got not yet (not-overhedged) | OK | C1 version: 3 changes | upgrade: remember -> retain | $0.0219 | cached tokens read: 1390
+hedging-4-grammar | expected not yet (accuracy) | got not yet (accuracy) | OK | C1 version: 2 changes | no upgrade | $0.0261 | cached tokens read: 1497
+hedging-5-strong | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0209 | cached tokens read: 1340
+hedging-6-phrase-wrong | expected not yet (accuracy) | got not yet (accuracy) | OK | C1 version: 1 change | upgrade: harder -> more challenging | $0.0259 | cached tokens read: 1517
+noun-phrase-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0187 | cached tokens read: 1269
+noun-phrase-2-weak | expected not yet (noun-phrase) | got not yet (noun-phrase, says-something) | OK | C1 version: 2 changes | upgrade: a lot of -> vast quantities of | $0.0294 | cached tokens read: 1685
+noun-phrase-3-off-topic | expected not yet (on_topic) | got not yet (on_topic) | OK | C1 version: 2 changes | upgrade: major -> profound | $0.0207 | cached tokens read: 1346
+noun-phrase-4-lowercase | expected not yet (small:capital) | got not yet (small:capital) | OK | C1 version: 0 changes | no upgrade | $0.0197 | cached tokens read: 1287
+
+14 of 14 as expected.
+Total cost (estimate): $0.336

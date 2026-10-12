@@ -1,0 +1,62 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "make employees more productive rather than less",
+        "reason": "The sentence gives one clear general opinion about what a four-day week does to productivity.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "could, in many cases,",
+        "reason": "The modal 'could' and the phrase 'in many cases' both soften the claim in a natural way.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "could, in many cases,",
+        "reason": "There are only two hedges, so the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "A four-day working week could, in many cases, make employees more productive rather than less.",
+        "reason": "The grammar is accurate and the commas around the phrase are correct.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is a general claim about the effect of a four-day working week."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [
+      {
+        "phrase": "in many cases",
+        "use": "correct"
+      }
+    ],
+    "word_upgrade": [],
+    "summary": "Your sentence makes one clear claim and softens it with two well-chosen hedges, so it is as strong as its evidence.",
+    "c1_version": {
+      "text": "A four-day working week could, in many cases, make employees more productive rather than less.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.017506,
+  "cacheReadTokens": 1260
+}

@@ -1,0 +1,84 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "topic-sentence",
+        "verdict": "not_yet",
+        "evidence": "In this paragraph I will write about big cities.",
+        "reason": "It only announces the topic and does not make a point about why people move.",
+        "how_to_fix": "Start with a sentence that makes a clear point about the reasons, not one that says what you will write about.",
+        "example": "Learning a second language opens doors that stay closed to most students."
+      },
+      {
+        "id": "unity",
+        "verdict": "not_yet",
+        "evidence": "However, the countryside is very beautiful and the air is much cleaner.",
+        "reason": "From here on, the sentences describe village life instead of why people move to big cities.",
+        "how_to_fix": "Cut the sentences about village life and use the space for more reasons that fit your main point.",
+        "example": "Regular exercise helps the body, because it strengthens the heart and lifts the mood."
+      },
+      {
+        "id": "development",
+        "verdict": "not_yet",
+        "evidence": "Big cities also have more museums, cinemas and restaurants.",
+        "reason": "The details are short, and this one is not linked to why people move.",
+        "how_to_fix": "Explain each reason in a sentence or two, and add a small example that shows why it matters.",
+        "example": "Affordable trains help commuters, because a monthly ticket costs less than petrol for the same trip."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Many people move to big cities to find better jobs, because salaries are usually higher there.",
+        "reason": "Grammar is accurate and controlled throughout, with no errors that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "not_yet",
+      "reason": "Only two sentences explain why people move; the rest compares village life with the city."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "better jobs",
+        "to": "career opportunities",
+        "meaning": "chances to build a successful working life"
+      }
+    ],
+    "summary": "Your first sentence only announces the topic, and the paragraph drifts to village life instead of developing why people move.",
+    "c1_version": {
+      "text": "Many people move to big cities because they offer opportunities that smaller places cannot match. Above all, better jobs are available, since salaries are usually higher there. Big cities also have more museums, cinemas and restaurants, which makes everyday life more exciting, especially for young people. Moreover, a large city attracts many employers, so workers can change jobs without having to move again. Some families also move to be close to good universities, which gives their children a head start. Others are drawn by the chance to meet people from different backgrounds. For all these reasons, the city remains a powerful magnet for people who want to improve their lives.",
+      "changes": [
+        {
+          "from": "In this paragraph I will write about big cities.",
+          "to": "Many people move to big cities because they offer opportunities that smaller places cannot match.",
+          "why": "The first sentence now makes a clear point instead of announcing the topic."
+        },
+        {
+          "from": "However, the countryside is very beautiful and the air is much cleaner.",
+          "to": "Moreover, a large city attracts many employers, so workers can change jobs without having to move again.",
+          "why": "This removes the drift to the countryside and keeps developing why people move."
+        },
+        {
+          "from": "My grandparents live in a small village and they grow their own vegetables, which is a healthy way of life.",
+          "to": "Some families also move to be close to good universities, which gives their children a head start.",
+          "why": "Every sentence now supports the same point, with a new reason."
+        },
+        {
+          "from": "In conclusion, both places have advantages and disadvantages for different people.",
+          "to": "For all these reasons, the city remains a powerful magnet for people who want to improve their lives.",
+          "why": "The last sentence returns to the main point instead of weighing both places."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0403481,
+  "cacheReadTokens": 2158
+}

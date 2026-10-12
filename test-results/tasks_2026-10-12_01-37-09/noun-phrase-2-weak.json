@@ -1,0 +1,90 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "not_yet",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The subject is the simple word 'People', and the idea of buying is told with a verb, not packed into a noun phrase.",
+        "how_to_fix": "Turn the action in your first part into a noun phrase and make it the subject of the sentence.",
+        "example": "The sudden collapse of the old bridge forced thousands of commuters onto buses."
+      },
+      {
+        "id": "says-something",
+        "verdict": "not_yet",
+        "evidence": "it is very bad for the environment",
+        "reason": "The judgement is vague, and 'it' does not point to one clear idea, so the effect stays general.",
+        "how_to_fix": "After your noun phrase, use a strong verb that names the effect instead of a general phrase like 'is very bad'.",
+        "example": "The decision to close the library left many students without a quiet place to study."
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now, and it is very bad for the environment.",
+        "reason": "It is one complete sentence, easy to follow, with no chain of 'of' phrases.",
+        " how_to_fix": "",
+        "example": "",
+        "how_to_fix": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The grammar is controlled and correct, with no slip that blocks meaning.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is about buying cheap clothes and the harm to the environment, which fits fast fashion."
+    },
+    "other_issues": [
+      {
+        "pattern": "pronoun_reference",
+        "title": "Unclear 'it'",
+        "quote": "it",
+        "explanation": "'it' could mean the buying, the clothes or the low prices, so the reader has to guess.",
+        "how_to_fix": "Name the exact idea you are judging instead of using 'it'.",
+        "example": "The new tax on sugary drinks has split opinion among shop owners.",
+        "correct": "this trend"
+      }
+    ],
+    "mistakes": [
+      {
+        "pattern": "pronoun_reference",
+        "sentence": "People buy a lot of cheap clothes now, and it is very bad for the environment."
+      }
+    ],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "a lot of",
+        "to": "vast quantities of",
+        "meaning": "very large amounts of something"
+      }
+    ],
+    "summary": "You still need to turn the idea of buying into a noun phrase subject and give it a clear effect.",
+    "c1_version": {
+      "text": "The growing consumption of cheap clothing has done serious damage to the environment.",
+      "changes": [
+        {
+          "from": "People buy a lot of cheap clothes now",
+          "to": "The growing consumption of cheap clothing",
+          "why": "This packs the action 'buy' into a noun phrase, which makes the sentence compact and formal."
+        },
+        {
+          "from": ", and it is very bad for",
+          "to": "has done serious damage to",
+          "why": "A clear verb phrase names the effect and removes the vague 'it'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.029402,
+  "cacheReadTokens": 1685
+}

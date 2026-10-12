@@ -1,5 +1,6 @@
 // Lessons and the quiz ladder. This file only checks answers; it never decides a status.
-// The lessons themselves live in lessons.json (one file you can review and edit).
+// The lessons themselves live in lessons.json (one file you can review and edit): one for
+// every pattern in patterns.js except "other". They are also the grammar fixes on the Today page.
 //
 // The ladder has four steps, easiest first: pick, fill, rewrite, own.
 // pick / fill / rewrite are checked by plain code against the accepted answers.
@@ -28,6 +29,12 @@ function normalize(text) {
     .trim()
     .replace(/[.!?]+$/, "")
     .trim();
+}
+
+// Puts the answer into a fill-the-gap prompt. A hint word in brackets right after the gap
+// ("The rapid ___ (develop) of ...") tells you which word to change; it is left out of the result.
+function fillIn(prompt, answer) {
+  return prompt.replace(/___( \([^)]*\))?/, answer);
 }
 
 function matchesAny(answer, accepted) {
@@ -123,9 +130,9 @@ async function gradeAnswer({ pattern, step, item, answer }, ask) {
   if (step === "fill") {
     return {
       outcome: correct ? "correct" : "error",
-      sentence: question.prompt.replace("___", answer.trim()),
+      sentence: fillIn(question.prompt, answer.trim()),
       feedback: correct ? "Correct." : "Not quite.",
-      expected: correct ? undefined : question.prompt.replace("___", question.answers[0]),
+      expected: correct ? undefined : fillIn(question.prompt, question.answers[0]),
     };
   }
   // rewrite
@@ -137,4 +144,4 @@ async function gradeAnswer({ pattern, step, item, answer }, ask) {
   };
 }
 
-module.exports = { LESSONS, STEPS, PracticeError, publicLessons, gradeAnswer, normalize };
+module.exports = { LESSONS, STEPS, PracticeError, publicLessons, gradeAnswer, normalize, fillIn };

@@ -1,0 +1,74 @@
+{
+  "band": "solid B1",
+  "band_evidence": "The writer supports a clear opinion with a personal example (learning photography skills from online videos and joining a picture-sharing group), but almost every sentence is a short, simple statement with little variety in structure.",
+  "target_feedback": "This writing is still well below C1, where a general essay needs developed arguments, organised paragraphs and a wide range of sentence structures. To move from solid B1 toward B2, the main step is to explain and connect ideas, giving reasons and consequences and answering the opposing view, instead of listing short opinion statements.",
+  "strengths": [
+    "The writer takes a clear position and backs it up with a concrete personal example about photography and an online community.",
+    "Sentence boundaries are well controlled, with clauses joined correctly by \"and\" and \"but\" and no run-on sentences.",
+    "The contrast between \"In the past\" and \"Now\" gives the middle of the essay a clear, logical shape."
+  ],
+  "issues": [
+    {
+      "pattern": "overused_i_think",
+      "quote": "I think",
+      "explanation": "The first four sentences all begin with \"I think\", which makes the opening repetitive and weakens the argument, since the whole essay is already the writer's opinion.",
+      "sentence": "I think social media is good for young people."
+    },
+    {
+      "pattern": "wrong_preposition",
+      "quote": "interested on",
+      "explanation": "The adjective \"interested\" takes a fixed preposition, and \"on\" is not the one English uses with it.",
+      "sentence": "I am interested on photography, and I learned most of my skills from videos online."
+    },
+    {
+      "pattern": "missing_article",
+      "quote": "I am also member",
+      "explanation": "A singular countable noun like \"member\" needs an article before it when it describes what someone is.",
+      "sentence": "I am also member of a group where people share their pictures every week."
+    }
+  ],
+  "mistakes": [
+    {
+      "pattern": "overused_i_think",
+      "sentence": "I think social media is good for young people."
+    },
+    {
+      "pattern": "overused_i_think",
+      "sentence": "I think it helps them to stay in touch with their friends."
+    },
+    {
+      "pattern": "overused_i_think",
+      "sentence": "I think it also gives them new ideas and hobbies."
+    },
+    {
+      "pattern": "overused_i_think",
+      "sentence": "I think some people say it is dangerous, but I do not agree with them."
+    },
+    {
+      "pattern": "wrong_preposition",
+      "sentence": "I am interested on photography, and I learned most of my skills from videos online."
+    },
+    {
+      "pattern": "missing_article",
+      "sentence": "I am also member of a group where people share their pictures every week."
+    }
+  ],
+  "correct_uses": [
+    {
+      "pattern": "relative_clause_error",
+      "sentence": "I am also member of a group where people share their pictures every week."
+    },
+    {
+      "pattern": "pronoun_reference",
+      "sentence": "I am sure that this kind of community is useful for students."
+    },
+    {
+      "pattern": "comma_splice",
+      "sentence": "Parents should talk to them about the risks, but they should not forbid everything."
+    },
+    {
+      "pattern": "collocation_error",
+      "sentence": "I think it helps them to stay in touch with their friends."
+    }
+  ]
+}
