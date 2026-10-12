@@ -1,0 +1,73 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "The rise of the internet",
+        "reason": "The subject turns the action 'rise' into one idea, so the sentence starts with a strong noun phrase.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has caused a major shift in how companies treat employees",
+        "reason": "The sentence names a clear effect of the opening idea.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "The rise of the internet has caused a major shift in how companies treat employees.",
+        "reason": "It is one complete sentence with only one 'of' phrase, so it is easy to follow.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "The rise of the internet has caused a major shift",
+        "reason": "Grammar is controlled throughout, and the verb matches its subject correctly.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "not_yet",
+      "reason": "The sentence is about the internet and employers in general, and never mentions working from home."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "The rise of the internet has caused a major shift in how companies treat employees."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "The noun phrase and its effect work well, but the sentence needs to be about working from home.",
+    "c1_version": {
+      "text": "The rise of home working has caused a major shift in how companies judge employees' performance.",
+      "changes": [
+        {
+          "from": "The rise of the internet",
+          "to": "The rise of home working",
+          "why": "This keeps the noun phrase but puts the task topic, working from home, at the centre."
+        },
+        {
+          "from": "how companies treat employees",
+          "to": "how companies judge employees' performance",
+          "why": "A more specific effect makes the point clearer than the general word 'treat'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0225989,
+  "cacheReadTokens": 1437
+}

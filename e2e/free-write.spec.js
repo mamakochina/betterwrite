@@ -22,6 +22,10 @@ const IDEAS = {
   "working from home": {
     question: "Has working from home made teams more productive, or only more isolated?",
     angles: ["Who saves money: the company or the worker?", "What happens to new staff who learn by watching others?", "Picture a city centre full of empty offices."],
+    skills: [
+      { id: "c1-noun-phrase", title: "Pack an idea into a noun phrase", how: "Make the rise in home working one idea, then say what it changed for teams." },
+      { id: "c1-hedging", title: "Make a careful claim (hedging)", how: "Soften your claim about who works better at home: not everyone does." },
+    ],
   },
   "online shopping": {
     question: "Is online shopping killing the high street, or forcing it to improve?",
@@ -82,6 +86,12 @@ test("before you write: topic, question, ideas, plan, words, try to use and watc
   await expect(page.locator("#fw-question")).toHaveText(IDEAS["working from home"].question);
   await expect(page.locator("#fw-ideas li")).toHaveText(IDEAS["working from home"].angles);
   expect(asked.ideas).toEqual(["working from home"]);
+
+  // Skills from Today: each skill with where it fits on this topic.
+  const skills = page.locator("#fw-skills li");
+  await expect(skills).toHaveCount(2);
+  await expect(skills.first().locator("b")).toHaveText("Pack an idea into a noun phrase");
+  await expect(skills.first().locator("p")).toHaveText(IDEAS["working from home"].skills[0].how);
 
   // The plan: 5 steps, each with its title, tip and frame.
   await expect(page.locator("#fw-plan-more summary")).toHaveText("Plan a C1 paragraph in 5 steps");

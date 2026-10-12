@@ -896,6 +896,17 @@ main.page > section.before {
 .before-ideas { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .before-ideas li { overflow-wrap: anywhere; }
 .before-ideas li::marker { color: var(--b-strong); }
+/* Skills from Today: yellow like the skill card on Today, one strip per skill. */
+.before-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.before-skills li {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--y-tint);
+  border-left: 4px solid var(--y-hl);
+  overflow-wrap: anywhere;
+}
+.before-skills b { font-weight: 700; color: var(--y-strong); }
+.before-skills p { margin: 2px 0 0; }
 .before-plan { counter-reset: plan; list-style: none; margin: 0; padding: 14px 0 0; display: grid; gap: 14px; }
 .before-plan li {
   counter-increment: plan;
@@ -1415,6 +1426,24 @@ main.page > section.before {
   -webkit-mask: var(--i-target) center / contain no-repeat;
   mask: var(--i-target) center / contain no-repeat;
 }
+/* "When to use it": a white strip inside the yellow skill card, so the moment to use the skill
+   is easy to spot. */
+.skill .when {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--sheet);
+  font-size: 15px;
+}
+.skill .when b {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--y-strong);
+}
+.skill .when:has(span:empty) { display: none; }
 details.more {
   margin-top: 16px;
 }
@@ -1727,6 +1756,19 @@ body[data-stage="5"] .annotated {
   border-top: 4px solid var(--p-hl);
 }
 .group-flag { border-top-color: var(--b-hl); }
+/* "What to fix": one numbered list. Pink numbers stop the pass, blue numbers are good to fix. */
+.group-lead { margin: 0 0 4px; font-size: 14px; color: var(--pencil); }
+.item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.need {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.need.bad { background: var(--p-tint); color: var(--p-strong); }
+.need.flag { background: var(--b-tint); color: var(--b-strong); }
+.item-shows { display: flex; flex-wrap: wrap; }
+.item .example[hidden] { display: none; }
 .group > .label {
   font-size: 15px !important;
   font-weight: 700;
@@ -1772,14 +1814,7 @@ body[data-stage="5"] .annotated {
 .today .dot.bad { background: var(--p-strong); color: var(--sheet); }
 .today .dot.bad::before { content: counter(item); }
 .today .dot.flag { background: var(--b-tint); color: var(--b-strong); }
-.today .dot.flag::before {
-  content: "";
-  width: 16px;
-  height: 16px;
-  background: currentColor;
-  -webkit-mask: var(--i-info) center / contain no-repeat;
-  mask: var(--i-info) center / contain no-repeat;
-}
+.today .dot.flag::before { content: counter(item); }
 .item .fix {
   margin-top: 10px;
   padding: 10px 14px;

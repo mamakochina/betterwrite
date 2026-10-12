@@ -97,7 +97,7 @@ function checkCurriculum(curriculum) {
     else if (skill.stage < lastStage) problems.push(`${label}: comes after a stage ${lastStage} skill (file order is teaching order)`);
     else lastStage = skill.stage;
 
-    checkTextFields(skill, ["title", "canDo", "tip"], label, problems);
+    checkTextFields(skill, ["title", "canDo", "tip", "whenToUse"], label, problems);
 
     if (!Array.isArray(skill.usefulLanguage) || skill.usefulLanguage.length === 0 || !skill.usefulLanguage.every(isText)) {
       problems.push(`${label}: "usefulLanguage" should be a list of phrases`);

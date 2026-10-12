@@ -75,6 +75,9 @@ test("shows today's skill, the task with its topic, and the progress bar", async
   await setUp(page, checkAnswer({ passed: true }));
   await page.goto("/");
   await expect(page.locator("#skill-title")).toHaveText("Pack an idea into a noun phrase");
+  // When to use it: in plain words, for any topic.
+  await expect(page.locator(".skill .when b")).toHaveText("When to use it");
+  await expect(page.locator("#skill-when")).toContainText("When something grows, falls or changes");
   await expect(page.locator("#kicker")).toHaveText("Today's skill");
   await expect(page.locator("#model mark").first()).toHaveText("The sudden arrival of rental e-scooters");
   await expect(page.locator("#model-topic")).toHaveText("Example on another topic: Electric scooters in cities");
@@ -127,7 +130,7 @@ test("empty writing is not sent", async ({ page }) => {
   expect(sent).toHaveLength(0);
 });
 
-test("not yet: fix these first, also check, points met, highlights, then revise my own text", async ({ page }) => {
+test("not yet: one What to fix list, points met, highlights, then revise my own text", async ({ page }) => {
   const sent = await setUp(page, checkAnswer({ passed: false }));
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
@@ -142,23 +145,30 @@ test("not yet: fix these first, also check, points met, highlights, then revise 
   await expect(page.locator("#annotated mark.bad")).toHaveText("Online shopping");
   await expect(page.locator("#annotated mark.flag")).toHaveText("every town");
 
-  // Fix these first: the not-yet item teaches (what to do, and an example on another topic).
+  // What to fix: one numbered list. The not-yet item comes first, tagged "Needed to pass",
+  // and teaches the same way every time: my words, what to do, an example when I ask.
   const groups = page.locator(".group");
-  await expect(groups.nth(0).locator(".label")).toHaveText("Fix these first");
-  const first = groups.nth(0).locator(".item");
-  await expect(first).toHaveCount(1);
-  await expect(first.locator("h3")).toHaveText("An idea packed into a noun phrase");
+  await expect(groups).toHaveCount(1);
+  await expect(groups.locator(".label")).toHaveText("What to fix");
+  const items = groups.locator(".item");
+  await expect(items).toHaveCount(2);
+  const first = items.nth(0);
+  await expect(first.locator("h3")).toHaveText("Start with the idea as a noun");
+  await expect(first.locator(".need")).toHaveText("Needed to pass");
   await expect(first.locator(".yours")).toHaveText("In your text: Online shopping");
-  await expect(first.locator(".fix")).toHaveText("How to fix: Put a describing word and a change in front of your topic, so the subject says what happened.");
+  await expect(first.locator(".fix")).toHaveText("What to do: Put a describing word and a change in front of your topic, so the subject says what happened.");
+  await expect(first.locator(".example")).toBeHidden();
+  await first.getByRole("button", { name: "See an example" }).click();
   await expect(first.locator(".example span")).toHaveText("Example on another topic");
   await expect(first.locator(".example q")).toHaveText("The steady decline of local cinemas has left many villages without a meeting place.");
+  await expect(first.getByRole("button", { name: "See an example" })).toHaveCount(0);
   await expect(first.getByRole("button", { name: "Get a hint" })).toBeVisible();
 
-  // Also check: the other issue by its plain title, never the pattern id.
-  await expect(groups.nth(1).locator(".label")).toHaveText("Also check");
-  await expect(groups.nth(1).locator(".item h3")).toHaveText("Claim too strong");
+  // Then the other issue, by its plain title (never the pattern id), tagged "Good to fix".
+  const other = items.nth(1);
+  await expect(other.locator("h3")).toHaveText("Claim too strong");
+  await expect(other.locator(".need")).toHaveText("Good to fix");
   // It shows my words, and the right words only when I ask for them.
-  const other = groups.nth(1).locator(".item");
   await expect(other.locator(".yours")).toHaveText("In your text: every town");
   await expect(other.locator(".right-words")).toBeHidden();
   await expect(first.getByRole("button", { name: "Show the right words" })).toHaveCount(0);
@@ -173,7 +183,7 @@ test("not yet: fix these first, also check, points met, highlights, then revise 
   await expect(metRow.locator(".met-list")).toBeHidden();
   await metRow.locator("summary").click();
   await expect(metRow.locator(".met-list li")).toHaveCount(4);
-  await expect(metRow.locator(".met-list li").first()).toHaveText("Says what it causes or changes. You say what the idea has changed.");
+  await expect(metRow.locator(".met-list li").first()).toHaveText("Say what it causes or changes. You say what the idea has changed.");
 
   // The C1 version is not on the page yet; I can ask for it. The try line says what that means.
   await expect(page.locator(".c1-version")).toHaveCount(0);
@@ -209,8 +219,10 @@ test("off topic and small things stop the pass; a double space is only a quiet n
   await page.locator("#check").click();
 
   const items = page.locator(".group").first().locator(".item h3");
-  await expect(items).toHaveText(["Stay on your topic", "Capital letter at the start"]);
-  await expect(page.locator(".group").first().locator(".item").first().locator(".fix")).toHaveText("How to fix: Make your noun phrase about working from home itself.");
+  // The two points that stop the pass come first; the other issue comes after them.
+  await expect(items).toHaveText(["Stay on your topic", "Capital letter at the start", "A vague phrase"]);
+  await expect(page.locator(".group").first().locator(".need")).toHaveText(["Needed to pass", "Needed to pass", "Good to fix"]);
+  await expect(page.locator(".group").first().locator(".item").first().locator(".fix")).toHaveText("What to do: Make your noun phrase about working from home itself.");
   await expect(page.locator(".group").first().locator(".quiet-note")).toHaveText("Double space: Remove the double space after “of”.");
   // Every checklist item is met, so there is no hint to give.
   await expect(page.locator(".hint-btn")).toHaveCount(0);

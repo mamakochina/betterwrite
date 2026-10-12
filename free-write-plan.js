@@ -4,13 +4,18 @@
 // - The plan: how a C1 paragraph is built, step by step, each step with a sentence frame.
 //   Written by Claude, the same for every topic (it holds no ideas, only the shape).
 // - Watch out for: the mistake pattern my ledger says I most need to watch (chooseFocus()).
-// - checkIdeas(): checks the small model's question and ideas for a topic (free-write-ideas.js).
+// - checkIdeas(): checks the small model's question, ideas and skill tips for a topic
+//   (free-write-ideas.js).
+// - skillsToUse(): which of my ladder skills "Skills to use on this topic" shows.
 const { chooseFocus } = require("./blueprint");
 const { PATTERNS } = require("./patterns");
+const { getLadder } = require("./ladder");
 
 const IDEA_COUNT = 3; // ideas to get me thinking
 const MAX_QUESTION_WORDS = 25;
 const MAX_IDEA_WORDS = 20;
+const MAX_TOPIC_SKILLS = 3; // skills from Today shown under "Skills to use on this topic"
+const MAX_SKILL_TIP_WORDS = 25; // one tip: how to use a skill on this topic
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // How a C1 paragraph is built (the shape of skill c1-developed-argument). The frames come
@@ -55,11 +60,34 @@ function watchOutFor(rows) {
   };
 }
 
+// The skills "Skills to use on this topic" shows: the skills I have passed and today's skill
+// (the first one not passed), the newest MAX_TOPIC_SKILLS of them in ladder order. On the
+// first day that is just skill 1. Returns skill ids.
+function skillsToUse(skills, attempts, now = new Date()) {
+  const ladder = getLadder(skills, attempts, now);
+  const learned = ladder.skills.filter((s) => s.passed || s.id === ladder.current).map((s) => s.id);
+  return learned.slice(-MAX_TOPIC_SKILLS);
+}
+
 const words = (text) => text.trim().split(/\s+/).length;
 
-// Checks the small model's ideas for a topic. Returns { ideas: { question, angles }, problems }.
-// Any problem rejects the answer (the page then says to try again).
-function checkIdeas(answer) {
+// The skill tips of the small model's answer: { skillId: tip } for each known skill id with a
+// short, non-empty tip. A bad or missing tip is just left out (that skill is then not shown).
+function checkSkillTips(list, skillIds) {
+  const tips = {};
+  for (const entry of Array.isArray(list) ? list : []) {
+    if (!entry || !skillIds.includes(entry.id) || typeof entry.how !== "string") continue;
+    const how = entry.how.trim();
+    if (how !== "" && words(how) <= MAX_SKILL_TIP_WORDS && !tips[entry.id]) tips[entry.id] = how;
+  }
+  return tips;
+}
+
+// Checks the small model's ideas for a topic.
+// Returns { ideas: { question, angles, skills }, problems }, skills = { skillId: how to use it
+// on this topic }. Any problem rejects the answer (the page then says to try again). A bad
+// skill tip is only left out, but when skills were asked for, at least one must be good.
+function checkIdeas(answer, skillIds = []) {
   const problems = [];
   if (!answer || typeof answer !== "object") return { ideas: null, problems: ["The answer is not an object."] };
   const question = typeof answer.question === "string" ? answer.question.trim() : "";
@@ -73,7 +101,10 @@ function checkIdeas(answer) {
     else if (words(angle) > MAX_IDEA_WORDS) problems.push("angles[" + i + "] is longer than " + MAX_IDEA_WORDS + " words.");
   });
   if (new Set(angles.map((a) => a.toLowerCase())).size !== angles.length) problems.push("angles repeat each other.");
-  return problems.length > 0 ? { ideas: null, problems } : { ideas: { question, angles }, problems };
+
+  const skills = checkSkillTips(answer.skills, skillIds);
+  if (skillIds.length > 0 && Object.keys(skills).length === 0) problems.push("skills holds no good tip.");
+  return problems.length > 0 ? { ideas: null, problems } : { ideas: { question, angles, skills }, problems };
 }
 
 module.exports = {
@@ -83,7 +114,10 @@ module.exports = {
   nextFreeWriteTopic,
   watchOutFor,
   checkIdeas,
+  skillsToUse,
   IDEA_COUNT,
+  MAX_TOPIC_SKILLS,
+  MAX_SKILL_TIP_WORDS,
   MAX_QUESTION_WORDS,
   MAX_IDEA_WORDS,
 };

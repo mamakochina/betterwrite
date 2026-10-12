@@ -137,6 +137,7 @@ function skillCard(skill) {
     title: skill.title,
     canDo: skill.canDo,
     tip: skill.tip,
+    whenToUse: skill.whenToUse,
     usefulLanguage: skill.usefulLanguage,
     model: { topic: skill.model.topic, text: skill.model.text, highlight: skill.model.highlight },
     checklist: skill.checklist.map((item) => ({ id: item.id, name: item.name })),

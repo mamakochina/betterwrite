@@ -1,0 +1,74 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "chain",
+        "verdict": "not_yet",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "There is only one real step, because the effect of reviews on what people buy is never stated.",
+        "how_to_fix": "Add the missing middle step that shows what reviews do to buying choices, so each result leads to the next one.",
+        "example": "Heavy rain flooded the road, which made the buses late, and many workers missed their morning meeting."
+      },
+      {
+        "id": "varied",
+        "verdict": "not_yet",
+        "evidence": "Online reviews are important because people read them before they buy something in a shop or online. So shops want",
+        "reason": "Only 'because' and 'So' link the ideas, which are the two basic links the task wants you to move beyond.",
+        "how_to_fix": "Replace at least one of these basic links with a different one, such as 'as a result' or 'which leads to'.",
+        "example": "Rising fuel prices push up transport costs; consequently, farmers charge more, which leads to higher bills at the market."
+      },
+      {
+        "id": "logical",
+        "verdict": "not_yet",
+        "evidence": "people read them before they buy something in a shop or online. So shops want to get good reviews",
+        "reason": "Reading reviews does not yet show that reviews change buying, so the jump to what shops want feels unfinished.",
+        "how_to_fix": "Say clearly how the first step changes what happens next, so the reader can follow every step without guessing.",
+        "example": "Cutting sleep slows the brain, so mistakes grow, and that harms the quality of a student's essay."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "Grammar is controlled and correct throughout, with no slips that a fluent reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "Both sentences explain why online reviews matter and how shops react to them."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "get",
+        "to": "earn",
+        "meaning": "receive because you have done something well"
+      }
+    ],
+    "summary": "Your sentences are correct, but you still need a longer chain of steps joined with more varied links than 'because' and 'so'.",
+    "c1_version": {
+      "text": "Online reviews are important because people read them before they buy something in a shop or online, and a high rating can therefore lead to more sales. As a result, shops want to earn good reviews from their customers, which pushes them to improve their service.",
+      "changes": [
+        {
+          "from": "in a shop or online. So shops want to get",
+          "to": "in a shop or online, and a high rating can therefore lead to more sales. As a result, shops want to earn",
+          "why": "This adds the missing step between reading reviews and what shops want, and uses different linking words."
+        },
+        {
+          "from": "from their customers.",
+          "to": "from their customers, which pushes them to improve their service.",
+          "why": "This adds a third step, so the chain continues from reviews to a final result."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.027272099999999997,
+  "cacheReadTokens": 1528
+}

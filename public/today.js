@@ -207,6 +207,7 @@ function drawSkill() {
   el("kicker").textContent = KICKERS[page.kind] || "Today's skill";
   el("skill-title").textContent = skill.title;
   el("skill-cando").textContent = skill.canDo;
+  el("skill-when").textContent = skill.whenToUse || "";
   drawModel(el("model"), el("model-topic"));
   el("tip").textContent = skill.tip;
 
@@ -470,17 +471,20 @@ function drawHints(body) {
   body.append(list, hintButton, status);
 }
 
-// One feedback item: a mark (open plum circle, or a small grey dot), a plain title, my words it
-// is about, the reason, "How to fix:", an example on another topic, and (other issues only)
-// "Show the right words".
-function drawItem(list, item, dot) {
-  const node = make("li", "item");
+// One item in "What to fix", always in the same order: its number, a plain title, a tag
+// ("Needed to pass" or "Good to fix"), my words it is about, what is wrong, "What to do:",
+// then, only when I ask, an example on another topic and (other issues only) the right words.
+function drawItem(list, item) {
+  const kind = item.needed ? "bad" : "flag";
+  const node = make("li", "item item-" + kind);
   node.dataset.k = item.key;
   node.tabIndex = 0;
-  const mark = make("span", "dot " + dot);
+  const mark = make("span", "dot " + kind);
   mark.setAttribute("aria-hidden", "true");
   const body = make("div");
-  body.append(make("h3", "", item.name));
+  const head = make("div", "item-head");
+  head.append(make("h3", "", item.name), make("span", "need " + kind, item.needed ? "Needed to pass" : "Good to fix"));
+  body.append(head);
   if (item.quote && !item.met) {
     const yours = make("p", "yours");
     yours.append(make("span", "", "In your text: "), make("q", "", item.quote));
@@ -489,15 +493,14 @@ function drawItem(list, item, dot) {
   if (item.why) body.append(make("p", "why", item.why));
   if (item.fix) {
     const fix = make("p", "fix");
-    fix.append(make("b", "", "How to fix:"), " " + item.fix);
+    fix.append(make("b", "", "What to do:"), " " + item.fix);
     body.append(fix);
   }
-  if (item.example) {
-    const example = make("p", "example");
-    example.append(make("span", "", "Example on another topic"), make("q", "", item.example));
-    body.append(example);
-  }
-  if (item.correct) drawRightWords(body, item.correct);
+  const shows = make("div", "item-shows");
+  body.append(shows);
+  if (item.example) drawExample(shows, body, item.example);
+  if (item.correct) drawRightWords(shows, body, item.correct);
+  if (shows.childElementCount === 0) shows.remove();
   if (item.hints) drawHints(body);
   node.append(mark, body);
   for (const [type, on] of [["mouseenter", true], ["mouseleave", false], ["focusin", true], ["focusout", false]]) {
@@ -506,28 +509,45 @@ function drawItem(list, item, dot) {
   list.append(node);
 }
 
-// "Show the right words": the right form of my words, only when I ask (I try first).
-function drawRightWords(body, correct) {
-  const show = button("Show the right words", "words-btn");
-  const words = make("p", "right-words");
-  words.append(make("span", "", "Right words: "), make("q", "", correct));
-  words.hidden = true;
-  words.tabIndex = -1;
+// A small button that shows one more thing at the end of the item, only when I ask (I try
+// first). The button goes in the item's row of buttons.
+function drawShow(buttons, body, label, shown) {
+  const show = button(label, "words-btn");
+  shown.hidden = true;
+  shown.tabIndex = -1;
   show.addEventListener("click", () => {
     show.hidden = true;
-    words.hidden = false;
-    words.focus(); // the button is gone, so keep the keyboard on the words
+    shown.hidden = false;
+    shown.focus(); // the button is gone, so keep the keyboard on what it showed
   });
-  body.append(show, words);
+  buttons.append(show);
+  body.append(shown);
 }
 
-// A labelled group of items ("Fix these first", "Also check"). Its class says which, so each
-// has its own colour: group-bad (pink, numbered) and group-flag (blue).
-function drawGroup(label, items, dot, quietLines = []) {
-  const group = make("div", "group group-" + dot);
-  group.append(make("p", "label", label));
+// "See an example": one sentence on another topic that does it right.
+function drawExample(buttons, body, sentence) {
+  const example = make("p", "example");
+  example.append(make("span", "", "Example on another topic"), make("q", "", sentence));
+  drawShow(buttons, body, "See an example", example);
+}
+
+// "Show the right words": the right form of my words.
+function drawRightWords(buttons, body, correct) {
+  const words = make("p", "right-words");
+  words.append(make("span", "", "Right words: "), make("q", "", correct));
+  drawShow(buttons, body, "Show the right words", words);
+}
+
+// "What to fix": one numbered list. The points that stop the pass come first ("Needed to
+// pass"), then the other issues ("Good to fix"). Quiet notes go at the bottom.
+function drawFixList(items, quietLines = []) {
+  const group = make("div", "group group-fix");
+  group.append(make("p", "label", "What to fix"));
+  if (items.some((item) => item.needed)) {
+    group.append(make("p", "group-lead", "Start with number 1. Fix every “Needed to pass” point to pass this task."));
+  }
   const list = make("ul", "items");
-  items.forEach((item) => drawItem(list, item, dot));
+  items.forEach((item) => drawItem(list, item));
   group.append(list);
   for (const line of quietLines) group.append(make("p", "quiet-note", line));
   return group;
@@ -804,18 +824,17 @@ function drawFeedback(check) {
   // After a pass, the C1 version comes right under the verdict.
   if (check.passed && result.c1_version) feedback.append(drawC1(result.c1_version, draft.value, "An even stronger version"));
 
-  // 2. Fix these first: the points that stop the pass, in the skill's order (so the first one
-  // is the one the hints are about), then off topic, then the small things code found.
+  // 2. What to fix: first the points that stop the pass, in the skill's order (so number 1 is
+  // the one the hints are about), then off topic, then the small things code found; after
+  // them the other issues, which do not stop the pass.
   const toFix = [
     ...points.filter((p) => !p.met && p.key !== "topic"),
     ...points.filter((p) => !p.met && p.key === "topic"),
-    ...blocking.map((t) => ({ key: "s-" + t.id, name: t.title, met: false, quote: "", why: t.howToFix, fix: "", example: "" })),
-  ];
-  if (toFix.length > 0) feedback.append(drawGroup("Fix these first", toFix, "bad", quiet));
+    ...blocking.map((t) => ({ key: "s-" + t.id, name: t.title, met: false, quote: "", why: "", fix: t.howToFix, example: "" })),
+  ].map((item) => ({ ...item, needed: true }));
+  const fixList = [...toFix, ...others.map((item) => ({ ...item, needed: false }))];
+  if (fixList.length > 0) feedback.append(drawFixList(fixList, quiet));
   else quiet.forEach((line) => feedback.append(make("p", "quiet-note", line)));
-
-  // 3. Also check: the other issues.
-  if (others.length > 0) feedback.append(drawGroup("Also check", others, "flag"));
 
   // 4. The met points, folded into one row.
   if (points.some((p) => p.met)) feedback.append(drawMetRow(points));

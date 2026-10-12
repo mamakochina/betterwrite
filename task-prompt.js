@@ -24,8 +24,9 @@ The task is inside <task> tags and the learner's writing is inside <writing> tag
 
 How to talk to the learner (every reason, how_to_fix, explanation, title, why and summary):
 - Plain, everyday words that a B1 reader knows. Talk to the learner as "you".
-- No grammar jargon. If a term is really needed, explain it in the same sentence ("a linking word, like 'however', ...").
+- No grammar jargon. Do not use words like noun phrase, clause, participle, subject, auxiliary, modal, inversion, collocation, register, hedge or concession. Say what they mean instead ("a small word that makes your claim softer, like 'may'", "words that naturally go together"). If a term is really needed, explain it in the same sentence.
 - Never write a mistake tag id (like "other" or "missing_article") in any text the learner reads.
+- The learner sees every problem in one list, in the same order: the title, their words, what is wrong (reason or explanation), then what to do (how_to_fix). So these parts must not repeat each other: the reason only names the problem, how_to_fix only gives the action. Never say the same thing twice in other words.
 
 Return:
 - verdicts: one entry for EVERY checklist item below, plus one for the accuracy line (id "${ACCURACY_ID}"). For each:

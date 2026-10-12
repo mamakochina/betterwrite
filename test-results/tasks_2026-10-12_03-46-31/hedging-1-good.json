@@ -1,0 +1,62 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "make employees more productive rather than less",
+        "reason": "It states one clear general opinion: a shorter week can raise how productive employees are.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "could, in many cases",
+        "reason": "The claim is softened with 'could' and 'in many cases', so it does not say this always happens.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "could, in many cases",
+        "reason": "Only two softening words are used, so the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "A four-day working week could, in many cases, make employees more productive rather than less.",
+        "reason": "The grammar is accurate, the commas are placed well, and the sentence reads naturally.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is a general claim about how a four-day working week affects employee productivity."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [
+      {
+        "phrase": "in many cases",
+        "use": "correct"
+      }
+    ],
+    "word_upgrade": [],
+    "summary": "Your sentence makes one clear claim and softens it with two well-chosen hedges, so a careful reader can accept it.",
+    "c1_version": {
+      "text": "A four-day working week could, in many cases, make employees more productive rather than less.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0176275,
+  "cacheReadTokens": 1285
+}

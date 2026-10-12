@@ -3,15 +3,17 @@
 //   GET  /api/freewrite        -> today's topic, the C1 paragraph plan, my "try to use" phrases
 //                                 and what to watch out for (no AI)
 //   POST /api/freewrite/topic  -> { current } gives the next topic; { own } checks my own topic (no AI)
-//   POST /api/freewrite/ideas  -> { topic } gives a question and 3 ideas (one small-model call
-//                                 the first time for each topic, then saved)
+//   POST /api/freewrite/ideas  -> { topic } gives a question, 3 ideas and how to use my newest
+//                                 ladder skills on this topic (one small-model call the first
+//                                 time for each topic, then saved)
 // "Words for this topic" uses POST /api/words/topic, like the Today page.
 const { AnalysisError } = require("./analyze");
 const { checkOwnTopic } = require("./ladder");
 const { getLedger } = require("./ledger-store");
 const { getBank } = require("./word-bank-store");
 const { pickTryToUse, phraseKey } = require("./word-bank");
-const { PLAN_STEPS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, watchOutFor } = require("./free-write-plan");
+const { getAttempts } = require("./task-store");
+const { PLAN_STEPS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, watchOutFor, skillsToUse } = require("./free-write-plan");
 const { ideasForTopic } = require("./free-write-ideas");
 
 const USER_ID = 1; // the only user until we add login
@@ -49,10 +51,16 @@ function topic(body, { curriculum }) {
   return { topic: nextFreeWriteTopic(topics, body.current) };
 }
 
-// POST /api/freewrite/ideas { topic } -> { topic, question, angles }
+// POST /api/freewrite/ideas { topic } -> { topic, question, angles, skills: [{ id, title, how }] }
+// skills = "Skills to use on this topic": my newest ladder skills (code picks, skillsToUse())
+// that have a tip for this topic.
 async function ideas(body, { curriculum }, ai) {
   const name = readTopic(freeWriteTopics(curriculum), body.topic);
-  return { topic: name, ...(await ideasForTopic(name, ai.askModel, USER_ID)) };
+  const found = await ideasForTopic(name, ai.askModel, curriculum.skills, USER_ID);
+  const skills = skillsToUse(curriculum.skills, getAttempts(USER_ID))
+    .filter((id) => found.skills[id])
+    .map((id) => ({ id, title: curriculum.skills.find((s) => s.id === id).title, how: found.skills[id] }));
+  return { topic: name, question: found.question, angles: found.angles, skills };
 }
 
 const POST_ROUTES = { "/api/freewrite/topic": topic, "/api/freewrite/ideas": ideas };

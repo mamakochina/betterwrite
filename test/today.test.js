@@ -186,6 +186,7 @@ test("every skill passed and no review due: nothing to do today", () => {
 test("the skill card sends short checklist names, not the texts written for the AI", () => {
   const card = skillCard(SKILLS[0]);
   assert.strictEqual(card.title, SKILLS[0].title);
+  assert.strictEqual(card.whenToUse, SKILLS[0].whenToUse);
   assert.deepStrictEqual(card.model.highlight, SKILLS[0].model.highlight);
   for (const item of card.checklist) {
     assert.deepStrictEqual(Object.keys(item), ["id", "name"]);

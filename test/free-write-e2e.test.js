@@ -21,6 +21,7 @@ test.before(async () => {
     return {
       question: "Who really gains from this?",
       angles: ["Think of one person it helps.", "Think of one person it hurts.", "Picture the same place in ten years."],
+      skills: curriculum.skills.map((s) => ({ id: s.id, how: "Tip for " + s.id + "." })),
     };
   };
   await new Promise((resolve) => server.listen(0, resolve));
@@ -73,6 +74,9 @@ test("POST /api/freewrite/ideas: one small-model call per topic, then the saved 
   assert.strictEqual(first.data.topic, topics[0]);
   assert.strictEqual(first.data.question, "Who really gains from this?");
   assert.strictEqual(first.data.angles.length, 3);
+  // Skills from Today: on day one only skill 1, with its title and its tip for this topic.
+  const skill = curriculum.skills[0];
+  assert.deepStrictEqual(first.data.skills, [{ id: skill.id, title: skill.title, how: "Tip for " + skill.id + "." }]);
   assert.strictEqual(smallCalls.length, 1);
   await post("/api/freewrite/ideas", { topic: topics[0].toUpperCase() });
   assert.strictEqual(smallCalls.length, 1, "saved: no second call");

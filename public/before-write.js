@@ -68,8 +68,11 @@
     const question = el("fw-question");
     const list = el("fw-ideas");
     const status = el("fw-ideas-status");
+    const skills = el("fw-skills");
     question.textContent = "";
     list.textContent = "";
+    skills.textContent = "";
+    el("fw-skills-part").hidden = true;
     status.textContent = "Finding ideas...";
     try {
       const data = await api("/api/freewrite/ideas", { topic: asked });
@@ -77,6 +80,14 @@
       status.textContent = "";
       question.textContent = data.question;
       for (const angle of data.angles) list.append(make("li", "", angle));
+      // Skills from Today: the skill's title, then where it fits on this topic.
+      const tips = Array.isArray(data.skills) ? data.skills : [];
+      for (const skill of tips) {
+        const li = make("li");
+        li.append(make("b", "", skill.title), make("p", "", skill.how));
+        skills.append(li);
+      }
+      el("fw-skills-part").hidden = tips.length === 0;
     } catch (error) {
       if (asked === topic) status.textContent = error.message;
     }

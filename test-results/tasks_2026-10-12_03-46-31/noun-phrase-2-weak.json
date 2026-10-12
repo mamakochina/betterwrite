@@ -1,0 +1,68 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "not_yet",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The sentence starts with 'People' and an action verb, so no idea is packed into a noun phrase.",
+        "how_to_fix": "Turn the action of buying into one idea, such as a 'rise' or 'growth' plus what it is about, and start the sentence with it.",
+        "example": "The sudden closure of local libraries has left many children without a quiet place to study."
+      },
+      {
+        "id": "says-something",
+        "verdict": "not_yet",
+        "evidence": "it is very bad for the environment",
+        "reason": "'Very bad' is vague and 'it' does not clearly point to one thing, so the effect is not clear.",
+        "how_to_fix": "Replace the general judgement with one specific effect that your idea has caused.",
+        "example": "The steady decline in bee numbers threatens the pollination of many food crops."
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now, and it is very bad for the environment",
+        "reason": "It is one complete sentence with a simple structure and no long chain of 'of' phrases.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "it is very bad for the environment",
+        "reason": "Grammar is correct and consistent, with no errors that a fluent reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is about buying cheap clothes and the harm this does to the environment."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "You still need to turn the buying into one noun phrase at the start and name a specific effect it has had.",
+    "c1_version": {
+      "text": "The surge in demand for cheap clothes has seriously damaged the environment.",
+      "changes": [
+        {
+          "from": "People buy a lot of cheap clothes now",
+          "to": "The surge in demand for cheap clothes",
+          "why": "This packs the action of buying into one idea that can start the sentence."
+        },
+        {
+          "from": "it is very bad for the environment",
+          "to": "has seriously damaged the environment",
+          "why": "This says clearly what the idea has caused, and it removes the vague 'it'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0276463,
+  "cacheReadTokens": 1629
+}

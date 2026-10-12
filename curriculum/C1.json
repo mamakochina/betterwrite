@@ -77,8 +77,9 @@
       "id": "c1-noun-phrase",
       "stage": 1,
       "title": "Pack an idea into a noun phrase",
-      "canDo": "I can express a whole idea as a noun phrase, so my sentence sounds formal and compact.",
-      "tip": "C1 writing often turns verbs and adjectives into nouns: 'prices rose quickly' becomes 'the rapid rise in prices'. This lets you make the idea the subject of your sentence and then say something about it.",
+      "canDo": "I can turn an action like 'prices rose quickly' into one idea like 'the rapid rise in prices', and then say what it causes.",
+      "tip": "Take a verb or a describing word and make it a noun: 'prices rose quickly' becomes 'the rapid rise in prices'; 'people decided to leave' becomes 'the decision to leave'. Now the whole idea can start your sentence, and the rest says what it causes or changes. This is called a noun phrase: it makes writing shorter and more formal.",
+      "whenToUse": "When something grows, falls or changes, or someone makes a decision, and you want to talk about that as one idea: 'The rise in ...', 'The decision to ...'. It fits almost any topic, often at the start of a point.",
       "usefulLanguage": [
         "the rise / decline in ...",
         "the introduction of ...",
@@ -90,17 +91,17 @@
       "checklist": [
         {
           "id": "noun-phrase",
-          "name": "An idea packed into a noun phrase",
+          "name": "Start with the idea as a noun",
           "text": "The subject or object of the sentence is a noun phrase built from a verb or adjective idea (for example 'the rapid growth of', 'the decision to'), not a simple word like 'it' or 'people'."
         },
         {
           "id": "says-something",
-          "name": "Says what it causes or changes",
+          "name": "Say what it causes or changes",
           "text": "The sentence then says something clear about that idea: an effect, a judgement or a consequence."
         },
         {
           "id": "readable",
-          "name": "One clear, readable sentence",
+          "name": "Keep it one clear sentence",
           "text": "It is one complete sentence and still easy to follow (no chain of three or more 'of' phrases)."
         }
       ],
@@ -128,8 +129,9 @@
       "id": "c1-hedging",
       "stage": 1,
       "title": "Make a careful claim (hedging)",
-      "canDo": "I can make a claim that is as strong as my evidence, and no stronger.",
-      "tip": "Strong writers avoid sweeping claims like 'Social media destroys friendships.' They soften them: 'Heavy social media use may weaken some friendships.' One or two hedges are enough; too many and the claim says nothing.",
+      "canDo": "I can make a claim that is not stronger than I can show, so a careful reader agrees with it.",
+      "tip": "A big claim like 'Social media destroys friendships' is easy to attack, because it is not always true. Make it softer with one small word: 'Heavy social media use may weaken some friendships.' Useful softeners: may, could, tend to, often, many, in some cases. One or two are enough; with too many, your sentence says nothing. This is called hedging.",
+      "whenToUse": "Every time you give an opinion or say something about a big group (people, young people, companies). Ask yourself: is this true always, for everyone? If not, make it softer.",
       "usefulLanguage": [
         "may / might / could",
         "tend to",
@@ -142,17 +144,17 @@
       "checklist": [
         {
           "id": "claim",
-          "name": "One clear claim",
+          "name": "Make one clear claim",
           "text": "The sentence makes one clear claim (an opinion or generalisation) about the topic."
         },
         {
           "id": "hedged",
-          "name": "The claim is hedged",
+          "name": "Make the claim softer",
           "text": "The claim is softened with at least one hedge (a modal like may/could, 'tend to', 'arguably', 'to some extent', 'in many cases')."
         },
         {
           "id": "not-overhedged",
-          "name": "Not over-hedged",
+          "name": "Do not soften it too much",
           "text": "It uses no more than two hedges, so the claim still says something."
         }
       ],
@@ -179,8 +181,9 @@
       "id": "c1-concession",
       "stage": 1,
       "title": "Admit a point, then make yours (concession)",
-      "canDo": "I can accept part of the other side's view and still make my own point, in one sentence.",
-      "tip": "A concession shows you have thought about the other side. Put the point you accept first (While..., Although..., Admittedly...), then your own point. Your own point should be the stronger one.",
+      "canDo": "I can say that the other side has one good point and still make my own point, in one sentence.",
+      "tip": "First give the point you accept, starting with Although, While or Admittedly. Then give your own point, which should be the stronger one: 'Although online classes save time, they make it harder to stay motivated.' Readers trust you more when you are fair to the other side. This is called a concession.",
+      "whenToUse": "When a topic has two sides and you want to show that you know the other side. It works well before your main reason, or as the first sentence of an argument.",
       "usefulLanguage": [
         "While it is true that ..., ...",
         "Although ..., ...",
@@ -191,17 +194,17 @@
       "checklist": [
         {
           "id": "concedes",
-          "name": "Admits a point fairly",
+          "name": "Accept one point from the other side",
           "text": "One part of the sentence fairly accepts a point from the other side."
         },
         {
           "id": "counters",
-          "name": "Your own point leads",
+          "name": "Make your own point the main one",
           "text": "The other part makes the writer's own point, and it is clearly the main point."
         },
         {
           "id": "linked",
-          "name": "Joined with a concession word",
+          "name": "Join them with although or while",
           "text": "The two parts are joined in one sentence with a correct concession word (while, although, admittedly ... but, despite the fact that)."
         }
       ],
@@ -226,9 +229,10 @@
     {
       "id": "c1-participle",
       "stage": 1,
-      "title": "Use a participle clause",
-      "canDo": "I can use an -ing or -ed clause to add background and vary how my sentences start.",
-      "tip": "A participle clause gives background in a few words: 'Faced with rising rents, many graduates move back home.' The subject of the main clause must be the one doing (or receiving) the action. 'Walking home, the rain started' is wrong: the rain was not walking.",
+      "title": "Start with an -ing or -ed phrase",
+      "canDo": "I can start a sentence with a short -ing or -ed phrase that gives the situation or the reason, like 'Faced with high rents, ...'.",
+      "tip": "A short phrase with -ing or -ed can give the situation or the reason in a few words: 'Faced with rising rents, many graduates move back home.' 'Having saved for years, she finally bought a flat.' Check one thing: the person or thing right after the comma must be the one doing the action. 'Walking home, the rain started' is wrong, because the rain was not walking.",
+      "whenToUse": "When you want to give a reason or a situation before your main point, or when too many of your sentences start with 'The', 'I' or 'People'.",
       "usefulLanguage": [
         "Faced with ..., ...",
         "Having + past participle ..., ...",
@@ -239,17 +243,17 @@
       "checklist": [
         {
           "id": "participle",
-          "name": "A participle clause",
+          "name": "Use an -ing or -ed phrase",
           "text": "The sentence contains a participle clause (-ing, -ed, or having + past participle) that adds background or a reason."
         },
         {
           "id": "subject-match",
-          "name": "The subject matches",
+          "name": "The right person does the action",
           "text": "The subject of the main clause is the one who does or receives the action in the participle clause (no dangling participle)."
         },
         {
           "id": "complete",
-          "name": "Complete and punctuated",
+          "name": "A full sentence with a comma",
           "text": "It is one complete, correctly punctuated sentence (a comma after an opening participle clause)."
         }
       ],
@@ -275,9 +279,10 @@
     {
       "id": "c1-collocation",
       "stage": 1,
-      "title": "Precise words and strong collocations",
-      "canDo": "I can choose exact words and natural word partnerships instead of general ones.",
-      "tip": "Good, bad, big, thing, very and a lot are fine in speech but sound vague at C1. Replace them with precise words and natural partnerships: we 'pose a risk', 'raise concerns', 'have a significant impact on', 'meet a demand'.",
+      "title": "Exact words and natural word pairs",
+      "canDo": "I can use exact words and word pairs that good writers use, instead of general words like 'good', 'big' or 'a lot'.",
+      "tip": "Good, bad, big, thing, very and a lot are fine when you speak, but in writing they say very little. Use exact words, and words that naturally go together: we 'pose a risk', 'raise concerns', 'have a significant impact on', 'meet a demand'. Word pairs like these are called collocations.",
+      "whenToUse": "In every piece of writing, on any topic. Before you check, look for good, bad, big, thing, very and a lot, and replace them with something exact.",
       "usefulLanguage": [
         "pose a threat / risk",
         "raise concerns about",
@@ -294,12 +299,12 @@
         },
         {
           "id": "collocation",
-          "name": "A strong collocation",
+          "name": "Use a strong word pair",
           "text": "It uses at least one strong, natural collocation (a verb + noun or adjective + noun partnership a fluent writer would use)."
         },
         {
           "id": "natural",
-          "name": "Natural word partners",
+          "name": "Every word fits its partner",
           "text": "Every word choice sounds natural; no word is paired with the wrong partner (for example 'make a crime', 'do a mistake')."
         }
       ],
@@ -326,9 +331,10 @@
     {
       "id": "c1-emphasis",
       "stage": 1,
-      "title": "Add emphasis with structure",
-      "canDo": "I can highlight the key part of my sentence through its structure, not with 'very' or 'really'.",
-      "tip": "Cleft sentences and inversion move the key idea into focus: 'What surprised me was the cost.' 'It is the cost that worries people.' 'Not only is it cheaper, but it is also faster.' Use them now and then: if every sentence is emphasised, none is.",
+      "title": "Make the key idea stand out",
+      "canDo": "I can make the most important part of my sentence stand out through the order of the words, not with 'very' or 'really'.",
+      "tip": "A few fixed patterns move your main idea into the spotlight: 'What surprised me was the cost.' 'It is the cost that worries people.' 'Not only is it cheaper, but it is also faster.' After 'Not only', 'Rarely' or 'Never' at the start, the small verb (is, do, have) comes before the person or thing: 'Rarely do we ...'. Use these now and then: if every sentence is in the spotlight, none is.",
+      "whenToUse": "For your most important point, or to correct what many people believe ('It is not the price but the time that ...'). Once or twice in a text, not more.",
       "usefulLanguage": [
         "What ... is / was ...",
         "It is ... that ...",
@@ -340,17 +346,17 @@
       "checklist": [
         {
           "id": "structure",
-          "name": "An emphasis structure",
+          "name": "Use an emphasis pattern",
           "text": "The sentence uses an emphasis structure: a cleft (What ..., It is ... that ...), inversion (Not only ..., Rarely ..., Never before ...), or 'The reason why ... is that ...'."
         },
         {
           "id": "correct-form",
-          "name": "The structure is correct",
+          "name": "Build the pattern correctly",
           "text": "The structure is grammatically correct (with inversion the auxiliary comes before the subject; 'Not only' has its 'but (also)')."
         },
         {
           "id": "focus",
-          "name": "The key idea is emphasised",
+          "name": "Put the key idea in focus",
           "text": "The emphasised part is the most important idea in the sentence."
         }
       ],
@@ -375,9 +381,10 @@
     {
       "id": "c1-summary-nouns",
       "stage": 2,
-      "title": "Link back with summary nouns",
-      "canDo": "I can connect sentences by summing up the previous idea in a noun phrase (this shift, such concerns).",
-      "tip": "Instead of starting with a bare 'This' or repeating the same words, sum up the previous idea: 'Many banks are closing their branches. This trend hits older customers hardest.' Useful summary nouns: trend, shift, approach, problem, development, decision, concern.",
+      "title": "Link back with this + a noun",
+      "canDo": "I can link a sentence to the one before by summing up its idea in a few words, like 'this change' or 'such worries'.",
+      "tip": "Do not start your next sentence with a bare 'This', and do not repeat the same words. Sum up the last idea with this, these or such + a noun: 'Many banks are closing their branches. This trend hits older customers hardest.' Useful nouns: trend, change, shift, approach, problem, decision, concern.",
+      "whenToUse": "Whenever your next sentence talks about the idea you have just written. It is the easiest way to move from one sentence to the next in any paragraph.",
       "usefulLanguage": [
         "This trend / shift / development ...",
         "Such an approach ...",
@@ -389,17 +396,17 @@
       "checklist": [
         {
           "id": "summary-noun",
-          "name": "Links back with a summary noun",
+          "name": "Link back with this + a noun",
           "text": "At least one sentence refers back to the previous idea with this / these / such + a summary noun (trend, shift, approach, concern ...)."
         },
         {
           "id": "accurate",
-          "name": "The summary noun fits",
+          "name": "Pick a noun that fits the idea",
           "text": "The summary noun accurately describes the idea it refers to."
         },
         {
           "id": "moves-forward",
-          "name": "Each sentence moves on",
+          "name": "Move the idea forward",
           "text": "The sentences do not just repeat the same key words; each one moves the idea forward."
         }
       ],
@@ -426,8 +433,9 @@
       "id": "c1-cause-chain",
       "stage": 2,
       "title": "Explain a chain of causes and effects",
-      "canDo": "I can explain how one thing leads to another, and then to another, with varied linking.",
-      "tip": "C1 writers show the steps: A causes B, which in turn leads to C. Vary the links so you are not repeating 'because' and 'so', and make sure each step really causes the next.",
+      "canDo": "I can explain how one thing leads to another, and then to another, with different linking words.",
+      "tip": "Show the steps: A causes B, and B then causes C. 'Rents keep rising, which forces young people to live further out. As a result, they spend hours travelling to work.' Use different linking words, not only 'because' and 'so': which means that, as a result, this leads to, therefore. Make sure each step really causes the next one.",
+      "whenToUse": "When you explain why something happens or what will happen next. It fits almost every topic about money, health, work, cities or the environment.",
       "usefulLanguage": [
         "As a result, ...",
         "This, in turn, ...",
@@ -439,17 +447,17 @@
       "checklist": [
         {
           "id": "chain",
-          "name": "At least two linked steps",
+          "name": "Show at least two steps",
           "text": "The sentences show at least two linked steps (A leads to B, and B leads to C)."
         },
         {
           "id": "varied",
-          "name": "Varied cause-and-effect links",
+          "name": "Use different linking words",
           "text": "They use at least two different cause-and-effect links, not just 'because' and 'so'."
         },
         {
           "id": "logical",
-          "name": "Each step follows",
+          "name": "Each step leads to the next",
           "text": "Each step follows logically from the one before."
         }
       ],
@@ -476,8 +484,9 @@
       "id": "c1-example-comment",
       "stage": 2,
       "title": "Give an example, then comment on it",
-      "canDo": "I can support a point with a specific example and explain why the example matters.",
-      "tip": "An example on its own is not enough. Add a sentence that comments on it: what it shows, or why it matters for your point. Specific examples (a place, a group, a number, a real situation) are stronger than general ones.",
+      "canDo": "I can support a point with a specific example and say why the example matters.",
+      "tip": "An example on its own is not enough. After it, add a sentence that says what the example shows, or why it matters for your point. Choose a specific example (a place, a group, a number, a real situation), not 'many things'.",
+      "whenToUse": "Every time you make a point that a reader might doubt. The order is always the same: your point, an example, then what it shows.",
       "usefulLanguage": [
         "For instance, ...",
         "A case in point is ...",
@@ -489,17 +498,17 @@
       "checklist": [
         {
           "id": "point",
-          "name": "A clear point first",
+          "name": "Make a clear point first",
           "text": "The first sentence makes a clear point."
         },
         {
           "id": "specific-example",
-          "name": "A specific example",
+          "name": "Give a specific example",
           "text": "There is a specific example (a concrete situation, place, group or figure), not a vague one like 'many things'."
         },
         {
           "id": "comment",
-          "name": "A comment on the example",
+          "name": "Say what the example shows",
           "text": "A sentence after the example explains what it shows or why it matters."
         }
       ],
@@ -526,8 +535,9 @@
       "id": "c1-contrast-linkers",
       "stage": 2,
       "title": "Contrast ideas across sentences",
-      "canDo": "I can show a contrast or a limit between two sentences with the right linker and punctuation.",
-      "tip": "However, Nevertheless, That said and Even so link two sentences, so they start a new sentence (or follow a semicolon) and take a comma. Pick the one that fits: 'However' is a simple contrast; 'That said' and 'Even so' admit a limit to what you just said.",
+      "canDo": "I can show that my next sentence goes the other way, with the right linking word and the right punctuation.",
+      "tip": "However, Nevertheless, That said and Even so start a new sentence and have a comma after them: 'Cars are convenient. However, they are expensive to run.' Never join two sentences with just a comma and 'however'. 'However' is a simple contrast; 'That said' and 'Even so' mean 'what I just said is true, but it has a limit'.",
+      "whenToUse": "When your next sentence turns the other way: a problem after an advantage, or a limit after a claim.",
       "usefulLanguage": [
         "However, ...",
         "Nevertheless, ...",
@@ -539,17 +549,17 @@
       "checklist": [
         {
           "id": "contrast",
-          "name": "A real contrast",
+          "name": "Show a real contrast",
           "text": "The second idea contrasts with or limits the first in a logical way."
         },
         {
           "id": "linker",
-          "name": "A fitting linker",
+          "name": "Pick a linking word that fits",
           "text": "The contrast is marked with a sentence linker (However, Nevertheless, That said, Even so, In contrast ...) that fits the meaning."
         },
         {
           "id": "punctuation",
-          "name": "The linker is punctuated",
+          "name": "Full stop before, comma after",
           "text": "The linker is punctuated correctly (a full stop or semicolon before it, a comma after it), not joined with only a comma."
         }
       ],
@@ -574,9 +584,10 @@
     {
       "id": "c1-controlling-idea",
       "stage": 3,
-      "title": "Topic sentence with a controlling idea",
-      "canDo": "I can write a paragraph whose first sentence sets a clear focus that every other sentence develops.",
-      "tip": "A strong topic sentence does not just name the topic ('This paragraph is about cities'); it makes a point the paragraph will prove ('Cities are becoming harder places to raise children'). Every sentence after it should support that point. If a sentence drifts, cut it.",
+      "title": "Open a paragraph with a clear point",
+      "canDo": "I can write a paragraph whose first sentence makes one clear point, and every other sentence supports it.",
+      "tip": "The first sentence of a paragraph (the topic sentence) should make a point, not just name the topic. Not 'This paragraph is about cities' but 'Cities are becoming harder places to raise children.' Every other sentence should support that point. If a sentence talks about something else, cut it.",
+      "whenToUse": "At the start of every paragraph you write, on any topic. Write the point first, then check that each sentence after it supports it.",
       "usefulLanguage": [
         "One of the main reasons ... is ...",
         "... has changed ... in two important ways.",
@@ -588,7 +599,7 @@
       "checklist": [
         {
           "id": "topic-sentence",
-          "name": "A controlling idea",
+          "name": "Open with a clear point",
           "text": "The first sentence makes a clear point (a controlling idea), not just a topic announcement."
         },
         {
@@ -598,7 +609,7 @@
         },
         {
           "id": "development",
-          "name": "Developed with detail",
+          "name": "Support it with details",
           "text": "The point is developed with at least two supporting details, reasons or examples."
         }
       ],
@@ -625,8 +636,9 @@
       "id": "c1-counterargument",
       "stage": 3,
       "title": "Present the other side fairly, then answer it",
-      "canDo": "I can describe an opposing view fairly and then explain why I still disagree.",
-      "tip": "Show the opposing view at its strongest, not as a weak version that is easy to knock down. Then answer it with a clear reason or example. This makes your own position far more convincing.",
+      "canDo": "I can describe what the other side thinks, fairly, and then explain why I still disagree.",
+      "tip": "Give the other side's view at its strongest, with their reason: 'Some argue that ... because ...'. Then answer it with your own reason or example. This makes your view much more convincing than ignoring the other side.",
+      "whenToUse": "When you argue for one side of a debate. Use it once in a paragraph, usually after your main reason.",
       "usefulLanguage": [
         "Some argue that ...",
         "It is often claimed that ...",
@@ -638,17 +650,17 @@
       "checklist": [
         {
           "id": "opposing",
-          "name": "The other side is stated",
+          "name": "Say what the other side thinks",
           "text": "The paragraph clearly states an opposing view and attributes it (Some argue ..., Critics claim ...)."
         },
         {
           "id": "fair",
-          "name": "Presented fairly",
+          "name": "Give their reason fairly",
           "text": "The opposing view is presented fairly, with a reason someone might hold it."
         },
         {
           "id": "rebuttal",
-          "name": "Answered clearly",
+          "name": "Answer it clearly",
           "text": "The writer answers it with a specific reason or example, and their own position is clear by the end."
         }
       ],
@@ -675,8 +687,9 @@
       "id": "c1-problem-solution",
       "stage": 3,
       "title": "Problem, cause and solution",
-      "canDo": "I can explain a problem, show what causes it, and propose a realistic solution with its limits.",
-      "tip": "Keep the parts in order: the problem, why it happens, what could be done. At C1 you also say how well the solution would work, or what could stop it. That final evaluation is what separates C1 from B2.",
+      "canDo": "I can explain a problem, say what causes it, and suggest a realistic solution, including what could stop it working.",
+      "tip": "Keep this order: what the problem is, why it happens, what could be done. Then go one step further: say how well your solution would work, or what could stop it. That last step is what makes it C1.",
+      "whenToUse": "When the topic is a problem (traffic, loneliness, waste, high prices), or when a question asks what can be done.",
       "usefulLanguage": [
         "A growing problem in ... is ...",
         "This is largely due to ...",
@@ -688,22 +701,22 @@
       "checklist": [
         {
           "id": "problem",
-          "name": "A specific problem",
+          "name": "Name a specific problem",
           "text": "The paragraph clearly states a specific problem."
         },
         {
           "id": "cause",
-          "name": "A cause",
+          "name": "Explain a cause",
           "text": "It explains at least one cause of the problem."
         },
         {
           "id": "solution",
-          "name": "A concrete solution",
+          "name": "Suggest a real solution",
           "text": "It proposes a concrete solution (not just 'the government should do something')."
         },
         {
           "id": "evaluation",
-          "name": "The solution is weighed",
+          "name": "Say how well it would work",
           "text": "It briefly evaluates the solution: its limits, cost, or what it would need to succeed."
         }
       ],
@@ -730,8 +743,9 @@
       "id": "c1-developed-argument",
       "stage": 4,
       "title": "A fully developed argument",
-      "canDo": "I can argue a position in one well-organised paragraph with reasons, support, a concession and a conclusion that rounds it off.",
-      "tip": "Bring together everything so far: a topic sentence with a clear position, two reasons each with support, a concession that you answer, and a last sentence that rounds off the argument with a consequence or implication, not a copy of your first sentence.",
+      "canDo": "I can argue for one side in one well-organised paragraph: my point, two reasons with support, the other side answered, and a strong last sentence.",
+      "tip": "This brings together everything so far: a first sentence that takes a clear side, two reasons each with an example or explanation, one point from the other side that you answer, and a last sentence that says what follows from your argument (not a copy of your first sentence).",
+      "whenToUse": "Whenever you are asked for your opinion in a paragraph. It uses all the skills you have learned so far.",
       "usefulLanguage": [
         "There are strong grounds for believing that ...",
         "The most convincing reason is ...",
@@ -743,27 +757,27 @@
       "checklist": [
         {
           "id": "position",
-          "name": "A clear position",
+          "name": "Take a clear side",
           "text": "The topic sentence states a clear position."
         },
         {
           "id": "two-reasons",
-          "name": "Two supported reasons",
+          "name": "Give two reasons with support",
           "text": "There are two distinct reasons, each supported with an example, explanation or evidence."
         },
         {
           "id": "concession",
-          "name": "A concession, answered",
+          "name": "Answer the other side",
           "text": "There is a concession or counterargument, and it is answered."
         },
         {
           "id": "conclusion",
-          "name": "A closing implication",
+          "name": "End with what follows",
           "text": "The last sentence rounds off the argument (an implication or consequence) instead of repeating the first sentence."
         },
         {
           "id": "flow",
-          "name": "Reads as one argument",
+          "name": "Make it read as one argument",
           "text": "Ideas are linked with varied connectors and reference words, so it reads as one argument, not a list."
         }
       ],
@@ -792,9 +806,10 @@
     {
       "id": "c1-formal-register",
       "stage": 4,
-      "title": "Formal register and an impersonal voice",
-      "canDo": "I can write in a consistently formal, impersonal style for academic or professional readers.",
-      "tip": "Formal writing avoids contractions (don't, it's), chatty words (stuff, kids, a lot of, get), direct questions to the reader and repeated 'I think'. It uses impersonal structures instead: 'It could be argued that ...', 'There is evidence that ...', 'This suggests ...'. Keep the same register from start to finish.",
+      "title": "Write in a formal style",
+      "canDo": "I can write in a formal style, without 'I think' in every sentence, for teachers, examiners or work.",
+      "tip": "Formal writing has no short forms (don't, it's), no chatty words (stuff, kids, a lot of, get) and no questions to the reader. Instead of 'I think' again and again, use phrases that start with 'It' or 'This': 'It could be argued that ...', 'There is evidence that ...', 'This suggests ...'. Stay formal from the first sentence to the last.",
+      "whenToUse": "In essays, reports, work emails and exams, on any topic. Not in a message to a friend.",
       "usefulLanguage": [
         "It could be argued that ...",
         "There is evidence to suggest that ...",
@@ -811,17 +826,17 @@
         },
         {
           "id": "impersonal",
-          "name": "An impersonal voice",
+          "name": "Use 'It ...' instead of 'I think'",
           "text": "Opinions are expressed mainly with impersonal structures (It could be argued ..., This suggests ...) rather than repeated 'I think'."
         },
         {
           "id": "consistent",
-          "name": "Formal throughout",
+          "name": "Formal from start to end",
           "text": "The register stays formal from the first sentence to the last."
         },
         {
           "id": "argument",
-          "name": "Still makes a point",
+          "name": "Still make a point",
           "text": "The paragraph still makes and supports a clear point; formal does not mean empty."
         }
       ],
@@ -849,9 +864,10 @@
     {
       "id": "c1-weigh-and-judge",
       "stage": 4,
-      "title": "Weigh two views and reach a judgement",
-      "canDo": "I can compare two positions in a balanced way and reach my own reasoned judgement.",
-      "tip": "Give each view its strongest reason, then compare them directly: which reason weighs more, and why? Finish with a judgement that follows from that comparison. Your opinion should come out of the weighing, not appear from nowhere.",
+      "title": "Compare two views and decide",
+      "canDo": "I can explain two opposite views fairly, compare them, and reach my own decision.",
+      "tip": "Give each view its strongest reason. Then compare them directly: which reason is more important, and why? End with a decision that comes from that comparison. Your opinion should come out of the comparing, not appear from nowhere.",
+      "whenToUse": "When a question says 'discuss both views' or 'to what extent', or when both sides of a topic have good reasons.",
       "usefulLanguage": [
         "On the one hand, ...",
         "Supporters of ... point to ...",
@@ -863,22 +879,22 @@
       "checklist": [
         {
           "id": "both-views",
-          "name": "Both views explained",
+          "name": "Explain both views",
           "text": "Both views are explained, each with at least one real reason."
         },
         {
           "id": "comparison",
-          "name": "The views are compared",
+          "name": "Compare them directly",
           "text": "The writer directly compares the two views (which reason is stronger and why), not just lists them."
         },
         {
           "id": "judgement",
-          "name": "A clear judgement",
+          "name": "Give a clear decision",
           "text": "The paragraph ends with a clear judgement that follows from that comparison."
         },
         {
           "id": "balance",
-          "name": "A balanced tone",
+          "name": "Be fair to both",
           "text": "The tone is balanced; neither view is mocked or dismissed without a reason."
         }
       ],
@@ -904,9 +920,10 @@
     {
       "id": "c1-essay-introduction",
       "stage": 5,
-      "title": "Open an essay with a clear thesis",
-      "canDo": "I can write an introduction that sets the context, states my position clearly and shows where the essay is going.",
-      "tip": "A C1 introduction does three jobs in three or four sentences: it gives context (why the question matters now), states your thesis (your answer, in one clear sentence) and signals the route (the main points ahead). Avoid empty openings like 'Nowadays, technology is very important.' Then make sure the rest of the essay delivers exactly what the introduction promised.",
+      "title": "Open an essay with a clear answer",
+      "canDo": "I can write an introduction that says why the question matters, gives my answer clearly and shows where the essay is going.",
+      "tip": "An introduction does three jobs in three or four sentences: it says why the question matters now, gives your answer in one clear sentence (your thesis), and says what your main points will be. Do not open with something empty like 'Nowadays, technology is very important.' Then make sure the rest of the essay does what the introduction promised.",
+      "whenToUse": "At the start of every essay. Some writers write it last, once they know their main points.",
       "usefulLanguage": [
         "In recent years, ...",
         "This raises the question of whether ...",
@@ -918,22 +935,22 @@
       "checklist": [
         {
           "id": "context",
-          "name": "Specific context",
+          "name": "Open with specific context",
           "text": "The introduction opens with specific context for the question, not a general statement like 'Nowadays ... is very important'."
         },
         {
           "id": "thesis",
-          "name": "A clear thesis",
+          "name": "Give your answer in one sentence",
           "text": "One clear sentence in the introduction states the writer's position on the question."
         },
         {
           "id": "signpost",
-          "name": "Signals the direction",
+          "name": "Say where the essay goes",
           "text": "The introduction signals the main points or direction of the essay."
         },
         {
           "id": "delivers",
-          "name": "The essay delivers",
+          "name": "Do what you promised",
           "text": "The body of the essay develops the points the introduction promised, in that order, and the position does not change."
         }
       ],
@@ -961,8 +978,9 @@
       "id": "c1-essay-paragraphing",
       "stage": 5,
       "title": "Organise and link body paragraphs",
-      "canDo": "I can organise an essay into body paragraphs with one main idea each, and link them so the argument flows.",
-      "tip": "Each body paragraph opens with a topic sentence that links to the thesis and, from the second paragraph on, to the paragraph before ('Beyond the financial cost, ...', 'This market logic also explains ...'). One paragraph, one main idea, and every idea supported.",
+      "canDo": "I can split an essay into body paragraphs with one main idea each, and link them so the argument flows.",
+      "tip": "Each body paragraph starts with a sentence that gives its point and links to your answer. From the second paragraph on, it also links back to the paragraph before: 'Beyond the cost, ...', 'This also explains ...'. One paragraph, one main idea, and every idea supported.",
+      "whenToUse": "In the middle part of every essay, between the introduction and the conclusion.",
       "usefulLanguage": [
         "The main reason for ... is ...",
         "Beyond ..., ...",
@@ -974,22 +992,22 @@
       "checklist": [
         {
           "id": "one-idea",
-          "name": "One idea per paragraph",
+          "name": "One main idea per paragraph",
           "text": "The essay has 2-3 body paragraphs, each built around one main idea."
         },
         {
           "id": "topic-sentences",
-          "name": "Topic sentences",
+          "name": "Start each paragraph with its point",
           "text": "Each body paragraph begins with a topic sentence that connects to the essay's position."
         },
         {
           "id": "transitions",
-          "name": "Paragraphs link back",
+          "name": "Link back to the paragraph before",
           "text": "Later paragraphs link back to earlier ones (for example 'Beyond the cost, ...'), so the essay reads as one argument, not a list."
         },
         {
           "id": "support",
-          "name": "Ideas are supported",
+          "name": "Support every idea",
           "text": "Each main idea is supported with an explanation, example or evidence."
         }
       ],
@@ -1016,9 +1034,10 @@
     {
       "id": "c1-essay-conclusion",
       "stage": 5,
-      "title": "Conclude without repeating",
-      "canDo": "I can end an essay with a conclusion that answers the question and leaves a final insight instead of repeating myself.",
-      "tip": "A strong conclusion restates your position in new words, draws the main points together in a sentence, and ends with a final thought: an implication, a recommendation or a wider view. It brings in no new arguments, and it never copies the introduction.",
+      "title": "End an essay without repeating yourself",
+      "canDo": "I can end an essay by answering the question in new words and leaving the reader with a final thought.",
+      "tip": "A strong conclusion gives your answer again in new words, brings the main points together in one sentence, and ends with a final thought: what this means, what should happen, or a wider view. It brings in no new arguments and never copies the introduction.",
+      "whenToUse": "At the end of every essay, on any topic.",
       "usefulLanguage": [
         "In conclusion, ...",
         "Overall, ...",
@@ -1030,17 +1049,17 @@
       "checklist": [
         {
           "id": "answers",
-          "name": "Answers the question",
+          "name": "Answer the question in new words",
           "text": "The conclusion clearly answers the question, restating the position in new words (not copied from the introduction)."
         },
         {
           "id": "synthesis",
-          "name": "Draws the points together",
+          "name": "Bring the main points together",
           "text": "It briefly draws the main points together."
         },
         {
           "id": "final-thought",
-          "name": "A final thought",
+          "name": "End with a final thought",
           "text": "It ends with a final thought: an implication, a recommendation or a wider perspective."
         },
         {
@@ -1050,7 +1069,7 @@
         },
         {
           "id": "whole",
-          "name": "A complete essay shape",
+          "name": "Show a full essay shape",
           "text": "The essay as a whole has an introduction, 2-3 body paragraphs and a conclusion, clearly separated into paragraphs."
         }
       ],

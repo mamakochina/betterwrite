@@ -1,0 +1,89 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "topic-sentence",
+        "verdict": "not_yet",
+        "evidence": "In this paragraph I will write about big cities.",
+        "reason": "The first sentence only announces the topic and makes no point about why people move.",
+        "how_to_fix": "Start with one sentence that states your main idea, not what you plan to do.",
+        "example": "Regular exercise protects the body and lifts the mood."
+      },
+      {
+        "id": "unity",
+        "verdict": "not_yet",
+        "evidence": "However, the countryside is very beautiful and the air is much cleaner.",
+        "reason": "From this sentence on, the paragraph moves to the countryside instead of reasons for moving to cities.",
+        "how_to_fix": "Keep every sentence on your main point and cut details that belong to a different idea.",
+        "example": "Cycling saves money, since fuel costs nothing and repairs are rare."
+      },
+      {
+        "id": "development",
+        "verdict": "met",
+        "evidence": "Big cities also have more museums, cinemas and restaurants.",
+        "reason": "Two separate reasons support the idea of moving: higher salaries and more things to do.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Many people move to big cities to find better jobs, because salaries are usually higher there.",
+        "reason": "Grammar is controlled throughout, with no errors that block meaning or that a fluent reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "Two sentences give clear reasons why people move to big cities, even though later sentences leave the topic."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "word_order",
+        "sentence": "Many people move to big cities to find better jobs, because salaries are usually higher there."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "better jobs",
+        "to": "career opportunities",
+        "meaning": "chances to move forward in your working life"
+      }
+    ],
+    "summary": "The first sentence only announces the topic, and the paragraph drifts to the countryside instead of staying on why people move to cities.",
+    "c1_version": {
+      "text": "People move to big cities mainly for the opportunities they offer in work and leisure. Many of them hope to find better jobs, because salaries are usually higher there. Big cities also have more museums, cinemas and restaurants. Cities also offer reliable public transport, so many people can live without owning a car. For example, young people from villages often leave because there are few jobs near home. In addition, large universities attract students, and many of them stay to work after they graduate. In conclusion, jobs and an active social life are the main reasons why people choose the city.",
+      "changes": [
+        {
+          "from": "In this paragraph I will write about big cities.",
+          "to": "People move to big cities mainly for the opportunities they offer in work and leisure.",
+          "why": "A clear point replaces the announcement, so the rest of the paragraph has something to support."
+        },
+        {
+          "from": "However, the countryside is very beautiful and the air is much cleaner.",
+          "to": "Cities also offer reliable public transport, so many people can live without owning a car.",
+          "why": "This keeps the focus on reasons to move to a city instead of praising the countryside."
+        },
+        {
+          "from": "My grandparents live in a small village and they grow their own vegetables, which is a healthy way of life.",
+          "to": "For example, young people from villages often leave because there are few jobs near home.",
+          "why": "The example now supports the main point instead of describing village life."
+        },
+        {
+          "from": "Also, houses in villages are cheaper and bigger than flats in the city.",
+          "to": "In addition, large universities attract students, and many of them stay to work after they graduate.",
+          "why": "Another reason for moving to cities replaces a comparison that argued against the main point."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0403196,
+  "cacheReadTokens": 2178
+}

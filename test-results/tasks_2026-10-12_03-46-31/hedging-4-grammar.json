@@ -1,0 +1,96 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "City life may, to some extent, makes people more stressed",
+        "reason": "It makes one clear general claim: city life can raise stress compared with the countryside.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "The claim is softened with 'may' and 'to some extent', so it is not stated as a fact.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "There are two softening words, so the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "not_yet",
+        "evidence": "may, to some extent, makes",
+        "reason": "The verb after 'may' and the verb after 'who' both have the wrong form.",
+        "how_to_fix": "Check each verb against the word it follows, especially after 'may' and after 'who'.",
+        "example": "Teachers who work long hours may feel exhausted."
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is a general claim about city life and stress."
+    },
+    "other_issues": [
+      {
+        "pattern": "other",
+        "title": "Wrong verb after may",
+        "quote": "may, to some extent, makes",
+        "explanation": "'makes' cannot follow 'may'; after 'may' the verb stays in its plain form, even with other words between.",
+        "how_to_fix": "Use the plain form of the verb after 'may', even when extra words come in between.",
+        "example": "Fast food may, in some cases, damage health.",
+        "correct": "may, to some extent, make"
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "title": "Verb does not match",
+        "quote": "people who lives",
+        "explanation": "'lives' is a singular form, but 'people' is plural, so the verb after 'who' must match it.",
+        "how_to_fix": "Change the verb after 'who' so it fits the plural word 'people'.",
+        "example": "Students who study late often feel tired.",
+        "correct": "people who live"
+      }
+    ],
+    "mistakes": [
+      {
+        "pattern": "other",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      }
+    ],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your claim is well softened, but two verb forms still need fixing before the accuracy reaches C1.",
+    "c1_version": {
+      "text": "City life may, to some extent, make people more stressed than those who live in the countryside.",
+      "changes": [
+        {
+          "from": "makes people",
+          "to": "make people",
+          "why": "After 'may' the verb keeps its plain form."
+        },
+        {
+          "from": "people who lives",
+          "to": "those who live",
+          "why": "The verb must match the plural word, and 'those' avoids repeating 'people'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0264475,
+  "cacheReadTokens": 1510
+}

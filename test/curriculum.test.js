@@ -55,6 +55,12 @@ test("a missing skill field is reported with the skill id", () => {
   assertProblem(checkCurriculum(c), `skill ${c.skills[0].id}: "tip" is missing`);
 });
 
+test("a skill without \"when to use it\" is reported", () => {
+  const c = curriculumCopy();
+  delete c.skills[1].whenToUse;
+  assertProblem(checkCurriculum(c), `skill ${c.skills[1].id}: "whenToUse" is missing`);
+});
+
 test("a missing accuracy line is reported", () => {
   const c = curriculumCopy();
   c.accuracy = "  ";

@@ -1,0 +1,73 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "the widespread shift to working from home",
+        "reason": "The subject turns the action of people moving to home work into one idea, built around 'shift'.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has blurred the line between office hours and family life",
+        "reason": "It states a clear effect of the shift: work and family time are harder to separate.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "the widespread shift to working from home has blurred the line between office hours and family life",
+        "reason": "It is one complete sentence, easy to follow, with no chain of 'of' phrases.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "has blurred the line between office hours and family life",
+        "reason": "Grammar is controlled throughout, with the verb matching its long subject and no noticeable slips.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about working from home and what it has changed."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "gerund_infinitive",
+        "sentence": "the widespread shift to working from home has blurred the line between office hours and family life."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "the widespread shift to working from home has blurred the line between office hours and family life."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "The sentence packs the idea into a strong noun phrase, then states a clear effect, so it meets C1 for this skill.",
+    "c1_version": {
+      "text": "The widespread shift to working from home has blurred the line between office hours and family life.",
+      "changes": []
+    },
+    "small_things": [
+      {
+        "id": "capital",
+        "blocking": true,
+        "title": "Capital letter at the start",
+        "howToFix": "Start your first word with a capital letter."
+      }
+    ]
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0194904,
+  "cacheReadTokens": 1317
+}
