@@ -1,72 +1,101 @@
 # Better Write design rules
 
-The UI must feel premium: calm, precise and made for writing. Every page follows this file. The reference is `design/today-v2.html` (open it in a browser; the dark bar at its top only switches the prototype's states and is not part of the app). `design/today-prototype.html` is the older two-column version, kept for history. When this file and the prototype disagree, this file wins: for example, the prototype draws every block as a white card, but in the app only the composer is a white card.
+The UI must feel premium, colourful and easy to come back to: one clear thing to do, never a wall of grey text. Every page follows this file. The prototypes in `design/` (`today-v2.html`, `today-prototype.html`) are the older grey look, kept for history: when they and this file disagree, this file wins. The look was redone on 2026-10-12 because the grey version felt dull and like a chore.
 
-## The idea
-One calm column, read from top to bottom: the skill, the task, my writing, then the coach's feedback directly under my writing, like a good teacher's notes under my work. The writing card (the "composer") is the centre of attention. A highlighter marks the exact words each note is about. The highlighter is the one bold element in the whole app. Everything else stays quiet.
+## The idea: a set of highlighters
+A writer's desk with a set of highlighter pens. Every part of the app has its own highlighter colour, and that colour is used the same way everywhere: in the nav, in the page header and inside the page. So the colour tells me where I am and what kind of thing I am looking at.
+
+| Colour | What it means | Where |
+|---|---|---|
+| Yellow | Today, the skill I am learning, the evidence in my text | Today, the skill card, highlights, hints |
+| Blue | Writing | Free write, my task, the main buttons (the "pen") |
+| Violet | Words | Word bank, phrase chips, "Words for this topic", the word upgrade |
+| Pink | Not yet, my mistakes | "Not yet", "Fix these first", My ledger |
+| Green | Met, progress | "Meets C1", "How to fix", the C1 version, Progress |
+| Orange | Warm-up | Warm-up |
+
+Each part is a different "material", not the same card repeated: the skill is a yellow index card, my writing is white lined paper, the feedback is a coloured banner with teacher's notes in white cards under it.
 
 ## Principles
-1. **Writing first.** The composer is the only white card on the page, so it is always the clearest thing on the screen. No clutter around it while I write.
-2. **Evidence, not opinions.** Every note points at my words. Hovering or focusing a note lights up its highlight in my text.
-3. **One thing at a time.** One task, one main button. Hints appear one rung at a time, only when I ask.
-4. **Calm feedback.** "Not yet" is plum, never alarm red. No pop-ups, no confetti, no badges, no exclamation marks.
-5. **Quiet motion.** One moment only: the highlighter sweeps across the evidence when a check comes back. Everything else changes instantly. Respect `prefers-reduced-motion`.
-6. **Same everywhere.** Same tokens, same buttons, same words for the same action on every page.
+1. **Writing first.** My writing is always on white lined paper, the clearest thing on the screen. While I type in it, the card gets a pen-blue frame.
+2. **Colour means something.** Never use a colour only to decorate. If something is violet, it is about words; if it is pink, it is about what is not yet right.
+3. **Evidence, not opinions.** Every note points at my words. Hovering or focusing a note lights up its highlight in my text.
+4. **One thing at a time.** One task, one main button. Reference material (tips, the paragraph plan, met points) starts folded or short. Hints appear one rung at a time, only when I ask.
+5. **Calm feedback.** "Not yet" is pink, never alarm red. No pop-ups, no confetti, no badges for streaks, no exclamation marks.
+6. **Quiet motion.** One moment only: the highlighter sweeps across the evidence when a check comes back. Everything else changes instantly. Respect `prefers-reduced-motion`.
+7. **Same everywhere.** Same tokens, same buttons, same words for the same action on every page.
 
-## Color tokens (light, dark)
+## Colour tokens (light, dark)
+Base:
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--paper` | #eef1f4 | #12161c | page background |
-| `--sheet` | #ffffff | #1a1f27 | the composer, the header |
-| `--ink` | #18202c | #e7eaef | text, primary button |
-| `--pencil` | #596476 | #9ba5b4 | secondary text |
-| `--rule` | #d6dce4 | #2d3440 | lines, borders |
-| `--marker` | #f6d84c | #f6d84c | highlighter (evidence, current step) |
-| `--met` | #1d7a4c | #62c592 | "met" only |
-| `--notyet` | #9c3557 | #e790ad | "not yet" only |
+| `--paper` | #f3f5fa | #11141d | page background |
+| `--sheet` | #ffffff | #1a1e2a | cards, the header, the writing paper |
+| `--ink` | #1d2442 | #e9ecf5 | text |
+| `--pencil` | #586180 | #a0a8c0 | secondary text |
+| `--rule` | #dfe3ed | #2c3243 | lines, borders |
+| `--pen` | #3249d6 | #8ea0ff | the main button, links, focus ring |
 
-Soft versions (`--marker-soft`, `--notyet-soft`, `--met-soft`) are the same colors with transparency, used as highlight backgrounds. No other colors. Dark mode follows the system setting, with the same tokens.
+Highlighters: each has `-hl` (the pen itself: marks, bars, tiles), `-tint` (a soft card background) and `-strong` (text and icons in that colour). Prefixes: `--y-` yellow, `--b-` blue, `--v-` violet, `--p-` pink, `--g-` green, `--o-` orange. The values are at the top of `public/style.css`. Every `-strong` colour passes WCAG AA on white, on `--paper` and on its own `-tint`, in light and dark. `--y-under`, `--b-under`, `--v-under` are the strokes drawn under words (full colour in light, see-through in dark so light text stays readable). `--met`, `--notyet`, `--marker`, `--marker-soft` remain as names for green, pink and the yellow highlighter.
+
+Dark mode follows the system setting, with the same token names.
+
+## Icons
+Simple line icons (2px strokes, round ends), stored as `--i-<name>` custom properties at the top of `style.css` and drawn as CSS masks, so they take any colour. No icon fonts and no CDN. Each nav item and page has one: Today = sun, Warm-up = flame, Free write = pen, Word bank = open book, My ledger = clipboard, Progress = rising line, Settings = sliders. Inside pages: bulb (skill, tips, hints), target (can-do), shuffle (Different topic), pencil (My own topic), T (Words for this topic), check (met), arrow round (not yet), info (Also check, quiet notes), eye (Show the right words).
 
 ## Type
-- **Literata** for anything written: my text, tasks, model texts, examples, headings. Composer: 21px (19px under 560px) on a 36px line height.
-- **Schibsted Grotesk** for the interface: labels, buttons, notes. Body 15px.
+- **Literata** for anything written: my text, tasks, model texts, examples, headings. Page titles 30px (25px under 560px). Composer: 21px (19px under 560px) on a 36px line height.
+- **Schibsted Grotesk** for the interface: labels, buttons, notes. Body 15px. Labels are bold and short.
 - **Self-host both fonts** as woff2 files in `public/fonts/`. Google Fonts is often blocked or slow in mainland China, so never load fonts from a CDN.
 - Sentence case everywhere. No all-caps labels. Keep text lines under about 70 characters.
 
 ## Layout
-- **One centred column** on every page: max width 720px, 16px side gutters, the same order on phone and desktop. No side margins, no two-column grids.
-- **Header:** a white bar with one row: the brand on the left, the nav on the right (current page underlined in marker). Under 560px the nav moves to its own row that scrolls sideways, with a fade at the right edge. Nothing is cut off at the top.
-- **Progress (Today):** "C1  Stage 1 of 5: Sentence" on the left, "Skill 1 of 19" on the right, and a full-width bar underneath: one segment per skill, grouped by stage (done = ink, current = marker, the rest = rule). Once a skill is passed, the whole progress block is a disclosure (a small ▾ after "Skill 1 of 19"): tapping it opens "Practise a skill you have passed", a rule-separated list of passed skill titles (links) with "Secure" or "Passed once" on the right. A practice task says "Practice: a skill you have passed" and has a quiet "← Back to today's task" link under the progress.
-- **Today, top to bottom, 20px apart:** the skill, the task, the composer, the feedback.
-- Only the composer is a white card with a shadow. Everything else sits on the page background, separated by thin rules (1px `--rule`) and space, not boxes. The verdict box is tinted and example panels are outlined, never white.
-- Spacing steps: 4, 8, 12, 16, 20, 28, 40px. Radius: 12px for the composer, 10px for the verdict box, 8px for panels, full round for buttons and chips.
+- **One centred column** for the content on every page: max width 720px, 16px side gutters, the same order on phone and desktop.
+- **Header:** a white bar. On screens wider than 900px, one row: the logo on the left (a "B" on a stroke of yellow highlighter, on a pen-blue tile, then "Better Write"), the nav, and Settings as a sliders icon on the far right. The nav is in two groups with a thin line between them: practise (Today, Warm-up, Free write) and review (Word bank, My ledger, Progress). Each item is its icon in its colour plus its name; the current page is a pill of its highlighter tint with its name in its strong colour.
+- **Phones and tablets (900px and under):** the logo and the Settings icon stay at the top; the nav becomes a tab bar fixed at the bottom of the screen (icon above the name; the current tab's icon sits on a pill of its tint). On a touch screen the tab bar hides while I type, so the keyboard does not push it over my text.
+- **Page header (pages other than Today):** the page's icon on a 44px rounded tile of its tint, the title next to it, the lead under the title.
+- **Pages other than Today:** a column of white cards (16px radius, 1px rule border, soft shadow) 20px apart. Ledger and warm-up patterns are one card each; the Word bank's phrases are one card each.
+- **Today, top to bottom, 20px apart:**
+  1. **My journey** (white card): "C1 Stage 1 of 5: Sentence" on the left (C1 in a small pen-blue tag), "Skill 1 of 19" on the right, then the bar: one rounded segment per skill, grouped by stage (done = green, the skill on screen = yellow with a ring, the rest = rule), with the stage names under the groups from 641px up (current stage bold, done stages green). Once a skill is passed, the whole card is a disclosure (a small ▾ after "Skill 1 of 19"): tapping it opens "Practise a skill you have passed", a list of passed skill titles (links) with a green "Secure" or "Passed once" pill. A practice task says "Practice: a skill you have passed" and has a "← Back to today's task" pill under the journey.
+  2. **The skill** (the yellow card).
+  3. **The task and my writing** (one white card: the task on a blue band at the top, then the lined paper).
+  4. **The feedback**, directly under my writing.
+- Spacing steps: 4, 8, 12, 16, 20, 28, 40px. Radius: 18px for the big Today cards, 16px for cards, 12-14px for panels inside cards, full round for buttons, pills and chips.
 - Buttons are full width under 560px.
 
 ## Components
-- **Primary button:** ink background, round, one per screen. Label says exactly what happens and uses the stage's piece ("Check my sentence", "Revise my paragraph", "Next skill").
-- **Quiet button:** outline only, for the second choice ("Done for today").
-- **Composer (the writing card):** the only white card. 12px radius, a soft shadow and a 1px rule border; while I type in it, a 2px ink frame. A small label at the top ("Your sentence", "Your paragraph", "Your essay"), ruled lines behind the text (one every 36px, matching the 36px line height), at least 4 lines tall and growing with the text, the placeholder "Write your sentence here.", and a foot inside the card with the word count ("15 words (aim for 8 to 50)", plus "Try 1 of 3" after the first check) and the main button. After a check my text stays in the composer, with highlights: not-yet evidence = plum wavy underline, other issues = dotted grey underline; hovering or focusing a feedback item fills its highlight with marker yellow. Pages with a writing area (Free write, Warm-up) use the same composer style.
-- **Verdict box:** tinted background (`--notyet-soft` or `--met-soft`) with a 4px stripe on the left. "Not yet" in plum or "Meets C1" in green (Literata, 24px), then the summary sentence. After a pass, a pencil line: "One more pass on another day makes this skill secure."
-- **Fix these first:** a pencil label, then the items that stop the pass: not-yet checklist items, off topic, blocking small things (capital letter, final punctuation). Each item: an open plum circle, a plain title, the reason, "How to fix:" and an example panel. "Get a hint" sits under the first item. Non-blocking small things (double spaces) are a quiet line at the end.
-- **Also check:** the other issues, with a small grey dot instead of the circle, same item layout. Shows the plain title, never a pattern id.
-- **Example panel:** an outlined panel (1px rule border, 8px radius, no fill) with the small label "Example on another topic" and the sentence in Literata.
-- **Points met row:** one folded row, "✓ 3 of 4 points met" with "Show" on the right. Open: the met points, each with its short name in bold and its short reason.
-- **C1 version:** label "Learn from a stronger version" (after a pass: "An even stronger version"), title "How a C1 writer might write it". "Yours" (changed parts struck through in pencil) and "C1 version" (new parts in marker yellow), side by side above 640px and stacked below, with small numbered marks. Then the numbered list of changes ("from → to", then the "why" line). When it ended the task: "Now write one on a new topic to make it stick." and the main button "Try it on a new topic".
+- **Primary button:** pen blue, white text, round, a soft blue shadow; one per screen. Label says exactly what happens and uses the stage's piece ("Check my sentence", "Revise my paragraph", "Next skill").
+- **Quiet button:** white with a 1.5px rule outline, for the second choice ("Done for today", "Show me a C1 version").
+- **Small pill button** (`.linkbtn`): white, 1px rule outline, an icon in its colour, 13px text. Used for "Different topic", "My own topic", "Words for this topic". When it has opened something, it takes that thing's tint.
+- **Step heading** (Today's skill, Your task): a 30px rounded tile with the step's icon (yellow tile with a bulb, pen-blue tile with a pen), then the label in bold in the step's strong colour.
+- **Skill card:** yellow tint, yellow edge, 18px radius. "Today's skill" (or "Review on a new topic"), the title, the can-do line with a target icon, and a folded "Example and tips" (a pill with a yellow +). Inside: the model on a white slip with its key words highlighted, its topic, the tip with a bulb icon, and the useful-language chips. It starts open on screens 900px and wider and closed on phones, and closes after a check.
+- **Task band:** blue tint at the top of the write card. "Your task: one sentence, 8 to 50 words", the task text in Literata with the topic in bold on a yellow highlighter stroke, and the small pill buttons. "Different topic" and "My own topic" disappear once the writing is checked; "Words for this topic" stays.
+- **Composer (the writing paper):** white, ruled lines behind the text (one every 36px, matching the 36px line height), at least 4 lines tall and growing with the text. A small bold label at the top ("Your sentence", "Your paragraph", "Your essay"), the placeholder "Write your sentence here.", and a foot with the word count ("15 words (aim for 8 to 50)") and the main button. After the first check, "Try 1 of 3" is a small pink pill next to the count. After a check my text stays on the paper, with highlights: not-yet evidence = pink wavy underline on a pink wash, other issues = dotted blue underline; hovering or focusing a feedback item fills its highlight with yellow highlighter. On Free write the composer is its own card; on Warm-up an answer box is a small rounded field.
+- **Verdict banner:** a tinted banner (pink for "Not yet", green for "Meets C1"), 18px radius, with a 50px round icon on the left (arrow round on pink, tick on green, white icon). The verdict in Literata 28px bold in the strong colour, then the summary sentence. After a pass, a line: "One more pass on another day makes this skill secure."
+- **Fix these first:** a white card with a 4px pink top edge, the bold label "Fix these first", then the items that stop the pass: not-yet checklist items, off topic, blocking small things. Each item: a pink numbered circle (1, 2, ...), a bold plain title, my words ("In your text:" with the words on yellow), the reason, "How to fix:" on a green panel, and the example panel. "Get a hint" (a yellow pill with a bulb) sits under the first item. Non-blocking small things (double spaces) are a quiet line with an info icon.
+- **Also check:** the same card with a blue top edge; each item has a blue info circle instead of a number. "Show the right words" is a white pill with an eye icon; the right words appear on green.
+- **Example panel:** outlined (1px rule, 10px radius, no fill), the small bold label "Example on another topic" and the sentence in Literata.
+- **Hint ladder:** "Get a hint", then "Next hint". Each rung is a yellow-tint panel labelled "Hint 2 of 4: Name it".
+- **Points met row:** a white card row: a green tick circle, "3 of 4 points met", and a green "Show" pill on the right. Open: the met points with green dots, each with its short name in bold and its short reason.
+- **C1 version:** a white card with a 4px green top edge. Label "Learn from a stronger version" (after a pass: "An even stronger version") in green, title "How a C1 writer might write it". "Yours" (on the page background; changed parts struck through in pink) and "C1 version" (on green tint; new parts on yellow highlighter), side by side above 640px and stacked below, with small numbered marks. Then the numbered list of changes (blue number circles; "from → to", then the "why" line); a change I have put into my rewrite gets a green tick. When it ended the task: "Now write one on a new topic to make it stick." and the main button "Try it on a new topic".
+- **Model again** (after the last try): a yellow card like the skill card.
 - **Try line:** under the buttons after a not yet: "Try 1 of 3. Seeing the C1 version ends this task, and you practise on a new topic instead." Never shown after a pass.
-- **Hint ladder:** "Get a hint", then "Next hint". Each rung is labelled "Hint 2 of 4: Name it".
-- **Skill:** "Today's skill" (or "Review on a new topic"), the title, the can-do line, and a folded "Example and tips" (model text with its key words highlighted, its topic, the tip and the useful-language chips). It starts open on screens 900px and wider and closed on phones, and closes after a check.
-- **Task:** "Your task: one sentence, 8 to 50 words", the task text with the topic highlighted, and the quiet links "Different topic", "My own topic" (and "Words for this topic" once build step 7 adds it). The links disappear once the writing is checked.
-- **Topic words:** a quiet "Words for this topic" disclosure under the task, closed by default. Open: a two-column list (one column on phones) of phrase in Literata and its meaning in small pencil text, each with the same save control as phrase chips.
-- **Phrase chip:** round outline chip in Literata. Savable chips have a small "+" and turn into a filled chip with a tick when saved ("Saved to your word bank" appears briefly under the chips; no pop-up).
-- **Word upgrade:** a quiet note at the end of the verdict: the vague word from my text, the C1 alternative, its meaning, and a "Save to word bank" button.
+- **Done for today / nothing left:** a white card, centred, with a big green tick on a green circle, the title and one line.
+- **Phrase chip:** a round violet-tint chip in Literata with a violet "+"; saved chips are solid violet with a tick ("Saved to your word bank" appears briefly under the chips; no pop-up).
+- **Topic words:** "Words for this topic" opens a white slip in the task band: a two-column list (one column on phones) of chips with their meanings in small pencil text.
+- **Word upgrade:** a white slip with a violet edge at the end of the verdict banner: "Word upgrade:", the plain word struck through, the C1 word in violet, its meaning, and a violet "Save to word bank" button.
+- **Status pills:** Learning = pink, Improving = yellow, Retired = green (ledger); Saved = grey, Tried = yellow, Owned = green (word bank); Secure / Passed once = green (journey).
+- **Choices (Setup, Settings):** each option is a round pill with its radio button; the chosen one is blue tint with a blue outline.
+- **Free write "Before you write":** one card; the title, the topic (yellow highlighter stroke) and the question (a white slip with a blue edge) sit on a blue band at the top, then the folded "Plan a C1 paragraph in 5 steps" (folded on every screen; blue numbered circles, the frames on yellow), the words for the topic, "Try to use" and "Watch out for" (a pink panel).
 - **Loading:** the button itself says "Checking..." and is disabled. No spinners covering the page.
-- **Empty states and errors:** say what to do next, in one sentence. Errors never apologize and never blame me.
+- **Empty states and errors:** say what to do next, in one sentence, in a soft tinted panel. Errors never apologize and never blame me.
 
 ## Words
 Plain, short, active. "Meets C1" and "Not yet" are the only verdicts. Talk to me as "you" in instructions; the can-do lines are written as "I can...". No praise words like "Amazing!" or "Great job!": the evidence is the praise.
 
 ## Quality bar (check before calling a page done)
 - Works and looks right at 360px, 768px and 1280px, in light and dark.
-- Every control can be reached and used with the keyboard, with a visible focus ring.
-- Text contrast meets WCAG AA.
+- Every control can be reached and used with the keyboard, with a visible focus ring (2px pen blue).
+- Text contrast meets WCAG AA (check new colours against `--sheet`, `--paper` and their tint).
 - Playwright screenshot tests for each new page at 360px and 1280px.

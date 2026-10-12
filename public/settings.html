@@ -7,19 +7,21 @@
   <link rel="stylesheet" href="style.css">
   <script src="profile-guard.js"></script>
 </head>
-<body>
+<body class="pg-settings">
   <header class="site-header">
     <div class="col">
-      <a class="brand" href="index.html">Better Write</a>
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Better Write</a>
+      <!-- Two groups: practise (Today, Warm-up, Free write) and review (Word bank, My ledger, Progress). -->
       <nav class="nav" aria-label="Main">
-        <a href="index.html">Today</a>
-        <a href="write.html">Free write</a>
-        <a href="words.html">Word bank</a>
-        <a href="ledger.html">My ledger</a>
-        <a href="warmup.html">Warm-up</a>
-        <a href="progress.html">Progress</a>
-        <a href="settings.html" aria-current="page">Settings</a>
+        <a href="index.html" class="n-today">Today</a>
+        <a href="warmup.html" class="n-warmup">Warm-up</a>
+        <a href="write.html" class="n-write">Free write</a>
+        <span class="nav-gap" aria-hidden="true"></span>
+        <a href="words.html" class="n-words">Word bank</a>
+        <a href="ledger.html" class="n-ledger">My ledger</a>
+        <a href="progress.html" class="n-progress">Progress</a>
       </nav>
+      <a href="settings.html" class="settings-link" aria-label="Settings" aria-current="page"><span>Settings</span></a>
     </div>
   </header>
   <main class="col page">

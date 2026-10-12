@@ -7,33 +7,39 @@
   <link rel="stylesheet" href="style.css">
   <script src="profile-guard.js"></script>
 </head>
-<body>
+<body class="pg-progress">
   <header class="site-header">
     <div class="col">
-      <a class="brand" href="index.html">Better Write</a>
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Better Write</a>
+      <!-- Two groups: practise (Today, Warm-up, Free write) and review (Word bank, My ledger, Progress). -->
       <nav class="nav" aria-label="Main">
-        <a href="index.html">Today</a>
-        <a href="write.html">Free write</a>
-        <a href="words.html">Word bank</a>
-        <a href="ledger.html">My ledger</a>
-        <a href="warmup.html">Warm-up</a>
-        <a href="progress.html" aria-current="page">Progress</a>
-        <a href="settings.html">Settings</a>
+        <a href="index.html" class="n-today">Today</a>
+        <a href="warmup.html" class="n-warmup">Warm-up</a>
+        <a href="write.html" class="n-write">Free write</a>
+        <span class="nav-gap" aria-hidden="true"></span>
+        <a href="words.html" class="n-words">Word bank</a>
+        <a href="ledger.html" class="n-ledger">My ledger</a>
+        <a href="progress.html" class="n-progress" aria-current="page">Progress</a>
       </nav>
+      <a href="settings.html" class="settings-link" aria-label="Settings"><span>Settings</span></a>
     </div>
   </header>
   <main class="col page">
     <h1>Progress</h1>
 
-    <h2>Band over time</h2>
-    <p id="bands-empty" hidden>No essays yet. Your band will appear here after you submit one.</p>
-    <ol id="bands" class="band-list"></ol>
+    <section aria-labelledby="bands-title">
+      <h2 id="bands-title">Band over time</h2>
+      <p id="bands-empty" hidden>No essays yet. Your band will appear here after you submit one.</p>
+      <ol id="bands" class="band-list"></ol>
+    </section>
 
-    <h2>Patterns</h2>
-    <p id="pattern-counts"></p>
-    <h3>Retired</h3>
-    <p id="retired-empty" hidden>Nothing retired yet. A pattern retires only after correct use across several sessions of free writing.</p>
-    <ul id="retired"></ul>
+    <section aria-labelledby="patterns-title">
+      <h2 id="patterns-title">Patterns</h2>
+      <p id="pattern-counts"></p>
+      <h3>Retired</h3>
+      <p id="retired-empty" hidden>Nothing retired yet. A pattern retires only after correct use across several sessions of free writing.</p>
+      <ul id="retired"></ul>
+    </section>
     <p id="message"></p>
   </main>
 

@@ -1,0 +1,9 @@
+/* Used only for the screenshot tests (playwright.config.js: toHaveScreenshot.stylePath).
+   On phones the nav is a tab bar fixed to the bottom of the screen. In a full-page picture its
+   place can move by a pixel or two from run to run, so here it is pinned to the bottom of the
+   page instead (body is its frame), where you see it after scrolling to the end.
+   Only at tab-bar widths (900px and under, as in style.css): on desktop the nav sits in the header. */
+@media (max-width: 900px) {
+  body { position: relative !important; }
+  .nav { position: absolute !important; }
+}

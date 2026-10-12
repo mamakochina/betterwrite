@@ -18,6 +18,9 @@ module.exports = defineConfig({
   outputDir: "./e2e-output", // NOT test-results: that folder holds your essay results
   workers: 1, // the tests share one server and one database
   use: { baseURL: "http://localhost:3100", channel: BROWSER },
+  // The phone tab bar is fixed to the screen; screenshot tests pin it to the page so the
+  // pictures do not move by a pixel from run to run (see e2e/screenshot.css).
+  expect: { toHaveScreenshot: { stylePath: "./e2e/screenshot.css" } },
   projects: [
     { name: "phone", use: { viewport: SIZES.phone } },
     { name: "desktop", use: { viewport: SIZES.desktop } },

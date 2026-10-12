@@ -9,7 +9,6 @@
   // The topic I picked today stays after a reload (this browser only). A new day starts
   // with the new topic of the day.
   const TOPIC_KEY = "betterwrite-freewrite-topic";
-  const WIDE_SCREEN = "(min-width: 900px)"; // the plan starts open from this width, as on Today
   let topic = null;
 
   function make(tag, className, text) {
@@ -182,7 +181,7 @@
       const data = await api("/api/freewrite");
       for (const key of data.saved) savedPhrases.add(key);
       drawPlan(data.plan);
-      el("fw-plan-more").open = window.matchMedia(WIDE_SCREEN).matches;
+      el("fw-plan-more").open = false; // folded on every screen, so the page starts short; one tap opens it
       drawTryToUse(data.tryToUse);
       drawWatchOut(data.watchOut);
       setTopic(rememberedTopic() || data.topic);

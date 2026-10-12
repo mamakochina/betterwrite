@@ -152,18 +152,24 @@ function drawLadder() {
     box.setAttribute("aria-label", "C1 ladder: " + passedCount + " of " + page.totalSkills + " skills passed");
   }
 
-  // One segment per skill, grouped by stage: done = ink, the skill on screen = marker.
+  // One segment per skill, grouped by stage: done = green, the skill on screen = yellow.
+  // Under each stage, its name (shown on wider screens), so I see the way from a sentence
+  // to an essay.
   const bar = make("div", "bar");
   bar.setAttribute("aria-hidden", "true");
   for (const stage of page.ladder) {
     const group = make("div", "st");
     group.style.setProperty("--n", stage.skills.length);
+    const ticks = make("div", "st-ticks");
     for (const skill of stage.skills) {
       const segment = make("i", "tick");
       if (skill.id === onScreen) segment.classList.add("now");
       else if (skill.passed) segment.classList.add("done");
-      group.append(segment);
+      ticks.append(segment);
     }
+    if (stage.skills.some((s) => s.id === onScreen)) group.classList.add("current");
+    else if (stage.skills.every((s) => s.passed)) group.classList.add("done");
+    group.append(ticks, make("span", "st-name", stage.name || ""));
     bar.append(group);
   }
 
@@ -512,9 +518,10 @@ function drawRightWords(body, correct) {
   body.append(show, words);
 }
 
-// A labelled group of items ("Fix these first", "Also check").
+// A labelled group of items ("Fix these first", "Also check"). Its class says which, so each
+// has its own colour: group-bad (pink, numbered) and group-flag (blue).
 function drawGroup(label, items, dot, quietLines = []) {
-  const group = make("div", "group");
+  const group = make("div", "group group-" + dot);
   group.append(make("p", "label", label));
   const list = make("ul", "items");
   items.forEach((item) => drawItem(list, item, dot));

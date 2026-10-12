@@ -8,19 +8,21 @@
   <link rel="stylesheet" href="style.css">
   <script src="profile-guard.js"></script>
 </head>
-<body class="today-page">
+<body class="pg-today today-page">
   <header class="site-header">
     <div class="col">
-      <a class="brand" href="index.html">Better Write</a>
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Better Write</a>
+      <!-- Two groups: practise (Today, Warm-up, Free write) and review (Word bank, My ledger, Progress). -->
       <nav class="nav" aria-label="Main">
-        <a href="index.html" aria-current="page">Today</a>
-        <a href="write.html">Free write</a>
-        <a href="words.html">Word bank</a>
-        <a href="ledger.html">My ledger</a>
-        <a href="warmup.html">Warm-up</a>
-        <a href="progress.html">Progress</a>
-        <a href="settings.html">Settings</a>
+        <a href="index.html" class="n-today" aria-current="page">Today</a>
+        <a href="warmup.html" class="n-warmup">Warm-up</a>
+        <a href="write.html" class="n-write">Free write</a>
+        <span class="nav-gap" aria-hidden="true"></span>
+        <a href="words.html" class="n-words">Word bank</a>
+        <a href="ledger.html" class="n-ledger">My ledger</a>
+        <a href="progress.html" class="n-progress">Progress</a>
       </nav>
+      <a href="settings.html" class="settings-link" aria-label="Settings"><span>Settings</span></a>
     </div>
   </header>
 
@@ -33,7 +35,8 @@
 
     <p class="page-message" id="page-message" hidden></p>
 
-    <!-- One column, the same order on every screen: the skill, the task, my writing, the feedback. -->
+    <!-- One column, the same order on every screen: the skill (a yellow card), the task and my
+         writing (one card: the task on a blue band, then the lined paper), then the feedback. -->
     <main class="today" id="grid" hidden>
       <section class="skill" id="skill" aria-labelledby="skill-title">
         <p class="label" id="kicker"></p>
@@ -51,45 +54,47 @@
         </details>
       </section>
 
-      <section class="task-block" aria-labelledby="task-meta">
-        <p class="label" id="task-meta"></p>
-        <p class="task" id="task"></p>
-        <div class="task-tools" id="topic-row">
-          <button type="button" class="linkbtn" id="swap">Different topic</button>
-          <button type="button" class="linkbtn" id="own-open" aria-expanded="false" aria-controls="own">My own topic</button>
-          <button type="button" class="linkbtn" id="words-open" aria-expanded="false" aria-controls="topic-words">Words for this topic</button>
-        </div>
-        <form class="own" id="own" hidden>
-          <input id="own-input" maxlength="80" placeholder="Type a topic, for example online gaming" aria-label="Your own topic">
-          <button class="btn quiet" type="submit">Use this topic</button>
-        </form>
-        <!-- Words for this topic: closed by default, so I try first. Filled when I open it. -->
-        <div class="topic-words" id="topic-words" hidden>
-          <ul class="word-list" id="word-list" aria-label="Words for this topic"></ul>
-          <p class="chip-status" id="words-status" role="status"></p>
-        </div>
-        <!-- Up to 2 phrases from my word bank to try in this task (optional). -->
-        <div class="try-use" id="try-use" hidden>
-          <p class="label">Try to use (optional, from your word bank)</p>
-          <ul class="chips" id="try-list"></ul>
-        </div>
-      </section>
-
-      <!-- The composer: the only white card on the page. -->
-      <section class="composer" id="composer" aria-labelledby="draft-label">
-        <label for="draft" class="composer-label" id="draft-label">Your writing</label>
-        <div class="writing">
-          <textarea id="draft" spellcheck="false"></textarea>
-          <div class="annotated" id="annotated" hidden></div>
-        </div>
-        <div class="composer-foot">
-          <span class="count" id="count"></span>
-          <div class="btns">
-            <button type="button" class="btn" id="check"></button>
+      <div class="write-step">
+        <section class="task-block" aria-labelledby="task-meta">
+          <p class="label" id="task-meta"></p>
+          <p class="task" id="task"></p>
+          <div class="task-tools" id="topic-row">
+            <button type="button" class="linkbtn" id="swap">Different topic</button>
+            <button type="button" class="linkbtn" id="own-open" aria-expanded="false" aria-controls="own">My own topic</button>
+            <button type="button" class="linkbtn" id="words-open" aria-expanded="false" aria-controls="topic-words">Words for this topic</button>
           </div>
-        </div>
-        <p class="form-message" id="message" role="status"></p>
-      </section>
+          <form class="own" id="own" hidden>
+            <input id="own-input" maxlength="80" placeholder="Type a topic, for example online gaming" aria-label="Your own topic">
+            <button class="btn quiet" type="submit">Use this topic</button>
+          </form>
+          <!-- Words for this topic: closed by default, so I try first. Filled when I open it. -->
+          <div class="topic-words" id="topic-words" hidden>
+            <ul class="word-list" id="word-list" aria-label="Words for this topic"></ul>
+            <p class="chip-status" id="words-status" role="status"></p>
+          </div>
+          <!-- Up to 2 phrases from my word bank to try in this task (optional). -->
+          <div class="try-use" id="try-use" hidden>
+            <p class="label">Try to use (optional, from your word bank)</p>
+            <ul class="chips" id="try-list"></ul>
+          </div>
+        </section>
+
+        <!-- The composer: my writing on lined paper, in the same card as the task. -->
+        <section class="composer" id="composer" aria-labelledby="draft-label">
+          <label for="draft" class="composer-label" id="draft-label">Your writing</label>
+          <div class="writing">
+            <textarea id="draft" spellcheck="false"></textarea>
+            <div class="annotated" id="annotated" hidden></div>
+          </div>
+          <div class="composer-foot">
+            <span class="count" id="count"></span>
+            <div class="btns">
+              <button type="button" class="btn" id="check"></button>
+            </div>
+          </div>
+          <p class="form-message" id="message" role="status"></p>
+        </section>
+      </div>
 
       <section class="feedback" id="verdict" aria-live="polite"></section>
     </main>

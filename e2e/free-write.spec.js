@@ -85,9 +85,9 @@ test("before you write: topic, question, ideas, plan, words, try to use and watc
 
   // The plan: 5 steps, each with its title, tip and frame.
   await expect(page.locator("#fw-plan-more summary")).toHaveText("Plan a C1 paragraph in 5 steps");
-  const wide = (page.viewportSize().width >= 900);
-  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", wide);
-  if (!wide) await page.locator("#fw-plan-more summary").click();
+  // It starts folded on every screen, so the page starts short.
+  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", false);
+  await page.locator("#fw-plan-more summary").click();
   await expect(page.locator("#fw-plan li")).toHaveCount(5);
   await expect(page.locator("#fw-plan li").first()).toHaveText(
     "Make your pointOpen with one sentence that takes a clear side. Every other sentence supports it.There are strong grounds for believing that ..."
