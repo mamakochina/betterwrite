@@ -107,10 +107,28 @@ test.describe("ledger page", () => {
     await expectNoSideScroll(page);
   });
 
-  test("bad import file shows an error", async ({ page }) => {
+  test("the cards: plain titles and summary, the one to work on first on top, right sentences apart, Other last", async ({ page }) => {
+    const rows = [
+      { pattern: "other", status: "Learning", errors: 9, opportunities: 9, correct: 0, avoided: 0, lastSeen: "2026-10-03T10:00:00Z", examples: ["Odd one."], exampleIsMistake: [true] },
+      { pattern: "missing_article", status: "Learning", errors: 1, opportunities: 1, correct: 0, avoided: 0, lastSeen: "2026-10-01T10:00:00Z", examples: ["She is teacher."], exampleIsMistake: [true] },
+      { pattern: "wrong_preposition", status: "Learning", errors: 3, opportunities: 4, correct: 1, avoided: 0, lastSeen: "2026-10-02T10:00:00Z", examples: ["It depends of you.", "It depends on you."], exampleIsMistake: [true, false] },
+    ];
+    await page.route("**/api/ledger", (route) => route.fulfill({ json: rows }));
     await page.goto("/ledger.html");
+    const cards = page.locator(".ledger-card");
+    await expect(cards.locator("h3")).toHaveText(["Fixed prepositions", "Articles (a, an, the)", "Other mistakes"]);
+    await expect(cards.first().locator(".ledger-first")).toHaveText("Work on this first");
+    await expect(cards.first().locator(".ledger-summary")).toHaveText(/^You made this mistake 3 times, last on 2 Oct.* You also got it right once\.$/);
+    await expect(cards.first().locator(".ledger-examples:not(.right) li")).toHaveText(["It depends of you."]);
+    await expect(cards.first().locator(".ledger-examples.right li")).toHaveText(["It depends on you."]);
+    await expect(cards.nth(2).locator(".practice")).toHaveCount(0);
+    await expectNoSideScroll(page);
+  });
+
+  test("the backup is on Settings now: a bad import file shows an error", async ({ page }) => {
+    await page.goto("/settings.html");
     await page.locator("#import-file").setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("not json") });
-    await expect(page.locator("#message")).toContainText("Import failed");
+    await expect(page.locator("#backup-message")).toContainText("Import failed");
   });
 
   test("ledger load failure shows a message", async ({ page }) => {

@@ -26,19 +26,12 @@
   </header>
   <main class="col page">
     <h1>My ledger</h1>
+    <p class="lead">The mistakes you make in your writing, grouped by kind. The one to work on first is at the top.</p>
 
-    <p id="empty" hidden>No mistakes saved yet. Submit an essay on the writing page first.</p>
+    <p id="empty" hidden>No mistakes saved yet. Check a task on Today or analyze a Free write first.</p>
     <div id="patterns"></div>
-
-    <section class="backup">
-    <h3>Backup</h3>
-    <p>
-      <a href="/api/export" download="betterwrite-ledger.json">Export JSON</a>
-      <label for="import-file">Import JSON:</label>
-      <input type="file" id="import-file" accept=".json,application/json">
-    </p>
-    </section>
     <p id="message"></p>
+    <!-- The backup (export and import) moved to Settings. -->
   </main>
 
   <script src="practice.js"></script>

@@ -12,6 +12,7 @@ const {
   pickTryToUse,
   todayWords,
   bankPage,
+  phraseSpans,
   checkTopicWords,
   OWNED_DAYS,
   MAX_TRY_TO_USE,
@@ -272,6 +273,8 @@ test("bankPage: my phrases with status and sentences, owned at the bottom, the c
   assert.deepStrictEqual(page.mine.map((e) => e.from), ["Word upgrade", "Words for online shopping", "Pack an idea into a noun phrase", "Careful claims"]);
   // Newest first, each sentence once.
   assert.deepStrictEqual(page.mine[1].uses.map((u) => [u.sentence, u.correct]), [["Impulse buying is common.", true], ["I do impulse buying.", false]]);
+  // Each sentence says where the phrase is, so the page highlights only the phrase.
+  assert.deepStrictEqual(page.mine[1].uses.map((u) => u.marks), [[{ start: 0, end: 14 }], [{ start: 5, end: 19 }]]);
   assert.deepStrictEqual(page.counts, { saved: 2, tried: 1, owned: 1 });
   assert.deepStrictEqual(page.mine.map((e) => e.correctDays), [0, 1, 0, 2]);
 
@@ -280,4 +283,14 @@ test("bankPage: my phrases with status and sentences, owned at the bottom, the c
   assert.strictEqual(hedging.name, "Careful claims");
   assert.deepStrictEqual(hedging.items.filter((i) => i.saved).map((i) => i.phrase), ["tend to"]);
   assert.strictEqual(page.core.flatMap((g) => g.items).length, coreWords.items.length);
+});
+
+test("phraseSpans: where the phrase is in a sentence, one span per part, [] when it is not there", () => {
+  const show = (phrase, sentence) => phraseSpans(phrase, sentence).map((m) => sentence.slice(m.start, m.end));
+  assert.deepStrictEqual(show("pose a threat / risk", "Plastic waste poses a threat to marine life."), ["poses a threat"]);
+  assert.deepStrictEqual(show("not only ... but also", "It is not only cheap but also fast."), ["not only", "but also"]);
+  assert.deepStrictEqual(show("Although ..., ...", "Although cars are useful, they pollute."), ["Although"]);
+  assert.deepStrictEqual(show("the growing reliance on ...", "The Growing reliance on apps is new."), ["Growing reliance on"]);
+  assert.deepStrictEqual(show("transforms", "Nothing changes here."), []);
+  assert.deepStrictEqual(show("tend to", ""), []);
 });

@@ -104,6 +104,28 @@ function findPhrase(phrase, text) {
   return null;
 }
 
+// Where the phrase is in one of my sentences, so the Word bank page can highlight only the
+// phrase (not the whole sentence): [{ start, end }] character positions, one per "..." part,
+// or [] when the phrase is not found. Same matching rules as findPhrase().
+function phraseSpans(phrase, sentence) {
+  const pattern = phrasePattern(phrase);
+  const text = String(sentence);
+  const tokens = [...text.toLowerCase().replace(/[’‘]/g, "'").matchAll(/[a-z]+(?:['-][a-z]+)*/g)];
+  const stems = tokens.map((t) => stem(t[0]));
+  if (pattern.length === 0) return [];
+  const spans = [];
+  let at = 0;
+  for (const part of pattern) {
+    const i = findPart(stems, part, at);
+    if (i === -1) return [];
+    const first = tokens[i];
+    const last = tokens[i + part.length - 1];
+    spans.push({ start: first.index, end: last.index + last[0].length });
+    at = i + part.length;
+  }
+  return spans;
+}
+
 // The saved phrases I used in a text: [{ id, phrase, sentence }], in the bank's order.
 // bank = [{ id, phrase, ... }].
 function findPhraseUses(bank, text) {
@@ -171,7 +193,9 @@ function bankPage(bank, curriculum, coreWords) {
   const mine = bank.map((e) => {
     const sentences = [];
     for (const use of [...e.uses].reverse()) {
-      if (!sentences.some((s) => s.sentence === use.sentence)) sentences.push({ sentence: use.sentence, correct: use.correct, date: use.date });
+      if (!sentences.some((s) => s.sentence === use.sentence)) {
+        sentences.push({ sentence: use.sentence, correct: use.correct, date: use.date, marks: phraseSpans(e.phrase, use.sentence) });
+      }
     }
     return {
       id: e.id,
@@ -234,6 +258,7 @@ module.exports = {
   wordsOf,
   findPart,
   findPhrase,
+  phraseSpans,
   findPhraseUses,
   phraseStatus,
   pickTryToUse,

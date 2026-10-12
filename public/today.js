@@ -29,8 +29,9 @@ const ACCURACY_NAME = "Correct English";
 const DEFAULT_MAX_TRIES = 3; // only used if the server does not say
 // The hint ladder's rungs, in order. The server makes one hint at a time.
 const HINT_NAMES = ["Locate", "Name it", "Another topic", "Partial frame"];
-// "Example and tips" starts open on wide screens and closed on phones.
-const WIDE_SCREEN = "(min-width: 900px)";
+// From this width the skill card sits beside my writing (style.css), and "When to use it,
+// example and tips" starts open. Keep the two numbers the same.
+const SIDE_BY_SIDE = "(min-width: 1100px)";
 
 // The state of the page. "page" is what GET /api/today sent.
 let page = null;
@@ -39,6 +40,9 @@ let taskId = null; // set after the first check: the topic is then locked
 let tries = 0; // checks of this task so far (the server counts; the page only shows it)
 let passed = false; // the task on screen is passed: no try line any more
 let fixesToRevise = []; // the last check's "What to fix" items, shown short while I revise
+// The last check of the task on screen: { text, items } (its "What to fix" list), so the next
+// check can say what I changed since then. Kept on this page only, not after a reload.
+let lastChecked = null;
 // A passed skill I picked from the ladder to practise (from the address: ?skill=<id>), or null.
 const practiceId = new URLSearchParams(window.location.search).get("skill");
 
@@ -118,6 +122,7 @@ function fillMarked(node, text, spans) {
     node.append(text.slice(at, span.start));
     const mark = make(span.tag || "mark", span.className, text.slice(span.start, span.end));
     if (span.keys) mark.dataset.k = span.keys.join(" ");
+    if (span.nums) mark.dataset.n = span.nums.join(","); // shown by style.css, not part of my text
     node.append(mark);
     if (span.n) node.append(make("sup", "n", String(span.n)));
     at = span.end;
@@ -412,9 +417,9 @@ function smallThings(result) {
   return Array.isArray(result.small_things) ? result.small_things : [];
 }
 
-// My text with the evidence marked: not-yet evidence gets a plum wavy underline, other issues
-// a dotted grey one. "Not yet" quotes are placed first, so they win when two quotes overlap;
-// an overlapping quote shares the mark that is already there.
+// My text with the evidence marked: not-yet evidence gets a pink wavy underline, other issues
+// a dotted blue one, each with its number in "What to fix". "Not yet" quotes are placed first,
+// so they win when two quotes overlap; an overlapping quote shares the mark (and adds its number).
 function drawAnnotated(text, items) {
   const spans = [];
   for (const item of items) {
@@ -422,8 +427,10 @@ function drawAnnotated(text, items) {
     if (!found) continue;
     const [start, end] = found;
     const overlap = spans.find((s) => start < s.end && end > s.start);
-    if (overlap) overlap.keys.push(item.key);
-    else spans.push({ start, end, className: item.kind, keys: [item.key] });
+    if (overlap) {
+      overlap.keys.push(item.key);
+      overlap.nums.push(item.n);
+    } else spans.push({ start, end, className: item.kind, keys: [item.key], nums: [item.n] });
   }
   spans.sort((a, b) => a.start - b.start);
   fillMarked(annotated, text, spans);
@@ -594,16 +601,40 @@ function drawFixList(items, quietLines = []) {
   return group;
 }
 
-// "✓ 3 of 4 points met", folded. Open: the met points with their short reason.
-function drawMetRow(points) {
+// "What you did well": the skill's met checklist points, open, so I see what to keep doing.
+function drawDidWell(points) {
+  const box = make("div", "did-well");
+  box.append(make("p", "label", "What you did well"));
+  const list = make("ul", "met-list");
+  for (const point of points) {
+    const li = make("li");
+    li.append(make("b", "", point.name + "."), " " + point.why);
+    list.append(li);
+  }
+  box.append(list);
+  return box;
+}
+
+// "✓ 3 of 4 points met". Folded: the met points not already shown in "What you did well"
+// (shownAbove), with their short reason. With none left, a plain line.
+function drawMetRow(points, shownAbove = []) {
   const met = points.filter((p) => p.met);
-  const row = make("details", "met-row");
-  const summary = make("summary");
+  const rest = met.filter((p) => !shownAbove.includes(p));
   const tick = make("span", "tick-mark", "✓");
   tick.setAttribute("aria-hidden", "true");
-  summary.append(tick, met.length + " of " + points.length + " points met", make("span", "chev", "Show"));
+  const countLine = met.length + " of " + points.length + " points met";
+  if (rest.length === 0) {
+    const row = make("div", "met-row");
+    const line = make("p", "met-line");
+    line.append(tick, countLine);
+    row.append(line);
+    return row;
+  }
+  const row = make("details", "met-row");
+  const summary = make("summary");
+  summary.append(tick, countLine, make("span", "chev", "Show"));
   const list = make("ul", "met-list");
-  for (const point of met) {
+  for (const point of rest) {
     const li = make("li");
     li.append(make("b", "", point.name + "."), " " + point.why);
     list.append(li);
@@ -831,9 +862,103 @@ async function reveal(revealButton, status) {
   }
 }
 
+// ---- What I changed since my last try (code, no AI) ----
+
+// The words of a text with where each one starts and ends. A punctuation mark counts as its
+// own word, so "town." and "towns." differ only in the word.
+function wordsOf(text) {
+  return [...text.matchAll(/[\p{L}\p{N}'’-]+|[^\s\p{L}\p{N}'’-]/gu)].map((m) => ({ word: m[0], start: m.index, end: m.index + m[0].length }));
+}
+
+// The places where two texts differ, word by word (the longest run of shared words is kept):
+// [{ a0, a1, b0, b1 }] = old words a0..a1 became new words b0..b1 (the end not included).
+function changedParts(oldWords, newWords) {
+  const n = oldWords.length;
+  const m = newWords.length;
+  const same = (i, j) => oldWords[i].word === newWords[j].word;
+  // common[i][j] = how many words both texts still share from word i (old) and word j (new) on.
+  const common = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      common[i][j] = same(i, j) ? common[i + 1][j + 1] + 1 : Math.max(common[i + 1][j], common[i][j + 1]);
+    }
+  }
+  const parts = [];
+  let i = 0;
+  let j = 0;
+  let open = null;
+  while (i < n || j < m) {
+    if (i < n && j < m && same(i, j)) {
+      if (open) parts.push(open);
+      open = null;
+      i++;
+      j++;
+      continue;
+    }
+    if (!open) open = { a0: i, a1: i, b0: j, b1: j };
+    if (j < m && (i === n || common[i][j + 1] >= common[i + 1][j])) open.b1 = ++j;
+    else open.a1 = ++i;
+  }
+  if (open) parts.push(open);
+  return parts;
+}
+
+// The words a quote covers in a text: [first, last + 1], or null.
+function wordRange(text, words, quote) {
+  const span = findSpan(text, quote);
+  if (!span) return null;
+  const inside = words.map((w, i) => (w.end > span[0] && w.start < span[1] ? i : -1)).filter((i) => i !== -1);
+  return inside.length ? [inside[0], inside[inside.length - 1] + 1] : null;
+}
+
+// For each item of my last check that quoted my words, what I changed there: { from, to, ok }.
+// ok = this check flags nothing in my new words there. Items I did not touch are left out.
+function changesSinceLastTry(previous, newText, newItems) {
+  const oldWords = wordsOf(previous.text);
+  const newWords = wordsOf(newText);
+  const parts = changedParts(oldWords, newWords);
+  const flagged = newItems.map((item) => wordRange(newText, newWords, item.quote)).filter(Boolean);
+  // The words from..to as they stand in the text (with their own spaces).
+  const words = (text, list, from, to) => (to > from ? text.slice(list[from].start, list[to - 1].end) : "");
+  const changes = [];
+  for (const item of previous.items) {
+    const range = item.quote && wordRange(previous.text, oldWords, item.quote);
+    if (!range) continue;
+    // A change touches the quote when it replaces words inside it, or adds words within it.
+    const touching = parts.filter((p) => (p.a0 < range[1] && p.a1 > range[0]) || (p.a0 === p.a1 && p.a0 > range[0] && p.a0 < range[1]));
+    if (touching.length === 0) continue;
+    const a0 = touching[0].a0;
+    const a1 = touching[touching.length - 1].a1;
+    const b0 = touching[0].b0;
+    const b1 = touching[touching.length - 1].b1;
+    const flaggedAgain = flagged.some(([s, e]) => (b1 > b0 ? s < b1 && e > b0 : s <= b0 && e >= b0));
+    const change = { from: words(previous.text, oldWords, a0, a1), to: words(newText, newWords, b0, b1), ok: !flaggedAgain };
+    if (!changes.some((c) => c.from === change.from && c.to === change.to)) changes.push(change);
+  }
+  return changes;
+}
+
+// "What you changed since try 1": each change, with "✓ Fixed" when this check is happy with it.
+function drawChanges(changes, tryNumber) {
+  const box = make("div", "changed");
+  box.append(make("p", "label", "What you changed since try " + tryNumber));
+  const list = make("ul", "changed-list");
+  for (const change of changes) {
+    const li = make("li", change.ok ? "ok" : "still");
+    if (change.from && change.to) li.append(make("q", "", change.from), " → ", make("q", "", change.to));
+    else if (change.to) li.append("Added ", make("q", "", change.to));
+    else li.append("Took out ", make("q", "", change.from));
+    li.append(make("span", "changed-mark", change.ok ? "✓ Fixed" : "Not right yet"));
+    list.append(li);
+  }
+  box.append(list);
+  return box;
+}
+
 // The feedback under the composer.
 // check = { passed, result, wordNote, secure, triesLeft, hintItem, c1Available }.
-function drawFeedback(check) {
+// previous = my last check of this task ({ text, items }), to show what I changed, or null.
+function drawFeedback(check, previous = null) {
   const result = check.result || {};
   const points = judgedPoints(result);
   for (const point of points) point.hints = point.key === "c-" + check.hintItem;
@@ -873,14 +998,24 @@ function drawFeedback(check) {
     ...points.filter((p) => !p.met && p.key === "topic"),
     ...blocking.map((t) => ({ key: "s-" + t.id, name: t.title, met: false, quote: "", why: "", fix: t.howToFix, example: "" })),
   ].map((item) => ({ ...item, needed: true }));
-  const fixList = [...toFix, ...others.map((item) => ({ ...item, needed: false }))];
+  const fixList = [...toFix, ...others.map((item) => ({ ...item, needed: false }))].map((item, i) => ({ ...item, n: i + 1 }));
   // Kept for "Revise my ...": only when another try follows.
   fixesToRevise = check.passed || lastTry ? [] : fixList;
+
+  // Before the fix list: what I changed since my last try, and what I did well.
+  if (previous) {
+    const changes = changesSinceLastTry(previous, draft.value, fixList);
+    if (changes.length > 0) feedback.append(drawChanges(changes, Math.max(1, tries - 1)));
+  }
+  const didWell = points.filter((p) => p.met && p.key.startsWith("c-") && p.key !== "c-" + ACCURACY_ID && p.why);
+  if (didWell.length > 0) feedback.append(drawDidWell(didWell));
+
   if (fixList.length > 0) feedback.append(drawFixList(fixList, quiet));
   else quiet.forEach((line) => feedback.append(make("p", "quiet-note", line)));
+  lastChecked = { text: draft.value, items: fixList };
 
-  // 4. The met points, folded into one row.
-  if (points.some((p) => p.met)) feedback.append(drawMetRow(points));
+  // 4. The met points in one row (the ones in "What you did well" are not repeated).
+  if (points.some((p) => p.met)) feedback.append(drawMetRow(points, didWell));
 
   // 5. What comes next.
   if (check.passed && practiceId) {
@@ -927,16 +1062,13 @@ function drawFeedback(check) {
     feedback.append(next);
   }
 
-  drawAnnotated(draft.value, [
-    ...points.filter((p) => !p.met).map((p) => ({ ...p, kind: "bad" })),
-    ...others.map((o) => ({ ...o, kind: "flag" })),
-  ]);
+  drawAnnotated(draft.value, fixList.map((item) => ({ ...item, kind: item.needed ? "bad" : "flag" })));
 }
 
 // Shows the checked state: my text with highlights in the composer, the feedback under it.
-function showChecked(check) {
+function showChecked(check, previous = null) {
   passed = Boolean(check.passed);
-  drawFeedback(check);
+  drawFeedback(check, previous);
   draft.hidden = true;
   annotated.hidden = false;
   el("check").hidden = true;
@@ -967,12 +1099,13 @@ el("check").addEventListener("click", async () => {
   const label = checkButton.textContent;
   checkButton.disabled = true;
   checkButton.textContent = "Checking...";
+  const previous = lastChecked;
   try {
     const check = await api("/api/today/check", { skillId: page.skill.id, topic, text, taskId, practice: page.kind === "practice" });
     taskId = check.taskId;
     tries = check.tries;
     drawTask(el("task").textContent);
-    showChecked(check);
+    showChecked(check, check.reused ? null : previous);
     // Same text as the last check: the server showed the saved result (no try used).
     if (check.reused) showMessage("Your text has not changed since the last check, so this is the same result. No try was used.");
     const box = feedback.querySelector(".verdict-box");
@@ -1035,6 +1168,7 @@ async function load() {
   tries = page.open ? page.open.tries : 0;
   passed = false;
   fixesToRevise = [];
+  lastChecked = null;
 
   const word = piece();
   const [min, max] = page.stage.words;
@@ -1045,7 +1179,8 @@ async function load() {
   document.body.dataset.stage = page.stage.stage;
 
   drawSkill();
-  el("skill-more").open = window.matchMedia(WIDE_SCREEN).matches;
+  // Open beside my writing on wide screens; folded on phones, so the writing box is on the first screen.
+  el("skill-more").open = window.matchMedia(SIDE_BY_SIDE).matches;
   closeTopicWords();
   wordsTopic = null;
   drawTask(page.taskText);

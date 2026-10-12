@@ -94,11 +94,16 @@ test("shows today's skill, the task with its topic, and the progress bar", async
   await expectNoSideScroll(page);
 });
 
-test("Example and tips starts open on wide screens and closed on phones", async ({ page }) => {
+test("When to use it, example and tips starts open beside my writing on wide screens and closed on phones", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: false }));
   await page.goto("/");
   await expect(page.locator("#skill-title")).not.toBeEmpty();
-  const wide = page.viewportSize().width >= 900;
+  const wide = page.viewportSize().width >= 1100; // SIDE_BY_SIDE in public/today.js
+  // On wide screens the writing box is on the first screen, beside the skill card.
+  if (wide) {
+    const box = await page.locator("#draft").boundingBox();
+    expect(box.y).toBeLessThan(page.viewportSize().height - 200);
+  }
   if (wide) await expect(page.locator("#skill-more")).toHaveAttribute("open", "");
   else await expect(page.locator("#skill-more")).not.toHaveAttribute("open", "");
 
@@ -144,6 +149,19 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   await expect(page.locator("#annotated")).toHaveText(TEXT);
   await expect(page.locator("#annotated mark.bad")).toHaveText("Online shopping");
   await expect(page.locator("#annotated mark.flag")).toHaveText("every town");
+  // Each underline carries the number of its item in "What to fix".
+  await expect(page.locator("#annotated mark.bad")).toHaveAttribute("data-n", "1");
+  await expect(page.locator("#annotated mark.flag")).toHaveAttribute("data-n", "2");
+
+  // What I did well is open, above the fix list: the met skill points (not accuracy or topic).
+  const didWell = page.locator(".did-well");
+  await expect(didWell.locator(".label")).toHaveText("What you did well");
+  await expect(didWell.locator("li")).toHaveText([
+    "Say what it causes or changes. You say what the idea has changed.",
+    "Keep it one clear sentence. One complete, easy sentence.",
+  ]);
+  // Nothing changed yet on a first try.
+  await expect(page.locator(".changed")).toHaveCount(0);
 
   // What to fix: one numbered list. The not-yet item comes first, tagged "Needed to pass",
   // and teaches the same way every time: my words, what to do, an example when I ask.
@@ -177,13 +195,12 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   await expect(other.getByRole("button", { name: "Show the right words" })).toHaveCount(0);
   await expect(page.locator("#verdict")).not.toContainText("Other");
 
-  // The met points are folded into one row.
+  // The other met points are folded into one row (the ones above are not repeated).
   const metRow = page.locator(".met-row");
   await expect(metRow.locator("summary")).toContainText("4 of 5 points met");
   await expect(metRow.locator(".met-list")).toBeHidden();
   await metRow.locator("summary").click();
-  await expect(metRow.locator(".met-list li")).toHaveCount(4);
-  await expect(metRow.locator(".met-list li").first()).toHaveText("Say what it causes or changes. You say what the idea has changed.");
+  await expect(metRow.locator(".met-list li b")).toHaveText(["Correct English.", "On topic."]);
 
   // The C1 version is not on the page yet; I can ask for it. The try line says what that means.
   await expect(page.locator(".c1-version")).toHaveCount(0);
@@ -213,10 +230,18 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   await expect(page.locator(".revise-fixes button")).toHaveCount(0);
   await expectNoSideScroll(page);
   await expect(page.locator("#count")).toContainText("Try 2 of 3");
+  await page.locator("#draft").fill("Online shopping destroys small shops in many towns.");
   await page.locator("#check").click();
   await expect(page.locator(".verdict-word")).toHaveText("Not yet");
   expect(sent[1].taskId).toBe("task-1");
   expect(sent[1].topic).toBe("online shopping");
+
+  // Code compares the two tries: only the words I changed, with a tick when nothing is flagged there.
+  const changed = page.locator(".changed");
+  await expect(changed.locator(".label")).toHaveText("What you changed since try 1");
+  await expect(changed.locator("li")).toHaveCount(1);
+  await expect(changed.locator("li q")).toHaveText(["every town", "many towns"]);
+  await expect(changed.locator(".changed-mark")).toHaveText("✓ Fixed");
 });
 
 test("off topic and small things stop the pass; a double space is only a quiet note", async ({ page }) => {

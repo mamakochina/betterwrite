@@ -35,18 +35,21 @@
 
     <p class="page-message" id="page-message" hidden></p>
 
-    <!-- One column, the same order on every screen: the skill (a yellow card), the task and my
-         writing (one card: the task on a blue band, then the lined paper), then the feedback. -->
+    <!-- The same order on every screen: the skill (a yellow card), the task and my writing (one
+         card: the task on a blue band, then the lined paper), then the feedback. From 1100px wide
+         the skill card is a column on the left, beside my writing and the feedback. -->
     <main class="today" id="grid" hidden>
       <section class="skill" id="skill" aria-labelledby="skill-title">
         <p class="label" id="kicker"></p>
         <h1 id="skill-title"></h1>
         <p class="cando" id="skill-cando"></p>
-        <!-- When this skill fits in my writing, on any topic (curriculum "whenToUse"). -->
-        <p class="when"><b>When to use it</b> <span id="skill-when"></span></p>
+        <!-- Folded on phones, so my task and the writing box are on the first screen. On wide
+             screens the skill card sits beside my writing and starts open (today.js). -->
         <details class="more" id="skill-more">
-          <summary>Example and tips</summary>
+          <summary>When to use it, example and tips</summary>
           <div class="more-body">
+            <!-- When this skill fits in my writing, on any topic (curriculum "whenToUse"). -->
+            <p class="when"><b>When to use it</b> <span id="skill-when"></span></p>
             <p class="model" id="model"></p>
             <p class="small" id="model-topic"></p>
             <p class="tip" id="tip"></p>

@@ -152,8 +152,17 @@ function savePracticeEvent(userId, { pattern, sentence, outcome, sessionId }) {
 }
 
 // Rows for the ledger page: errors, opportunities, last seen, status, examples.
+// Each row also gets "exampleIsMistake" (one true/false per example): the examples can
+// include a sentence where I got the pattern right, and the ledger page must not show that
+// one as a mistake.
 function getLedger(userId) {
-  return summarize(getEvents(userId), new Date());
+  const events = getEvents(userId);
+  return summarize(events, new Date()).map((row) => ({
+    ...row,
+    exampleIsMistake: row.examples.map((sentence) =>
+      events.some((e) => e.pattern === row.pattern && e.sentence === sentence && e.outcome === "error")
+    ),
+  }));
 }
 
 // Saved analyses, oldest first, for the progress page and the export.

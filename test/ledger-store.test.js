@@ -52,6 +52,7 @@ test("the ledger shows errors, opportunities and examples per pattern", () => {
   assert.strictEqual(discuss.opportunities, 2);
   assert.strictEqual(discuss.status, "Learning");
   assert.strictEqual(discuss.examples.length, 2);
+  assert.deepStrictEqual(discuss.exampleIsMistake, [true, true]);
 });
 
 test("other users' events are not mixed in", () => {
@@ -224,4 +225,13 @@ test("a task error makes later free-writing correct uses of that pattern count",
   saveTaskEvents(1, "task-1", { mistakes: [{ pattern: "discuss_about", sentence: "We discuss about it." }], correct_uses: [] });
   saveAnalysisEvents(1, { band: "solid B2", mistakes: [], correct_uses: [{ pattern: "discuss_about", sentence: "We discussed the plan." }] });
   assert.strictEqual(getLedger(1)[0].correct, 1);
+});
+
+test("the ledger says which example sentences are mistakes and which got the pattern right", () => {
+  clear();
+  saveTaskEvents(1, "task-1", { mistakes: [{ pattern: "discuss_about", sentence: "We discuss about it." }], correct_uses: [] });
+  saveAnalysisEvents(1, { band: "solid B2", mistakes: [], correct_uses: [{ pattern: "discuss_about", sentence: "We discussed the plan." }] });
+  const row = getLedger(1)[0];
+  assert.deepStrictEqual(row.examples, ["We discuss about it.", "We discussed the plan."]);
+  assert.deepStrictEqual(row.exampleIsMistake, [true, false]);
 });

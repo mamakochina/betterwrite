@@ -866,6 +866,43 @@ main.page > section.before {
   .before h2 { padding: 18px 18px 4px; }
   .before > .before-part { padding-inline: 18px; }
 }
+/* The folded help ("Ideas, skills and words for this topic"): its parts keep the card's
+   side padding, and the summary sits on a rule like the other parts. */
+.before details.before-help { margin: 0; border-top: 1px solid var(--rule); padding: 14px 24px 0; }
+.before details.before-help:not([open]) { padding-bottom: 20px; }
+.before-help > .before-part { padding-inline: 0; }
+.before-help > .before-part:first-of-type { border-top: 0; padding-top: 14px; }
+.before-help > .before-part:last-child { padding-bottom: 20px; }
+@media (max-width: 560px) {
+  .before details.before-help { padding-inline: 18px; }
+}
+/* My writing and its result, under "Before you write" (beside it on wide screens). */
+.write-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+/* Wide screens (1100px and up): "Before you write" is a column on the left, open, and stays
+   in view while I write; my writing and its result are the right column. before-write.js
+   opens the help at the same width. */
+@media (min-width: 1100px) {
+  .pg-write main.page {
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    column-gap: 24px;
+    row-gap: 20px;
+    align-items: start;
+  }
+  .pg-write main.page > h1,
+  .pg-write main.page > .lead,
+  .pg-write main.page > .band-check { grid-column: 1 / -1; }
+  .pg-write main.page > section.before {
+    grid-column: 1;
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+  .pg-write .write-main { grid-column: 2; }
+}
 .before-part { padding: 16px 0; border-top: 1px solid var(--rule); }
 .before-part:first-of-type { border-top: 0; padding-top: 8px; }
 .before .label { font-size: 13px; font-weight: 600; color: var(--pencil); margin: 0 0 6px; }
@@ -1053,15 +1090,80 @@ main.page > section.before {
   background: var(--g-tint);
 }
 
-.backup h3 { margin-top: 0; }
-
-.backup p {
+/* ---- My ledger: one card per pattern, the one to work on first at the top ---- */
+.pg-ledger #patterns { display: grid; gap: 16px; }
+.pg-ledger #patterns > .pattern { margin-top: 0; }
+.ledger-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin-bottom: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
+.ledger-card h3 { margin: 0; text-transform: none; }
+.ledger-first {
+  margin: 0 0 4px !important;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--p-strong);
+}
+.ledger-card .status { flex: none; margin-top: 2px; }
+.ledger-summary { color: var(--ink); margin: 8px 0 0 !important; }
+.ledger-label {
+  margin: 14px 0 6px !important;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pencil);
+}
+/* My sentences: slips of lined paper with a pink edge (pink: mistakes). */
+.pattern ul.ledger-examples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.ledger-examples li {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--p-hl);
+  border-radius: 0 10px 10px 0;
+  background: var(--paper);
+  font-family: var(--text);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.ledger-examples.right li { border-left-color: var(--g-hl); }
+.ledger-note { margin-top: 12px !important; font-size: 14px; color: var(--pencil); }
+/* "Other mistakes" is quieter: it has no lesson and goes last. */
+.ledger-card.other h3 { color: var(--pencil); }
+/* Lesson and practice: a quiet pill, like "Example and tips". */
+.ledger-card .practice { margin-top: 14px; }
+.ledger-card .practice > summary {
+  list-style: none;
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--p-strong);
+  background: var(--p-tint);
+}
+.ledger-card .practice > summary::-webkit-details-marker { display: none; }
+.ledger-card .practice[open] > summary { margin-bottom: 12px; }
+
+/* ---- Settings: Backup. The file input is hidden inside a button-like label. ---- */
+.backup-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.backup-btns .btn { padding: 8px 16px; font-size: 14px; text-decoration: none; }
+.file-btn { position: relative; display: inline-block; }
+.file-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.file-btn:focus-within { outline: 2px solid var(--pen); outline-offset: 2px; }
+#backup-message { margin-top: 12px; }
+#backup-message.ok { color: var(--met); }
 
 /* Lesson and quiz on the ledger page (parked) */
 .practice {
@@ -1346,6 +1448,32 @@ main.page > section.before {
 }
 .today > * { min-width: 0; }
 
+/* Wide screens (1100px and up): the skill card is a column on the left, beside my writing,
+   so the writing box is on the first screen and the skill stays in view while I write.
+   The task, my writing and the feedback are the right column. today.js opens "When to use
+   it, example and tips" at the same width (SIDE_BY_SIDE). */
+@media (min-width: 1100px) {
+  .pg-today > .col { max-width: 1120px; }
+  .pg-today > .col > :not(#ladder):not(.today) { max-width: 688px; margin-inline: auto; }
+  .today {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+  .today > .skill {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+  .today > .write-step { grid-column: 2; grid-row: 1; }
+  .today > .feedback { grid-column: 2; grid-row: 2; }
+  .today h1 { font-size: 26px; }
+}
+
 .today .label {
   font-size: 13px;
   color: var(--pencil);
@@ -1426,10 +1554,10 @@ main.page > section.before {
   -webkit-mask: var(--i-target) center / contain no-repeat;
   mask: var(--i-target) center / contain no-repeat;
 }
-/* "When to use it": a white strip inside the yellow skill card, so the moment to use the skill
-   is easy to spot. */
+/* "When to use it": a white strip at the top of "When to use it, example and tips", so the
+   moment to use the skill is easy to spot. */
 .skill .when {
-  margin: 12px 0 0;
+  margin: 0;
   padding: 10px 14px;
   border-radius: 12px;
   background: var(--sheet);
@@ -1437,10 +1565,8 @@ main.page > section.before {
 }
 .skill .when b {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--y-strong);
 }
 .skill .when:has(span:empty) { display: none; }
@@ -1681,6 +1807,25 @@ body[data-stage="5"] .annotated {
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
+/* The number of the "What to fix" item a mark belongs to, in a small dot after the words
+   (pink = needed to pass, blue = good to fix). Drawn by CSS, so it is not part of my text. */
+.annotated mark[data-n]::after {
+  content: attr(data-n);
+  display: inline-block;
+  min-width: 1.5em;
+  margin-left: 3px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5em;
+  text-align: center;
+  vertical-align: super;
+  text-decoration: none;
+}
+.annotated mark.bad[data-n]::after { background: var(--p-strong); color: var(--sheet); }
+.annotated mark.flag[data-n]::after { background: var(--b-tint); color: var(--b-strong); }
 .annotated mark.focus {
   background-image: none;
   background-color: var(--marker-soft);
@@ -1769,7 +1914,7 @@ body[data-stage="5"] .annotated {
 .need.flag { background: var(--b-tint); color: var(--b-strong); }
 .item-shows { display: flex; flex-wrap: wrap; }
 .item .example[hidden] { display: none; }
-.group > .label {
+.group > .label, .did-well > .label, .changed > .label {
   font-size: 15px !important;
   font-weight: 700;
   color: var(--ink) !important;
@@ -1908,6 +2053,33 @@ body[data-stage="5"] .annotated {
 }
 .hint-status, .reveal-status { margin: 6px 0 0; font-size: 13px; color: var(--pencil); }
 .hint-status:empty, .reveal-status:empty { display: none; }
+
+/* "What you changed since try 1" (blue) and "What you did well" (green): open cards
+   above "What to fix". */
+.changed, .did-well {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 16px 24px 12px;
+  border-top: 4px solid var(--b-hl);
+}
+.did-well { border-top-color: var(--g-hl); }
+.did-well .met-list { margin-top: 8px; }
+.changed-list { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 8px; }
+.changed-list li { overflow-wrap: anywhere; }
+.changed-list q { font-family: var(--text); }
+.changed-mark {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.changed-list .ok .changed-mark { background: var(--g-tint); color: var(--g-strong); }
+.changed-list .still .changed-mark { background: var(--p-tint); color: var(--p-strong); }
+.met-line { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; }
 
 /* The met points, folded into one row: a green card. */
 .met-row {
@@ -2187,17 +2359,30 @@ button.chip.saved:hover {
 .status-pill.tried { color: var(--y-strong); background: var(--y-tint); }
 .status-pill.owned { color: var(--g-strong); background: var(--g-tint); }
 .bank-uses { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+/* My sentences with a phrase: the mark is about the phrase only, so only the phrase is
+   highlighted (violet: words); the rest of the sentence is quieter. */
+.bank-uses { gap: 12px; margin-top: 12px; }
 .bank-uses li {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: 8px;
-  font-family: var(--text);
-  font-size: 15px;
+  gap: 4px;
   overflow-wrap: anywhere;
 }
-.use-mark { font-family: var(--ui); font-size: 12px; font-weight: 700; padding-top: 2px; }
+.use-mark { font-family: var(--ui); font-size: 12px; font-weight: 700; }
 .use-mark.ok { color: var(--met); }
 .use-mark.notyet { color: var(--notyet); }
+.use-sentence {
+  font-family: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--pencil);
+}
+.use-sentence mark {
+  color: var(--ink);
+  background: var(--v-tint);
+  box-shadow: inset 0 -2px 0 var(--v-under);
+  padding: 0 2px;
+  border-radius: 3px;
+}
 #mine-empty {
   padding: 16px 20px;
   border-radius: 14px;

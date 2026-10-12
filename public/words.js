@@ -37,12 +37,31 @@ function drawEntry(entry) {
     uses.setAttribute("aria-label", "Your sentences with " + entry.phrase);
     for (const use of entry.uses) {
       const li = make("li");
-      li.append(make("span", "use-mark " + (use.correct ? "ok" : "notyet"), use.correct ? "✓ Correct" : "Not yet"), make("span", "", use.sentence));
+      // The mark is about the phrase only: the rest of the sentence may still have mistakes,
+      // so it never says the whole sentence is correct.
+      li.append(
+        make("span", "use-mark " + (use.correct ? "ok" : "notyet"), use.correct ? "✓ Phrase used well" : "Phrase not right yet"),
+        drawSentence(use.sentence, use.marks || []),
+      );
       uses.append(li);
     }
     row.append(uses);
   }
   return row;
+}
+
+// One of my sentences, with only the phrase highlighted. marks = [{ start, end }] from the
+// server (phraseSpans() in word-bank.js); with no marks the sentence is shown as it is.
+function drawSentence(sentence, marks) {
+  const line = make("span", "use-sentence");
+  let at = 0;
+  for (const mark of marks) {
+    if (mark.start < at || mark.end > sentence.length) continue;
+    line.append(sentence.slice(at, mark.start), make("mark", "", sentence.slice(mark.start, mark.end)));
+    at = mark.end;
+  }
+  line.append(sentence.slice(at));
+  return line;
 }
 
 function drawMine(data) {

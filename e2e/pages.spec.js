@@ -27,7 +27,12 @@ const PAGES = [
   {
     name: "ledger page",
     path: "/ledger.html",
-    visible: ["h1", "#empty", "#import-file", ".site-header", "a[href='/api/export']"],
+    visible: ["h1", "#empty", ".site-header"],
+  },
+  {
+    name: "settings page",
+    path: "/settings.html",
+    visible: ["h1", "#import-file", ".site-header", "a[href='/api/export']"],
   },
   {
     name: "warm-up page",

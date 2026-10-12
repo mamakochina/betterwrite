@@ -87,6 +87,13 @@ test("before you write: topic, question, ideas, plan, words, try to use and watc
   await expect(page.locator("#fw-ideas li")).toHaveText(IDEAS["working from home"].angles);
   expect(asked.ideas).toEqual(["working from home"]);
 
+  // The rest of the help is open beside my writing on wide screens and folded on phones,
+  // so the writing box is near the top. One tap opens it.
+  const help = page.locator("#fw-help");
+  const wide = page.viewportSize().width >= 1100;
+  await expect(help).toHaveJSProperty("open", wide);
+  if (!wide) await help.locator("> summary").click();
+
   // Skills from Today: each skill with where it fits on this topic.
   const skills = page.locator("#fw-skills li");
   await expect(skills).toHaveCount(2);

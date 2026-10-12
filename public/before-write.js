@@ -193,6 +193,9 @@
       for (const key of data.saved) savedPhrases.add(key);
       drawPlan(data.plan);
       el("fw-plan-more").open = false; // folded on every screen, so the page starts short; one tap opens it
+      // The help is open where this card sits beside my writing (1100px and up, style.css),
+      // and folded on phones, so the writing box is near the top of the page.
+      el("fw-help").open = window.matchMedia("(min-width: 1100px)").matches;
       drawTryToUse(data.tryToUse);
       drawWatchOut(data.watchOut);
       setTopic(rememberedTopic() || data.topic);

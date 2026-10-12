@@ -30,7 +30,7 @@ const MINE = [
     id: 2, phrase: "pose a threat to", meaning: "be a possible danger to something", example: "Plastic waste poses a threat to marine life.",
     from: "Strong word partnerships", status: "tried", correctDays: 1,
     uses: [
-      { sentence: "The rapid growth of online shopping may pose a threat to small family shops.", correct: true, date: "2026-10-11T10:00:00.000Z" },
+      { sentence: "The rapid growth of online shopping may pose a threat to small family shops.", correct: true, date: "2026-10-11T10:00:00.000Z", marks: [{ start: 40, end: 56 }] },
       { sentence: "Online shopping pose a threat for small shops.", correct: false, date: "2026-10-10T10:00:00.000Z" },
     ],
   },
@@ -71,9 +71,11 @@ test("my phrases: meaning, example, where from, status and my own sentences, own
   await expect(tried).toContainText("Plastic waste poses a threat to marine life.");
   await expect(tried).toContainText("From: Strong word partnerships. Used correctly on 1 of 2 days.");
   await expect(tried.locator(".bank-uses li")).toHaveText([
-    "✓ CorrectThe rapid growth of online shopping may pose a threat to small family shops.",
-    "Not yetOnline shopping pose a threat for small shops.",
+    "✓ Phrase used wellThe rapid growth of online shopping may pose a threat to small family shops.",
+    "Phrase not right yetOnline shopping pose a threat for small shops.",
   ]);
+  // Only the phrase is highlighted: the mark is about the phrase, not the whole sentence.
+  await expect(tried.locator(".bank-uses mark").first()).toHaveText("pose a threat to");
   await expect(rows.nth(0)).toContainText("Not used yet.");
   await expect(rows.nth(2)).toContainText("Yours: used correctly on 2 different days.");
   await expectNoSideScroll(page);

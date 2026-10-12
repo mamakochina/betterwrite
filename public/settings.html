@@ -58,6 +58,18 @@
       <p class="cost-note" id="cost-note">Estimates, worked out from the price list in config.js. Task checks and Free write analyses count as checks.</p>
     </section>
 
+    <section aria-labelledby="backup-title">
+      <h2 id="backup-title">Backup</h2>
+      <p class="cost-note">Download your ledger and Free write bands as one file, or add them back from that file. Adding the same file twice changes nothing.</p>
+      <div class="btns backup-btns">
+        <a class="btn quiet" href="/api/export" download="betterwrite-ledger.json">Download a backup</a>
+        <label class="btn quiet file-btn">Add from a backup file
+          <input type="file" id="import-file" accept=".json,application/json">
+        </label>
+      </div>
+      <p id="backup-message" class="form-message" aria-live="polite"></p>
+    </section>
+
     <section aria-labelledby="reset-title">
       <h2 id="reset-title">Start fresh</h2>
       <p class="cost-note">Deletes your ladder progress, task writing, ledger, warm-ups, Free write bands, word bank and setup, so the app starts again like the first time. The AI cost log is kept. This cannot be undone.</p>
@@ -71,5 +83,6 @@
   <script src="profile-form.js"></script>
   <script src="costs.js"></script>
   <script src="reset.js"></script>
+  <script src="backup.js"></script>
 </body>
 </html>

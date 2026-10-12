@@ -52,9 +52,17 @@
       <div class="before-part" aria-live="polite">
         <p class="label">A question to answer</p>
         <p class="before-question" id="fw-question"></p>
+        <p class="chip-status" id="fw-ideas-status" role="status"></p>
+      </div>
+
+      <!-- The rest of the help: folded on phones, so the writing box is near the top; open on
+           wide screens, where this card is a column beside my writing (before-write.js). -->
+      <details class="more before-help" id="fw-help">
+        <summary>Ideas, skills and words for this topic</summary>
+
+      <div class="before-part">
         <p class="label">Ideas to get you thinking</p>
         <ul class="before-ideas" id="fw-ideas"></ul>
-        <p class="chip-status" id="fw-ideas-status" role="status"></p>
       </div>
 
       <!-- My newest skills from Today, each with where it fits on this topic. -->
@@ -87,7 +95,11 @@
         <p class="before-watch" id="fw-watch-what"></p>
         <p class="small" id="fw-watch-slip"></p>
       </div>
+      </details>
     </section>
+
+    <!-- My writing and its result: the right column on wide screens. -->
+    <div class="write-main">
 
     <label class="toggle">
       <input type="checkbox" id="warnings-toggle"> Quiet warnings (underlines after you pause)
@@ -119,6 +131,7 @@
       <h3>Top issues</h3>
       <ul id="issues"></ul>
     </section>
+    </div>
   </main>
 
   <script src="checks.js"></script>
