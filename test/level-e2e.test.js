@@ -10,7 +10,7 @@ const { checkPlacement, checkLevel } = require("../level-ai");
 const { placementSkills } = require("../placement");
 const { loadCurriculum } = require("../curriculum");
 const { MODEL } = require("../config");
-const { DAILY_CHECK_LIMIT } = require("../cost-guard");
+const { DAILY_CHECK_LIMIT, DAILY_LIMIT_ON } = require("../cost-guard");
 
 const { curriculum } = loadCurriculum();
 const SKILLS = curriculum.skills;
@@ -174,7 +174,7 @@ test("the progress page shows the placement band, then the level check band", as
   assert.deepStrictEqual(data.levels.map((l) => [l.band, l.kind]), [["solid B2", "placement"], ["high B2", "level_check"]]);
 });
 
-test("the daily check limit stops a level check before the AI is called", async () => {
+test("the daily check limit stops a level check before the AI is called", { skip: !DAILY_LIMIT_ON && "the daily limit is off" }, async () => {
   const insert = db.prepare("INSERT INTO ai_calls (user_id, purpose, model, input_tokens, output_tokens, cost_usd, success) VALUES (1, 'task_check', 'm', 1, 1, 0, 1)");
   for (let i = 0; i < DAILY_CHECK_LIMIT; i++) insert.run();
   const before = apiCalls;

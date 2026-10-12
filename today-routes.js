@@ -21,6 +21,8 @@ const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, ACCURACY_ID } = require("./ladder");
 const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, MAX_TRIES_PER_TASK } = require("./today");
+const { copyCheck } = require("./coach-copy");
+const { builtInWords } = require("./topic-words");
 const { saveAttempt, getAttempts, saveReveal, savePractice } = require("./task-store");
 const { getTaskHint } = require("./task-hint");
 const { getRewriteFeedback } = require("./task-rewrite");
@@ -30,7 +32,7 @@ const { LESSONS } = require("./practice");
 const { checkDailyLimit } = require("./cost-guard");
 const { squash } = require("./validate");
 const { findPhraseUses, todayWords } = require("./word-bank");
-const { getBank, savePhraseUses } = require("./word-bank-store");
+const { getBank, savePhraseUses, getOwnTopicWords } = require("./word-bank-store");
 
 const USER_ID = 1; // the only user until we add login
 
@@ -76,10 +78,19 @@ function changeTopic(body, curriculum) {
   return { topic, taskText: fillTask(skill, topic) };
 }
 
-// True when the text is a C1 version the coach wrote for one of my tries (spaces aside).
-function isCoachText(attempts, text) {
-  const mine = squash(text);
-  return attempts.some((a) => hasC1(a.result) && squash(a.result.c1_version.text) === mine);
+// Every phrase the app suggested to me, so the copy check leaves them out: the skill card's
+// useful language, the core word bank, the words for this topic, my saved phrases and the
+// word upgrades the checks gave me.
+function suggestedPhrases(content, skill, topic, attempts) {
+  const topicWords = builtInWords(content.topicWords, topic) || getOwnTopicWords(USER_ID, topic) || [];
+  const upgrades = attempts.flatMap((a) => (a.result && Array.isArray(a.result.word_upgrade) ? a.result.word_upgrade : []));
+  return [
+    ...skill.usefulLanguage,
+    ...content.coreWords.items.map((i) => i.phrase),
+    ...topicWords.map((w) => w.phrase),
+    ...getBank(USER_ID).map((e) => e.phrase),
+    ...upgrades.map((u) => u.to),
+  ].filter((p) => typeof p === "string");
 }
 
 // The answer to a check, from the tries saved so far. lastResult/lastPassed = the newest try.
@@ -107,7 +118,7 @@ function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, ex
 // No taskId = the first try of a new task. With a taskId = another try of that task,
 // which must keep the same skill and topic (the topic is locked once I check).
 // practice: true = a new task for a passed skill I picked from the ladder.
-async function check(body, curriculum, ai) {
+async function check(body, curriculum, ai, content) {
   const skill = findSkill(curriculum, body.skillId);
   const attempts = getAttempts(USER_ID);
   let taskId = body.taskId;
@@ -147,8 +158,9 @@ async function check(body, curriculum, ai) {
     }
   }
 
-  // A pass needs my own writing: a C1 version the coach wrote is never checked.
-  if (typeof body.text === "string" && isCoachText(attempts, body.text)) {
+  // A pass needs my own writing: a near-copy of a C1 version I have been shown is never
+  // checked (coach-copy.js). Refused before any AI call or save, so no try is used.
+  if (typeof body.text === "string" && copyCheck(attempts, body.text, suggestedPhrases(content, skill, topic, attempts)).copy) {
     throw new AnalysisError("That is the coach's C1 version. Write it in your own words.", 409);
   }
 
@@ -292,7 +304,7 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
       }
       const body = JSON.parse(await readBody(request));
       if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
-      sendJson(response, 200, await POST_ROUTES[urlPath](body, curriculum, ai));
+      sendJson(response, 200, await POST_ROUTES[urlPath](body, curriculum, ai, content));
     } catch (error) {
       if (error instanceof SyntaxError) {
         sendJson(response, 400, { error: "That request was not valid JSON." });

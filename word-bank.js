@@ -231,6 +231,8 @@ function checkTopicWords(answer) {
 module.exports = {
   phraseKey,
   phrasePattern,
+  wordsOf,
+  findPart,
   findPhrase,
   findPhraseUses,
   phraseStatus,

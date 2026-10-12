@@ -15,7 +15,7 @@ async function loadCosts() {
     const costs = await response.json();
     document.getElementById("cost-today").textContent = formatUsd(costs.todayUsd);
     document.getElementById("cost-month").textContent = formatUsd(costs.monthUsd);
-    document.getElementById("checks-today").textContent = costs.checksToday + " of " + costs.dailyLimit;
+    document.getElementById("checks-today").textContent = costs.dailyLimit === null ? costs.checksToday + " (no daily limit)" : costs.checksToday + " of " + costs.dailyLimit;
   } catch {
     document.getElementById("cost-note").textContent = "Could not load the costs. Check that the server is running, then reload the page.";
   }

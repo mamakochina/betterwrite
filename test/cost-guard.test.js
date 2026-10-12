@@ -5,7 +5,8 @@ process.env.BETTERWRITE_DB = ":memory:";
 const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
-const { checksToday, checkDailyLimit, costSummary, toSqliteTime, DAILY_CHECK_LIMIT } = require("../cost-guard");
+const { checksToday, checkDailyLimit, costSummary, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON } = require("../cost-guard");
+const LIMIT_SHOWN = DAILY_LIMIT_ON ? DAILY_CHECK_LIMIT : null;
 
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (2)"); // a second user, to check calls are not mixed
 
@@ -41,18 +42,20 @@ test("checks from yesterday (my local day) and from other users do not count", (
   assert.strictEqual(checksToday(1, NOW), 1);
 });
 
-test("the daily limit refuses the next check with a calm message", () => {
+test("the daily limit (when on) refuses the next check with a calm message", () => {
   clear();
   for (let i = 1; i < DAILY_CHECK_LIMIT; i++) logCall(new Date(2026, 9, 11, 8, 0, i));
-  assert.doesNotThrow(() => checkDailyLimit(1, NOW));
+  assert.doesNotThrow(() => checkDailyLimit(1, NOW, true));
   logCall(new Date(2026, 9, 11, 9, 0));
-  assert.throws(() => checkDailyLimit(1, NOW), (error) => {
+  // Off: nothing is refused.
+  assert.doesNotThrow(() => checkDailyLimit(1, NOW, false));
+  assert.throws(() => checkDailyLimit(1, NOW, true), (error) => {
     assert.strictEqual(error.status, 429);
     assert.match(error.message, /today's 20 checks/);
     return true;
   });
   // Tomorrow it works again.
-  assert.doesNotThrow(() => checkDailyLimit(1, new Date(2026, 9, 12, 8, 0)));
+  assert.doesNotThrow(() => checkDailyLimit(1, new Date(2026, 9, 12, 8, 0), true));
 });
 
 test("cost summary: today and this month, every call counts", () => {
@@ -66,10 +69,10 @@ test("cost summary: today and this month, every call counts", () => {
   assert.strictEqual(summary.todayUsd.toFixed(3), "0.025");
   assert.strictEqual(summary.monthUsd.toFixed(3), "0.775");
   assert.strictEqual(summary.checksToday, 1);
-  assert.strictEqual(summary.dailyLimit, DAILY_CHECK_LIMIT);
+  assert.strictEqual(summary.dailyLimit, LIMIT_SHOWN);
 });
 
 test("no calls at all: zero cost", () => {
   clear();
-  assert.deepStrictEqual(costSummary(1, NOW), { todayUsd: 0, monthUsd: 0, checksToday: 0, dailyLimit: DAILY_CHECK_LIMIT });
+  assert.deepStrictEqual(costSummary(1, NOW), { todayUsd: 0, monthUsd: 0, checksToday: 0, dailyLimit: LIMIT_SHOWN });
 });

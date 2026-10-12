@@ -8,6 +8,9 @@ const { AnalysisError } = require("./analyze");
 // and C1 level checks together.
 // Lower it for the SaaS plans later. Failed calls count too, because they are paid for as well.
 const DAILY_CHECK_LIMIT = 20;
+// Off for now (my request, 2026-10-12): no daily limit while I am the only user. The code stays
+// for the SaaS plans: set this to true to turn the limit back on.
+const DAILY_LIMIT_ON = false;
 const CHECK_PURPOSES = ["task_check", "essay_analysis", "task_rewrite", "placement_check", "level_check"];
 
 // ai_calls.created_at is SQLite's datetime('now'): UTC, as "YYYY-MM-DD HH:MM:SS".
@@ -33,8 +36,9 @@ function checksToday(userId, now = new Date()) {
 }
 
 // Call before a check. Throws a calm message (no AI call) once today's checks are used up.
-function checkDailyLimit(userId, now = new Date()) {
-  if (checksToday(userId, now) >= DAILY_CHECK_LIMIT) {
+// Does nothing while the limit is off (on = DAILY_LIMIT_ON; tests pass true).
+function checkDailyLimit(userId, now = new Date(), on = DAILY_LIMIT_ON) {
+  if (on && checksToday(userId, now) >= DAILY_CHECK_LIMIT) {
     throw new AnalysisError(
       "You have used today's " + DAILY_CHECK_LIMIT + " checks. Your writing stays here, so check it again tomorrow.",
       429
@@ -42,7 +46,7 @@ function checkDailyLimit(userId, now = new Date()) {
   }
 }
 
-// For the Settings page: { todayUsd, monthUsd, checksToday, dailyLimit }.
+// For the Settings page: { todayUsd, monthUsd, checksToday, dailyLimit } (dailyLimit null = off).
 // Every logged call counts, including test runs: this is what was spent.
 function costSummary(userId, now = new Date()) {
   const total = (since) =>
@@ -51,8 +55,8 @@ function costSummary(userId, now = new Date()) {
     todayUsd: total(startOfDay(now)),
     monthUsd: total(startOfMonth(now)),
     checksToday: checksToday(userId, now),
-    dailyLimit: DAILY_CHECK_LIMIT,
+    dailyLimit: DAILY_LIMIT_ON ? DAILY_CHECK_LIMIT : null,
   };
 }
 
-module.exports = { checksToday, checkDailyLimit, costSummary, toSqliteTime, DAILY_CHECK_LIMIT };
+module.exports = { checksToday, checkDailyLimit, costSummary, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON };

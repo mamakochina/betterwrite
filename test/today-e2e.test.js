@@ -9,7 +9,7 @@ const db = require("../db");
 const { server, ai } = require("../server");
 const { checkTask } = require("../task-check");
 const { TASK_MODEL } = require("../config");
-const { DAILY_CHECK_LIMIT } = require("../cost-guard");
+const { DAILY_CHECK_LIMIT, DAILY_LIMIT_ON } = require("../cost-guard");
 const { loadCurriculum } = require("../curriculum");
 
 const { curriculum } = loadCurriculum();
@@ -154,7 +154,7 @@ test("the same text again: the saved result comes back, with no AI call and no t
   assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_attempts").get().n, 1);
 });
 
-test("the daily limit: no AI call once today's checks are used, for tasks and Free write", async () => {
+test("the daily limit: no AI call once today's checks are used, for tasks and Free write", { skip: !DAILY_LIMIT_ON && "the daily limit is off" }, async () => {
   const insert = db.prepare("INSERT INTO ai_calls (user_id, purpose, model, input_tokens, output_tokens, cost_usd, success) VALUES (1, 'task_check', 'fake', 1, 1, 0, 1)");
   for (let i = 0; i < DAILY_CHECK_LIMIT; i++) insert.run();
   const callsBefore = apiCalls;
@@ -276,6 +276,11 @@ test("a reveal closes the task: no more checks or hints, and the skill comes bac
   const copied = await post("/api/today/check", { skillId: SKILL2.id, topic: next.data.topic, text: coachVersion(WEAK) });
   assert.strictEqual(copied.status, 409);
   assert.match(copied.data.error, /coach's C1 version/);
+  // A near-copy (one word changed) is refused too, and a refusal never uses a try.
+  const attemptsBefore = db.prepare("SELECT COUNT(*) AS n FROM task_attempts").get().n;
+  const nearCopy = await post("/api/today/check", { skillId: SKILL2.id, topic: next.data.topic, text: coachVersion(WEAK).replace("like", "love") });
+  assert.strictEqual(nearCopy.status, 409);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_attempts").get().n, attemptsBefore);
   assert.strictEqual(apiCalls, callsBefore);
 });
 
@@ -348,7 +353,7 @@ test("GET /api/costs: today's and this month's cost, and today's checks", async 
   assert.strictEqual(status, 200);
   const checks = db.prepare("SELECT COUNT(*) AS n FROM ai_calls WHERE purpose = 'task_check'").get().n;
   assert.strictEqual(data.checksToday, checks);
-  assert.strictEqual(data.dailyLimit, DAILY_CHECK_LIMIT);
+  assert.strictEqual(data.dailyLimit, DAILY_LIMIT_ON ? DAILY_CHECK_LIMIT : null);
   assert.ok(data.todayUsd > 0);
   assert.ok(data.monthUsd >= data.todayUsd);
 });
