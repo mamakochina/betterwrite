@@ -14,6 +14,10 @@ const { ACCURACY_ID } = require("./ladder");
 const { MAX_OTHER_ISSUES, MAX_C1_CHANGES, MAX_CORRECT_WORDS, PHRASE_USES } = require("./task-prompt");
 
 const MAX_UPGRADE_WORDS = 4; // the C1 word of a word upgrade is a word or a short phrase, never a sentence
+// A "not yet" quote of at most this many words points at one slip, so an other issue on the
+// same words is the same slip again. A longer quote (a whole sentence, when something is
+// missing) points at no slip in particular, so it never hides an other issue.
+const MAX_PINPOINT_WORDS = 8;
 
 // Small everyday words that do not count as "content words" when an example is compared
 // with my writing. Everything else of 3 letters or more counts.
@@ -163,6 +167,8 @@ function validateC1Version(c1, text) {
 // - An example that shares content words with my writing is removed (it must be on another topic).
 // - An other issue's "correct" (the right words, shown when I ask) is kept only when it is short
 //   and really different from the quote; otherwise it becomes "" and the page shows no button.
+// - An other issue about the same words as a short "not yet" quote is dropped: one slip is one
+//   item in "What to fix", never two.
 // - A broken C1 version is dropped (set to null): the check is still shown without it.
 // - Phrase uses are kept only for the word bank phrases code sent (bankPhrases), and the word
 //   upgrade only when its "from" is in my writing (missing lists become empty).
@@ -185,6 +191,11 @@ function tidyTaskCheck(result, text, bankPhrases = []) {
       clearExample(v, "verdicts[" + i + "]");
     }
   });
+  result.other_issues = result.other_issues.filter((issue, i) => {
+    const same = sameSlip(issue.quote, result.verdicts, text);
+    if (same) notes.push("other_issues[" + i + "] dropped, the same slip as " + same + ": " + JSON.stringify(issue.quote));
+    return !same;
+  });
   result.other_issues.forEach((issue, i) => {
     clearExample(issue, "other_issues[" + i + "]");
     issue.correct = tidyCorrect(issue, notes, "other_issues[" + i + "]");
@@ -199,6 +210,31 @@ function tidyTaskCheck(result, text, bankPhrases = []) {
   result.phrase_uses = tidyPhraseUses(result.phrase_uses, bankPhrases, notes);
   result.word_upgrade = tidyWordUpgrade(result.word_upgrade, text, notes);
   return notes;
+}
+
+// Which words of my text a quote covers: [first, last] word numbers, or null when not found.
+function wordRange(quote, text) {
+  const words = (t) => squash(String(t)).toLowerCase().match(/[a-z0-9]+(?:['’-][a-z0-9]+)*/g) || [];
+  const all = words(text);
+  const part = words(quote);
+  if (part.length === 0) return null;
+  for (let i = 0; i + part.length <= all.length; i++) {
+    if (part.every((w, j) => all[i + j] === w)) return [i, i + part.length - 1];
+  }
+  return null;
+}
+
+// The id of a "not yet" verdict whose short quote shares words with this quote, or null.
+function sameSlip(quote, verdicts, text) {
+  const mine = wordRange(quote, text);
+  if (!mine) return null;
+  for (const v of verdicts) {
+    if (v.verdict !== "not_yet") continue;
+    const theirs = wordRange(v.evidence, text);
+    if (!theirs || theirs[1] - theirs[0] + 1 > MAX_PINPOINT_WORDS) continue;
+    if (mine[0] <= theirs[1] && theirs[0] <= mine[1]) return v.id;
+  }
+  return null;
 }
 
 // The right words for an other issue: at most MAX_CORRECT_WORDS words, not the same as the quote.

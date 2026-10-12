@@ -562,3 +562,25 @@ test("cost counts cache writes at 1.25x and cache reads at 0.1x of the input pri
   assert.ok(Math.abs(workOutCost("claude-sonnet-5-5", 0, 0, 0, 1000000) - 0.2) < 1e-9);
   assert.strictEqual(workOutCost("no-such-model", 1, 1), null);
 });
+
+test("tidy: an other issue on the same words as a short not-yet quote is dropped (one slip, one item)", () => {
+  const issue = { pattern: "missing_article", title: "Missing small word", quote: "in a large city", explanation: "Test.", how_to_fix: "Add a word.", example: "" };
+  const answer = goodAnswer();
+  answer.verdicts[3] = notYet({ ...answer.verdicts[3], evidence: "Living in a large" }); // accuracy, 4 words
+  answer.other_issues = [issue, { ...issue, quote: "than they realise" }];
+  const notes = tidyTaskCheck(answer, text);
+  assert.deepStrictEqual(answer.other_issues.map((i) => i.quote), ["than they realise"]);
+  assert.ok(notes.some((n) => n.includes("the same slip as accuracy")));
+
+  // A long "not yet" quote (a whole sentence) points at no slip in particular: nothing is dropped.
+  const long = goodAnswer();
+  long.verdicts[0] = notYet({ ...long.verdicts[0], evidence: text });
+  long.other_issues = [issue];
+  tidyTaskCheck(long, text);
+  assert.strictEqual(long.other_issues.length, 1);
+});
+
+test("the prompt asks for each slip to be reported once", () => {
+  const system = buildTaskSystemPrompt(curriculum, skill, stage);
+  assert.ok(system.includes("Report each slip ONCE"));
+});

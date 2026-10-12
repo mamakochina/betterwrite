@@ -38,6 +38,7 @@ let topic = "";
 let taskId = null; // set after the first check: the topic is then locked
 let tries = 0; // checks of this task so far (the server counts; the page only shows it)
 let passed = false; // the task on screen is passed: no try line any more
+let fixesToRevise = []; // the last check's "What to fix" items, shown short while I revise
 // A passed skill I picked from the ladder to practise (from the address: ?skill=<id>), or null.
 const practiceId = new URLSearchParams(window.location.search).get("skill");
 
@@ -437,7 +438,8 @@ function link(key, on) {
 
 // The hint ladder under one item: "Get a hint", then "Next hint", one rung at a time.
 // The server picks the item and words the hint; the hint is added as plain text.
-function drawHints(body) {
+function drawHints(body, item) {
+  item.shownHints = [];
   const list = make("ol", "hints");
   const hintButton = button("Get a hint", "hint-btn");
   const status = make("p", "hint-status");
@@ -453,8 +455,10 @@ function drawHints(body) {
       const data = await api("/api/today/hint", { taskId, rung });
       const hint = make("li");
       hint.tabIndex = -1;
-      hint.append(make("span", "hint-label", "Hint " + data.rung + " of " + HINT_NAMES.length + ": " + HINT_NAMES[data.rung - 1]), data.hint);
+      const rungName = "Hint " + data.rung + " of " + HINT_NAMES.length + ": " + HINT_NAMES[data.rung - 1];
+      hint.append(make("span", "hint-label", rungName), data.hint);
       list.append(hint);
+      item.shownHints.push({ label: rungName, text: data.hint });
       rung = data.rung + 1;
       hintButton.textContent = "Next hint";
       if (data.lastRung) {
@@ -485,28 +489,65 @@ function drawItem(list, item) {
   const head = make("div", "item-head");
   head.append(make("h3", "", item.name), make("span", "need " + kind, item.needed ? "Needed to pass" : "Good to fix"));
   body.append(head);
-  if (item.quote && !item.met) {
-    const yours = make("p", "yours");
-    yours.append(make("span", "", "In your text: "), make("q", "", item.quote));
-    body.append(yours);
-  }
+  if (item.quote && !item.met) body.append(yoursLine(item.quote));
   if (item.why) body.append(make("p", "why", item.why));
-  if (item.fix) {
-    const fix = make("p", "fix");
-    fix.append(make("b", "", "What to do:"), " " + item.fix);
-    body.append(fix);
-  }
+  if (item.fix) body.append(fixLine(item.fix));
   const shows = make("div", "item-shows");
   body.append(shows);
   if (item.example) drawExample(shows, body, item.example);
   if (item.correct) drawRightWords(shows, body, item.correct);
   if (shows.childElementCount === 0) shows.remove();
-  if (item.hints) drawHints(body);
+  if (item.hints) drawHints(body, item);
   node.append(mark, body);
   for (const [type, on] of [["mouseenter", true], ["mouseleave", false], ["focusin", true], ["focusout", false]]) {
     node.addEventListener(type, () => link(item.key, on));
   }
   list.append(node);
+}
+
+// "In your text: ..." and "What to do: ...", the same in "What to fix" and while I revise.
+function yoursLine(quote) {
+  const yours = make("p", "yours");
+  yours.append(make("span", "", "In your text: "), make("q", "", quote));
+  return yours;
+}
+
+function fixLine(text) {
+  const fix = make("p", "fix");
+  fix.append(make("b", "", "What to do:"), " " + text);
+  return fix;
+}
+
+// While I revise, under the writing box: the last check's "What to fix", short (the same
+// numbers, my words, what to do and the hints I got), so I do not have to remember it.
+// No examples and no buttons: the full list comes back with the next check.
+function drawReviseFixes(items) {
+  const group = make("div", "group group-fix revise-fixes");
+  group.append(make("p", "label", "Fix these while you revise"));
+  const list = make("ul", "items");
+  for (const item of items) {
+    const kind = item.needed ? "bad" : "flag";
+    const node = make("li", "item item-" + kind);
+    const mark = make("span", "dot " + kind);
+    mark.setAttribute("aria-hidden", "true");
+    const body = make("div");
+    body.append(make("h3", "", item.name));
+    if (item.quote) body.append(yoursLine(item.quote));
+    if (item.fix) body.append(fixLine(item.fix));
+    if (item.shownHints && item.shownHints.length > 0) {
+      const hints = make("ol", "hints");
+      for (const hint of item.shownHints) {
+        const line = make("li");
+        line.append(make("span", "hint-label", hint.label), hint.text);
+        hints.append(line);
+      }
+      body.append(hints);
+    }
+    node.append(mark, body);
+    list.append(node);
+  }
+  group.append(list);
+  return group;
 }
 
 // A small button that shows one more thing at the end of the item, only when I ask (I try
@@ -833,6 +874,8 @@ function drawFeedback(check) {
     ...blocking.map((t) => ({ key: "s-" + t.id, name: t.title, met: false, quote: "", why: "", fix: t.howToFix, example: "" })),
   ].map((item) => ({ ...item, needed: true }));
   const fixList = [...toFix, ...others.map((item) => ({ ...item, needed: false }))];
+  // Kept for "Revise my ...": only when another try follows.
+  fixesToRevise = check.passed || lastTry ? [] : fixList;
   if (fixList.length > 0) feedback.append(drawFixList(fixList, quiet));
   else quiet.forEach((line) => feedback.append(make("p", "quiet-note", line)));
 
@@ -901,9 +944,10 @@ function showChecked(check) {
   updateCount();
 }
 
-// Back to writing, with my text kept, to fix it myself.
+// Back to writing, with my text kept, to fix it myself. The last check's fixes stay in view.
 function showWriting() {
   feedback.textContent = "";
+  if (fixesToRevise.length > 0) feedback.append(drawReviseFixes(fixesToRevise));
   annotated.hidden = true;
   draft.hidden = false;
   el("check").hidden = false;
@@ -990,6 +1034,7 @@ async function load() {
   taskId = page.open ? page.open.taskId : null;
   tries = page.open ? page.open.tries : 0;
   passed = false;
+  fixesToRevise = [];
 
   const word = piece();
   const [min, max] = page.stage.words;

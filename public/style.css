@@ -1868,6 +1868,9 @@ body[data-stage="5"] .annotated {
   overflow-wrap: anywhere;
 }
 .hint-label { display: block; font-size: 12px; font-weight: 700; color: var(--y-strong); }
+/* While I revise: the last check's fixes, short, under the writing box. */
+.revise-fixes .item { padding: 10px 0; }
+.revise-fixes .item .fix { margin-top: 6px; padding: 6px 12px; }
 .hint-btn, .words-btn {
   display: inline-flex;
   align-items: center;

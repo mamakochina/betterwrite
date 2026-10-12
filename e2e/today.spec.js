@@ -202,9 +202,16 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   await expectNoSideScroll(page);
 
   // Revise: my text comes back to edit, and the next check keeps the same task and topic.
+  // The fix list stays under the writing box, short: same items, no buttons.
+  const names = await page.locator(".group-fix .item h3").allTextContents();
   await page.getByRole("button", { name: "Revise my sentence" }).click();
   await expect(page.locator("#draft")).toHaveValue(TEXT);
-  await expect(page.locator("#verdict")).toBeEmpty();
+  await expect(page.locator(".verdict-box")).toHaveCount(0);
+  await expect(page.locator(".revise-fixes .label")).toHaveText("Fix these while you revise");
+  await expect(page.locator(".revise-fixes .item h3")).toHaveText(names);
+  await expect(page.locator(".revise-fixes .fix").first()).toContainText("What to do:");
+  await expect(page.locator(".revise-fixes button")).toHaveCount(0);
+  await expectNoSideScroll(page);
   await expect(page.locator("#count")).toContainText("Try 2 of 3");
   await page.locator("#check").click();
   await expect(page.locator(".verdict-word")).toHaveText("Not yet");
@@ -367,9 +374,11 @@ test("hint ladder: one rung at a time under the first item, and the try counter"
   expect(sent).toEqual([1, 2, 3, 4].map((rung) => ({ taskId: "task-1", rung })));
   await expectNoSideScroll(page);
 
-  // Revising shows which try I am writing.
+  // Revising shows which try I am writing, and keeps the hints I got next to the writing box.
   await page.getByRole("button", { name: "Revise my sentence" }).click();
   await expect(page.locator("#count")).toContainText("Try 2 of 3");
+  await expect(page.locator(".revise-fixes .hints li")).toHaveCount(4);
+  await expect(page.locator(".revise-fixes .hint-label").first()).toHaveText("Hint 1 of 4: Locate");
 });
 
 test("a failed hint shows the server's message and keeps the button", async ({ page }) => {
