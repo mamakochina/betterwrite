@@ -135,6 +135,23 @@ test("empty writing is not sent", async ({ page }) => {
   expect(sent).toHaveLength(0);
 });
 
+test("while the check runs, a calm line says how long it takes, and it goes away after", async ({ page }) => {
+  let answer;
+  const answered = new Promise((resolve) => (answer = resolve));
+  await setUp(page, checkAnswer({ passed: true }));
+  await page.route("**/api/today/check", async (route) => {
+    await answered; // hold the check until the line has been seen
+    await route.fallback();
+  });
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator("#message")).toHaveText("Reading your sentence… this usually takes 20 to 30 seconds.");
+  answer();
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator("#message")).toHaveText("");
+});
+
 test("not yet: one What to fix list, points met, highlights, then revise my own text", async ({ page }) => {
   const sent = await setUp(page, checkAnswer({ passed: false }));
   await page.goto("/");

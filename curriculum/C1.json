@@ -110,7 +110,7 @@
         "text": "The sudden arrival of rental e-scooters in European cities has forced local councils to rethink how pavement space is shared.",
         "highlight": ["The sudden arrival of rental e-scooters", "has forced"]
       },
-      "task": "Write ONE sentence about {topic}. Turn an idea into a noun phrase and say what it has caused or changed.",
+      "task": "Write ONE sentence about {topic}. Make an action into a thing (like 'the rise in prices' instead of 'prices rose') and say what it has caused or changed.",
       "topics": [
         "online shopping",
         "working from home",
@@ -262,7 +262,7 @@
         "text": "Squeezed by supermarket prices, many small farms have started selling directly to customers at weekend markets.",
         "highlight": ["Squeezed by supermarket prices"]
       },
-      "task": "Write ONE sentence about {topic} that starts with (or includes) a participle clause.",
+      "task": "Write ONE sentence about {topic} that starts with (or includes) an -ing or -ed phrase that adds a reason or background (like 'Faced with rising costs, ...').",
       "topics": [
         "young people leaving the countryside",
         "an old factory turned into a museum",
@@ -313,7 +313,7 @@
         "text": "Single-use packaging poses a growing threat to marine wildlife, and consumers are increasingly demanding alternatives.",
         "highlight": ["poses a growing threat", "increasingly demanding alternatives"]
       },
-      "task": "Write ONE sentence about {topic} with precise words and at least one strong collocation. Do not use good, bad, big, thing, very or a lot.",
+      "task": "Write ONE sentence about {topic} with precise words and at least one strong word pair (words that naturally go together, like 'raise awareness'). Do not use good, bad, big, thing, very or a lot.",
       "topics": [
         "air pollution",
         "the cost of housing",
@@ -357,7 +357,7 @@
         {
           "id": "focus",
           "name": "Put the key idea in focus",
-          "text": "The emphasised part is the most important idea in the sentence."
+          "text": "The emphasised part is the most important idea in the sentence, and the emphasis comes from the word order, not from intensifiers such as 'very', 'really' or 'so' (one of these used to make a word stronger, anywhere in the sentence, is not_yet)."
         }
       ],
       "model": {
@@ -365,7 +365,7 @@
         "text": "What most beginner cooks underestimate is how much time careful preparation saves later.",
         "highlight": ["What most beginner cooks underestimate is"]
       },
-      "task": "Write ONE sentence about {topic} that uses a cleft sentence or inversion to emphasise the key point.",
+      "task": "Write ONE sentence about {topic} that puts your key point in the spotlight: start with 'What ...', 'It is ... that ...' or 'Never / Rarely ...' (like 'Never have I ...').",
       "topics": [
         "learning a musical instrument",
         "moving to a new country",

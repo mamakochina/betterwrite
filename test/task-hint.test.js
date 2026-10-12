@@ -3,7 +3,7 @@ process.env.BETTERWRITE_DB = ":memory:";
 
 const test = require("node:test");
 const assert = require("node:assert");
-const { getTaskHint } = require("../task-hint");
+const { getTaskHint, firstRung } = require("../task-hint");
 const { LAST_RUNG } = require("../guided-fix");
 
 const WRITING = "Online shopping destroys small shops in every town. People buy everything on their phones now.";
@@ -79,4 +79,17 @@ test("a bad rung is refused without calling the AI", async () => {
     await assert.rejects(getTaskHint(ai, item, rung), (error) => error.status === 400);
     assert.strictEqual(ai.calls.length, 0);
   }
+});
+
+test("the hints start at rung 2 when the reason already quotes my words", () => {
+  assert.strictEqual(firstRung("Look at the verb after 'guitar'.", "I play the guitar every day."), 2);
+  assert.strictEqual(firstRung("The word “guitar” needs a different verb.", "I play the guitar."), 2);
+  assert.strictEqual(firstRung("The subject is a simple noun.", WRITING), 1);
+  assert.strictEqual(firstRung("You don't soften it.", "I don't know."), 1, "an apostrophe is not a quote");
+  assert.strictEqual(firstRung("You used 'banana' here.", WRITING), 1, "the quoted words must be in my writing");
+});
+
+test("a grammar word in a hint is swapped for plain words", async () => {
+  const result = await getTaskHint(fakeAi({ hint: "Look at the clause at the start." }), item, 1);
+  assert.strictEqual(result.hint, "Look at the part of the sentence at the start.");
 });

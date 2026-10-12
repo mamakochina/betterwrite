@@ -1,0 +1,7 @@
+{
+  "skill": "c1-emphasis",
+  "topic": "learning a musical instrument",
+  "expect": ["focus"],
+  "why": "The 'What ... is' pattern is built correctly, but 'really' does the emphasising too, which the skill's goal rules out.",
+  "text": "What really surprised me about learning the guitar was how much patience it takes."
+}

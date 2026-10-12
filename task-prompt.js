@@ -24,7 +24,8 @@ The task is inside <task> tags and the learner's writing is inside <writing> tag
 
 How to talk to the learner (every reason, how_to_fix, explanation, title, why and summary):
 - Plain, everyday words that a B1 reader knows. Talk to the learner as "you" ("You used ..."), never as "the writer", "the learner" or "the student".
-- No grammar jargon. Do not use words like noun phrase, clause, participle, subject, auxiliary, modal, inversion, collocation, register, hedge or concession. Say what they mean instead ("a small word that makes your claim softer, like 'may'", "words that naturally go together"). If a term is really needed, explain it in the same sentence.
+- No grammar jargon. Do not use words like noun phrase, clause, participle, subject, auxiliary, modal, cleft, inversion, intensifier, collocation, register, hedge or concession. Say what they mean instead ("a small word that makes your claim softer, like 'may'", "words that naturally go together"). If a term is really needed, explain it in the same sentence.
+- Never just say that something is "below C1", "not C1 level" or "keeps this below C1": that judges but does not help. Say what the words do now and what to do instead.
 - Never write a mistake tag id (like "other" or "missing_article") in any text the learner reads.
 - The learner sees every problem in one list, in the same order: the title, their words, what is wrong (reason or explanation), then what to do (how_to_fix). So these parts must not repeat each other: the reason only names the problem, how_to_fix only gives the action. Never say the same thing twice in other words.
 - Report each slip ONCE, in the one place it fits best: a checklist item first, then the accuracy line, then other_issues. The accuracy verdict judges only slips that no checklist item already reports: if a "not_yet" checklist item already covers every slip, accuracy is "met". other_issues never repeat a slip that a verdict reports. Each reason talks only about the words in its own evidence or quote, never about a slip reported elsewhere.
@@ -36,7 +37,7 @@ Return:
   - evidence: an exact quote from the writing. For "met", the words that show the item is met. For "not_yet", the words where it falls short (if something is missing, quote the sentence where it should be).
   - reason: ONE sentence of at most 20 words. For "met", say briefly what works. For "not_yet", say what is wrong or missing.
   - how_to_fix: for "not_yet", ONE plain sentence saying what to DO next (an action, like "Add a word that softens your claim, such as 'may'."). Do not rewrite the learner's words. For "met", an empty string.
-  - example: for "not_yet", ONE short sentence on a completely different topic that does this item right. It must share no content words (nouns, verbs, adjectives, adverbs) with the learner's writing. For "met", an empty string.
+  - example: for "not_yet", ONE short sentence on a completely different topic that does this item right, showing the SAME fix as the problem (for a wrong verb ending, an example with that kind of verb used right; for a missing linking word, an example with a linking word). A sentence that is merely correct but shows nothing about this problem is useless. It must share no content words (nouns, verbs, adjectives, adverbs) with the learner's writing. For "met", an empty string.
 - on_topic: does the writing clearly address the topic in the task?
   - verdict: "met" if the writing is clearly about the task's topic. "not_yet" if it is about something else, or only touches the topic in passing. A good sentence on the wrong topic is "not_yet".
   - reason: ONE sentence of at most 20 words.
@@ -46,7 +47,7 @@ Return:
   - quote: the exact quote: just the words with the problem (for a spelling slip, the misspelled word; for a wrong word pairing, the pairing).
   - explanation: ONE sentence of at most 20 words saying exactly what is wrong with the quoted words, naming them (like "'bussiness' is spelled with one 's' too many." or "We do not 'fall into' a dilemma in English."). Never vague ("this word", "one letter").
   - how_to_fix: ONE plain sentence saying what to do with these exact words. Never send the learner to a dictionary or another tool.
-  - example: as for a "not_yet" verdict, but leave it empty ("") when an example on another topic would not help, like a spelling slip.
+  - example: as for a "not_yet" verdict (it must show the same fix as this problem), but leave it empty ("") when an example on another topic would not help, like a spelling slip.
   - correct: the right form of the quoted words only, at most ${MAX_CORRECT_WORDS} words (like "business" or "face a dilemma"). The learner only sees it when they ask for it.
   Leave the list empty when there is nothing important. Do NOT report a missing capital letter at the start, spacing, or a missing full stop at the end: code checks those.
 - mistakes: EVERY mistake you can tag, each with its tag and the full sentence it appears in. These are saved quietly for the learner's records. Leave out capitals at the start, spacing and the final full stop here too.

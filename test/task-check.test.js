@@ -337,6 +337,21 @@ test("tidy: drops a broken C1 version, clears met fixes, removes examples on my 
   assert.strictEqual(notes.length, 2);
 });
 
+test("tidy: grammar words in the texts I read are swapped for plain words", () => {
+  const answer = goodAnswer();
+  answer.verdicts[1] = { ...notYet(answer.verdicts[1]), reason: "There is no modal verb." };
+  answer.other_issues = [{ pattern: "collocation_error", title: "Wrong collocation", quote: "make people", explanation: "This collocation is odd.", how_to_fix: "Pick another verb.", example: "", correct: "lead people" }];
+  answer.summary = "The inversion works.";
+  answer.c1_version.changes[0].why = "A participle clause would be smoother.";
+  const notes = tidyTaskCheck(answer, text);
+  assert.strictEqual(answer.verdicts[1].reason, "There is no word like 'may' or 'could'.");
+  assert.strictEqual(answer.other_issues[0].title, "Wrong word pair");
+  assert.strictEqual(answer.other_issues[0].explanation, "This word pair is odd.");
+  assert.strictEqual(answer.summary, "The swapped word order works.");
+  assert.strictEqual(answer.c1_version.changes[0].why, "An -ing or -ed phrase would be smoother.");
+  assert.strictEqual(notes.length, 5);
+});
+
 test("tidy: phrase uses are kept only for phrases code sent, once each, with a known use", () => {
   const answer = goodAnswer();
   answer.phrase_uses = [

@@ -24,7 +24,7 @@ const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSee
 const { copyCheck } = require("./coach-copy");
 const { builtInWords } = require("./topic-words");
 const { saveAttempt, getAttempts, saveReveal, savePractice } = require("./task-store");
-const { getTaskHint } = require("./task-hint");
+const { getTaskHint, firstRung } = require("./task-hint");
 const { getRewriteFeedback } = require("./task-rewrite");
 const { saveTaskEvents, getEvents } = require("./ledger-store");
 const { pickGrammarFix } = require("./grammar-fix");
@@ -220,7 +220,9 @@ async function hint(body, curriculum, ai) {
   const verdict = last.result.verdicts.find((v) => v.id === itemId);
   const point = itemId === ACCURACY_ID ? curriculum.accuracy : skill.checklist.find((i) => i.id === itemId).text;
   const item = { skillTitle: skill.title, point, evidence: verdict.evidence, reason: verdict.reason, writing: last.text, topic: last.topic };
-  return { ...(await getTaskHint(ai.askModel, item, body.rung)), itemId };
+  // The first hint skips "Locate" when the reason already names my words (firstRung()).
+  const rung = body.rung === 1 ? firstRung(verdict.reason, last.text) : body.rung;
+  return { ...(await getTaskHint(ai.askModel, item, rung)), itemId };
 }
 
 // POST /api/today/reveal { taskId } -> { taskId, c1Version, closed }

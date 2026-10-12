@@ -1,0 +1,7 @@
+{
+  "skill": "c1-emphasis",
+  "topic": "public transport",
+  "expect": "pass",
+  "why": "A 'What ... is' pattern puts the key idea (reliability) in focus through the word order, with no 'very' or 'really'.",
+  "text": "What most commuters value in public transport is not speed but reliability."
+}

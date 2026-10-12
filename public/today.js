@@ -1099,9 +1099,12 @@ el("check").addEventListener("click", async () => {
   const label = checkButton.textContent;
   checkButton.disabled = true;
   checkButton.textContent = "Checking...";
+  // The check takes a while (the AI reads the whole text), so say so calmly.
+  showMessage("Reading your " + piece() + "… this usually takes 20 to 30 seconds.");
   const previous = lastChecked;
   try {
     const check = await api("/api/today/check", { skillId: page.skill.id, topic, text, taskId, practice: page.kind === "practice" });
+    showMessage("");
     taskId = check.taskId;
     tries = check.tries;
     drawTask(el("task").textContent);

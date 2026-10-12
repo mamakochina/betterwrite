@@ -11,6 +11,7 @@
 const { squash, isNonEmptyString } = require("./validate");
 const { PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { ACCURACY_ID } = require("./ladder");
+const { plainWords } = require("./plain-words");
 const { MAX_OTHER_ISSUES, MAX_C1_CHANGES, MAX_CORRECT_WORDS, PHRASE_USES } = require("./task-prompt");
 
 const MAX_UPGRADE_WORDS = 4; // the C1 word of a word upgrade is a word or a short phrase, never a sentence
@@ -170,6 +171,8 @@ function validateC1Version(c1, text) {
 // - An other issue about the same words as a short "not yet" quote is dropped: one slip is one
 //   item in "What to fix", never two.
 // - A broken C1 version is dropped (set to null): the check is still shown without it.
+// - A grammar word in any text I read (reasons, what to do, titles, the summary, the C1
+//   version's "why") is swapped for plain words (plain-words.js).
 // - Phrase uses are kept only for the word bank phrases code sent (bankPhrases), and the word
 //   upgrade only when its "from" is in my writing (missing lists become empty).
 function tidyTaskCheck(result, text, bankPhrases = []) {
@@ -207,9 +210,25 @@ function tidyTaskCheck(result, text, bankPhrases = []) {
     result.c1_version = null;
   }
 
+  plainTexts(result, text, notes);
   result.phrase_uses = tidyPhraseUses(result.phrase_uses, bankPhrases, notes);
   result.word_upgrade = tidyWordUpgrade(result.word_upgrade, text, notes);
   return notes;
+}
+
+// Swaps the grammar words in every text I read for plain words, in place.
+function plainTexts(result, text, notes) {
+  const tidy = (entry, field, label) => {
+    const { text: plain, swapped } = plainWords(entry[field], text);
+    if (swapped.length === 0) return;
+    notes.push(label + "." + field + ": grammar words swapped for plain words: " + swapped.join(", "));
+    entry[field] = plain;
+  };
+  result.verdicts.forEach((v, i) => ["reason", "how_to_fix"].forEach((f) => tidy(v, f, "verdicts[" + i + "]")));
+  tidy(result.on_topic, "reason", "on_topic");
+  result.other_issues.forEach((issue, i) => ["title", "explanation", "how_to_fix"].forEach((f) => tidy(issue, f, "other_issues[" + i + "]")));
+  tidy(result, "summary", "result");
+  if (result.c1_version) result.c1_version.changes.forEach((c, i) => tidy(c, "why", "c1_version.changes[" + i + "]"));
 }
 
 // Which words of my text a quote covers: [first, last] word numbers, or null when not found.
