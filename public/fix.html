@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Better Write: Grammar fix</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="profile-guard.js"></script>
+</head>
+<body class="pg-fix">
+  <header class="site-header">
+    <div class="col">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>Better Write</a>
+      <!-- Two groups: practise (Today, Warm-up, Free write) and review (Word bank, My ledger, Progress). -->
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" class="n-today">Today</a>
+        <a href="warmup.html" class="n-warmup">Warm-up</a>
+        <a href="write.html" class="n-write">Free write</a>
+        <span class="nav-gap" aria-hidden="true"></span>
+        <a href="words.html" class="n-words">Word bank</a>
+        <a href="ledger.html" class="n-ledger">My ledger</a>
+        <a href="progress.html" class="n-progress">Progress</a>
+      </nav>
+      <a href="settings.html" class="settings-link" aria-label="Settings"><span>Settings</span></a>
+    </div>
+  </header>
+  <!-- A grammar fix: a short lesson on one of my recurring mistakes, then the 4-step quiz.
+       Opened from the Today page as fix.html?pattern=<id>. -->
+  <main class="col page">
+    <h1>Grammar fix</h1>
+    <p class="lead">A mistake that keeps coming back in your writing: a short lesson, then 4 quick questions.</p>
+
+    <p class="page-message" id="fix-message" hidden></p>
+
+    <section class="fix-lesson" id="lesson" aria-labelledby="lesson-title" hidden>
+      <p class="label">The lesson</p>
+      <h2 id="lesson-title"></h2>
+      <p id="lesson-when"></p>
+      <div class="fix-rule">
+        <p class="label">The pattern</p>
+        <p id="lesson-pattern"></p>
+      </div>
+      <p class="label">Examples</p>
+      <ul class="fix-examples" id="lesson-examples"></ul>
+      <div class="fix-traps">
+        <p class="label">Watch out</p>
+        <ul id="lesson-traps"></ul>
+      </div>
+      <div class="btns"><button type="button" id="start">Start the questions</button></div>
+    </section>
+
+    <section class="quiz" id="quiz" aria-live="polite" hidden></section>
+
+    <p class="practice-back"><a href="index.html">Back to Today</a></p>
+  </main>
+
+  <script src="practice.js"></script>
+  <script src="fix.js"></script>
+</body>
+</html>

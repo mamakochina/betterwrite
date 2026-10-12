@@ -1,6 +1,7 @@
-// Lesson and quiz ladder on the ledger page. ledger.js calls addPractice() for each
-// pattern whose status is Learning. Answers are checked and saved by the server.
-// Uses makeElement() from ledger.js.
+// Lesson and quiz ladder. On the ledger page, ledger.js calls addPractice() for each
+// pattern whose status is Learning. The grammar fix page (fix.js) uses runQuiz() only.
+// Answers are checked and saved by the server.
+// Uses makeElement() from ledger.js or fix.js.
 const STEP_NAMES = ["pick", "fill", "rewrite", "own"];
 const STEP_TITLES = {
   pick: "Step 1 of 4: pick the correct sentence",
@@ -80,7 +81,8 @@ function showLesson(body, pattern, entry) {
 }
 
 // Runs the four steps one after another. Each run has its own quizId (one session).
-function runQuiz(box, pattern, quiz, onFinish) {
+// finishLabel is the last button ("Close" on the ledger page).
+function runQuiz(box, pattern, quiz, onFinish, finishLabel = "Close") {
   const quizId = newQuizId();
   let stepNumber = 0;
   let correctCount = 0;
@@ -89,7 +91,7 @@ function runQuiz(box, pattern, quiz, onFinish) {
     box.textContent = "";
     if (stepNumber >= STEP_NAMES.length) {
       box.appendChild(makeElement("p", "Quiz done: " + correctCount + " of 4 correct. Your answers were saved as practice. Only correct use in your own essays can retire a pattern.", "ok"));
-      const again = makeElement("button", "Close");
+      const again = makeElement("button", finishLabel);
       again.type = "button";
       again.addEventListener("click", onFinish);
       box.appendChild(again);
@@ -101,12 +103,13 @@ function runQuiz(box, pattern, quiz, onFinish) {
     const item = Math.floor(Math.random() * items.length);
     const question = items[item];
 
-    box.appendChild(makeElement("h4", STEP_TITLES[step]));
-    box.appendChild(makeElement("p", question.prompt));
+    box.appendChild(makeElement("h4", STEP_TITLES[step], "quiz-step"));
+    box.appendChild(makeElement("p", question.prompt, "quiz-prompt"));
 
     let getAnswer;
     if (step === "pick") {
       const group = document.createElement("div");
+      group.className = "quiz-options";
       question.options.forEach((option, index) => {
         const label = document.createElement("label");
         const radio = document.createElement("input");
@@ -116,7 +119,6 @@ function runQuiz(box, pattern, quiz, onFinish) {
         label.appendChild(radio);
         label.appendChild(document.createTextNode(" " + option));
         group.appendChild(label);
-        group.appendChild(document.createElement("br"));
       });
       box.appendChild(group);
       getAnswer = () => {

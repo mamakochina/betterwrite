@@ -10,7 +10,7 @@ A writer's desk with a set of highlighter pens. Every part of the app has its ow
 | Yellow | Today, the skill I am learning, the evidence in my text | Today, the skill card, highlights, hints |
 | Blue | Writing | Free write, my task, the main buttons (the "pen") |
 | Violet | Words | Word bank, phrase chips, "Words for this topic", the word upgrade |
-| Pink | Not yet, my mistakes | "Not yet", "Fix these first", My ledger |
+| Pink | Not yet, my mistakes | "Not yet", "Fix these first", My ledger, grammar fixes |
 | Green | Met, progress | "Meets C1", "How to fix", the C1 version, Progress |
 | Orange | Warm-up | Warm-up |
 
@@ -88,6 +88,8 @@ Simple line icons (2px strokes, round ends), stored as `--i-<name>` custom prope
 - **Status pills:** Learning = pink, Improving = yellow, Retired = green (ledger); Saved = grey, Tried = yellow, Owned = green (word bank); Secure / Passed once = green (journey).
 - **Choices (Setup, Settings):** each option is a round pill with its radio button; the chosen one is blue tint with a blue outline.
 - **Free write "Before you write":** one card; the title, the topic (yellow highlighter stroke) and the question (a white slip with a blue edge) sit on a blue band at the top, then the folded "Plan a C1 paragraph in 5 steps" (folded on every screen; blue numbered circles, the frames on yellow), the words for the topic, "Try to use" and "Watch out for" (a pink panel).
+- **Grammar fix offer** (Today, once today's task is finished: under the buttons after a pass or the last try, and under the rest card): a white card with a 4px pink top edge, "Optional: a grammar fix" in small bold pink, the lesson title as a heading, one line ("This mistake has come up 4 times in your writing. A short lesson, then 4 quick questions.") and a quiet button "Start the grammar fix". Never on a practice task.
+- **Grammar fix page:** pink page header with the clipboard icon. The lesson card ("The lesson", the title, when to use it, "The pattern" on a yellow-tint panel, the examples in Literata with green dots, "Watch out" on a pink-tint panel, then "Start the questions"), then the quiz card: the step in small bold pink ("Step 1 of 4: pick the correct sentence"), the prompt in Literata, the choices as rounded rows with their radio button (the chosen one blue, like the Setup choices), the answer box, "Check", the result on green ("Correct.") or pink ("Not quite. A correct version: ..."), then "Next step". The last button goes "Back to Today". A "Back to Today" pill sits under the cards.
 - **Loading:** the button itself says "Checking..." and is disabled. No spinners covering the page.
 - **Empty states and errors:** say what to do next, in one sentence, in a soft tinted panel. Errors never apologize and never blame me.
 

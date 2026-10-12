@@ -12,6 +12,9 @@
 //
 // Practice: tapping the ladder bar opens the list of skills I have passed. Picking one opens
 // index.html?skill=<id>: a practice task for that skill, with a link back to today's task.
+//
+// Grammar fix: once today's task is finished, an optional card offers a short fix for one
+// recurring mistake (fix.html). The server picks it and sends it as page.grammarFix.
 
 const el = (id) => document.getElementById(id);
 const draft = el("draft");
@@ -707,6 +710,30 @@ function drawUpgrade(upgrade) {
   return box;
 }
 
+// The grammar fix offer (build step 8): one recurring mistake from my ledger, shown once
+// today's task is finished (after a pass, after the last try, or on the rest card). The server
+// picks it (grammar-fix.js) and sends null when there is none, or when I already did one today.
+// Optional, so the button is the quiet one. Never on a practice task.
+function drawFixOffer() {
+  const fix = page && page.grammarFix;
+  if (!fix || practiceId) return null;
+  const card = make("section", "fix-offer");
+  card.setAttribute("aria-labelledby", "fix-offer-title");
+  const title = make("h2", "", fix.title.charAt(0).toUpperCase() + fix.title.slice(1));
+  title.id = "fix-offer-title";
+  const start = make("a", "btn quiet", "Start the grammar fix");
+  start.href = "fix.html?pattern=" + encodeURIComponent(fix.pattern);
+  const row = make("div", "btns");
+  row.append(start);
+  card.append(
+    make("p", "label", "Optional: a grammar fix"),
+    title,
+    make("p", "", "This mistake has come up " + fix.errors + " times in your writing. A short lesson, then 4 quick questions."),
+    row,
+  );
+  return card;
+}
+
 // The buttons at the end of the feedback, with an optional small line under them.
 function drawNext(buttons, line) {
   const next = make("div", "next");
@@ -802,6 +829,8 @@ function drawFeedback(check) {
     const nextSkill = button("Next skill", "btn", () => load());
     const done = button("Done for today", "btn quiet", () => showRest("Done for today", "Your next task will be here when you come back."));
     feedback.append(drawNext([nextSkill, done], null));
+    const offer = drawFixOffer();
+    if (offer) feedback.append(offer);
   } else if (lastTry) {
     // Every try used: the C1 version and the model, to compare, then move on.
     if (result.c1_version) feedback.append(drawC1(result.c1_version, draft.value, "Learn from a stronger version"));
@@ -812,6 +841,8 @@ function drawFeedback(check) {
     again.append(make("p", "label", "Compare with the model"), text, topicLine);
     if (practiceId) feedback.append(again, drawNext([button("Back to today's task", "btn", backToToday)], null));
     else feedback.append(again, drawNext([button("Move on", "btn", () => load())], "This skill comes back on another day, on a new topic."));
+    const offer = drawFixOffer();
+    if (offer) feedback.append(offer);
   } else {
     const revise = button("Revise my " + word, "btn", () => {
       showWriting();
@@ -899,6 +930,9 @@ function showRest(title, text) {
   el("rest-title").textContent = title;
   el("rest-text").textContent = text;
   el("rest").hidden = false;
+  const offer = drawFixOffer();
+  el("rest-fix").textContent = "";
+  if (offer) el("rest-fix").append(offer);
 }
 
 // Leaves practice: back to the task the Today page plans for me.
@@ -928,6 +962,7 @@ async function load() {
   }
 
   el("rest").hidden = true;
+  el("rest-fix").textContent = "";
   el("grid").hidden = false;
   savedPhrases.clear();
   if (page.words) page.words.saved.forEach((key) => savedPhrases.add(key));

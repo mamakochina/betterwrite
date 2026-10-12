@@ -7,6 +7,8 @@
 //   POST /api/today/reveal -> "Show me a C1 version": closes the task and sends its C1 version (no AI)
 //   POST /api/today/rewrite -> two short lines (small model) about my rewrite after the C1 version
 // GET /api/today also sends "words": my saved phrases and up to 2 "try to use" phrases.
+// and "grammarFix": the one recurring mistake to offer a short grammar fix for, or null
+// (grammar-fix.js; the page shows it once today's task is finished).
 // Code decides what a check means (pass, secure, tries left, what comes next) and which item
 // gets the hints. The AI only judges and words the hints.
 // The C1 version of my writing comes with each check, but the server keeps it until I may
@@ -22,7 +24,9 @@ const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSee
 const { saveAttempt, getAttempts, saveReveal, savePractice } = require("./task-store");
 const { getTaskHint } = require("./task-hint");
 const { getRewriteFeedback } = require("./task-rewrite");
-const { saveTaskEvents } = require("./ledger-store");
+const { saveTaskEvents, getEvents } = require("./ledger-store");
+const { pickGrammarFix } = require("./grammar-fix");
+const { LESSONS } = require("./practice");
 const { checkDailyLimit } = require("./cost-guard");
 const { squash } = require("./validate");
 const { findPhraseUses, todayWords } = require("./word-bank");
@@ -279,7 +283,11 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
         const practiceId = new URL(request.url, "http://localhost").searchParams.get("skill");
         if (practiceId !== null) checkPractice(curriculum, attempts, practiceId);
         const page = todayPage(curriculum, attempts, new Date(), practiceId);
-        sendJson(response, 200, { ...page, words: todayWords(getBank(USER_ID), coreWords, page.skill ? page.skill.id : null) });
+        sendJson(response, 200, {
+          ...page,
+          words: todayWords(getBank(USER_ID), coreWords, page.skill ? page.skill.id : null),
+          grammarFix: pickGrammarFix(getEvents(USER_ID), LESSONS),
+        });
         return;
       }
       const body = JSON.parse(await readBody(request));

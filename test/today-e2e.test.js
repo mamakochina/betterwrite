@@ -390,3 +390,34 @@ test("practise a passed skill from the ladder: its own task, it never takes over
   assert.strictEqual(second.data.passed, true);
   assert.deepStrictEqual([second.data.passDays, second.data.secure], [1, false]);
 });
+
+test("grammar fix: offered after 3 errors in real writing, gone once a fix is finished today", async () => {
+  db.exec("DELETE FROM events");
+  assert.strictEqual((await get("/api/today")).data.grammarFix, null);
+
+  const insert = db.prepare(
+    "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (1, ?, ?, 'error', ?, 'task', ?)"
+  );
+  ["2026-10-01", "2026-10-02", "2026-10-03"].forEach((d, i) =>
+    insert.run("comma_splice", "Prices rose, people bought less.", "t" + i, d + "T10:00:00Z")
+  );
+  const offered = (await get("/api/today")).data.grammarFix;
+  assert.deepStrictEqual(offered, { pattern: "comma_splice", title: "joining two sentences (no comma splice)", errors: 3 });
+
+  // The fix is the quiz: one answer for each of the 4 steps in one run (the "own" step is judged by a fake small model).
+  const realAskModel = ai.askModel;
+  ai.askModel = async () => ({ verdict: "correct", comment: "Clear." });
+  try {
+    const run = { pattern: "comma_splice", quizId: "fix1" };
+    await post("/api/practice", { ...run, step: "pick", item: 0, answer: 1 });
+    await post("/api/practice", { ...run, step: "fill", item: 0, answer: "so" });
+    await post("/api/practice", { ...run, step: "rewrite", item: 0, answer: "My phone died. I could not call you." });
+    assert.notStrictEqual((await get("/api/today")).data.grammarFix, null, "a half-finished fix is still offered");
+    const own = await post("/api/practice", { ...run, step: "own", answer: "The trains were late, so we took a taxi." });
+    assert.strictEqual(own.status, 200);
+  } finally {
+    ai.askModel = realAskModel;
+  }
+  assert.strictEqual((await get("/api/today")).data.grammarFix, null);
+  db.exec("DELETE FROM events");
+});

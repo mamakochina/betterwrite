@@ -2175,3 +2175,111 @@ button.chip.saved:hover {
 .core-list p { margin: 0; overflow-wrap: anywhere; }
 .core-list .meaning { font-size: 13px; color: var(--pencil); padding-left: 4px; }
 .core-list .example { font-family: var(--text); font-size: 15px; padding-left: 4px; }
+
+/* =====================================================================
+   Grammar fixes (build step 8): the offer on the Today page and the fix page (fix.html).
+   A grammar fix is about my mistakes, so it is pink, with the ledger's clipboard icon.
+   ===================================================================== */
+.pg-fix { --c-hl: var(--p-hl); --c-tint: var(--p-tint); --c-strong: var(--p-strong); --icon: var(--i-ledger); }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* The offer: a white card with a pink top edge, like "Fix these first". Optional, so its
+   button is the quiet one. */
+.fix-offer {
+  margin-top: 20px;
+  padding: 18px 24px 20px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--p-hl);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.fix-offer .label,
+.fix-lesson .label,
+.quiz .quiz-step {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--p-strong);
+}
+.fix-offer h2 { margin: 4px 0 6px; }
+.fix-offer p { margin: 0 0 14px; }
+.fix-offer p.label { margin: 0; }
+#rest-fix .fix-offer { margin: -44px 0 64px; } /* sits under the rest card, which has a big bottom margin */
+@media (max-width: 560px) {
+  .fix-offer { padding: 16px 18px 18px; border-radius: 14px; }
+}
+
+/* The fix page: the lesson card, then the quiz card. */
+.pg-fix .page-message { margin: 0; }
+.fix-lesson h2 { margin: 4px 0 8px; }
+.fix-lesson > p:not(.label) { margin: 0 0 16px; }
+.fix-lesson > .label { margin-bottom: 6px; }
+.fix-rule,
+.fix-traps {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+.fix-rule { background: var(--y-tint); }
+.fix-rule .label { color: var(--y-strong); }
+.fix-rule p:last-child { margin: 4px 0 0; }
+.fix-traps { background: var(--p-tint); }
+.fix-traps ul { margin: 4px 0 0; padding-left: 18px; }
+.fix-traps li { margin-bottom: 4px; }
+.fix-traps li::marker { color: var(--p-strong); }
+.fix-examples {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  font-family: var(--text);
+  font-size: 17px;
+}
+.fix-examples li { margin-bottom: 4px; }
+.fix-examples li::marker { color: var(--g-strong); }
+.fix-lesson .btns { margin-top: 4px; }
+
+.quiz { overflow-wrap: anywhere; }
+.quiz > :first-child { margin-top: 0; }
+.quiz .quiz-prompt {
+  margin: 6px 0 14px;
+  font-family: var(--text);
+  font-size: 19px;
+}
+.quiz textarea,
+.quiz input:not([type="radio"]) { width: 100%; margin: 0 0 12px; }
+.quiz button { margin: 0 10px 0 0; }
+.quiz p.ok,
+.quiz p.warning {
+  margin: 14px 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.quiz p.ok { color: var(--g-strong); background: var(--g-tint); }
+.quiz p.warning { color: var(--p-strong); background: var(--p-tint); }
+@media (max-width: 560px) {
+  .quiz button { width: 100%; margin: 0 0 10px; }
+}
+
+/* The answer choices (pick the correct sentence), here and on the ledger page: one rounded
+   row per sentence with its radio button; the chosen one is blue, like the Setup choices. */
+.quiz-options { display: grid; gap: 8px; margin: 0 0 14px; }
+.quiz-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px; /* easy to tap on a phone */
+  padding: 8px 16px 8px 12px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  font-family: var(--text);
+  font-size: 17px;
+  cursor: pointer;
+}
+.quiz-options label:hover { box-shadow: inset 0 0 0 1.5px var(--pencil); }
+.quiz-options label:has(input:checked) {
+  background: var(--b-tint);
+  color: var(--b-strong);
+  box-shadow: inset 0 0 0 1.5px var(--b-strong);
+}
+.quiz-options input { flex: none; margin: 0; accent-color: var(--pen); }
