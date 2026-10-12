@@ -103,13 +103,9 @@ test("the form: 3 questions, the first chosen, and the task follows the chosen q
   await expect(page.locator("#placement-result")).toBeEmpty();
 });
 
-// KNOWN BUG (page, not test): the hidden legend of the question list ("sr-only") gets
-// width: 100% from ".choices legend" in style.css, which wins over ".sr-only" (width: 1px). It is
-// absolutely placed, so it sticks out to the right and the form scrolls sideways (41px at 360px).
-// test.fail() keeps the suite green while the bug is there; once style.css is fixed this test
-// "unexpectedly passes": then delete the test.fail() line.
+// The question list once had a hidden legend that stuck out to the right; it is now labelled by
+// its heading instead. This keeps the form inside the screen.
 test("the form fits the screen (no sideways scroll)", async ({ page }) => {
-  test.fail();
   await setUp(page);
   await page.goto("/placement.html");
   await expect(page.locator("#placement-form")).toBeVisible();

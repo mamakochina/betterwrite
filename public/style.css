@@ -2392,7 +2392,7 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
   box-shadow: var(--shadow);
 }
 .start-card h2 { margin: 4px 0 6px; }
-.start-card > p:not(.label) { margin: 0 0 14px; }
+.start-card > p:not(.label, .btns) { margin: 0 0 14px; }
 .start-card .btns { margin: 0; }
 @media (max-width: 560px) {
   .start-card { padding: 16px 18px 18px; border-radius: 14px; }
@@ -2416,6 +2416,10 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
 
 /* The ways in: Today (ladder done), Free write ("Band check") and Progress. */
 #band-check { --icon: var(--i-progress); text-decoration: none; }
+main.page > .band-check { margin: -14px 0 0 58px; } /* lined up with the lead, under the title */
+@media (max-width: 560px) {
+  main.page > .band-check { margin-left: 0; }
+}
 .rest-actions { margin: 20px 0 0; justify-content: center; }
 
 /* Progress: the level checks have a fourth column naming where the band came from. */
