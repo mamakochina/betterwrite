@@ -27,17 +27,26 @@
   <main class="col page">
     <h1>Warm-up</h1>
 
-    <p class="lead" id="intro" hidden>Each sentence below has a mistake from a pattern you have made before. Rewrite it correctly, keeping the meaning.</p>
-    <p id="nothing" hidden></p>
+    <p class="lead" id="intro" hidden>Each sentence has a mistake like ones you have made before. Fix it and keep the meaning.</p>
+
+    <!-- Nothing due: a calm card with the next date and the way back to Today. -->
+    <section id="nothing" hidden>
+      <p class="nothing-lead" id="nothing-lead"></p>
+      <p id="nothing-more"></p>
+      <a class="btn quiet" href="index.html">Go to Today</a>
+    </section>
+
+    <!-- The news: how many were right, or what went wrong. Read out when it changes. -->
+    <p id="message" role="status" tabindex="-1"></p>
 
     <form id="warmup-form" hidden>
       <div id="items"></div>
       <button type="submit" id="submit">Check my answers</button>
+      <p id="wait-note" class="wait-note" role="status"></p>
     </form>
-
-    <p id="message"></p>
   </main>
 
+  <script src="ledger-order.js"></script>
   <script src="warmup.js"></script>
 </body>
 </html>

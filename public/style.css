@@ -1203,39 +1203,97 @@ main.page > section.before {
   margin-bottom: 8px;
 }
 
-/* ---- Warm-up page (verdict under each sentence) ---- */
-.pg-warmup #items { display: grid; gap: 14px; margin-bottom: 20px; }
+/* ---- Warm-up page ----
+   Orange is the page's highlighter: the stroke under each pattern title, the "nothing due"
+   card and the mixed result. The sentence with the mistake is a pink slip (like My ledger),
+   my fix is written in the blue-framed box, the verdict is green or pink under it. */
+.pg-warmup #items { display: grid; gap: 16px; margin-bottom: 20px; }
 .pg-warmup #items > .pattern { margin-top: 0; }
-.pg-warmup .pattern > p:first-of-type { font-family: var(--text); font-size: 17px; color: var(--pencil); }
-.verdict {
-  font-weight: 600;
+.pg-warmup .pattern { padding: 20px 22px; }
+.pg-warmup .pattern h3 { margin: 0 0 12px; text-transform: none; font-size: 19px; line-height: 1.5; }
+.pg-warmup .pattern h3 span {
+  padding-inline: 4px;
+  margin-left: -4px;
+  background: linear-gradient(transparent 56%, var(--c-under) 56%, var(--c-under) 94%, transparent 94%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
-.verdict:empty {
-  display: none;
-}
-
-.verdict.ok {
-  color: var(--met);
-  background: var(--g-tint);
-  padding: 8px 12px;
+.pg-warmup .wu-original {
+  margin: 0;
+  padding: 10px 14px;
   border-radius: 10px;
-  margin-top: 10px !important;
-}
-
-.verdict.warning {
-  color: var(--notyet);
   background: var(--p-tint);
-  padding: 8px 12px;
-  border-radius: 10px;
-  margin-top: 10px !important;
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.6;
+}
+.pg-warmup .wu-label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--pencil); }
+.pg-warmup .pattern textarea { margin-top: 0; }
+/* Once checked, my fix stays easy to read: no focus frame, no typing caret. */
+.pg-warmup .pattern textarea[readonly] { cursor: default; }
+.pg-warmup .pattern textarea[readonly]:focus { border-color: var(--rule); box-shadow: none; }
+.pg-warmup .is-right textarea[readonly] { border-color: var(--g-strong); }
+.pg-warmup .is-wrong textarea[readonly] { border-color: var(--p-strong); }
+
+.pg-warmup .verdict { margin: 12px 0 0; font-weight: 500; line-height: 1.5; }
+.pg-warmup .verdict:empty { display: none; }
+.pg-warmup .verdict strong { font-weight: 700; }
+.pg-warmup .verdict.ok,
+.pg-warmup .verdict.warning { padding: 10px 14px; border-radius: 10px; }
+.pg-warmup .verdict.ok { color: var(--g-strong); background: var(--g-tint); }
+.pg-warmup .verdict.warning { color: var(--p-strong); background: var(--p-tint); }
+
+/* The news above the cards: the result (green when all are right, orange otherwise), a
+   check that did not finish or a hint (blue, like Free write: it is news, not a mistake). */
+.pg-warmup #message:empty { display: none; }
+.pg-warmup #message:not(:empty) {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--b-tint);
+  color: var(--ink);
+  scroll-margin-top: 16px;
+}
+.pg-warmup #message:not(:empty)::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  background: var(--b-strong);
+  -webkit-mask: var(--i-info) center / contain no-repeat;
+  mask: var(--i-info) center / contain no-repeat;
+}
+.pg-warmup #message.ok { background: var(--g-tint); }
+.pg-warmup #message.ok::before { background: var(--g-strong); -webkit-mask-image: var(--i-check); mask-image: var(--i-check); }
+.pg-warmup #message.mixed { background: var(--o-tint); }
+.pg-warmup #message.mixed::before { background: var(--o-strong); }
+.pg-warmup #message:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+
+/* The button, and the wait line under it while the check runs. */
+.pg-warmup .wait-note:empty { display: none; }
+.pg-warmup .wait-note { margin: 10px 0 0; }
+@media (max-width: 560px) {
+  .pg-warmup #submit { width: 100%; }
+  .pg-warmup .pattern { padding: 18px 16px; }
 }
 
+/* Nothing due: the page's orange card with the next date and the way back to Today. */
+.pg-warmup #nothing[hidden] { display: none; }
 .pg-warmup #nothing {
-  padding: 20px 24px;
-  border-radius: 12px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 22px 24px;
   background: var(--o-tint);
   color: var(--ink);
 }
+.pg-warmup #nothing p { margin: 0; max-width: 56ch; }
+.pg-warmup #nothing .nothing-lead { font-family: var(--text); font-size: 19px; font-weight: 600; }
+.pg-warmup #nothing .btn { margin-top: 10px; text-decoration: none; }
 
 /* ---- Progress page: one bar per essay ---- */
 .band-list {

@@ -82,3 +82,37 @@ test("shows the server's message when the AI fails", async ({ page }) => {
   await expect(page.locator("#message")).toContainText("The AI service had a problem");
   await expect(page.locator("#submit")).toBeEnabled(); // I can try again
 });
+
+test("cards use the plain lesson titles, not the pattern tags", async ({ page }) => {
+  await page.route("**/api/warmup", (route) => route.fulfill({ json: WARMUP }));
+  await page.goto("/warmup.html");
+  await expect(page.locator(".pattern h3").first()).not.toContainText("discuss_about");
+  await expect(page.locator(".pattern h3").nth(1)).toContainText("Articles");
+});
+
+test("all right is a green banner, and a failed check keeps my answers", async ({ page }) => {
+  await page.route("**/api/warmup", (route) => route.fulfill({ json: WARMUP }));
+  await page.route("**/api/warmup/answers", (route) =>
+    route.fulfill({
+      json: {
+        results: [
+          { pattern: "discuss_about", correct: true, note: "Good." },
+          { pattern: "missing_article", correct: true, note: "Good." },
+        ],
+        nextDue: null,
+      },
+    })
+  );
+  await page.goto("/warmup.html");
+  await page.locator("#submit").click();
+  await expect(page.locator("#message")).toHaveClass(/ok/);
+  await expect(page.locator("#message")).toContainText("2 of 2 correct");
+  await expect(page.locator("#answer-0")).toHaveJSProperty("readOnly", true);
+});
+
+test("nothing due with no date explains where warm-ups come from and links to Today", async ({ page }) => {
+  await page.route("**/api/warmup", (route) => route.fulfill({ json: { id: null, items: [], nextDue: null } }));
+  await page.goto("/warmup.html");
+  await expect(page.locator("#nothing")).toContainText("Write on Today or Free write first");
+  await expect(page.locator("#nothing a")).toHaveAttribute("href", "index.html");
+});
