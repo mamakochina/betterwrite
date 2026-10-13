@@ -121,7 +121,7 @@ test.describe("ledger page", () => {
     const cards = page.locator(".ledger-card");
     await expect(cards.locator("h3")).toHaveText(["Fixed prepositions", "Articles (a, an, the)", "Other mistakes"]);
     await expect(cards.first().locator(".ledger-first")).toHaveText("Work on this first");
-    await expect(cards.first().locator(".ledger-summary")).toHaveText(/^You made this mistake 3 times, last on 2 Oct.* You also got it right once\.$/);
+    await expect(cards.first().locator(".ledger-summary")).toHaveText(/^You made this mistake 3 times, last on 2\sOct.* You also got it right once\.$/);
     await expect(cards.first().locator(".ledger-examples:not(.right) li")).toHaveText(["It depends of you."]);
     await expect(cards.first().locator(".ledger-examples.right li")).toHaveText(["It depends on you."]);
     await expect(cards.nth(2).locator(".practice")).toHaveCount(0);
@@ -150,9 +150,36 @@ test.describe("ledger page", () => {
     await expect(page.locator("#backup-message")).toContainText("Import failed");
   });
 
-  test("ledger load failure shows a message", async ({ page }) => {
-    await page.route("**/api/ledger", (route) => route.fulfill({ status: 500, json: { error: "x" } }));
+  test("ledger load failure shows a calm message and a way to try again", async ({ page }) => {
+    let fail = true;
+    await page.route("**/api/ledger", (route) => (fail ? route.fulfill({ status: 500, json: { error: "x" } }) : route.fulfill({ json: [] })));
     await page.goto("/ledger.html");
     await expect(page.locator("#message")).toContainText("Could not load the ledger");
+    await expect(page.locator("#message")).not.toContainText("server");
+    fail = false;
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.locator("#message")).toBeEmpty();
+    await expect(page.locator("#empty")).toBeVisible();
+  });
+
+  test("an empty ledger has a way to Today; counts and status notes show with patterns", async ({ page }) => {
+    await page.route("**/api/ledger", (route) => route.fulfill({ json: [] }));
+    await page.goto("/ledger.html");
+    await expect(page.locator("#empty").getByRole("link", { name: "Go to Today" })).toHaveAttribute("href", "index.html");
+    await expect(page.locator("#ledger-counts")).toBeHidden();
+
+    const rows = [
+      { pattern: "wrong_preposition", status: "Learning", errors: 3, opportunities: 4, correct: 0, avoided: 0, lastSeen: "2026-10-02T10:00:00Z", examples: ["It depends of you."], exampleIsMistake: [true] },
+      { pattern: "missing_article", status: "Improving", errors: 4, opportunities: 8, correct: 4, avoided: 0, lastSeen: "2026-10-01T10:00:00Z", examples: ["She is teacher."], exampleIsMistake: [true] },
+      { pattern: "discuss_about", status: "Retired", errors: 3, opportunities: 8, correct: 5, avoided: 0, lastSeen: "2026-09-20T10:00:00Z", examples: ["We discussed it."], exampleIsMistake: [false] },
+    ];
+    await page.unroute("**/api/ledger");
+    await page.route("**/api/ledger", (route) => route.fulfill({ json: rows }));
+    await page.goto("/ledger.html");
+    await expect(page.locator("#ledger-counts")).toHaveText("3 kinds of mistake:1 still learning1 improving1 retired");
+    await expect(page.locator(".ledger-status-note")).toHaveText(["Getting better. Keep using it right in your own writing.", "You now use it right in your own writing."]);
+    await expect(page.locator(".ledger-card.first h3")).toHaveText("Fixed prepositions");
+    // Each card is a labelled region.
+    await expect(page.getByRole("region", { name: "Fixed prepositions" })).toHaveCount(1);
   });
 });

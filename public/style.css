@@ -1211,6 +1211,66 @@ main.page > section.before {
 /* ---- My ledger: one card per pattern, the one to work on first at the top ---- */
 .pg-ledger #patterns { display: grid; gap: 16px; }
 .pg-ledger #patterns > .pattern { margin-top: 0; }
+
+/* How many patterns are in each status: the same pills as on the cards, so they read as a key. */
+.pg-ledger .ledger-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.pg-ledger .ledger-counts[hidden] { display: none; }
+.pg-ledger .ledger-counts .counts-lead { margin-right: 4px; font-size: 14px; color: var(--pencil); }
+.pg-ledger .ledger-counts .count-pill {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+.count-pill.learning { color: var(--p-strong); background: var(--p-tint); }
+.count-pill.improving { color: var(--y-strong); background: var(--y-tint); }
+.count-pill.retired { color: var(--g-strong); background: var(--g-tint); }
+
+/* Nothing saved yet: one pink card with the way to get started. */
+.pg-ledger #empty[hidden] { display: none; }
+.pg-ledger #empty {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 22px 24px;
+  background: var(--p-tint);
+  color: var(--ink);
+}
+.pg-ledger #empty p { margin: 0; max-width: 56ch; }
+.pg-ledger #empty .nothing-lead { font-family: var(--text); font-size: 19px; font-weight: 600; }
+.pg-ledger #empty .btn { margin-top: 10px; text-decoration: none; }
+
+/* A failed load is news, not a mistake of mine: the soft blue panel, like Free write. */
+.pg-ledger #message.warning {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--b-tint);
+  color: var(--ink);
+}
+.pg-ledger #message.warning::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: var(--b-strong);
+  -webkit-mask: var(--i-info) center / contain no-repeat;
+  mask: var(--i-info) center / contain no-repeat;
+}
+.pg-ledger #message.warning .message-text { flex: 1 1 16rem; }
+.pg-ledger #message.warning button { padding: 6px 14px; font-size: 14px; }
+
 .ledger-head {
   display: flex;
   align-items: flex-start;
@@ -1218,16 +1278,30 @@ main.page > section.before {
   gap: 12px;
 }
 .ledger-card h3 { margin: 0; text-transform: none; }
+/* The pattern to work on first: a small pink tag, and its title marked with the highlighter. */
 .ledger-first {
-  margin: 0 0 4px !important;
+  display: inline-block;
+  margin: 0 0 6px !important;
+  padding: 2px 8px;
+  border-radius: 6px;
   font-size: 13px;
   font-weight: 700;
   color: var(--p-strong);
+  background: var(--p-tint);
+}
+.ledger-card.first h3 { font-size: 21px; }
+.ledger-card.first h3 span {
+  padding-inline: 4px;
+  margin-left: -4px;
+  background: linear-gradient(transparent 56%, var(--c-under) 56%, var(--c-under) 94%, transparent 94%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .ledger-card .status { flex: none; margin-top: 2px; }
 .ledger-summary { color: var(--ink); margin: 8px 0 0 !important; }
+.ledger-status-note { margin: 2px 0 0 !important; font-size: 14px; color: var(--pencil); }
 .ledger-label {
-  margin: 14px 0 6px !important;
+  margin: 16px 0 6px !important;
   font-size: 13px;
   font-weight: 600;
   color: var(--pencil);
@@ -1262,19 +1336,49 @@ main.page > section.before {
 .ledger-note { margin-top: 12px !important; font-size: 14px; color: var(--pencil); }
 /* "Other mistakes" is quieter: it has no lesson and goes last. */
 .ledger-card.other h3 { color: var(--pencil); }
-/* Lesson and practice: a quiet pill, like "Example and tips". */
-.ledger-card .practice { margin-top: 14px; }
+/* Lesson and practice: a quiet outline button with a chevron, so pink stays for the mistakes. */
+.ledger-card .practice { margin-top: 16px; }
 .ledger-card .practice > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   list-style: none;
   width: fit-content;
-  padding: 6px 14px;
+  padding: 8px 14px;
   border-radius: 8px;
   font-size: 14px;
-  color: var(--p-strong);
-  background: var(--p-tint);
+  color: var(--ink);
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
 }
+.ledger-card .practice > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 2px;
+  border: solid var(--p-strong);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.ledger-card .practice[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.ledger-card .practice > summary:hover { box-shadow: inset 0 0 0 1.5px var(--pencil); }
 .ledger-card .practice > summary::-webkit-details-marker { display: none; }
 .ledger-card .practice[open] > summary { margin-bottom: 12px; }
+/* The lesson inside: a paper-coloured panel. Its own title repeats the card's, so it is hidden. */
+.ledger-card .practice > div {
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 15px;
+}
+.ledger-card .practice > div > h4:first-child { display: none; }
+.ledger-card .practice > div p { margin: 0 0 8px; }
+.ledger-card .practice > div ul { margin: 0 0 12px; padding-left: 20px; }
+.ledger-card .practice > div button { margin-top: 4px; }
+@media (max-width: 560px) {
+  .ledger-card .practice > div { padding: 14px; }
+  .ledger-card .practice > div button { width: 100%; }
+}
 
 /* ---- Settings: Backup. The file input is hidden inside a button-like label. ---- */
 .backup-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }

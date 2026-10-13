@@ -4,6 +4,7 @@
 // The backup (export and import) is on the Settings page (backup.js).
 const patternsBox = document.getElementById("patterns");
 const emptyNote = document.getElementById("empty");
+const countsLine = document.getElementById("ledger-counts");
 const message = document.getElementById("message");
 
 // What each status is called on the card. The statuses themselves come from ledger.js.
@@ -15,6 +16,20 @@ function showMessage(text, kind) {
   message.className = kind || "";
 }
 
+// A failed load: one calm sentence on what to do, and a button to try again.
+function showLoadError() {
+  message.textContent = "";
+  message.className = "warning";
+  message.append(makeElement("span", "Could not load the ledger just now. Wait a moment, then try again.", "message-text"));
+  const retry = makeElement("button", "Try again", "secondary");
+  retry.type = "button";
+  retry.addEventListener("click", () => {
+    showMessage("", "");
+    loadLedger();
+  });
+  message.append(retry);
+}
+
 // Makes a small element with text. textContent keeps any HTML in the text inert.
 function makeElement(tag, text, className) {
   const element = document.createElement(tag);
@@ -23,12 +38,30 @@ function makeElement(tag, text, className) {
   return element;
 }
 
-// "12 Oct", or "12 Oct 2025" for another year.
+// "12 Oct", or "12 Oct 2025" for another year. The spaces do not break, so a date stays on one line.
 function shortDate(iso) {
   const date = new Date(iso);
   const options = { day: "numeric", month: "short" };
   if (date.getFullYear() !== new Date().getFullYear()) options.year = "numeric";
-  return date.toLocaleDateString("en-GB", options);
+  return date.toLocaleDateString("en-GB", options).replaceAll(" ", " ");
+}
+
+// What the status means for me, in plain words. Still learning needs no extra line.
+const STATUS_NOTES = {
+  Improving: "Getting better. Keep using it right in your own writing.",
+  Retired: "You now use it right in your own writing.",
+};
+
+// "3 still learning, 1 improving, 1 retired" as the same pills the cards use, so they read as a key.
+function showCounts(rows) {
+  countsLine.textContent = "";
+  countsLine.hidden = rows.length === 0;
+  if (rows.length === 0) return;
+  countsLine.append(makeElement("span", rows.length === 1 ? "1 kind of mistake:" : rows.length + " kinds of mistake:", "counts-lead"));
+  STATUS_ORDER.forEach((status) => {
+    const n = rows.filter((row) => row.status === status).length;
+    if (n > 0) countsLine.append(makeElement("span", n + " " + STATUS_NAMES[status].toLowerCase(), "count-pill " + status.toLowerCase()));
+  });
 }
 
 function times(n) {
@@ -70,20 +103,28 @@ function addExamples(card, sentences, marks, label, kind) {
 function showLedger(rows, lessons) {
   patternsBox.textContent = "";
   emptyNote.hidden = rows.length > 0;
+  showCounts(rows);
   const first = firstToWorkOn(rows);
 
-  [...rows].sort(workOnFirst).forEach((row) => {
+  [...rows].sort(workOnFirst).forEach((row, index) => {
     const card = document.createElement("section");
-    card.className = "pattern ledger-card" + (row.pattern === OTHER ? " other" : "");
+    card.className = "pattern ledger-card" + (row.pattern === OTHER ? " other" : "") + (row === first ? " first" : "");
+    card.setAttribute("aria-labelledby", "ledger-title-" + index);
 
     const head = makeElement("div", "", "ledger-head");
     const titles = makeElement("div", "");
     if (row === first) titles.append(makeElement("p", "Work on this first", "ledger-first"));
-    titles.append(makeElement("h3", patternTitle(row.pattern, lessons)));
+    const title = makeElement("h3", "");
+    title.id = "ledger-title-" + index;
+    // The one to work on first has its title marked with the highlighter.
+    if (row === first) title.append(makeElement("span", patternTitle(row.pattern, lessons)));
+    else title.textContent = patternTitle(row.pattern, lessons);
+    titles.append(title);
     head.append(titles, makeElement("span", STATUS_NAMES[row.status] || row.status, "status " + row.status.toLowerCase()));
     card.append(head);
 
     card.append(makeElement("p", summaryLine(row), "ledger-summary"));
+    if (STATUS_NOTES[row.status] && row.pattern !== OTHER) card.append(makeElement("p", STATUS_NOTES[row.status], "ledger-status-note"));
 
     // The examples can include a sentence where I got it right: those are listed apart, in
     // green, so a correct sentence is never shown as a mistake.
@@ -113,7 +154,7 @@ async function loadLedger() {
     if (!response.ok) throw new Error("bad status");
     rows = await response.json();
   } catch (error) {
-    showMessage("Could not load the ledger. Is the server running?", "warning");
+    showLoadError();
     return;
   }
   // The lesson titles name the patterns in plain words. Without them the cards still show.
