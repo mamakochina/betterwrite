@@ -26,10 +26,10 @@
   </header>
   <main class="col page">
     <h1>Free write</h1>
-    <p class="lead">Write as much or as little as you like.</p>
+    <p class="lead">Write about anything, up to 1000 words. Then check your writing against C1.</p>
     <!-- A band check any time: the C1 level check (one essay on a new question). -->
     <p class="budget-note" id="budget-note" role="status" hidden></p>
-    <p class="band-check"><a class="linkbtn" id="band-check" href="level.html">Band check: take the C1 level check</a></p>
+    <p class="band-check"><a class="linkbtn" id="band-check" href="level.html">Not sure of your level? Take the C1 level check (one essay)</a></p>
 
     <!-- Before you write: a topic, a question and ideas to get me thinking, the plan of a C1
          paragraph, words for the topic, and what to watch out for. Filled by before-write.js. -->
@@ -37,7 +37,7 @@
       <h2 id="before-title">Before you write</h2>
 
       <div class="before-part">
-        <p class="label">Your topic</p>
+        <p class="label">Your topic (for ideas only)</p>
         <p class="before-topic" id="fw-topic"></p>
         <div class="task-tools">
           <button type="button" class="linkbtn" id="fw-swap">Different topic</button>
@@ -92,7 +92,7 @@
       </div>
 
       <div class="before-part" id="fw-watch" hidden>
-        <p class="label">Watch out for</p>
+        <p class="label">Watch out for (from My ledger)</p>
         <p class="before-watch" id="fw-watch-what"></p>
         <p class="small" id="fw-watch-slip"></p>
       </div>
@@ -103,7 +103,7 @@
     <div class="write-main">
 
     <label class="toggle">
-      <input type="checkbox" id="warnings-toggle"> Quiet warnings (underlines after you pause)
+      <input type="checkbox" id="warnings-toggle"> Show quick tips as I write (blue dotted underlines, no AI)
     </label>
 
     <!-- The composer: the same writing card as on the Today page. -->
@@ -111,7 +111,7 @@
       <label class="composer-label" for="essay">Your writing</label>
       <div class="editor">
         <div id="backdrop" aria-hidden="true"></div>
-        <textarea id="essay" rows="12" placeholder="Start writing here..."></textarea>
+        <textarea id="essay" rows="12" placeholder="Write here. Your topic is only for ideas: write about anything."></textarea>
       </div>
       <p id="warning-notes"></p>
       <p class="quiet-note draft-note" id="draft-note" hidden>Your draft is back.</p>
@@ -122,7 +122,7 @@
           <p id="word-count">0 words</p>
           <p class="wait-note" id="wait-note" role="status"></p>
         </div>
-        <div class="btns"><button id="submit" class="btn" data-needs-ai>Submit</button></div>
+        <div class="btns"><button id="submit" class="btn" data-needs-ai>Check my writing</button></div>
       </div>
       <p class="budget-reason" id="budget-reason" hidden></p>
       <!-- A hint ("Write something first.") or a failed check, in a soft panel at the foot of the card. -->
@@ -155,10 +155,12 @@
         <h3 class="label">What worked</h3>
         <ul id="strengths" class="worked-list"></ul>
       </div>
+      <p class="quiet-note" id="ledger-note">The mistakes in this text are saved in <a href="ledger.html">My ledger</a>.</p>
     </section>
     </div>
   </main>
 
+  <script src="ledger-order.js"></script>
   <script src="checks.js"></script>
   <script src="guided-fix.js"></script>
   <script src="word-chips.js"></script>

@@ -810,12 +810,13 @@ input[type="radio"] {
 #backdrop mark {
   background: transparent;
   color: transparent;
-  text-decoration: underline wavy var(--notyet);
+  /* Quick tips are dotted and blue; real mistakes in the result are wavy and pink. */
+  text-decoration: underline dotted 2px var(--pen);
   text-underline-offset: 6px;
 }
 
 #warning-notes {
-  color: var(--notyet);
+  color: var(--pen);
   font-size: 14px;
   margin: 8px 0 0;
 }
@@ -839,6 +840,8 @@ input[type="radio"] {
    marks on the words that need work, the notes in the order they come in my text, and what
    worked. The marks are the same wavy pink underlines and number pills as on Today. */
 /* The result itself is not a card here (the shared card rule above): its parts are the cards. */
+#ledger-note { display: block; margin: 0; }
+
 .pg-write #result {
   padding: 0;
   border: 0;

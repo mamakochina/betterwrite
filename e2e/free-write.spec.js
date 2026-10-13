@@ -190,7 +190,7 @@ test("the band check link under the lead opens the C1 level check", async ({ pag
   await setUp(page);
   await page.goto("/write.html");
   const link = page.locator("#band-check");
-  await expect(link).toHaveText("Band check: take the C1 level check");
+  await expect(link).toHaveText("Not sure of your level? Take the C1 level check (one essay)");
   await expect(link).toHaveAttribute("href", "level.html");
   await expect(page.locator(".lead ~ .band-check #band-check")).toBeVisible();
   await expectNoSideScroll(page);
@@ -238,7 +238,7 @@ test("while the check runs, the button says so and the wait line shows; then the
 
   answer();
   await expect(page.locator("#band")).toHaveText("solid B2");
-  await expect(page.locator("#submit")).toHaveText("Submit");
+  await expect(page.locator("#submit")).toHaveText("Check my writing");
   await expect(page.locator("#submit")).toBeEnabled();
   await expect(page.locator("#wait-note")).toBeEmpty();
   await expect(page.locator("#band")).toBeFocused();
@@ -263,11 +263,11 @@ test("a failed check: one calm panel that is read out, says what to do and that 
 
   await page.locator("#essay").fill("Working from home has changed how teams talk.");
   await page.locator("#submit").click();
-  await expect(message).toHaveText("The check did not finish. Wait a moment, then press Submit again. Your writing is still here.");
+  await expect(message).toHaveText("The check did not finish. Wait a moment, then press Check my writing again. Your writing is still here.");
   await expect(message).not.toContainText("ANTHROPIC_API_KEY");
   await expect(page.locator(".composer #message")).toBeVisible(); // a panel at the foot of the writing card
   await expect(page.locator("#essay")).toHaveValue("Working from home has changed how teams talk.");
-  await expect(page.locator("#submit")).toHaveText("Submit");
+  await expect(page.locator("#submit")).toHaveText("Check my writing");
   await expect(page.locator("#wait-note")).toBeEmpty();
   expect(errors.join(" ")).toContain("ANTHROPIC_API_KEY"); // the set-up detail is in the console
 
@@ -291,14 +291,14 @@ test("a failed check: too many checks keeps the server's calm words; no connecti
   await page.unroute("**/api/analyze");
   await page.route("**/api/analyze", (route) => route.abort());
   await page.locator("#submit").click();
-  await expect(page.locator("#message")).toHaveText("The app could not be reached. Check your connection, then press Submit again. Your writing is still here.");
+  await expect(page.locator("#message")).toHaveText("The app could not be reached. Check your connection, then press Check my writing again. Your writing is still here.");
 });
 
 test("an empty box: a hint in the panel that goes as soon as I type", async ({ page }) => {
   await setUp(page);
   await page.goto("/write.html");
   await page.locator("#submit").click();
-  await expect(page.locator("#message")).toHaveText("Write something first.");
+  await expect(page.locator("#message")).toHaveText("Write something first, then press Check my writing.");
   await page.locator("#essay").pressSequentially("Working");
   await expect(page.locator("#message")).toBeEmpty();
 });
@@ -347,9 +347,10 @@ test("the result is a marked page: the banner, my text with numbered marks, note
   // The notes follow the same numbers and order.
   const notes = page.locator("#issues > li");
   await expect(notes).toHaveCount(3);
-  await expect(notes.nth(0)).toContainText("Discuss about");
+  await expect(notes.nth(0)).toContainText('Discuss (no "about")'); // the plain lesson title, not the tag
+  await expect(notes.nth(0)).toContainText("Your words: discuss about it");
   await expect(notes.nth(0)).toContainText("Discuss needs no about.");
-  await expect(notes.nth(2)).toContainText("Subject verb agreement");
+  await expect(notes.nth(2)).toContainText("Subject-verb agreement");
   // Only the two most important issues (first in the AI's list) get a guided fix.
   await expect(page.locator("#issues .guided-fix")).toHaveCount(2);
   await expect(notes.nth(2).locator(".guided-fix")).toHaveCount(1); // "remote work", the AI's number 1
@@ -357,6 +358,22 @@ test("the result is a marked page: the banner, my text with numbered marks, note
 
   await expect(page.locator("#strengths li")).toHaveCount(2);
   await expect(page.locator("#band-evidence")).toBeVisible();
+
+  // Plain labels: the hint button says what it does, and the result says where mistakes went.
+  await expect(notes.nth(2).locator(".guided-fix button").first()).toHaveText("Fix it step by step");
+  await expect(page.locator("#ledger-note")).toContainText("saved in My ledger");
+  await expect(page.locator("#ledger-note a")).toHaveAttribute("href", "ledger.html");
+});
+
+test("quick tips look different from real mistakes: a blue note and a dotted underline", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/write.html");
+  await expect(page.locator(".toggle")).toContainText("Show quick tips as I write");
+  await page.locator("#warnings-toggle").check();
+  await page.locator("#essay").fill("It was good and very good and good again.");
+  await expect(page.locator("#warning-notes")).toContainText("Quick tip:", { timeout: 6000 });
+  const style = await page.locator("#backdrop mark").first().evaluate((el) => getComputedStyle(el).textDecorationStyle);
+  expect(style).toBe("dotted"); // the real mistakes in the result are wavy
 });
 
 test("a mark is a button: Enter jumps to its note, and pointing at a note lights up its words", async ({ page }) => {
@@ -386,7 +403,7 @@ test("a quote that is not in the text still gets its note, last, with a calm lin
     issues: [{ pattern: "missing_article", quote: "A sentence that is not here", explanation: "Add the.", sentence: "" }],
   });
   await expect(page.locator("#marked-text mark")).toHaveCount(0);
-  await expect(page.locator("#marked-note")).toHaveText("The notes below could not be placed on your text.");
+  await expect(page.locator("#marked-note")).toHaveText("The notes below could not be matched to your words, so nothing is marked.");
   await expect(page.locator("#issues > li")).toHaveCount(1);
 });
 

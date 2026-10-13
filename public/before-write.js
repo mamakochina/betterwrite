@@ -79,7 +79,7 @@
     skills.textContent = "";
     el("fw-skills-part").hidden = true;
     el("fw-ideas-part").hidden = false;
-    status.textContent = "Finding ideas...";
+    status.textContent = "Finding a question and ideas…";
     try {
       const data = await api("/api/freewrite/ideas", { topic: asked });
       if (asked !== topic) return; // the topic changed while waiting
@@ -113,7 +113,7 @@
     const list = el("fw-words");
     const status = el("fw-words-status");
     list.textContent = "";
-    status.textContent = "Finding words...";
+    status.textContent = "Finding words…";
     try {
       const data = await api("/api/words/topic", { topic: asked });
       if (asked !== topic) return;

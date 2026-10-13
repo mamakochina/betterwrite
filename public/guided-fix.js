@@ -16,7 +16,7 @@ async function postJson(url, body) {
     });
     return { ok: response.ok, data: await response.json() };
   } catch {
-    return { ok: false, data: { error: "Could not reach the server. Is it running?" } };
+    return { ok: false, data: { error: "The app could not be reached. Check your connection, then try again." } };
   }
 }
 
@@ -30,7 +30,7 @@ function makeElement(tag, text, className) {
 // Builds the whole guided-fix box for one issue. "fixId" groups this screen's attempts into one session.
 function guidedFixFor(issue, fixId) {
   const box = makeElement("div", "", "guided-fix");
-  const openButton = makeElement("button", "Fix this with hints", "secondary");
+  const openButton = makeElement("button", "Fix it step by step", "secondary");
   openButton.type = "button";
   const panel = makeElement("div", "", "fix-panel");
   panel.hidden = true;
@@ -39,12 +39,12 @@ function guidedFixFor(issue, fixId) {
   const hints = makeElement("div", "", "hints");
   const status = makeElement("p", "", "fix-status");
   status.setAttribute("role", "status");
-  const hintButton = makeElement("button", "Show hint 1", "secondary");
+  const hintButton = makeElement("button", "Show hint 1 of " + LAST_RUNG, "secondary");
   hintButton.type = "button";
   const attemptBox = document.createElement("textarea");
   attemptBox.rows = 2;
   attemptBox.setAttribute("aria-label", "Write your own fixed sentence");
-  attemptBox.placeholder = "Write the sentence again, fixed, in your own words";
+  attemptBox.placeholder = "Write the whole sentence again, fixed, in your own words";
   const checkButton = makeElement("button", "Check my sentence", "");
   checkButton.type = "button";
   const result = makeElement("p", "", "attempt-result");
@@ -59,12 +59,12 @@ function guidedFixFor(issue, fixId) {
 
   openButton.addEventListener("click", () => {
     panel.hidden = !panel.hidden;
-    openButton.textContent = panel.hidden ? "Fix this with hints" : "Hide";
+    openButton.textContent = panel.hidden ? "Fix it step by step" : "Hide";
   });
 
   hintButton.addEventListener("click", async () => {
     hintButton.disabled = true;
-    status.textContent = "Thinking...";
+    status.textContent = "Getting your hint…";
     const { ok, data } = await postJson("/api/hint", {
       pattern: issue.pattern,
       quote: issue.quote,
@@ -73,7 +73,7 @@ function guidedFixFor(issue, fixId) {
       rung: nextRung,
     });
     if (!ok) {
-      status.textContent = data.error || "Something went wrong.";
+      status.textContent = data.error || "That did not work. Try again in a moment.";
       hintButton.disabled = false;
       return;
     }
@@ -85,18 +85,18 @@ function guidedFixFor(issue, fixId) {
     if (data.lastRung) {
       hintButton.hidden = true; // no more hints
     } else {
-      hintButton.textContent = "Show hint " + nextRung;
+      hintButton.textContent = "Show hint " + nextRung + " of " + LAST_RUNG;
       hintButton.disabled = false;
     }
   });
 
   checkButton.addEventListener("click", async () => {
     if (attemptBox.value.trim() === "") {
-      result.textContent = "Write your sentence first.";
+      result.textContent = "Write your fixed sentence first.";
       return;
     }
     checkButton.disabled = true;
-    result.textContent = "Checking...";
+    result.textContent = "Checking your sentence…";
     const { ok, data } = await postJson("/api/attempt", {
       pattern: issue.pattern,
       sentence: issue.sentence,
@@ -105,7 +105,7 @@ function guidedFixFor(issue, fixId) {
     });
     checkButton.disabled = false;
     if (!ok) {
-      result.textContent = data.error || "Something went wrong.";
+      result.textContent = data.error || "That did not work. Try again in a moment.";
       return;
     }
     result.textContent = (data.outcome === "correct" ? "Correct. " : "Not yet. ") + data.feedback;

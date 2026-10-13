@@ -39,7 +39,7 @@ test.describe("writing page", () => {
     await expect(page.locator("#message")).toContainText("Write something first");
     await page.locator("#essay").fill(words(1200));
     await page.locator("#submit").click();
-    await expect(page.locator("#message")).toContainText("Too long");
+    await expect(page.locator("#message")).toContainText("The limit is 1000");
   });
 
   test("shows the result when the AI works", async ({ page }) => {
@@ -59,7 +59,7 @@ test.describe("writing page", () => {
     await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
-    await expect(page.locator("#message")).toHaveText("The check did not finish. Wait a moment, then press Submit again. Your writing is still here.");
+    await expect(page.locator("#message")).toHaveText("The check did not finish. Wait a moment, then press Check my writing again. Your writing is still here.");
     await expect(page.locator("#message")).not.toContainText("AI service");
     await expect(page.locator("#result")).toBeHidden();
     await expect(page.locator("#submit")).toBeEnabled();
@@ -71,7 +71,7 @@ test.describe("writing page", () => {
     await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
-    await expect(page.locator("#message")).toHaveText("The check did not finish. Wait a moment, then press Submit again. Your writing is still here.");
+    await expect(page.locator("#message")).toHaveText("The check did not finish. Wait a moment, then press Check my writing again. Your writing is still here.");
   });
 
   test("shows a message when the server cannot be reached", async ({ page }) => {
@@ -79,7 +79,7 @@ test.describe("writing page", () => {
     await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
-    await expect(page.locator("#message")).toHaveText("The app could not be reached. Check your connection, then press Submit again. Your writing is still here.");
+    await expect(page.locator("#message")).toHaveText("The app could not be reached. Check your connection, then press Check my writing again. Your writing is still here.");
   });
 
   test("real server without an API key: a calm message, the set-up detail stays out of the page", async ({ page }) => {

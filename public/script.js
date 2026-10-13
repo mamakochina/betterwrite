@@ -25,7 +25,7 @@ essayBox.addEventListener("input", function () {
 });
 
 const submitButton = document.getElementById("submit");
-const SUBMIT_LABEL = submitButton.textContent; // "Submit": back on the button after a check
+const SUBMIT_LABEL = submitButton.textContent; // "Check my writing": back on the button after a check
 const messageText = document.getElementById("message");
 const waitNote = document.getElementById("wait-note");
 let messageIsError = false;
@@ -47,19 +47,25 @@ function failedCheckText(status, serverText) {
   if (status === 429 && serverText) {
     return /your writing/i.test(serverText) ? serverText : serverText + " " + STILL_HERE;
   }
-  let next = "The check did not finish. Wait a moment, then press Submit again.";
-  if (status === 0) next = "The app could not be reached. Check your connection, then press Submit again.";
-  else if (status === 413) next = "This text is too long to check in one go. Make it shorter, then press Submit again.";
-  else if (status >= 400 && status < 500) next = "This text could not be checked. Change it a little, then press Submit again.";
+  let next = "The check did not finish. Wait a moment, then press Check my writing again.";
+  if (status === 0) next = "The app could not be reached. Check your connection, then press Check my writing again.";
+  else if (status === 413) next = "This text is too long to check in one go. Make it shorter, then press Check my writing again.";
+  else if (status >= 400 && status < 500) next = "This text could not be checked. Change it a little, then press Check my writing again.";
   return next + " " + STILL_HERE;
 }
 
 const resultBox = document.getElementById("result");
 
-// "subject_verb_agreement" -> "Subject verb agreement"
+// The plain lesson titles, loaded once ("subject-verb agreement"). Until they load, or for a
+// tag with no lesson, patternTitle() falls back to the tag in words.
+let lessonTitles = null;
+fetch("/api/lessons")
+  .then((response) => (response.ok ? response.json() : null))
+  .then((lessons) => { lessonTitles = lessons; })
+  .catch(() => {});
+
 function patternLabel(id) {
-  const words = id.replaceAll("_", " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return patternTitle(id, lessonTitles);
 }
 
 // Finds a quote in the text I checked. A line break in my text counts as a space, as in the
@@ -142,7 +148,7 @@ function drawNotes(notes, fixId) {
     quote.className = "note-quote";
     const words = document.createElement("span");
     words.textContent = issue.quote;
-    quote.append("In your text: ", words);
+    quote.append("Your words: ", words);
     const why = document.createElement("p");
     why.textContent = issue.explanation;
     li.append(num, title, quote, why);
@@ -183,7 +189,7 @@ function showResult(analysis, text) {
   markedNote.hidden = marks > 0;
   markedNote.textContent = notes.length === 0
     ? "No problems stood out in this text, so nothing is marked."
-    : "The notes below could not be placed on your text.";
+    : "The notes below could not be matched to your words, so nothing is marked.";
 
   const strengths = document.getElementById("strengths");
   strengths.replaceChildren(...analysis.strengths.map((s) => {
@@ -196,17 +202,17 @@ function showResult(analysis, text) {
   resultBox.hidden = false;
 }
 
-// When Submit is clicked: check the length, then ask the server to analyze the essay.
+// When "Check my writing" is clicked: check the length, then ask the server to analyze the essay.
 submitButton.addEventListener("click", async function () {
   const count = countWords(essayBox.value);
   const checkedText = essayBox.value; // the result marks this text, even if I type while I wait
 
   if (count < MIN_WORDS) {
-    showMessage("Write something first.");
+    showMessage("Write something first, then press Check my writing.");
     return;
   }
   if (count > MAX_WORDS) {
-    showMessage("Too long: " + count + " words. Keep it under " + MAX_WORDS + ".");
+    showMessage("This text has " + count + " words. The limit is " + MAX_WORDS + ", so cut " + (count - MAX_WORDS) + " words, then check again.");
     return;
   }
 
@@ -288,7 +294,7 @@ function drawBackdrop(issues) {
 // One quiet line of text under the box, one entry per rule that fired.
 function showNotes(issues) {
   const messages = [...new Set(issues.map((issue) => issue.message))];
-  warningNotes.textContent = messages.join(" ");
+  warningNotes.textContent = messages.length ? "Quick tip: " + messages.join(" ") : "";
 }
 
 async function loadSkippedRules() {
