@@ -15,8 +15,23 @@ function rowToEvent(row) {
     sessionId: row.session_id,
     source: row.source,
     date: row.date,
+    words: row.words || "",
   };
 }
+
+// The AI says which exact words of a mistake's sentence are wrong ("words"). Code only keeps
+// them when they really are in the sentence (and are short), so the ledger never marks words
+// that are not there. Anything else becomes "" and the sentence is shown without a mark.
+const MAX_WRONG_WORDS = 60;
+function cleanWords(words, sentence) {
+  if (typeof words !== "string" || typeof sentence !== "string") return "";
+  const trimmed = words.trim();
+  if (trimmed === "" || trimmed.length > MAX_WRONG_WORDS || !sentence.includes(trimmed)) return "";
+  return trimmed;
+}
+
+const INSERT_EVENT =
+  "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
 function getEvents(userId) {
   const rows = db.prepare("SELECT * FROM events WHERE user_id = ? ORDER BY id").all(userId);
@@ -62,17 +77,15 @@ function saveAnalysisEvents(userId, analysis) {
   const sessionId = crypto.randomUUID();
   const date = new Date().toISOString();
   const corrects = pickCorrectUses(analysis, patternsWithErrors(userId));
-  const insert = db.prepare(
-    "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  );
+  const insert = db.prepare(INSERT_EVENT);
   db.prepare("INSERT INTO analyses (user_id, session_id, band, date) VALUES (?, ?, ?, ?)").run(
     userId, sessionId, analysis.band, date
   );
   for (const mistake of analysis.mistakes) {
-    insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date);
+    insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date, cleanWords(mistake.words, mistake.sentence));
   }
   for (const use of corrects) {
-    insert.run(userId, use.pattern, use.sentence, "correct", sessionId, "free_writing", date);
+    insert.run(userId, use.pattern, use.sentence, "correct", sessionId, "free_writing", date, "");
   }
   return analysis.mistakes.length + corrects.length;
 }
@@ -113,11 +126,9 @@ function saveTaskEvents(userId, taskId, result) {
     .all(userId, taskId);
   const { errors, corrects } = pickTaskEvents(result, patternsWithErrors(userId), earlier);
   const date = new Date().toISOString();
-  const insert = db.prepare(
-    "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  );
-  for (const mistake of errors) insert.run(userId, mistake.pattern, mistake.sentence, "error", taskId, "task", date);
-  for (const use of corrects) insert.run(userId, use.pattern, use.sentence, "correct", taskId, "task", date);
+  const insert = db.prepare(INSERT_EVENT);
+  for (const mistake of errors) insert.run(userId, mistake.pattern, mistake.sentence, "error", taskId, "task", date, cleanWords(mistake.words, mistake.sentence));
+  for (const use of corrects) insert.run(userId, use.pattern, use.sentence, "correct", taskId, "task", date, "");
   return errors.length + corrects.length;
 }
 
@@ -126,13 +137,11 @@ function saveTaskEvents(userId, taskId, result) {
 // sentence and tag are saved once. Returns the number of events saved.
 function saveFreeWritingMistakes(userId, sessionId, mistakes) {
   const date = new Date().toISOString();
-  const insert = db.prepare(
-    "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  );
+  const insert = db.prepare(INSERT_EVENT);
   const saved = [];
   for (const mistake of mistakes) {
     if (saved.some((m) => m.pattern === mistake.pattern && m.sentence === mistake.sentence)) continue;
-    insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date);
+    insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date, cleanWords(mistake.words, mistake.sentence));
     saved.push(mistake);
   }
   return saved.length;
@@ -146,15 +155,27 @@ function savePracticeEvent(userId, { pattern, sentence, outcome, sessionId }) {
   const event = { pattern, sentence, outcome, sessionId, source: "practice", date: new Date().toISOString() };
   checkEvent(event);
   if (!PATTERN_IDS.includes(pattern)) throw new Error("Unknown pattern: " + pattern);
-  db.prepare(
-    "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).run(userId, pattern, sentence, outcome, String(sessionId), "practice", event.date);
+  db.prepare(INSERT_EVENT).run(userId, pattern, sentence, outcome, String(sessionId), "practice", event.date, "");
+}
+
+// Where the wrong words of a saved mistake are inside its sentence: { start, end }, or null
+// when they were never saved (older events) or are not found. The newest error that has
+// words wins.
+function wrongSpan(events, pattern, sentence) {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i];
+    if (e.pattern !== pattern || e.sentence !== sentence || e.outcome !== "error" || e.words === "") continue;
+    const start = sentence.indexOf(e.words);
+    if (start >= 0) return { start, end: start + e.words.length };
+  }
+  return null;
 }
 
 // Rows for the ledger page: errors, opportunities, last seen, status, examples.
 // Each row also gets "exampleIsMistake" (one true/false per example): the examples can
 // include a sentence where I got the pattern right, and the ledger page must not show that
-// one as a mistake.
+// one as a mistake. "exampleMarks" has, for each example, the span of the wrong words (or
+// null) so the page can mark exactly where the mistake is.
 function getLedger(userId) {
   const events = getEvents(userId);
   return summarize(events, new Date()).map((row) => ({
@@ -162,6 +183,7 @@ function getLedger(userId) {
     exampleIsMistake: row.examples.map((sentence) =>
       events.some((e) => e.pattern === row.pattern && e.sentence === sentence && e.outcome === "error")
     ),
+    exampleMarks: row.examples.map((sentence) => wrongSpan(events, row.pattern, sentence)),
   }));
 }
 
@@ -216,9 +238,7 @@ function importLedger(userId, data) {
   const exists = db.prepare(
     "SELECT 1 FROM events WHERE user_id = ? AND pattern = ? AND sentence = ? AND outcome = ? AND session_id = ? AND source = ? AND date = ?"
   );
-  const insert = db.prepare(
-    "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  );
+  const insert = db.prepare(INSERT_EVENT);
   const analysisExists = db.prepare("SELECT 1 FROM analyses WHERE user_id = ? AND session_id = ?");
   const insertAnalysis = db.prepare("INSERT INTO analyses (user_id, session_id, band, date) VALUES (?, ?, ?, ?)");
   let added = 0;
@@ -230,7 +250,7 @@ function importLedger(userId, data) {
     for (const e of data.events) {
       const values = [userId, e.pattern, e.sentence, e.outcome, String(e.sessionId), e.source, e.date];
       if (exists.get(...values)) continue;
-      insert.run(...values);
+      insert.run(...values, cleanWords(e.words, e.sentence));
       added++;
     }
     db.exec("COMMIT");

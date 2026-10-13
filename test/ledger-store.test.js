@@ -235,3 +235,30 @@ test("the ledger says which example sentences are mistakes and which got the pat
   assert.deepStrictEqual(row.examples, ["We discuss about it.", "We discussed the plan."]);
   assert.deepStrictEqual(row.exampleIsMistake, [true, false]);
 });
+
+test("the ledger marks the exact wrong words, only when they are really in the sentence", () => {
+  clear();
+  saveTaskEvents(1, "task-1", {
+    mistakes: [
+      { pattern: "discuss_about", sentence: "We discuss about it.", words: "discuss about" },
+      { pattern: "missing_article", sentence: "I saw dog.", words: "invented words" },
+      { pattern: "tense_error", sentence: "He go home." },
+    ],
+    correct_uses: [],
+  });
+  const marks = Object.fromEntries(getLedger(1).map((row) => [row.pattern, row.exampleMarks]));
+  assert.deepStrictEqual(marks.discuss_about, [{ start: 3, end: 16 }]);
+  // Words that are not in the sentence, or never given (older events), mean no mark.
+  assert.deepStrictEqual(marks.missing_article, [null]);
+  assert.deepStrictEqual(marks.tense_error, [null]);
+});
+
+test("wrong words survive an export and an import", () => {
+  clear();
+  saveAnalysisEvents(1, { band: "solid B1", mistakes: [{ pattern: "discuss_about", sentence: "We discuss about it.", words: "about" }], correct_uses: [] });
+  const file = exportLedger(1);
+  assert.strictEqual(file.events[0].words, "about");
+  clear();
+  importLedger(1, file);
+  assert.deepStrictEqual(getLedger(1)[0].exampleMarks, [{ start: 11, end: 16 }]);
+});

@@ -50,7 +50,7 @@ Return:
   - example: as for a "not_yet" verdict (it must show the same fix as this problem), but leave it empty ("") when an example on another topic would not help, like a spelling slip.
   - correct: the right form of the quoted words only, at most ${MAX_CORRECT_WORDS} words (like "business" or "face a dilemma"). The learner only sees it when they ask for it.
   Leave the list empty when there is nothing important. Do NOT report a missing capital letter at the start, spacing, or a missing full stop at the end: code checks those.
-- mistakes: EVERY mistake you can tag, each with its tag and the full sentence it appears in. These are saved quietly for the learner's records. Leave out capitals at the start, spacing and the final full stop here too.
+- mistakes: EVERY mistake you can tag, each with its tag, the full sentence it appears in, and "words": the exact wrong words inside that sentence, copied character for character (the smallest span that is wrong, at most 8 words; for a missing word, the words around the gap; empty only if you cannot point to it). These are saved quietly for the learner's records. Leave out capitals at the start, spacing and the final full stop here too.
 - correct_uses: sentences where the learner got one of the patterns below RIGHT in a spot where a learner could easily get it wrong, each with its tag and the full sentence. At most 2 per pattern. Be strict: only clear, non-trivial cases. An empty list is fine.
 - phrase_uses: the user message may hold <bank_phrases>: phrases from the learner's word bank that code found in the writing. Give one entry for each of them:
   - phrase: the phrase exactly as it is listed.
@@ -163,8 +163,9 @@ function buildTaskSchema(skill) {
           properties: {
             pattern: { type: "string", enum: PATTERN_IDS },
             sentence: { type: "string" },
+            words: { type: "string" },
           },
-          required: ["pattern", "sentence"],
+          required: ["pattern", "sentence", "words"],
           additionalProperties: false,
         },
       },

@@ -44,13 +44,26 @@ function summaryLine(row) {
   return text;
 }
 
-// A labelled list of my sentences (nothing when there are none).
-function addExamples(card, sentences, label, kind) {
+// One of my sentences. With a mark ({ start, end } from the server), only the wrong words
+// are highlighted; without one (older mistakes) the sentence is shown as it is.
+function drawSentence(sentence, mark) {
+  const line = document.createElement("li");
+  if (!mark || mark.start < 0 || mark.end > sentence.length || mark.start >= mark.end) {
+    line.textContent = sentence;
+    return line;
+  }
+  line.append(sentence.slice(0, mark.start), makeElement("mark", sentence.slice(mark.start, mark.end)), sentence.slice(mark.end));
+  return line;
+}
+
+// A labelled list of my sentences (nothing when there are none). marks has one entry per
+// sentence, in the same order.
+function addExamples(card, sentences, marks, label, kind) {
   if (sentences.length === 0) return;
   card.append(makeElement("p", label, "ledger-label"));
   const list = document.createElement("ul");
   list.className = "ledger-examples " + kind;
-  for (const sentence of sentences) list.append(makeElement("li", sentence));
+  sentences.forEach((sentence, i) => list.append(drawSentence(sentence, marks[i])));
   card.append(list);
 }
 
@@ -75,10 +88,12 @@ function showLedger(rows, lessons) {
     // The examples can include a sentence where I got it right: those are listed apart, in
     // green, so a correct sentence is never shown as a mistake.
     const flags = row.exampleIsMistake || row.examples.map(() => true);
+    const marks = row.exampleMarks || row.examples.map(() => null);
     const mistakes = row.examples.filter((_, i) => flags[i]);
+    const mistakeMarks = marks.filter((_, i) => flags[i]);
     const rights = row.examples.filter((_, i) => !flags[i]);
-    addExamples(card, mistakes, mistakes.length === 1 ? "Where it happened" : "Where it happened (newest first)", "");
-    addExamples(card, rights, "Where you got it right", "right");
+    addExamples(card, mistakes, mistakeMarks, mistakes.length === 1 ? "Where it happened" : "Where it happened (newest first)", "");
+    addExamples(card, rights, [], "Where you got it right", "right");
 
     if (row.pattern === OTHER) {
       card.append(makeElement("p", "These mistakes do not fit one group, so there is no lesson for them. The feedback on each check explains them.", "ledger-note"));

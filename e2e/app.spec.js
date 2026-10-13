@@ -125,6 +125,22 @@ test.describe("ledger page", () => {
     await expectNoSideScroll(page);
   });
 
+  test("only the wrong words of a mistake are marked; a mistake with no saved words is shown as it is", async ({ page }) => {
+    const rows = [
+      {
+        pattern: "wrong_preposition", status: "Learning", errors: 2, opportunities: 2, correct: 0, avoided: 0, lastSeen: "2026-10-02T10:00:00Z",
+        examples: ["It depends of you.", "She is good in maths."], exampleIsMistake: [true, true],
+        exampleMarks: [{ start: 3, end: 13 }, null],
+      },
+    ];
+    await page.route("**/api/ledger", (route) => route.fulfill({ json: rows }));
+    await page.goto("/ledger.html");
+    const items = page.locator(".ledger-examples li");
+    await expect(items.nth(0).locator("mark")).toHaveText("depends of");
+    await expect(items.nth(0)).toHaveText("It depends of you.");
+    await expect(items.nth(1).locator("mark")).toHaveCount(0);
+  });
+
   test("the backup is on Settings now: a bad import file shows an error", async ({ page }) => {
     await page.goto("/settings.html");
     await page.locator("#import-file").setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("not json") });
