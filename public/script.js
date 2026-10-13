@@ -17,19 +17,41 @@ function updateWordCount() {
 }
 
 // Run every time the text changes.
-// Typing also clears any old message, so the page stays quiet while you write.
+// Typing clears a hint like "Write something first." (I am doing what it says), but not a
+// failed check: that stays until the next check, so I can finish reading it.
 essayBox.addEventListener("input", function () {
   updateWordCount();
-  showMessage("", "");
+  if (!messageIsError) showMessage("");
 });
 
 const submitButton = document.getElementById("submit");
+const SUBMIT_LABEL = submitButton.textContent; // "Submit": back on the button after a check
 const messageText = document.getElementById("message");
+const waitNote = document.getElementById("wait-note");
+let messageIsError = false;
 
-// Shows a message under the button. "kind" is "warning", "ok", or "" (for none).
-function showMessage(text, kind) {
+// Shows a message in the soft panel at the foot of the writing card ("" hides it).
+// isError = a failed check (kept while I type); otherwise a hint (gone when I type).
+function showMessage(text, isError = false) {
   messageText.textContent = text;
-  messageText.className = kind;
+  messageIsError = isError;
+}
+
+// What a failed check says: what to do next in one sentence, then that nothing was lost.
+// status 0 = no answer at all. The server's own words can be about the set-up (a missing
+// key, the server window), so they go to the console, not on the page. Only the "wait"
+// answers (429: too many checks, today's limit, the monthly budget) are written for me,
+// so those are shown as they are.
+const STILL_HERE = "Your writing is still here.";
+function failedCheckText(status, serverText) {
+  if (status === 429 && serverText) {
+    return /your writing/i.test(serverText) ? serverText : serverText + " " + STILL_HERE;
+  }
+  let next = "The check did not finish. Wait a moment, then press Submit again.";
+  if (status === 0) next = "The app could not be reached. Check your connection, then press Submit again.";
+  else if (status === 413) next = "This text is too long to check in one go. Make it shorter, then press Submit again.";
+  else if (status >= 400 && status < 500) next = "This text could not be checked. Change it a little, then press Submit again.";
+  return next + " " + STILL_HERE;
 }
 
 const resultBox = document.getElementById("result");
@@ -86,40 +108,60 @@ submitButton.addEventListener("click", async function () {
   const count = countWords(essayBox.value);
 
   if (count < MIN_WORDS) {
-    showMessage("Write something first.", "warning");
+    showMessage("Write something first.");
     return;
   }
   if (count > MAX_WORDS) {
-    showMessage("Too long: " + count + " words. Keep it under " + MAX_WORDS + ".", "warning");
+    showMessage("Too long: " + count + " words. Keep it under " + MAX_WORDS + ".");
     return;
   }
 
-  // Turn the button off while we wait, so one click can't cost money twice.
+  // Turn the button off while we wait, so one click can't cost money twice. The button
+  // itself says what is happening, and the wait line under the word count says how long.
   submitButton.disabled = true;
+  submitButton.textContent = "Checking your writing…";
   resultBox.hidden = true;
-  showMessage("Analyzing... this can take up to a minute.", "");
+  showMessage("");
+  waitNote.textContent = "This can take up to a minute.";
 
+  let response = null;
+  let data = {};
   try {
-    const response = await fetch("/api/analyze", {
+    response = await fetch("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: essayBox.value }),
     });
     // The reply might not be JSON (for example if something broke in between).
-    const data = await response.json().catch(() => ({}));
+    data = await response.json().catch(() => ({}));
+  } catch (error) {
+    console.error("Free write check: no answer from the server. Is it running (npm start)?", error);
+  }
 
-    if (!response.ok) {
-      showMessage(data.error || "Something went wrong. Please try again.", "warning");
-    } else {
-      showMessage("", "");
-      showResult(data);
-    }
-  } catch {
-    showMessage("Could not reach the server. Is it running?", "warning");
-  } finally {
-    submitButton.disabled = budgetWatch.paused;
+  waitNote.textContent = "";
+  submitButton.textContent = SUBMIT_LABEL;
+  submitButton.disabled = budgetWatch.paused;
+
+  if (response && response.ok && data.band) {
+    showResult(data);
+    showResultInView();
+  } else if (response) {
+    // A reply without a band is as broken as an error status.
+    console.error("Free write check failed:", response.status, data.error || "(no readable answer)");
+    showMessage(failedCheckText(response.ok ? 500 : response.status, data.error), true);
+  } else {
+    showMessage(failedCheckText(0), true);
   }
 });
+
+// After a long wait the result can be below the screen (phones), so bring it into view
+// (a jump instead of a glide when the system asks for less motion) and move the keyboard
+// to its heading, so a screen reader starts reading there.
+function showResultInView() {
+  const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  resultBox.scrollIntoView({ block: "start", behavior: lessMotion ? "auto" : "smooth" });
+  document.getElementById("band").focus({ preventScroll: true });
+}
 
 // ---- Quiet warnings (rule-based, no AI) ----
 // Off by default. When on, underlines appear only after a 2-second typing pause.

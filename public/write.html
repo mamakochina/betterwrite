@@ -61,7 +61,7 @@
       <details class="more before-help" id="fw-help">
         <summary>Ideas, skills and words for this topic</summary>
 
-      <div class="before-part">
+      <div class="before-part" id="fw-ideas-part">
         <p class="label">Ideas to get you thinking</p>
         <ul class="before-ideas" id="fw-ideas"></ul>
       </div>
@@ -116,15 +116,22 @@
       <p id="warning-notes"></p>
       <p class="quiet-note draft-note" id="draft-note" hidden>Your draft is back.</p>
       <div class="composer-foot">
-        <p id="word-count">0 words</p>
+        <!-- The wait line sits under the word count while a check runs (script.js). Both
+             live lines are always on the page (empty = no space), so screen readers hear them. -->
+        <div class="foot-info">
+          <p id="word-count">0 words</p>
+          <p class="wait-note" id="wait-note" role="status"></p>
+        </div>
         <div class="btns"><button id="submit" class="btn" data-needs-ai>Submit</button></div>
       </div>
       <p class="budget-reason" id="budget-reason" hidden></p>
+      <!-- A hint ("Write something first.") or a failed check, in a soft panel at the foot of the card. -->
+      <p id="message" role="status"></p>
     </div>
-    <p id="message"></p>
 
     <section id="result" hidden>
-      <h2 id="band"></h2>
+      <!-- tabindex="-1": the page moves the keyboard here when the result arrives. -->
+      <h2 id="band" tabindex="-1"></h2>
       <p id="band-evidence"></p>
       <p id="target-feedback" class="target-feedback" hidden></p>
 

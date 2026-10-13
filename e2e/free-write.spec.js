@@ -196,16 +196,111 @@ test("the band check link under the lead opens the C1 level check", async ({ pag
   await expectNoSideScroll(page);
 });
 
-test("nothing to try or watch: those parts stay hidden; failed ideas say what to do", async ({ page }) => {
+test("nothing to try or watch: those parts stay hidden; failed ideas give one calm line and no empty ideas part", async ({ page }) => {
   await setUp(page, { ...PAGE, tryToUse: [], watchOut: null });
   await page.route("**/api/freewrite/ideas", (route) => route.fulfill({ status: 502, json: { error: "Could not find ideas for this topic. Try again." } }));
   await page.goto("/write.html");
-  await expect(page.locator("#fw-ideas-status")).toHaveText("Could not find ideas for this topic. Try again.");
-  await expect(page.locator("#fw-question")).toHaveText("The question could not load just now.");
+  await expect(page.locator("#fw-question")).toHaveText("No question today. Write about the topic in your own way.");
   await expect(page.locator("#fw-question")).toHaveClass(/none/);
+  await expect(page.locator("#fw-ideas-status")).toBeEmpty(); // the server's words stay out of the page
+  await expect(page.locator("#fw-ideas-part")).toBeHidden(); // no "Ideas to get you thinking" over an empty list
   await expect(page.locator("#fw-try")).toBeHidden();
   await expect(page.locator("#fw-watch")).toBeHidden();
   await expect(page.locator("#fw-words li")).toHaveCount(6);
+});
+
+// ---- The check: loading and error states ----
+
+const ANALYSIS = {
+  band: "solid B2",
+  band_evidence: "Clear points with a few slips.",
+  strengths: ["Clear linking words"],
+  issues: [{ pattern: "missing_article", quote: "Government should act", explanation: "Add the before Government." }],
+};
+
+test("while the check runs, the button says so and the wait line shows; then the result comes into view with the keyboard on it", async ({ page }) => {
+  await setUp(page);
+  let answer;
+  const answered = new Promise((resolve) => (answer = resolve));
+  await page.route("**/api/analyze", async (route) => {
+    await answered;
+    await route.fulfill({ json: ANALYSIS });
+  });
+  await page.goto("/write.html");
+  await page.locator("#essay").fill("Working from home has changed how teams talk. ".repeat(30));
+  await page.locator("#submit").click();
+
+  await expect(page.locator("#submit")).toHaveText("Checking your writing…");
+  await expect(page.locator("#submit")).toBeDisabled();
+  await expect(page.locator("#wait-note")).toHaveText("This can take up to a minute.");
+  await expect(page.locator("#wait-note")).toHaveAttribute("role", "status");
+  await expect(page.locator(".composer-foot #wait-note")).toBeVisible(); // in the card's foot, by the word count
+
+  answer();
+  await expect(page.locator("#band")).toHaveText("solid B2");
+  await expect(page.locator("#submit")).toHaveText("Submit");
+  await expect(page.locator("#submit")).toBeEnabled();
+  await expect(page.locator("#wait-note")).toBeEmpty();
+  await expect(page.locator("#band")).toBeFocused();
+  await expect(page.locator("#band")).toBeInViewport();
+  await expectNoSideScroll(page);
+});
+
+test("a failed check: one calm panel that is read out, says what to do and that the writing is still here", async ({ page }) => {
+  await setUp(page);
+  const errors = [];
+  page.on("console", (msg) => { if (msg.type() === "error") errors.push(msg.text()); });
+  let fail = true;
+  await page.route("**/api/analyze", (route) =>
+    route.fulfill(fail
+      ? { status: 500, json: { error: "The AI is not set up yet: the API key is missing. Add ANTHROPIC_API_KEY to the .env file, then restart the server." } }
+      : { json: ANALYSIS })
+  );
+  await page.goto("/write.html");
+  const message = page.locator("#message");
+  await expect(message).toHaveAttribute("role", "status");
+  await expect(message).toBeEmpty();
+
+  await page.locator("#essay").fill("Working from home has changed how teams talk.");
+  await page.locator("#submit").click();
+  await expect(message).toHaveText("The check did not finish. Wait a moment, then press Submit again. Your writing is still here.");
+  await expect(message).not.toContainText("ANTHROPIC_API_KEY");
+  await expect(page.locator(".composer #message")).toBeVisible(); // a panel at the foot of the writing card
+  await expect(page.locator("#essay")).toHaveValue("Working from home has changed how teams talk.");
+  await expect(page.locator("#submit")).toHaveText("Submit");
+  await expect(page.locator("#wait-note")).toBeEmpty();
+  expect(errors.join(" ")).toContain("ANTHROPIC_API_KEY"); // the set-up detail is in the console
+
+  // Typing does not wipe it while I may still be reading; the next check does.
+  await page.locator("#essay").pressSequentially(" More.");
+  await expect(message).toContainText("Your writing is still here.");
+  fail = false;
+  await page.locator("#submit").click();
+  await expect(page.locator("#band")).toHaveText("solid B2");
+  await expect(message).toBeEmpty();
+});
+
+test("a failed check: too many checks keeps the server's calm words; no connection says so", async ({ page }) => {
+  await setUp(page);
+  await page.route("**/api/analyze", (route) => route.fulfill({ status: 429, json: { error: "Too many requests right now. Wait a minute and try again." } }));
+  await page.goto("/write.html");
+  await page.locator("#essay").fill("Working from home has changed how teams talk.");
+  await page.locator("#submit").click();
+  await expect(page.locator("#message")).toHaveText("Too many requests right now. Wait a minute and try again. Your writing is still here.");
+
+  await page.unroute("**/api/analyze");
+  await page.route("**/api/analyze", (route) => route.abort());
+  await page.locator("#submit").click();
+  await expect(page.locator("#message")).toHaveText("The app could not be reached. Check your connection, then press Submit again. Your writing is still here.");
+});
+
+test("an empty box: a hint in the panel that goes as soon as I type", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/write.html");
+  await page.locator("#submit").click();
+  await expect(page.locator("#message")).toHaveText("Write something first.");
+  await page.locator("#essay").pressSequentially("Working");
+  await expect(page.locator("#message")).toBeEmpty();
 });
 
 // Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare.

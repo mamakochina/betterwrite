@@ -26,11 +26,15 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-    } catch {
-      throw new Error("Could not reach the server. Check that it is running (npm start), then try again.");
+    } catch (error) {
+      console.error("Before you write: no answer from the server for " + path + ". Is it running (npm start)?", error);
+      throw new Error("The app could not be reached. Check your connection, then try again.");
     }
     const data = await response.json().catch(() => null);
-    if (!data) throw new Error("The server sent an answer the page could not read. Restart it (npm start) and try again.");
+    if (!data) {
+      console.error("Before you write: an unreadable answer for " + path + " (status " + response.status + ").");
+      throw new Error("That did not work. Try again in a moment.");
+    }
     if (!response.ok) throw new Error(data.error || "That did not work. Try again.");
     return data;
   }
@@ -74,6 +78,7 @@
     list.textContent = "";
     skills.textContent = "";
     el("fw-skills-part").hidden = true;
+    el("fw-ideas-part").hidden = false;
     status.textContent = "Finding ideas...";
     try {
       const data = await api("/api/freewrite/ideas", { topic: asked });
@@ -91,13 +96,16 @@
       el("fw-skills-part").hidden = tips.length === 0;
     } catch (error) {
       if (asked !== topic) return;
-      // An error is never shown as the question. Under a used-up budget the banner already
-      // explains it, so the status stays empty; any other error is told under the question.
+      // No question and no ideas: one calm line in the question's place, and the empty
+      // "Ideas to get you thinking" part is hidden. The server's words go to the console only.
+      // Under a used-up budget the banner already explains why.
+      console.error("Before you write: no question for this topic:", error.message);
       await budgetWatch.ready;
       if (asked !== topic) return;
-      status.textContent = budgetWatch.paused ? "" : error.message;
+      status.textContent = "";
+      el("fw-ideas-part").hidden = true;
       question.classList.add("none");
-      question.textContent = budgetWatch.paused ? "The question comes back when checks are on again." : "The question could not load just now.";
+      question.textContent = budgetWatch.paused ? "The question comes back when checks are on again." : "No question today. Write about the topic in your own way.";
     }
   }
 
@@ -117,7 +125,8 @@
         list.append(li);
       }
     } catch (error) {
-      if (asked === topic) status.textContent = error.message;
+      console.error("Before you write: no words for this topic:", error.message);
+      if (asked === topic) status.textContent = "No words for this topic just now. Write without them, or try a different topic.";
     }
   }
 
@@ -209,7 +218,8 @@
       setTopic(rememberedTopic() || data.topic);
     } catch (error) {
       // Writing still works without this part.
-      el("fw-topic-status").textContent = error.message;
+      console.error("Before you write could not load:", error.message);
+      el("fw-topic-status").textContent = "The topic could not load. You can still write about anything you like.";
     }
   }
 

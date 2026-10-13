@@ -52,16 +52,18 @@ test.describe("writing page", () => {
     await expectNoSideScroll(page);
   });
 
-  test("shows the server's error message when the AI fails", async ({ page }) => {
+  test("a failed check says what to do next, not the server's words, and keeps the writing", async ({ page }) => {
     await page.route("**/api/analyze", (route) =>
       route.fulfill({ status: 502, json: { error: "The AI service had a problem. Wait a moment and try again." } })
     );
     await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
-    await expect(page.locator("#message")).toContainText("The AI service had a problem");
+    await expect(page.locator("#message")).toHaveText("The check did not finish. Wait a moment, then press Submit again. Your writing is still here.");
+    await expect(page.locator("#message")).not.toContainText("AI service");
     await expect(page.locator("#result")).toBeHidden();
     await expect(page.locator("#submit")).toBeEnabled();
+    await expect(page.locator("#essay")).toHaveValue(words(130));
   });
 
   test("shows a friendly message if the reply is not JSON", async ({ page }) => {
@@ -69,7 +71,7 @@ test.describe("writing page", () => {
     await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
-    await expect(page.locator("#message")).toContainText("Something went wrong");
+    await expect(page.locator("#message")).toHaveText("The check did not finish. Wait a moment, then press Submit again. Your writing is still here.");
   });
 
   test("shows a message when the server cannot be reached", async ({ page }) => {
@@ -77,15 +79,16 @@ test.describe("writing page", () => {
     await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
-    await expect(page.locator("#message")).toContainText("Could not reach the server");
+    await expect(page.locator("#message")).toHaveText("The app could not be reached. Check your connection, then press Submit again. Your writing is still here.");
   });
 
-  test("real server without an API key shows a friendly message", async ({ page }) => {
+  test("real server without an API key: a calm message, the set-up detail stays out of the page", async ({ page }) => {
     await page.goto("/write.html");
     await page.locator("#essay").fill(words(130));
     await page.locator("#submit").click();
-    await expect(page.locator("#message")).toContainText("API key is missing");
-    await expect(page.locator("#message")).toContainText("ANTHROPIC_API_KEY");
+    await expect(page.locator("#message")).toContainText("Your writing is still here.");
+    await expect(page.locator("#message")).not.toContainText("ANTHROPIC_API_KEY");
+    await expect(page.locator("#message")).not.toContainText(".env");
   });
 });
 

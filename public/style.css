@@ -2139,6 +2139,46 @@ body[data-stage="5"] .annotated {
 /* Free write: "Your draft is back." under the writing, above the word count. */
 .composer > .draft-note { margin: 8px 0 0; }
 
+/* Free write while a check runs: the word count, and under it the wait line in pen blue.
+   Empty, the wait line takes no space, but stays on the page as a live region. */
+.foot-info { min-width: 0; }
+.wait-note { margin: 0; font-size: 13px; font-weight: 500; color: var(--b-strong); }
+.wait-note:not(:empty) { margin-top: 2px; }
+
+/* Free write: a hint or a failed check, a soft blue panel with the info icon at the foot of
+   the writing card. Blue, not pink: it is news, not a mistake of mine (like the budget note).
+   Empty, it takes no space but stays on the page (not display: none), so a screen reader
+   hears the text when it comes. */
+.composer > #message,
+.composer > #message:empty {
+  display: block;
+  margin: 0;
+}
+.composer > #message:not(:empty) {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--b-tint);
+  color: var(--ink);
+}
+.composer > #message:not(:empty)::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  background: var(--b-strong);
+  -webkit-mask: var(--i-info) center / contain no-repeat;
+  mask: var(--i-info) center / contain no-repeat;
+}
+
+/* The result's heading takes the keyboard when the result arrives (script.js); a little room
+   above it when the page scrolls there. */
+#result { scroll-margin-top: 16px; }
+
 /* The hint ladder under the first item: one rung at a time, when I ask. */
 .today .hints { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .today .hints:empty { display: none; }
