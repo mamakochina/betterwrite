@@ -85,7 +85,9 @@
       if (asked !== topic) return; // the topic changed while waiting
       status.textContent = "";
       question.textContent = data.question;
-      for (const angle of data.angles) list.append(make("li", "", angle));
+      const angles = Array.isArray(data.angles) ? data.angles : [];
+      for (const angle of angles) list.append(make("li", "", angle));
+      el("fw-ideas-part").hidden = angles.length === 0; // no empty "Ideas to get you thinking"
       // Skills from Today: the skill's title, then where it fits on this topic.
       const tips = Array.isArray(data.skills) ? data.skills : [];
       for (const skill of tips) {
@@ -160,7 +162,8 @@
     if (!watch) return;
     const what = el("fw-watch-what");
     what.textContent = "";
-    what.append(make("b", "", watch.label + ". "), watch.what);
+    // The label is the pattern in words ("subject verb agreement"): only its first letter is a capital.
+    what.append(make("b", "", watch.label.charAt(0).toUpperCase() + watch.label.slice(1) + ". "), watch.what);
     el("fw-watch-slip").textContent = watch.lastSlip ? "Your last slip: “" + watch.lastSlip + "”" : "";
   }
 

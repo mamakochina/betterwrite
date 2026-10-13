@@ -120,7 +120,7 @@ test("before you write: topic, question, ideas, plan, words, try to use and watc
 
   // Try to use, and what my ledger says to watch out for.
   await expect(page.locator("#fw-try-list li")).toHaveText(["to some extent"]);
-  await expect(page.locator("#fw-watch-what")).toHaveText("missing article. A missing or wrong a/an/the before a noun.");
+  await expect(page.locator("#fw-watch-what")).toHaveText("Missing article. A missing or wrong a/an/the before a noun.");
   await expect(page.locator("#fw-watch-slip")).toHaveText("Your last slip: “Government should act now.”");
 
   // Writing still works under it.
@@ -186,14 +186,51 @@ test("blocked storage: the page still works, with no draft", async ({ page }) =>
   await expect(page.locator("#draft-note")).toBeHidden();
 });
 
-test("the band check link under the lead opens the C1 level check", async ({ page }) => {
+test("the band check link comes after the writing and opens the C1 level check", async ({ page }) => {
   await setUp(page);
   await page.goto("/write.html");
   const link = page.locator("#band-check");
   await expect(link).toHaveText("Not sure of your level? Take the C1 level check (one essay)");
   await expect(link).toHaveAttribute("href", "level.html");
-  await expect(page.locator(".lead ~ .band-check #band-check")).toBeVisible();
+  // It sits in the writing column, after the writing box, so the box is near the top of the page.
+  await expect(page.locator(".write-main > .band-check #band-check")).toBeVisible();
+  const box = await page.locator(".composer").boundingBox();
+  const linkBox = await link.boundingBox();
+  expect(linkBox.y).toBeGreaterThan(box.y + box.height);
   await expectNoSideScroll(page);
+});
+
+test("on a phone the top of the writing box shows above the tab bar", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await setUp(page);
+  await page.goto("/write.html");
+  await expect(page.locator("#fw-question")).toHaveText(IDEAS["working from home"].question);
+  const editor = await page.locator(".editor").boundingBox();
+  const tabBar = await page.locator(".nav").boundingBox();
+  expect(tabBar.y - editor.y).toBeGreaterThanOrEqual(80); // at least a few lines of the paper show
+  // The quick tips switch is part of the writing card, not a loose line above it.
+  await expect(page.locator(".composer .toggle")).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
+test("a closed fold inside the open help keeps its plus; an open one shows a minus", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/write.html");
+  const help = page.locator("#fw-help");
+  if (!(await help.evaluate((el) => el.open))) await help.locator("> summary").click();
+  const icon = (selector) => page.locator(selector).evaluate((el) => getComputedStyle(el.querySelector(":scope > summary"), "::before").content);
+  expect(await icon("#fw-help")).toBe('"−"');
+  expect(await icon("#fw-plan-more")).toBe('"+"');
+  await page.locator("#fw-plan-more > summary").click();
+  expect(await icon("#fw-plan-more")).toBe('"−"');
+});
+
+test("ideas that come back empty hide the ideas part", async ({ page }) => {
+  await setUp(page);
+  await page.route("**/api/freewrite/ideas", (route) => route.fulfill({ json: { topic: "working from home", question: "A question?", angles: [], skills: [] } }));
+  await page.goto("/write.html");
+  await expect(page.locator("#fw-question")).toHaveText("A question?");
+  await expect(page.locator("#fw-ideas-part")).toBeHidden();
 });
 
 test("nothing to try or watch: those parts stay hidden; failed ideas give one calm line and no empty ideas part", async ({ page }) => {

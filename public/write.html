@@ -27,9 +27,7 @@
   <main class="col page">
     <h1>Free write</h1>
     <p class="lead">Write about anything, up to 1000 words. Then check your writing against C1.</p>
-    <!-- A band check any time: the C1 level check (one essay on a new question). -->
     <p class="budget-note" id="budget-note" role="status" hidden></p>
-    <p class="band-check"><a class="linkbtn" id="band-check" href="level.html">Not sure of your level? Take the C1 level check (one essay)</a></p>
 
     <!-- Before you write: a topic, a question and ideas to get me thinking, the plan of a C1
          paragraph, words for the topic, and what to watch out for. Filled by before-write.js. -->
@@ -102,10 +100,6 @@
     <!-- My writing and its result: the right column on wide screens. -->
     <div class="write-main">
 
-    <label class="toggle">
-      <input type="checkbox" id="warnings-toggle"> Show quick tips as I write (blue dotted underlines, no AI)
-    </label>
-
     <!-- The composer: the same writing card as on the Today page. -->
     <div class="composer">
       <label class="composer-label" for="essay">Your writing</label>
@@ -115,6 +109,10 @@
       </div>
       <p id="warning-notes"></p>
       <p class="quiet-note draft-note" id="draft-note" hidden>Your draft is back.</p>
+      <!-- Quick tips belong to the writing, so the switch sits in the card, under the paper. -->
+      <label class="toggle">
+        <input type="checkbox" id="warnings-toggle"> Show quick tips as I write (blue dotted underlines, no AI)
+      </label>
       <div class="composer-foot">
         <!-- The wait line sits under the word count while a check runs (script.js). Both
              live lines are always on the page (empty = no space), so screen readers hear them. -->
@@ -157,6 +155,10 @@
       </div>
       <p class="quiet-note" id="ledger-note">The mistakes in this text are saved in <a href="ledger.html">My ledger</a>.</p>
     </section>
+
+    <!-- A band check any time: the C1 level check (one essay on a new question). It sits after
+         the writing, so the writing box is near the top of the page. -->
+    <p class="band-check"><a class="linkbtn" id="band-check" href="level.html">Not sure of your level? Take the C1 level check (one essay)</a></p>
     </div>
   </main>
 

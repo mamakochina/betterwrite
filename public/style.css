@@ -752,7 +752,7 @@ input[type="radio"] {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 -8px;
+  margin: 12px 0 0;
   color: var(--pencil);
   font-size: 14px;
 }
@@ -989,6 +989,18 @@ main.page > section.before {
 @media (max-width: 560px) {
   .before details.before-help { padding-inline: 18px; }
 }
+/* Phones: a tighter top, so the top of the writing box shows above the tab bar. */
+@media (max-width: 560px) {
+  .pg-write main.page { gap: 16px; padding-top: 16px; }
+  .pg-write main.page > h1 { margin-top: 0; }
+  .before h2 { padding: 14px 18px 0; font-size: 22px; }
+  .before > .before-part:nth-of-type(1) { padding-top: 6px; padding-bottom: 12px; }
+  .before > .before-part:nth-of-type(2) { padding-block: 12px; }
+  .before-topic { font-size: 19px; margin-bottom: 8px; }
+  .before-question { font-size: 18px; margin-bottom: 0; padding: 12px 14px; }
+  .before details.before-help { padding-top: 10px; }
+  .before details.before-help:not([open]) { padding-bottom: 14px; }
+}
 /* My writing and its result, under "Before you write" (beside it on wide screens). */
 .write-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
@@ -1006,7 +1018,6 @@ main.page > section.before {
   }
   .pg-write main.page > h1,
   .pg-write main.page > .lead,
-  .pg-write main.page > .band-check,
   .pg-write main.page > .budget-note { grid-column: 1 / -1; }
   .pg-write main.page > section.before {
     grid-column: 1;
@@ -1095,7 +1106,7 @@ main.page > section.before {
   background: var(--y-tint);
 }
 .before-watch { margin: 0; overflow-wrap: anywhere; }
-.before-watch b { font-weight: 700; color: var(--p-strong); text-transform: capitalize; }
+.before-watch b { font-weight: 700; color: var(--p-strong); }
 #fw-watch {
   margin: 4px 24px 0;
   padding: 14px 16px !important;
@@ -1973,7 +1984,8 @@ details.more summary::before {
   line-height: 1;
   color: var(--ink);
 }
-details.more[open] summary::before { content: "\2212"; }
+/* ">" so a closed fold inside an open one (the plan inside the help) keeps its "+". */
+details.more[open] > summary::before { content: "\2212"; }
 .skill details.more summary::before { background: var(--y-hl); color: #3a2a00; }
 .more-body {
   display: grid;
@@ -3173,7 +3185,7 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
 
 /* The ways in: Today (ladder done), Free write ("Band check") and Progress. */
 #band-check { --icon: var(--i-progress); text-decoration: none; }
-main.page > .band-check { margin: -10px 0 0; } /* under the lead */
+.write-main > .band-check { margin: 4px 0 0; } /* after the writing and its result */
 .rest-actions { margin: 20px 0 0; justify-content: center; }
 
 /* Progress: the level checks have a fourth column naming where the band came from. */
