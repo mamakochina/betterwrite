@@ -15,22 +15,37 @@ function make(tag, className, text) {
   return node;
 }
 
-// One line under a phrase that says what moves it on.
+// One line next to the progress dots that says what moves a phrase on.
 function statusLine(entry) {
   if (entry.status === "owned") return "Yours: used correctly on " + OWNED_DAYS + " different days.";
   if (entry.status === "tried") return "Used correctly on " + entry.correctDays + " of " + OWNED_DAYS + " days. Use it again on another day to own it.";
   return "Not used yet. Try it in your next task.";
 }
 
+// Two small dots, one for each day of correct use that is needed (violet; green once owned).
+// The words next to them say the same, so the dots are only a quick look.
+function drawPips(entry) {
+  const done = entry.status === "owned" ? OWNED_DAYS : Math.min(entry.correctDays, OWNED_DAYS);
+  const pips = make("span", "pips");
+  pips.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < OWNED_DAYS; i++) pips.append(make("span", i < done ? "pip on" : "pip"));
+  return pips;
+}
+
 // One of my phrases.
 function drawEntry(entry) {
-  const row = make("li", "bank-row");
+  const row = make("li", "bank-row " + entry.status);
   const head = make("div", "bank-head");
-  head.append(make("span", "bank-phrase", entry.phrase), make("span", "status-pill " + entry.status, STATUS_NAMES[entry.status]));
+  const title = make("h3", "bank-phrase");
+  title.append(make("span", "", entry.phrase));
+  head.append(title, make("span", "status-pill " + entry.status, STATUS_NAMES[entry.status]));
   row.append(head);
-  if (entry.meaning) row.append(make("p", "", entry.meaning));
+  if (entry.meaning) row.append(make("p", "bank-meaning", entry.meaning));
   if (entry.example) row.append(make("p", "bank-example", entry.example));
-  row.append(make("p", "small", "From: " + entry.from + ". " + statusLine(entry)));
+  const progress = make("p", "bank-progress");
+  progress.append(drawPips(entry), make("span", "", statusLine(entry)));
+  row.append(progress);
+  row.append(make("p", "bank-from", "From: " + entry.from));
 
   if (entry.uses.length > 0) {
     const uses = make("ul", "bank-uses");
@@ -45,7 +60,7 @@ function drawEntry(entry) {
       );
       uses.append(li);
     }
-    row.append(uses);
+    row.append(make("p", "bank-uses-title", "Your sentences"), uses);
   }
   return row;
 }
@@ -64,14 +79,36 @@ function drawSentence(sentence, marks) {
   return line;
 }
 
+// "2 saved  1 tried  1 owned": the three steps a phrase goes through, each in its own colour.
+function drawCounts(data) {
+  const counts = el("counts");
+  counts.hidden = data.mine.length === 0;
+  counts.textContent = "";
+  ["saved", "tried", "owned"].forEach((status, i) => {
+    if (i > 0) counts.append(" ");
+    const item = make("span", "count " + status);
+    item.append(make("b", "", String(data.counts[status])), " " + status);
+    counts.append(item);
+  });
+}
+
 function drawMine(data) {
   const list = el("mine");
   list.textContent = "";
-  data.mine.forEach((entry) => list.append(drawEntry(entry)));
+  // Owned phrases are last (the server sorts them); a thin label tells where they start.
+  const someToOwn = data.mine.some((entry) => entry.status !== "owned");
+  let labelled = false;
+  for (const entry of data.mine) {
+    if (entry.status === "owned" && someToOwn && !labelled) {
+      const divider = make("li", "bank-divider", "Owned");
+      divider.setAttribute("aria-hidden", "true");
+      list.append(divider);
+      labelled = true;
+    }
+    list.append(drawEntry(entry));
+  }
   el("mine-empty").hidden = data.mine.length > 0;
-  const counts = el("counts");
-  counts.hidden = data.mine.length === 0;
-  counts.textContent = data.counts.saved + " saved, " + data.counts.tried + " tried, " + data.counts.owned + " owned";
+  drawCounts(data);
 }
 
 // The core list: one folded section per group, each phrase with its save chip, meaning and example.
@@ -125,7 +162,9 @@ async function load() {
   try {
     data = await getBank();
   } catch (error) {
-    el("page-message").textContent = error.message + " Check that the server is running (npm start), then reload.";
+    // Nothing to show without the data, so the empty sections go; my phrases are safe on the server.
+    document.querySelectorAll("main.page > section").forEach((section) => (section.hidden = true));
+    el("page-message").textContent = error.message + " Your saved phrases are safe. Reload the page to try again.";
     el("page-message").hidden = false;
     return;
   }

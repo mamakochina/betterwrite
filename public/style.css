@@ -2667,49 +2667,114 @@ button.chip.saved:hover {
 .upgrade .btn.quiet { color: var(--v-strong); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--v-strong) 40%, transparent); }
 .btn[aria-disabled="true"] { cursor: default; color: var(--pencil); }
 
-/* The Word bank page */
+/* The Word bank page. Each phrase is one card: the phrase (highlighted in violet), its
+   status, what it means, an example, then what moves it on and my own sentences with it.
+   Saved, Tried and Owned are one path: the counts above the list are its legend. */
 .pg-words main.page > section { padding: 0; background: none; border: 0; box-shadow: none; }
-.pg-words main.page { gap: 28px; }
+.pg-words main.page { gap: 32px; }
 .pg-words main.page > section > h2 { margin-bottom: 4px; }
 .pg-words main.page > section > .lead { margin-bottom: 14px; }
-.bank-counts { color: var(--pencil); margin: 0 0 14px; font-weight: 600; }
-.bank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.bank-row {
-  display: grid;
-  gap: 4px;
+
+/* A failed load is news, not a mistake: the same soft blue panel as Warm-up and Free write. */
+.pg-words .page-message {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--b-tint);
+  color: var(--ink);
 }
-.bank-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.bank-phrase {
-  font-family: var(--text);
-  font-size: 20px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
+.pg-words .page-message[hidden] { display: none; }
+.pg-words .page-message::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  background: var(--b-strong);
+  -webkit-mask: var(--i-info) center / contain no-repeat;
+  mask: var(--i-info) center / contain no-repeat;
+}
+
+/* "2 saved  1 tried  1 owned": a dot in each status colour, so it reads as the legend. */
+.bank-counts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 16px; color: var(--pencil); font-weight: 600; }
+.bank-counts[hidden] { display: none; }
+.bank-counts .count { display: inline-flex; align-items: baseline; gap: 5px; }
+.bank-counts .count::before {
+  content: "";
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pencil);
+}
+.bank-counts .tried::before { background: var(--v-strong); }
+.bank-counts .owned::before { background: var(--g-strong); }
+.bank-counts b { font-family: var(--text); font-size: 20px; color: var(--ink); }
+
+.bank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.bank-row { display: grid; gap: 6px; }
+.bank-row.owned { box-shadow: none; }
+.bank-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.bank-phrase { margin: 0; font-family: var(--text); font-size: 20px; line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; }
+/* The stroke sits on an inline span, so a phrase that wraps is marked line by line. */
+.bank-phrase span {
   background: linear-gradient(transparent 60%, var(--v-under) 60%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .bank-row p { margin: 0; overflow-wrap: anywhere; }
-.bank-example { font-family: var(--text); font-size: 16px; }
-.bank-row .small { font-size: 13px; color: var(--pencil); }
+.bank-meaning { color: var(--ink); }
+.bank-example { font-family: var(--text); font-size: 15px; line-height: 1.55; color: var(--pencil); }
+/* What moves the phrase on, next to its two dots: the one thing to act on, so it is not small grey print. */
+.bank-progress { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 14px; font-weight: 500; }
+.pips { flex: none; display: inline-flex; gap: 4px; }
+.pip { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--v-strong); }
+.pip.on { background: var(--v-strong); }
+.owned .pip { box-shadow: inset 0 0 0 2px var(--g-strong); }
+.owned .pip.on { background: var(--g-strong); }
+.bank-row .bank-from { font-size: 13px; color: var(--pencil); }
 .status-pill {
   flex: none;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 6px;
   background: var(--paper);
   color: var(--pencil);
 }
-.status-pill.tried { color: var(--y-strong); background: var(--y-tint); }
+.status-pill.tried { color: var(--v-strong); background: var(--v-tint); }
 .status-pill.owned { color: var(--g-strong); background: var(--g-tint); }
-.bank-uses { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+/* Owned phrases are last; a thin label with a rule shows where they start. */
+.bank-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--g-strong);
+}
+.bank-divider::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
 /* My sentences with a phrase: the mark is about the phrase only, so only the phrase is
    highlighted (violet: words); the rest of the sentence is quieter. */
-.bank-uses { gap: 12px; margin-top: 12px; }
+.bank-row .bank-uses-title {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pencil);
+}
+.bank-uses { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .bank-uses li {
   display: grid;
   gap: 4px;
   overflow-wrap: anywhere;
 }
-.use-mark { font-family: var(--ui); font-size: 12px; font-weight: 700; }
+.use-mark { font-family: var(--ui); font-size: 13px; font-weight: 700; }
 .use-mark.ok { color: var(--met); }
 .use-mark.notyet { color: var(--notyet); }
 .use-sentence {
@@ -2726,20 +2791,40 @@ button.chip.saved:hover {
   border-radius: 3px;
 }
 #mine-empty {
-  padding: 16px 20px;
+  padding: 18px 20px;
   border-radius: 12px;
   background: var(--v-tint);
 }
+#mine-empty[hidden] { display: none; }
+#mine-empty p { margin: 0 0 12px; max-width: 56ch; }
+#mine-empty .btn { color: var(--v-strong); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--v-strong) 40%, transparent); }
+
+/* The core list: one folded card per group, the phrases in it separated by thin rules.
+   A phrase I can still save shows "+ Save" in an outlined chip; a saved one is a quiet tick. */
 #core { display: grid; gap: 10px; }
 .core-group { padding: 14px 18px; }
 .core-group details.more { margin-top: 0; }
 .core-group details.more summary { background: none; box-shadow: none; padding: 2px 0; }
 .core-group details.more summary::before { background: var(--v-tint); color: var(--v-strong); }
-.core-list { list-style: none; margin: 0; padding: 14px 0 4px; display: grid; gap: 16px; }
-.core-list li { display: grid; justify-items: start; gap: 3px; }
+.core-list { list-style: none; margin: 0; padding: 14px 0 4px; display: grid; gap: 14px; }
+.core-list li { display: grid; justify-items: start; gap: 4px; }
+.core-list li + li { padding-top: 14px; border-top: 1px solid var(--rule); }
 .core-list p { margin: 0; overflow-wrap: anywhere; }
-.core-list .meaning { font-size: 13px; color: var(--pencil); padding-left: 4px; }
-.core-list .example { font-family: var(--text); font-size: 15px; padding-left: 4px; }
+.core-list .meaning { font-size: 14px; color: var(--pencil); }
+.core-list .example { font-family: var(--text); font-size: 15px; }
+.pg-words button.chip:not(.saved) { background: var(--sheet); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--v-strong) 55%, transparent); }
+.pg-words button.chip:not(.saved):hover { background: var(--v-tint); box-shadow: inset 0 0 0 1.5px var(--v-strong); }
+.pg-words .chip.saved,
+.pg-words button.chip.saved:hover {
+  background: var(--v-tint);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v-strong) 25%, transparent);
+}
+.pg-words .chip.saved .chip-mark { color: var(--v-strong); }
+.pg-words .chip-mark::after { font-size: 13px; }
+.pg-words button.chip:not(.saved) .chip-mark::after { content: " Save"; }
+.pg-words .chip.saved .chip-mark::after { content: " Saved"; }
+@media (pointer: coarse) { .pg-words button.chip { min-height: 40px; } }
 
 /* =====================================================================
    Grammar fixes (build step 8): the offer on the Today page and the fix page (fix.html).

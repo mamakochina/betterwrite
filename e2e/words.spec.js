@@ -62,14 +62,15 @@ test("the nav has Word bank, marked on this page", async ({ page }) => {
 test("my phrases: meaning, example, where from, status and my own sentences, owned last", async ({ page }) => {
   await setUp(page);
   await page.goto("/words.html");
-  await expect(page.locator("#counts")).toHaveText("1 saved, 1 tried, 1 owned");
+  await expect(page.locator("#counts")).toHaveText("1 saved 1 tried 1 owned");
   const rows = page.locator("#mine .bank-row");
   await expect(rows.locator(".bank-phrase")).toHaveText(["impulse buying", "pose a threat to", "tend to"]);
   await expect(rows.locator(".status-pill")).toHaveText(["Saved", "Tried", "Owned"]);
 
   const tried = rows.nth(1);
   await expect(tried).toContainText("Plastic waste poses a threat to marine life.");
-  await expect(tried).toContainText("From: Strong word partnerships. Used correctly on 1 of 2 days.");
+  await expect(tried).toContainText("Used correctly on 1 of 2 days. Use it again on another day to own it.");
+  await expect(tried).toContainText("From: Strong word partnerships");
   await expect(tried.locator(".bank-uses li")).toHaveText([
     "✓ Phrase used wellThe rapid growth of online shopping may pose a threat to small family shops.",
     "Phrase not right yetOnline shopping pose a threat for small shops.",
@@ -113,14 +114,17 @@ test("the core list: groups folded, saved phrases ticked, a tap saves and update
   expect(saves).toEqual([{ source: "core", id: "v-arguably" }]);
   await expect(page.locator("#core-status")).toHaveText("Saved to your word bank.");
   await expect(group.locator("summary")).toHaveText("Careful claims (2 of 2 saved)");
-  await expect(page.locator("#counts")).toHaveText("2 saved, 1 tried, 1 owned");
+  await expect(page.locator("#counts")).toHaveText("2 saved 1 tried 1 owned");
 });
 
 test("a failed load says what to do", async ({ page }) => {
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
   await page.route("**/api/words", (route) => route.fulfill({ status: 500, json: { error: "Could not load your word bank." } }));
   await page.goto("/words.html");
-  await expect(page.locator("#page-message")).toHaveText("Could not load your word bank. Check that the server is running (npm start), then reload.");
+  await expect(page.locator("#page-message")).toHaveText("Could not load your word bank. Your saved phrases are safe. Reload the page to try again.");
+  // The empty headings go, so the message is the whole page.
+  await expect(page.locator("#mine-title")).toBeHidden();
+  await expect(page.locator("#core-title")).toBeHidden();
 });
 
 // Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare.
