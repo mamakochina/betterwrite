@@ -27,13 +27,13 @@
 
 /* ---- Tokens ---- */
 :root {
-  --paper: #f3f5fa;   /* page background */
-  --sheet: #ffffff;   /* cards, the header */
-  --ink: #1d2442;     /* text */
-  --pencil: #586180;  /* secondary text */
-  --rule: #dfe3ed;    /* lines, borders */
-  --pen: #3249d6;     /* the main button, links, focus ring */
-  --pen-hover: #2537b5;
+  --paper: #f4f2ee;   /* page background: a desk of warm paper, not app grey */
+  --sheet: #fffefc;   /* cards, the writing paper */
+  --ink: #1b1d24;     /* text */
+  --pencil: #5d5a55;  /* secondary text */
+  --rule: #e3dfd7;    /* lines, borders */
+  --pen: #1c48b0;     /* blue-black ink: the main button, links, focus ring */
+  --pen-hover: #153a92;
   --pen-on: #ffffff;  /* text on --pen */
 
   /* The highlighters: hl = the pen itself (marks, bars), tint = a soft card background,
@@ -48,7 +48,10 @@
   /* A highlighter stroke under words (the topic, a title): full colour on light paper. */
   --y-under: var(--y-hl);
   --b-under: var(--b-hl);
-  --v-under: var(--v-tint);
+  --v-under: #dccfff;
+  --p-under: var(--p-hl);
+  --g-under: var(--g-hl);
+  --o-under: var(--o-hl);
 
   --marker: var(--y-hl);                    /* the evidence highlighter */
   --marker-soft: rgba(255, 216, 77, 0.55);  /* highlighter behind text */
@@ -57,8 +60,9 @@
   --notyet: var(--p-strong);
   --notyet-soft: var(--p-tint);
 
-  --shadow: 0 1px 2px rgba(29, 36, 66, 0.06), 0 6px 20px rgba(29, 36, 66, 0.06);
-  --shadow-lift: 0 1px 2px rgba(29, 36, 66, 0.08), 0 12px 32px rgba(29, 36, 66, 0.1);
+  /* Sheets lie flat on the desk: a hairline, not a floating shadow. */
+  --shadow: 0 1px 0 rgba(27, 29, 36, 0.04);
+  --shadow-lift: 0 2px 10px rgba(27, 29, 36, 0.07);
   --line: 36px;       /* the composer's line height, and the gap between its ruled lines */
   --text: "Literata", "Iowan Old Style", Georgia, serif;
   --ui: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
@@ -90,14 +94,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #11141d;
-    --sheet: #1a1e2a;
-    --ink: #e9ecf5;
-    --pencil: #a0a8c0;
-    --rule: #2c3243;
-    --pen: #8ea0ff;
-    --pen-hover: #a9b6ff;
-    --pen-on: #0f1330;
+    --paper: #141413;
+    --sheet: #1c1c1a;
+    --ink: #ecebe6;
+    --pencil: #a7a49c;
+    --rule: #31302c;
+    --pen: #93aefc;
+    --pen-hover: #b0c4ff;
+    --pen-on: #0d1430;
     --y-hl: #ffd84d;  --y-tint: #2c2814;  --y-strong: #ffd75a;
     --b-hl: #6f97f0;  --b-tint: #182240;  --b-strong: #a3bfff;
     --v-hl: #9a83ec;  --v-tint: #231c40;  --v-strong: #c6b3ff;
@@ -108,20 +112,23 @@
     --y-under: rgba(255, 216, 77, 0.32);
     --b-under: rgba(111, 151, 240, 0.4);
     --v-under: rgba(154, 131, 236, 0.3);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.35);
+    --p-under: rgba(224, 112, 155, 0.36);
+    --g-under: rgba(76, 191, 134, 0.32);
+    --o-under: rgba(232, 146, 90, 0.34);
+    --shadow: none;
+    --shadow-lift: 0 2px 12px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #11141d;
-  --sheet: #1a1e2a;
-  --ink: #e9ecf5;
-  --pencil: #a0a8c0;
-  --rule: #2c3243;
-  --pen: #8ea0ff;
-  --pen-hover: #a9b6ff;
-  --pen-on: #0f1330;
+  --paper: #141413;
+  --sheet: #1c1c1a;
+  --ink: #ecebe6;
+  --pencil: #a7a49c;
+  --rule: #31302c;
+  --pen: #93aefc;
+  --pen-hover: #b0c4ff;
+  --pen-on: #0d1430;
   --y-hl: #ffd84d;  --y-tint: #2c2814;  --y-strong: #ffd75a;
   --b-hl: #6f97f0;  --b-tint: #182240;  --b-strong: #a3bfff;
   --v-hl: #9a83ec;  --v-tint: #231c40;  --v-strong: #c6b3ff;
@@ -132,19 +139,22 @@
   --y-under: rgba(255, 216, 77, 0.32);
   --b-under: rgba(111, 151, 240, 0.4);
   --v-under: rgba(154, 131, 236, 0.3);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.35);
+  --p-under: rgba(224, 112, 155, 0.36);
+  --g-under: rgba(76, 191, 134, 0.32);
+  --o-under: rgba(232, 146, 90, 0.34);
+  --shadow: none;
+  --shadow-lift: 0 2px 12px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 
 /* Each page has its own highlighter: the nav marks it, and the page header uses it. */
-.pg-today, .n-today       { --c-hl: var(--y-hl); --c-tint: var(--y-tint); --c-strong: var(--y-strong); --icon: var(--i-today); }
-.pg-write, .n-write       { --c-hl: var(--b-hl); --c-tint: var(--b-tint); --c-strong: var(--b-strong); --icon: var(--i-write); }
-.pg-warmup, .n-warmup     { --c-hl: var(--o-hl); --c-tint: var(--o-tint); --c-strong: var(--o-strong); --icon: var(--i-warmup); }
-.pg-words, .n-words       { --c-hl: var(--v-hl); --c-tint: var(--v-tint); --c-strong: var(--v-strong); --icon: var(--i-words); }
-.pg-ledger, .n-ledger     { --c-hl: var(--p-hl); --c-tint: var(--p-tint); --c-strong: var(--p-strong); --icon: var(--i-ledger); }
-.pg-progress, .n-progress { --c-hl: var(--g-hl); --c-tint: var(--g-tint); --c-strong: var(--g-strong); --icon: var(--i-progress); }
-.pg-settings, .pg-setup, .n-settings { --c-hl: var(--b-hl); --c-tint: var(--b-tint); --c-strong: var(--b-strong); --icon: var(--i-settings); }
+.pg-today, .n-today       { --c-hl: var(--y-hl); --c-tint: var(--y-tint); --c-strong: var(--y-strong); --c-under: var(--y-under); --icon: var(--i-today); }
+.pg-write, .n-write       { --c-hl: var(--b-hl); --c-tint: var(--b-tint); --c-strong: var(--b-strong); --c-under: var(--b-under); --icon: var(--i-write); }
+.pg-warmup, .n-warmup     { --c-hl: var(--o-hl); --c-tint: var(--o-tint); --c-strong: var(--o-strong); --c-under: var(--o-under); --icon: var(--i-warmup); }
+.pg-words, .n-words       { --c-hl: var(--v-hl); --c-tint: var(--v-tint); --c-strong: var(--v-strong); --c-under: var(--v-under); --icon: var(--i-words); }
+.pg-ledger, .n-ledger     { --c-hl: var(--p-hl); --c-tint: var(--p-tint); --c-strong: var(--p-strong); --c-under: var(--p-under); --icon: var(--i-ledger); }
+.pg-progress, .n-progress { --c-hl: var(--g-hl); --c-tint: var(--g-tint); --c-strong: var(--g-strong); --c-under: var(--g-under); --icon: var(--i-progress); }
+.pg-settings, .pg-setup, .n-settings { --c-hl: var(--b-hl); --c-tint: var(--b-tint); --c-strong: var(--b-strong); --c-under: var(--b-under); --c-under: var(--b-under); --icon: var(--i-settings); }
 .pg-setup { --icon: var(--i-write); }
 
 /* ---- Base ---- */
@@ -176,25 +186,57 @@ h3 {
 }
 
 h1 {
-  font-size: 30px;
-  line-height: 1.2;
+  font-size: 36px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   margin: 0 0 8px;
 }
 
 h2 {
-  font-size: 21px;
+  font-size: 23px;
   line-height: 1.25;
   margin: 0 0 8px;
 }
 
 h3 {
-  font-size: 17px;
+  font-size: 18px;
   margin: 20px 0 8px;
 }
 
 @media (max-width: 560px) {
-  h1 { font-size: 25px; }
+  h1 { font-size: 29px; }
 }
+
+/* The signature: a stroke of highlighter across the lower half of a few words (page
+   titles, section labels, the verdict), the same mark as the topic in a task. --mark picks
+   the colour. The current nav item gets the thinner stroke of a highlighter underline. */
+main.page > h1,
+.group > .label,
+.did-well > .label,
+.changed > .label,
+.c1-version > h2,
+.fix-offer > h2,
+.start-card > h2,
+section.where > h2,
+.verdict-word {
+  width: fit-content;
+  padding-inline: 4px;
+  margin-left: -4px;
+  line-height: 1.25;
+  background: linear-gradient(transparent 56%, var(--mark, var(--c-under, var(--y-under))) 56%, var(--mark, var(--c-under, var(--y-under))) 94%, transparent 94%);
+}
+.nav a[aria-current="page"] {
+  text-decoration-line: underline;
+  text-decoration-color: var(--c-under);
+  text-decoration-thickness: 0.36em;
+  text-underline-offset: -0.08em;
+  text-decoration-skip-ink: none;
+}
+
+/* The parts of the browser nobody draws still carry the look. */
+::selection { background: var(--marker-soft); color: inherit; }
+textarea, input { caret-color: var(--pen); }
+html { scrollbar-color: color-mix(in srgb, var(--pencil) 45%, transparent) transparent; }
 
 a {
   color: var(--pen);
@@ -251,7 +293,7 @@ ul {
    Phones and tablets (900px and under): the nav becomes a tab bar at the bottom.
    ===================================================================== */
 .site-header {
-  background: var(--sheet);
+  background: var(--paper);
   border-bottom: 1px solid var(--rule);
 }
 
@@ -276,40 +318,34 @@ ul {
   text-decoration: none;
 }
 
-/* The logo: a B over a stroke of yellow highlighter, on the pen colour. */
+/* The logo: a B in ink, marked with a stroke of yellow highlighter. No tile. */
 .logo {
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 32px;
+  width: 24px;
   height: 32px;
-  border-radius: 10px;
-  background: var(--pen);
-  overflow: hidden;
+  margin-right: -4px;
 }
 .logo::before {
   content: "";
   position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: 6px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--y-hl);
-  transform: skewX(-14deg);
+  left: -2px;
+  right: -3px;
+  bottom: 7px;
+  height: 11px;
+  border-radius: 2px 3px 2px 4px;
+  background: var(--y-under);
+  transform: skewX(-12deg) rotate(-2deg);
 }
 .logo::after {
   content: "B";
   position: relative;
   font-family: var(--text);
-  font-size: 19px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1;
-  color: #fff;
-}
-:root[data-theme="dark"] .logo::after { color: var(--pen-on); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .logo::after { color: var(--pen-on); }
+  color: var(--ink);
 }
 
 .nav {
@@ -326,7 +362,7 @@ ul {
   align-items: center;
   gap: 7px;
   padding: 8px 11px;
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--pencil);
   font-weight: 500;
   text-decoration: none;
@@ -338,11 +374,10 @@ ul {
 }
 .nav a:hover {
   color: var(--ink);
-  background: var(--paper);
+  background: color-mix(in srgb, var(--rule) 55%, transparent);
 }
 .nav a[aria-current="page"] {
-  color: var(--c-strong);
-  background: var(--c-tint);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -365,7 +400,7 @@ ul {
 }
 .settings-link::before { content: ""; width: 20px; height: 20px; }
 .settings-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.settings-link:hover { color: var(--ink); background: var(--paper); }
+.settings-link:hover { color: var(--ink); background: color-mix(in srgb, var(--rule) 55%, transparent); }
 .settings-link[aria-current="page"] { color: var(--b-strong); background: var(--b-tint); }
 
 /* Phones and tablets: the logo and Settings stay at the top; the nav is a tab bar at the
@@ -383,7 +418,6 @@ ul {
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     background: var(--sheet);
     border-top: 1px solid var(--rule);
-    box-shadow: 0 -4px 16px rgba(29, 36, 66, 0.06);
     font-size: 11px;
     justify-content: space-around;
   }
@@ -393,7 +427,7 @@ ul {
     flex-direction: column;
     gap: 3px;
     padding: 4px 2px;
-    border-radius: 12px;
+    border-radius: 8px;
     font-weight: 500;
     line-height: 1.2;
     text-align: center;
@@ -412,6 +446,7 @@ ul {
     color: var(--c-strong);
     font-weight: 700;
     background: none;
+    text-decoration: none;
   }
   .nav a[aria-current="page"]::after {
     content: "";
@@ -447,42 +482,14 @@ main.page {
 }
 main.page > * { margin-block: 0; min-width: 0; }
 
-/* The page's icon tile: the tile is ::before, the icon (a mask) is ::after on top of it. */
+/* The page title: big, in Literata, with a stroke of the page's highlighter (the nav item
+   of the page is marked the same way). No icon tile. */
 main.page > h1 {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 6px;
+  margin: 12px 0 0 -4px;
 }
-main.page > h1::before {
-  content: "";
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: var(--c-tint);
-}
-main.page > h1::after {
-  content: "";
-  position: absolute;
-  left: 11px;
-  top: 50%;
-  width: 22px;
-  height: 22px;
-  margin-top: -11px;
-  background: var(--c-strong);
-  -webkit-mask: var(--icon) center / contain no-repeat;
-  mask: var(--icon) center / contain no-repeat;
-}
-main.page > h1 + .lead { margin: -14px 0 4px 58px; }
-@media (max-width: 560px) {
-  main.page > h1::before { width: 40px; height: 40px; border-radius: 12px; }
-  main.page > h1::after { left: 10px; width: 20px; height: 20px; margin-top: -10px; }
-  main.page > h1 + .lead { margin-left: 0; }
-}
+main.page > h1 + .lead { margin: -10px 0 4px; max-width: 60ch; font-size: 16px; }
 
-/* A card: white, rounded, soft shadow. Used for the parts of every page. */
+/* A card: a flat sheet of paper on the desk (hairline border, barely any shadow). */
 .card,
 main.page > section,
 .before,
@@ -494,7 +501,7 @@ main.page > section,
 .core-group {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 16px;
+  border-radius: 12px;
   box-shadow: var(--shadow);
   padding: 20px 24px;
   min-width: 0;
@@ -510,7 +517,7 @@ main.page > section h2:first-child,
   .backup,
   #profile-form,
   .bank-row,
-  .core-group { padding: 18px; border-radius: 14px; }
+  .core-group { padding: 18px; border-radius: 12px; }
 }
 
 /* ---- Buttons: primary (pen blue, round, one per screen) and quiet (outline) ---- */
@@ -519,12 +526,12 @@ button,
   font: inherit;
   font-weight: 600;
   border: 0;
-  border-radius: 999px;
-  padding: 12px 24px;
+  border-radius: 10px;
+  padding: 12px 22px;
   background: var(--pen);
   color: var(--pen-on);
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(29, 36, 66, 0.12), 0 4px 12px rgba(50, 73, 214, 0.22);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
   transition: background-color 0.15s, box-shadow 0.15s;
 }
 button:hover,
@@ -560,7 +567,7 @@ button.secondary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--sheet);
   box-shadow: inset 0 0 0 1px var(--rule);
   padding: 6px 12px;
@@ -671,7 +678,7 @@ input[type="radio"] {
 .composer {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 16px;
+  border-radius: 12px;
   box-shadow: var(--shadow);
   padding: 18px 28px 0;
   min-width: 0;
@@ -716,7 +723,7 @@ input[type="radio"] {
 .count-try {
   margin-left: 10px;
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--p-tint);
   color: var(--p-strong);
   font-weight: 600;
@@ -822,7 +829,7 @@ input[type="radio"] {
   display: inline-block;
   margin: 0 0 8px;
   padding: 4px 14px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--g-tint);
   color: var(--g-strong);
 }
@@ -869,6 +876,8 @@ main.page > section.before {
 /* The folded help ("Ideas, skills and words for this topic"): its parts keep the card's
    side padding, and the summary sits on a rule like the other parts. */
 .before details.before-help { margin: 0; border-top: 1px solid var(--rule); padding: 14px 24px 0; }
+.before details.more > summary { background: none; box-shadow: none; padding: 4px 0; }
+.before details.more > summary:hover { box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
 .before details.before-help:not([open]) { padding-bottom: 20px; }
 .before-help > .before-part { padding-inline: 0; }
 .before-help > .before-part:first-of-type { border-top: 0; padding-top: 14px; }
@@ -893,7 +902,8 @@ main.page > section.before {
   }
   .pg-write main.page > h1,
   .pg-write main.page > .lead,
-  .pg-write main.page > .band-check { grid-column: 1 / -1; }
+  .pg-write main.page > .band-check,
+  .pg-write main.page > .budget-note { grid-column: 1 / -1; }
   .pg-write main.page > section.before {
     grid-column: 1;
     position: sticky;
@@ -906,6 +916,9 @@ main.page > section.before {
 .before-part { padding: 16px 0; border-top: 1px solid var(--rule); }
 .before-part:first-of-type { border-top: 0; padding-top: 8px; }
 .before .label { font-size: 13px; font-weight: 600; color: var(--pencil); margin: 0 0 6px; }
+/* On the blue band, labels take the band's own colour, not grey. */
+.before > .before-part:nth-of-type(-n+2) .label,
+.before > .before-part:nth-of-type(-n+2) .small { color: var(--b-strong); }
 .before .small { font-size: 13px; color: var(--pencil); margin: 4px 0 0; overflow-wrap: anywhere; }
 .before-topic {
   display: inline-block;
@@ -924,12 +937,14 @@ main.page > section.before {
   line-height: 1.45;
   margin: 0 0 16px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--sheet);
-  box-shadow: inset 4px 0 0 var(--b-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--b-hl) 60%, transparent);
   overflow-wrap: anywhere;
 }
 .before-question:empty { display: none; }
+/* No question yet: a quiet line, so it does not look like a real question. */
+.before-question.none { font-size: 15px; color: var(--pencil); background: transparent; box-shadow: none; padding: 0; }
 .before-ideas { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .before-ideas li { overflow-wrap: anywhere; }
 .before-ideas li::marker { color: var(--b-strong); }
@@ -937,9 +952,8 @@ main.page > section.before {
 .before-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .before-skills li {
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--y-tint);
-  border-left: 4px solid var(--y-hl);
   overflow-wrap: anywhere;
 }
 .before-skills b { font-weight: 700; color: var(--y-strong); }
@@ -981,7 +995,7 @@ main.page > section.before {
 #fw-watch {
   margin: 4px 24px 0;
   padding: 14px 16px !important;
-  border-radius: 12px;
+  border-radius: 8px;
   border-top: 0;
   background: var(--p-tint);
 }
@@ -1010,7 +1024,7 @@ main.page > section.before {
 .fix-panel {
   margin-top: 8px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--y-tint);
 }
 
@@ -1062,7 +1076,7 @@ main.page > section.before {
   padding: 12px 16px;
   font-size: 19px;
   line-height: 1.6;
-  border-radius: 12px;
+  border-radius: 8px;
   resize: none;
 }
 
@@ -1071,8 +1085,8 @@ main.page > section.before {
   display: inline-block;
   font-size: 13px;
   font-weight: 700;
-  padding: 2px 12px;
-  border-radius: 999px;
+  padding: 2px 8px;
+  border-radius: 6px;
 }
 
 .status.learning {
@@ -1114,7 +1128,7 @@ main.page > section.before {
   font-weight: 600;
   color: var(--pencil);
 }
-/* My sentences: slips of lined paper with a pink edge (pink: mistakes). */
+/* My sentences: slips of paper, pink-tinted for a mistake, green-tinted where I got it right. */
 .pattern ul.ledger-examples {
   list-style: none;
   margin: 0;
@@ -1125,14 +1139,13 @@ main.page > section.before {
 .ledger-examples li {
   margin: 0;
   padding: 10px 14px;
-  border-left: 3px solid var(--p-hl);
-  border-radius: 0 10px 10px 0;
-  background: var(--paper);
+  border-radius: 10px;
+  background: var(--p-tint);
   font-family: var(--text);
   font-size: 16px;
   line-height: 1.6;
 }
-.ledger-examples.right li { border-left-color: var(--g-hl); }
+.ledger-examples.right li { background: var(--g-tint); }
 .ledger-note { margin-top: 12px !important; font-size: 14px; color: var(--pencil); }
 /* "Other mistakes" is quieter: it has no lesson and goes last. */
 .ledger-card.other h3 { color: var(--pencil); }
@@ -1142,7 +1155,7 @@ main.page > section.before {
   list-style: none;
   width: fit-content;
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 14px;
   color: var(--p-strong);
   background: var(--p-tint);
@@ -1210,7 +1223,7 @@ main.page > section.before {
 
 .pg-warmup #nothing {
   padding: 20px 24px;
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--o-tint);
   color: var(--ink);
 }
@@ -1234,23 +1247,59 @@ main.page > section.before {
   display: block;
   height: 10px;
   background: var(--g-tint);
-  border-radius: 999px;
+  border-radius: 3px;
 }
 .band-bar {
   display: block;
   height: 100%;
   background: var(--g-hl);
-  border-radius: 999px;
+  border-radius: 3px;
 }
 @media (max-width: 480px) {
   .band-list li { grid-template-columns: 5.5rem 1fr; }
   .band-track { grid-column: 1 / -1; }
 }
 #pattern-counts { font-weight: 600; }
+
+/* ---- Progress page: "Where you are", the summary at the top (green = progress) ---- */
+section.where { --mark: var(--g-under); }
+section.where > h2 { width: fit-content; }
+.where-ladder { font-size: 13px; color: var(--pencil); }
+.where-ladder .progress-line { margin-bottom: 2px; }
+.where-skill { margin: 0 0 10px; font-family: var(--text); font-size: 16px; color: var(--ink); }
+.where-ladder .bar { gap: 6px; }
+.where-ladder .bar .tick { height: 8px; }
+.where-patterns { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.where-label { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--pencil); }
+.where-counts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.where-counts li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.where-counts strong { font-family: var(--text); font-size: 24px; line-height: 1.1; }
+.where-counts .learning { background: var(--p-tint); color: var(--p-strong); }
+.where-counts .improving { background: var(--y-tint); color: var(--y-strong); }
+.where-counts .retired { background: var(--g-tint); color: var(--g-strong); }
+.where-first { margin: 12px 0 0; }
+.where-first span { display: block; font-size: 13px; font-weight: 700; color: var(--p-strong); }
+.where-first a { font-family: var(--text); font-size: 17px; font-weight: 600; color: var(--ink); }
+.where-empty { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--g-tint); color: var(--ink); }
+.where .btns { margin: 18px 0 0; }
 #retired { padding-left: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 #retired li {
-  padding: 3px 12px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: 6px;
   background: var(--g-tint);
   color: var(--g-strong);
   font-weight: 600;
@@ -1281,7 +1330,7 @@ main.page > section.before {
   gap: 8px;
   min-height: 44px; /* easy to tap on a phone */
   padding: 0 16px 0 12px;
-  border-radius: 999px;
+  border-radius: 10px;
   box-shadow: inset 0 0 0 1.5px var(--rule);
   cursor: pointer;
 }
@@ -1295,7 +1344,7 @@ main.page > section.before {
 
 /* ---- Settings: AI cost ---- */
 .costs { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 0; }
-.costs > div { flex: 1 1 140px; padding: 12px 16px; border-radius: 12px; background: var(--paper); }
+.costs > div { flex: 1 1 140px; padding: 12px 16px; border-radius: 8px; background: var(--paper); }
 .costs dt { font-size: 13px; color: var(--pencil); }
 .costs dd { margin: 0; font-family: var(--text); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cost-note { font-size: 13px; color: var(--pencil); margin: 10px 0 0; max-width: 70ch; }
@@ -1310,9 +1359,35 @@ main.page > section.before {
   color: var(--notyet);
   background: var(--p-tint);
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   margin: 20px 0 0;
 }
+
+/* "Checks are paused": one calm note when this month's AI budget is used (budget-banner.js).
+   A soft blue panel with the info icon: it is news, not a mistake, so it is not pink.
+   The reason sits next to the switched-off check button. */
+.budget-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  background: var(--b-tint);
+  color: var(--ink);
+  border-radius: 8px;
+}
+.budget-note[hidden], .budget-reason[hidden] { display: none; }
+.budget-note::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  background: var(--b-strong);
+  -webkit-mask: var(--i-info) center / contain no-repeat;
+  mask: var(--i-info) center / contain no-repeat;
+}
+.budget-reason { margin: 0 0 12px; font-size: 14px; color: var(--pencil); }
 
 /* My journey: where I am, and one segment per skill grouped by stage, with the stage
    names under it on wider screens (done = green, the skill on screen = yellow). */
@@ -1321,7 +1396,7 @@ main.page > section.before {
   padding: 16px 20px 14px;
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 16px;
+  border-radius: 12px;
   box-shadow: var(--shadow);
   font-size: 13px;
   color: var(--pencil);
@@ -1335,7 +1410,8 @@ main.page > section.before {
   font-size: 14px;
 }
 .progress-line > span:first-child { color: var(--ink); font-weight: 600; }
-.progress b {
+.progress b,
+.where-ladder b {
   display: inline-block;
   margin-right: 6px;
   padding: 1px 8px;
@@ -1348,7 +1424,7 @@ main.page > section.before {
 .bar { display: flex; gap: 8px; }
 .bar .st { flex: var(--n); min-width: 0; display: grid; gap: 6px; }
 .st-ticks { display: flex; gap: 3px; }
-.bar .tick { flex: 1; height: 10px; border-radius: 999px; background: var(--rule); }
+.bar .tick { flex: 1; height: 10px; border-radius: 3px; background: var(--rule); }
 .bar .tick.done { background: var(--g-hl); }
 .bar .tick.now { background: var(--y-hl); box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--y-strong); }
 .st-name {
@@ -1389,14 +1465,37 @@ main.page > section.before {
   gap: 6px;
 }
 .practice-list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
   padding: 10px 14px;
   border-radius: 10px;
   background: var(--paper);
 }
+.practice-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+/* My correct writing under a passed skill. */
+.history-fold { margin-top: 8px; }
+.history-fold > summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--g-strong);
+}
+.history-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.practice-list .history-list li {
+  padding: 8px 12px;
+  background: var(--g-tint);
+}
+.history-text { margin: 0; font-size: 15px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.history-meta { margin: 4px 0 0; font-size: 13px; color: var(--pencil); }
 .practice-list a {
   color: var(--ink);
   font-size: 15px;
@@ -1407,7 +1506,7 @@ main.page > section.before {
 .practice-list .small {
   flex: none;
   padding: 1px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--g-tint);
   color: var(--g-strong);
   font-weight: 600;
@@ -1421,7 +1520,7 @@ main.page > section.before {
   align-items: center;
   gap: 6px;
   padding: 6px 14px 6px 10px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--sheet);
   box-shadow: inset 0 0 0 1px var(--rule);
   color: var(--ink);
@@ -1449,12 +1548,13 @@ main.page > section.before {
 .today > * { min-width: 0; }
 
 /* Wide screens (1100px and up): the skill card is a column on the left, beside my writing,
-   so the writing box is on the first screen and the skill stays in view while I write.
-   The task, my writing and the feedback are the right column. today.js opens "When to use
-   it, example and tips" at the same width (SIDE_BY_SIDE). */
+   so the writing box is on the first screen and the skill's title and goal stay in view
+   while I write. "When to use it, example and tips" starts folded, so this card is short;
+   if I open it, the card just gets taller. It never scrolls inside itself. The task, my
+   writing and the feedback are the right column. */
 @media (min-width: 1100px) {
   .pg-today > .col { max-width: 1120px; }
-  .pg-today > .col > :not(#ladder):not(.today) { max-width: 688px; margin-inline: auto; }
+  .pg-today > .col > :not(#ladder):not(.budget-note):not(.today) { max-width: 688px; margin-inline: auto; }
   .today {
     grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -1464,10 +1564,6 @@ main.page > section.before {
   .today > .skill {
     grid-column: 1;
     grid-row: 1 / span 2;
-    position: sticky;
-    top: 20px;
-    max-height: calc(100vh - 40px);
-    overflow-y: auto;
   }
   .today > .write-step { grid-column: 2; grid-row: 1; }
   .today > .feedback { grid-column: 2; grid-row: 2; }
@@ -1485,15 +1581,14 @@ main.page > section.before {
   margin: 0;
 }
 
-/* The heading of a step: its icon on a tile of its highlighter, then its name.
-   The tile is ::before, the icon (a mask) is ::after on top of it. */
+/* The heading of a step: its icon in the step's colour, then its name. No tile. */
 #kicker,
 #task-meta {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 12px;
+  gap: 8px;
+  margin: 0 0 10px;
   font-size: 13px;
   font-weight: 700;
 }
@@ -1501,19 +1596,9 @@ main.page > section.before {
 #task-meta::before {
   content: "";
   flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-}
-#kicker::after,
-#task-meta::after {
-  content: "";
-  position: absolute;
-  left: 6px;
-  top: 50%;
   width: 18px;
   height: 18px;
-  margin-top: -9px;
+  background: currentColor;
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
 }
@@ -1522,20 +1607,19 @@ main.page > section.before {
 .skill {
   position: relative;
   padding: 22px 26px 20px;
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--y-tint);
   border: 1px solid color-mix(in srgb, var(--y-hl) 70%, transparent);
 }
 #kicker { color: var(--y-strong); --icon: var(--i-bulb); }
-#kicker::before { background: var(--y-hl); }
-#kicker::after { background: #3a2a00; }
+
 .today h1 {
   margin: 0;
   font-size: 30px;
 }
 @media (max-width: 560px) {
   .today h1 { font-size: 25px; }
-  .skill { padding: 18px 18px 16px; border-radius: 16px; }
+  .skill { padding: 18px 18px 16px; border-radius: 12px; }
 }
 .cando {
   display: flex;
@@ -1559,7 +1643,7 @@ main.page > section.before {
 .skill .when {
   margin: 0;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--sheet);
   font-size: 15px;
 }
@@ -1583,7 +1667,7 @@ details.more summary {
   align-items: center;
   gap: 8px;
   padding: 6px 14px 6px 8px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--sheet);
   box-shadow: inset 0 0 0 1px var(--rule);
 }
@@ -1616,7 +1700,7 @@ details.more[open] summary::before { content: "\2212"; }
   line-height: 1.65;
   margin: 0;
   padding: 16px 18px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--sheet);
   box-shadow: var(--shadow);
   white-space: pre-line; /* essay models keep their paragraphs */
@@ -1657,7 +1741,7 @@ details.more[open] summary::before { content: "\2212"; }
 .write-step {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 18px;
+  border-radius: 14px;
   box-shadow: var(--shadow);
   overflow: hidden;
   min-width: 0;
@@ -1672,8 +1756,7 @@ details.more[open] summary::before { content: "\2212"; }
   border-bottom: 1px solid color-mix(in srgb, var(--b-hl) 45%, transparent);
 }
 #task-meta { color: var(--b-strong); --icon: var(--i-write); }
-#task-meta::before { background: var(--b-strong); }
-#task-meta::after { background: var(--b-tint); }
+
 .task {
   font-family: var(--text);
   font-size: 20px;
@@ -1703,8 +1786,8 @@ details.more[open] summary::before { content: "\2212"; }
   min-width: 0;
   font-family: var(--text);
   font-size: 16px;
-  padding: 8px 16px;
-  border-radius: 999px;
+  padding: 8px 14px;
+  border-radius: 10px;
 }
 .own .btn { padding: 8px 18px; }
 
@@ -1718,7 +1801,24 @@ details.more[open] summary::before { content: "\2212"; }
 @media (max-width: 560px) {
   .task-block { padding: 18px 18px 16px; }
   .task { font-size: 19px; }
-  .write-step { border-radius: 16px; }
+  .write-step { border-radius: 12px; }
+}
+
+/* On a phone the writing box should be on the first screen, above the tab bar. The skill
+   card, the task and the gaps are a little tighter here to make room (2026-10-13). */
+@media (max-width: 560px) {
+  .pg-today .progress { margin-top: 12px; padding: 10px 16px; }
+  .pg-today .progress-line { margin-bottom: 8px; }
+  .today { gap: 14px; padding-block: 14px 56px; }
+  .skill { padding: 14px 16px 12px; }
+  .today h1 { font-size: 22px; line-height: 1.2; }
+  .skill #kicker { margin-bottom: 6px; }
+  .skill .cando { margin-top: 6px; font-size: 15px; line-height: 1.45; }
+  .skill details.more { margin-top: 10px; }
+  .skill details.more summary { padding: 4px 12px 4px 6px; font-size: 13px; }
+  .task-block { padding: 14px 16px 12px; }
+  #task-meta { margin-bottom: 6px; }
+  .task { font-size: 17px; line-height: 1.45; margin-bottom: 10px; }
 }
 
 /* Words for this topic: a two-column list (one column on phones), each phrase with its
@@ -1726,7 +1826,7 @@ details.more[open] summary::before { content: "\2212"; }
 .topic-words {
   margin-top: 14px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--sheet);
   box-shadow: inset 0 0 0 1px var(--rule);
 }
@@ -1807,6 +1907,9 @@ body[data-stage="5"] .annotated {
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
+/* Each underline is a button: it opens its item in "What to fix" (today.js, openItem). */
+.annotated mark[data-n] { cursor: pointer; }
+.annotated mark[data-n]:focus-visible { outline-offset: 3px; }
 /* The number of the "What to fix" item a mark belongs to, in a small dot after the words
    (pink = needed to pass, blue = good to fix). Drawn by CSS, so it is not part of my text. */
 .annotated mark[data-n]::after {
@@ -1817,7 +1920,7 @@ body[data-stage="5"] .annotated {
   padding: 0 4px;
   border-radius: 999px;
   font-family: var(--ui);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.5em;
   text-align: center;
@@ -1843,64 +1946,44 @@ body[data-stage="5"] .annotated {
 .feedback:empty { display: none; }
 .feedback h2 { margin: 0; }
 
-/* The verdict: a coloured banner with a big round icon. */
+/* The verdict: the word itself, marked with a stroke of its highlighter (pink = not yet,
+   green = meets C1), on a soft tint of the same colour. No icon badge. */
 .verdict-box {
   position: relative;
   display: grid;
-  gap: 4px;
-  padding: 22px 26px 22px 92px;
-  border-radius: 18px;
+  gap: 6px;
+  padding: 22px 26px;
+  border-radius: 14px;
   scroll-margin-top: 80px;
-  min-height: 96px;
 }
-.verdict-box::before,
-.verdict-box::after {
-  content: "";
-  position: absolute;
-  left: 24px;
-  top: 22px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-}
-.verdict-box::after {
-  background: var(--sheet);
-  -webkit-mask: var(--vicon) center / 26px no-repeat;
-  mask: var(--vicon) center / 26px no-repeat;
-}
-.verdict-box.notyet { background: var(--p-tint); --vicon: var(--i-again); }
-.verdict-box.notyet::before { background: var(--p-strong); }
-.verdict-box.met { background: var(--g-tint); --vicon: var(--i-check); }
-.verdict-box.met::before { background: var(--g-strong); }
+.verdict-box.notyet { background: var(--p-tint); --mark: var(--p-under); }
+.verdict-box.met { background: var(--g-tint); --mark: var(--g-under); }
 .verdict-word {
+  width: fit-content;
   font-family: var(--text);
-  font-size: 28px;
+  font-size: 34px;
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
-.verdict-box.notyet .verdict-word { color: var(--notyet); }
-.verdict-box.met .verdict-word { color: var(--met); }
-.verdict-box p { margin: 0; }
+.verdict-box p { margin: 0; max-width: 62ch; }
 .verdict-box .small { margin-top: 4px; color: var(--ink); opacity: 0.8; }
 @media (max-width: 560px) {
-  .verdict-box { padding: 18px 18px 18px 74px; border-radius: 16px; }
-  .verdict-box::before,
-  .verdict-box::after { left: 18px; top: 20px; width: 42px; height: 42px; }
-  .verdict-box::after { -webkit-mask-size: 22px; mask-size: 22px; }
-  .verdict-word { font-size: 24px; }
+  .verdict-box { padding: 18px 18px; border-radius: 12px; }
+  .verdict-word { font-size: 29px; }
 }
 
 /* "Fix these first" (pink) and "Also check" (blue): white cards, numbered items. */
 .group {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 18px;
+  border-radius: 14px;
   box-shadow: var(--shadow);
   padding: 18px 24px 8px;
-  border-top: 4px solid var(--p-hl);
+  --mark: var(--p-under);
 }
-.group-flag { border-top-color: var(--b-hl); }
+.group-flag { --mark: var(--b-under); }
 /* "What to fix": one numbered list. Pink numbers stop the pass, blue numbers are good to fix. */
 .group-lead { margin: 0 0 4px; font-size: 14px; color: var(--pencil); }
 .item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
@@ -1908,17 +1991,48 @@ body[data-stage="5"] .annotated {
   font-size: 12px;
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
 }
 .need.bad { background: var(--p-tint); color: var(--p-strong); }
 .need.flag { background: var(--b-tint); color: var(--b-strong); }
 .item-shows { display: flex; flex-wrap: wrap; }
+/* Items 2 and up are one line until I tap the title (a button inside the heading). */
+.item-toggle,
+.item-toggle:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.item-toggle::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--pencil);
+  border-bottom: 2px solid var(--pencil);
+  transform: rotate(45deg) translateY(-2px);
+}
+.item-toggle[aria-expanded="true"]::after { transform: rotate(-135deg) translateY(-2px); }
+@media (pointer: coarse) { .item-toggle { min-height: 44px; } }
+.item-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }
+.item-rest[hidden] { display: none; }
 .item .example[hidden] { display: none; }
 .group > .label, .did-well > .label, .changed > .label {
-  font-size: 15px !important;
-  font-weight: 700;
+  font-family: var(--text);
+  font-size: 19px !important;
+  font-weight: 600;
   color: var(--ink) !important;
-  margin: 0 0 4px !important;
+  margin: 0 0 6px -4px !important;
 }
 .items {
   list-style: none;
@@ -2059,12 +2173,12 @@ body[data-stage="5"] .annotated {
 .changed, .did-well {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 18px;
+  border-radius: 14px;
   box-shadow: var(--shadow);
   padding: 16px 24px 12px;
-  border-top: 4px solid var(--b-hl);
+  --mark: var(--b-under);
 }
-.did-well { border-top-color: var(--g-hl); }
+.did-well { --mark: var(--g-under); }
 .did-well .met-list { margin-top: 8px; }
 .changed-list { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 8px; }
 .changed-list li { overflow-wrap: anywhere; }
@@ -2073,7 +2187,7 @@ body[data-stage="5"] .annotated {
   display: inline-block;
   margin-left: 10px;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -2085,7 +2199,7 @@ body[data-stage="5"] .annotated {
 .met-row {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: var(--shadow);
   padding: 12px 18px;
 }
@@ -2111,8 +2225,8 @@ body[data-stage="5"] .annotated {
 }
 .met-row .chev {
   margin-left: auto;
-  padding: 2px 12px;
-  border-radius: 999px;
+  padding: 2px 8px;
+  border-radius: 6px;
   background: var(--g-tint);
   color: var(--g-strong);
   font-size: 13px;
@@ -2140,15 +2254,16 @@ body[data-stage="5"] .annotated {
 .c1-version {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 18px;
+  border-radius: 14px;
   box-shadow: var(--shadow);
   padding: 20px 24px;
-  border-top: 4px solid var(--g-hl);
+  --mark: var(--g-under);
 }
 .c1-version > .label {
   color: var(--g-strong) !important;
   font-weight: 700;
 }
+.feedback .c1-version > h2 { margin: 2px 0 0 -4px; }
 .compare {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2160,7 +2275,7 @@ body[data-stage="5"] .annotated {
 }
 .version {
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   min-width: 0;
 }
 .version.mine { background: var(--paper); }
@@ -2207,7 +2322,7 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
 .rewrite-area .small { margin: 0; }
 .rewrite textarea {
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 .rewrite-status { margin: 0; }
 .rewrite-status:empty { display: none; }
@@ -2222,7 +2337,7 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
   display: grid;
   gap: 10px;
   padding: 20px 24px;
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--y-tint);
 }
 .model-again .label { margin: 0; font-weight: 700; color: var(--y-strong) !important; }
@@ -2233,7 +2348,7 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
   position: relative;
   margin: 20px 0 64px;
   padding: 116px 28px 40px;
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--sheet);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow);
@@ -2269,7 +2384,7 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
    and the Word bank page. Everything about words is violet.
    ===================================================================== */
 
-/* A phrase chip: round, violet, the phrase in Literata. A savable chip has a small "+";
+/* A phrase chip: a violet word card, the phrase in Literata. A savable chip has a small "+";
    once saved it is filled, with a tick. */
 .chip {
   display: inline-flex;
@@ -2279,8 +2394,8 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
   font-size: 15px;
   font-weight: 500;
   line-height: 1.4;
-  padding: 4px 12px;
-  border-radius: 999px;
+  padding: 4px 10px;
+  border-radius: 8px;
   background: var(--v-tint);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v-strong) 25%, transparent);
@@ -2310,9 +2425,9 @@ button.chip.saved:hover {
 .upgrade {
   margin-top: 14px;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--sheet);
-  box-shadow: inset 4px 0 0 var(--v-hl);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v-hl) 70%, transparent);
   display: grid;
   justify-items: start;
   gap: 4px;
@@ -2351,8 +2466,8 @@ button.chip.saved:hover {
   flex: none;
   font-size: 12px;
   font-weight: 700;
-  padding: 2px 12px;
-  border-radius: 999px;
+  padding: 2px 8px;
+  border-radius: 6px;
   background: var(--paper);
   color: var(--pencil);
 }
@@ -2385,7 +2500,7 @@ button.chip.saved:hover {
 }
 #mine-empty {
   padding: 16px 20px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--v-tint);
 }
 #core { display: grid; gap: 10px; }
@@ -2403,7 +2518,7 @@ button.chip.saved:hover {
    Grammar fixes (build step 8): the offer on the Today page and the fix page (fix.html).
    A grammar fix is about my mistakes, so it is pink, with the ledger's clipboard icon.
    ===================================================================== */
-.pg-fix { --c-hl: var(--p-hl); --c-tint: var(--p-tint); --c-strong: var(--p-strong); --icon: var(--i-ledger); }
+.pg-fix { --c-hl: var(--p-hl); --c-tint: var(--p-tint); --c-strong: var(--p-strong); --c-under: var(--p-under); --icon: var(--i-ledger); }
 a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 
 /* The offer: a white card with a pink top edge, like "Fix these first". Optional, so its
@@ -2413,9 +2528,9 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   padding: 18px 24px 20px;
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-top: 4px solid var(--p-hl);
-  border-radius: 18px;
+  border-radius: 14px;
   box-shadow: var(--shadow);
+  --mark: var(--p-under);
 }
 .fix-offer .label,
 .fix-lesson .label,
@@ -2425,12 +2540,12 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   font-weight: 700;
   color: var(--p-strong);
 }
-.fix-offer h2 { margin: 4px 0 6px; }
+.fix-offer h2 { margin: 4px 0 6px -4px; }
 .fix-offer p { margin: 0 0 14px; }
 .fix-offer p.label { margin: 0; }
 #rest-fix .fix-offer { margin: -44px 0 64px; } /* sits under the rest card, which has a big bottom margin */
 @media (max-width: 560px) {
-  .fix-offer { padding: 16px 18px 18px; border-radius: 14px; }
+  .fix-offer { padding: 16px 18px 18px; border-radius: 12px; }
 }
 
 /* The fix page: the lesson card, then the quiz card. */
@@ -2442,7 +2557,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .fix-traps {
   margin: 0 0 16px;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 .fix-rule { background: var(--y-tint); }
 .fix-rule .label { color: var(--y-strong); }
@@ -2475,7 +2590,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .quiz p.warning {
   margin: 14px 0 12px;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-weight: 600;
 }
 .quiz p.ok { color: var(--g-strong); background: var(--g-tint); }
@@ -2493,7 +2608,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   gap: 10px;
   min-height: 44px; /* easy to tap on a phone */
   padding: 8px 16px 8px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: inset 0 0 0 1.5px var(--rule);
   font-family: var(--text);
   font-size: 17px;
@@ -2514,15 +2629,15 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
    Both reuse the Today pieces: the write card (task band + lined paper), the verdict
    banner and the feedback cards.
    ===================================================================== */
-.pg-placement { --c-hl: var(--y-hl); --c-tint: var(--y-tint); --c-strong: var(--y-strong); --icon: var(--i-target); }
-.pg-level { --c-hl: var(--g-hl); --c-tint: var(--g-tint); --c-strong: var(--g-strong); --icon: var(--i-progress); }
+.pg-placement { --c-hl: var(--y-hl); --c-tint: var(--y-tint); --c-strong: var(--y-strong); --c-under: var(--y-under); --icon: var(--i-target); }
+.pg-level { --c-hl: var(--g-hl); --c-tint: var(--g-tint); --c-strong: var(--g-strong); --c-under: var(--g-under); --icon: var(--i-progress); }
 
 .check-steps { display: grid; gap: 20px; min-width: 0; }
 .check-steps[hidden] { display: none; }
 .check-steps > section {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 16px;
+  border-radius: 12px;
   box-shadow: var(--shadow);
   padding: 20px 24px;
 }
@@ -2537,7 +2652,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .choices.questions label {
   align-items: flex-start;
   padding: 10px 16px 10px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-family: var(--text);
   font-size: 17px;
   line-height: 1.4;
@@ -2575,7 +2690,7 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
 .band-box .label { color: var(--g-strong); font-weight: 700; margin: 0; }
 
 /* The feedback cards: met = a green top edge; the dots like the Today page. */
-.group-met { border-top-color: var(--g-hl); }
+.group-met { --mark: var(--g-under); }
 .group-foot { margin: 0 0 16px !important; }
 .pg-placement .dot,
 .pg-level .dot {
@@ -2610,15 +2725,15 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
   padding: 18px 24px 20px;
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-top: 4px solid var(--g-hl);
-  border-radius: 18px;
+  border-radius: 14px;
   box-shadow: var(--shadow);
+  --mark: var(--g-under);
 }
-.start-card h2 { margin: 4px 0 6px; }
+.start-card h2 { margin: 4px 0 6px -4px; }
 .start-card > p:not(.label, .btns) { margin: 0 0 14px; }
 .start-card .btns { margin: 0; }
 @media (max-width: 560px) {
-  .start-card { padding: 16px 18px 18px; border-radius: 14px; }
+  .start-card { padding: 16px 18px 18px; border-radius: 12px; }
 }
 
 /* A calm note instead of the placement form (skipped, or already started). */
@@ -2630,7 +2745,7 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
 /* Level check: "you finished the ladder" and my last band. */
 .level-done {
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--g-tint);
   color: var(--g-strong);
   font-weight: 600;
@@ -2639,10 +2754,7 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
 
 /* The ways in: Today (ladder done), Free write ("Band check") and Progress. */
 #band-check { --icon: var(--i-progress); text-decoration: none; }
-main.page > .band-check { margin: -14px 0 0 58px; } /* lined up with the lead, under the title */
-@media (max-width: 560px) {
-  main.page > .band-check { margin-left: 0; }
-}
+main.page > .band-check { margin: -10px 0 0; } /* under the lead */
 .rest-actions { margin: 20px 0 0; justify-content: center; }
 
 /* Progress: the level checks have a fourth column naming where the band came from. */

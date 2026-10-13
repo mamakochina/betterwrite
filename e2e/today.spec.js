@@ -74,7 +74,7 @@ async function expectNoSideScroll(page) {
 test("shows today's skill, the task with its topic, and the progress bar", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await page.goto("/");
-  await expect(page.locator("#skill-title")).toHaveText("Pack an idea into a noun phrase");
+  await expect(page.locator("#skill-title")).toHaveText("Turn an action into one idea");
   // When to use it: in plain words, for any topic.
   await expect(page.locator(".skill .when b")).toHaveText("When to use it");
   await expect(page.locator("#skill-when")).toContainText("When something grows, falls or changes");
@@ -94,18 +94,23 @@ test("shows today's skill, the task with its topic, and the progress bar", async
   await expectNoSideScroll(page);
 });
 
-test("When to use it, example and tips starts open beside my writing on wide screens and closed on phones", async ({ page }) => {
+test("When to use it, example and tips starts closed on every screen, and the skill card never scrolls inside itself", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: false }));
   await page.goto("/");
   await expect(page.locator("#skill-title")).not.toBeEmpty();
-  const wide = page.viewportSize().width >= 1100; // SIDE_BY_SIDE in public/today.js
+  const wide = page.viewportSize().width >= 1100; // the two-column layout in public/style.css
   // On wide screens the writing box is on the first screen, beside the skill card.
   if (wide) {
     const box = await page.locator("#draft").boundingBox();
     expect(box.y).toBeLessThan(page.viewportSize().height - 200);
   }
-  if (wide) await expect(page.locator("#skill-more")).toHaveAttribute("open", "");
-  else await expect(page.locator("#skill-more")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#skill-more")).not.toHaveAttribute("open", "");
+
+  // Opened, the card gets taller; it never grows a scrollbar of its own.
+  await page.locator("#skill-more summary").click();
+  const scrolls = await page.locator("#skill").evaluate((card) => card.scrollHeight > card.clientHeight + 1);
+  expect(scrolls).toBe(false);
+  await page.locator("#skill-more summary").click();
 
   // It closes after a check.
   await page.locator("#draft").fill(TEXT);
@@ -170,13 +175,10 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   await expect(page.locator("#annotated mark.bad")).toHaveAttribute("data-n", "1");
   await expect(page.locator("#annotated mark.flag")).toHaveAttribute("data-n", "2");
 
-  // What I did well is open, above the fix list: the met skill points (not accuracy or topic).
-  const didWell = page.locator(".did-well");
-  await expect(didWell.locator(".label")).toHaveText("What you did well");
-  await expect(didWell.locator("li")).toHaveText([
-    "Say what it causes or changes. You say what the idea has changed.",
-    "Keep it one clear sentence. One complete, easy sentence.",
-  ]);
+  // What I did well after a "not yet": one short line in the verdict box (the met skill points,
+  // not accuracy or topic). The reasons are in the folded row further down.
+  await expect(page.locator(".did-well")).toHaveCount(0);
+  await expect(page.locator(".did-well-line")).toHaveText("Working well: Say what it causes or changes, Keep it one clear sentence.");
   // Nothing changed yet on a first try.
   await expect(page.locator(".changed")).toHaveCount(0);
 
@@ -200,9 +202,15 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   await expect(first.getByRole("button", { name: "Get a hint" })).toBeVisible();
 
   // Then the other issue, by its plain title (never the pattern id), tagged "Good to fix".
+  // Only number 1 is open: this one is a single line until I tap its title.
   const other = items.nth(1);
   await expect(other.locator("h3")).toHaveText("Claim too strong");
   await expect(other.locator(".need")).toHaveText("Good to fix");
+  const toggle = other.getByRole("button", { name: "Claim too strong" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(other.locator(".yours")).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
   // It shows my words, and the right words only when I ask for them.
   await expect(other.locator(".yours")).toHaveText("In your text: every town");
   await expect(other.locator(".right-words")).toBeHidden();
@@ -212,12 +220,12 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   await expect(other.getByRole("button", { name: "Show the right words" })).toHaveCount(0);
   await expect(page.locator("#verdict")).not.toContainText("Other");
 
-  // The other met points are folded into one row (the ones above are not repeated).
+  // The met points, with their reasons, are folded into one row.
   const metRow = page.locator(".met-row");
   await expect(metRow.locator("summary")).toContainText("4 of 5 points met");
   await expect(metRow.locator(".met-list")).toBeHidden();
   await metRow.locator("summary").click();
-  await expect(metRow.locator(".met-list li b")).toHaveText(["Correct English.", "On topic."]);
+  await expect(metRow.locator(".met-list li b")).toHaveText(["Say what it causes or changes.", "Keep it one clear sentence.", "Correct English.", "On topic."]);
 
   // The C1 version is not on the page yet; I can ask for it. The try line says what that means.
   await expect(page.locator(".c1-version")).toHaveCount(0);
@@ -259,6 +267,33 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   await expect(changed.locator("li")).toHaveCount(1);
   await expect(changed.locator("li q")).toHaveText(["every town", "many towns"]);
   await expect(changed.locator(".changed-mark")).toHaveText("✓ Fixed");
+});
+
+test("keyboard and screen reader: the verdict is announced short, and each underline is a button that opens its point", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+
+  // The feedback region is not live (it would read the whole list); one short line is.
+  await expect(page.locator("#announce")).toHaveText("Not yet. 2 points to fix. Start with number 1: Start with the idea as a noun.");
+  await expect(page.locator("#verdict")).not.toHaveAttribute("aria-live", /.*/);
+
+  // The number on an underline is drawn by CSS, so the button's name says it.
+  const mark = page.getByRole("button", { name: "every town, point 2" });
+  await expect(mark).toHaveText("every town");
+  const second = page.locator(".item").nth(1);
+  await expect(second.locator(".item-rest")).toBeHidden();
+  await mark.focus();
+  await page.keyboard.press("Enter");
+  await expect(second.locator(".item-rest")).toBeVisible();
+  await expect(second.getByRole("button", { name: "Claim too strong" })).toHaveAttribute("aria-expanded", "true");
+  await expect(second).toBeFocused();
+
+  // Revise clears the line, so it does not stay behind.
+  await page.getByRole("button", { name: "Revise my sentence" }).click();
+  await expect(page.locator("#announce")).toHaveText("");
 });
 
 test("off topic and small things stop the pass; a double space is only a quiet note", async ({ page }) => {
@@ -440,7 +475,7 @@ test("the last try: the C1 version and the model, no revise, no hints, then move
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
 
-  await expect(page.locator(".verdict-box .small")).toHaveText("That was your last try, so this task stays not passed.");
+  await expect(page.locator(".verdict-box .small:not(.did-well-line)")).toHaveText("That was your last try, so this task stays not passed. You met 4 of 5 points.");
   await expect(page.locator(".c1-version .label")).toHaveText("Learn from a stronger version");
   await expect(page.locator(".version.c1 ins").first()).toHaveText("The rapid rise of online shopping");
   await expect(page.getByRole("button", { name: "Show me a C1 version" })).toHaveCount(0);
@@ -453,11 +488,11 @@ test("the last try: the C1 version and the model, no revise, no hints, then move
   // Move on loads today again: here the server says the skill rests until tomorrow.
   await page.route("**/api/today", async (route) => {
     const real = await (await route.fetch()).json();
-    await route.fulfill({ json: { ...real, kind: "done", resting: { id: "c1-noun-phrase", title: "Pack an idea into a noun phrase" } } });
+    await route.fulfill({ json: { ...real, kind: "done", resting: { id: "c1-noun-phrase", title: "Turn an action into one idea" } } });
   });
   await page.getByRole("button", { name: "Move on" }).click();
   await expect(page.locator("#rest-title")).toHaveText("Nothing more for today");
-  await expect(page.locator("#rest-text")).toHaveText("You used every try on “Pack an idea into a noun phrase” today. It comes back tomorrow on a new topic.");
+  await expect(page.locator("#rest-text")).toHaveText("You used every try on “Turn an action into one idea” today. It comes back tomorrow on a new topic.");
 });
 
 test("Show me a C1 version: the task closes, then Try it on a new topic", async ({ page }) => {
@@ -687,7 +722,7 @@ test("practise a passed skill: tap the ladder, pick the skill, practise it, then
 
   // Tapping the ladder bar opens the list of passed skills.
   await page.locator(".practice-fold summary").click();
-  const link = page.getByRole("link", { name: "Pack an idea into a noun phrase" });
+  const link = page.getByRole("link", { name: "Turn an action into one idea" });
   await expect(link).toHaveAttribute("href", "index.html?skill=c1-noun-phrase");
   await expect(page.locator(".practice-list li")).toHaveCount(1);
   await expect(page.locator(".practice-list li")).toContainText("Passed once");
@@ -708,6 +743,31 @@ test("practise a passed skill: tap the ladder, pick the skill, practise it, then
   await expect(page).toHaveURL(/index\.html$/);
   await expect(page.locator("#kicker")).toHaveText("Today's skill");
   await expect(page.locator("#practice-back")).toBeHidden();
+});
+
+test("under a passed skill, my correct writing is listed, newest first", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.ladder[0].skills[0].passed = true;
+    json.history = {
+      "c1-noun-phrase": [
+        { date: "2026-10-12T09:00:00.000Z", topic: "Open-plan offices", text: "The rise of remote work has changed cities.", placement: false },
+        { date: "2026-10-10T09:00:00.000Z", topic: "Cities", text: "Their rapid growth worries planners.", placement: false },
+      ],
+    };
+    await route.fulfill({ response, json });
+  });
+  await page.goto("/");
+  await page.locator(".practice-fold summary").first().click();
+  const fold = page.locator(".history-fold");
+  await expect(fold.locator("summary")).toHaveText("Your correct writing (2)");
+  await expect(fold.locator(".history-text").first()).toBeHidden();
+  await fold.locator("summary").click();
+  await expect(fold.locator(".history-text")).toHaveText(["The rise of remote work has changed cities.", "Their rapid growth worries planners."]);
+  await expect(fold.locator(".history-meta").first()).toContainText("Open-plan offices");
+  await expectNoSideScroll(page);
 });
 
 test("practice for a skill I have not passed shows the server's message and the way back", async ({ page }) => {

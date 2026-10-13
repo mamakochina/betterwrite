@@ -157,6 +157,32 @@ function ladderView(curriculum, ladder) {
   }));
 }
 
+// My correct writing under each skill I have passed: every passed try, newest first, as
+// { skillId: [{ date, topic, text, placement }] }. A placement pass only has the sentence the
+// check quoted as proof (the rest of the paragraph was not about this skill), so that is shown.
+function historyView(attempts) {
+  const history = {};
+  for (const a of attempts) {
+    if (!a.passed) continue;
+    const placement = Boolean(a.result && a.result.placement);
+    const text = placement ? (a.result.evidence || "").trim() : a.text;
+    if (text === "") continue;
+    (history[a.skillId] = history[a.skillId] || []).push({ date: a.date, topic: a.topic, text, placement });
+  }
+  for (const list of Object.values(history)) list.reverse();
+  return history;
+}
+
+// Where I am on the ladder: the current skill (the first never passed, from ladder.js), its
+// place and its stage. Used by the "Where you are" strip on the Progress page, because the
+// skill on screen on Today may be a review. null when every skill is passed.
+function currentView(curriculum, currentId) {
+  const skill = curriculum.skills.find((s) => s.id === currentId);
+  if (!skill) return null;
+  const stage = curriculum.stages.find((s) => s.stage === skill.stage);
+  return { id: skill.id, title: skill.title, position: curriculum.skills.indexOf(skill) + 1, stage: { stage: stage.stage, name: stage.name } };
+}
+
 // Everything GET /api/today sends to the browser. practiceId = a passed skill I picked from
 // the ladder (or null for today's task).
 function todayPage(curriculum, attempts, now = new Date(), practiceId = null) {
@@ -167,6 +193,8 @@ function todayPage(curriculum, attempts, now = new Date(), practiceId = null) {
     ladderDone: plan.ladder.ladderDone,
     totalSkills: curriculum.skills.length,
     maxTries: MAX_TRIES_PER_TASK,
+    current: currentView(curriculum, plan.ladder.current),
+    history: historyView(attempts),
   };
   if (plan.kind === "done") {
     const resting = curriculum.skills.find((s) => s.id === plan.resting);
@@ -192,6 +220,7 @@ module.exports = {
   planToday,
   skillCard,
   ladderView,
+  historyView,
   todayPage,
   taskState,
   canPractise,

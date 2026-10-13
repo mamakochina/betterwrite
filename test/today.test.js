@@ -232,6 +232,41 @@ test("the page: nothing to do sends no skill", () => {
   assert.strictEqual(page.ladderDone, false); // passed once is not secure
 });
 
+// ---- Where I am (the "Where you are" strip on the Progress page) ----
+
+test("the page: current is the first skill never passed, with its place and stage", () => {
+  assert.deepStrictEqual(todayPage(curriculum, [], NOW).current, {
+    id: S1,
+    title: SKILLS[0].title,
+    position: 1,
+    stage: { stage: 1, name: curriculum.stages[0].name },
+  });
+  const page = todayPage(curriculum, [attempt(S1, true, at(11, 9)), attempt(S2, true, at(11, 10))], NOW);
+  assert.strictEqual(page.current.id, S3);
+  assert.strictEqual(page.current.position, 3);
+});
+
+test("the page: current stays on the current skill while today's task is a review", () => {
+  const attempts = [attempt(S1, true, at(9)), attempt(S2, true, at(9))];
+  const page = todayPage(curriculum, attempts, NOW);
+  assert.strictEqual(page.kind, "review");
+  assert.strictEqual(page.skill.id, S1);
+  assert.strictEqual(page.current.id, S3);
+});
+
+test("the page: current is null once every skill is passed", () => {
+  const attempts = SKILLS.map((s) => attempt(s.id, true, at(11, 9)));
+  assert.strictEqual(todayPage(curriculum, attempts, NOW).current, null);
+});
+
+test("the page: current names the stage of a later skill", () => {
+  const firstOfStage2 = SKILLS.findIndex((s) => s.stage === 2);
+  const attempts = SKILLS.slice(0, firstOfStage2).map((s) => attempt(s.id, true, at(11, 9)));
+  const page = todayPage(curriculum, attempts, NOW);
+  assert.strictEqual(page.current.position, firstOfStage2 + 1);
+  assert.deepStrictEqual(page.current.stage, { stage: 2, name: curriculum.stages[1].name });
+});
+
 // ---- Practise a passed skill again (picked from the ladder) ----
 
 test("canPractise: only a skill I have passed, never an unknown or unpassed one", () => {
@@ -300,4 +335,19 @@ test("the page: a practice task sends kind practice and the picked skill's card 
   assert.strictEqual(page.skill.id, S2);
   assert.strictEqual(page.position, 2);
   assert.ok(SKILLS[1].topics.includes(page.topic));
+});
+
+test("historyView lists my passed writing per skill, newest first, and skips not-yet tries", () => {
+  const { historyView } = require("../today");
+  const base = { skillId: "s1", topic: "Cities", result: null };
+  const attempts = [
+    { ...base, taskId: "a", text: "First pass.", passed: true, date: "2026-10-10T09:00:00.000Z" },
+    { ...base, taskId: "b", text: "A weak try.", passed: false, date: "2026-10-11T09:00:00.000Z" },
+    { ...base, taskId: "c", text: "Second pass.", passed: true, date: "2026-10-12T09:00:00.000Z" },
+    { skillId: "s2", topic: "Work", taskId: "placement-x", text: "A whole long paragraph.", passed: true, date: "2026-10-09T09:00:00.000Z", result: { placement: true, evidence: "The quoted sentence." } },
+  ];
+  const history = historyView(attempts);
+  assert.deepStrictEqual(history.s1.map((h) => h.text), ["Second pass.", "First pass."]);
+  assert.strictEqual(history.s2[0].text, "The quoted sentence.");
+  assert.strictEqual(history.s2[0].placement, true);
 });

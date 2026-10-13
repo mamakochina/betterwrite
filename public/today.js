@@ -29,10 +29,6 @@ const ACCURACY_NAME = "Correct English";
 const DEFAULT_MAX_TRIES = 3; // only used if the server does not say
 // The hint ladder's rungs, in order. The server makes one hint at a time.
 const HINT_NAMES = ["Locate", "Name it", "Another topic", "Partial frame"];
-// From this width the skill card sits beside my writing (style.css), and "When to use it,
-// example and tips" starts open. Keep the two numbers the same.
-const SIDE_BY_SIDE = "(min-width: 1100px)";
-
 // The state of the page. "page" is what GET /api/today sent.
 let page = null;
 let topic = "";
@@ -142,6 +138,23 @@ function spansFor(text, quotes) {
 
 // ---- Progress: where I am on the C1 ladder ----
 
+// Under a passed skill: my correct writing for it, newest first (folded, so the list stays short).
+function drawHistory(entries) {
+  if (!entries || entries.length === 0) return null;
+  const fold = make("details", "history-fold");
+  fold.append(make("summary", "", "Your correct writing (" + entries.length + ")"));
+  const list = make("ul", "history-list");
+  for (const entry of entries) {
+    const item = make("li");
+    const day = new Date(entry.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    item.append(make("p", "history-text", entry.text));
+    item.append(make("p", "history-meta", day + " · " + entry.topic + (entry.placement ? " · from your placement check" : "")));
+    list.append(item);
+  }
+  fold.append(list);
+  return fold;
+}
+
 function drawLadder() {
   const box = el("ladder");
   box.textContent = "";
@@ -193,10 +206,14 @@ function drawLadder() {
     const list = make("ul", "practice-list");
     for (const skill of passedSkills) {
       const item = make("li");
+      const row = make("div", "practice-row");
       const a = make("a", "", skill.title);
       a.href = "index.html?skill=" + encodeURIComponent(skill.id);
       if (skill.id === practiceId) a.setAttribute("aria-current", "page");
-      item.append(a, make("span", "small", skill.secure ? "Secure" : "Passed once"));
+      row.append(a, make("span", "small", skill.secure ? "Secure" : "Passed once"));
+      item.append(row);
+      const history = drawHistory(page.history && page.history[skill.id]);
+      if (history) item.append(history);
       list.append(item);
     }
     fold.append(summary, make("p", "label", "Practise a skill you have passed"), list);
@@ -434,11 +451,38 @@ function drawAnnotated(text, items) {
   }
   spans.sort((a, b) => a.start - b.start);
   fillMarked(annotated, text, spans);
+  // Each underline is a button: with the keyboard or a tap it opens its item in "What to fix".
+  // The number is drawn by CSS, so the label says it too, for a screen reader.
+  annotated.querySelectorAll("mark[data-n]").forEach((mark) => {
+    const keys = mark.dataset.k.split(" ");
+    mark.tabIndex = 0;
+    mark.setAttribute("role", "button");
+    mark.setAttribute("aria-label", mark.textContent + ", point " + mark.dataset.n.split(",").join(" and "));
+    mark.addEventListener("click", () => openItem(keys[0]));
+    mark.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      openItem(keys[0]);
+    });
+    for (const [type, on] of [["mouseenter", true], ["mouseleave", false], ["focus", true], ["blur", false]]) {
+      mark.addEventListener(type, () => keys.forEach((key) => link(key, on)));
+    }
+  });
 }
 
 // Lights up a feedback item and its words in my text together.
 function link(key, on) {
   document.querySelectorAll('mark[data-k~="' + key + '"], .item[data-k="' + key + '"]').forEach((node) => node.classList.toggle("focus", on));
+}
+
+// Opens one item of "What to fix" (if it is folded), scrolls to it and moves the keyboard there.
+function openItem(key) {
+  const node = document.querySelector('.item[data-k="' + key + '"]');
+  if (!node) return;
+  const toggle = node.querySelector(".item-toggle");
+  if (toggle && toggle.getAttribute("aria-expanded") === "false") toggle.click();
+  node.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+  node.focus({ preventScroll: true });
 }
 
 // ---- Drawing the feedback ----
@@ -485,6 +529,8 @@ function drawHints(body, item) {
 // One item in "What to fix", always in the same order: its number, a plain title, a tag
 // ("Needed to pass" or "Good to fix"), my words it is about, what is wrong, "What to do:",
 // then, only when I ask, an example on another topic and (other issues only) the right words.
+// Only number 1 is open: the others are one line (title and tag) until I tap the title, so I
+// fix one thing at a time. The numbers in my text still show where each one is.
 function drawItem(list, item) {
   const kind = item.needed ? "bad" : "flag";
   const node = make("li", "item item-" + kind);
@@ -494,17 +540,32 @@ function drawItem(list, item) {
   mark.setAttribute("aria-hidden", "true");
   const body = make("div");
   const head = make("div", "item-head");
-  head.append(make("h3", "", item.name), make("span", "need " + kind, item.needed ? "Needed to pass" : "Good to fix"));
-  body.append(head);
-  if (item.quote && !item.met) body.append(yoursLine(item.quote));
-  if (item.why) body.append(make("p", "why", item.why));
-  if (item.fix) body.append(fixLine(item.fix));
+  const title = make("h3");
+  const rest = make("div", "item-rest"); // everything under the title
+  if (item.n > 1) {
+    rest.hidden = true;
+    rest.id = "item-rest-" + item.key;
+    const toggle = button(item.name, "item-toggle", () => {
+      rest.hidden = !rest.hidden;
+      toggle.setAttribute("aria-expanded", String(!rest.hidden));
+    });
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-controls", rest.id);
+    title.append(toggle);
+  } else {
+    title.textContent = item.name;
+  }
+  head.append(title, make("span", "need " + kind, item.needed ? "Needed to pass" : "Good to fix"));
+  body.append(head, rest);
+  if (item.quote && !item.met) rest.append(yoursLine(item.quote));
+  if (item.why) rest.append(make("p", "why", item.why));
+  if (item.fix) rest.append(fixLine(item.fix));
   const shows = make("div", "item-shows");
-  body.append(shows);
-  if (item.example) drawExample(shows, body, item.example);
-  if (item.correct) drawRightWords(shows, body, item.correct);
+  rest.append(shows);
+  if (item.example) drawExample(shows, rest, item.example);
+  if (item.correct) drawRightWords(shows, rest, item.correct);
   if (shows.childElementCount === 0) shows.remove();
-  if (item.hints) drawHints(body, item);
+  if (item.hints) drawHints(rest, item);
   node.append(mark, body);
   for (const [type, on] of [["mouseenter", true], ["mouseleave", false], ["focusin", true], ["focusout", false]]) {
     node.addEventListener(type, () => link(item.key, on));
@@ -981,7 +1042,9 @@ function drawFeedback(check, previous = null) {
     const secureLine = practiceId ? "This skill is secure." : "This skill is now secure.";
     verdict.append(make("p", "small", check.secure ? secureLine : "One more pass on another day makes this skill secure."));
   } else if (lastTry) {
-    verdict.append(make("p", "small", "That was your last try, so this task stays not passed."));
+    // Say what did work, so the last try is not only a "no".
+    const metCount = points.filter((p) => p.met).length;
+    verdict.append(make("p", "small", "That was your last try, so this task stays not passed. You met " + metCount + " of " + points.length + " points."));
   }
   const upgrade = Array.isArray(result.word_upgrade) ? result.word_upgrade[0] : null;
   if (upgrade) verdict.append(drawUpgrade(upgrade));
@@ -1008,14 +1071,24 @@ function drawFeedback(check, previous = null) {
     if (changes.length > 0) feedback.append(drawChanges(changes, Math.max(1, tries - 1)));
   }
   const didWell = points.filter((p) => p.met && p.key.startsWith("c-") && p.key !== "c-" + ACCURACY_ID && p.why);
-  if (didWell.length > 0) feedback.append(drawDidWell(didWell));
+  // After a pass: a card with each good point. After a "not yet": one short line in the verdict
+  // box instead (the points with their reasons are in the folded row), so the first thing after
+  // the verdict is the one thing to fix.
+  let shownAbove = [];
+  if (check.passed && didWell.length > 0) {
+    feedback.append(drawDidWell(didWell));
+    shownAbove = didWell;
+  } else if (didWell.length > 0) {
+    const line = make("p", "small did-well-line", "Working well: " + didWell.map((p) => p.name).join(", ") + ".");
+    verdict.insertBefore(line, verdict.querySelector(".upgrade")); // before the word upgrade, if any
+  }
 
   if (fixList.length > 0) feedback.append(drawFixList(fixList, quiet));
   else quiet.forEach((line) => feedback.append(make("p", "quiet-note", line)));
   lastChecked = { text: draft.value, items: fixList };
 
   // 4. The met points in one row (the ones in "What you did well" are not repeated).
-  if (points.some((p) => p.met)) feedback.append(drawMetRow(points, didWell));
+  if (points.some((p) => p.met)) feedback.append(drawMetRow(points, shownAbove));
 
   // 5. What comes next.
   if (check.passed && practiceId) {
@@ -1063,6 +1136,12 @@ function drawFeedback(check, previous = null) {
   }
 
   drawAnnotated(draft.value, fixList.map((item) => ({ ...item, kind: item.needed ? "bad" : "flag" })));
+
+  // One short sentence for a screen reader (the feedback region itself is not live, because it
+  // would read the whole list aloud).
+  let spoken = check.passed ? "Meets C1." : "Not yet.";
+  if (fixList.length > 0) spoken += " " + fixList.length + (fixList.length === 1 ? " point" : " points") + " to fix. Start with number 1: " + fixList[0].name + ".";
+  el("announce").textContent = spoken;
 }
 
 // Shows the checked state: my text with highlights in the composer, the feedback under it.
@@ -1079,6 +1158,7 @@ function showChecked(check, previous = null) {
 // Back to writing, with my text kept, to fix it myself. The last check's fixes stay in view.
 function showWriting() {
   feedback.textContent = "";
+  el("announce").textContent = "";
   if (fixesToRevise.length > 0) feedback.append(drawReviseFixes(fixesToRevise));
   annotated.hidden = true;
   draft.hidden = false;
@@ -1114,9 +1194,10 @@ el("check").addEventListener("click", async () => {
     const box = feedback.querySelector(".verdict-box");
     if (box) box.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
   } catch (error) {
-    showMessage(error.message);
+    // The writing stays in the box, and a failed check costs no try: say so.
+    showMessage(error.message + " Your writing is still here.");
   } finally {
-    checkButton.disabled = false;
+    checkButton.disabled = budgetWatch.paused;
     checkButton.textContent = label;
   }
 });
@@ -1182,8 +1263,8 @@ async function load() {
   document.body.dataset.stage = page.stage.stage;
 
   drawSkill();
-  // Open beside my writing on wide screens; folded on phones, so the writing box is on the first screen.
-  el("skill-more").open = window.matchMedia(SIDE_BY_SIDE).matches;
+  // Always folded on arrival, on every screen: I try first, then look at the example and tips.
+  el("skill-more").open = false;
   closeTopicWords();
   wordsTopic = null;
   drawTask(page.taskText);
