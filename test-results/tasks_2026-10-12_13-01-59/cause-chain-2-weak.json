@@ -1,0 +1,74 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "chain",
+        "verdict": "not_yet",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "Only one result follows the first idea, so the chain stops after shops want good reviews.",
+        "how_to_fix": "Add a further result that comes after the last one, so the chain has three steps.",
+        "example": "Heavy rain floods the roads, which delays buses and, as a result, makes workers late."
+      },
+      {
+        "id": "varied",
+        "verdict": "not_yet",
+        "evidence": "important because",
+        "reason": "Both links are the basic ones, 'because' and 'So'.",
+        "how_to_fix": "Use at least two linking words other than 'because' and 'so', for example 'as a result' or 'which leads to'.",
+        "example": "Rising rents forced small cafés to close, and this led to fewer jobs in the town."
+      },
+      {
+        "id": "logical",
+        "verdict": "met",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "Shops wanting good reviews follows clearly from customers reading reviews before they buy.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "people read them before they buy something in a shop or online",
+        "reason": "The grammar is controlled and no slip gets in the way of meaning.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "Both sentences explain why online reviews matter and how shops react to them."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "get",
+        "to": "earn",
+        "meaning": "receive because of good work"
+      }
+    ],
+    "summary": "Your ideas follow logically, but you still need a third step and linking words beyond 'because' and 'so'.",
+    "c1_version": {
+      "text": "Online reviews are important because people read them before they buy something in a shop or online. As a result, shops are keen to earn good reviews from their customers, which in turn encourages them to improve their service.",
+      "changes": [
+        {
+          "from": "So shops want to get good reviews",
+          "to": "As a result, shops are keen to earn good reviews",
+          "why": "'As a result' is a stronger link than 'So', and 'earn' is more precise than 'get'."
+        },
+        {
+          "from": "from their customers.",
+          "to": "from their customers, which in turn encourages them to improve their service.",
+          "why": "This adds a third step to the chain and a second type of link."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0265618,
+  "cacheReadTokens": 1584
+}

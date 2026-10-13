@@ -1,0 +1,89 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "topic-sentence",
+        "verdict": "not_yet",
+        "evidence": "In this paragraph I will write about big cities.",
+        "reason": "This sentence announces the topic but makes no point about why people move.",
+        "how_to_fix": "Start with one sentence that states your main idea about why people move, not what you will write about.",
+        "example": "Regular exercise improves both your mood and your sleep."
+      },
+      {
+        "id": "unity",
+        "verdict": "not_yet",
+        "evidence": "However, the countryside is very beautiful and the air is much cleaner.",
+        "reason": "These sentences move to praising the countryside and village life instead of why people move to cities.",
+        "how_to_fix": "Remove the sentences about the countryside and village life, and keep every sentence on your one main point.",
+        "example": "Cycling to the office saves money; a bike costs far less than a monthly bus pass."
+      },
+      {
+        "id": "development",
+        "verdict": "met",
+        "evidence": "Big cities also have more museums, cinemas and restaurants.",
+        "reason": "You give two reasons for moving: higher salaries and more things to do.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Many people move to big cities to find better jobs, because salaries are usually higher there.",
+        "reason": "Your grammar is accurate and clear, with no slips that block meaning.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "Your second and third sentences clearly give reasons why people move to big cities."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "Many people move to big cities to find better jobs, because salaries are usually higher there."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "better jobs",
+        "to": "career prospects",
+        "meaning": "chances to move forward in your working life"
+      }
+    ],
+    "summary": "You still need an opening sentence that states one clear point, and every sentence after it must stay on that point.",
+    "c1_version": {
+      "text": "People move to big cities mainly because they offer opportunities that smaller places cannot match. Many of them come to find better jobs, because salaries are usually higher there. Big cities also have more museums, cinemas and restaurants. These attractions matter most to young people, who want to meet others and build a social life. My grandparents live in a small village, and their children moved to the city because there was little work nearby. Also, houses in villages are cheaper and bigger than flats in the city, but many people accept less space in return for better career prospects. In conclusion, the chance of a better future is what draws most people to big cities.",
+      "changes": [
+        {
+          "from": "In this paragraph I will write about big cities.",
+          "to": "People move to big cities mainly because they offer opportunities that smaller places cannot match.",
+          "why": "It states one clear point about why people move instead of announcing the topic."
+        },
+        {
+          "from": "Many people move to big cities",
+          "to": "Many of them come",
+          "why": "It avoids repeating the opening point and links the sentence to it."
+        },
+        {
+          "from": "However, the countryside is very beautiful and the air is much cleaner.",
+          "to": "These attractions matter most to young people, who want to meet others and build a social life.",
+          "why": "It supports the main point instead of moving to the countryside."
+        },
+        {
+          "from": "In conclusion, both places have advantages and disadvantages for different people.",
+          "to": "In conclusion, the chance of a better future is what draws most people to big cities.",
+          "why": "It closes the same point you opened with."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.035789,
+  "cacheReadTokens": 2010
+}

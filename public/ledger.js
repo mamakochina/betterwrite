@@ -7,11 +7,8 @@ const emptyNote = document.getElementById("empty");
 const message = document.getElementById("message");
 
 // What each status is called on the card. The statuses themselves come from ledger.js.
+// The order of the cards (workOnFirst), OTHER and patternTitle() are in ledger-order.js.
 const STATUS_NAMES = { Learning: "Still learning", Improving: "Improving", Retired: "Retired" };
-// Work on first: Learning, then Improving, then Retired.
-const STATUS_ORDER = ["Learning", "Improving", "Retired"];
-// "other" is every mistake that fits no group, so it has no lesson and always goes last.
-const OTHER = "other";
 
 function showMessage(text, kind) {
   message.textContent = text;
@@ -38,14 +35,6 @@ function times(n) {
   return n === 1 ? "once" : n === 2 ? "twice" : n + " times";
 }
 
-// The card's title: the plain lesson title ("fixed prepositions" -> "Fixed prepositions"),
-// or the tag in words when there is no lesson.
-function patternTitle(pattern, lessons) {
-  if (pattern === OTHER) return "Other mistakes";
-  const title = (lessons && lessons[pattern] && lessons[pattern].title) || pattern.replaceAll("_", " ");
-  return title.charAt(0).toUpperCase() + title.slice(1);
-}
-
 // One plain sentence instead of "Errors | Opportunities | Last seen".
 function summaryLine(row) {
   let text = row.pattern === OTHER ? "Mistakes that fit no group: " + times(row.errors) : "You made this mistake " + times(row.errors);
@@ -53,16 +42,6 @@ function summaryLine(row) {
   if (row.correct > 0) text += " You also got it right " + times(row.correct) + ".";
   if (row.avoided > 0) text += " You found a way around it " + times(row.avoided) + ".";
   return text;
-}
-
-// The pattern to work on first comes first: by status, then the most mistakes, then the most
-// recent. "Other" always goes last.
-function workOnFirst(a, b) {
-  if ((a.pattern === OTHER) !== (b.pattern === OTHER)) return a.pattern === OTHER ? 1 : -1;
-  const status = STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status);
-  if (status !== 0) return status;
-  if (a.errors !== b.errors) return b.errors - a.errors;
-  return a.lastSeen < b.lastSeen ? 1 : a.lastSeen > b.lastSeen ? -1 : 0;
 }
 
 // A labelled list of my sentences (nothing when there are none).
@@ -78,14 +57,15 @@ function addExamples(card, sentences, label, kind) {
 function showLedger(rows, lessons) {
   patternsBox.textContent = "";
   emptyNote.hidden = rows.length > 0;
+  const first = firstToWorkOn(rows);
 
-  [...rows].sort(workOnFirst).forEach((row, index) => {
+  [...rows].sort(workOnFirst).forEach((row) => {
     const card = document.createElement("section");
     card.className = "pattern ledger-card" + (row.pattern === OTHER ? " other" : "");
 
     const head = makeElement("div", "", "ledger-head");
     const titles = makeElement("div", "");
-    if (index === 0 && row.pattern !== OTHER && row.status !== "Retired") titles.append(makeElement("p", "Work on this first", "ledger-first"));
+    if (row === first) titles.append(makeElement("p", "Work on this first", "ledger-first"));
     titles.append(makeElement("h3", patternTitle(row.pattern, lessons)));
     head.append(titles, makeElement("span", STATUS_NAMES[row.status] || row.status, "status " + row.status.toLowerCase()));
     card.append(head);

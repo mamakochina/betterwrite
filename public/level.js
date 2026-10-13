@@ -67,7 +67,7 @@ el("check").addEventListener("click", async () => {
   } catch (error) {
     el("message").textContent = error.message;
   } finally {
-    check.disabled = false;
+    check.disabled = budgetWatch.paused;
     check.textContent = "Check my essay";
   }
 });

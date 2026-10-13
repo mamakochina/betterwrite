@@ -1,0 +1,83 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "Social media destroys real friendship",
+        "reason": "You make one clear opinion about social media and friendship, and you give a reason for it.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "not_yet",
+        "evidence": "Social media destroys real friendship",
+        "reason": "The claim has no softening word, so it sounds like a fact that is true for everyone, always.",
+        "how_to_fix": "Add a small word or phrase that softens your claim, such as 'may' or 'tends to'.",
+        "example": "Cheap flights may make long holidays more common."
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "Social media destroys real friendship because people only talk to each other through their phones now.",
+        "reason": "You use no softening words at all, so the claim is not weakened.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "people only talk to each other through their phones now",
+        "reason": "Your grammar is controlled and clear, with no slips that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about how social media affects friendship, as the task asks."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "Social media destroys real friendship because people only talk to each other through their phones now."
+      },
+      {
+        "pattern": "word_order",
+        "sentence": "Social media destroys real friendship because people only talk to each other through their phones now."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "real",
+        "to": "genuine",
+        "meaning": "true and sincere, not fake or shallow"
+      }
+    ],
+    "summary": "Your claim is clear, but it is too strong; add a softening word so a careful reader can agree.",
+    "c1_version": {
+      "text": "Social media may weaken real friendship because people mainly talk to each other through their phones now.",
+      "changes": [
+        {
+          "from": "destroys",
+          "to": "may weaken",
+          "why": "'May' softens the claim, and 'weaken' is less extreme than 'destroys', so a careful reader can agree."
+        },
+        {
+          "from": "only",
+          "to": "mainly",
+          "why": "'Mainly' is more accurate than 'only', because people still meet in person sometimes."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.024816,
+  "cacheReadTokens": 1545
+}

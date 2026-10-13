@@ -117,7 +117,7 @@ submitButton.addEventListener("click", async function () {
   } catch {
     showMessage("Could not reach the server. Is it running?", "warning");
   } finally {
-    submitButton.disabled = false;
+    submitButton.disabled = budgetWatch.paused;
   }
 });
 

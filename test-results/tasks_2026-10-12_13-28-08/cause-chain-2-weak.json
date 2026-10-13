@@ -1,0 +1,79 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "chain",
+        "verdict": "not_yet",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "You show only one link: people read reviews, so shops want good ones. No further result follows.",
+        "how_to_fix": "Add a third step that shows what happens because of the second one, so the idea goes from A to B to C.",
+        "example": "Heavy rain flooded the road, which delayed the buses, so many workers arrived late."
+      },
+      {
+        "id": "varied",
+        "verdict": "not_yet",
+        "evidence": "important because people read them",
+        "reason": "You use only 'because' and 'so' to join your ideas.",
+        "how_to_fix": "Replace one of them with a different link, such as 'as a result' or 'which leads to'.",
+        "example": "Rising rents forced many families to move out; consequently, the local school lost pupils."
+      },
+      {
+        "id": "logical",
+        "verdict": "met",
+        "evidence": "So shops want to get good reviews from their customers.",
+        "reason": "Shops wanting good reviews follows clearly from people reading reviews before they buy.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Online reviews are important because people read them before they buy something in a shop or online.",
+        "reason": "Your grammar is accurate and clear, with no slips a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "Your sentences clearly explain why online reviews matter and how they affect shops."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "good",
+        "to": "positive",
+        "meaning": "showing praise or approval"
+      }
+    ],
+    "summary": "You show one cause and effect, but you still need a third step and a different link word.",
+    "c1_version": {
+      "text": "Online reviews are important because people read them before they buy something in a shop or online, so a few bad comments can send customers elsewhere. As a result, shops want to get positive reviews from their customers.",
+      "changes": [
+        {
+          "from": "online.",
+          "to": "online, so a few bad comments can send customers elsewhere.",
+          "why": "This adds a middle step, so the chain goes from reading reviews to losing customers."
+        },
+        {
+          "from": "So shops",
+          "to": "As a result, shops",
+          "why": "This gives a different link word and joins the new step to the final effect."
+        },
+        {
+          "from": "good reviews",
+          "to": "positive reviews",
+          "why": "'Positive' is more precise than 'good' for opinions and comments."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0267435,
+  "cacheReadTokens": 1620
+}

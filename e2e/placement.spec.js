@@ -38,7 +38,7 @@ const DONE = {
     { id: "c1-participle", title: "Use a participle clause", evidence: "Having noticed this in my own home", reason: "You open with a participle clause that links two actions." },
   ],
   notShown: [
-    { id: "c1-noun-phrase", title: "Pack an idea into a noun phrase" },
+    { id: "c1-noun-phrase", title: "Turn an action into one idea" },
     { id: "c1-collocation", title: "Precise words and strong collocations" },
     { id: "c1-emphasis", title: "Add emphasis with structure" },
     { id: "c1-summary-nouns", title: "Link back with summary nouns" },
@@ -49,7 +49,7 @@ const DONE = {
     { id: "c1-counterargument", title: "Present the other side fairly, then answer it" },
     { id: "c1-problem-solution", title: "Problem, cause and solution" },
   ],
-  start: { id: "c1-noun-phrase", title: "Pack an idea into a noun phrase" },
+  start: { id: "c1-noun-phrase", title: "Turn an action into one idea" },
 };
 
 const WORD_NOTE = { count: 230, min: 150, max: 220, note: "Your paragraph has 230 words. Aim for 150 to 220 next time." };
@@ -147,7 +147,7 @@ test("checking sends the chosen question and my text, then shows the band, the s
 
   const start = page.locator(".start-card");
   await expect(start.locator(".label")).toHaveText("You start at");
-  await expect(start.locator("h2")).toHaveText("Pack an idea into a noun phrase");
+  await expect(start.locator("h2")).toHaveText("Turn an action into one idea");
   await expect(start).toContainText("10 skills of stages 1 to 3 to learn, then stages 4 and 5");
   await expect(start.getByRole("link", { name: "Go to today's task" })).toHaveAttribute("href", "index.html");
   await expectNoSideScroll(page);
@@ -163,7 +163,7 @@ test("a word count outside the limits is only a quiet note", async ({ page }) =>
 });
 
 test("no skill clearly shown: a quiet note, and I start at the beginning", async ({ page }) => {
-  await setUp(page, OPEN, { ...DONE, band: "low B2", shown: [], notShown: [{ id: "c1-noun-phrase", title: "Pack an idea into a noun phrase" }], wordNote: null });
+  await setUp(page, OPEN, { ...DONE, band: "low B2", shown: [], notShown: [{ id: "c1-noun-phrase", title: "Turn an action into one idea" }], wordNote: null });
   await page.goto("/placement.html");
   await page.locator("#draft").fill(TEXT);
   await page.getByRole("button", { name: "Check my paragraph" }).click();
@@ -220,7 +220,7 @@ test("a reload after the placement shows what it found, not the form", async ({ 
   await page.goto("/placement.html");
   await expect(page.locator(".verdict-word")).toHaveText("solid B2");
   await expect(page.locator(".group-met .label")).toHaveText("Skills you already show (3)");
-  await expect(page.locator(".start-card h2")).toHaveText("Pack an idea into a noun phrase");
+  await expect(page.locator(".start-card h2")).toHaveText("Turn an action into one idea");
   await expect(page.locator("#placement-form")).toBeHidden();
   await expect(page.locator("#placement-result .quiet-note")).toHaveCount(0);
 });

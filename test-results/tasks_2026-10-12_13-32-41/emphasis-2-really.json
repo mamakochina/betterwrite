@@ -1,0 +1,79 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "structure",
+        "verdict": "met",
+        "evidence": "What really surprised me about learning the guitar was how much patience it takes",
+        "reason": "You start with 'What ... was ...', which puts the key idea at the end, where it stands out.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "correct-form",
+        "verdict": "met",
+        "evidence": "was how much patience it takes",
+        "reason": "The 'What ... was ...' pattern is complete, and the order in 'how much patience it takes' is right.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "focus",
+        "verdict": "not_yet",
+        "evidence": "really surprised",
+        "reason": "You added 'really' to make 'surprised' stronger, so the emphasis does not come from word order alone.",
+        "how_to_fix": "Take out the extra strengthening word and let the 'What ... was ...' order carry the emphasis.",
+        "example": "What amazed the tourists about the old harbour was its silence."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "about learning the guitar was how much patience it takes",
+        "reason": "The grammar is controlled, and no other slip is left that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about what you found surprising when learning a musical instrument, the guitar."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "word_order",
+        "sentence": "What really surprised me about learning the guitar was how much patience it takes."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "takes",
+        "to": "demands",
+        "meaning": "needs from you, often a lot of effort"
+      }
+    ],
+    "summary": "Your 'What ... was ...' sentence works well, but 'really' adds strength that the word order should give on its own.",
+    "c1_version": {
+      "text": "What surprised me about learning the guitar was how much patience it demands.",
+      "changes": [
+        {
+          "from": "What really surprised",
+          "to": "What surprised",
+          "why": "The 'What ... was ...' order already makes the idea stand out, so 'really' is not needed."
+        },
+        {
+          "from": "takes",
+          "to": "demands",
+          "why": "'Demands' is more precise and shows that patience is required, not just used up."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.022960099999999997,
+  "cacheReadTokens": 1483
+}

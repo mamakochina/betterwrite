@@ -70,6 +70,7 @@
     const status = el("fw-ideas-status");
     const skills = el("fw-skills");
     question.textContent = "";
+    question.classList.remove("none");
     list.textContent = "";
     skills.textContent = "";
     el("fw-skills-part").hidden = true;
@@ -89,7 +90,14 @@
       }
       el("fw-skills-part").hidden = tips.length === 0;
     } catch (error) {
-      if (asked === topic) status.textContent = error.message;
+      if (asked !== topic) return;
+      // An error is never shown as the question. Under a used-up budget the banner already
+      // explains it, so the status stays empty; any other error is told under the question.
+      await budgetWatch.ready;
+      if (asked !== topic) return;
+      status.textContent = budgetWatch.paused ? "" : error.message;
+      question.classList.add("none");
+      question.textContent = budgetWatch.paused ? "The question comes back when checks are on again." : "The question could not load just now.";
     }
   }
 

@@ -11,6 +11,7 @@ const path = require("node:path");
 const { loadCurriculum } = require("./curriculum");
 const { checkPlacement, checkLevel } = require("./level-ai");
 const { shownSkills } = require("./placement");
+const { openRealApiGate } = require("./real-api-gate");
 
 const LEVEL_FOLDER = path.join(__dirname, "test-levels");
 const RESULTS_FOLDER = path.join(__dirname, "test-results");
@@ -36,6 +37,10 @@ async function main() {
     console.log("No .json answers found in test-levels/.");
     return;
   }
+
+  // Real money: one AI call per file. It only runs with CONFIRM_REAL_API=yes, and never when it
+  // could pass this month's budget (real-api-gate.js). The most one call may cost: a placement check has cost up to about $0.07 at list prices, a level check less.
+  if (!openRealApiGate({ script: "test-levels", calls: files.length, listUsdPerCall: 0.07 })) return;
 
   // Folder name like levels_2026-10-12_14-30-05 (colons are not allowed in Windows file names).
   const stamp = new Date().toISOString().slice(0, 19).replace("T", "_").replaceAll(":", "-");

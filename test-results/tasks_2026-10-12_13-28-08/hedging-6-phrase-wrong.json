@@ -1,0 +1,77 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "tend to make workers happier",
+        "reason": "You make a clear general claim: a four-day week makes workers happier, with a small limit added.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "tend to make workers happier",
+        "reason": "'Tend to' softens the claim, so it does not say every worker becomes happier.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "although it is arguably harder",
+        "reason": "You use two softening words, 'tend to' and 'arguably', so the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "not_yet",
+        "evidence": "A four-day working week tend to make",
+        "reason": "'Tend' does not match 'week', which is one thing and needs a verb ending to show that.",
+        "how_to_fix": "Add the ending that a single thing needs before the verb, so the verb matches the start of your sentence.",
+        "example": "Cheap public transport usually helps cities breathe cleaner air."
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about the effects of a four-day working week."
+    },
+    "other_issues": [],
+    "mistakes": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "A four-day working week tend to make workers happier, although it is arguably harder for small firms to organise."
+      }
+    ],
+    "correct_uses": [],
+    "phrase_uses": [
+      {
+        "phrase": "tend to",
+        "use": "wrong"
+      },
+      {
+        "phrase": "arguably",
+        "use": "correct"
+      }
+    ],
+    "word_upgrade": [],
+    "summary": "Your two softening words work well; the main thing left is to fix the verb ending after 'week'.",
+    "c1_version": {
+      "text": "A four-day working week tends to make workers happier, although it is arguably harder for small firms to organise.",
+      "changes": [
+        {
+          "from": "week tend to",
+          "to": "week tends to",
+          "why": "A single thing like 'week' needs a verb ending in -s, so the verb matches it."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0242529,
+  "cacheReadTokens": 1542
+}

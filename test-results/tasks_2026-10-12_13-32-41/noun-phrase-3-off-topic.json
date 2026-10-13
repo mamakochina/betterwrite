@@ -1,0 +1,84 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "The rise of the internet",
+        "reason": "You turned the action 'rise' into one idea and used it as the subject of your sentence.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has caused a major shift in how companies treat employees",
+        "reason": "You say clearly what this idea has changed, and the result is easy to understand.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "The rise of the internet has caused a major shift in how companies treat employees.",
+        "reason": "It is one complete sentence with only one 'of' phrase, so it is easy to follow.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "The rise of the internet has caused a major shift",
+        "reason": "Your grammar is controlled and I found no slips that a fluent reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "not_yet",
+      "reason": "Your sentence is about the internet and how companies treat employees. It never mentions working from home."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "tense_error",
+        "sentence": "The rise of the internet has caused a major shift in how companies treat employees."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "major",
+        "to": "fundamental",
+        "meaning": "affecting the basic nature of something"
+      }
+    ],
+    "summary": "Your group of words built around a thing and its effect work well, but the sentence needs to be about working from home.",
+    "c1_version": {
+      "text": "The rapid expansion of remote working has brought about a fundamental shift in how companies treat employees.",
+      "changes": [
+        {
+          "from": "The rise of the internet",
+          "to": "The rapid expansion of remote working",
+          "why": "This keeps your group of words built around a thing but puts the focus on working from home, as the task asks."
+        },
+        {
+          "from": "caused",
+          "to": "brought about",
+          "why": "This is a more natural way to say that something led to a change."
+        },
+        {
+          "from": "major",
+          "to": "fundamental",
+          "why": "This is more precise: it says the change affects the basic way companies work."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0227221,
+  "cacheReadTokens": 1443
+}

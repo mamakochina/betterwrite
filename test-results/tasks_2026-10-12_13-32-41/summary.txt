@@ -1,0 +1,19 @@
+cause-chain-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0205 | cached tokens read: 1376
+cause-chain-2-weak | expected not yet (varied) | got not yet (chain, varied) | OK | C1 version: 2 changes | upgrade: get -> earn | $0.0265 | cached tokens read: 1584
+controlling-idea-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0237 | cached tokens read: 1492
+controlling-idea-2-weak | expected not yet (topic-sentence, unity) | got not yet (topic-sentence, unity) | OK | C1 version: 4 changes | upgrade: better jobs -> career prospects | $0.0358 | cached tokens read: 2010
+emphasis-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0171 | cached tokens read: 1299
+emphasis-2-really | expected not yet (focus) | got not yet (focus) | OK | C1 version: 2 changes | upgrade: takes -> demands | $0.0230 | cached tokens read: 1483
+hedging-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0181 | cached tokens read: 1332
+hedging-2-no-hedge | expected not yet (hedged) | got not yet (hedged) | OK | C1 version: 2 changes | no upgrade | $0.0230 | cached tokens read: 1489
+hedging-3-overhedged | expected not yet (not-overhedged) | got not yet (not-overhedged) | OK | C1 version: 3 changes | no upgrade | $0.0220 | cached tokens read: 1472
+hedging-4-grammar | expected not yet (accuracy) | got not yet (accuracy) | OK | C1 version: 2 changes | no upgrade | $0.0281 | cached tokens read: 1649
+hedging-5-strong | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0208 | cached tokens read: 1406
+hedging-6-phrase-wrong | expected not yet (accuracy) | got not yet (accuracy) | OK | C1 version: 1 change | no upgrade | $0.0224 | cached tokens read: 1480
+noun-phrase-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0217 | cached tokens read: 1400
+noun-phrase-2-weak | expected not yet (noun-phrase) | got not yet (noun-phrase, says-something) | OK | C1 version: 2 changes | upgrade: a lot of -> huge numbers of | $0.0307 | cached tokens read: 1822
+noun-phrase-3-off-topic | expected not yet (on_topic) | got not yet (on_topic) | OK | C1 version: 3 changes | upgrade: major -> fundamental | $0.0227 | cached tokens read: 1443
+noun-phrase-4-lowercase | expected not yet (small:capital) | got not yet (small:capital) | OK | C1 version: 0 changes | no upgrade | $0.0194 | cached tokens read: 1374
+
+16 of 16 as expected.
+Total cost (estimate): $0.376

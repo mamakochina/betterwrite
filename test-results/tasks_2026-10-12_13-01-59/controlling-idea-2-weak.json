@@ -1,0 +1,84 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "topic-sentence",
+        "verdict": "not_yet",
+        "evidence": "In this paragraph I will write about big cities.",
+        "reason": "This sentence only announces the topic and does not make a point about why people move.",
+        "how_to_fix": "Replace the announcement with one sentence that states your main idea about why people move, a claim a reader could agree or disagree with.",
+        "example": "Learning a second language opens doors that stay closed to most monolingual workers."
+      },
+      {
+        "id": "unity",
+        "verdict": "not_yet",
+        "evidence": "However, the countryside is very beautiful and the air is much cleaner.",
+        "reason": "From here the paragraph turns to life in the countryside, which is a different topic from reasons for moving.",
+        "how_to_fix": "Remove or reshape the sentences about the countryside so that each one shows a reason for moving to a city.",
+        "example": ""
+      },
+      {
+        "id": "development",
+        "verdict": "not_yet",
+        "evidence": "Big cities also have more museums, cinemas and restaurants.",
+        "reason": "Only one reason for moving is explained; this sentence is a bare list with no link to moving and no example.",
+        "how_to_fix": "Explain why this sentence makes people want to move, and add a short real example.",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Big cities also have more museums, cinemas and restaurants.",
+        "reason": "The grammar is accurate and clear, with no slips that block meaning.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "not_yet",
+      "reason": "Only two sentences give reasons for moving to cities; the rest compares them with the countryside."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "better jobs",
+        "to": "well-paid jobs",
+        "meaning": "jobs that give a high salary"
+      }
+    ],
+    "summary": "Your first sentence announces the topic and the paragraph drifts to the countryside, so it needs a clear point that every sentence supports.",
+    "c1_version": {
+      "text": "Big cities attract people mainly because they offer opportunities that smaller places cannot match. Many people move to find better jobs, because salaries are usually higher there. Big cities also have more museums, cinemas and restaurants, so free time is more varied and exciting. Villages, by contrast, offer few careers, and young people often leave to find work. My grandparents live in a small village, and most of their grandchildren have moved to the city for this reason. Houses in villages are cheaper and bigger than flats in the city, but many people accept less space in exchange for a better career. In conclusion, the chance of a good job and a richer social life keeps drawing people to cities.",
+      "changes": [
+        {
+          "from": "In this paragraph I will write about big cities.",
+          "to": "Big cities attract people mainly because they offer opportunities that smaller places cannot match.",
+          "why": "It states a clear point instead of announcing the topic, so the paragraph has a direction."
+        },
+        {
+          "from": "However, the countryside is very beautiful and the air is much cleaner.",
+          "to": "Villages, by contrast, offer few careers, and young people often leave to find work.",
+          "why": "The countryside now supports the main point by showing why people leave."
+        },
+        {
+          "from": "My grandparents live in a small village and they grow their own vegetables, which is a healthy way of life.",
+          "to": "My grandparents live in a small village, and most of their grandchildren have moved to the city for this reason.",
+          "why": "Your personal example now supports the point instead of praising village life."
+        },
+        {
+          "from": "Also, houses in villages are cheaper and bigger than flats in the city.",
+          "to": "Houses in villages are cheaper and bigger than flats in the city, but many people accept less space in exchange for a better career.",
+          "why": "The detail is now linked back to the reason for moving."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0393244,
+  "cacheReadTokens": 2127
+}

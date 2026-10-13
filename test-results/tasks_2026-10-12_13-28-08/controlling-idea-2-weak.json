@@ -1,0 +1,93 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "topic-sentence",
+        "verdict": "not_yet",
+        "evidence": "In this paragraph I will write about big cities.",
+        "reason": "Your first sentence only announces the topic and does not say anything about it.",
+        "how_to_fix": "State your main idea about the topic in the first sentence, an idea the rest of the paragraph can prove.",
+        "example": "Regular exercise benefits both the body and the mind."
+      },
+      {
+        "id": "unity",
+        "verdict": "not_yet",
+        "evidence": "However, the countryside is very beautiful and the air is much cleaner.",
+        "reason": "From here you talk about life in the countryside, which is a different topic from why people move to cities.",
+        "how_to_fix": "Cut the sentences about the countryside, or replace them with more details that support your main point.",
+        "example": ""
+      },
+      {
+        "id": "development",
+        "verdict": "met",
+        "evidence": "Many people move to big cities to find better jobs, because salaries are usually higher there.",
+        "reason": "You give two reasons for moving: higher pay and a richer cultural life.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Big cities also have more museums, cinemas and restaurants.",
+        "reason": "Your grammar is controlled throughout and no slip gets in the way of meaning.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "You give reasons why people move to cities, though later sentences drift to the countryside."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "relative_clause_error",
+        "sentence": "My grandparents live in a small village and they grow their own vegetables, which is a healthy way of life."
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "Many people move to big cities to find better jobs, because salaries are usually higher there."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "better jobs",
+        "to": "career opportunities",
+        "meaning": "chances to build a successful working life"
+      }
+    ],
+    "summary": "Your first sentence only announces the topic, and the later sentences about the countryside leave your main point behind.",
+    "c1_version": {
+      "text": "Big cities attract newcomers mainly because they offer opportunities that smaller places cannot match. Many people move to big cities to find better jobs, because salaries are usually higher there. Big cities also have more museums, cinemas and restaurants. In addition, the large number of employers means that people can change jobs without moving house. Young people, in particular, value the chance to meet others who share their interests. Public transport is also better, so many residents do not need a car to reach work or friends. For these reasons, big cities continue to draw those who want both work and entertainment close to home.",
+      "changes": [
+        {
+          "from": "In this paragraph I will write about big cities.",
+          "to": "Big cities attract newcomers mainly because they offer opportunities that smaller places cannot match",
+          "why": "It makes a clear point that the whole paragraph can support, instead of announcing the topic."
+        },
+        {
+          "from": "However, the countryside is very beautiful and the air is much cleaner.",
+          "to": "In addition, the large number of employers means that people can change jobs without moving house.",
+          "why": "It removes the drift to the countryside and adds another reason for moving to a city."
+        },
+        {
+          "from": "My grandparents live in a small village and they grow their own vegetables, which is a healthy way of life.",
+          "to": "Young people, in particular, value the chance to meet others who share their interests.",
+          "why": "It keeps every sentence on why people move to cities."
+        },
+        {
+          "from": "In conclusion, both places have advantages and disadvantages for different people.",
+          "to": "For these reasons, big cities continue to draw those who want both work and entertainment close to home.",
+          "why": "It closes by returning to your main point instead of opening a new comparison."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0397565,
+  "cacheReadTokens": 2165
+}

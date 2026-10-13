@@ -1,0 +1,66 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "The rapid growth of online shopping",
+        "reason": "The idea 'online shopping grew quickly' is packed into one strong noun phrase that works as the subject.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has forced many small high-street shops to close or move their business online",
+        "reason": "It states a clear consequence: shops had to close or change how they sell.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online.",
+        "reason": "It is one complete sentence with a single 'of' phrase, so it is easy to follow.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "The rapid growth of online shopping has forced many small high-street shops to close",
+        "reason": "Grammar is controlled: the verb matches 'growth', and the tense fits a change that still matters now.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about online shopping and what it has changed for high-street shops."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online."
+      },
+      {
+        "pattern": "tense_error",
+        "sentence": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your sentence turns an action into a clear noun phrase and then shows a real effect, so it meets C1 for this skill.",
+    "c1_version": {
+      "text": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0212568,
+  "cacheReadTokens": 1384
+}

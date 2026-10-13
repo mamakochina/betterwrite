@@ -1,0 +1,62 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "make employees more productive rather than less",
+        "reason": "It makes one clear general claim: a shorter week can raise how productive employees are.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "could, in many cases,",
+        "reason": "Both 'could' and 'in many cases' soften the claim so it is not stronger than you can show.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "could, in many cases,",
+        "reason": "There are only two softening words, so the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "A four-day working week could, in many cases, make employees more productive rather than less.",
+        "reason": "The grammar is controlled and the commas around the inserted phrase are correct.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about how a four-day working week affects employee productivity."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [
+      {
+        "phrase": "in many cases",
+        "use": "correct"
+      }
+    ],
+    "word_upgrade": [],
+    "summary": "This sentence meets C1 for careful claims: one clear idea, softened with two well-placed hedges and no loss of meaning.",
+    "c1_version": {
+      "text": "A four-day working week could, in many cases, make employees more productive rather than less.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0189878,
+  "cacheReadTokens": 1329
+}

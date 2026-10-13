@@ -1,0 +1,73 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "Social media destroys real friendship",
+        "reason": "You make one clear opinion about social media and friendship, and you give a reason for it.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "not_yet",
+        "evidence": "Social media destroys real friendship",
+        "reason": "Your claim has no softening word, so 'destroys' and 'only' make it sound like a fact for everyone.",
+        "how_to_fix": "Add one or two softening words, such as 'may' or 'tend to', and ease the strongest word.",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "Social media destroys real friendship",
+        "reason": "You use no stacked softening words, so your claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "people only talk to each other through their phones now",
+        "reason": "Your grammar is controlled and clear, with no slips that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "Your sentence is clearly about social media and its effect on friendship."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "word_order",
+        "sentence": "Social media destroys real friendship because people only talk to each other through their phones now."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your claim is clear, but it needs a softening word so a careful reader can agree with it.",
+    "c1_version": {
+      "text": "Social media may weaken real friendship because people now tend to talk to each other through their phones.",
+      "changes": [
+        {
+          "from": "destroys",
+          "to": "may weaken",
+          "why": "A softer verb with 'may' makes the claim something a careful reader can accept."
+        },
+        {
+          "from": "only talk",
+          "to": "tend to talk",
+          "why": "'Tend to' shows this is a general pattern, not true for every person."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0229818,
+  "cacheReadTokens": 1489
+}

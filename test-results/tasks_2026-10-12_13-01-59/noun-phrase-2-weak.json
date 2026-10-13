@@ -1,0 +1,73 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "not_yet",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The sentence starts with 'People' and an action, not with an idea packed into one noun phrase.",
+        "how_to_fix": "Turn the action of buying into one idea that can start the sentence, such as a 'rise in' or 'growth of' phrase.",
+        "example": "The sudden closure of the local library has left many students without a quiet place to study."
+      },
+      {
+        "id": "says-something",
+        "verdict": "not_yet",
+        "evidence": "it is very bad for the environment",
+        "reason": "'It' points to no clear idea, and 'very bad' is a vague judgement, not a clear effect.",
+        "how_to_fix": "Say a clear effect or result of your idea, such as what it damages or changes, instead of using 'very bad'.",
+        "example": "The growing reliance on delivery apps has changed how families plan their weekly meals."
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now, and it is very bad for the environment.",
+        "reason": "It is one complete sentence, easy to follow, with no chain of 'of' phrases.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The grammar is controlled, and no other slip stands out beyond what the checklist already reports.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about cheap clothes and their effect on the environment, which is fast fashion."
+    },
+    "other_issues": [],
+    "mistakes": [
+      {
+        "pattern": "pronoun_reference",
+        "sentence": "People buy a lot of cheap clothes now, and it is very bad for the environment."
+      }
+    ],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your sentence starts with 'People' and ends with a vague judgement, so the idea is not yet packed into a noun phrase with a clear effect.",
+    "c1_version": {
+      "text": "The recent surge in cheap clothing consumption has placed severe strain on the environment.",
+      "changes": [
+        {
+          "from": "People buy a lot of cheap clothes now",
+          "to": "The recent surge in cheap clothing consumption",
+          "why": "This packs the action of buying into one noun phrase that can start the sentence."
+        },
+        {
+          "from": "it is very bad for",
+          "to": "has placed severe strain on",
+          "why": "This names a clear effect on the environment instead of a vague 'very bad'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0270403,
+  "cacheReadTokens": 1584
+}

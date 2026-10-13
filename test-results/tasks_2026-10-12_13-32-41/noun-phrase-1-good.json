@@ -1,0 +1,62 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "The rapid growth of online shopping",
+        "reason": "You turned the action 'online shopping grew quickly' into one idea and used it as the subject.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has forced many small high-street shops to close or move their business online",
+        "reason": "You say clearly what this growth has caused: shops closing or moving online.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online.",
+        "reason": "It is one complete sentence with only one 'of' phrase, so it is easy to follow.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "has forced many small high-street shops to close or move their business online",
+        "reason": "Grammar is controlled throughout, and the verb form and word choices are natural.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The whole sentence is about online shopping and its effect on shops."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "tense_error",
+        "sentence": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your sentence packs the action into 'the rapid growth of online shopping' and then clearly says what it has caused.",
+    "c1_version": {
+      "text": "The rapid growth of online shopping has forced many small high-street shops to close or move their business online.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.021675,
+  "cacheReadTokens": 1400
+}

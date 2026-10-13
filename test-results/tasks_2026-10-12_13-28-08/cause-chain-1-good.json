@@ -1,0 +1,62 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "chain",
+        "verdict": "met",
+        "evidence": "residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions",
+        "reason": "Trees cool the streets, cooler streets cut air conditioning use, and that lowers bills and emissions: three linked steps.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "varied",
+        "verdict": "met",
+        "evidence": "As a result, residents rely less on air conditioning, which in turn reduces",
+        "reason": "You used 'As a result' and 'which in turn' as links, so you did not repeat 'because' or 'so'.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "logical",
+        "verdict": "met",
+        "evidence": "summer temperatures in those streets fall noticeably",
+        "reason": "Each step follows from the one before, and nothing in the chain feels forced or jumps ahead.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "When a city plants more trees along its streets, summer temperatures in those streets fall noticeably.",
+        "reason": "The grammar is controlled throughout, and a fluent reader would find no slips that distract.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The writing explains what happens when a city plants more trees, as the task asks."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "wrong_preposition",
+        "sentence": "As a result, residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your writing meets C1 for this skill: it links three steps in a clear order, using varied linking words.",
+    "c1_version": {
+      "text": "When a city plants more trees along its streets, summer temperatures in those streets fall noticeably. As a result, residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0205921,
+  "cacheReadTokens": 1378
+}

@@ -1,0 +1,87 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "City life may, to some extent, makes people more stressed than people who lives in the countryside",
+        "reason": "You make one clear claim that compares stress in city life with stress in the countryside.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "You soften the claim with 'may' and 'to some extent', so it is not too strong.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "You use two softening words, which is the limit, and the claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "not_yet",
+        "evidence": "people who lives",
+        "reason": "'lives' has an -s ending, but 'people' means many, so the verb does not match.",
+        "how_to_fix": "Check whether the word before 'who' means one or many, and choose the verb ending to match.",
+        "example": "The students who study here usually pass the exam."
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "Your sentence compares stress in city life with stress in the countryside, which is the task topic."
+    },
+    "other_issues": [
+      {
+        "pattern": "other",
+        "title": "Wrong verb ending",
+        "quote": "makes",
+        "explanation": "'makes' has an -s ending, but the verb after 'may' never takes -s.",
+        "how_to_fix": "Use the plain verb with no -s ending after 'may'.",
+        "example": "Cheap flights may, in some cases, change how families travel.",
+        "correct": "make"
+      }
+    ],
+    "mistakes": [
+      {
+        "pattern": "other",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      },
+      {
+        "pattern": "relative_clause_error",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside."
+      }
+    ],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your careful claim works well, but two verb endings still need fixing.",
+    "c1_version": {
+      "text": "City life may, to some extent, make people more stressed than those who live in the countryside.",
+      "changes": [
+        {
+          "from": "makes",
+          "to": "make",
+          "why": "After 'may', the verb stays in its plain form with no -s ending."
+        },
+        {
+          "from": "people who lives",
+          "to": "those who live",
+          "why": "The verb after 'who' must match 'those' (many), and 'those' avoids repeating 'people'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0281288,
+  "cacheReadTokens": 1649
+}

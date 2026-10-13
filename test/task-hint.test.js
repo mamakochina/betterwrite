@@ -9,7 +9,7 @@ const { LAST_RUNG } = require("../guided-fix");
 const WRITING = "Online shopping destroys small shops in every town. People buy everything on their phones now.";
 
 const item = {
-  skillTitle: "Pack an idea into a noun phrase",
+  skillTitle: "Turn an action into one idea",
   point: "The subject is a noun phrase that packs an idea.",
   evidence: "Online shopping",
   reason: "The subject is a simple noun.",

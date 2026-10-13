@@ -21,6 +21,7 @@
     <p class="lead">Write one paragraph, and the coach finds the C1 skills you already use. You skip the full lesson for each of them, and review it once on another day.</p>
 
     <p class="page-message" id="page-message" hidden></p>
+    <p class="budget-note" id="budget-note" role="status" hidden></p>
 
     <div class="check-steps" id="placement-form" hidden>
       <section aria-labelledby="questions-title">
@@ -40,9 +41,10 @@
             <span class="count" id="count"></span>
             <div class="btns">
               <button type="button" class="btn quiet" id="skip">Skip: start at skill 1</button>
-              <button type="button" class="btn" id="check">Check my paragraph</button>
+              <button type="button" class="btn" id="check" data-needs-ai>Check my paragraph</button>
             </div>
           </div>
+          <p class="budget-reason" id="budget-reason" hidden></p>
           <p class="form-message" id="message" role="status"></p>
         </section>
       </div>
@@ -52,6 +54,7 @@
   </main>
 
   <script src="check-page.js"></script>
+  <script src="budget-banner.js"></script>
   <script src="placement.js"></script>
 </body>
 </html>

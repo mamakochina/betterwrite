@@ -1,0 +1,74 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "make it somewhat harder for some readers to remember details",
+        "reason": "You say one clear thing: reading on screens can make remembering details harder.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "might",
+        "reason": "'Might' softens the claim, so it does not sound like a fact for everyone.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "not_yet",
+        "evidence": "might possibly perhaps make it somewhat harder for some readers to remember details in some cases",
+        "reason": "You stack six softening words, so the claim says almost nothing and a reader cannot tell what you believe.",
+        "how_to_fix": "Keep one or two softening words that matter most and delete the others.",
+        "example": "Walking in the morning may lift your mood."
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "make it somewhat harder for some readers to remember details",
+        "reason": "The grammar is correct and the sentence is easy to follow.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is a general claim about reading on screens and memory, as the task asks."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "remember",
+        "to": "retain",
+        "meaning": "keep information in your memory"
+      }
+    ],
+    "summary": "Your claim is clear and softened, but you use too many softening words, so keep only one or two.",
+    "c1_version": {
+      "text": "Reading on screens may make it harder for some readers to remember details.",
+      "changes": [
+        {
+          "from": "might possibly perhaps make it somewhat harder",
+          "to": "may make it harder",
+          "why": "One softening word is enough; three in a row make you sound unsure."
+        },
+        {
+          "from": "details in some cases",
+          "to": "details",
+          "why": "'Some readers' already limits the claim, so 'in some cases' only repeats it."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0230515,
+  "cacheReadTokens": 1480
+}

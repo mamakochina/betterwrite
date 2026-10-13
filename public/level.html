@@ -32,6 +32,7 @@
     <p class="lead">One essay on a new question, judged on the whole C1 level. You get a band with evidence from your text, and what is still missing.</p>
 
     <p class="page-message" id="page-message" hidden></p>
+    <p class="budget-note" id="budget-note" role="status" hidden></p>
     <p class="level-done" id="level-done" hidden>You have finished the C1 ladder. This essay shows where you stand now.</p>
 
     <div class="check-steps" id="level-form" hidden>
@@ -46,9 +47,10 @@
           <div class="composer-foot">
             <span class="count" id="count"></span>
             <div class="btns">
-              <button type="button" class="btn" id="check">Check my essay</button>
+              <button type="button" class="btn" id="check" data-needs-ai>Check my essay</button>
             </div>
           </div>
+          <p class="budget-reason" id="budget-reason" hidden></p>
           <p class="form-message" id="message" role="status"></p>
         </section>
       </div>
@@ -59,6 +61,7 @@
   </main>
 
   <script src="check-page.js"></script>
+  <script src="budget-banner.js"></script>
   <script src="level.js"></script>
 </body>
 </html>

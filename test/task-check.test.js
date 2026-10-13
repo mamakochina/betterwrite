@@ -7,6 +7,7 @@ const assert = require("node:assert");
 const db = require("../db");
 const { TASK_MODEL } = require("../config");
 const { workOutCost } = require("../analyze");
+const { PROVIDER_PRICE_FACTOR } = require("../config");
 const { loadCurriculum } = require("../curriculum");
 const { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema } = require("../task-prompt");
 const { validateTaskCheck, validateC1Version, tidyTaskCheck, sharedContentWords } = require("../task-validate");
@@ -571,11 +572,20 @@ test("purpose and user id are saved in the log", async () => {
 });
 
 test("cost counts cache writes at 1.25x and cache reads at 0.1x of the input price", () => {
-  // claude-sonnet-5-5 costs $2 input and $10 output per million tokens.
-  assert.strictEqual(workOutCost("claude-sonnet-5-5", 1000000, 0), 2);
-  assert.strictEqual(workOutCost("claude-sonnet-5-5", 0, 0, 1000000, 0), 2.5);
-  assert.ok(Math.abs(workOutCost("claude-sonnet-5-5", 0, 0, 0, 1000000) - 0.2) < 1e-9);
+  // claude-sonnet-5-5 costs $2 input and $10 output per million tokens (factor 1 = list price).
+  assert.strictEqual(workOutCost("claude-sonnet-5-5", 1000000, 0, 0, 0, 1), 2);
+  assert.strictEqual(workOutCost("claude-sonnet-5-5", 0, 0, 1000000, 0, 1), 2.5);
+  assert.ok(Math.abs(workOutCost("claude-sonnet-5-5", 0, 0, 0, 1000000, 1) - 0.2) < 1e-9);
   assert.strictEqual(workOutCost("no-such-model", 1, 1), null);
+});
+
+test("every cost is the list price times the provider price factor (1.55)", () => {
+  assert.strictEqual(PROVIDER_PRICE_FACTOR, 1.55);
+  const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + " should be " + b);
+  close(workOutCost("claude-sonnet-5-5", 1000000, 0), 3.1); // $2 list
+  close(workOutCost("claude-sonnet-5-5", 0, 1000000), 15.5); // $10 list
+  close(workOutCost("claude-sonnet-5-5", 0, 0, 1000000, 1000000), (2.5 + 0.2) * 1.55); // cache write + read
+  close(workOutCost("claude-haiku-4-5", 1000, 1000), (1000 * 1 + 1000 * 5) / 1000000 * 1.55);
 });
 
 test("tidy: an other issue on the same words as a short not-yet quote is dropped (one slip, one item)", () => {

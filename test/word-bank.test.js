@@ -270,7 +270,7 @@ test("bankPage: my phrases with status and sentences, owned at the bottom, the c
   assert.deepStrictEqual(page.mine.map((e) => [e.phrase, e.status]), [
     ["sprawling", "saved"], ["impulse buying", "tried"], ["the rise / decline in ...", "saved"], ["tend to", "owned"],
   ]);
-  assert.deepStrictEqual(page.mine.map((e) => e.from), ["Word upgrade", "Words for online shopping", "Pack an idea into a noun phrase", "Careful claims"]);
+  assert.deepStrictEqual(page.mine.map((e) => e.from), ["Word upgrade", "Words for online shopping", "Turn an action into one idea", "Careful claims"]);
   // Newest first, each sentence once.
   assert.deepStrictEqual(page.mine[1].uses.map((u) => [u.sentence, u.correct]), [["Impulse buying is common.", true], ["I do impulse buying.", false]]);
   // Each sentence says where the phrase is, so the page highlights only the phrase.

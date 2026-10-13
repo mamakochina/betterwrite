@@ -13,6 +13,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { loadCurriculum } = require("./curriculum");
 const { checkTask } = require("./task-check");
+const { openRealApiGate } = require("./real-api-gate");
 
 const TASK_FOLDER = path.join(__dirname, "test-tasks");
 const RESULTS_FOLDER = path.join(__dirname, "test-results");
@@ -66,6 +67,10 @@ async function main() {
     console.log("No .json answers found in test-tasks/.");
     return;
   }
+
+  // Real money: one AI call per file. It only runs with CONFIRM_REAL_API=yes, and never when it
+  // could pass this month's budget (real-api-gate.js). The most one call may cost: a task check has cost up to about $0.04 at list prices.
+  if (!openRealApiGate({ script: "test-tasks", calls: files.length, listUsdPerCall: 0.04 })) return;
 
   // Folder name like tasks_2026-10-11_14-30-05 (colons are not allowed in Windows file names).
   const stamp = new Date().toISOString().slice(0, 19).replace("T", "_").replaceAll(":", "-");

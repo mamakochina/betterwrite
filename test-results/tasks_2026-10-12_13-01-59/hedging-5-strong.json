@@ -1,0 +1,66 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "Language-learning apps may help many beginners build a daily habit, although they seem less effective for learners who want to speak with confidence.",
+        "reason": "It makes one clear general claim about apps: they suit habit-building for beginners but work less well for speaking.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may help many beginners",
+        "reason": "The word 'may' softens the first part of the claim, and 'seem' softens the second part.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "they seem less effective for learners",
+        "reason": "There are only two softening words, so the claim is still clear and says something real.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "although they seem less effective for learners who want to speak with confidence",
+        "reason": "The grammar is controlled and accurate, with no slips that a fluent reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is directly about how useful apps are for learning languages."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "relative_clause_error",
+        "sentence": "Language-learning apps may help many beginners build a daily habit, although they seem less effective for learners who want to speak with confidence."
+      },
+      {
+        "pattern": "gerund_infinitive",
+        "sentence": "Language-learning apps may help many beginners build a daily habit, although they seem less effective for learners who want to speak with confidence."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your sentence makes one clear claim and softens it with two well-chosen words, so it meets C1 for careful claims.",
+    "c1_version": {
+      "text": "Language-learning apps may help many beginners build a daily habit, although they seem less effective for learners who want to speak with confidence.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0212441,
+  "cacheReadTokens": 1393
+}

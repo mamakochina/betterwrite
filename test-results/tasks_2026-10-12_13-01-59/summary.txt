@@ -1,0 +1,17 @@
+cause-chain-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0214 | cached tokens read: 1387
+cause-chain-2-weak | expected not yet (varied) | got not yet (chain, varied) | OK | C1 version: 2 changes | upgrade: get -> earn | $0.0266 | cached tokens read: 1584
+controlling-idea-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0250 | cached tokens read: 1477
+controlling-idea-2-weak | expected not yet (topic-sentence, unity) | got not yet (topic-sentence, unity, development, on_topic) | OK | C1 version: 4 changes | upgrade: better jobs -> well-paid jobs | $0.0393 | cached tokens read: 2127
+hedging-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0190 | cached tokens read: 1329
+hedging-2-no-hedge | expected not yet (hedged) | got not yet (hedged) | OK | C1 version: 2 changes | upgrade: real -> genuine | $0.0227 | cached tokens read: 1460
+hedging-3-overhedged | expected not yet (not-overhedged) | got not yet (not-overhedged) | OK | C1 version: 3 changes | no upgrade | $0.0236 | cached tokens read: 1495
+hedging-4-grammar | expected not yet (accuracy) | got not yet (accuracy) | OK | C1 version: 2 changes | no upgrade | $0.0240 | cached tokens read: 1499
+hedging-5-strong | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0212 | cached tokens read: 1393
+hedging-6-phrase-wrong | expected not yet (accuracy) | got not yet (accuracy) | OK | C1 version: 1 change | no upgrade | $0.0234 | cached tokens read: 1524
+noun-phrase-1-good | expected pass | got pass | OK | C1 version: 0 changes | no upgrade | $0.0213 | cached tokens read: 1384
+noun-phrase-2-weak | expected not yet (noun-phrase) | got not yet (noun-phrase, says-something) | OK | C1 version: 2 changes | no upgrade | $0.0270 | cached tokens read: 1584
+noun-phrase-3-off-topic | expected not yet (on_topic) | got not yet (on_topic) | OK | C1 version: 2 changes | upgrade: major -> profound | $0.0218 | cached tokens read: 1404
+noun-phrase-4-lowercase | expected not yet (small:capital) | got not yet (small:capital) | OK | C1 version: 0 changes | no upgrade | $0.0191 | cached tokens read: 1346
+
+14 of 14 as expected.
+Total cost (estimate): $0.335

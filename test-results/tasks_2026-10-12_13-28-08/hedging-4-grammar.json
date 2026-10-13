@@ -1,0 +1,92 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "City life may, to some extent, makes people more stressed",
+        "reason": "You make one clear general claim that city life and stress are linked, and you compare it with the countryside.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "You soften the claim with 'may' and 'to some extent', so it does not sound like a fact for everyone.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "may, to some extent,",
+        "reason": "You use two softening words, so the claim is still careful and still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "not_yet",
+        "evidence": "may, to some extent, makes",
+        "reason": "'makes' keeps its -s ending after 'may', but a verb after 'may' stays in its plain form.",
+        "how_to_fix": "Remove the -s ending from the verb that follows 'may'.",
+        "example": "Heavy rain could damage the crops this year."
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "Your sentence is clearly about city life and stress, and it compares them with life in the countryside."
+    },
+    "other_issues": [
+      {
+        "pattern": "relative_clause_error",
+        "title": "Wrong verb ending",
+        "quote": "who lives",
+        "explanation": "'lives' has an -s ending, but 'people' is plural, so the verb needs the plain form.",
+        "how_to_fix": "Remove the -s from 'lives', since 'people' means more than one person.",
+        "example": "Children who play outside often sleep better.",
+        "correct": "who live"
+      }
+    ],
+    "mistakes": [
+      {
+        "pattern": "other",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside"
+      },
+      {
+        "pattern": "relative_clause_error",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside"
+      }
+    ],
+    "correct_uses": [
+      {
+        "pattern": "missing_article",
+        "sentence": "City life may, to some extent, makes people more stressed than people who lives in the countryside"
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your claim is clear and carefully softened, but two verb endings need fixing before the grammar is consistently good.",
+    "c1_version": {
+      "text": "City life may, to some extent, make people more stressed than people who live in the countryside.",
+      "changes": [
+        {
+          "from": "may, to some extent, makes",
+          "to": "may, to some extent, make",
+          "why": "After 'may', the verb stays in its plain form with no -s."
+        },
+        {
+          "from": "people who lives",
+          "to": "people who live",
+          "why": "'People' is plural, so the verb after 'who' has no -s."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0305986,
+  "cacheReadTokens": 1718
+}

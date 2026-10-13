@@ -28,6 +28,7 @@
     <h1>Free write</h1>
     <p class="lead">Write as much or as little as you like.</p>
     <!-- A band check any time: the C1 level check (one essay on a new question). -->
+    <p class="budget-note" id="budget-note" role="status" hidden></p>
     <p class="band-check"><a class="linkbtn" id="band-check" href="level.html">Band check: take the C1 level check</a></p>
 
     <!-- Before you write: a topic, a question and ideas to get me thinking, the plan of a C1
@@ -115,8 +116,9 @@
       <p id="warning-notes"></p>
       <div class="composer-foot">
         <p id="word-count">0 words</p>
-        <div class="btns"><button id="submit" class="btn">Submit</button></div>
+        <div class="btns"><button id="submit" class="btn" data-needs-ai>Submit</button></div>
       </div>
+      <p class="budget-reason" id="budget-reason" hidden></p>
     </div>
     <p id="message"></p>
 
@@ -137,6 +139,7 @@
   <script src="checks.js"></script>
   <script src="guided-fix.js"></script>
   <script src="word-chips.js"></script>
+  <script src="budget-banner.js"></script>
   <script src="before-write.js"></script>
   <script src="script.js"></script>
 </body>

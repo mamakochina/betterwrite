@@ -1,6 +1,8 @@
 // "Start fresh": deletes all of one user's learning data, so the app is like a first launch.
 // Kept on purpose: the AI cost log (ai_calls). It is a record of money really spent, and the
-// daily check limit counts it, so a reset must not hide costs or give extra checks.
+// daily check limit and the monthly budget count it, so a reset must not hide costs or give
+// extra checks. The migrations table is kept too: it holds no user data, only which one-time
+// data fixes are done.
 const db = require("./db");
 
 // The tables a reset empties for this user. phrase_uses comes before word_bank,

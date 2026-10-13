@@ -1,0 +1,74 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "not_yet",
+        "evidence": "People buy a lot of cheap clothes now",
+        "reason": "The sentence starts with 'People' and an action, so nothing is packed into one idea.",
+        "how_to_fix": "Turn the action of buying into one thing and start your sentence with it.",
+        "example": "The steady growth in remote work has changed how cities plan their transport."
+      },
+      {
+        "id": "says-something",
+        "verdict": "not_yet",
+        "evidence": "it is very bad for the environment",
+        "reason": "'Very bad' is a vague judgement and does not say what harm happens.",
+        "how_to_fix": "Name the specific effect, such as something that grows, falls or is lost because of this.",
+        "example": "The spread of online banking has cut the number of visits to local branches by half."
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now, and it is very bad for the environment.",
+        "reason": "It is one complete sentence and easy to follow, with no chain of 'of' phrases.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "People buy a lot of cheap clothes now, and it is very bad for the environment.",
+        "reason": "The grammar is correct and there are no slips that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about buying cheap clothes and the harm this does to the environment."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "a lot of",
+        "to": "huge numbers of",
+        "meaning": "a very large number of things"
+      }
+    ],
+    "summary": "You still need to start with one packed idea built from the action of buying and then name a clear effect.",
+    "c1_version": {
+      "text": "The rapid growth in cheap clothing purchases has caused serious damage to the environment.",
+      "changes": [
+        {
+          "from": "People buy a lot of cheap clothes now, and it",
+          "to": "The rapid growth in cheap clothing purchases",
+          "why": "This turns the action of buying into one idea that starts the sentence."
+        },
+        {
+          "from": "is very bad for the environment",
+          "to": "has caused serious damage to the environment",
+          "why": "This names a clear effect instead of the vague 'very bad'."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0307369,
+  "cacheReadTokens": 1822
+}

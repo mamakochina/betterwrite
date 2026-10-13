@@ -27,6 +27,21 @@
   <main class="col page">
     <h1>Progress</h1>
 
+    <!-- Where you are: my place on the skill ladder, my mistake patterns, the one to work on
+         first, and the way back to Today. Filled by progress.js from /api/today and /api/ledger. -->
+    <section id="where" class="where" aria-labelledby="where-title" hidden>
+      <h2 id="where-title">Where you are</h2>
+      <p id="where-empty" class="where-empty" hidden>Nothing here yet. Start with today's task, and your progress will show here.</p>
+      <div id="where-ladder" class="where-ladder"></div>
+      <div id="where-patterns" class="where-patterns">
+        <p class="where-label">Mistake patterns</p>
+        <p id="where-no-patterns" hidden>No mistakes saved yet.</p>
+        <ul id="where-counts" class="where-counts"></ul>
+        <p id="where-first" class="where-first" hidden><span>Work on this first</span> <a id="where-first-link" href="ledger.html"></a></p>
+      </div>
+      <p class="btns"><a class="btn" href="index.html">Go to Today</a></p>
+    </section>
+
     <!-- My band from the placement check and the C1 level checks: B2 to C1 over time. -->
     <section aria-labelledby="levels-title">
       <h2 id="levels-title">C1 level checks</h2>
@@ -51,6 +66,7 @@
     <p id="message"></p>
   </main>
 
+  <script src="ledger-order.js"></script>
   <script src="progress.js"></script>
 </body>
 </html>

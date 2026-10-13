@@ -1,0 +1,63 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "The rise of the internet",
+        "reason": "You turned the action 'the internet rose' into one idea, 'the rise of the internet', and used it as the start of your sentence.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has caused a major shift in how companies treat employees",
+        "reason": "You say clearly what this idea changed, so the sentence gives a real effect.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "The rise of the internet has caused a major shift in how companies treat employees.",
+        "reason": "It is one complete sentence with only one 'of' phrase, so it is easy to follow.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "has caused a major shift in how companies treat employees",
+        "reason": "The grammar is controlled and correct, with no slips that a reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "not_yet",
+      "reason": "Your sentence is about the internet and how companies treat employees, but it never mentions working from home."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your group of words built around a thing and its effect work well, but the sentence needs to be about working from home.",
+    "c1_version": {
+      "text": "The rapid spread of working from home has caused a major shift in how companies treat employees.",
+      "changes": [
+        {
+          "from": "The rise of the internet",
+          "to": "The rapid spread of working from home",
+          "why": "This keeps your group of words built around a thing but puts the task topic, working from home, at the start of the sentence."
+        }
+      ]
+    },
+    "small_things": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0211612,
+  "cacheReadTokens": 1401
+}

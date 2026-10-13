@@ -23,7 +23,7 @@ const IDEAS = {
     question: "Has working from home made teams more productive, or only more isolated?",
     angles: ["Who saves money: the company or the worker?", "What happens to new staff who learn by watching others?", "Picture a city centre full of empty offices."],
     skills: [
-      { id: "c1-noun-phrase", title: "Pack an idea into a noun phrase", how: "Make the rise in home working one idea, then say what it changed for teams." },
+      { id: "c1-noun-phrase", title: "Turn an action into one idea", how: "Make the rise in home working one idea, then say what it changed for teams." },
       { id: "c1-hedging", title: "Make a careful claim (hedging)", how: "Soften your claim about who works better at home: not everyone does." },
     ],
   },
@@ -97,7 +97,7 @@ test("before you write: topic, question, ideas, plan, words, try to use and watc
   // Skills from Today: each skill with where it fits on this topic.
   const skills = page.locator("#fw-skills li");
   await expect(skills).toHaveCount(2);
-  await expect(skills.first().locator("b")).toHaveText("Pack an idea into a noun phrase");
+  await expect(skills.first().locator("b")).toHaveText("Turn an action into one idea");
   await expect(skills.first().locator("p")).toHaveText(IDEAS["working from home"].skills[0].how);
 
   // The plan: 5 steps, each with its title, tip and frame.
@@ -159,7 +159,7 @@ test("the band check link under the lead opens the C1 level check", async ({ pag
   const link = page.locator("#band-check");
   await expect(link).toHaveText("Band check: take the C1 level check");
   await expect(link).toHaveAttribute("href", "level.html");
-  await expect(page.locator(".lead + .band-check #band-check")).toBeVisible();
+  await expect(page.locator(".lead ~ .band-check #band-check")).toBeVisible();
   await expectNoSideScroll(page);
 });
 
@@ -168,7 +168,8 @@ test("nothing to try or watch: those parts stay hidden; failed ideas say what to
   await page.route("**/api/freewrite/ideas", (route) => route.fulfill({ status: 502, json: { error: "Could not find ideas for this topic. Try again." } }));
   await page.goto("/write.html");
   await expect(page.locator("#fw-ideas-status")).toHaveText("Could not find ideas for this topic. Try again.");
-  await expect(page.locator("#fw-question")).toBeHidden();
+  await expect(page.locator("#fw-question")).toHaveText("The question could not load just now.");
+  await expect(page.locator("#fw-question")).toHaveClass(/none/);
   await expect(page.locator("#fw-try")).toBeHidden();
   await expect(page.locator("#fw-watch")).toBeHidden();
   await expect(page.locator("#fw-words li")).toHaveCount(6);

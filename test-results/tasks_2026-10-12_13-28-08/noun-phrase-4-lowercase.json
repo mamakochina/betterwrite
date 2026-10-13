@@ -1,0 +1,69 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "noun-phrase",
+        "verdict": "met",
+        "evidence": "the widespread shift to working from home",
+        "reason": "You turned the action 'people moved to working from home' into one idea and used it as the start of your sentence.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "says-something",
+        "verdict": "met",
+        "evidence": "has blurred the line between office hours and family life",
+        "reason": "You state a clear effect: work and home life are now harder to tell apart.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "readable",
+        "verdict": "met",
+        "evidence": "the widespread shift to working from home has blurred the line between office hours and family life",
+        "reason": "It is one complete sentence that is easy to follow, with no long chain of linked phrases.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "has blurred the line between office hours and family life",
+        "reason": "The grammar is controlled and accurate, with no slips that a fluent reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about the effect of working from home on daily life."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "gerund_infinitive",
+        "sentence": "the widespread shift to working from home has blurred the line between office hours and family life."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "You packed the action into 'the widespread shift to working from home' and then stated a clear effect, so this meets C1 for this skill.",
+    "c1_version": {
+      "text": "The widespread shift to working from home has blurred the line between office hours and family life.",
+      "changes": []
+    },
+    "small_things": [
+      {
+        "id": "capital",
+        "blocking": true,
+        "title": "Capital letter at the start",
+        "howToFix": "Start your first word with a capital letter."
+      }
+    ]
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.019836700000000002,
+  "cacheReadTokens": 1391
+}

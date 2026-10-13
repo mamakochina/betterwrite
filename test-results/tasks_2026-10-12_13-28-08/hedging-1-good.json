@@ -1,0 +1,62 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "A four-day working week could, in many cases, make employees more productive rather than less.",
+        "reason": "You make one clear general claim: a shorter week can raise how productive employees are.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "could, in many cases,",
+        "reason": "'Could' and 'in many cases' both soften the claim, so it is not stronger than you can show.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "could, in many cases,",
+        "reason": "You use two softening words, so the claim is still clear and says something real.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "A four-day working week could, in many cases, make employees more productive rather than less.",
+        "reason": "The grammar is controlled, and the commas around 'in many cases' are placed correctly.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about how a four-day working week affects employees' productivity."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [],
+    "phrase_uses": [
+      {
+        "phrase": "in many cases",
+        "use": "correct"
+      }
+    ],
+    "word_upgrade": [],
+    "summary": "Your sentence makes one clear claim and softens it with two well-chosen hedges, so a careful reader can accept it.",
+    "c1_version": {
+      "text": "A four-day working week could, in many cases, make employees more productive rather than less.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.018591200000000002,
+  "cacheReadTokens": 1331
+}

@@ -1,0 +1,62 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "claim",
+        "verdict": "met",
+        "evidence": "Language-learning apps may help many beginners build a daily habit, although they seem less effective for learners who want to speak with confidence.",
+        "reason": "You make one clear general claim about apps: they help beginners build a habit but are less useful for speaking.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "hedged",
+        "verdict": "met",
+        "evidence": "may help many beginners",
+        "reason": "'May' softens your first point, and 'seem' softens the second, so neither claim sounds like a fact.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "not-overhedged",
+        "verdict": "met",
+        "evidence": "they seem less effective for learners",
+        "reason": "You use only two softening words, 'may' and 'seem', so your claim still says something clear.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "although they seem less effective for learners who want to speak with confidence",
+        "reason": "The grammar is controlled and accurate, and a reader would notice no slips.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "Your sentence is clearly about how well apps work for learning languages."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "relative_clause_error",
+        "sentence": "Language-learning apps may help many beginners build a daily habit, although they seem less effective for learners who want to speak with confidence."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your sentence makes one clear claim and softens it with just two words, so a careful reader can agree with it.",
+    "c1_version": {
+      "text": "Language-learning apps may help many beginners build a daily habit, although they seem less effective for learners who want to speak with confidence.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0206106,
+  "cacheReadTokens": 1423
+}

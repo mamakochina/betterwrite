@@ -1,0 +1,66 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "structure",
+        "verdict": "met",
+        "evidence": "What most commuters value in public transport is not speed but reliability.",
+        "reason": "You opened with 'What ...' to build a 'What ... is' pattern that puts the key point at the end.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "correct-form",
+        "verdict": "met",
+        "evidence": "What most commuters value in public transport is not speed but reliability.",
+        "reason": "The 'What ... is' frame is complete and 'not ... but ...' is correctly balanced.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "focus",
+        "verdict": "met",
+        "evidence": "is not speed but reliability",
+        "reason": "Reliability is the key idea, and the word order alone gives it emphasis, with no 'very' or 'really'.",
+        "how_to_fix": "",
+        "example": ""
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "What most commuters value in public transport is not speed but reliability.",
+        "reason": "The grammar is accurate and natural, with no slips a fluent reader would notice.",
+        "how_to_fix": "",
+        "example": ""
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The sentence is clearly about what people want from public transport."
+    },
+    "other_issues": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "word_order",
+        "sentence": "What most commuters value in public transport is not speed but reliability."
+      },
+      {
+        "pattern": "wrong_preposition",
+        "sentence": "What most commuters value in public transport is not speed but reliability."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "summary": "Your 'What ...' sentence puts reliability in the spotlight through word order alone, with accurate grammar and no extra strengthening words.",
+    "c1_version": {
+      "text": "What most commuters value in public transport is not speed but reliability.",
+      "changes": []
+    },
+    "small_things": []
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.017137799999999998,
+  "cacheReadTokens": 1299
+}

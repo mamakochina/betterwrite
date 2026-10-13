@@ -5,6 +5,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { analyzeEssay } = require("./analyze");
+const { openRealApiGate } = require("./real-api-gate");
 
 const ESSAY_FOLDER = path.join(__dirname, "test-essays");
 const RESULTS_FOLDER = path.join(__dirname, "test-results");
@@ -15,6 +16,10 @@ async function main() {
     console.log("No .txt essays found in test-essays/.");
     return;
   }
+
+  // Real money: one AI call per file. It only runs with CONFIRM_REAL_API=yes, and never when it
+  // could pass this month's budget (real-api-gate.js). The most one call may cost: a full essay analysis has cost up to about $0.06 at list prices.
+  if (!openRealApiGate({ script: "test-essays", calls: files.length, listUsdPerCall: 0.06 })) return;
 
   // Folder name like 2026-10-10_14-30-05 (colons are not allowed in Windows file names).
   const stamp = new Date().toISOString().slice(0, 19).replace("T", "_").replaceAll(":", "-");

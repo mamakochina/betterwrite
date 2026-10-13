@@ -11,7 +11,7 @@
       "name": "betterwrite-empty",
       "runtimeExecutable": "node",
       "runtimeArgs": ["server.js"],
-      "env": { "PORT": "3200", "BETTERWRITE_DB": ":memory:", "ANTHROPIC_API_KEY": "" },
+      "env": { "PORT": "3200", "BETTERWRITE_DB": ":memory:", "ANTHROPIC_API_KEY": "", "BETTERWRITE_FAKE_AI": "1" },
       "port": 3200
     }
   ]
