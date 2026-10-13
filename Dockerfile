@@ -1,4 +1,4 @@
-# Builds the small computer that runs Better Write online.
+# Builds the small computer that runs BetterWrite online.
 # Node 24 has the built-in database (node:sqlite) that the app uses.
 FROM node:24-slim
 WORKDIR /app

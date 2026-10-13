@@ -21,7 +21,7 @@ function isAllowed(request, password) {
 // Sends the "please sign in" answer.
 function askForPassword(response) {
   response.writeHead(401, {
-    "WWW-Authenticate": 'Basic realm="Better Write", charset="UTF-8"',
+    "WWW-Authenticate": 'Basic realm="BetterWrite", charset="UTF-8"',
     "Content-Type": "text/plain; charset=utf-8",
   });
   response.end("Please sign in.");

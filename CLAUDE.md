@@ -1,4 +1,4 @@
-# Project: Better Write, an English writing coach
+# Project: BetterWrite, an English writing coach
 
 ## About me
 I am a coding beginner. Keep the code simple, avoid unnecessary libraries, explain every decision in plain words, and do NOT add features I didn't ask for. After each step, explain what you built and what each file does. Commit to Git after every working step.
