@@ -351,3 +351,17 @@ test("historyView lists my passed writing per skill, newest first, and skips not
   assert.strictEqual(history.s2[0].text, "The quoted sentence.");
   assert.strictEqual(history.s2[0].placement, true);
 });
+
+test("historyView sends the C1 version of a passed try, and null when there is none", () => {
+  const { historyView } = require("../today");
+  const c1 = { text: "A C1 sentence.", changes: [{ from: "Pass", to: "C1", why: "Stronger." }] };
+  const attempts = [
+    { skillId: "s1", topic: "Cities", taskId: "a", text: "Old pass.", passed: true, date: "2026-10-10T09:00:00.000Z", result: null },
+    { skillId: "s1", topic: "Cities", taskId: "b", text: "Pass.", passed: true, date: "2026-10-12T09:00:00.000Z", result: { c1_version: c1 } },
+    { skillId: "s2", topic: "Work", taskId: "placement-x", text: "Paragraph.", passed: true, date: "2026-10-09T09:00:00.000Z", result: { placement: true, evidence: "Quote." } },
+  ];
+  const history = historyView(attempts);
+  assert.deepStrictEqual(history.s1[0].c1, c1);
+  assert.strictEqual(history.s1[1].c1, null);
+  assert.strictEqual(history.s2[0].c1, null);
+});

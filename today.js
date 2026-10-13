@@ -158,7 +158,7 @@ function ladderView(curriculum, ladder) {
 }
 
 // My correct writing under each skill I have passed: every passed try, newest first, as
-// { skillId: [{ date, topic, text, placement }] }. A placement pass only has the sentence the
+// { skillId: [{ date, topic, text, placement, c1 }] } (c1 = that try's C1 version, or null). A placement pass only has the sentence the
 // check quoted as proof (the rest of the paragraph was not about this skill), so that is shown.
 function historyView(attempts) {
   const history = {};
@@ -167,7 +167,10 @@ function historyView(attempts) {
     const placement = Boolean(a.result && a.result.placement);
     const text = placement ? (a.result.evidence || "").trim() : a.text;
     if (text === "") continue;
-    (history[a.skillId] = history[a.skillId] || []).push({ date: a.date, topic: a.topic, text, placement });
+    // The C1 version of a try I passed was already shown to me on the pass, so it is safe to send.
+    // A placement pass has none (its text is only the quoted sentence).
+    const c1 = !placement && hasC1(a.result) ? a.result.c1_version : null;
+    (history[a.skillId] = history[a.skillId] || []).push({ date: a.date, topic: a.topic, text, placement, c1 });
   }
   for (const list of Object.values(history)) list.reverse();
   return history;

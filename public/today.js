@@ -150,6 +150,23 @@ function drawHistory(entries, open = false) {
     const day = new Date(entry.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
     item.append(make("p", "history-text", entry.text));
     item.append(make("p", "history-meta", day + " · " + entry.topic + (entry.placement ? " · from your placement check" : "")));
+    // A button shows (and hides) the C1 version of that try, next to my words with the changes marked.
+    if (entry.c1) {
+      const show = button("Show the C1 version", "btn quiet slim");
+      show.setAttribute("aria-expanded", "false");
+      let c1Box = null;
+      show.addEventListener("click", () => {
+        if (!c1Box) {
+          c1Box = drawC1(entry.c1, entry.text, "Your try on " + day, false);
+          c1Box.hidden = true; // flipped to open just below
+          show.after(c1Box);
+        }
+        c1Box.hidden = !c1Box.hidden;
+        show.textContent = c1Box.hidden ? "Show the C1 version" : "Hide the C1 version";
+        show.setAttribute("aria-expanded", String(!c1Box.hidden));
+      });
+      item.append(show);
+    }
     list.append(item);
   }
   fold.append(list);
@@ -717,7 +734,7 @@ function drawMetRow(points, shownAbove = []) {
 // The C1 version of my writing: "Yours" with the changed parts struck through, the C1 version
 // with the new parts marked, both with numbers, then the numbered list of changes.
 // c1 = { text, changes: [{ from, to, why }] }; mine = the writing that was checked.
-function drawC1(c1, mine, label) {
+function drawC1(c1, mine, label, withRewrite = true) {
   const box = make("section", "c1-version");
   box.setAttribute("aria-label", "A C1 version of your writing");
   box.append(make("p", "label", label), make("h2", "", "How a C1 writer might write it"));
@@ -759,7 +776,8 @@ function drawC1(c1, mine, label) {
       list.append(li);
     }
     box.append(list);
-    box.append(drawRewrite(changes, mine, list));
+    // "Rewrite it yourself" belongs to the task on screen; an old try in the history has none.
+    if (withRewrite) box.append(drawRewrite(changes, mine, list));
   }
   return box;
 }

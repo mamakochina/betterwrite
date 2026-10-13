@@ -787,6 +787,39 @@ test("on the page of a skill I have passed, my correct writing is already open u
   await expectNoSideScroll(page);
 });
 
+test("a passed try in the history has a button that shows and hides its C1 version", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.ladder[0].skills[0].passed = true;
+    json.history = {
+      [json.skill.id]: [
+        {
+          date: "2026-10-12T09:00:00.000Z", topic: "Cities", text: "Their rapid growth worries planners.", placement: false,
+          c1: { text: "Their swift expansion concerns planners.", changes: [{ from: "rapid growth", to: "swift expansion", why: "A more precise pair of words." }] },
+        },
+        { date: "2026-10-10T09:00:00.000Z", topic: "Work", text: "An older try.", placement: false, c1: null },
+      ],
+    };
+    await route.fulfill({ response, json });
+  });
+  await page.goto("/");
+  const past = page.locator("#skill-history");
+  const buttons = past.getByRole("button", { name: /C1 version/ });
+  await expect(buttons).toHaveCount(1); // the try without a C1 version has no button
+  await expect(past.locator(".c1-version")).toHaveCount(0);
+  await buttons.click();
+  await expect(past.locator(".c1-version")).toBeVisible();
+  await expect(past.locator(".c1-version .version.c1")).toContainText("swift expansion");
+  await expect(past.locator(".c1-version .changes")).toContainText("A more precise pair of words.");
+  await expect(past.locator(".rewrite")).toHaveCount(0);
+  await expectNoSideScroll(page);
+  await buttons.click();
+  await expect(past.locator(".c1-version")).toBeHidden();
+  await expect(buttons).toHaveText("Show the C1 version");
+});
+
 test("practice for a skill I have not passed shows the server's message and the way back", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await page.goto("/index.html?skill=c1-hedging");

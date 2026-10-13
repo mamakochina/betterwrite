@@ -1513,6 +1513,8 @@ section.where > h2 { width: fit-content; }
 }
 .history-text { margin: 0; font-size: 15px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .history-meta { margin: 4px 0 0; font-size: 13px; color: var(--pencil); }
+.history-list li > .btn { margin-top: 8px; }
+.history-list .c1-version { margin-top: 10px; }
 .practice-list a {
   color: var(--ink);
   font-size: 15px;
