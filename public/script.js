@@ -194,4 +194,46 @@ warningsToggle.addEventListener("change", async function () {
   }
 });
 
+// ---- The draft (saved in this browser, so a reload or a tap on the nav never loses it) ----
+// One draft only, the latest, with no date: writing from yesterday still comes back.
+// It stays after a check (the text belongs with its result); an empty box removes it.
+// Storage can be blocked (private windows), so every read and write is in try/catch.
+const DRAFT_KEY = "betterwrite-freewrite-draft";
+const DRAFT_PAUSE_MS = 500;
+const draftNote = document.getElementById("draft-note");
+let draftTimer = null;
+
+function saveDraft() {
+  clearTimeout(draftTimer);
+  try {
+    if (essayBox.value.trim()) localStorage.setItem(DRAFT_KEY, essayBox.value);
+    else localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // No storage: the page still works, the draft is just not kept.
+  }
+}
+
+essayBox.addEventListener("input", function () {
+  draftNote.hidden = true;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraft, DRAFT_PAUSE_MS);
+});
+// Leaving the page within the pause still saves the last words.
+window.addEventListener("pagehide", saveDraft);
+
+function restoreDraft() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(DRAFT_KEY);
+  } catch {
+    return;
+  }
+  // Only into an empty box: never over text the browser already put back.
+  if (!saved || essayBox.value) return;
+  essayBox.value = saved;
+  updateWordCount();
+  draftNote.hidden = false;
+}
+
+restoreDraft();
 drawBackdrop([]);

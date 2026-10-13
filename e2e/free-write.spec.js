@@ -153,6 +153,39 @@ test("Different topic and My own topic bring new ideas and words; the topic stay
   await expect(page.locator("#fw-topic")).toHaveText("space tourism");
 });
 
+test("the draft is saved while I type and comes back after a reload; an empty box removes it", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/write.html");
+  const note = page.locator("#draft-note");
+  await expect(note).toBeHidden(); // nothing saved yet
+
+  await page.locator("#essay").fill("Working from home has changed how teams talk.");
+  await page.reload();
+  await expect(page.locator("#essay")).toHaveValue("Working from home has changed how teams talk.");
+  await expect(page.locator("#word-count")).toHaveText("8 words");
+  await expect(note).toHaveText("Your draft is back.");
+
+  // Typing again hides the note; clearing the box clears the draft.
+  await page.locator("#essay").fill("");
+  await expect(note).toBeHidden();
+  await page.reload();
+  await expect(page.locator("#essay")).toHaveValue("");
+  await expect(note).toBeHidden();
+});
+
+test("blocked storage: the page still works, with no draft", async ({ page }) => {
+  await setUp(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } });
+  });
+  await page.goto("/write.html");
+  await page.locator("#essay").fill("one two three");
+  await expect(page.locator("#word-count")).toHaveText("3 words");
+  await page.reload();
+  await expect(page.locator("#essay")).toHaveValue("");
+  await expect(page.locator("#draft-note")).toBeHidden();
+});
+
 test("the band check link under the lead opens the C1 level check", async ({ page }) => {
   await setUp(page);
   await page.goto("/write.html");

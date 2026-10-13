@@ -2136,6 +2136,8 @@ body[data-stage="5"] .annotated {
   mask: var(--i-info) center / contain no-repeat;
 }
 .feedback > .quiet-note { margin: 0; padding: 0 4px; }
+/* Free write: "Your draft is back." under the writing, above the word count. */
+.composer > .draft-note { margin: 8px 0 0; }
 
 /* The hint ladder under the first item: one rung at a time, when I ask. */
 .today .hints { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
