@@ -7,11 +7,11 @@ async function setUp(page, costs) {
   await page.route("**/api/costs", (route) => route.fulfill(costs));
 }
 
-test("shows today's and this month's cost, and today's checks", async ({ page }) => {
-  await setUp(page, { json: { todayUsd: 0.004, monthUsd: 0.6123, checksToday: 3, dailyLimit: 20 } });
+test("shows today's cost, this month's cost of the budget, and today's checks", async ({ page }) => {
+  await setUp(page, { json: { todayUsd: 0.004, monthUsd: 0.6123, checksToday: 3, dailyLimit: 20, budgetUsd: 6, budgetSpentUsd: 0.6123 } });
   await page.goto("/settings.html");
   await expect(page.locator("#cost-today")).toHaveText("under $0.01");
-  await expect(page.locator("#cost-month")).toHaveText("$0.61");
+  await expect(page.locator("#cost-month")).toHaveText("$0.61 of $6.00");
   await expect(page.locator("#checks-today")).toHaveText("3 of 20");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -29,7 +29,7 @@ for (const scheme of ["light", "dark"]) {
     test.use({ colorScheme: scheme });
 
     test("settings with the AI cost", async ({ page }) => {
-      await setUp(page, { json: { todayUsd: 0.0312, monthUsd: 0.6123, checksToday: 3, dailyLimit: 20 } });
+      await setUp(page, { json: { todayUsd: 0.0312, monthUsd: 0.6123, checksToday: 3, dailyLimit: 20, budgetUsd: 6, budgetSpentUsd: 0.6123 } });
       await page.goto("/settings.html");
       await expect(page.locator("#checks-today")).toHaveText("3 of 20");
       await page.evaluate(() => document.fonts.ready);

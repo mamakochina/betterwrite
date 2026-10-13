@@ -45,9 +45,18 @@ const PRICES = {
 const CACHE_WRITE_PRICE = 1.25;
 const CACHE_READ_PRICE = 0.1;
 
+// My AI provider charges about 1.55 times the list prices above (measured from its usage log
+// on 12 Oct 2026). Every cost the app works out is multiplied by this.
+// Change it if the provider or the provider's group changes.
+const PROVIDER_PRICE_FACTOR = 1.55;
+
+// The most the AI may cost in one calendar month, in US dollars. Every logged AI call counts,
+// test runs too. Once this month's cost reaches it, the app makes no more AI calls until next month.
+const MONTHLY_BUDGET_USD = 6;
+
 // The allowed CEFR-style bands, e.g. "solid B2".
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const STRENGTHS = ["low", "solid", "high"];
 const BANDS = LEVELS.flatMap((level) => STRENGTHS.map((s) => s + " " + level));
 
-module.exports = { HINT_MODEL, TOPIC_MODEL, TASK_MODEL, TASK_EFFORT, MODEL, EFFORT, CACHE_WRITE_PRICE, CACHE_READ_PRICE, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };
+module.exports = { HINT_MODEL, TOPIC_MODEL, TASK_MODEL, TASK_EFFORT, MODEL, EFFORT, CACHE_WRITE_PRICE, CACHE_READ_PRICE, PROVIDER_PRICE_FACTOR, MONTHLY_BUDGET_USD, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };

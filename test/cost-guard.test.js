@@ -5,8 +5,9 @@ process.env.BETTERWRITE_DB = ":memory:";
 const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
-const { checksToday, checkDailyLimit, costSummary, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON } = require("../cost-guard");
+const { checksToday, checkDailyLimit, costSummary, budgetResumes, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON } = require("../cost-guard");
 const LIMIT_SHOWN = DAILY_LIMIT_ON ? DAILY_CHECK_LIMIT : null;
+const { MONTHLY_BUDGET_USD } = require("../config");
 
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (2)"); // a second user, to check calls are not mixed
 
@@ -70,9 +71,24 @@ test("cost summary: today and this month, every call counts", () => {
   assert.strictEqual(summary.monthUsd.toFixed(3), "0.775");
   assert.strictEqual(summary.checksToday, 1);
   assert.strictEqual(summary.dailyLimit, LIMIT_SHOWN);
+  // The budget line counts this month's calls of every user (one provider bill).
+  assert.strictEqual(summary.budgetUsd, MONTHLY_BUDGET_USD);
+  assert.strictEqual(summary.budgetSpentUsd.toFixed(3), "0.775");
+  assert.strictEqual(summary.budgetReached, false);
+});
+
+test("cost summary: the budget is reached at the budget, and says the first day of next month", () => {
+  clear();
+  logCall(new Date(2026, 9, 3, 12, 0), "task_check", MONTHLY_BUDGET_USD);
+  assert.strictEqual(costSummary(1, NOW, false).budgetReached, false); // budget off: never reached
+  const summary = costSummary(1, NOW, true);
+  assert.strictEqual(summary.budgetReached, true);
+  assert.strictEqual(summary.budgetResumes, "2026-11-01");
+  // In December the next month is January of the next year.
+  assert.strictEqual(budgetResumes(new Date(2026, 11, 20, 12, 0)), "2027-01-01");
 });
 
 test("no calls at all: zero cost", () => {
   clear();
-  assert.deepStrictEqual(costSummary(1, NOW), { todayUsd: 0, monthUsd: 0, checksToday: 0, dailyLimit: LIMIT_SHOWN });
+  assert.deepStrictEqual(costSummary(1, NOW), { todayUsd: 0, monthUsd: 0, checksToday: 0, dailyLimit: LIMIT_SHOWN, budgetOn: false, budgetUsd: MONTHLY_BUDGET_USD, budgetSpentUsd: 0, budgetReached: false, budgetResumes: "2026-11-01" });
 });

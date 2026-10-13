@@ -3,23 +3,25 @@
 // guided-fix.js receives this function, so tests can pass a fake one instead.
 const Anthropic = require("@anthropic-ai/sdk");
 const db = require("./db");
-const { HINT_MODEL, PRICES } = require("./config");
+const { HINT_MODEL } = require("./config");
 const { GuidedFixError } = require("./guided-fix");
-const { parseJsonAnswer } = require("./analyze");
+const { parseJsonAnswer, getClient, workOutCost } = require("./analyze");
 
 const insertCall = db.prepare(`
   INSERT INTO ai_calls (user_id, purpose, model, input_tokens, output_tokens, cost_usd, success)
   VALUES (?, ?, ?, ?, ?, ?, ?)
 `);
 
-let client = null;
-
 // Asks the small model and returns the parsed JSON answer.
 async function askSmallModel({ system, user, schema, purpose }, userId = 1) {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    throw new GuidedFixError("API key missing. Add ANTHROPIC_API_KEY to the .env file, then restart the server.", 500);
+  // The shared client (analyze.js) checks the monthly budget and the API key, and has no
+  // internet under tests. Its message is passed on as the error type the hint routes know.
+  let client;
+  try {
+    client = getClient();
+  } catch (error) {
+    throw new GuidedFixError(error.message, error.status || 500);
   }
-  if (!client) client = new Anthropic();
 
   let response;
   try {
@@ -50,9 +52,8 @@ async function askSmallModel({ system, user, schema, purpose }, userId = 1) {
   }
 
   const model = response.model;
-  const price = PRICES[model];
   const { input_tokens, output_tokens } = response.usage;
-  const cost = price ? (input_tokens * price[0] + output_tokens * price[1]) / 1000000 : null;
+  const cost = workOutCost(model, input_tokens, output_tokens);
 
   let answer = null;
   try {

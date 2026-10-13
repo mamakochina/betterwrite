@@ -2,11 +2,12 @@
 // The server (and later the test script in step 4) both call analyzeEssay().
 const Anthropic = require("@anthropic-ai/sdk");
 const db = require("./db");
-const { MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, CACHE_WRITE_PRICE, CACHE_READ_PRICE } = require("./config");
+const { MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, CACHE_WRITE_PRICE, CACHE_READ_PRICE, PROVIDER_PRICE_FACTOR } = require("./config");
 const { buildSystemPrompt, ANALYSIS_SCHEMA } = require("./prompt");
 const { validateAnalysis } = require("./validate");
 const { findSentence } = require("./guided-fix");
 const { getProfile } = require("./profile");
+const { checkMonthlyBudget, fakeAiOnly } = require("./cost-guard");
 
 // An error whose message is safe to show to the user.
 // "status" is the HTTP status code the server will send back.
@@ -29,14 +30,16 @@ function parseJsonAnswer(text) {
   return JSON.parse(fenced ? fenced[1] : text);
 }
 
-// Dollars for one call, or null if we don't know the model's price.
+// Dollars for one call, or null if we don't know the model's price. Every AI call in the app
+// works out its cost here. The list price is multiplied by PROVIDER_PRICE_FACTOR, because my
+// provider charges more than the list price.
 // cacheWrite and cacheRead are the input tokens written to or read from the prompt cache
 // (only the task check uses caching, so they are 0 for every other call).
-function workOutCost(model, inputTokens, outputTokens, cacheWrite = 0, cacheRead = 0) {
+function workOutCost(model, inputTokens, outputTokens, cacheWrite = 0, cacheRead = 0, factor = PROVIDER_PRICE_FACTOR) {
   const price = PRICES[model];
   if (!price) return null;
   const input = inputTokens + cacheWrite * CACHE_WRITE_PRICE + cacheRead * CACHE_READ_PRICE;
-  return (input * price[0] + outputTokens * price[1]) / 1000000;
+  return ((input * price[0] + outputTokens * price[1]) / 1000000) * factor;
 }
 
 const insertCall = db.prepare(`
@@ -44,12 +47,24 @@ const insertCall = db.prepare(`
   VALUES (?, ?, ?, ?, ?, ?, ?)
 `);
 
+// In tests the AI client gets this in place of the internet: any call a test did not fake
+// fails here, so no test can ever reach the real AI or spend money.
+async function refuseRealCall() {
+  throw new Error("Real AI calls are switched off in tests. Use a fake AI.");
+}
+
+// Every AI call in the app gets its client here, right before the call (hint-ai.js too).
+// So this is where the monthly budget is checked: once it is used, no call goes out.
 let client = null;
 function getClient() {
+  checkMonthlyBudget(); // throws the "budget is used" message
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new AnalysisError("The AI is not set up yet: the API key is missing. Add ANTHROPIC_API_KEY to the .env file, then restart the server.", 500);
   }
-  if (!client) client = new Anthropic(); // reads the key from the environment
+  if (!client) {
+    // Reads the key from the environment. Under tests: no internet and no retries.
+    client = fakeAiOnly() ? new Anthropic({ fetch: refuseRealCall, maxRetries: 0 }) : new Anthropic();
+  }
   return client;
 }
 

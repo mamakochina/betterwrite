@@ -1,8 +1,16 @@
-// Cost guards: the daily limit of checks, and what the AI has cost today and this month.
-// Both read the ai_calls log (every AI call is saved there with its estimated cost).
+// Cost guards: the daily limit of checks, the monthly AI budget, what the AI has cost today and
+// this month, and the switch that keeps every test away from the real AI.
+// They read the ai_calls log (every AI call is saved there with its estimated cost).
 // "Today" and "this month" are this computer's calendar day and month, like the ladder.
 const db = require("./db");
-const { AnalysisError } = require("./analyze");
+const { MONTHLY_BUDGET_USD } = require("./config");
+
+// AnalysisError lives in analyze.js, which needs this file too. Reading it only when it is
+// needed (not at the top) stops the two files from waiting for each other at start.
+function analysisError(message, status) {
+  const { AnalysisError } = require("./analyze");
+  return new AnalysisError(message, status);
+}
 
 // Checks per user per day: task checks, Free write analyses, rewrite feedback, the placement check
 // and C1 level checks together.
@@ -11,6 +19,11 @@ const DAILY_CHECK_LIMIT = 20;
 // Off for now (my request, 2026-10-12): no daily limit while I am the only user. The code stays
 // for the SaaS plans: set this to true to turn the limit back on.
 const DAILY_LIMIT_ON = false;
+// The monthly budget is off too (my request, 2026-10-13): checks are never paused for cost
+// while I am the only user. The code stays: set this to true to turn it back on. A fake-AI test
+// server turns it on by setting BETTERWRITE_BUDGET_USD (see monthlyBudgetOn), so the "paused" note
+// can still be tested.
+const MONTHLY_BUDGET_ON = false;
 const CHECK_PURPOSES = ["task_check", "essay_analysis", "task_rewrite", "placement_check", "level_check"];
 
 // ai_calls.created_at is SQLite's datetime('now'): UTC, as "YYYY-MM-DD HH:MM:SS".
@@ -37,26 +50,88 @@ function checksToday(userId, now = new Date()) {
 
 // Call before a check. Throws a calm message (no AI call) once today's checks are used up.
 // Does nothing while the limit is off (on = DAILY_LIMIT_ON; tests pass true).
-function checkDailyLimit(userId, now = new Date(), on = DAILY_LIMIT_ON) {
+// The monthly budget is checked here too (while it is on), so the routes refuse before any work.
+function checkDailyLimit(userId, now = new Date(), on = DAILY_LIMIT_ON, budgetOn = monthlyBudgetOn()) {
+  checkMonthlyBudget(analysisError, now, monthlyBudget(), budgetOn);
   if (on && checksToday(userId, now) >= DAILY_CHECK_LIMIT) {
-    throw new AnalysisError(
+    throw analysisError(
       "You have used today's " + DAILY_CHECK_LIMIT + " checks. Your writing stays here, so check it again tomorrow.",
       429
     );
   }
 }
 
-// For the Settings page: { todayUsd, monthUsd, checksToday, dailyLimit } (dailyLimit null = off).
+// Tests must never reach the real AI, even when a key is in .env. This is true under
+// "node --test" (it sets NODE_TEST_CONTEXT, or --test is in the arguments) and when
+// BETTERWRITE_FAKE_AI=1 (playwright.config.js sets it for the browser tests' servers).
+// Then the AI client has no way to the internet (see getClient() in analyze.js).
+function fakeAiOnly() {
+  return process.env.BETTERWRITE_FAKE_AI === "1" || Boolean(process.env.NODE_TEST_CONTEXT) || process.execArgv.includes("--test");
+}
+
+// This month's budget in dollars: MONTHLY_BUDGET_USD in config.js. Only a test server may set
+// another one (BETTERWRITE_BUDGET_USD), to show the "budget used" message without spending money.
+function monthlyBudget() {
+  const fromEnv = process.env.BETTERWRITE_BUDGET_USD;
+  if (fakeAiOnly() && fromEnv !== undefined && fromEnv !== "" && Number.isFinite(Number(fromEnv))) return Number(fromEnv);
+  return MONTHLY_BUDGET_USD;
+}
+
+// Is the monthly budget on? MONTHLY_BUDGET_ON, or a fake-AI test server that sets a budget.
+function monthlyBudgetOn() {
+  const fromEnv = process.env.BETTERWRITE_BUDGET_USD;
+  return MONTHLY_BUDGET_ON || (fakeAiOnly() && fromEnv !== undefined && fromEnv !== "");
+}
+
+// What every AI call logged this month cost together. All users count, because the budget
+// protects the one provider bill. Test runs count too: they are paid for.
+function monthCostUsd(now = new Date()) {
+  return db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM ai_calls WHERE created_at >= ?").get(startOfMonth(now)).usd;
+}
+
+function budgetMessage(budget) {
+  return "This month's AI budget of $" + budget.toFixed(2) + " is used. Your writing stays here.";
+}
+
+// The first day of next month, as "YYYY-MM-DD" in my local time: the day the budget starts again.
+// The pages write it as "1 Nov" (public/budget-banner.js).
+function budgetResumes(now = new Date()) {
+  const first = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  return first.getFullYear() + "-" + String(first.getMonth() + 1).padStart(2, "0") + "-01";
+}
+
+// Call right before every AI call. Throws a calm message (no AI call) once this month's cost has
+// reached the budget. makeError(message, status) builds the error type the caller's route knows.
+// Does nothing while the budget is off (on = monthlyBudgetOn(); tests pass true).
+function checkMonthlyBudget(makeError = analysisError, now = new Date(), budget = monthlyBudget(), on = monthlyBudgetOn()) {
+  if (on && monthCostUsd(now) >= budget) throw makeError(budgetMessage(budget), 429);
+}
+
+// For the Settings page and the "checks are paused" note on the writing pages:
+// { todayUsd, monthUsd, checksToday, dailyLimit, budgetOn, budgetUsd, budgetSpentUsd, budgetReached, budgetResumes }
+// (budgetOn false = no monthly cap: budgetReached is always false and Settings shows the cost alone)
+// (dailyLimit null = off; budgetSpentUsd is what the budget counts: all users this month;
+// budgetReached = the budget is used up, checks are paused until budgetResumes).
 // Every logged call counts, including test runs: this is what was spent.
-function costSummary(userId, now = new Date()) {
+function costSummary(userId, now = new Date(), budgetOn = monthlyBudgetOn()) {
   const total = (since) =>
     db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM ai_calls WHERE user_id = ? AND created_at >= ?").get(userId, since).usd;
+  const budgetUsd = monthlyBudget();
+  const budgetSpentUsd = monthCostUsd(now);
   return {
     todayUsd: total(startOfDay(now)),
     monthUsd: total(startOfMonth(now)),
     checksToday: checksToday(userId, now),
     dailyLimit: DAILY_LIMIT_ON ? DAILY_CHECK_LIMIT : null,
+    budgetOn,
+    budgetUsd,
+    budgetSpentUsd,
+    budgetReached: budgetOn && budgetSpentUsd >= budgetUsd,
+    budgetResumes: budgetResumes(now),
   };
 }
 
-module.exports = { checksToday, checkDailyLimit, costSummary, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON };
+module.exports = {
+  checksToday, checkDailyLimit, checkMonthlyBudget, monthCostUsd, monthlyBudget, monthlyBudgetOn, budgetMessage, budgetResumes, fakeAiOnly,
+  costSummary, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON, MONTHLY_BUDGET_ON,
+};
