@@ -1,0 +1,25 @@
+# Settings for hosting on Fly.io. "app" must be a name nobody else uses: change it if
+# `fly launch` or `fly deploy` says it is taken.
+app = "betterwrite-ayoub"
+primary_region = "cdg"
+
+[build]
+
+[env]
+  PORT = "8080"
+
+# The permanent disk: the database lives here, so it survives every update.
+[mounts]
+  source = "data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"   # sleeps when unused, wakes on the next visit (a few seconds)
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

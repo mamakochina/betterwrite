@@ -1,0 +1,15 @@
+.env
+.git
+node_modules
+data
+e2e
+e2e-output
+test
+test-essays
+test-levels
+test-tasks
+test-results
+design
+.claude
+.impeccable
+playwright-report

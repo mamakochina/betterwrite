@@ -3,13 +3,17 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
+const { PROVIDER_PRICE_FACTOR } = require("./config");
+const { applyPriceFactorFix } = require("./price-factor-fix");
 
 // The database file lives in the "data" folder (which Git ignores).
-const dataFolder = path.join(__dirname, "data");
+// A hosted copy sets DATA_DIR to its permanent disk (so the database survives updates).
+const dataFolder = process.env.DATA_DIR || path.join(__dirname, "data");
 fs.mkdirSync(dataFolder, { recursive: true });
 
 // Tests set BETTERWRITE_DB=:memory: so they never touch your real data.
-const db = new DatabaseSync(process.env.BETTERWRITE_DB || path.join(dataFolder, "betterwrite.db"));
+const dbFile = process.env.BETTERWRITE_DB || path.join(dataFolder, "betterwrite.db");
+const db = new DatabaseSync(dbFile);
 
 // Every table in this app has a user_id column.
 // "users" is the table that user_id points to.
@@ -220,5 +224,19 @@ db.exec(`
 // For now there is only one user: you (user_id = 1).
 // "OR IGNORE" means: do nothing if user 1 already exists.
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (1)");
+
+// One-time data fixes that are done: one row each, so none can run twice.
+// The app keeps no user data here (no user_id): a fix is done for the whole database.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS migrations (
+    name    TEXT PRIMARY KEY,
+    done_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )
+`);
+
+// Costs logged before the provider price factor are multiplied by it, once (price-factor-fix.js).
+// The database is copied to data/betterwrite-before-price-factor.db first.
+const inMemory = dbFile === ":memory:";
+applyPriceFactorFix(db, PROVIDER_PRICE_FACTOR, inMemory ? null : path.join(path.dirname(dbFile), "betterwrite-before-price-factor.db"));
 
 module.exports = db;

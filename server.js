@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 require("./db"); // opens the database and creates the tables
+const { isAllowed, askForPassword } = require("./password-gate");
 const { analyzeEssay, AnalysisError } = require("./analyze");
 const { askSmallModel } = require("./hint-ai");
 const { handleGuidedFixRoute } = require("./guided-fix-routes");
@@ -173,6 +174,9 @@ const server = http.createServer(handleRequest);
 
 function handleRequest(request, response) {
   const urlPath = request.url.split("?")[0];
+
+  // Hosted online: ask for the password first (APP_PASSWORD; off when it is not set).
+  if (!isAllowed(request, process.env.APP_PASSWORD)) return askForPassword(response);
 
   if (handleWarmup(request, response, urlPath, warmupAi)) return;
 
