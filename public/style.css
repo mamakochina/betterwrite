@@ -594,6 +594,16 @@ button.secondary {
   color: var(--b-strong);
 }
 #swap, #fw-swap { --icon: var(--i-shuffle); }
+#topic-menu { --icon: var(--i-shuffle); }
+/* Wide screens show "Different topic" and "My own topic" directly; phones fold them behind
+   "Change topic", so the writing box shows above the tab bar. */
+@media (min-width: 561px) {
+  #topic-menu { display: none; }
+}
+@media (max-width: 560px) {
+  #topic-row:not(.topic-open) #swap,
+  #topic-row:not(.topic-open) #own-open { display: none; }
+}
 #own-open, #fw-own-open { --icon: var(--i-pencil); }
 #words-open { --icon: var(--i-type); }
 #words-open::before { background: var(--v-strong); }
@@ -947,7 +957,6 @@ input[type="radio"] {
   .worked { padding: 16px 18px; }
   .marked-text { font-size: 19px; }
 }
-
 
 /* Before you write (Free write): one card, its parts separated by rules.
    The question is the one marked line: it is what the paragraph should answer. */
@@ -2140,6 +2149,11 @@ body[data-stage="5"] .annotated {
 }
 .verdict-box p { margin: 0; max-width: 62ch; }
 .verdict-box .small { margin-top: 4px; color: var(--ink); opacity: 0.8; }
+/* The one sentence that says how much is right and what to fix first. */
+.verdict-box .verdict-lead { margin-top: 4px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+/* After the last try the fix list is folded under the C1 version. */
+.fix-fold > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+.fix-fold[open] > summary { padding-bottom: 8px; }
 @media (max-width: 560px) {
   .verdict-box { padding: 18px 18px; border-radius: 12px; }
   .verdict-word { font-size: 29px; }

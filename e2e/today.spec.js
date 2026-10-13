@@ -66,6 +66,12 @@ async function setUp(page, answer) {
   return sent;
 }
 
+// On phones "Different topic" and "My own topic" sit behind one "Change topic" button.
+async function openTopicMenu(page) {
+  const menu = page.getByRole("button", { name: "Change topic" });
+  if (await menu.isVisible() && (await menu.getAttribute("aria-expanded")) === "false") await menu.click();
+}
+
 async function expectNoSideScroll(page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -122,6 +128,7 @@ test("When to use it, example and tips starts closed on every screen, and the sk
 test("Different topic and My own topic change the topic in the task", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await page.goto("/");
+  await openTopicMenu(page);
   await page.getByRole("button", { name: "Different topic" }).click();
   await expect(page.locator("#task em")).toHaveText("working from home");
 
@@ -178,7 +185,7 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   // What I did well after a "not yet": one short line in the verdict box (the met skill points,
   // not accuracy or topic). The reasons are in the folded row further down.
   await expect(page.locator(".did-well")).toHaveCount(0);
-  await expect(page.locator(".did-well-line")).toHaveText("Working well: Say what it causes or changes, Keep it one clear sentence.");
+  await expect(page.locator(".verdict-lead")).toHaveText(/^4 of 5 points are right\. (One to fix|\d+ to fix\. Start with): /);
   // Nothing changed yet on a first try.
   await expect(page.locator(".changed")).toHaveCount(0);
 
@@ -246,6 +253,8 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   // Revise: my text comes back to edit, and the next check keeps the same task and topic.
   // The fix list stays under the writing box, short: same items, no buttons.
   const names = await page.locator(".group-fix .item h3").allTextContents();
+  // "Revise my sentence" sits in the writing card's foot, next to the word count.
+  await expect(page.locator(".composer-foot #revise")).toBeVisible();
   await page.getByRole("button", { name: "Revise my sentence" }).click();
   await expect(page.locator("#draft")).toHaveValue(TEXT);
   await expect(page.locator(".verdict-box")).toHaveCount(0);
@@ -339,7 +348,7 @@ test("meets C1: an even stronger version, no try line, then next skill or done f
   await expect(page.locator("#count")).toHaveText("8 words (aim for 8 to 50)");
 
   // The C1 version sits right under the verdict, with every change numbered and explained.
-  await expect(page.locator(".verdict-box + .c1-version .label")).toHaveText("An even stronger version");
+  await expect(page.locator(".verdict-box + .c1-version .label")).toHaveText("Optional polish");
   await expect(page.locator(".c1-version h2")).toHaveText("How a C1 writer might write it");
   await expect(page.locator(".version.mine del")).toHaveText(["Online shopping", "destroys small shops in every town"]);
   await expect(page.locator(".version.c1 ins")).toHaveText(["The rapid rise of online shopping", "is forcing small shops to close in many towns"]);
@@ -475,8 +484,12 @@ test("the last try: the C1 version and the model, no revise, no hints, then move
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
 
-  await expect(page.locator(".verdict-box .small:not(.did-well-line)")).toHaveText("That was your last try, so this task stays not passed. You met 4 of 5 points.");
+  await expect(page.locator(".verdict-box .small")).toHaveText("That was your last try, so this task stays not passed. You met 4 of 5 points.");
   await expect(page.locator(".c1-version .label")).toHaveText("Learn from a stronger version");
+  // The task is closed: the fix list is folded under the C1 version and says so.
+  await expect(page.locator(".fix-fold")).not.toHaveAttribute("open", "");
+  await page.locator(".fix-fold > summary").click();
+  await expect(page.locator(".fix-fold .group-lead")).toHaveText("This task is closed. These are the points to work on in your next one.");
   await expect(page.locator(".version.c1 ins").first()).toHaveText("The rapid rise of online shopping");
   await expect(page.getByRole("button", { name: "Show me a C1 version" })).toHaveCount(0);
   await expect(page.locator(".model-again .model mark").first()).toHaveText("The sudden arrival of rental e-scooters");
@@ -663,6 +676,7 @@ test("Words for this topic: closed at first, 6 words when opened, still there af
   expect(saves).toEqual([{ source: "topic", topic: "online shopping", phrase: "impulse buying" }]);
 
   // A new topic closes the list; it opens again with the new topic's words.
+  await openTopicMenu(page);
   await page.getByRole("button", { name: "Different topic" }).click();
   await expect(page.locator("#topic-words")).toBeHidden();
   await open.click();
@@ -689,6 +703,7 @@ test("the word upgrade sits at the end of the verdict and can be saved", async (
   await setUp(page, passAnswer());
   const saves = await fakeSaving(page);
   await page.goto("/");
+  await openTopicMenu(page);
   await page.getByRole("button", { name: "Different topic" }).click();
   await page.locator("#draft").fill(PASS_TEXT);
   await page.locator("#check").click();
@@ -866,6 +881,7 @@ async function snap(page, testInfo, name) {
 
 async function writePrototypeText(page) {
   await page.goto("/");
+  await openTopicMenu(page);
   await page.getByRole("button", { name: "Different topic" }).click();
   await expect(page.locator("#task em")).toHaveText("working from home");
   await page.locator("#draft").fill(PROTO_TEXT);
@@ -906,7 +922,8 @@ for (const scheme of ["light", "dark"]) {
     test("meets C1 with the C1 version", async ({ page }, testInfo) => {
       await setUp(page, passAnswer());
       await page.goto("/");
-      await page.getByRole("button", { name: "Different topic" }).click();
+      await openTopicMenu(page);
+  await page.getByRole("button", { name: "Different topic" }).click();
       await page.locator("#draft").fill(PASS_TEXT);
       await page.locator("#check").click();
       await expect(page.locator(".verdict-word")).toHaveText("Meets C1");

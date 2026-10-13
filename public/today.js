@@ -303,6 +303,7 @@ function drawTask(taskText) {
   // Once I have checked my writing, the topic is locked. "Words for this topic" stays.
   el("swap").hidden = taskId !== null;
   el("own-open").hidden = taskId !== null;
+  el("topic-menu").hidden = taskId !== null;
   if (taskId !== null) closeOwnTopic();
 }
 
@@ -326,6 +327,13 @@ async function changeTopic(body) {
 }
 
 el("swap").addEventListener("click", () => changeTopic({ current: topic }));
+
+// On phones "Change topic" shows or hides the two topic buttons (the CSS does the hiding).
+el("topic-menu").addEventListener("click", () => {
+  const row = el("topic-row");
+  row.classList.toggle("topic-open");
+  el("topic-menu").setAttribute("aria-expanded", String(row.classList.contains("topic-open")));
+});
 
 el("own-open").addEventListener("click", () => {
   const own = el("own");
@@ -503,6 +511,8 @@ function link(key, on) {
 function openItem(key) {
   const node = document.querySelector('.item[data-k="' + key + '"]');
   if (!node) return;
+  const fold = node.closest("details"); // after the last try the list is folded under the C1 version
+  if (fold) fold.open = true;
   const toggle = node.querySelector(".item-toggle");
   if (toggle && toggle.getAttribute("aria-expanded") === "false") toggle.click();
   node.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
@@ -673,10 +683,13 @@ function drawRightWords(buttons, body, correct) {
 
 // "What to fix": one numbered list. The points that stop the pass come first ("Needed to
 // pass"), then the other issues ("Good to fix"). Quiet notes go at the bottom.
-function drawFixList(items, quietLines = []) {
+// closed = the task is over (last try): the lead says so instead of asking me to fix things now.
+function drawFixList(items, quietLines = [], closed = false) {
   const group = make("div", "group group-fix");
-  group.append(make("p", "label", "What to fix"));
-  if (items.some((item) => item.needed)) {
+  group.append(make("p", "label", closed ? "What to fix next time" : "What to fix"));
+  if (closed) {
+    group.append(make("p", "group-lead", "This task is closed. These are the points to work on in your next one."));
+  } else if (items.some((item) => item.needed)) {
     group.append(make("p", "group-lead", "Start with number 1. Fix every “Needed to pass” point to pass this task."));
   }
   const list = make("ul", "items");
@@ -744,10 +757,24 @@ function drawC1(c1, mine, label, withRewrite = true) {
     .map((change) => ({ ...change, at: findSpan(mine, change.from) }))
     .sort((a, b) => (a.at ? a.at[0] : Infinity) - (b.at ? b.at[0] : Infinity))
     .map((change, i) => ({ ...change, n: i + 1 }));
+  // Only the words that really change are struck or marked: words that both sides share at the
+  // start or the end of a change stay plain. (If one side would be left empty, the whole change is used.)
+  const narrow = (change) => {
+    const a = String(change.from).split(/\s+/).filter(Boolean);
+    const b = String(change.to).split(/\s+/).filter(Boolean);
+    const same = (x, y) => x.toLowerCase() === y.toLowerCase();
+    let head = 0;
+    while (head < a.length && head < b.length && same(a[head], b[head])) head++;
+    let tail = 0;
+    while (tail < a.length - head && tail < b.length - head && same(a[a.length - 1 - tail], b[b.length - 1 - tail])) tail++;
+    const from = a.slice(head, a.length - tail).join(" ");
+    const to = b.slice(head, b.length - tail).join(" ");
+    return from && to ? { from, to } : { from: change.from, to: change.to };
+  };
   const numbered = (text, field, tag) => {
     const spans = [];
     for (const change of changes) {
-      const at = findSpan(text, change[field]);
+      const at = findSpan(text, narrow(change)[field]);
       if (at && !spans.some((s) => at[0] < s.end && at[1] > s.start)) spans.push({ start: at[0], end: at[1], tag, n: change.n });
     }
     return spans.sort((a, b) => a.start - b.start);
@@ -932,6 +959,7 @@ async function reveal(revealButton, status) {
     const data = await api("/api/today/reveal", { taskId });
     const mine = draft.value;
     feedback.textContent = "";
+    removeRevise();
     fillMarked(annotated, mine, []); // the task is over: no more marks to fix
     const again = button("Try it on a new topic", "btn", () => load());
     feedback.append(
@@ -1041,6 +1069,12 @@ function drawChanges(changes, tryNumber) {
   return box;
 }
 
+// "Revise my ..." lives in the writing card's foot only while a "not yet" check is on screen.
+function removeRevise() {
+  const old = document.getElementById("revise");
+  if (old) old.remove();
+}
+
 // The feedback under the composer.
 // check = { passed, result, wordNote, secure, triesLeft, hintItem, c1Available }.
 // previous = my last check of this task ({ text, items }), to show what I changed, or null.
@@ -1057,6 +1091,7 @@ function drawFeedback(check, previous = null) {
   const lastTry = !check.passed && check.triesLeft === 0;
   const word = piece();
   feedback.textContent = "";
+  removeRevise();
 
   // 1. The verdict.
   const verdict = make("div", "verdict-box " + (check.passed ? "met" : "notyet"));
@@ -1076,7 +1111,7 @@ function drawFeedback(check, previous = null) {
   feedback.append(verdict);
 
   // After a pass, the C1 version comes right under the verdict.
-  if (check.passed && result.c1_version) feedback.append(drawC1(result.c1_version, draft.value, "An even stronger version"));
+  if (check.passed && result.c1_version) feedback.append(drawC1(result.c1_version, draft.value, "Optional polish"));
 
   // 2. What to fix: first the points that stop the pass, in the skill's order (so number 1 is
   // the one the hints are about), then off topic, then the small things code found; after
@@ -1103,13 +1138,19 @@ function drawFeedback(check, previous = null) {
   if (check.passed && didWell.length > 0) {
     feedback.append(drawDidWell(didWell));
     shownAbove = didWell;
-  } else if (didWell.length > 0) {
-    const line = make("p", "small did-well-line", "Working well: " + didWell.map((p) => p.name).join(", ") + ".");
+  } else if (!lastTry && points.length > 0 && fixList.length > 0) {
+    // One clear sentence: how much is right, and the one thing to start with.
+    const metCount = points.filter((p) => p.met).length;
+    const rest = fixList.length === 1 ? "One to fix: " : fixList.length + " to fix. Start with: ";
+    const line = make("p", "verdict-lead", metCount + " of " + points.length + " points are right. " + rest + fixList[0].name + ".");
     verdict.insertBefore(line, verdict.querySelector(".upgrade")); // before the word upgrade, if any
   }
 
-  if (fixList.length > 0) feedback.append(drawFixList(fixList, quiet));
-  else quiet.forEach((line) => feedback.append(make("p", "quiet-note", line)));
+  // After the last try the task is closed, so the list moves under the C1 version (below).
+  if (!lastTry) {
+    if (fixList.length > 0) feedback.append(drawFixList(fixList, quiet));
+    else quiet.forEach((line) => feedback.append(make("p", "quiet-note", line)));
+  }
   lastChecked = { text: draft.value, items: fixList };
 
   // 4. The met points in one row (the ones in "What you did well" are not repeated).
@@ -1129,6 +1170,12 @@ function drawFeedback(check, previous = null) {
   } else if (lastTry) {
     // Every try used: the C1 version and the model, to compare, then move on.
     if (result.c1_version) feedback.append(drawC1(result.c1_version, draft.value, "Learn from a stronger version"));
+    // The list of points, folded under the C1 version (the task is closed).
+    if (fixList.length > 0) {
+      const fold = make("details", "fix-fold");
+      fold.append(make("summary", "", "See what to fix next time (" + fixList.length + ")"), drawFixList(fixList, quiet, true));
+      feedback.append(fold);
+    } else quiet.forEach((line) => feedback.append(make("p", "quiet-note", line)));
     const again = make("section", "model-again");
     const text = make("p", "model");
     const topicLine = make("p", "small");
@@ -1139,13 +1186,15 @@ function drawFeedback(check, previous = null) {
     const offer = drawFixOffer();
     if (offer) feedback.append(offer);
   } else {
+    // "Revise my ..." sits in the writing card's foot, where "Check" was, next to my text.
     const revise = button("Revise my " + word, "btn", () => {
       showWriting();
       draft.focus();
       draft.setSelectionRange(draft.value.length, draft.value.length);
     });
     revise.id = "revise";
-    const buttons = [revise];
+    el("check").after(revise);
+    const buttons = [];
     const status = make("p", "reveal-status");
     status.setAttribute("role", "status");
     let line = "Try " + tries + " of " + maxTries() + ".";
@@ -1156,6 +1205,7 @@ function drawFeedback(check, previous = null) {
       line += " Seeing the C1 version ends this task, and you practise on a new topic instead.";
     }
     const next = drawNext(buttons, Number.isInteger(tries) && tries > 0 ? line : null);
+    if (buttons.length === 0) next.querySelector(".btns").remove();
     next.append(status);
     feedback.append(next);
   }
@@ -1165,7 +1215,10 @@ function drawFeedback(check, previous = null) {
   // One short sentence for a screen reader (the feedback region itself is not live, because it
   // would read the whole list aloud).
   let spoken = check.passed ? "Meets C1." : "Not yet.";
-  if (fixList.length > 0) spoken += " " + fixList.length + (fixList.length === 1 ? " point" : " points") + " to fix. Start with number 1: " + fixList[0].name + ".";
+  if (fixList.length > 0) {
+    spoken += " " + fixList.length + (fixList.length === 1 ? " point" : " points") + " to fix.";
+    spoken += lastTry ? " This task is closed." : " Start with number 1: " + fixList[0].name + ".";
+  }
   el("announce").textContent = spoken;
 }
 
@@ -1182,6 +1235,7 @@ function showChecked(check, previous = null) {
 
 // Back to writing, with my text kept, to fix it myself. The last check's fixes stay in view.
 function showWriting() {
+  removeRevise();
   feedback.textContent = "";
   el("announce").textContent = "";
   if (fixesToRevise.length > 0) feedback.append(drawReviseFixes(fixesToRevise));
@@ -1247,6 +1301,7 @@ function backToToday() {
 }
 
 async function load() {
+  removeRevise();
   showMessage("");
   el("page-message").hidden = true;
   el("practice-back").hidden = !practiceId;
