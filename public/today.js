@@ -139,9 +139,10 @@ function spansFor(text, quotes) {
 // ---- Progress: where I am on the C1 ladder ----
 
 // Under a passed skill: my correct writing for it, newest first (folded, so the list stays short).
-function drawHistory(entries) {
+function drawHistory(entries, open = false) {
   if (!entries || entries.length === 0) return null;
   const fold = make("details", "history-fold");
+  fold.open = open;
   fold.append(make("summary", "", "Your correct writing (" + entries.length + ")"));
   const list = make("ul", "history-list");
   for (const entry of entries) {
@@ -226,6 +227,12 @@ function drawLadder() {
 
 function drawSkill() {
   const skill = page.skill;
+  // My passed writing for this skill, open, under the writing card (only when I have some).
+  const past = el("skill-history");
+  past.textContent = "";
+  const history = drawHistory(page.history && page.history[skill.id], true);
+  if (history) past.append(history);
+  past.hidden = !history;
   const KICKERS = { review: "Review on a new topic", practice: "Practice: a skill you have passed" };
   el("kicker").textContent = KICKERS[page.kind] || "Today's skill";
   el("skill-title").textContent = skill.title;

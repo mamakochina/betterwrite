@@ -1483,6 +1483,14 @@ section.where > h2 { width: fit-content; }
   font-weight: 600;
   color: var(--g-strong);
 }
+.skill-history {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.skill-history .history-fold { margin-top: 0; }
+.skill-history .history-list li { padding: 8px 12px; border-radius: 10px; background: var(--g-tint); }
 .history-list {
   list-style: none;
   margin: 8px 0 0;
@@ -1557,14 +1565,16 @@ section.where > h2 { width: fit-content; }
   .pg-today > .col > :not(#ladder):not(.budget-note):not(.today) { max-width: 688px; margin-inline: auto; }
   .today {
     grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     column-gap: 24px;
     align-items: start;
   }
   .today > .skill {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
   }
+  .today > .skill-history { grid-column: 2; }
+  .today > .feedback:empty { display: none; }
   .today > .write-step { grid-column: 2; grid-row: 1; }
   .today > .feedback { grid-column: 2; grid-row: 2; }
   .today h1 { font-size: 26px; }

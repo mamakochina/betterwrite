@@ -34,6 +34,7 @@
     <p class="practice-back" id="practice-back" hidden><a href="index.html">Back to today's task</a></p>
 
     <p class="page-message" id="page-message" hidden></p>
+    <p class="budget-note" id="budget-note" role="status" hidden></p>
 
     <!-- The same order on every screen: the skill (a yellow card), the task and my writing (one
          card: the task on a blue band, then the lined paper), then the feedback. From 1100px wide
@@ -89,19 +90,25 @@
           <label for="draft" class="composer-label" id="draft-label">Your writing</label>
           <div class="writing">
             <textarea id="draft" spellcheck="false"></textarea>
-            <div class="annotated" id="annotated" hidden></div>
+            <div class="annotated" id="annotated" role="group" aria-label="Your checked writing. Underlined parts are buttons: each opens its point in What to fix." hidden></div>
           </div>
           <div class="composer-foot">
             <span class="count" id="count"></span>
             <div class="btns">
-              <button type="button" class="btn" id="check"></button>
+              <button type="button" class="btn" id="check" data-needs-ai></button>
             </div>
           </div>
+          <p class="budget-reason" id="budget-reason" hidden></p>
           <p class="form-message" id="message" role="status"></p>
         </section>
       </div>
 
-      <section class="feedback" id="verdict" aria-live="polite"></section>
+      <!-- Not a live region: it would read the whole fix list aloud. #announce says the short version. -->
+      <section class="feedback" id="verdict" aria-label="Feedback"></section>
+      <p class="sr-only" id="announce" role="status"></p>
+
+      <!-- My passed writing for the skill on screen (practice and reviews). -->
+      <section class="skill-history" id="skill-history" aria-label="Your correct writing for this skill" hidden></section>
     </main>
 
     <section class="rest" id="rest" hidden>
@@ -114,6 +121,7 @@
   </div>
 
   <script src="word-chips.js"></script>
+  <script src="budget-banner.js"></script>
   <script src="today.js"></script>
 </body>
 </html>

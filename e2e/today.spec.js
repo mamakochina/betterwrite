@@ -761,12 +761,29 @@ test("under a passed skill, my correct writing is listed, newest first", async (
   });
   await page.goto("/");
   await page.locator(".practice-fold summary").first().click();
-  const fold = page.locator(".history-fold");
+  const fold = page.locator(".practice-list .history-fold");
   await expect(fold.locator("summary")).toHaveText("Your correct writing (2)");
   await expect(fold.locator(".history-text").first()).toBeHidden();
   await fold.locator("summary").click();
   await expect(fold.locator(".history-text")).toHaveText(["The rise of remote work has changed cities.", "Their rapid growth worries planners."]);
   await expect(fold.locator(".history-meta").first()).toContainText("Open-plan offices");
+  await expectNoSideScroll(page);
+});
+
+test("on the page of a skill I have passed, my correct writing is already open under the writing card", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.ladder[0].skills[0].passed = true;
+    json.history = { [json.skill.id]: [{ date: "2026-10-12T09:00:00.000Z", topic: "Cities", text: "Their rapid growth worries planners.", placement: false }] };
+    await route.fulfill({ response, json });
+  });
+  await page.goto("/");
+  const past = page.locator("#skill-history");
+  await expect(past).toBeVisible();
+  await expect(past.locator("summary")).toHaveText("Your correct writing (1)");
+  await expect(past.locator(".history-text")).toHaveText("Their rapid growth worries planners.");
   await expectNoSideScroll(page);
 });
 
