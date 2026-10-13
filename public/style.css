@@ -1344,6 +1344,29 @@ main.page > section.before {
   text-decoration-thickness: 1.5px;
   text-underline-offset: 6px;
 }
+/* Underlined words that open the right words: a plain inline button, so it reads as text. */
+.ledger-wrong {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.ledger-wrong:hover mark { text-decoration-thickness: 2.5px; }
+.ledger-wrong:focus-visible { outline: 2px solid var(--notyet); outline-offset: 2px; border-radius: 3px; }
+/* The same sentence with the right words in place, in green, under the mistake. */
+.ledger-tap-note { margin: -2px 0 8px !important; font-size: 13px; color: var(--pencil); }
+.ledger-right {
+  margin: 8px 0 0 !important;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.ledger-right-label { font-family: var(--ui); font-size: 13px; font-weight: 600; color: var(--g-strong); }
+.ledger-examples .ledger-right mark {
+  background-image: linear-gradient(var(--g-under), var(--g-under));
+  text-decoration: none;
+}
 .ledger-note { margin-top: 12px !important; font-size: 14px; color: var(--pencil); }
 /* "Other mistakes" is quieter: it has no lesson and goes last. */
 .ledger-card.other h3 { color: var(--pencil); }

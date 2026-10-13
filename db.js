@@ -58,6 +58,10 @@ db.exec(`
 if (!db.prepare("PRAGMA table_info(events)").all().some((column) => column.name === "words")) {
   db.exec("ALTER TABLE events ADD COLUMN words TEXT NOT NULL DEFAULT ''");
 }
+// "fix" = the right words that replace "words" (empty when not known). Added the same way.
+if (!db.prepare("PRAGMA table_info(events)").all().some((column) => column.name === "fix")) {
+  db.exec("ALTER TABLE events ADD COLUMN fix TEXT NOT NULL DEFAULT ''");
+}
 
 // Warm-ups: the exercises made for one warm-up. "items" is JSON text:
 // [{ pattern, original, sentence }]. submitted_at stays empty until I answer.

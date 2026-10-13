@@ -16,7 +16,7 @@ Return:
 - target_feedback: 1 or 2 sentences on how this writing compares to the writer's target level, and what is the main thing between this writing and the next level on the way to that target. Name the next level (for example "to move from solid B1 toward B2, ..."). Do not repeat the band evidence.
 - strengths: 1 to 3 specific things the writer does well (1 or 2 for a very short text; never invent one).
 - issues: the 0 to 3 most important problems, most important first. For each: the pattern tag, the exact quote, and a short explanation of what is wrong in plain words.
-- mistakes: EVERY mistake you can tag, each with its pattern tag, the full sentence it appears in, and "words": the exact wrong words inside that sentence, copied character for character (the smallest span that is wrong, at most 8 words; for a missing word, the words around the gap; empty only if you cannot point to it).
+- mistakes: EVERY mistake you can tag, each with its pattern tag, the full sentence it appears in, and "words": the exact wrong words inside that sentence, copied character for character (the smallest span that is wrong, at most 8 words; for a missing word, the words around the gap; empty only if you cannot point to it), and "fix": the right words that replace "words" in that sentence (only those words corrected, at most 8 words, so the sentence reads correctly when "fix" is put in place of "words"; empty when "words" is empty).
 - correct_uses: sentences where the writer got one of the patterns below RIGHT in a spot where a learner could easily get it wrong. Each with its pattern tag and the full sentence. At most 2 per pattern (pick the clearest). This is evidence that the writer has learned the skill, so be strict: only clear, non-trivial cases.
 
 Mistake tags (use only these ids). If a mistake fits two tags, use the most specific one. Use "other" only when no tag fits.
@@ -78,8 +78,9 @@ const ANALYSIS_SCHEMA = {
           pattern: { type: "string", enum: PATTERN_IDS },
           sentence: { type: "string" },
           words: { type: "string" },
+          fix: { type: "string" },
         },
-        required: ["pattern", "sentence", "words"],
+        required: ["pattern", "sentence", "words", "fix"],
         additionalProperties: false,
       },
     },

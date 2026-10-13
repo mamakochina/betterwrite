@@ -42,7 +42,7 @@ Return:
   - reason: ONE sentence of at most 20 words. For "yes", what the quote does well. For "no", what was missing (or what was not yet right).
 - band: the starting band of this paragraph (see the band list).
 - band_reason: one or two sentences (at most 40 words) saying why, in plain words.
-- mistakes: EVERY mistake you can tag, each with its tag, the full sentence it appears in, and "words": the exact wrong words inside that sentence, copied character for character (the smallest span that is wrong, at most 8 words; for a missing word, the words around the gap; empty only if you cannot point to it). Leave out a missing capital at the start, spacing and a missing full stop at the end.
+- mistakes: EVERY mistake you can tag, each with its tag, the full sentence it appears in, and "words": the exact wrong words inside that sentence, copied character for character (the smallest span that is wrong, at most 8 words; for a missing word, the words around the gap; empty only if you cannot point to it), and "fix": the right words that replace "words" in that sentence (only those words corrected, at most 8 words, so the sentence reads correctly when "fix" is put in place of "words"; empty when "words" is empty). Leave out a missing capital at the start, spacing and a missing full stop at the end.
 - summary: ONE short sentence on what the paragraph already does well at C1 and where to start.
 
 ${BAND_LIST}
@@ -83,8 +83,9 @@ const mistakesSchema = {
       pattern: { type: "string", enum: PATTERN_IDS },
       sentence: { type: "string" },
       words: { type: "string" },
+      fix: { type: "string" },
     },
-    required: ["pattern", "sentence", "words"],
+    required: ["pattern", "sentence", "words", "fix"],
     additionalProperties: false,
   },
 };

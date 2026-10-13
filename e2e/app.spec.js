@@ -144,6 +144,32 @@ test.describe("ledger page", () => {
     await expect(items.nth(1).locator("mark")).toHaveCount(0);
   });
 
+  test("tapping the underlined words shows the sentence with the right words", async ({ page }) => {
+    const rows = [
+      {
+        pattern: "wrong_preposition", status: "Learning", errors: 2, opportunities: 2, correct: 0, avoided: 0, lastSeen: "2026-10-02T10:00:00Z",
+        examples: ["It depends of you.", "She is good in maths."], exampleIsMistake: [true, true],
+        exampleMarks: [{ start: 3, end: 13, fix: "depends on" }, { start: 12, end: 14, fix: "" }],
+      },
+    ];
+    await page.route("**/api/ledger", (route) => route.fulfill({ json: rows }));
+    await page.goto("/ledger.html");
+    await expect(page.locator(".ledger-tap-note")).toHaveText("Tap the underlined words to see the right ones.");
+    const items = page.locator(".ledger-examples li");
+    const wrong = items.nth(0).getByRole("button", { name: "depends of: show the right words" });
+    await expect(wrong).toHaveAttribute("aria-expanded", "false");
+    await expect(items.nth(0).locator(".ledger-right")).toBeHidden();
+    await wrong.click();
+    await expect(wrong).toHaveAttribute("aria-expanded", "true");
+    await expect(items.nth(0).locator(".ledger-right")).toHaveText("Right: It depends on you.");
+    await expect(items.nth(0).locator(".ledger-right mark")).toHaveText("depends on");
+    await wrong.click();
+    await expect(items.nth(0).locator(".ledger-right")).toBeHidden();
+    // Without the right words, the mark is plain, not a button.
+    await expect(items.nth(1).getByRole("button")).toHaveCount(0);
+    await expect(items.nth(1).locator("mark")).toHaveText("in");
+  });
+
   test("the backup is on Settings now: a bad import file shows an error", async ({ page }) => {
     await page.goto("/settings.html");
     await page.locator("#import-file").setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("not json") });

@@ -247,7 +247,7 @@ test("the ledger marks the exact wrong words, only when they are really in the s
     correct_uses: [],
   });
   const marks = Object.fromEntries(getLedger(1).map((row) => [row.pattern, row.exampleMarks]));
-  assert.deepStrictEqual(marks.discuss_about, [{ start: 3, end: 16 }]);
+  assert.deepStrictEqual(marks.discuss_about, [{ start: 3, end: 16, fix: "" }]);
   // Words that are not in the sentence, or never given (older events), mean no mark.
   assert.deepStrictEqual(marks.missing_article, [null]);
   assert.deepStrictEqual(marks.tense_error, [null]);
@@ -255,10 +255,27 @@ test("the ledger marks the exact wrong words, only when they are really in the s
 
 test("wrong words survive an export and an import", () => {
   clear();
-  saveAnalysisEvents(1, { band: "solid B1", mistakes: [{ pattern: "discuss_about", sentence: "We discuss about it.", words: "about" }], correct_uses: [] });
+  saveAnalysisEvents(1, { band: "solid B1", mistakes: [{ pattern: "discuss_about", sentence: "We discuss about it.", words: "discuss about", fix: "discuss" }], correct_uses: [] });
   const file = exportLedger(1);
-  assert.strictEqual(file.events[0].words, "about");
+  assert.strictEqual(file.events[0].words, "discuss about");
+  assert.strictEqual(file.events[0].fix, "discuss");
   clear();
   importLedger(1, file);
-  assert.deepStrictEqual(getLedger(1)[0].exampleMarks, [{ start: 11, end: 16 }]);
+  assert.deepStrictEqual(getLedger(1)[0].exampleMarks, [{ start: 3, end: 16, fix: "discuss" }]);
+});
+
+test("the right words are kept only with real wrong words, and only when they change something", () => {
+  clear();
+  saveTaskEvents(1, "task-1", {
+    mistakes: [
+      { pattern: "wrong_preposition", sentence: "It depends of you.", words: "depends of", fix: " depends on " },
+      { pattern: "missing_article", sentence: "I saw dog.", words: "invented words", fix: "a dog" },
+      { pattern: "tense_error", sentence: "He go home.", words: "go", fix: "go" },
+    ],
+    correct_uses: [],
+  });
+  const marks = Object.fromEntries(getLedger(1).map((row) => [row.pattern, row.exampleMarks[0]]));
+  assert.deepStrictEqual(marks.wrong_preposition, { start: 3, end: 13, fix: "depends on" });
+  assert.strictEqual(marks.missing_article, null);
+  assert.deepStrictEqual(marks.tense_error, { start: 3, end: 5, fix: "" });
 });

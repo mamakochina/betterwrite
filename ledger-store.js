@@ -16,6 +16,7 @@ function rowToEvent(row) {
     source: row.source,
     date: row.date,
     words: row.words || "",
+    fix: row.fix || "",
   };
 }
 
@@ -30,8 +31,18 @@ function cleanWords(words, sentence) {
   return trimmed;
 }
 
+// The AI also gives "fix": the right words that replace the wrong ones. Code keeps it only
+// when the wrong words were kept, it is short and it really changes something; otherwise "".
+function cleanFix(fix, words, sentence) {
+  const kept = cleanWords(words, sentence);
+  if (kept === "" || typeof fix !== "string") return "";
+  const trimmed = fix.trim();
+  if (trimmed === "" || trimmed.length > MAX_WRONG_WORDS || trimmed === kept) return "";
+  return trimmed;
+}
+
 const INSERT_EVENT =
-  "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+  "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date, words, fix) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
 function getEvents(userId) {
   const rows = db.prepare("SELECT * FROM events WHERE user_id = ? ORDER BY id").all(userId);
@@ -82,10 +93,10 @@ function saveAnalysisEvents(userId, analysis) {
     userId, sessionId, analysis.band, date
   );
   for (const mistake of analysis.mistakes) {
-    insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date, cleanWords(mistake.words, mistake.sentence));
+    insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date, cleanWords(mistake.words, mistake.sentence), cleanFix(mistake.fix, mistake.words, mistake.sentence));
   }
   for (const use of corrects) {
-    insert.run(userId, use.pattern, use.sentence, "correct", sessionId, "free_writing", date, "");
+    insert.run(userId, use.pattern, use.sentence, "correct", sessionId, "free_writing", date, "", "");
   }
   return analysis.mistakes.length + corrects.length;
 }
@@ -127,8 +138,8 @@ function saveTaskEvents(userId, taskId, result) {
   const { errors, corrects } = pickTaskEvents(result, patternsWithErrors(userId), earlier);
   const date = new Date().toISOString();
   const insert = db.prepare(INSERT_EVENT);
-  for (const mistake of errors) insert.run(userId, mistake.pattern, mistake.sentence, "error", taskId, "task", date, cleanWords(mistake.words, mistake.sentence));
-  for (const use of corrects) insert.run(userId, use.pattern, use.sentence, "correct", taskId, "task", date, "");
+  for (const mistake of errors) insert.run(userId, mistake.pattern, mistake.sentence, "error", taskId, "task", date, cleanWords(mistake.words, mistake.sentence), cleanFix(mistake.fix, mistake.words, mistake.sentence));
+  for (const use of corrects) insert.run(userId, use.pattern, use.sentence, "correct", taskId, "task", date, "", "");
   return errors.length + corrects.length;
 }
 
@@ -141,7 +152,7 @@ function saveFreeWritingMistakes(userId, sessionId, mistakes) {
   const saved = [];
   for (const mistake of mistakes) {
     if (saved.some((m) => m.pattern === mistake.pattern && m.sentence === mistake.sentence)) continue;
-    insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date, cleanWords(mistake.words, mistake.sentence));
+    insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date, cleanWords(mistake.words, mistake.sentence), cleanFix(mistake.fix, mistake.words, mistake.sentence));
     saved.push(mistake);
   }
   return saved.length;
@@ -155,18 +166,18 @@ function savePracticeEvent(userId, { pattern, sentence, outcome, sessionId }) {
   const event = { pattern, sentence, outcome, sessionId, source: "practice", date: new Date().toISOString() };
   checkEvent(event);
   if (!PATTERN_IDS.includes(pattern)) throw new Error("Unknown pattern: " + pattern);
-  db.prepare(INSERT_EVENT).run(userId, pattern, sentence, outcome, String(sessionId), "practice", event.date, "");
+  db.prepare(INSERT_EVENT).run(userId, pattern, sentence, outcome, String(sessionId), "practice", event.date, "", "");
 }
 
-// Where the wrong words of a saved mistake are inside its sentence: { start, end }, or null
-// when they were never saved (older events) or are not found. The newest error that has
-// words wins.
+// Where the wrong words of a saved mistake are inside its sentence: { start, end, fix }, or
+// null when they were never saved (older events) or are not found. fix is the right words
+// ("" when not known). The newest error that has words wins.
 function wrongSpan(events, pattern, sentence) {
   for (let i = events.length - 1; i >= 0; i--) {
     const e = events[i];
     if (e.pattern !== pattern || e.sentence !== sentence || e.outcome !== "error" || e.words === "") continue;
     const start = sentence.indexOf(e.words);
-    if (start >= 0) return { start, end: start + e.words.length };
+    if (start >= 0) return { start, end: start + e.words.length, fix: e.fix };
   }
   return null;
 }
@@ -250,7 +261,7 @@ function importLedger(userId, data) {
     for (const e of data.events) {
       const values = [userId, e.pattern, e.sentence, e.outcome, String(e.sessionId), e.source, e.date];
       if (exists.get(...values)) continue;
-      insert.run(...values, cleanWords(e.words, e.sentence));
+      insert.run(...values, cleanWords(e.words, e.sentence), cleanFix(e.fix, e.words, e.sentence));
       added++;
     }
     db.exec("COMMIT");

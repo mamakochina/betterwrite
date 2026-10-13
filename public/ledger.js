@@ -77,15 +77,37 @@ function summaryLine(row) {
   return text;
 }
 
-// One of my sentences. With a mark ({ start, end } from the server), only the wrong words
-// are highlighted; without one (older mistakes) the sentence is shown as it is.
+// One of my sentences. With a mark ({ start, end, fix } from the server), only the wrong
+// words are highlighted; without one (older mistakes) the sentence is shown as it is. When the
+// right words (fix) are known, the marked words are a button: it opens the sentence again with
+// the right words in place, marked in green.
 function drawSentence(sentence, mark) {
   const line = document.createElement("li");
   if (!mark || mark.start < 0 || mark.end > sentence.length || mark.start >= mark.end) {
     line.textContent = sentence;
     return line;
   }
-  line.append(sentence.slice(0, mark.start), makeElement("mark", sentence.slice(mark.start, mark.end)), sentence.slice(mark.end));
+  const before = sentence.slice(0, mark.start);
+  const wrong = sentence.slice(mark.start, mark.end);
+  const after = sentence.slice(mark.end);
+  if (!mark.fix) {
+    line.append(before, makeElement("mark", wrong), after);
+    return line;
+  }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ledger-wrong";
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-label", wrong + ": show the right words");
+  button.append(makeElement("mark", wrong));
+  const right = makeElement("p", "", "ledger-right");
+  right.hidden = true;
+  right.append(makeElement("span", "Right: ", "ledger-right-label"), before, makeElement("mark", mark.fix), after);
+  button.addEventListener("click", () => {
+    right.hidden = !right.hidden;
+    button.setAttribute("aria-expanded", String(!right.hidden));
+  });
+  line.append(before, button, after, right);
   return line;
 }
 
@@ -94,6 +116,7 @@ function drawSentence(sentence, mark) {
 function addExamples(card, sentences, marks, label, kind) {
   if (sentences.length === 0) return;
   card.append(makeElement("p", label, "ledger-label"));
+  if (marks.some((mark) => mark && mark.fix)) card.append(makeElement("p", "Tap the underlined words to see the right ones.", "ledger-tap-note"));
   const list = document.createElement("ul");
   list.className = "ledger-examples " + kind;
   sentences.forEach((sentence, i) => list.append(drawSentence(sentence, marks[i])));
