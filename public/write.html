@@ -129,17 +129,32 @@
       <p id="message" role="status"></p>
     </div>
 
-    <section id="result" hidden>
-      <!-- tabindex="-1": the page moves the keyboard here when the result arrives. -->
-      <h2 id="band" tabindex="-1"></h2>
-      <p id="band-evidence"></p>
-      <p id="target-feedback" class="target-feedback" hidden></p>
+    <!-- The result is a "marked page" (script.js, showResult): the band, my writing again with
+         numbered marks on the words that need work, the notes in the order they come in my
+         text, and what worked. -->
+    <section id="result" hidden aria-labelledby="band">
+      <div class="verdict-box band-box">
+        <!-- tabindex="-1": the page moves the keyboard here when the result arrives. -->
+        <h2 id="band" class="verdict-word" tabindex="-1"></h2>
+        <p id="band-evidence"></p>
+        <p id="target-feedback" class="small" hidden></p>
+      </div>
 
-      <h3>Strengths</h3>
-      <ul id="strengths"></ul>
+      <div class="marked-page">
+        <h3 class="label">Your writing, marked</h3>
+        <p id="marked-text" class="marked-text annotated"></p>
+        <p id="marked-note" class="quiet-note" hidden></p>
+      </div>
 
-      <h3>Top issues</h3>
-      <ul id="issues"></ul>
+      <div class="notes" id="notes-part" hidden>
+        <h3 class="label">Notes on your writing</h3>
+        <ol id="issues" class="notes-list"></ol>
+      </div>
+
+      <div class="worked" id="worked-part" hidden>
+        <h3 class="label">What worked</h3>
+        <ul id="strengths" class="worked-list"></ul>
+      </div>
     </section>
     </div>
   </main>

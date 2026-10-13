@@ -824,38 +824,130 @@ input[type="radio"] {
   }
 }
 
-/* The Free write result: the band on a green strip, then strengths and issues. */
-#result #band {
-  display: inline-block;
-  margin: 0 0 8px;
-  padding: 4px 14px;
-  border-radius: 6px;
-  background: var(--g-tint);
-  color: var(--g-strong);
+/* The Free write result is a "marked page": the band on a blue banner (blue = writing; a band
+   is not pass or fail, so never green or pink), my writing again on a white sheet with numbered
+   marks on the words that need work, the notes in the order they come in my text, and what
+   worked. The marks are the same wavy pink underlines and number pills as on Today. */
+/* The result itself is not a card here (the shared card rule above): its parts are the cards. */
+.pg-write #result {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
-#result h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 22px 0 8px;
+.pg-write #result:not([hidden]) {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
 }
-#result h3::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--g-hl);
-}
-#result h3 + #issues { margin-top: 0; }
-#result h3:has(+ #issues)::before { background: var(--p-hl); }
-#result li {
-  margin-bottom: 10px;
-}
-#result strong { text-transform: capitalize; }
+.verdict-box.band-box { background: var(--b-tint); --mark: var(--b-under); }
+#result #band { margin: 0; }
+#result #band:focus-visible { outline: 2px solid var(--pen); outline-offset: 4px; }
+#band-evidence { font-family: var(--text); font-size: 17px; }
 
-.target-feedback {
-  font-family: var(--text);
+/* The marked page: a white sheet with my text on it, read-only. */
+.marked-page,
+.notes,
+.worked {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 18px 28px;
+  min-width: 0;
 }
+.marked-page > .label,
+.notes > .label,
+.worked > .label {
+  --mark: var(--b-under);
+  width: fit-content;
+  margin: 0 0 12px -4px;
+  padding-inline: 4px;
+  font-family: var(--text);
+  font-size: 19px;
+  line-height: 1.25;
+  background: linear-gradient(transparent 56%, var(--mark) 56%, var(--mark) 94%, transparent 94%);
+}
+.notes > .label { --mark: var(--p-under); }
+.worked > .label { --mark: var(--g-under); }
+.marked-text {
+  margin: 0;
+  padding: 0 0 1px;
+  font-family: var(--text);
+  font-size: 21px;
+  line-height: var(--line);
+  overflow-wrap: break-word;
+}
+.marked-text mark.bad { scroll-margin-top: 80px; }
+.marked-page > .quiet-note { margin: 12px 0 0; }
+
+/* The notes: a number that matches the mark in the text, then the plain words. */
+.notes-list {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.note {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  scroll-margin-top: 80px;
+}
+.note:focus-visible { outline: 2px solid var(--pen); outline-offset: 6px; border-radius: 4px; }
+.note-num {
+  grid-row: 1 / span 4;
+  min-width: 1.5em;
+  height: 1.5em;
+  border-radius: 999px;
+  background: var(--p-strong);
+  color: var(--sheet);
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5em;
+  text-align: center;
+}
+.note > :not(.note-num) { grid-column: 2; min-width: 0; margin: 0; }
+.note-title { font-weight: 700; }
+.note-quote { font-family: var(--text); font-size: 17px; }
+.note-quote span {
+  padding-inline: 2px;
+  background: var(--marker-soft);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.note .guided-fix { margin-top: 4px; }
+
+/* What worked: a short green-dotted list. */
+.worked-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.worked-list li { position: relative; padding-left: 20px; }
+.worked-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.6em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--g-strong);
+}
+
+@media (max-width: 560px) {
+  .marked-page,
+  .notes,
+  .worked { padding: 16px 18px; }
+  .marked-text { font-size: 19px; }
+}
+
 
 /* Before you write (Free write): one card, its parts separated by rules.
    The question is the one marked line: it is what the paragraph should answer. */

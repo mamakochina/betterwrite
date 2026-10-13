@@ -56,23 +56,112 @@ function failedCheckText(status, serverText) {
 
 const resultBox = document.getElementById("result");
 
-// Fills a list with one <li> per item. We use textContent (not innerHTML),
-// so text from the AI can never run as code on the page.
-function fillList(listElement, items) {
-  listElement.replaceChildren();
-  for (const item of items) {
-    const li = document.createElement("li");
-    li.append(...item);
-    listElement.append(li);
-  }
-}
-
-// "subject_verb_agreement" -> "subject verb agreement"
+// "subject_verb_agreement" -> "Subject verb agreement"
 function patternLabel(id) {
-  return id.replaceAll("_", " ");
+  const words = id.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-function showResult(analysis) {
+// Finds a quote in the text I checked. A line break in my text counts as a space, as in the
+// server's check. Returns { start, end }, or null if it is not found (the text may have changed).
+function findQuote(text, quote) {
+  const parts = quote.trim().split(/\s+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const match = new RegExp(parts.join("\\s+")).exec(text);
+  return match ? { start: match.index, end: match.index + match[0].length } : null;
+}
+
+// The notes are numbered in the order their words come in my text. A note whose words cannot
+// be found goes last. Each note keeps its place in the AI's list (index), where the most
+// important issue comes first: only the top 2 get a guided fix.
+function orderNotes(issues, text) {
+  const notes = issues.map((issue, index) => ({ issue, index, spot: findQuote(text, issue.quote) }));
+  const found = notes.filter((note) => note.spot).sort((a, b) => a.spot.start - b.spot.start);
+  return [...found, ...notes.filter((note) => !note.spot)];
+}
+
+// Brings a note into view and puts the keyboard on it.
+function goToNote(n) {
+  const note = document.getElementById("note-" + n);
+  if (!note) return;
+  const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  note.scrollIntoView({ block: "center", behavior: lessMotion ? "auto" : "smooth" });
+  note.focus({ preventScroll: true });
+}
+
+// My writing again, read-only, with a numbered mark on each quote. Text nodes only, so the
+// text can never run as code. A quote that overlaps an earlier one gets its note but no mark.
+function drawMarkedText(text, notes) {
+  const box = document.getElementById("marked-text");
+  box.replaceChildren();
+  let position = 0;
+  notes.forEach((note, i) => {
+    if (!note.spot || note.spot.start < position) {
+      note.marked = false;
+      return;
+    }
+    note.marked = true;
+    box.append(text.slice(position, note.spot.start));
+    const mark = document.createElement("mark");
+    mark.className = "bad";
+    mark.dataset.n = i + 1;
+    mark.textContent = text.slice(note.spot.start, note.spot.end);
+    mark.tabIndex = 0;
+    mark.setAttribute("role", "button");
+    mark.setAttribute("aria-label", mark.textContent + ", note " + (i + 1));
+    mark.addEventListener("click", () => goToNote(i + 1));
+    mark.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        goToNote(i + 1);
+      }
+    });
+    box.append(mark);
+    note.mark = mark;
+    position = note.spot.end;
+  });
+  box.append(text.slice(position));
+}
+
+function drawNotes(notes, fixId) {
+  const list = document.getElementById("issues");
+  list.replaceChildren();
+  notes.forEach((note, i) => {
+    const { issue } = note;
+    const li = document.createElement("li");
+    li.className = "note";
+    li.id = "note-" + (i + 1);
+    li.tabIndex = -1;
+    const num = document.createElement("span");
+    num.className = "note-num";
+    num.setAttribute("aria-hidden", "true");
+    num.textContent = i + 1;
+    const title = document.createElement("strong");
+    title.className = "note-title";
+    title.textContent = patternLabel(issue.pattern);
+    const quote = document.createElement("p");
+    quote.className = "note-quote";
+    const words = document.createElement("span");
+    words.textContent = issue.quote;
+    quote.append("In your text: ", words);
+    const why = document.createElement("p");
+    why.textContent = issue.explanation;
+    li.append(num, title, quote, why);
+    // Only the top 2 issues (most important first, from the AI) get a guided fix, and only if
+    // we found the full sentence.
+    if (note.index < 2 && issue.sentence) li.append(guidedFixFor(issue, fixId));
+    // Pointing at a note lights up its words in the text.
+    const light = (on) => note.mark && note.mark.classList.toggle("focus", on);
+    li.addEventListener("mouseenter", () => light(true));
+    li.addEventListener("mouseleave", () => light(false));
+    li.addEventListener("focusin", () => light(true));
+    li.addEventListener("focusout", () => light(false));
+    list.append(li);
+  });
+  document.getElementById("notes-part").hidden = notes.length === 0;
+}
+
+// text = the writing that was checked (the box may have changed since).
+function showResult(analysis, text) {
   document.getElementById("band").textContent = analysis.band;
   document.getElementById("band-evidence").textContent = analysis.band_evidence;
 
@@ -81,24 +170,28 @@ function showResult(analysis) {
   targetFeedback.textContent = analysis.target_feedback || "";
   targetFeedback.hidden = !analysis.target_feedback;
 
-  fillList(document.getElementById("strengths"), analysis.strengths.map((s) => [s]));
-
   // One id for this feedback screen: all guided-fix attempts on it count as one practice session.
   const fixId = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random();
 
-  fillList(
-    document.getElementById("issues"),
-    analysis.issues.map((issue, index) => {
-      const label = document.createElement("strong");
-      label.textContent = patternLabel(issue.pattern) + ": ";
-      const quote = document.createElement("em");
-      quote.textContent = "“" + issue.quote + "”";
-      const parts = [label, quote, " — " + issue.explanation];
-      // Only the top 2 issues get a guided fix (and only if we found the full sentence).
-      if (index < 2 && issue.sentence) parts.push(guidedFixFor(issue, fixId));
-      return parts;
-    })
-  );
+  const notes = orderNotes(analysis.issues, text);
+  drawMarkedText(text, notes);
+  drawNotes(notes, fixId);
+
+  // Nothing marked: say why, so an unmarked page is not a mystery.
+  const markedNote = document.getElementById("marked-note");
+  const marks = notes.filter((note) => note.marked).length;
+  markedNote.hidden = marks > 0;
+  markedNote.textContent = notes.length === 0
+    ? "No problems stood out in this text, so nothing is marked."
+    : "The notes below could not be placed on your text.";
+
+  const strengths = document.getElementById("strengths");
+  strengths.replaceChildren(...analysis.strengths.map((s) => {
+    const li = document.createElement("li");
+    li.textContent = s;
+    return li;
+  }));
+  document.getElementById("worked-part").hidden = analysis.strengths.length === 0;
 
   resultBox.hidden = false;
 }
@@ -106,6 +199,7 @@ function showResult(analysis) {
 // When Submit is clicked: check the length, then ask the server to analyze the essay.
 submitButton.addEventListener("click", async function () {
   const count = countWords(essayBox.value);
+  const checkedText = essayBox.value; // the result marks this text, even if I type while I wait
 
   if (count < MIN_WORDS) {
     showMessage("Write something first.");
@@ -130,7 +224,7 @@ submitButton.addEventListener("click", async function () {
     response = await fetch("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: essayBox.value }),
+      body: JSON.stringify({ text: checkedText }),
     });
     // The reply might not be JSON (for example if something broke in between).
     data = await response.json().catch(() => ({}));
@@ -143,7 +237,7 @@ submitButton.addEventListener("click", async function () {
   submitButton.disabled = budgetWatch.paused;
 
   if (response && response.ok && data.band) {
-    showResult(data);
+    showResult(data, checkedText);
     showResultInView();
   } else if (response) {
     // A reply without a band is as broken as an error status.

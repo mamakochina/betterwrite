@@ -303,6 +303,111 @@ test("an empty box: a hint in the panel that goes as soon as I type", async ({ p
   await expect(page.locator("#message")).toBeEmpty();
 });
 
+// ---- The result: a marked page ----
+
+const MARKED_TEXT = "Many people discuss about it every day, but the managers say Government should act soon.\nIn my opinion remote work give people more freedom.";
+const MARKED_ANALYSIS = {
+  band: "solid B2",
+  band_evidence: "Clear points and good linking, with a few small slips.",
+  target_feedback: "To move from solid B2 toward C1, vary your sentence openings.",
+  strengths: ["Clear linking words", "A logical order of ideas"],
+  // The AI lists the most important issue first; the page numbers them in the order of my text.
+  issues: [
+    { pattern: "subject_verb_agreement", quote: "remote work give people", explanation: "Work is singular, so use gives.", sentence: "In my opinion remote work give people more freedom." },
+    { pattern: "discuss_about", quote: "discuss about it", explanation: "Discuss needs no about.", sentence: "Many people discuss about it every day, but the managers say Government should act soon." },
+    { pattern: "missing_article", quote: "Government should act", explanation: "Add the before Government.", sentence: "Many people discuss about it every day, but the managers say Government should act soon." },
+  ],
+};
+
+async function checkWriting(page, analysis, text = MARKED_TEXT) {
+  await setUp(page);
+  await page.route("**/api/analyze", (route) => route.fulfill({ json: analysis }));
+  await page.goto("/write.html");
+  await page.locator("#essay").fill(text);
+  await page.locator("#submit").click();
+  await expect(page.locator("#band")).toHaveText(analysis.band);
+}
+
+test("the result is a marked page: the banner, my text with numbered marks, notes in text order, what worked", async ({ page }) => {
+  await checkWriting(page, MARKED_ANALYSIS);
+  await expect(page.locator("#band-evidence")).toHaveText(MARKED_ANALYSIS.band_evidence);
+  await expect(page.locator("#target-feedback")).toContainText("toward C1");
+
+  // My writing again, line break kept, a numbered mark on each quote, numbered by place in the text.
+  const marks = page.locator("#marked-text mark");
+  await expect(marks).toHaveCount(3);
+  await expect(marks.nth(0)).toHaveText("discuss about it");
+  await expect(marks.nth(0)).toHaveAttribute("data-n", "1");
+  await expect(marks.nth(1)).toHaveText("Government should act");
+  await expect(marks.nth(2)).toHaveText("remote work give people");
+  await expect(marks.nth(2)).toHaveAttribute("data-n", "3");
+  expect(await page.locator("#marked-text").evaluate((el) => el.textContent)).toBe(MARKED_TEXT);
+  await expect(page.locator("#marked-note")).toBeHidden();
+
+  // The notes follow the same numbers and order.
+  const notes = page.locator("#issues > li");
+  await expect(notes).toHaveCount(3);
+  await expect(notes.nth(0)).toContainText("Discuss about");
+  await expect(notes.nth(0)).toContainText("Discuss needs no about.");
+  await expect(notes.nth(2)).toContainText("Subject verb agreement");
+  // Only the two most important issues (first in the AI's list) get a guided fix.
+  await expect(page.locator("#issues .guided-fix")).toHaveCount(2);
+  await expect(notes.nth(2).locator(".guided-fix")).toHaveCount(1); // "remote work", the AI's number 1
+  await expect(notes.nth(1).locator(".guided-fix")).toHaveCount(0); // "Government", the AI's number 3
+
+  await expect(page.locator("#strengths li")).toHaveCount(2);
+  await expect(page.locator("#band-evidence")).toBeVisible();
+});
+
+test("a mark is a button: Enter jumps to its note, and pointing at a note lights up its words", async ({ page }) => {
+  await checkWriting(page, MARKED_ANALYSIS);
+  const mark = page.locator("#marked-text mark").nth(1);
+  await expect(mark).toHaveAttribute("role", "button");
+  await expect(mark).toHaveAttribute("aria-label", "Government should act, note 2");
+  await mark.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#note-2")).toBeFocused();
+  await expect(mark).toHaveClass(/focus/); // the note has the keyboard, so its words are lit
+  await page.locator("#note-3").hover();
+  await expect(page.locator("#marked-text mark").nth(2)).toHaveClass(/focus/);
+});
+
+test("a result with no issues says nothing is marked; strengths are optional", async ({ page }) => {
+  await checkWriting(page, { ...MARKED_ANALYSIS, issues: [], strengths: [] });
+  await expect(page.locator("#marked-text mark")).toHaveCount(0);
+  await expect(page.locator("#marked-note")).toHaveText("No problems stood out in this text, so nothing is marked.");
+  await expect(page.locator("#notes-part")).toBeHidden();
+  await expect(page.locator("#worked-part")).toBeHidden();
+});
+
+test("a quote that is not in the text still gets its note, last, with a calm line", async ({ page }) => {
+  await checkWriting(page, {
+    ...MARKED_ANALYSIS,
+    issues: [{ pattern: "missing_article", quote: "A sentence that is not here", explanation: "Add the.", sentence: "" }],
+  });
+  await expect(page.locator("#marked-text mark")).toHaveCount(0);
+  await expect(page.locator("#marked-note")).toHaveText("The notes below could not be placed on your text.");
+  await expect(page.locator("#issues > li")).toHaveCount(1);
+});
+
+test("the marked copy is the text that was checked, even if I type while I wait", async ({ page }) => {
+  await setUp(page);
+  let answer;
+  const answered = new Promise((resolve) => (answer = resolve));
+  await page.route("**/api/analyze", async (route) => {
+    await answered;
+    await route.fulfill({ json: MARKED_ANALYSIS });
+  });
+  await page.goto("/write.html");
+  await page.locator("#essay").fill(MARKED_TEXT);
+  await page.locator("#submit").click();
+  await page.locator("#essay").pressSequentially(" Extra words.");
+  answer();
+  await expect(page.locator("#band")).toHaveText("solid B2");
+  await expect(page.locator("#marked-text")).not.toContainText("Extra words.");
+  await expect(page.locator("#marked-text mark")).toHaveCount(3);
+});
+
 // Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare.
 for (const scheme of ["light", "dark"]) {
   test.describe(scheme + " screenshots", () => {
@@ -316,6 +421,14 @@ for (const scheme of ["light", "dark"]) {
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: "e2e-output/free-write-" + scheme + "-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
       await expect(page).toHaveScreenshot("free-write-" + scheme + ".png", { fullPage: true });
+    });
+
+    test("the marked page result", async ({ page }, testInfo) => {
+      await checkWriting(page, MARKED_ANALYSIS);
+      await page.evaluate(() => document.fonts.ready);
+      const result = page.locator("#result");
+      await page.screenshot({ path: "e2e-output/free-write-result-" + scheme + "-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+      await expect(result).toHaveScreenshot("free-write-result-" + scheme + ".png");
     });
   });
 }
