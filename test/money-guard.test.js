@@ -140,7 +140,7 @@ test("budget: the routes' daily-limit check also refuses once the budget is used
 });
 
 test("budget: the number comes from config.js; only a fake-AI test server may set another one", () => {
-  assert.strictEqual(MONTHLY_BUDGET_USD, 6);
+  assert.strictEqual(MONTHLY_BUDGET_USD, 30);
   assert.strictEqual(monthlyBudget(), MONTHLY_BUDGET_USD);
   process.env.BETTERWRITE_BUDGET_USD = "0";
   try {
@@ -177,7 +177,7 @@ for (const [name, call] of Object.entries(AI_CALL_SITES)) {
     try {
       await assert.rejects(call(), (error) => {
         assert.strictEqual(error.status, 429);
-        assert.match(error.message, /This month's AI budget of \$6\.00 is used/);
+        assert.ok(error.message.startsWith("This month's AI budget of $" + MONTHLY_BUDGET_USD.toFixed(2) + " is used"), error.message);
         return true;
       });
       // Nothing new was logged: no call went out.

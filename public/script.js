@@ -176,6 +176,9 @@ function showResult(analysis, text) {
   targetFeedback.textContent = analysis.target_feedback || "";
   targetFeedback.hidden = !analysis.target_feedback;
 
+  // The server sent the saved result of the same text (no AI call): say so.
+  document.getElementById("reused-note").hidden = !analysis.reused;
+
   // One id for this feedback screen: all guided-fix attempts on it count as one practice session.
   const fixId = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random();
 

@@ -14,7 +14,7 @@ const { handlePracticeRoute } = require("./practice-routes");
 
 const { handleWarmup } = require("./warmup-routes");
 const warmupAi = require("./warmup-ai");
-const { saveAnalysisEvents, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger } = require("./ledger-store");
+const { saveAnalysisEvents, getLastAnalysis, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger } = require("./ledger-store");
 const { makeBlueprint } = require("./blueprint");
 const { writeTopic } = require("./blueprint-ai");
 const { makeProgress } = require("./progress");
@@ -25,6 +25,7 @@ const { handleTodayRoute } = require("./today-routes");
 const { handleWordBankRoute } = require("./word-bank-routes");
 const { handleFreeWriteRoute } = require("./free-write-routes");
 const { checkDailyLimit, costSummary } = require("./cost-guard");
+const { squash } = require("./validate");
 const { resetUserData } = require("./reset");
 const { checkPlacement, checkLevel } = require("./level-ai");
 const { handleLevelRoute } = require("./level-routes");
@@ -96,10 +97,17 @@ async function handleAnalyze(request, response) {
     if (typeof body.text !== "string") {
       throw new AnalysisError("Send the essay as { \"text\": \"...\" }.", 400);
     }
+    // The same text as my newest check (spaces and line breaks aside) gets that result back:
+    // no AI call, no check used, and nothing saved again. So the same text always gets the same band.
+    const last = getLastAnalysis(USER_ID);
+    if (last && squash(body.text) === squash(last.text)) {
+      sendJson(response, 200, { ...last.result, reused: true });
+      return;
+    }
     checkDailyLimit(USER_ID); // an essay analysis counts as a check
     const { analysis } = await ai.analyze(body.text); // user_id 1 until we add login
     try {
-      saveAnalysisEvents(USER_ID, analysis);
+      saveAnalysisEvents(USER_ID, analysis, body.text);
     } catch (error) {
       // The analysis worked, so still show it even if saving to the ledger failed.
       console.error("Could not save ledger events:", error);

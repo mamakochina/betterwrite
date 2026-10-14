@@ -486,3 +486,24 @@ for (const scheme of ["light", "dark"]) {
     });
   });
 }
+
+test("the same text again: the saved result with a quiet note; a new check hides the note", async ({ page }) => {
+  await setUp(page);
+  let reused = false;
+  await page.route("**/api/analyze", (route) => route.fulfill({ json: reused ? { ...ANALYSIS, reused: true } : ANALYSIS }));
+  await page.goto("/write.html");
+  await page.locator("#essay").fill("Working from home has changed how teams talk.");
+  await page.locator("#submit").click();
+  await expect(page.locator("#band")).toHaveText(ANALYSIS.band);
+  await expect(page.locator("#reused-note")).toBeHidden();
+
+  reused = true;
+  await page.locator("#submit").click();
+  await expect(page.locator("#reused-note")).toBeVisible();
+  await expect(page.locator("#reused-note")).toHaveText("This is the same text as your last check, so here is that result again. No new check was used.");
+
+  reused = false;
+  await page.locator("#essay").fill("Working from home has changed how our teams talk.");
+  await page.locator("#submit").click();
+  await expect(page.locator("#reused-note")).toBeHidden();
+});

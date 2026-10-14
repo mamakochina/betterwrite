@@ -82,15 +82,16 @@ function pickCorrectUses(analysis, earlierErrorPatterns) {
 // Called after each analysis. Every tagged mistake becomes one "error" event, and every
 // kept correct use (see pickCorrectUses) one "correct" event.
 // The whole essay is one session, and an essay is free writing.
-// The band is saved too (one "analyses" row), so the progress page can show it over time.
+// The band is saved too (one "analyses" row), so the progress page can show it over time,
+// with the checked text and the whole answer, so the same text gets this result back.
 // Returns the number of events saved.
-function saveAnalysisEvents(userId, analysis) {
+function saveAnalysisEvents(userId, analysis, text = "") {
   const sessionId = crypto.randomUUID();
   const date = new Date().toISOString();
   const corrects = pickCorrectUses(analysis, patternsWithErrors(userId));
   const insert = db.prepare(INSERT_EVENT);
-  db.prepare("INSERT INTO analyses (user_id, session_id, band, date) VALUES (?, ?, ?, ?)").run(
-    userId, sessionId, analysis.band, date
+  db.prepare("INSERT INTO analyses (user_id, session_id, band, date, text, result) VALUES (?, ?, ?, ?, ?, ?)").run(
+    userId, sessionId, analysis.band, date, text, JSON.stringify(analysis)
   );
   for (const mistake of analysis.mistakes) {
     insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date, cleanWords(mistake.words, mistake.sentence), cleanFix(mistake.fix, mistake.words, mistake.sentence));
@@ -198,6 +199,14 @@ function getLedger(userId) {
   }));
 }
 
+// The newest Free write analysis with its text: { text, result }, or null when there is none
+// (or it was saved before the text was kept).
+function getLastAnalysis(userId) {
+  const row = db.prepare("SELECT text, result FROM analyses WHERE user_id = ? ORDER BY id DESC LIMIT 1").get(userId);
+  if (!row || !row.text || !row.result) return null;
+  return { text: row.text, result: JSON.parse(row.result) };
+}
+
 // Saved analyses, oldest first, for the progress page and the export.
 function getAnalyses(userId) {
   return db
@@ -272,4 +281,4 @@ function importLedger(userId, data) {
   return { added, skipped: data.events.length - added };
 }
 
-module.exports = { getEvents, saveAnalysisEvents, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger };
+module.exports = { getEvents, saveAnalysisEvents, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, countAnalyses, exportLedger, importLedger };

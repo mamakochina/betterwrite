@@ -31,7 +31,7 @@ function analysis(band, patterns) {
 async function submitEssay(band, patterns) {
   nextAnalysis = analysis(band, patterns);
   analysisCount++;
-  const response = await fetch(base + "/api/analyze", { method: "POST", body: JSON.stringify({ text: "essay" }) });
+  const response = await fetch(base + "/api/analyze", { method: "POST", body: JSON.stringify({ text: "essay " + analysisCount }) }); // a new text each time, or the saved result comes back
   assert.strictEqual(response.status, 200);
 }
 
@@ -137,4 +137,36 @@ test("the pages are served", async () => {
   assert.match(writing, /id="before"/);
   const progressPage = await fetch(base + "/progress.html");
   assert.strictEqual(progressPage.status, 200);
+});
+
+test("the same text as the last check gets the saved result back, with no AI call and nothing saved again", async () => {
+  let calls = 0;
+  const saved = ai.analyze;
+  ai.analyze = async () => {
+    calls++;
+    return { analysis: analysis(calls === 1 ? "solid B2" : "low B2", ["missing_article"]), costUsd: 0 };
+  };
+  const send = async (text) => (await fetch(base + "/api/analyze", { method: "POST", body: JSON.stringify({ text }) })).json();
+  try {
+    const before = (await getJson("/api/progress")).bands.length;
+    const first = await send("My paragraph about libraries.");
+    assert.strictEqual(first.band, "solid B2");
+    assert.strictEqual(first.reused, undefined);
+
+    // Same words, other spaces and line breaks: the saved result, marked as reused.
+    const again = await send("  My paragraph\nabout   libraries. ");
+    assert.strictEqual(calls, 1);
+    assert.strictEqual(again.band, "solid B2");
+    assert.strictEqual(again.reused, true);
+    assert.deepStrictEqual(again.mistakes, first.mistakes);
+    assert.strictEqual((await getJson("/api/progress")).bands.length, before + 1, "no second band saved");
+
+    // A changed text is checked again.
+    const changed = await send("My paragraph about public libraries.");
+    assert.strictEqual(calls, 2);
+    assert.strictEqual(changed.band, "low B2");
+    assert.strictEqual(changed.reused, undefined);
+  } finally {
+    ai.analyze = saved;
+  }
 });

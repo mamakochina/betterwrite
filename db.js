@@ -86,6 +86,14 @@ db.exec(`
     date       TEXT NOT NULL
   )
 `);
+// "text" and "result" of a Free write analysis = the checked writing and the whole answer
+// (JSON), so the same text sent again gets the same result back without an AI call.
+// Empty for analyses saved before these columns existed. Added to an older database here.
+for (const column of ["text", "result"]) {
+  if (!db.prepare("PRAGMA table_info(analyses)").all().some((c) => c.name === column)) {
+    db.exec("ALTER TABLE analyses ADD COLUMN " + column + " TEXT NOT NULL DEFAULT ''");
+  }
+}
 
 // The profile: the level I want to reach and what I write for. One row per user.
 // No row yet = first launch, so the app shows the setup screen.

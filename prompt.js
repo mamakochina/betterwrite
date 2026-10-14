@@ -3,7 +3,6 @@
 const { BANDS } = require("./config");
 const { PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { languageRules } = require("./reader-level");
-const { BAND_GUIDE } = require("./band-guide");
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
 const correctUseList = PATTERNS.filter((p) => p.correctUse).map((p) => "- " + p.id + ": " + p.correctUse).join("\n");
@@ -34,8 +33,6 @@ ${patternList}
 
 Patterns that can be tagged as correct uses (use only these ids in correct_uses):
 ${correctUseList}
-
-${BAND_GUIDE}
 
 Hard rules:
 1. Quotes must be copied from the essay exactly, character for character. Never change, shorten or fix them. A "quote" is the smallest span that shows the problem. A "sentence" is the full sentence.
