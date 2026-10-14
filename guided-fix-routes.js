@@ -4,6 +4,7 @@
 const { getHint, judgeAttempt, GuidedFixError } = require("./guided-fix");
 const { savePracticeEvent } = require("./ledger-store");
 const { PATTERN_IDS } = require("./patterns");
+const { getProfile } = require("./profile"); // my target level sets the English of the hints
 
 const USER_ID = 1; // the only user until we add login
 
@@ -27,13 +28,14 @@ async function hint(body, ai) {
   const issue = readIssueFields(body);
   issue.quote = typeof body.quote === "string" ? body.quote.slice(0, 300) : "";
   issue.explanation = typeof body.explanation === "string" ? body.explanation.slice(0, 500) : "";
+  issue.level = getProfile(USER_ID);
   return getHint(ai.askModel, issue, body.rung);
 }
 
 async function attempt(body, ai) {
   const { pattern, sentence } = readIssueFields(body);
   if (!isText(body.fixId, 64)) throw new GuidedFixError("fixId is missing.", 400);
-  const result = await judgeAttempt(ai.askModel, { pattern, sentence, attempt: body.attempt });
+  const result = await judgeAttempt(ai.askModel, { pattern, sentence, attempt: body.attempt, level: getProfile(USER_ID) });
   // The AI only labels the attempt. Code saves it as a practice event.
   savePracticeEvent(USER_ID, { pattern, sentence: body.attempt.trim(), outcome: result.outcome, sessionId: body.fixId });
   return result;

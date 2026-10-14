@@ -5,7 +5,8 @@
 // - validateTaskCheck() returns a list of problems. Any problem rejects the whole answer
 //   (it would make the verdict wrong or unreadable). An empty list means the answer is valid.
 // - tidyTaskCheck() fixes smaller problems instead of rejecting: it removes an example that
-//   shares content words with my writing, a broken "correct" of an other issue, and drops a
+//   shares content words with my writing (beyond the one key word of the slip), a broken
+//   "correct" of an other issue, and drops a
 //   broken C1 version. The rest of the
 //   check is still shown. It returns what it removed, so the server can log why.
 const { squash, isNonEmptyString } = require("./validate");
@@ -60,6 +61,18 @@ function contentWords(text) {
 function sharedContentWords(example, writing) {
   const mine = contentWords(writing);
   return [...contentWords(example)].filter((w) => mine.has(w));
+}
+
+// The content words an example shares with my writing that it may NOT share. An example may
+// keep ONE word of the slip itself, so it can show the right pattern: for "a ban of cars" the
+// example "The new ban on phones starts in May." keeps "ban". That word must be in a short quote
+// (one slip, at most MAX_PINPOINT_WORDS words); any second shared word, or a word from the rest
+// of my writing, means the example is about my topic again.
+function sharedTooMuch(example, writing, quote) {
+  const shared = sharedContentWords(example, writing);
+  const quoteWords = typeof quote === "string" && quote.trim().split(/\s+/).length <= MAX_PINPOINT_WORDS ? contentWords(quote) : new Set();
+  if (shared.length === 1 && quoteWords.has(shared[0])) return [];
+  return shared;
 }
 
 // Adds a problem when "value" is not a non-empty piece of my writing.
@@ -165,7 +178,8 @@ function validateC1Version(c1, text) {
 // Fixes the small things in a valid answer, in place. Returns a list of notes saying what was
 // removed and why (empty when nothing was). Run it after validateTaskCheck().
 // - "met" verdicts keep no how_to_fix or example.
-// - An example that shares content words with my writing is removed (it must be on another topic).
+// - An example that shares content words with my writing is removed (it must be on another topic),
+//   except the one key word of a short quote (sharedTooMuch()).
 // - An other issue's "correct" (the right words, shown when I ask) is kept only when it is short
 //   and really different from the quote; otherwise it becomes "" and the page shows no button.
 // - An other issue about the same words as a short "not yet" quote is dropped: one slip is one
@@ -175,11 +189,12 @@ function validateC1Version(c1, text) {
 //   version's "why") is swapped for plain words (plain-words.js).
 // - Phrase uses are kept only for the word bank phrases code sent (bankPhrases), and the word
 //   upgrade only when its "from" is in my writing (missing lists become empty).
-function tidyTaskCheck(result, text, bankPhrases = []) {
+// level = my target level: which grammar words are too hard for me (plain-words.js).
+function tidyTaskCheck(result, text, bankPhrases = [], level) {
   const notes = [];
-  const clearExample = (entry, label) => {
+  const clearExample = (entry, label, quote) => {
     if (!isNonEmptyString(entry.example)) return;
-    const shared = sharedContentWords(entry.example, text);
+    const shared = sharedTooMuch(entry.example, text, quote);
     if (shared.length > 0) {
       notes.push(label + ": example removed, it shares words with the writing: " + shared.join(", "));
       entry.example = "";
@@ -191,7 +206,7 @@ function tidyTaskCheck(result, text, bankPhrases = []) {
       v.how_to_fix = "";
       v.example = "";
     } else {
-      clearExample(v, "verdicts[" + i + "]");
+      clearExample(v, "verdicts[" + i + "]", v.evidence);
     }
   });
   result.other_issues = result.other_issues.filter((issue, i) => {
@@ -200,7 +215,7 @@ function tidyTaskCheck(result, text, bankPhrases = []) {
     return !same;
   });
   result.other_issues.forEach((issue, i) => {
-    clearExample(issue, "other_issues[" + i + "]");
+    clearExample(issue, "other_issues[" + i + "]", issue.quote);
     issue.correct = tidyCorrect(issue, notes, "other_issues[" + i + "]");
   });
 
@@ -210,16 +225,16 @@ function tidyTaskCheck(result, text, bankPhrases = []) {
     result.c1_version = null;
   }
 
-  plainTexts(result, text, notes);
+  plainTexts(result, text, notes, level);
   result.phrase_uses = tidyPhraseUses(result.phrase_uses, bankPhrases, notes);
   result.word_upgrade = tidyWordUpgrade(result.word_upgrade, text, notes);
   return notes;
 }
 
-// Swaps the grammar words in every text I read for plain words, in place.
-function plainTexts(result, text, notes) {
+// Swaps the grammar words that are too hard for my level, in every text I read, in place.
+function plainTexts(result, text, notes, level) {
   const tidy = (entry, field, label) => {
-    const { text: plain, swapped } = plainWords(entry[field], text);
+    const { text: plain, swapped } = plainWords(entry[field], text, level);
     if (swapped.length === 0) return;
     notes.push(label + "." + field + ": grammar words swapped for plain words: " + swapped.join(", "));
     entry[field] = plain;

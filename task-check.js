@@ -12,6 +12,7 @@ const { isTaskPass, fillTask, wordCountNote } = require("./ladder");
 const { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema } = require("./task-prompt");
 const { validateTaskCheck, tidyTaskCheck } = require("./task-validate");
 const { findSmallThings } = require("./small-things");
+const { getProfile } = require("./profile");
 
 // A safety and cost cap only. The real word limits are per stage and only give a quiet note.
 const MAX_TASK_WORDS = 600;
@@ -28,7 +29,8 @@ function callTheApi(params) {
 
 // Everything the API needs for one check. The system prompt is one block marked for
 // caching: the second try of the same skill reads it back from the cache at a tenth of the price.
-function buildRequest(curriculum, skill, taskText, text, phrases = []) {
+// level = my target level (or my profile): the English the feedback is written in.
+function buildRequest(curriculum, skill, taskText, text, phrases = [], level) {
   const stage = curriculum.stages.find((s) => s.stage === skill.stage);
   return {
     model: TASK_MODEL,
@@ -36,7 +38,7 @@ function buildRequest(curriculum, skill, taskText, text, phrases = []) {
     // If the model declines a request, the API retries it on another model.
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    system: [{ type: "text", text: buildTaskSystemPrompt(curriculum, skill, stage), cache_control: { type: "ephemeral" } }],
+    system: [{ type: "text", text: buildTaskSystemPrompt(curriculum, skill, stage, level), cache_control: { type: "ephemeral" } }],
     output_config: {
       effort: TASK_EFFORT,
       format: { type: "json_schema", schema: buildTaskSchema(skill) },
@@ -45,8 +47,9 @@ function buildRequest(curriculum, skill, taskText, text, phrases = []) {
   };
 }
 
-// Checks one try. input = { curriculum, skill, topic, text, phrases?, userId?, purpose? }.
+// Checks one try. input = { curriculum, skill, topic, text, phrases?, userId?, purpose?, level? }.
 // phrases = my saved word bank phrases that code found in the text (the AI says how each is used).
+// level = my target level; when not given, it comes from my profile (reader-level.js).
 // Returns { result, passed, wordNote, costUsd, cacheReadTokens }:
 // - result: the AI's checked answer (verdicts, on_topic, other_issues, mistakes, correct_uses,
 //   phrase_uses, word_upgrade, summary, c1_version), plus small_things (found by code in small-things.js)
@@ -55,6 +58,7 @@ function buildRequest(curriculum, skill, taskText, text, phrases = []) {
 // - wordNote: a quiet note when the length is outside the stage's limits, otherwise null
 async function checkTask(input, createMessage = callTheApi) {
   const { curriculum, skill, topic, text, phrases = [], userId = 1, purpose = "task_check" } = input;
+  const level = input.level || getProfile(userId);
 
   // Never call the AI for empty text (cost guard).
   const words = typeof text === "string" ? countWords(text) : 0;
@@ -63,7 +67,7 @@ async function checkTask(input, createMessage = callTheApi) {
     throw new AnalysisError("That is too long for a task: " + words + " words. Keep it under " + MAX_TASK_WORDS + ".", 400);
   }
 
-  const request = buildRequest(curriculum, skill, fillTask(skill, topic), text, phrases);
+  const request = buildRequest(curriculum, skill, fillTask(skill, topic), text, phrases, level);
 
   let response;
   try {
@@ -118,7 +122,7 @@ async function checkTask(input, createMessage = callTheApi) {
 
   // Smaller problems are fixed instead of rejected: an example that uses my own words is
   // removed, and a broken C1 version is dropped. The rest of the check is still good.
-  const notes = tidyTaskCheck(result, text, phrases);
+  const notes = tidyTaskCheck(result, text, phrases, level);
   if (notes.length > 0) console.error("AI answer tidied:", notes);
   result.small_things = findSmallThings(text);
 

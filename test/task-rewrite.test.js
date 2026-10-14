@@ -32,6 +32,14 @@ test("sends the first version, the C1 version, the changes and the rewrite; retu
   }
 });
 
+test("the feedback is written for my level (language rules in the prompt)", async () => {
+  const { askModel, calls } = fake({ good: "Good.", fix: "" });
+  await getRewriteFeedback(askModel, { ...item, level: "B1" });
+  assert.ok(calls[0].system.includes("reads your words at about A2"));
+  await getRewriteFeedback(askModel, item);
+  assert.ok(calls[1].system.includes("reads your words at about B2"), "no level: target C1");
+});
+
 test("an empty 'fix' means nothing important is left", async () => {
   const { askModel } = fake({ good: "All the changes are in.", fix: "" });
   assert.deepStrictEqual(await getRewriteFeedback(askModel, item), { good: "All the changes are in.", fix: "" });

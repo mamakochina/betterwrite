@@ -7,6 +7,7 @@
 const { PATTERNS, PATTERN_IDS } = require("./patterns");
 const { BANDS } = require("./config");
 const { placementSkills } = require("./placement");
+const { languageRules } = require("./reader-level");
 
 const MAX_LEVEL_EVIDENCE = 4; // quotes that show the band
 const MIN_LEVEL_EVIDENCE = 2;
@@ -15,8 +16,8 @@ const MAX_MISSING = 3; // what is still missing for C1
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
 
 const PLAIN_WORDS = `How to talk to the learner (every reason, point, missing item and summary):
-- Plain, everyday words that a B1 reader knows. Talk to the learner as "you".
-- No grammar jargon. If a term is really needed, explain it in the same sentence.
+- Be precise. Quote the learner's exact words in single quotes ('...') and name exactly what they do or what is wrong with them. Never an empty judgement ("unclear", "awkward", "good vocabulary", "could be better") and never advice that fits any text ("use more linking words", "check your grammar"). If a sentence you wrote would also fit someone else's writing, it is too general.
+- Talk to the learner as "you". Write every text the learner reads by the rules in <language> at the end.
 - Never write a mistake tag id (like "other" or "missing_article") in any text the learner reads.
 - Never rewrite the learner's sentences or give replacement wording for them.`;
 
@@ -39,11 +40,11 @@ Return:
   - id: the skill's id.
   - shown: "yes" only if the paragraph clearly does what the skill's checklist describes, at C1, at least once, and the words that show it are correct English. "no" otherwise. When in doubt, "no": a "yes" lets the learner skip the full lesson for that skill, so it must be earned. A skill can be shown in one or two sentences of the paragraph; the checklist's parts about length or the number of sentences do not apply here.
   - evidence: for "yes", an exact quote from the paragraph: the smallest span that shows the skill. For "no", an empty string.
-  - reason: ONE sentence of at most 20 words. For "yes", what the quote does well. For "no", what was missing (or what was not yet right).
+  - reason: ONE sentence of at most 20 words. For "yes", what the quoted words do that shows the skill. For "no", exactly what the paragraph lacks for this skill, or which words get it not yet right (quote them).
 - band: the starting band of this paragraph (see the band list).
-- band_reason: one or two sentences (at most 40 words) saying why, in plain words.
+- band_reason: one or two sentences (at most 40 words) saying why, quoting the words that show it.
 - mistakes: EVERY mistake you can tag, each with its tag, the full sentence it appears in, and "words": the exact wrong words inside that sentence, copied character for character (the smallest span that is wrong, at most 8 words; for a missing word, the words around the gap; empty only if you cannot point to it), and "fix": the right words that replace "words" in that sentence (only those words corrected, at most 8 words, so the sentence reads correctly when "fix" is put in place of "words"; empty when "words" is empty). Leave out a missing capital at the start, spacing and a missing full stop at the end.
-- summary: ONE short sentence on what the paragraph already does well at C1 and where to start.
+- summary: ONE short sentence naming what the paragraph already does well at C1 (quote it) and the first skill to work on.
 
 ${BAND_LIST}
 
@@ -65,13 +66,15 @@ function skillList(curriculum) {
     .join("\n\n");
 }
 
-function buildPlacementSystemPrompt(curriculum) {
+// level = my target level (or my profile): the English the answer is written in (reader-level.js).
+function buildPlacementSystemPrompt(curriculum, level) {
   return (
     PLACEMENT_INSTRUCTIONS +
     "\n\n<level>\nLevel: " + curriculum.level +
     "\nAccuracy at C1: " + curriculum.accuracy +
     "\n</level>" +
-    "\n\n<skills>\n" + skillList(curriculum) + "\n</skills>"
+    "\n\n<skills>\n" + skillList(curriculum) + "\n</skills>" +
+    "\n\n" + languageRules(level)
   );
 }
 
@@ -128,13 +131,13 @@ ${PLAIN_WORDS}
 
 Return:
 - band: the band of this essay (see the band list). An essay that does not really answer the question cannot be C1, however good its English.
-- band_reason: one or two sentences (at most 40 words) saying why, in plain words.
+- band_reason: one or two sentences (at most 40 words) saying why, naming the main strength and the main limit.
 - evidence: ${MIN_LEVEL_EVIDENCE} to ${MAX_LEVEL_EVIDENCE} quotes that show the band, the strongest proof first. Use both what works and what holds the essay back. Each with:
   - quote: an exact quote from the essay (the smallest span that shows the point).
-  - point: ONE sentence of at most 25 words: what this quote shows about the level.
+  - point: ONE sentence of at most 25 words: exactly what these words do (for a strength) or what is wrong with them and the rule (for a limit).
   - kind: "strength" (it shows C1) or "limit" (it holds the essay below C1).
-- missing: at most ${MAX_MISSING} things still missing for a confident C1, most important first. Each ONE plain sentence of at most 25 words, saying what to work on (an action, not a rewrite). An empty list only when nothing important is missing.
-- summary: ONE short sentence on where the writer stands now.
+- missing: at most ${MAX_MISSING} things still missing for a confident C1, most important first. Each ONE sentence of at most 25 words: what exactly to do differently, pointing at a place in the essay where it shows (quote a few words), as an action, not a rewrite. Never general advice like "use more advanced vocabulary". An empty list only when nothing important is missing.
+- summary: ONE short sentence on where the writer stands now and the one thing that would move them up.
 
 ${BAND_LIST}
 
@@ -154,8 +157,8 @@ function levelDescription(curriculum) {
   return "Level: " + curriculum.level + "\nAccuracy at C1: " + curriculum.accuracy + "\n\nWhat a C1 writer can do:\n" + stages;
 }
 
-function buildLevelSystemPrompt(curriculum) {
-  return LEVEL_INSTRUCTIONS + "\n\n<level>\n" + levelDescription(curriculum) + "\n</level>";
+function buildLevelSystemPrompt(curriculum, level) {
+  return LEVEL_INSTRUCTIONS + "\n\n<level>\n" + levelDescription(curriculum) + "\n</level>\n\n" + languageRules(level);
 }
 
 const LEVEL_SCHEMA = {

@@ -93,3 +93,13 @@ test("a grammar word in a hint is swapped for plain words", async () => {
   const result = await getTaskHint(fakeAi({ hint: "Look at the clause at the start." }), item, 1);
   assert.strictEqual(result.hint, "Look at the part of the sentence at the start.");
 });
+
+test("the hint is written for my level: the prompt has its language rules, and a C1 reader keeps the terms", async () => {
+  const ai = fakeAi({ hint: "Look at the clause at the start." });
+  const result = await getTaskHint(ai, { ...item, level: "C2" }, 1);
+  assert.ok(ai.calls[0].system.includes("reads your words at about C1"));
+  assert.strictEqual(result.hint, "Look at the clause at the start.");
+  const simple = fakeAi({ hint: "Look at 'Online shopping'." });
+  await getTaskHint(simple, { ...item, level: "B2" }, 1);
+  assert.ok(simple.calls[0].system.includes("reads your words at about B1"));
+});

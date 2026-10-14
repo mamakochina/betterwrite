@@ -26,6 +26,17 @@ test("a grammar word that is also in my writing is left alone: the AI is quoting
   assert.deepStrictEqual(plainWords("You wrote 'clause' twice.", "Every clause matters."), { text: "You wrote 'clause' twice.", swapped: [] });
 });
 
+test("what is swapped follows my level: harder words for a B2 reader, none for a C1 reader", () => {
+  // No level: target C1, a B2 reader (the same as before levels counted).
+  assert.strictEqual(plainWords("Use a different preposition.").text, "Use a different preposition.");
+  assert.strictEqual(plainWords("Your participle clause is good.", "", "C1").text, "Your -ing or -ed phrase is good.");
+  // Target C2: a C1 reader gets the real terms.
+  assert.deepStrictEqual(plainWords("Your participle clause is good.", "", "C2"), { text: "Your participle clause is good.", swapped: [] });
+  // Target B2 or B1: "preposition" is swapped too.
+  assert.strictEqual(plainWords("Prepositions are hard.", "", "B2").text, "Small words are hard.");
+  assert.strictEqual(plainWords("Use a preposition here.", "", { targetLevel: "B1" }).text, "Use a small word here.");
+});
+
 test("plain text and empty text come back unchanged", () => {
   assert.deepStrictEqual(plainWords("Add a word that softens your claim."), { text: "Add a word that softens your claim.", swapped: [] });
   assert.deepStrictEqual(plainWords(""), { text: "", swapped: [] });

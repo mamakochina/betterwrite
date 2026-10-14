@@ -131,7 +131,7 @@ test("the schema and the prompt ask for phrase uses and at most one word upgrade
   assert.deepStrictEqual(schema.properties.word_upgrade.items.required, ["from", "to", "meaning"]);
   const system = buildTaskSystemPrompt(curriculum, skill, stage);
   assert.ok(system.includes("word_upgrade: at most ONE"));
-  assert.ok(system.includes('Outside c1_version, word_upgrade and the "correct" of other_issues, NEVER write a corrected version'));
+  assert.ok(system.includes('Outside c1_version, word_upgrade and the "correct" of other_issues, NEVER write the corrected version'));
   // Other issues also carry their right words (shown only when I ask).
   assert.ok(schema.properties.other_issues.items.required.includes("correct"));
 });
@@ -156,6 +156,38 @@ test("the prompt asks for plain words and leaves capitals, spacing and the full 
   assert.ok(system.includes('"you"'));
   assert.ok(system.includes("Do NOT report a missing capital letter at the start, spacing, or a missing full stop"));
   assert.ok(system.includes("completely different topic"));
+});
+
+test("the prompt asks for precise feedback, with vague and precise examples", () => {
+  const system = buildTaskSystemPrompt(curriculum, skill, stage);
+  assert.ok(system.includes("# Be precise"));
+  assert.ok(system.includes("could they find the words and know what to do, without guessing?"));
+  assert.ok(system.includes("No advice that fits any text"));
+  assert.ok(system.includes('Vague: "Check who is doing the action and make the verb agree with it."'));
+});
+
+test("the prompt adds the language rules for my level, at the end of the cached part", () => {
+  const byDefault = buildTaskSystemPrompt(curriculum, skill, stage);
+  assert.ok(byDefault.endsWith("</language>"));
+  assert.ok(byDefault.includes("reads your words at about B2"), "no profile: written for a B2 reader (target C1)");
+  assert.strictEqual(buildTaskSystemPrompt(curriculum, skill, stage, "C1"), byDefault);
+  assert.ok(buildTaskSystemPrompt(curriculum, skill, stage, { targetLevel: "B2", goal: "General" }).includes("at about B1"));
+  assert.ok(buildTaskSystemPrompt(curriculum, skill, stage, "C2").includes("at about C1"));
+});
+
+test("checkTask writes the feedback for the target level in my profile", async () => {
+  db.prepare("INSERT INTO profile (user_id, target_level, goal) VALUES (1, 'C2', 'General')").run();
+  try {
+    const api = fakeApi(fakeResponse(goodAnswer()));
+    await checkTask(input(), api);
+    assert.ok(api.calls[0].system[0].text.includes("reads your words at about C1"));
+    const forced = fakeApi(fakeResponse(goodAnswer()));
+    await checkTask(input({ level: "B1" }), forced);
+    assert.ok(forced.calls[0].system[0].text.includes("reads your words at about A2"), "input.level wins");
+  } finally {
+    db.exec("DELETE FROM profile");
+    clearCalls();
+  }
 });
 
 test("the request uses the task model, structured output and the filled-in task", async () => {
@@ -336,6 +368,39 @@ test("tidy: drops a broken C1 version, clears met fixes, removes examples on my 
   assert.strictEqual(answer.verdicts[2].example, "Gardening might lower blood pressure.");
   assert.strictEqual(answer.c1_version, null);
   assert.strictEqual(notes.length, 2);
+});
+
+test("tidy: an example may keep the one key word of a short slip, nothing more", () => {
+  const withExample = (evidence, example) => {
+    const answer = goodAnswer();
+    answer.verdicts[3] = { ...notYet(answer.verdicts[3]), evidence, example };
+    tidyTaskCheck(answer, text);
+    return answer.verdicts[3].example;
+  };
+  // "anxious" is the key word of the slip: the example shows it on another topic.
+  assert.strictEqual(withExample("more anxious", "She felt anxious before the exam."), "She felt anxious before the exam.");
+  // A second shared word ("people") brings my topic back.
+  assert.strictEqual(withExample("more anxious", "People felt anxious before the exam."), "");
+  // A word from the rest of my writing is not the slip's key word.
+  assert.strictEqual(withExample("more anxious", "The city was quiet at night."), "");
+  // A long quote (the whole sentence) points at no slip in particular: no key word allowed.
+  assert.strictEqual(withExample(text, "She felt anxious before the exam."), "");
+});
+
+test("tidy: which grammar words are swapped depends on my level", () => {
+  const tidyReason = (reason, level) => {
+    const answer = goodAnswer();
+    answer.verdicts[1] = { ...notYet(answer.verdicts[1]), reason };
+    tidyTaskCheck(answer, text, [], level);
+    return answer.verdicts[1].reason;
+  };
+  // Target C2 (a C1 reader): the real terms stay.
+  assert.strictEqual(tidyReason("There is no modal verb.", "C2"), "There is no modal verb.");
+  // Target C1 (a B2 reader): "preposition" stays, harder terms go.
+  assert.strictEqual(tidyReason("Use a different preposition.", "C1"), "Use a different preposition.");
+  assert.strictEqual(tidyReason("There is no modal verb.", "C1"), "There is no word like 'may' or 'could'.");
+  // Target B2 (a B1 reader): "preposition" goes too.
+  assert.strictEqual(tidyReason("Use a different preposition.", { targetLevel: "B2" }), "Use a different small word.");
 });
 
 test("tidy: grammar words in the texts I read are swapped for plain words", () => {

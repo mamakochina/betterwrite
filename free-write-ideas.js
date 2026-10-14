@@ -11,10 +11,12 @@ const db = require("./db");
 const { AnalysisError } = require("./analyze");
 const { phraseKey } = require("./word-bank");
 const { checkIdeas, IDEA_COUNT, MAX_QUESTION_WORDS, MAX_IDEA_WORDS, MAX_SKILL_TIP_WORDS } = require("./free-write-plan");
+const { getProfile } = require("./profile");
+const { languageRules } = require("./reader-level");
 
 // The system prompt. It lists every skill (id, title and when to use it), so it is the same
-// for every topic.
-function ideasSystem(skills) {
+// for every topic. level = my target level (or my profile): the English it is written in.
+function ideasSystem(skills, level) {
   const skillList = skills.map((s) => "- " + s.id + ": " + s.title + ". When to use it: " + s.whenToUse).join("\n");
   return `You help an adult learner who is moving from B2 to C1 in English writing. They are about to write one paragraph (about 150 to 220 words) on a topic. Help them find something worth saying, so the paragraph has a clear point, and show them where the writing skills they are learning fit this topic.
 
@@ -32,8 +34,9 @@ ${skillList}
 
 Rules:
 - Never write sentences the learner could copy into their paragraph, and never give the answer to the question.
-- Plain, everyday words a B1 reader knows. No grammar words (like clause, noun phrase, participle). Talk to the learner as "you".
-- Be specific to this topic, not general advice about writing.`;
+- Be specific to this topic: every angle and every "how" names something concrete from it (a group of people, a place, a cause, a number to think about). A tip that would fit any topic, like "Use this skill in your conclusion.", is useless.
+
+${languageRules(level)}`;
 }
 
 const IDEAS_SCHEMA = {
@@ -76,7 +79,7 @@ async function ideasForTopic(topic, askModel, skills, userId = 1) {
   const saved = getSavedIdeas(userId, topic);
   if (saved) return saved;
 
-  const request = { system: ideasSystem(skills), user: "<topic>" + topic + "</topic>", schema: IDEAS_SCHEMA, purpose: "topic_ideas" };
+  const request = { system: ideasSystem(skills, getProfile(userId)), user: "<topic>" + topic + "</topic>", schema: IDEAS_SCHEMA, purpose: "topic_ideas" };
   const answer = await askModel(request, userId);
   const { ideas, problems } = checkIdeas(answer, skills.map((s) => s.id));
   if (problems.length > 0) {
