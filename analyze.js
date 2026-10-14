@@ -87,7 +87,9 @@ async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
       // If the model declines a request, the API retries it on another model.
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      system: buildSystemPrompt(getProfile(userId)),
+      // Cached: the prompt (with the band guide) is the same for every check, so a second
+      // check within a few minutes reads it back at a tenth of the price.
+      system: [{ type: "text", text: buildSystemPrompt(getProfile(userId)), cache_control: { type: "ephemeral" } }],
       output_config: {
         effort: EFFORT,
         format: { type: "json_schema", schema: ANALYSIS_SCHEMA },
@@ -110,7 +112,8 @@ async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
 
   // Log tokens and cost first, whatever happens next (we pay either way).
   const model = response.model;
-  const cost = workOutCost(model, response.usage.input_tokens, response.usage.output_tokens);
+  const usage = response.usage;
+  const cost = workOutCost(model, usage.input_tokens, usage.output_tokens, usage.cache_creation_input_tokens || 0, usage.cache_read_input_tokens || 0);
   const logCall = (success) =>
     insertCall.run(userId, purpose, model, response.usage.input_tokens, response.usage.output_tokens, cost, success ? 1 : 0);
 

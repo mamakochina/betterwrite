@@ -59,7 +59,9 @@ test("analyzeEssay sends the saved profile in the system prompt", async () => {
   saveProfile(1, "B2", "Academic");
   const seen = [];
   getClient().beta.messages.create = async (request) => {
-    seen.push(request.system);
+    // The prompt is one cached block (analyze.js).
+    assert.deepStrictEqual(request.system[0].cache_control, { type: "ephemeral" });
+    seen.push(request.system[0].text);
     return {
       model: "claude-opus-5-5",
       usage: { input_tokens: 1, output_tokens: 1 },
