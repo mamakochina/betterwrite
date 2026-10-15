@@ -14,7 +14,7 @@ const { handlePracticeRoute } = require("./practice-routes");
 
 const { handleWarmup } = require("./warmup-routes");
 const warmupAi = require("./warmup-ai");
-const { saveAnalysisEvents, getLastAnalysis, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger } = require("./ledger-store");
+const { saveAnalysisEvents, findAnalysisByText, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger } = require("./ledger-store");
 const { makeBlueprint } = require("./blueprint");
 const { writeTopic } = require("./blueprint-ai");
 const { makeProgress } = require("./progress");
@@ -102,10 +102,10 @@ async function handleAnalyze(request, response) {
     if (typeof body.text !== "string") {
       throw new AnalysisError("Send the essay as { \"text\": \"...\" }.", 400);
     }
-    // The same text as my newest check (spaces and line breaks aside) gets that result back:
+    // The same text as a saved check (spaces and line breaks aside) gets that result back:
     // no AI call, no check used, and nothing saved again. So the same text always gets the same band.
-    const last = getLastAnalysis(USER_ID);
-    if (last && squash(body.text) === squash(last.text)) {
+    const last = findAnalysisByText(USER_ID, body.text, squash);
+    if (last) {
       logUsage(USER_ID, "action", "reused", { where: "free_write" });
       sendJson(response, 200, { ...last.result, reused: true });
       return;

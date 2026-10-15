@@ -1,7 +1,11 @@
 // The two web routes for the guided fix. server.js hands requests to handleGuidedFixRoute().
 //   POST /api/hint    -> one rung of the hint ladder for one issue
 //   POST /api/attempt -> judges the user's rewrite and saves it as a practice event
-const { getHint, judgeAttempt, GuidedFixError } = require("./guided-fix");
+//                        (not after I have seen the right sentence: then it is copied, not proven)
+//   POST /api/answer  -> "Show me the right sentence": the sentence with this mistake fixed, and
+//                        why (only after I have tried: an attempt, or hint 2)
+//   POST /api/ask     -> "Ask the coach": one question about this mistake
+const { getHint, judgeAttempt, getAnswer, askCoach, GuidedFixError } = require("./guided-fix");
 const { savePracticeEvent } = require("./ledger-store");
 const { PATTERN_IDS } = require("./patterns");
 const { getProfile } = require("./profile"); // my target level sets the English of the hints
@@ -25,24 +29,49 @@ function readIssueFields(body) {
   return { pattern: body.pattern, sentence: body.sentence };
 }
 
-async function hint(body, ai) {
+// The issue as the AI functions need it: the checked fields, the quote, the note, my level.
+function readIssue(body) {
   const issue = readIssueFields(body);
   issue.quote = typeof body.quote === "string" ? body.quote.slice(0, 300) : "";
   issue.explanation = typeof body.explanation === "string" ? body.explanation.slice(0, 500) : "";
   issue.level = getProfile(USER_ID);
+  return issue;
+}
+
+async function hint(body, ai) {
+  const issue = readIssue(body);
+  issue.earlier = Array.isArray(body.earlier) ? body.earlier : []; // the hints I have seen
   return getHint(ai.askModel, issue, body.rung);
+}
+
+async function answer(body, ai) {
+  if (body.tried !== true) throw new GuidedFixError("Try to fix it first: write your sentence, or read hint 2.", 400);
+  const issue = readIssue(body);
+  const right = body.rightWords;
+  if (right && typeof right.words === "string" && typeof right.fix === "string") {
+    issue.rightWords = { words: right.words.slice(0, 200), fix: right.fix.slice(0, 200) };
+  }
+  return getAnswer(ai.askModel, issue, USER_ID);
+}
+
+async function ask(body, ai) {
+  const issue = readIssue(body);
+  return askCoach(ai.askModel, { issue, question: body.question, earlier: body.earlier, revealed: body.revealed === true }, USER_ID);
 }
 
 async function attempt(body, ai) {
   const { pattern, sentence } = readIssueFields(body);
   if (!isText(body.fixId, 64)) throw new GuidedFixError("fixId is missing.", 400);
   const result = await judgeAttempt(ai.askModel, { pattern, sentence, attempt: body.attempt, level: getProfile(USER_ID), userId: USER_ID });
-  // The AI only labels the attempt. Code saves it as a practice event.
-  savePracticeEvent(USER_ID, { pattern, sentence: body.attempt.trim(), outcome: result.outcome, sessionId: body.fixId });
+  // The AI only labels the attempt. Code saves it as a practice event, but not after I have
+  // seen the right sentence (copied, not proven).
+  if (body.revealed !== true) {
+    savePracticeEvent(USER_ID, { pattern, sentence: body.attempt.trim(), outcome: result.outcome, sessionId: body.fixId });
+  }
   return result;
 }
 
-const ROUTES = { "/api/hint": hint, "/api/attempt": attempt };
+const ROUTES = { "/api/hint": hint, "/api/attempt": attempt, "/api/answer": answer, "/api/ask": ask };
 
 // Returns true if the request was for one of our routes (and has been answered).
 // "readBody" is the body reader from server.js. "ai" holds { askModel }.

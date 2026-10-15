@@ -87,50 +87,106 @@ function orderNotes(issues, text) {
   return [...found, ...notes.filter((note) => !note.spot)];
 }
 
+const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 // Brings a note into view and puts the keyboard on it.
 function goToNote(n) {
   const note = document.getElementById("note-" + n);
   if (!note) return;
-  const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  note.scrollIntoView({ block: "center", behavior: lessMotion ? "auto" : "smooth" });
+  note.scrollIntoView({ block: "center", behavior: lessMotion() ? "auto" : "smooth" });
   note.focus({ preventScroll: true });
 }
 
-// My writing again, read-only, with a numbered mark on each quote. Text nodes only, so the
-// text can never run as code. A quote that overlaps an earlier one gets its note but no mark.
-function drawMarkedText(text, notes) {
-  const box = document.getElementById("marked-text");
-  box.replaceChildren();
-  let position = 0;
-  notes.forEach((note, i) => {
-    if (!note.spot || note.spot.start < position) {
-      note.marked = false;
-      return;
-    }
-    note.marked = true;
-    box.append(text.slice(position, note.spot.start));
-    const mark = document.createElement("mark");
-    mark.className = "bad";
-    mark.dataset.n = i + 1;
-    mark.textContent = text.slice(note.spot.start, note.spot.end);
-    mark.tabIndex = 0;
-    mark.setAttribute("role", "button");
-    mark.setAttribute("aria-label", mark.textContent + ", note " + (i + 1));
-    mark.addEventListener("click", () => goToNote(i + 1));
-    mark.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        goToNote(i + 1);
-      }
-    });
-    box.append(mark);
-    note.mark = mark;
-    position = note.spot.end;
+// ---- The check's marks live in my writing box, so I fix the words right there ----
+// checkNotes = the notes of the result on screen, numbered in the order of the checked text.
+// Each time the text changes, every note's words are looked for again in the box: found =
+// a numbered pink mark (drawn in #backdrop behind the box); gone = I changed them.
+let checkNotes = [];
+
+// Where each note's words are in the box now: [{ start, end, n, note }], in text order.
+// A quote that is gone, or overlaps an earlier mark, gets no mark.
+function placeCheckMarks(text) {
+  const marks = [];
+  checkNotes.forEach((note, i) => {
+    const spot = findQuote(text, note.issue.quote);
+    note.inText = Boolean(spot);
+    if (spot) marks.push({ ...spot, n: i + 1, note });
   });
-  box.append(text.slice(position));
+  marks.sort((a, b) => a.start - b.start);
+  const kept = [];
+  for (const mark of marks) if (!kept.length || mark.start >= kept[kept.length - 1].end) kept.push(mark);
+  return kept;
 }
 
-function drawNotes(notes, fixId, text) {
+// A note whose words were in my text at the check but are gone now says so.
+function showChangedNotes() {
+  for (const note of checkNotes) {
+    if (note.changedLine) note.changedLine.hidden = !note.spot || note.inText;
+    if (note.findButton) note.findButton.hidden = !note.inText;
+  }
+}
+
+// The mark of note n in the box (or null).
+function markOf(n) {
+  return backdrop.querySelector('mark[data-n="' + n + '"]');
+}
+
+// "Find in my text": selects the note's words in the box, so typing replaces them.
+function findInText(note) {
+  const spot = findQuote(essayBox.value, note.issue.quote);
+  if (!spot) return;
+  essayBox.scrollIntoView({ block: "center", behavior: lessMotion() ? "auto" : "smooth" });
+  essayBox.focus({ preventScroll: true });
+  essayBox.setSelectionRange(spot.start, spot.end);
+  const mark = markOf(checkNotes.indexOf(note) + 1);
+  if (mark) essayBox.scrollTop = Math.max(0, mark.offsetTop - mark.offsetHeight);
+  backdrop.scrollTop = essayBox.scrollTop;
+  showMarkNote();
+}
+
+// When the caret is inside marked words, the line under the box says which note it is.
+const markNote = document.getElementById("mark-note");
+function showMarkNote() {
+  const at = essayBox.selectionStart;
+  const mark = placeCheckMarks(essayBox.value).find((m) => at >= m.start && at <= m.end);
+  checkNotes.forEach((note) => note.li && note.li.classList.toggle("lit", Boolean(mark) && mark.note === note));
+  if (!mark) {
+    markNote.hidden = true;
+    return;
+  }
+  const { issue } = mark.note;
+  const see = document.createElement("button");
+  see.type = "button";
+  see.className = "linkbtn";
+  see.textContent = "See note " + mark.n;
+  see.addEventListener("click", () => goToNote(mark.n));
+  const label = document.createElement("strong");
+  label.textContent = "Note " + mark.n + ": " + patternLabel(issue.pattern) + ". ";
+  markNote.replaceChildren(label, issue.explanation + " ", see);
+  markNote.hidden = false;
+}
+
+// "Put it in my text" (guided fix): swaps my sentence in the box for the fixed one.
+// False when the sentence is no longer in the box as it was.
+function putInText(sentence, fixed) {
+  const spot = findQuote(essayBox.value, sentence);
+  if (!spot) return false;
+  essayBox.value = essayBox.value.slice(0, spot.start) + fixed + essayBox.value.slice(spot.end);
+  essayBox.dispatchEvent(new Event("input")); // word count, draft, marks
+  return true;
+}
+
+// The right words for an issue, when the same check's mistakes list has them: the mistake on
+// the same sentence whose words overlap the issue's quote. { words, fix } or null.
+function rightWordsFor(issue, mistakes) {
+  const squashed = (text) => String(text || "").replace(/\s+/g, " ").trim();
+  const match = (mistakes || []).find((m) =>
+    m.fix && m.words && squashed(m.sentence) === squashed(issue.sentence) &&
+    (issue.quote.includes(m.words) || m.words.includes(issue.quote)));
+  return match ? { words: match.words, fix: match.fix } : null;
+}
+
+function drawNotes(notes, fixId, text, mistakes) {
   const list = document.getElementById("issues");
   list.replaceChildren();
   notes.forEach((note, i) => {
@@ -139,6 +195,7 @@ function drawNotes(notes, fixId, text) {
     li.className = "note";
     li.id = "note-" + (i + 1);
     li.tabIndex = -1;
+    note.li = li;
     const num = document.createElement("span");
     num.className = "note-num";
     num.setAttribute("aria-hidden", "true");
@@ -151,16 +208,34 @@ function drawNotes(notes, fixId, text) {
     const words = document.createElement("span");
     words.textContent = issue.quote;
     quote.append("Your words: ", words);
+    // "Find in my text": only while the words are still in the box.
+    const find = document.createElement("button");
+    find.type = "button";
+    find.className = "linkbtn find-btn";
+    find.textContent = "Find in my text";
+    find.addEventListener("click", () => findInText(note));
+    note.findButton = find;
+    quote.append(" ", find);
+    const changed = document.createElement("p");
+    changed.className = "quiet-note note-changed";
+    changed.textContent = "You changed these words. Check your writing again to see if they are right now.";
+    changed.hidden = true;
+    note.changedLine = changed;
     const why = document.createElement("p");
     why.textContent = issue.explanation;
-    li.append(num, title, quote, why);
+    li.append(num, title, quote, changed, why);
     // "Helpful" / "Not helpful" (report-wrong.js): the browser sends what it showed, Free write saves nothing.
     feedbackButtons(li, { where: "free_write_issue", issue, text });
     // Only the top 2 issues (most important first, from the AI) get a guided fix, and only if
     // we found the full sentence.
-    if (note.index < 2 && issue.sentence) li.append(guidedFixFor(issue, fixId));
-    // Pointing at a note lights up its words in the text.
-    const light = (on) => note.mark && note.mark.classList.toggle("focus", on);
+    if (note.index < 2 && issue.sentence) {
+      li.append(guidedFixFor(issue, fixId, { rightWords: rightWordsFor(issue, mistakes), putInText }));
+    }
+    // Pointing at a note lights up its words in the box.
+    const light = (on) => {
+      const mark = markOf(i + 1);
+      if (mark) mark.classList.toggle("focus", on);
+    };
     li.addEventListener("mouseenter", () => light(true));
     li.addEventListener("mouseleave", () => light(false));
     li.addEventListener("focusin", () => light(true));
@@ -171,9 +246,14 @@ function drawNotes(notes, fixId, text) {
 }
 
 // text = the writing that was checked (the box may have changed since).
-function showResult(analysis, text) {
+// heading = a line over the band ("Your writing from 14 Oct") when a past check is opened.
+function showResult(analysis, text, heading = "") {
   document.getElementById("band").textContent = analysis.band;
   document.getElementById("band-evidence").textContent = analysis.band_evidence;
+
+  const from = document.getElementById("result-from");
+  from.textContent = heading;
+  from.hidden = !heading;
 
   // Only present when the AI answered with the target comparison.
   const targetFeedback = document.getElementById("target-feedback");
@@ -187,13 +267,14 @@ function showResult(analysis, text) {
   const fixId = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random();
 
   const notes = orderNotes(analysis.issues, text);
-  drawMarkedText(text, notes);
-  drawNotes(notes, fixId, text);
+  checkNotes = notes;
+  shownText = text;
+  drawNotes(notes, fixId, text, analysis.mistakes);
+  drawBackdrop();
 
-  // Nothing marked: say why, so an unmarked page is not a mystery.
+  // Nothing marked in the box: say why, so an unmarked box is not a mystery.
   const markedNote = document.getElementById("marked-note");
-  const marks = notes.filter((note) => note.marked).length;
-  markedNote.hidden = marks > 0;
+  markedNote.hidden = notes.some((note) => note.inText);
   markedNote.textContent = notes.length === 0
     ? "No problems stood out in this text, so nothing is marked."
     : "The notes below could not be matched to your words, so nothing is marked.";
@@ -252,6 +333,7 @@ submitButton.addEventListener("click", async function () {
   if (response && response.ok && data.band) {
     showResult(data, checkedText);
     showResultInView();
+    loadHistory(); // the new check is now in the history
   } else if (response) {
     // A reply without a band is as broken as an error status.
     console.error("Free write check failed:", response.status, data.error || "(no readable answer)");
@@ -265,8 +347,7 @@ submitButton.addEventListener("click", async function () {
 // (a jump instead of a glide when the system asks for less motion) and move the keyboard
 // to its heading, so a screen reader starts reading there.
 function showResultInView() {
-  const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  resultBox.scrollIntoView({ block: "start", behavior: lessMotion ? "auto" : "smooth" });
+  resultBox.scrollIntoView({ block: "start", behavior: lessMotion() ? "auto" : "smooth" });
   document.getElementById("band").focus({ preventScroll: true });
 }
 
@@ -278,18 +359,30 @@ const backdrop = document.getElementById("backdrop");
 const warningNotes = document.getElementById("warning-notes");
 let pauseTimer = null;
 let skippedRules = []; // rules the ledger says are Improving/Retired
+let tipIssues = []; // the quick tips on screen now
 
-// Copies the text into the backdrop, wrapping flagged spans in <mark>.
+// Copies the text into the backdrop, wrapping marked spans in <mark>: the check's mistakes
+// (class "bad", numbered like their notes) and the quick tips (no class). Both are found
+// again in the text each time, so a mark follows its words while I type.
 // Uses text nodes only, so the text can never run as code.
-function drawBackdrop(issues) {
+function drawBackdrop() {
   const text = essayBox.value;
+  const marks = [
+    ...placeCheckMarks(text).map((m) => ({ start: m.start, end: m.end, n: m.n })),
+    ...tipIssues,
+  ].sort((a, b) => a.start - b.start);
+  showChangedNotes();
   backdrop.replaceChildren();
   let position = 0;
-  for (const issue of issues) {
+  for (const issue of marks) {
     if (issue.start < position) continue; // skip overlaps
     backdrop.append(text.slice(position, issue.start));
     const mark = document.createElement("mark");
     mark.textContent = text.slice(issue.start, issue.end);
+    if (issue.n) {
+      mark.className = "bad";
+      mark.dataset.n = issue.n;
+    }
     backdrop.append(mark);
     position = issue.end;
   }
@@ -314,16 +407,18 @@ async function loadSkippedRules() {
 }
 
 function runChecks() {
-  const issues = warningsToggle.checked ? findWritingIssues(essayBox.value, skippedRules) : [];
-  drawBackdrop(issues);
-  showNotes(issues);
+  tipIssues = warningsToggle.checked ? findWritingIssues(essayBox.value, skippedRules) : [];
+  drawBackdrop();
+  showNotes(tipIssues);
 }
 
-// Typing removes the underlines at once (they would sit in the wrong place),
-// then they come back after the pause.
+// Typing removes the quick tips at once (they would sit in the wrong place), then they come
+// back after the pause. The check's marks are placed again at once.
 function onTypingForWarnings() {
   clearTimeout(pauseTimer);
-  drawBackdrop([]);
+  tipIssues = [];
+  drawBackdrop();
+  showMarkNote();
   showNotes([]);
   if (warningsToggle.checked) pauseTimer = setTimeout(runChecks, PAUSE_MS);
 }
@@ -331,6 +426,11 @@ function onTypingForWarnings() {
 essayBox.addEventListener("input", onTypingForWarnings);
 essayBox.addEventListener("scroll", function () {
   backdrop.scrollTop = essayBox.scrollTop;
+});
+// Clicking into marked words, or moving the caret with the keys, shows their note under the box.
+essayBox.addEventListener("click", showMarkNote);
+essayBox.addEventListener("keyup", (event) => {
+  if (event.key.startsWith("Arrow") || event.key === "Home" || event.key === "End") showMarkNote();
 });
 
 warningsToggle.addEventListener("change", async function () {
@@ -385,4 +485,89 @@ function restoreDraft() {
 }
 
 restoreDraft();
-drawBackdrop([]);
+drawBackdrop();
+
+// ---- Your past writing (the Free write history) ----
+// My past checks, newest first. "Open" puts that text back in the writing box with its saved
+// marks and notes (no AI call). HISTORY_SHOWN rows first, then "Show all".
+const HISTORY_SHOWN = 5;
+const historyBox = document.getElementById("history");
+const historyList = document.getElementById("history-list");
+const historyMore = document.getElementById("history-more");
+const historyStatus = document.getElementById("history-status");
+let shownText = null; // the text of the result on screen (null = none yet)
+
+// "14 Oct", or "14 Oct 2025" for another year.
+function shortDate(iso) {
+  const date = new Date(iso);
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString("en-GB", sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+}
+
+function historyRow(check) {
+  const li = document.createElement("li");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "history-row";
+  const meta = document.createElement("span");
+  meta.className = "history-meta";
+  meta.textContent = shortDate(check.date) + " · " + check.band + " · " + check.words + (check.words === 1 ? " word" : " words") +
+    " · " + check.notes + (check.notes === 1 ? " note" : " notes");
+  const preview = document.createElement("span");
+  preview.className = "history-preview";
+  preview.textContent = check.preview;
+  button.append(meta, preview);
+  button.setAttribute("aria-label", "Open your writing from " + shortDate(check.date) + ": " + check.preview);
+  button.addEventListener("click", () => openPastCheck(check.id));
+  li.append(button);
+  return li;
+}
+
+async function loadHistory() {
+  let checks = [];
+  try {
+    const response = await fetch("/api/freewrite/history");
+    if (!response.ok) return;
+    checks = (await response.json()).checks || [];
+  } catch {
+    return; // no history today: the page still works
+  }
+  historyBox.hidden = checks.length === 0;
+  historyList.replaceChildren(...checks.slice(0, HISTORY_SHOWN).map(historyRow));
+  historyMore.hidden = checks.length <= HISTORY_SHOWN;
+  historyMore.textContent = "Show all " + checks.length;
+  historyMore.onclick = () => {
+    historyList.replaceChildren(...checks.map(historyRow));
+    historyMore.hidden = true;
+  };
+}
+
+async function openPastCheck(id) {
+  historyStatus.textContent = "Opening…";
+  let check = null;
+  try {
+    const response = await fetch("/api/freewrite/history/" + id);
+    if (response.ok) check = await response.json();
+  } catch {
+    // shown below
+  }
+  if (!check) {
+    historyStatus.textContent = "That writing could not be opened just now. Try again in a moment.";
+    return;
+  }
+  historyStatus.textContent = "";
+  // Never lose writing silently: ask first when the box holds other text that is not the
+  // text of the result on screen.
+  const current = essayBox.value.trim();
+  if (current && current !== check.text.trim() && current !== (shownText || "").trim()) {
+    if (!confirm("Put this past writing in your writing box? The text in the box now will be replaced.")) return;
+  }
+  essayBox.value = check.text;
+  updateWordCount();
+  saveDraft();
+  showMessage("");
+  showResult(check.result, check.text, "Your writing from " + shortDate(check.date));
+  showResultInView();
+}
+
+loadHistory();

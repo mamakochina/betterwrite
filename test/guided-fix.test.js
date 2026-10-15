@@ -126,3 +126,62 @@ test("a rejected hint and an unusable judge answer are written to the problem lo
   assert.ok(rows[0].details.problems.length > 0);
   assert.strictEqual(rows[2].details.purpose, "judge_attempt");
 });
+
+// ---- Better hints, the right sentence, ask the coach ----
+const { getAnswer, askCoach, MAX_COACH_QUESTIONS, COACH_HOLD_BACK } = require("../guided-fix");
+
+test("each new hint sees the hints already given", async () => {
+  const ai = fakeAi({ hint: "Some verbs need no small word after them." });
+  await getHint(ai, { ...issue, earlier: ["Look at 'discuss about'."] }, 2);
+  assert.ok(ai.calls[0].user.includes("Hints already given"));
+  assert.ok(ai.calls[0].user.includes("Hint 1: Look at 'discuss about'."));
+  const first = fakeAi({ hint: "Look at the verb." });
+  await getHint(first, issue, 1);
+  assert.ok(!first.calls[0].user.includes("Hints already given"));
+});
+
+test("getAnswer returns the fixed sentence and why", async () => {
+  const ai = fakeAi({ fixed_sentence: "Yesterday we discussed the new budget for our team.", why: "'discuss' needs no 'about'." });
+  const result = await getAnswer(ai, issue);
+  assert.deepStrictEqual(result, { fixed_sentence: "Yesterday we discussed the new budget for our team.", why: "'discuss' needs no 'about'." });
+  assert.strictEqual(ai.calls[0].purpose, "fix_answer");
+});
+
+test("getAnswer passes the right words from the check when known", async () => {
+  const ai = fakeAi({ fixed_sentence: "Yesterday we discussed the new budget for our team.", why: "No 'about'." });
+  await getAnswer(ai, { ...issue, rightWords: { words: "discuss about", fix: "discussed" } });
+  assert.ok(ai.calls[0].user.includes("'discuss about' should be 'discussed'"));
+});
+
+test("getAnswer rejects an unchanged or brand-new sentence, then gives up", async () => {
+  const same = fakeAi({ fixed_sentence: issue.sentence, why: "Fine." }, { fixed_sentence: "Yesterday we discussed the new budget for our team.", why: "No 'about'." });
+  assert.strictEqual((await getAnswer(same, issue)).fixed_sentence, "Yesterday we discussed the new budget for our team.");
+  assert.strictEqual(same.calls.length, 2);
+  const other = fakeAi({ fixed_sentence: "Cats sleep a lot during the long and sunny afternoons in summer.", why: "x" });
+  await assert.rejects(() => getAnswer(other, issue), (e) => e.status === 502);
+});
+
+test("askCoach answers one question about the mistake", async () => {
+  const ai = fakeAi({ answer: "'discuss' already means 'talk about', so it needs no second small word." });
+  const result = await askCoach(ai, { issue, question: "Why is 'about' wrong?" });
+  assert.ok(result.answer.startsWith("'discuss'"));
+  assert.ok(ai.calls[0].user.includes("<question>Why is 'about' wrong?</question>"));
+  assert.ok(ai.calls[0].user.includes("NOT seen the right sentence"));
+});
+
+test("askCoach holds the sentence back before it was shown, not after", async () => {
+  const giveAway = { answer: "Write: Yesterday we discussed the new budget for our team." };
+  const before = await askCoach(fakeAi(giveAway), { issue, question: "What is the answer?" });
+  assert.strictEqual(before.answer, COACH_HOLD_BACK);
+  const after = await askCoach(fakeAi(giveAway), { issue, question: "Why?", revealed: true });
+  assert.strictEqual(after.answer, giveAway.answer);
+});
+
+test("askCoach refuses empty, long and too many questions without calling the AI", async () => {
+  const ai = fakeAi({ answer: "x" });
+  await assert.rejects(() => askCoach(ai, { issue, question: " " }), (e) => e.status === 400);
+  await assert.rejects(() => askCoach(ai, { issue, question: "x".repeat(301) }), (e) => e.status === 400);
+  const earlier = Array.from({ length: MAX_COACH_QUESTIONS }, () => ({ question: "q", answer: "a" }));
+  await assert.rejects(() => askCoach(ai, { issue, question: "One more?", earlier }), (e) => e.status === 429);
+  assert.strictEqual(ai.calls.length, 0);
+});

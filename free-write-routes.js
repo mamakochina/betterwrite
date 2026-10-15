@@ -6,10 +6,12 @@
 //   POST /api/freewrite/ideas  -> { topic } gives a question, 3 ideas and how to use my newest
 //                                 ladder skills on this topic (one small-model call the first
 //                                 time for each topic, then saved)
+//   GET  /api/freewrite/history      -> my past Free write checks, newest first (no AI)
+//   GET  /api/freewrite/history/<id> -> one past check: its text and its saved result (no AI)
 // "Words for this topic" uses POST /api/words/topic, like the Today page.
 const { AnalysisError } = require("./analyze");
 const { checkOwnTopic } = require("./ladder");
-const { getLedger } = require("./ledger-store");
+const { getLedger, getAnalysisHistory, getAnalysisById } = require("./ledger-store");
 const { getBank } = require("./word-bank-store");
 const { pickTryToUse, phraseKey } = require("./word-bank");
 const { getAttempts } = require("./task-store");
@@ -73,13 +75,27 @@ const POST_ROUTES = { "/api/freewrite/topic": topic, "/api/freewrite/ideas": ide
 
 // Returns true if the request was for one of our routes (and has been answered).
 // content = { curriculum, coreWords }; ai holds { askModel }.
+// GET /api/freewrite/history and /api/freewrite/history/<id>. Returns the answer, or throws.
+function history(urlPath) {
+  if (urlPath === "/api/freewrite/history") return { checks: getAnalysisHistory(USER_ID) };
+  const id = Number(urlPath.slice("/api/freewrite/history/".length));
+  const check = Number.isInteger(id) && id > 0 ? getAnalysisById(USER_ID, id) : null;
+  if (!check) throw new AnalysisError("That writing was not found.", 404);
+  return check;
+}
+
 function handleFreeWriteRoute(request, response, urlPath, readBody, content, ai) {
+  const isHistory = request.method === "GET" && /^\/api\/freewrite\/history(\/\d+)?$/.test(urlPath);
   const isGet = request.method === "GET" && urlPath === "/api/freewrite";
   const isPost = request.method === "POST" && POST_ROUTES[urlPath] !== undefined;
-  if (!isGet && !isPost) return false;
+  if (!isGet && !isPost && !isHistory) return false;
 
   (async () => {
     try {
+      if (isHistory) {
+        sendJson(response, 200, history(urlPath));
+        return;
+      }
       if (isGet) {
         sendJson(response, 200, page(content));
         return;

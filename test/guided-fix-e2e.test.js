@@ -128,6 +128,36 @@ test("bad requests are refused and save nothing", async () => {
   assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM events").get().n, before);
 });
 
+test("the right sentence only after a try; attempts after it are not saved as practice", async () => {
+  const fields = { pattern: "discuss_about", quote: "discuss about", sentence: SENTENCE, explanation: "Extra word." };
+  const calls = modelRequests.length;
+  assert.strictEqual((await post("/api/answer", fields)).status, 400, "no answer before a try");
+  assert.strictEqual(modelRequests.length, calls, "and no AI call");
+
+  hintReplies = [{ fixed_sentence: "Yesterday we discussed the new budget for our team.", why: "'discuss' needs no 'about'." }];
+  const shown = await post("/api/answer", { ...fields, tried: true, rightWords: { words: "discuss about", fix: "discussed" } });
+  assert.strictEqual(shown.status, 200);
+  assert.strictEqual(shown.data.fixed_sentence, "Yesterday we discussed the new budget for our team.");
+  assert.ok(modelRequests.at(-1).user.includes("should be 'discussed'"));
+
+  const before = db.prepare("SELECT COUNT(*) AS n FROM events WHERE source = 'practice'").get().n;
+  const copied = await post("/api/attempt", { ...fields, attempt: "Yesterday we discussed the new budget.", fixId: "screen-2", revealed: true });
+  assert.strictEqual(copied.data.outcome, "correct");
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM events WHERE source = 'practice'").get().n, before);
+});
+
+test("ask the coach answers a question and saves nothing", async () => {
+  const fields = { pattern: "discuss_about", quote: "discuss about", sentence: SENTENCE, explanation: "Extra word." };
+  const before = db.prepare("SELECT COUNT(*) AS n FROM events").get().n;
+  hintReplies = [{ answer: "'discuss' already includes 'about', so no second small word." }];
+  const asked = await post("/api/ask", { ...fields, question: "Why not 'about'?" });
+  assert.strictEqual(asked.status, 200);
+  assert.ok(asked.data.answer.includes("'discuss'"));
+  assert.strictEqual(modelRequests.at(-1).purpose, "coach_question");
+  assert.strictEqual((await post("/api/ask", { ...fields, question: "" })).status, 400);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM events").get().n, before);
+});
+
 test("analyzeEssay is still exported for the real server", () => {
   assert.strictEqual(typeof analyzeEssay, "function");
 });

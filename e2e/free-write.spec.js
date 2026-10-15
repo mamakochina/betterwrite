@@ -42,6 +42,7 @@ async function setUp(page, data = PAGE) {
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
   const asked = { ideas: [], topics: [] };
   await page.route("**/api/freewrite", (route) => route.fulfill({ json: data }));
+  await page.route("**/api/freewrite/history", (route) => route.fulfill({ json: { checks: [] } }));
   await page.route("**/api/freewrite/ideas", async (route) => {
     const { topic } = route.request().postDataJSON();
     asked.ideas.push(topic);
@@ -340,7 +341,7 @@ test("an empty box: a hint in the panel that goes as soon as I type", async ({ p
   await expect(page.locator("#message")).toBeEmpty();
 });
 
-// ---- The result: a marked page ----
+// ---- The result: marks in my writing box, notes in text order ----
 
 const MARKED_TEXT = "Many people discuss about it every day, but the managers say Government should act soon.\nIn my opinion remote work give people more freedom.";
 const MARKED_ANALYSIS = {
@@ -365,20 +366,21 @@ async function checkWriting(page, analysis, text = MARKED_TEXT) {
   await expect(page.locator("#band")).toHaveText(analysis.band);
 }
 
-test("the result is a marked page: the banner, my text with numbered marks, notes in text order, what worked", async ({ page }) => {
+test("the result: the banner, numbered marks in my writing box, notes in text order, what worked", async ({ page }) => {
   await checkWriting(page, MARKED_ANALYSIS);
   await expect(page.locator("#band-evidence")).toHaveText(MARKED_ANALYSIS.band_evidence);
   await expect(page.locator("#target-feedback")).toContainText("toward C1");
 
-  // My writing again, line break kept, a numbered mark on each quote, numbered by place in the text.
-  const marks = page.locator("#marked-text mark");
+  // The marks are in the writing box itself (behind the text), numbered by place in the text.
+  const marks = page.locator("#backdrop mark.bad");
   await expect(marks).toHaveCount(3);
   await expect(marks.nth(0)).toHaveText("discuss about it");
   await expect(marks.nth(0)).toHaveAttribute("data-n", "1");
   await expect(marks.nth(1)).toHaveText("Government should act");
   await expect(marks.nth(2)).toHaveText("remote work give people");
   await expect(marks.nth(2)).toHaveAttribute("data-n", "3");
-  expect(await page.locator("#marked-text").evaluate((el) => el.textContent)).toBe(MARKED_TEXT);
+  expect(await marks.first().evaluate((el) => getComputedStyle(el).textDecorationStyle)).toBe("wavy");
+  await expect(page.locator("#essay")).toHaveValue(MARKED_TEXT); // still editable, still mine
   await expect(page.locator("#marked-note")).toBeHidden();
 
   // The notes follow the same numbers and order.
@@ -413,22 +415,38 @@ test("quick tips look different from real mistakes: a blue note and a dotted und
   expect(style).toBe("dotted"); // the real mistakes in the result are wavy
 });
 
-test("a mark is a button: Enter jumps to its note, and pointing at a note lights up its words", async ({ page }) => {
+test("I fix the marked words in the box: Find in my text selects them, the caret shows the note, a changed mark goes", async ({ page }) => {
   await checkWriting(page, MARKED_ANALYSIS);
-  const mark = page.locator("#marked-text mark").nth(1);
-  await expect(mark).toHaveAttribute("role", "button");
-  await expect(mark).toHaveAttribute("aria-label", "Government should act, note 2");
-  await mark.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator("#note-2")).toBeFocused();
-  await expect(mark).toHaveClass(/focus/); // the note has the keyboard, so its words are lit
+  const essay = page.locator("#essay");
+
+  // "Find in my text" selects the words of note 1, so typing replaces them.
+  await page.locator("#note-1 .find-btn").click();
+  await expect(essay).toBeFocused();
+  expect(await essay.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe("discuss about it");
+  // With the caret in marked words, the line under the box names the note.
+  await expect(page.locator("#mark-note")).toContainText("Note 1:");
+  await expect(page.locator("#mark-note")).toContainText("Discuss needs no about.");
+  await page.locator("#mark-note button").click();
+  await expect(page.locator("#note-1")).toBeFocused();
+
+  // Fix it in place: the mark goes and the note says I changed it; the other marks keep their numbers.
+  await page.locator("#note-1 .find-btn").click();
+  await page.keyboard.type("discuss it");
+  await expect(page.locator("#backdrop mark.bad")).toHaveCount(2);
+  await expect(page.locator('#backdrop mark[data-n="1"]')).toHaveCount(0);
+  await expect(page.locator('#backdrop mark[data-n="3"]')).toHaveText("remote work give people");
+  await expect(page.locator("#note-1 .note-changed")).toBeVisible();
+  await expect(page.locator("#note-1 .find-btn")).toBeHidden();
+  await expect(essay).toHaveValue(MARKED_TEXT.replace("discuss about it", "discuss it"));
+
+  // Pointing at a note lights up its words in the box.
   await page.locator("#note-3").hover();
-  await expect(page.locator("#marked-text mark").nth(2)).toHaveClass(/focus/);
+  await expect(page.locator('#backdrop mark[data-n="3"]')).toHaveClass(/focus/);
 });
 
 test("a result with no issues says nothing is marked; strengths are optional", async ({ page }) => {
   await checkWriting(page, { ...MARKED_ANALYSIS, issues: [], strengths: [] });
-  await expect(page.locator("#marked-text mark")).toHaveCount(0);
+  await expect(page.locator("#backdrop mark.bad")).toHaveCount(0);
   await expect(page.locator("#marked-note")).toHaveText("No problems stood out in this text, so nothing is marked.");
   await expect(page.locator("#notes-part")).toBeHidden();
   await expect(page.locator("#worked-part")).toBeHidden();
@@ -451,12 +469,12 @@ test("a quote that is not in the text still gets its note, last, with a calm lin
     ...MARKED_ANALYSIS,
     issues: [{ pattern: "missing_article", quote: "A sentence that is not here", explanation: "Add the.", sentence: "" }],
   });
-  await expect(page.locator("#marked-text mark")).toHaveCount(0);
+  await expect(page.locator("#backdrop mark.bad")).toHaveCount(0);
   await expect(page.locator("#marked-note")).toHaveText("The notes below could not be matched to your words, so nothing is marked.");
   await expect(page.locator("#issues > li")).toHaveCount(1);
 });
 
-test("the marked copy is the text that was checked, even if I type while I wait", async ({ page }) => {
+test("the notes are about the text that was checked, even if I type while I wait", async ({ page }) => {
   await setUp(page);
   let answer;
   const answered = new Promise((resolve) => (answer = resolve));
@@ -470,9 +488,137 @@ test("the marked copy is the text that was checked, even if I type while I wait"
   await page.locator("#essay").pressSequentially(" Extra words.");
   answer();
   await expect(page.locator("#band")).toHaveText("solid B2");
-  await expect(page.locator("#marked-text")).not.toContainText("Extra words.");
-  await expect(page.locator("#marked-text mark")).toHaveCount(3);
+  await expect(page.locator("#issues > li")).toHaveCount(3);
+  await expect(page.locator("#backdrop mark.bad")).toHaveCount(3); // the words are still in the box
 });
+
+// ---- The guided fix: hints that build on each other, the right sentence, ask the coach ----
+
+async function openFix(page) {
+  await checkWriting(page, { ...MARKED_ANALYSIS, mistakes: [{ pattern: "subject_verb_agreement", sentence: "In my opinion remote work give people more freedom.", words: "give", fix: "gives" }] });
+  const fix = page.locator("#note-3 .guided-fix");
+  await fix.locator("button", { hasText: "Fix it step by step" }).click();
+  return fix;
+}
+
+test("hints build on each other; the right sentence comes after hint 2 and goes into my text", async ({ page }) => {
+  const sent = { hint: [], answer: [] };
+  await page.route("**/api/hint", async (route) => {
+    const body = route.request().postDataJSON();
+    sent.hint.push(body);
+    await route.fulfill({ json: { rung: body.rung, hint: "Hint number " + body.rung + ".", lastRung: body.rung === 4 } });
+  });
+  await page.route("**/api/answer", async (route) => {
+    sent.answer.push(route.request().postDataJSON());
+    await route.fulfill({ json: { fixed_sentence: "In my opinion remote work gives people more freedom.", why: "'work' is one thing, so 'give' becomes 'gives'." } });
+  });
+  const fix = await openFix(page);
+  const answerButton = fix.locator(".answer-btn");
+  await expect(answerButton).toBeHidden(); // not before I have tried
+
+  await fix.locator("button", { hasText: "Show hint 1 of 4" }).click();
+  await expect(fix.locator(".hint")).toHaveCount(1);
+  await expect(answerButton).toBeHidden();
+  await fix.locator("button", { hasText: "Show hint 2 of 4" }).click();
+  await expect(fix.locator(".hint").nth(1)).toContainText("2. What is wrong and what to do");
+  expect(sent.hint[1].earlier).toEqual(["Hint number 1."]); // hint 2 knows hint 1
+  await expect(answerButton).toBeVisible();
+
+  await answerButton.click();
+  const answer = fix.locator(".fix-answer");
+  await expect(answer.locator(".fix-was del")).toHaveText("give");
+  await expect(answer.locator(".fix-now ins")).toHaveText("gives");
+  await expect(answer.locator(".fix-why")).toContainText("becomes 'gives'");
+  expect(sent.answer[0].tried).toBe(true);
+  expect(sent.answer[0].rightWords).toEqual({ words: "give", fix: "gives" }); // from the same check
+
+  await answer.locator(".put-btn").click();
+  await expect(answer.locator(".put-note")).toHaveText("Done: it is in your writing box.");
+  await expect(page.locator("#essay")).toHaveValue(MARKED_TEXT.replace("remote work give people", "remote work gives people"));
+  await expect(page.locator('#backdrop mark[data-n="3"]')).toHaveCount(0);
+});
+
+test("an attempt also unlocks the right sentence; attempts after it say it was shown", async ({ page }) => {
+  const attempts = [];
+  await page.route("**/api/attempt", async (route) => {
+    attempts.push(route.request().postDataJSON());
+    await route.fulfill({ json: { outcome: "error", feedback: "'give' still does not match 'work'." } });
+  });
+  await page.route("**/api/answer", (route) => route.fulfill({ json: { fixed_sentence: "In my opinion remote work gives people more freedom.", why: "One thing: 'gives'." } }));
+  const fix = await openFix(page);
+  await fix.locator("textarea").first().fill("In my opinion remote work give people freedom.");
+  await fix.locator("button", { hasText: "Check my sentence" }).click();
+  await expect(fix.locator(".attempt-result")).toContainText("Not yet.");
+  await fix.locator(".answer-btn").click();
+  await expect(fix.locator(".fix-answer")).toBeVisible();
+  await fix.locator("button", { hasText: "Check my sentence" }).click();
+  await expect.poll(() => attempts.length).toBe(2);
+  expect(attempts[0].revealed).toBe(false);
+  expect(attempts[1].revealed).toBe(true);
+});
+
+test("ask the coach: my question and the answer stay under it; earlier questions go along", async ({ page }) => {
+  const asked = [];
+  await page.route("**/api/ask", async (route) => {
+    const body = route.request().postDataJSON();
+    asked.push(body);
+    await route.fulfill({ json: { answer: "Answer " + asked.length + ": 'work' here is one thing." } });
+  });
+  const fix = await openFix(page);
+  await fix.locator(".coach summary").click();
+  await fix.locator(".coach textarea").fill("Why gives and not give?");
+  await fix.locator(".coach button", { hasText: "Ask the coach" }).click();
+  await expect(fix.locator(".coach-a")).toHaveText("Answer 1: 'work' here is one thing.");
+  await expect(fix.locator(".coach-q")).toHaveText("Why gives and not give?");
+  await expect(fix.locator(".coach textarea")).toHaveValue("");
+  await fix.locator(".coach textarea").fill("And with 'works'?");
+  await fix.locator(".coach button", { hasText: "Ask the coach" }).click();
+  await expect(fix.locator(".coach-a")).toHaveCount(2);
+  expect(asked[1].earlier).toEqual([{ question: "Why gives and not give?", answer: "Answer 1: 'work' here is one thing." }]);
+  expect(asked[1].revealed).toBe(false);
+});
+
+// ---- Your past writing ----
+
+const PAST = [
+  { id: 7, date: "2026-10-14T09:00:00.000Z", band: "low C1", words: 18, preview: "Short videos have changed how people read, and the change …", notes: 3 },
+  { id: 5, date: "2026-10-13T09:00:00.000Z", band: "solid B2", words: 9, preview: "An older text.", notes: 0 },
+];
+
+test("past writing: the list, and Open puts the text back with its marks and notes", async ({ page }) => {
+  await setUp(page);
+  await page.route("**/api/freewrite/history", (route) => route.fulfill({ json: { checks: PAST } }));
+  await page.route("**/api/freewrite/history/7", (route) => route.fulfill({ json: { id: 7, date: PAST[0].date, band: "low C1", text: MARKED_TEXT, result: { ...MARKED_ANALYSIS, band: "low C1" } } }));
+  await page.goto("/write.html");
+  const rows = page.locator("#history-list .history-row");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("14 Oct · low C1 · 18 words · 3 notes");
+  await expect(rows.first()).toContainText("Short videos have changed");
+
+  // Other text in the box: asked first; Cancel keeps it.
+  await page.locator("#essay").fill("Something new I am writing.");
+  // The question comes after the fetch, so wait for each one before answering it.
+  let dialog = page.waitForEvent("dialog");
+  await rows.first().click();
+  await (await dialog).dismiss();
+  await expect(page.locator("#essay")).toHaveValue("Something new I am writing.");
+  dialog = page.waitForEvent("dialog");
+  await rows.first().click();
+  await (await dialog).accept();
+  await expect(page.locator("#essay")).toHaveValue(MARKED_TEXT);
+  await expect(page.locator("#result-from")).toHaveText("Your writing from 14 Oct");
+  await expect(page.locator("#band")).toHaveText("low C1");
+  await expect(page.locator("#backdrop mark.bad")).toHaveCount(3);
+  await expect(page.locator("#issues > li")).toHaveCount(3);
+});
+
+test("no past writing: the card stays hidden", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/write.html");
+  await expect(page.locator("#essay")).toBeVisible();
+  await expect(page.locator("#history")).toBeHidden();
+});
+
 
 // Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare.
 for (const scheme of ["light", "dark"]) {
@@ -489,7 +635,7 @@ for (const scheme of ["light", "dark"]) {
       await expect(page).toHaveScreenshot("free-write-" + scheme + ".png", { fullPage: true });
     });
 
-    test("the marked page result", async ({ page }, testInfo) => {
+    test("the result with marks in the box", async ({ page }, testInfo) => {
       await checkWriting(page, MARKED_ANALYSIS);
       await page.evaluate(() => document.fonts.ready);
       const result = page.locator("#result");
@@ -512,7 +658,7 @@ test("the same text again: the saved result with a quiet note; a new check hides
   reused = true;
   await page.locator("#submit").click();
   await expect(page.locator("#reused-note")).toBeVisible();
-  await expect(page.locator("#reused-note")).toHaveText("This is the same text as your last check, so here is that result again. No new check was used.");
+  await expect(page.locator("#reused-note")).toHaveText("You already checked this exact text, so here is that result again. No new check was used.");
 
   reused = false;
   await page.locator("#essay").fill("Working from home has changed how our teams talk.");

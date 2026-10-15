@@ -108,6 +108,8 @@
         <div id="backdrop" aria-hidden="true"></div>
         <textarea id="essay" rows="12" placeholder="Write here. Your topic is only for ideas: write about anything."></textarea>
       </div>
+      <!-- With the caret in marked words, this line says which note they belong to (script.js). -->
+      <p class="mark-note" id="mark-note" role="status" hidden></p>
       <p id="warning-notes"></p>
       <p class="quiet-note draft-note" id="draft-note" hidden>Your draft is back.</p>
       <!-- Quick tips belong to the writing, so the switch sits in the card, under the paper. -->
@@ -128,26 +130,24 @@
       <p id="message" role="status"></p>
     </div>
 
-    <!-- The result is a "marked page" (script.js, showResult): the band, my writing again with
-         numbered marks on the words that need work, the notes in the order they come in my
-         text, and what worked. -->
+    <!-- The result (script.js, showResult): the band, the notes in the order they come in my
+         text, and what worked. The numbered marks are drawn on my writing box above (#backdrop),
+         so I fix my words right there. -->
     <section id="result" hidden aria-labelledby="band">
       <div class="verdict-box band-box">
+        <p id="result-from" class="small result-from" hidden></p>
         <!-- tabindex="-1": the page moves the keyboard here when the result arrives. -->
         <h2 id="band" class="verdict-word" tabindex="-1"></h2>
         <p id="band-evidence"></p>
         <p id="target-feedback" class="small" hidden></p>
-        <p id="reused-note" class="quiet-note" hidden>This is the same text as your last check, so here is that result again. No new check was used.</p>
+        <p id="reused-note" class="quiet-note" hidden>You already checked this exact text, so here is that result again. No new check was used.</p>
       </div>
 
-      <div class="marked-page">
-        <h3 class="label">Your writing, marked</h3>
-        <p id="marked-text" class="marked-text annotated"></p>
-        <p id="marked-note" class="quiet-note" hidden></p>
-      </div>
+      <p id="marked-note" class="quiet-note" hidden></p>
 
       <div class="notes" id="notes-part" hidden>
         <h3 class="label">Notes on your writing</h3>
+        <p class="quiet-note notes-lead">The numbers match the marks in your writing box. You can fix your words there.</p>
         <ol id="issues" class="notes-list"></ol>
       </div>
 
@@ -156,6 +156,15 @@
         <ul id="strengths" class="worked-list"></ul>
       </div>
       <p class="quiet-note" id="ledger-note">The mistakes in this text are saved in <a href="ledger.html">My ledger</a>.</p>
+    </section>
+
+    <!-- My past Free write checks (script.js, loadHistory). Open = the text goes back in the
+         writing box with its marks and notes. -->
+    <section class="history" id="history" aria-labelledby="history-title" hidden>
+      <h3 class="label" id="history-title">Your past writing</h3>
+      <ol class="history-list" id="history-list"></ol>
+      <button type="button" class="linkbtn" id="history-more" hidden></button>
+      <p class="quiet-note" id="history-status" role="status"></p>
     </section>
 
     <!-- A band check any time: the C1 level check (one essay on a new question). It sits after

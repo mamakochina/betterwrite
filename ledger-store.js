@@ -207,6 +207,53 @@ function getLastAnalysis(userId) {
   return { text: row.text, result: JSON.parse(row.result) };
 }
 
+// The saved Free write check of exactly this text (spaces and line breaks aside): { text, result },
+// or null. Any saved check counts, not only the newest, so a past text opened from the history
+// and checked again unchanged costs nothing. squash = the space-tidying function of validate.js.
+function findAnalysisByText(userId, text, squash) {
+  const target = squash(text);
+  const rows = db.prepare("SELECT text, result FROM analyses WHERE user_id = ? AND text != '' ORDER BY id DESC").all(userId);
+  const row = rows.find((r) => r.result && squash(r.text) === target);
+  return row ? { text: row.text, result: JSON.parse(row.result) } : null;
+}
+
+// How many past checks the Free write history lists, and how many words of each it shows.
+const HISTORY_LIMIT = 50;
+const PREVIEW_WORDS = 12;
+
+// The Free write history: my checks that kept their text, newest first, at most HISTORY_LIMIT.
+// Each: { id, date, band, words (how many), preview (the first words), notes (how many) }.
+// Checks saved before the text was kept (before 2026-10-14) are not listed.
+function getAnalysisHistory(userId) {
+  return db
+    .prepare("SELECT id, date, band, text, result FROM analyses WHERE user_id = ? AND text != '' ORDER BY id DESC LIMIT ?")
+    .all(userId, HISTORY_LIMIT)
+    .map((row) => {
+      const words = row.text.trim().split(/\s+/).filter(Boolean);
+      let notes = 0;
+      try {
+        notes = (JSON.parse(row.result).issues || []).length;
+      } catch {
+        // A broken saved answer still lists the text.
+      }
+      return {
+        id: row.id,
+        date: row.date,
+        band: row.band,
+        words: words.length,
+        preview: words.slice(0, PREVIEW_WORDS).join(" ") + (words.length > PREVIEW_WORDS ? " …" : ""),
+        notes,
+      };
+    });
+}
+
+// One past check: { id, date, band, text, result }, or null (not mine, or no text kept).
+function getAnalysisById(userId, id) {
+  const row = db.prepare("SELECT id, date, band, text, result FROM analyses WHERE user_id = ? AND id = ?").get(userId, id);
+  if (!row || !row.text || !row.result) return null;
+  return { id: row.id, date: row.date, band: row.band, text: row.text, result: JSON.parse(row.result) };
+}
+
 // Saved analyses, oldest first, for the progress page and the export.
 function getAnalyses(userId) {
   return db
@@ -281,4 +328,4 @@ function importLedger(userId, data) {
   return { added, skipped: data.events.length - added };
 }
 
-module.exports = { getEvents, saveAnalysisEvents, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, countAnalyses, exportLedger, importLedger };
+module.exports = { getEvents, saveAnalysisEvents, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, findAnalysisByText, getAnalysisHistory, getAnalysisById, countAnalyses, exportLedger, importLedger };

@@ -815,6 +815,51 @@ input[type="radio"] {
   text-underline-offset: 6px;
 }
 
+/* After a check, the mistakes are marked in the box itself (wavy pink, like Today), each with
+   a small number pill above its last word. The pill is absolutely placed, so it takes no room
+   and the marks stay exactly under the words of the textarea. */
+#backdrop mark.bad {
+  position: relative;
+  border-radius: 3px;
+  background: var(--notyet-soft);
+  text-decoration: underline wavy var(--notyet);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+}
+#backdrop mark.bad.focus { background: var(--p-under); }
+#backdrop mark.bad::after {
+  content: attr(data-n);
+  position: absolute;
+  right: -12px;
+  top: -0.85em;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--p-strong);
+  color: var(--sheet);
+  font-family: var(--ui);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* The note of the marked words the caret is in, under the box. */
+.mark-note {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--p-tint);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.mark-note .linkbtn { margin-left: 2px; }
+/* The note whose words the caret is in. */
+.note.lit .note-quote span { background: var(--p-under); }
+.find-btn { font-family: var(--ui); font-size: 14px; }
+.note-changed { color: var(--met); }
+.result-from { margin: 0 0 4px; font-weight: 700; color: var(--b-strong); }
+
 #warning-notes {
   color: var(--pen);
   font-size: 14px;
@@ -860,9 +905,9 @@ input[type="radio"] {
 #band-evidence { font-family: var(--text); font-size: 17px; }
 
 /* The marked page: a white sheet with my text on it, read-only. */
-.marked-page,
 .notes,
-.worked {
+.worked,
+.history {
   background: var(--sheet);
   border: 1px solid var(--rule);
   border-radius: 12px;
@@ -870,8 +915,8 @@ input[type="radio"] {
   padding: 18px 28px;
   min-width: 0;
 }
-.marked-page > .label,
 .notes > .label,
+.history > .label,
 .worked > .label {
   --mark: var(--b-under);
   width: fit-content;
@@ -884,16 +929,30 @@ input[type="radio"] {
 }
 .notes > .label { --mark: var(--p-under); }
 .worked > .label { --mark: var(--g-under); }
-.marked-text {
-  margin: 0;
-  padding: 0 0 1px;
-  font-family: var(--text);
-  font-size: 21px;
-  line-height: var(--line);
-  overflow-wrap: break-word;
+.pg-write #marked-note { margin: 0; }
+
+/* Your past writing: one row per past check, newest first. A row is a quiet button: the date,
+   band, size and notes on a small line, then the first words in the writing font. */
+.history-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.history-list li + li { border-top: 1px solid var(--rule); }
+.history-row {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
 }
-.marked-text mark.bad { scroll-margin-top: 80px; }
-.marked-page > .quiet-note { margin: 12px 0 0; }
+.history-row:hover { background: var(--b-tint); }
+.history-meta { font-size: 13px; color: var(--pencil); }
+.history-preview { font-family: var(--text); font-size: 16px; overflow-wrap: anywhere; }
+.history .linkbtn { margin-top: 8px; }
+.history .quiet-note:empty { display: none; }
 
 /* The notes: a number that matches the mark in the text, then the plain words. */
 .notes-list {
@@ -955,10 +1014,9 @@ input[type="radio"] {
 }
 
 @media (max-width: 560px) {
-  .marked-page,
   .notes,
-  .worked { padding: 16px 18px; }
-  .marked-text { font-size: 19px; }
+  .worked,
+  .history { padding: 16px 18px; }
 }
 
 /* Before you write (Free write): one card, its parts separated by rules.
@@ -1159,6 +1217,37 @@ main.page > section.before {
 .attempt-result[data-outcome="correct"] {
   color: var(--met);
 }
+
+/* "Show me the right sentence": my sentence and the right one, only the changed words marked
+   (pink strike for what goes, green highlighter for what comes), then why, on a green sheet. */
+.answer-btn { margin-top: 10px; }
+.fix-answer {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--sheet);
+  border: 1px solid var(--g-hl);
+}
+.fix-answer p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.fix-was, .fix-now { font-family: var(--text); font-size: 16px; line-height: 1.6; }
+.fix-label { display: block; font-family: var(--ui); font-size: 12px; font-weight: 700; color: var(--pencil); }
+.fix-now .fix-label { color: var(--g-strong); }
+.fix-was del { color: var(--pencil); text-decoration: line-through; text-decoration-color: var(--p-strong); }
+.fix-now ins { text-decoration: none; background: var(--g-under); border-radius: 3px; padding: 0 2px; }
+.fix-why { font-size: 15px; }
+.put-note { font-size: 14px; color: var(--met); }
+
+/* "Still not clear? Ask the coach": a quiet fold under the guided fix. */
+.coach { margin-top: 12px; }
+.coach summary { cursor: pointer; font-weight: 600; color: var(--b-strong); }
+.coach-log { display: grid; gap: 8px; margin-top: 8px; }
+.coach-log:empty { display: none; }
+.coach-pair p { margin: 0; overflow-wrap: anywhere; }
+.coach-q { font-weight: 600; }
+.coach-q::before { content: "You: "; color: var(--pencil); font-weight: 400; }
+.coach-a { padding: 8px 10px; margin-top: 4px !important; border-radius: 8px; background: var(--b-tint); }
+.coach-form { display: grid; gap: 8px; justify-items: start; margin-top: 8px; }
+.coach-form textarea { width: 100%; font-size: 16px; }
 
 /* ---- Ledger and Warm-up: one card per pattern ---- */
 .pattern {
