@@ -43,26 +43,27 @@ async function post(path, body) {
   return { status: response.status, data: await response.json() };
 }
 
-test("GET /api/freewrite: today's topic and the plan; nothing to try or watch yet; no AI call", async () => {
+test("GET /api/freewrite: today's topic and the plan; a mission with only today's skill; no AI call", async () => {
   const { status, data } = await get("/api/freewrite");
   assert.strictEqual(status, 200);
   assert.strictEqual(data.topic, topicOfTheDay(topics));
   assert.deepStrictEqual(data.plan, PLAN_STEPS);
   assert.deepStrictEqual(data.planWords, { min: 150, max: 220 });
-  assert.deepStrictEqual([data.tryToUse, data.saved, data.watchOut], [[], [], null]);
+  assert.deepStrictEqual(data.saved, []);
+  assert.deepStrictEqual(data.mission, { skill: { id: curriculum.skills[0].id, title: curriculum.skills[0].title }, habit: null, phrase: null });
   assert.strictEqual(smallCalls.length, 0);
 });
 
-test("GET /api/freewrite: try to use from my bank, and what my ledger says to watch out for", async () => {
+test("GET /api/freewrite: the mission's phrase from my bank and habit from my ledger", async () => {
   const item = coreWords.items[0];
   savePhrase(1, { phrase: item.phrase, meaning: item.meaning, example: item.example, source: "core", groupId: item.group });
   db.prepare(
     "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (1, 'discuss_about', 'We discuss about it.', 'error', 's1', 'free_writing', ?)"
   ).run(new Date().toISOString());
   const { data } = await get("/api/freewrite");
-  assert.deepStrictEqual(data.tryToUse.map((p) => p.phrase), [item.phrase]);
+  assert.strictEqual(data.mission.phrase.phrase, item.phrase);
   assert.strictEqual(data.saved.length, 1);
-  assert.deepStrictEqual([data.watchOut.label, data.watchOut.lastSlip], ["discuss about", "We discuss about it."]);
+  assert.deepStrictEqual(data.mission.habit, { pattern: "discuss_about", errors: 1, lastSlip: "We discuss about it.", title: 'Discuss (no "about")' });
 });
 
 test("POST /api/freewrite/topic: the next topic, or my own topic cleaned up and limited", async () => {

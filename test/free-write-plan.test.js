@@ -7,7 +7,7 @@ const assert = require("node:assert");
 const db = require("../db");
 const { loadCurriculum } = require("../curriculum");
 const {
-  PLAN_STEPS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, watchOutFor, checkIdeas, skillsToUse, IDEA_COUNT,
+  PLAN_STEPS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, checkIdeas, skillsToUse, IDEA_COUNT,
   MAX_TOPIC_SKILLS,
 } = require("../free-write-plan");
 const { ideasForTopic, ideasSystem } = require("../free-write-ideas");
@@ -48,19 +48,6 @@ test("Different topic: the next one in the list, going round; my own topic gives
   assert.strictEqual(nextFreeWriteTopic(topics, "c"), "a");
   const now = new Date(2026, 9, 11);
   assert.strictEqual(nextFreeWriteTopic(topics, "my own topic", now), topicOfTheDay(topics, now));
-});
-
-test("watch out for: the ledger's focus pattern with my last slip; nothing when there is none", () => {
-  assert.strictEqual(watchOutFor([]), null);
-  const rows = [
-    { pattern: "other", status: "Learning", errors: 9, lastSeen: "2026-10-10", examples: ["x"] },
-    { pattern: "tense_error", status: "Learning", errors: 2, lastSeen: "2026-10-10", examples: ["I go there yesterday."] },
-    { pattern: "missing_article", status: "Retired", errors: 5, lastSeen: "2026-10-10", examples: ["y"] },
-  ];
-  const watch = watchOutFor(rows);
-  assert.strictEqual(watch.label, "tense error");
-  assert.match(watch.what, /tense/);
-  assert.strictEqual(watch.lastSlip, "I go there yesterday.");
 });
 
 const SKILL_IDS = curriculum.skills.map((s) => s.id);

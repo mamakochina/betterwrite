@@ -1,7 +1,8 @@
 // "Before you write" on the Free write page: today's topic ("Different topic", "My own topic"),
 // a question and 3 ideas for the topic (the small model, once per topic), the plan of a C1
-// paragraph (6 steps, with how much to write; "Check my plan" is plan-check.js), 6 words for the topic (save chips, word-chips.js), up to 2 "try to use" phrases
-// from my word bank, and the mistake my ledger says to watch out for.
+// paragraph (6 steps, with how much to write; "Check my plan" is plan-check.js), 6 words for the
+// topic (save chips, word-chips.js), and my mission for this text in the writing card (a skill
+// from Today, a habit from My ledger, a phrase from my word bank; mission.js picks it).
 // Everything from the server is added as plain text, never as HTML.
 // Wrapped in one function, so its names never clash with script.js on the same page.
 (() => {
@@ -150,25 +151,30 @@
     }
   }
 
-  function drawTryToUse(phrases) {
-    const list = el("fw-try-list");
+  // "Your mission for this text": one row per goal, each with a coloured verb (yellow Show =
+  // Today, pink Avoid = mistakes, violet Try = words) and a quiet line under it. The goals go
+  // with the check (window.freeWriteMission, read by script.js), so the result can report on them.
+  function drawMission(mission) {
+    const list = el("mission-list");
     list.textContent = "";
-    for (const phrase of phrases) {
-      const li = make("li", "chip", phrase.phrase);
-      if (phrase.meaning) li.title = phrase.meaning;
+    const row = (kind, verb, what, more) => {
+      const li = make("li", "mission-" + kind);
+      li.append(make("b", "mission-verb", verb), " ", make("span", "mission-what", what));
+      if (more) li.append(make("p", "mission-more", more));
       list.append(li);
+    };
+    if (mission.skill) row("skill", "Show", mission.skill.title, "A skill from your ladder on Today.");
+    if (mission.habit) {
+      const times = mission.habit.errors === 1 ? "1 time" : mission.habit.errors + " times";
+      row("habit", "Avoid", mission.habit.title, times + " in your writing so far." + (mission.habit.lastSlip ? " Your last slip: “" + mission.habit.lastSlip + "”" : ""));
     }
-    el("fw-try").hidden = phrases.length === 0;
-  }
-
-  function drawWatchOut(watch) {
-    el("fw-watch").hidden = !watch;
-    if (!watch) return;
-    const what = el("fw-watch-what");
-    what.textContent = "";
-    // The label is the pattern in words ("subject verb agreement"): only its first letter is a capital.
-    what.append(make("b", "", watch.label.charAt(0).toUpperCase() + watch.label.slice(1) + ". "), watch.what);
-    el("fw-watch-slip").textContent = watch.lastSlip ? "Your last slip: “" + watch.lastSlip + "”" : "";
+    if (mission.phrase) row("phrase", "Try", "“" + mission.phrase.phrase + "”", mission.phrase.meaning || "From your word bank.");
+    el("mission").hidden = list.children.length === 0;
+    window.freeWriteMission = {
+      skillId: mission.skill ? mission.skill.id : null,
+      pattern: mission.habit ? mission.habit.pattern : null,
+      phraseId: mission.phrase ? mission.phrase.id : null,
+    };
   }
 
   // ---- Different topic, My own topic ----
@@ -221,8 +227,7 @@
       const wide = window.matchMedia("(min-width: 1100px)").matches;
       el("fw-plan-more").open = wide;
       el("fw-help").open = wide;
-      drawTryToUse(data.tryToUse);
-      drawWatchOut(data.watchOut);
+      if (data.mission) drawMission(data.mission);
       setTopic(rememberedTopic() || data.topic);
     } catch (error) {
       // Writing still works without this part.

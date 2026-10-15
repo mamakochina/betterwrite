@@ -3,6 +3,7 @@
 const { BANDS } = require("./config");
 const { TAG_RULES, PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { languageRules } = require("./reader-level");
+const { PHRASE_USES } = require("./task-prompt");
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
 const correctUseList = PATTERNS.filter((p) => p.correctUse).map((p) => "- " + p.id + ": " + p.correctUse).join("\n");
@@ -27,6 +28,10 @@ Return:
 - issues: the 0 to 3 most important problems, most important first. For each: the pattern tag, the exact quote, and an explanation: ONE or two sentences (at most 30 words) naming the quoted words, what exactly is wrong with them and the rule, so the writer knows what to change without being given the answer.
 - mistakes: EVERY mistake you can tag, each with its pattern tag, the full sentence it appears in, and "words": the exact wrong words inside that sentence, copied character for character (the smallest span that is wrong, at most 8 words; for a missing word, the words around the gap; empty only if you cannot point to it), and "fix": the right words that replace "words" in that sentence (only those words corrected, at most 8 words, so the sentence reads correctly when "fix" is put in place of "words"; empty when "words" is empty).
 - correct_uses: sentences where the writer got one of the patterns below RIGHT in a spot where a learner could easily get it wrong. Each with its pattern tag and the full sentence. At most 2 per pattern (pick the clearest). This is evidence that the writer has learned the skill, so be strict: only clear, non-trivial cases.
+- phrase_uses: the user message may hold <bank_phrases>: phrases from the writer's word bank that code found in the essay. Give one entry for each of them:
+  - phrase: the phrase exactly as it is listed.
+  - use: "correct" if the writer used it naturally, with the right meaning and grammar; "wrong" if they used it but with the wrong meaning, form or grammar; "not_used" if the words only appear by chance and are not this phrase.
+  Leave the list empty when there are no bank phrases.
 
 Mistake tags (use only these ids). ${TAG_RULES}
 ${patternList}
@@ -107,8 +112,20 @@ const ANALYSIS_SCHEMA = {
         additionalProperties: false,
       },
     },
+    phrase_uses: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          phrase: { type: "string" },
+          use: { type: "string", enum: PHRASE_USES },
+        },
+        required: ["phrase", "use"],
+        additionalProperties: false,
+      },
+    },
   },
-  required: ["band", "band_evidence", "target_feedback", "strengths", "issues", "mistakes", "correct_uses"],
+  required: ["band", "band_evidence", "target_feedback", "strengths", "issues", "mistakes", "correct_uses", "phrase_uses"],
   additionalProperties: false,
 };
 

@@ -5,6 +5,7 @@ const db = require("./db");
 const { MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, CACHE_WRITE_PRICE, CACHE_READ_PRICE, PROVIDER_PRICE_FACTOR } = require("./config");
 const { buildSystemPrompt, ANALYSIS_SCHEMA } = require("./prompt");
 const { validateAnalysis } = require("./validate");
+const { tidyPhraseUses } = require("./task-validate");
 const { findSentence } = require("./guided-fix");
 const { getProfile } = require("./profile");
 const { checkMonthlyBudget, fakeAiOnly } = require("./cost-guard");
@@ -69,9 +70,18 @@ function getClient() {
   return client;
 }
 
+// The user message: my essay, and the saved word bank phrases code found in it (none = no
+// <bank_phrases> part). They are here, not in the system prompt, so the cached prompt stays the same.
+function buildEssayMessage(text, phrases = []) {
+  const message = "<essay>\n" + text + "\n</essay>";
+  if (phrases.length === 0) return message;
+  return message + "\n\n<bank_phrases>\n" + phrases.map((p) => "- " + p).join("\n") + "\n</bank_phrases>";
+}
+
 // Returns { analysis, costUsd }. "purpose" is saved in ai_calls, so test runs
-// can be told apart from real essays.
-async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
+// can be told apart from real essays. phrases = my word bank phrases code found in the text
+// (findPhraseUses() in word-bank.js); the answer says how each one is used (phrase_uses).
+async function analyzeEssay(text, userId = 1, purpose = "essay_analysis", phrases = []) {
   const words = countWords(text);
   if (words < MIN_WORDS || words > MAX_WORDS) {
     const why = words < MIN_WORDS ? "Write something first." : "That is too long: " + words + " words. Keep it under " + MAX_WORDS + ".";
@@ -95,7 +105,7 @@ async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
         effort: EFFORT,
         format: { type: "json_schema", schema: ANALYSIS_SCHEMA },
       },
-      messages: [{ role: "user", content: "<essay>\n" + text + "\n</essay>" }],
+      messages: [{ role: "user", content: buildEssayMessage(text, phrases) }],
     });
   } catch (error) {
     if (error instanceof Anthropic.AuthenticationError) {
@@ -153,8 +163,14 @@ async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
   // The guided fix needs the whole sentence of each issue. Code finds it, not the AI.
   for (const issue of analysis.issues) issue.sentence = findSentence(text, issue.quote);
 
+  // Phrase uses are kept only for the phrases code sent, once each. Code tidies them and
+  // never rejects a check over them (as in the task check).
+  const dropped = [];
+  analysis.phrase_uses = tidyPhraseUses(analysis.phrase_uses, phrases, dropped);
+  if (dropped.length > 0) slip("tidied", { problems: dropped });
+
   logCall(true);
   return { analysis, costUsd: cost };
 }
 
-module.exports = { analyzeEssay, AnalysisError, countWords, getClient, parseJsonAnswer, workOutCost };
+module.exports = { analyzeEssay, buildEssayMessage, AnalysisError, countWords, getClient, parseJsonAnswer, workOutCost };

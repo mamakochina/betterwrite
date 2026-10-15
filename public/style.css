@@ -967,6 +967,29 @@ input[type="radio"] {
 .move-next { font-size: 15px; }
 .note-title .need { margin-left: 2px; vertical-align: 1px; white-space: nowrap; }
 
+/* Your mission for this text: inside the writing card, under the paper, so on a phone the
+   writing box stays at the top. One row per goal; the verb is a small square tag in the colour
+   of where the goal comes from (yellow Show = Today, pink Avoid = mistakes, violet Try = words). */
+.mission { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); }
+.mission-title { margin: 0 0 8px; font-family: var(--ui); font-size: 14px; font-weight: 700; color: var(--ink); }
+.mission-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mission-list li { min-width: 0; overflow-wrap: anywhere; }
+.mission-what { font-weight: 700; }
+.mission-more { margin: 2px 0 0; font-size: 14px; color: var(--pencil); }
+.mission-verb {
+  display: inline-block;
+  min-width: 4.2em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.mission-skill .mission-verb { background: var(--y-tint); color: var(--y-strong); }
+.mission-habit .mission-verb { background: var(--p-tint); color: var(--p-strong); }
+.mission-phrase .mission-verb { background: var(--v-tint); color: var(--v-strong); }
+.mission-report > .label { --mark: var(--y-under); }
+
 /* Your past writing: one row per past check, newest first. A row is a quiet button: the date,
    band, size and notes on a small line, then the first words in the writing font. */
 .history-list { list-style: none; margin: 0; padding: 0; display: grid; }

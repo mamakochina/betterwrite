@@ -1,7 +1,7 @@
 // The web routes for "Before you write" on the Free write page. server.js hands requests to
 // handleFreeWriteRoute().
-//   GET  /api/freewrite        -> today's topic, the C1 paragraph plan, my "try to use" phrases
-//                                 and what to watch out for (no AI)
+//   GET  /api/freewrite        -> today's topic, the C1 paragraph plan and my mission for this text
+//                                 (a skill, a habit and a phrase; no AI)
 //   POST /api/freewrite/topic  -> { current } gives the next topic; { own } checks my own topic (no AI)
 //   POST /api/freewrite/ideas  -> { topic } gives a question, 3 ideas and how to use my newest
 //                                 ladder skills on this topic (one small-model call the first
@@ -16,9 +16,12 @@ const { AnalysisError } = require("./analyze");
 const { checkOwnTopic } = require("./ladder");
 const { getLedger, getAnalysisHistory, getAnalysisById } = require("./ledger-store");
 const { getBank } = require("./word-bank-store");
-const { pickTryToUse, phraseKey } = require("./word-bank");
+const { phraseKey } = require("./word-bank");
+const { pickMission } = require("./mission");
+const { patternTitle } = require("./public/ledger-order");
+const LESSONS = require("./lessons.json");
 const { getAttempts } = require("./task-store");
-const { PLAN_STEPS, PLAN_WORDS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, watchOutFor, skillsToUse } = require("./free-write-plan");
+const { PLAN_STEPS, PLAN_WORDS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, skillsToUse } = require("./free-write-plan");
 const { ideasForTopic } = require("./free-write-ideas");
 const { checkPlan } = require("./plan-check");
 const { logUsage, logRouteError } = require("./usage-log");
@@ -39,17 +42,23 @@ function readTopic(topics, text) {
   return own.topic;
 }
 
-// GET /api/freewrite -> { topic, plan, planWords, tryToUse, saved, watchOut }
+// GET /api/freewrite -> { topic, plan, planWords, saved, mission }
+// mission = "Your mission for this text" (mission.js): { skill, habit, phrase }, each or null.
 function page({ curriculum, coreWords }) {
   const bank = getBank(USER_ID);
   return {
     topic: topicOfTheDay(freeWriteTopics(curriculum)),
     plan: PLAN_STEPS,
     planWords: PLAN_WORDS,
-    tryToUse: pickTryToUse(bank, coreWords, null),
     saved: bank.map((e) => phraseKey(e.phrase)),
-    watchOut: watchOutFor(getLedger(USER_ID)),
+    mission: withTitles(pickMission({ skills: curriculum.skills, attempts: getAttempts(USER_ID), rows: getLedger(USER_ID), bank, coreWords })),
   };
+}
+
+// The habit gets its plain lesson title ("Subject-verb agreement"), as on My ledger.
+function withTitles(mission) {
+  if (mission.habit) mission.habit.title = patternTitle(mission.habit.pattern, LESSONS);
+  return mission;
 }
 
 // POST /api/freewrite/topic { current } | { own } -> { topic }

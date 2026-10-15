@@ -321,4 +321,4 @@ function normal(text) {
   return String(text).trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-module.exports = { validateTaskCheck, validateC1Version, tidyTaskCheck, sharedContentWords, stem };
+module.exports = { validateTaskCheck, validateC1Version, tidyTaskCheck, tidyPhraseUses, sharedContentWords, stem };

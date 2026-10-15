@@ -15,9 +15,12 @@ const PAGE = {
   topic: "working from home",
   plan: PLAN,
   planWords: { min: 150, max: 220 },
-  tryToUse: [{ id: 1, phrase: "to some extent", meaning: "partly, not completely" }],
   saved: ["to some extent", "a hybrid model"],
-  watchOut: { label: "missing article", what: "A missing or wrong a/an/the before a noun.", lastSlip: "Government should act now." },
+  mission: {
+    skill: { id: "c1-hedging", title: "Make a careful claim (hedging)" },
+    habit: { pattern: "missing_article", title: "Articles (a, an, the)", errors: 4, lastSlip: "Government should act now." },
+    phrase: { id: 1, phrase: "to some extent", meaning: "partly, not completely" },
+  },
 };
 
 const IDEAS = {
@@ -80,7 +83,7 @@ async function expectNoSideScroll(page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-test("before you write: topic, question, ideas, plan, words, try to use and watch out for", async ({ page }) => {
+test("before you write: topic, question, ideas, plan, words, and my mission in the writing card", async ({ page }) => {
   const asked = await setUp(page);
   await page.goto("/write.html");
   const before = page.locator("#before");
@@ -123,10 +126,15 @@ test("before you write: topic, question, ideas, plan, words, try to use and watc
   await expect(page.locator("#fw-words-status")).toHaveText("Saved to your word bank.");
   await expect(page.locator("#fw-words .chip.saved")).toHaveCount(2);
 
-  // Try to use, and what my ledger says to watch out for.
-  await expect(page.locator("#fw-try-list li")).toHaveText(["to some extent"]);
-  await expect(page.locator("#fw-watch-what")).toHaveText("Missing article. A missing or wrong a/an/the before a noun.");
-  await expect(page.locator("#fw-watch-slip")).toHaveText("Your last slip: “Government should act now.”");
+  // My mission, in the writing card under the paper: a skill, a habit and a phrase.
+  const mission = page.locator(".composer #mission li");
+  await expect(page.locator("#mission-title")).toHaveText("Your mission for this text");
+  await expect(mission).toHaveCount(3);
+  await expect(mission.nth(0)).toContainText("Show Make a careful claim (hedging)A skill from your ladder on Today.");
+  await expect(mission.nth(1)).toContainText("Avoid Articles (a, an, the)");
+  await expect(mission.nth(1)).toContainText("4 times in your writing so far. Your last slip: “Government should act now.”");
+  await expect(mission.nth(2)).toContainText("Try “to some extent”");
+  await expect(mission.nth(2)).toContainText("partly, not completely");
 
   // Writing still works under it.
   await page.locator("#essay").fill("one two three");
@@ -238,16 +246,15 @@ test("ideas that come back empty hide the ideas part", async ({ page }) => {
   await expect(page.locator("#fw-ideas-part")).toBeHidden();
 });
 
-test("nothing to try or watch: those parts stay hidden; failed ideas give one calm line and no empty ideas part", async ({ page }) => {
-  await setUp(page, { ...PAGE, tryToUse: [], watchOut: null });
+test("no mission goals: the mission stays hidden; failed ideas give one calm line and no empty ideas part", async ({ page }) => {
+  await setUp(page, { ...PAGE, mission: { skill: null, habit: null, phrase: null } });
   await page.route("**/api/freewrite/ideas", (route) => route.fulfill({ status: 502, json: { error: "Could not find ideas for this topic. Try again." } }));
   await page.goto("/write.html");
   await expect(page.locator("#fw-question")).toHaveText("No question for this topic today. Write about it in your own way: any angle is fine.");
   await expect(page.locator("#fw-question")).toHaveClass(/none/);
   await expect(page.locator("#fw-ideas-status")).toBeEmpty(); // the server's words stay out of the page
   await expect(page.locator("#fw-ideas-part")).toBeHidden(); // no "Ideas to get you thinking" over an empty list
-  await expect(page.locator("#fw-try")).toBeHidden();
-  await expect(page.locator("#fw-watch")).toBeHidden();
+  await expect(page.locator("#mission")).toBeHidden();
   await expect(page.locator("#fw-words li")).toHaveCount(6);
 });
 
@@ -482,9 +489,35 @@ test("what moved in my ledger, and New / Again on each note (fresh check only)",
   await expect(page.locator("#note-3 .note-title .need")).toHaveText("New");
 });
 
+test("the mission goes with the check; the result says how each goal went", async ({ page }) => {
+  let sent = null;
+  await setUp(page);
+  await page.route("**/api/analyze", (route) => {
+    sent = route.request().postDataJSON();
+    route.fulfill({ json: { ...MARKED_ANALYSIS, mission: {
+      habit: { pattern: "missing_article", count: 1, trend: [3, 2, 1], done: false },
+      phrase: { id: 1, phrase: "to some extent", use: "correct", done: true },
+      goals: 2, done: 1,
+    } } });
+  });
+  await page.goto("/write.html");
+  await expect(page.locator("#mission li")).toHaveCount(3);
+  await page.locator("#essay").fill(MARKED_TEXT);
+  await page.locator("#submit").click();
+  await expect(page.locator("#band")).toHaveText("solid B2");
+  expect(sent.mission).toEqual({ skillId: "c1-hedging", pattern: "missing_article", phraseId: 1 });
+  await expect(page.locator("#mission-report-title")).toHaveText("Your mission: 1 of 2 done");
+  const rows = page.locator("#mission-report > li");
+  await expect(rows.nth(0)).toContainText("Avoid: Articles (a, an, the) Not yet");
+  await expect(rows.nth(0)).toContainText("1 in this text. Your last 3 texts: 3, 2, 1.");
+  await expect(rows.nth(1)).toContainText("Try: “to some extent” Used well");
+  await expectNoSideScroll(page);
+});
+
 test("a reused result has no progress, so nothing about moves shows", async ({ page }) => {
   await checkWriting(page, { ...MARKED_ANALYSIS, reused: true });
   await expect(page.locator("#moves-part")).toBeHidden();
+  await expect(page.locator("#mission-part")).toBeHidden();
   await expect(page.locator(".note-title .need")).toHaveCount(0);
 });
 

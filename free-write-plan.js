@@ -3,12 +3,9 @@
 // - The topic: one of the curriculum's task topics, a new one each day (or my own topic).
 // - The plan: how a C1 paragraph is built, step by step, each step with a sentence frame.
 //   Written by Claude, the same for every topic (it holds no ideas, only the shape).
-// - Watch out for: the mistake pattern my ledger says I most need to watch (chooseFocus()).
 // - checkIdeas(): checks the small model's question, ideas and skill tips for a topic
 //   (free-write-ideas.js).
 // - skillsToUse(): which of my ladder skills "Skills to use on this topic" shows.
-const { chooseFocus } = require("./blueprint");
-const { PATTERNS } = require("./patterns");
 const { getLadder } = require("./ladder");
 
 const IDEA_COUNT = 3; // ideas to get me thinking
@@ -52,19 +49,6 @@ function topicOfTheDay(topics, now = new Date()) {
 function nextFreeWriteTopic(topics, current, now = new Date()) {
   const at = topics.indexOf(current);
   return at === -1 ? topicOfTheDay(topics, now) : topics[(at + 1) % topics.length];
-}
-
-// What to watch out for, from my ledger rows (summarize() in ledger.js), or null.
-// { label, what, lastSlip }: lastSlip is my newest sentence with this mistake, or null.
-function watchOutFor(rows) {
-  const focus = chooseFocus(rows);
-  if (!focus) return null;
-  const pattern = PATTERNS.find((p) => p.id === focus.pattern);
-  return {
-    label: focus.pattern.replaceAll("_", " "),
-    what: pattern ? pattern.description : "",
-    lastSlip: focus.errors > 0 ? focus.examples[0] : null, // examples list errors first
-  };
 }
 
 // The skills "Skills to use on this topic" shows: the skills I have passed and today's skill
@@ -120,7 +104,6 @@ module.exports = {
   freeWriteTopics,
   topicOfTheDay,
   nextFreeWriteTopic,
-  watchOutFor,
   checkIdeas,
   skillsToUse,
   IDEA_COUNT,

@@ -15,7 +15,7 @@ const { handlePracticeRoute } = require("./practice-routes");
 
 const { handleWarmup } = require("./warmup-routes");
 const warmupAi = require("./warmup-ai");
-const { saveAnalysisEvents, textProgressOf, findAnalysisByText, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger } = require("./ledger-store");
+const { saveAnalysisEvents, textProgressOf, freeWriteTrend, findAnalysisByText, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger } = require("./ledger-store");
 const { makeBlueprint } = require("./blueprint");
 const { writeTopic } = require("./blueprint-ai");
 const { makeProgress } = require("./progress");
@@ -37,6 +37,9 @@ const { getPlacement, getLevelChecks } = require("./level-store");
 const { levelHistory } = require("./level-check");
 const { logUsage, logRouteError } = require("./usage-log");
 const { summariseFreeWrite } = require("./check-summary");
+const { getBank, savePhraseUses } = require("./word-bank-store");
+const { findPhraseUses } = require("./word-bank");
+const { checkMission, missionReport, TREND_TEXTS } = require("./mission");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
 const ai = {
@@ -97,6 +100,18 @@ function readBody(request, maxBytes = MAX_BODY_BYTES) {
   });
 }
 
+// Saves the word bank phrases I used in a Free write text, as the check judged them, so they
+// count toward Tried and Owned (word-bank.js). A phrase the check called "not_used" (the words
+// are there by chance) is not saved. The text is one session.
+function saveFreeWritePhrases(sessionId, found, analysis) {
+  const uses = [];
+  for (const f of found) {
+    const use = (analysis.phrase_uses || []).find((u) => u.phrase === f.phrase);
+    if (use && use.use !== "not_used") uses.push({ phraseId: f.id, sentence: f.sentence, correct: use.use === "correct" });
+  }
+  savePhraseUses(USER_ID, sessionId, "free_writing", uses);
+}
+
 async function handleAnalyze(request, response) {
   try {
     const body = JSON.parse(await readBody(request));
@@ -112,21 +127,30 @@ async function handleAnalyze(request, response) {
       return;
     }
     checkDailyLimit(USER_ID); // an essay analysis counts as a check
+    // My saved word bank phrases in the text: code finds them, the check says how each is used.
+    const bank = getBank(USER_ID);
+    const found = findPhraseUses(bank, body.text);
     const started = Date.now();
-    const { analysis } = await ai.analyze(body.text); // user_id 1 until we add login
+    const { analysis } = await ai.analyze(body.text, USER_ID, "essay_analysis", found.map((f) => f.phrase)); // user_id 1 until we add login
     logUsage(USER_ID, "check", "free_write", summariseFreeWrite({ analysis, text: body.text, ms: Date.now() - started }));
     // "progress" = what this text changed in my ledger ("What moved", and "New" / "Again" on
-    // each note). Only for a fresh check: a reused or past result saved nothing new.
-    let progress = null;
+    // each note); "mission" = how the text did on the mission the page showed. Only for a
+    // fresh check: a reused or past result saved nothing new.
+    const extra = {};
     try {
       const sessionId = crypto.randomUUID();
       saveAnalysisEvents(USER_ID, analysis, body.text, sessionId);
-      progress = textProgressOf(USER_ID, sessionId);
+      saveFreeWritePhrases(sessionId, found, analysis);
+      extra.progress = textProgressOf(USER_ID, sessionId);
+      const mission = checkMission(body.mission, { skills: content.curriculum.skills, bank });
+      const trend = mission.pattern ? freeWriteTrend(USER_ID, mission.pattern, TREND_TEXTS) : [];
+      const report = missionReport(mission, analysis, found, trend, bank);
+      if (report.goals > 0) extra.mission = report;
     } catch (error) {
       // The analysis worked, so still show it even if saving to the ledger failed.
       console.error("Could not save ledger events:", error);
     }
-    sendJson(response, 200, progress ? { ...analysis, progress } : analysis);
+    sendJson(response, 200, { ...analysis, ...extra });
   } catch (error) {
     logRouteError(USER_ID, "/api/analyze", error);
     if (error instanceof AnalysisError) {

@@ -31,7 +31,7 @@
     <p class="budget-note" id="budget-note" role="status" hidden></p>
 
     <!-- Before you write: a topic, a question and ideas to get me thinking, the plan of a C1
-         paragraph, words for the topic, and what to watch out for. Filled by before-write.js. -->
+         paragraph and words for the topic. Filled by before-write.js. -->
     <section class="before" id="before" aria-labelledby="before-title">
       <h2 id="before-title">Before you write</h2>
 
@@ -89,16 +89,6 @@
         <p class="chip-status" id="fw-words-status" role="status"></p>
       </div>
 
-      <div class="before-part" id="fw-try" hidden>
-        <p class="label">Try to use (from your word bank)</p>
-        <ul class="chips" id="fw-try-list"></ul>
-      </div>
-
-      <div class="before-part" id="fw-watch" hidden>
-        <p class="label">Watch out for (from My ledger)</p>
-        <p class="before-watch" id="fw-watch-what"></p>
-        <p class="small" id="fw-watch-slip"></p>
-      </div>
       </details>
     </section>
 
@@ -116,6 +106,13 @@
       <p class="mark-note" id="mark-note" role="status" hidden></p>
       <p id="warning-notes"></p>
       <p class="quiet-note draft-note" id="draft-note" hidden>Your draft is back.</p>
+      <!-- My mission for this text (mission.js picks it, before-write.js draws it): a skill
+           from Today to show, a habit from My ledger to avoid, a phrase from my word bank to
+           try. It goes with the check, and the result says how each goal went (script.js). -->
+      <section class="mission" id="mission" aria-labelledby="mission-title" hidden>
+        <h2 class="mission-title" id="mission-title">Your mission for this text</h2>
+        <ul class="mission-list" id="mission-list"></ul>
+      </section>
       <!-- Quick tips belong to the writing, so the switch sits in the card, under the paper. -->
       <label class="toggle">
         <input type="checkbox" id="warnings-toggle"> Show quick tips as I write (blue dotted underlines, no AI)
@@ -163,6 +160,12 @@
       </div>
 
       <p id="marked-note" class="quiet-note" hidden></p>
+
+      <!-- How this text did on its mission (script.js, drawMissionReport). Fresh checks only. -->
+      <div class="moves mission-report" id="mission-part" hidden>
+        <h3 class="label" id="mission-report-title">Your mission</h3>
+        <ul id="mission-report" class="moves-list"></ul>
+      </div>
 
       <!-- What this text changed in My ledger (script.js, drawMoves). Only after a fresh check:
            a reused or past result saved nothing new. -->

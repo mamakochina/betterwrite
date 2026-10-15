@@ -256,6 +256,52 @@ function drawMoves(progress) {
   }));
 }
 
+// ---- How the text did on its mission (the server's "mission", fresh checks only) ----
+// One row per judged goal: the habit to avoid and the phrase to try (the skill is not judged yet).
+function drawMissionReport(report) {
+  const part = document.getElementById("mission-part");
+  part.hidden = !report;
+  if (!report) return;
+  document.getElementById("mission-report-title").textContent = "Your mission: " + report.done + " of " + report.goals + " done";
+  const rows = [];
+  const row = (name, good, tagText, line) => {
+    const li = document.createElement("li");
+    const head = document.createElement("p");
+    head.className = "move-head";
+    const strong = document.createElement("strong");
+    strong.textContent = name;
+    const tag = document.createElement("span");
+    tag.className = good ? "need good" : "need bad";
+    tag.textContent = tagText;
+    head.append(strong, " ", tag);
+    li.append(head);
+    if (line) {
+      const next = document.createElement("p");
+      next.className = "move-next";
+      next.textContent = line;
+      li.append(next);
+    }
+    rows.push(li);
+  };
+  if (report.habit) {
+    const h = report.habit;
+    const trend = h.trend.length >= 2 ? "Your last " + h.trend.length + " texts: " + h.trend.join(", ") + "." : "";
+    const now = h.done ? "None in this text." : (h.count === 1 ? "1 in this text." : h.count + " in this text.");
+    row("Avoid: " + patternTitle(h.pattern, lessonTitles), h.done, h.done ? "Avoided" : "Not yet", now + (trend ? " " + trend : ""));
+  }
+  if (report.phrase) {
+    const p = report.phrase;
+    const said = {
+      correct: ["Used well", "It counts toward Owned in your word bank."],
+      wrong: ["Not right yet", "You used it, but not quite right. Your sentence is in My word bank."],
+      not_used: ["Not used", "It stays on your mission. Try it in your next text."],
+      missing: ["Not used", "It stays on your mission. Try it in your next text."],
+    }[p.use];
+    row("Try: “" + p.phrase + "”", p.done, said[0], said[1]);
+  }
+  document.getElementById("mission-report").replaceChildren(...rows);
+}
+
 function drawNotes(notes, fixId, text, mistakes, progress) {
   const list = document.getElementById("issues");
   list.replaceChildren();
@@ -343,6 +389,7 @@ function showResult(analysis, text, heading = "") {
   checkNotes = notes;
   shownText = text;
   drawNotes(notes, fixId, text, analysis.mistakes, analysis.progress);
+  drawMissionReport(analysis.mission);
   drawMoves(analysis.progress);
   drawBackdrop();
 
@@ -392,7 +439,8 @@ submitButton.addEventListener("click", async function () {
     response = await fetch("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: checkedText }),
+      // The mission the page showed (before-write.js), so the result can say how each goal went.
+      body: JSON.stringify({ text: checkedText, mission: window.freeWriteMission || null }),
     });
     // The reply might not be JSON (for example if something broke in between).
     data = await response.json().catch(() => ({}));

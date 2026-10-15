@@ -205,6 +205,16 @@ function textProgressOf(userId, sessionId) {
   return textProgress(getEvents(userId), sessionId, new Date());
 }
 
+// How many mistakes of one pattern each of my latest Free write checks had: a list of counts,
+// oldest first, at most `limit` checks (the newest is the one just saved).
+function freeWriteTrend(userId, pattern, limit) {
+  const sessions = db.prepare("SELECT session_id FROM analyses WHERE user_id = ? ORDER BY id DESC LIMIT ?").all(userId, limit).reverse();
+  const count = db.prepare(
+    "SELECT COUNT(*) AS n FROM events WHERE user_id = ? AND pattern = ? AND session_id = ? AND outcome = 'error' AND source = 'free_writing'"
+  );
+  return sessions.map((s) => count.get(userId, pattern, s.session_id).n);
+}
+
 // The newest Free write analysis with its text: { text, result }, or null when there is none
 // (or it was saved before the text was kept).
 function getLastAnalysis(userId) {
@@ -334,4 +344,4 @@ function importLedger(userId, data) {
   return { added, skipped: data.events.length - added };
 }
 
-module.exports = { getEvents, saveAnalysisEvents, textProgressOf, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, findAnalysisByText, getAnalysisHistory, getAnalysisById, countAnalyses, exportLedger, importLedger };
+module.exports = { getEvents, saveAnalysisEvents, textProgressOf, freeWriteTrend, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, findAnalysisByText, getAnalysisHistory, getAnalysisById, countAnalyses, exportLedger, importLedger };
