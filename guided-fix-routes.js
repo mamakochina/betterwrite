@@ -60,9 +60,9 @@ async function ask(body, ai) {
 }
 
 async function attempt(body, ai) {
-  const { pattern, sentence } = readIssueFields(body);
+  const { pattern, sentence, quote, explanation, level } = readIssue(body);
   if (!isText(body.fixId, 64)) throw new GuidedFixError("fixId is missing.", 400);
-  const result = await judgeAttempt(ai.askModel, { pattern, sentence, attempt: body.attempt, level: getProfile(USER_ID), userId: USER_ID });
+  const result = await judgeAttempt(ai.askModel, { pattern, sentence, quote, explanation, attempt: body.attempt, level, userId: USER_ID });
   // The AI only labels the attempt. Code saves it as a practice event, but not after I have
   // seen the right sentence (copied, not proven).
   if (body.revealed !== true) {

@@ -181,8 +181,7 @@ function guidedFixFor(issue, fixId, options = {}) {
     checkButton.disabled = true;
     result.textContent = "Checking your sentence…";
     const { ok, data } = await postJson("/api/attempt", {
-      pattern: issue.pattern,
-      sentence: issue.sentence,
+      ...fields, // the words and the note too, so the judge checks this problem
       attempt: attemptBox.value,
       fixId,
       revealed,

@@ -185,3 +185,11 @@ test("askCoach refuses empty, long and too many questions without calling the AI
   await assert.rejects(() => askCoach(ai, { issue, question: "One more?", earlier }), (e) => e.status === 429);
   assert.strictEqual(ai.calls.length, 0);
 });
+
+test("the judge is told which words and which note the attempt must fix", async () => {
+  const ai = fakeAi({ outcome: "error", feedback: "'about' is still there." });
+  await judgeAttempt(ai, { pattern: "other", sentence: issue.sentence, attempt: "We talked.", quote: "discuss about", explanation: "Extra word after the verb." });
+  assert.ok(ai.calls[0].user.includes("Mistaken part: discuss about"));
+  assert.ok(ai.calls[0].user.includes("The note the learner was given: Extra word after the verb."));
+  assert.ok(/Other changes, however good, do not count/.test(ai.calls[0].system));
+});
