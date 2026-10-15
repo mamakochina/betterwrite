@@ -6,6 +6,7 @@
 // The real one is in hint-ai.js. Tests pass a fake one, so they never call the API.
 const { PATTERNS } = require("./patterns");
 const { languageRules } = require("./reader-level");
+const { logUsage } = require("./usage-log");
 
 // The four rungs, in order. The user sees one at a time.
 const RUNGS = ["locate", "category", "example", "frame"];
@@ -121,8 +122,9 @@ function checkRung(rung) {
 
 // Asks for one hint and keeps it only if it passes hintProblems(). Asks once more if not,
 // then gives up. Shared by the free-write guided fix and the Today page (task-hint.js).
-// request = { system, user, sentences, rung, purpose }.
-async function askForSafeHint(askModel, { system, user, sentences, rung, purpose }) {
+// request = { system, user, sentences, rung, purpose, userId?, skillId? } (userId and skillId are
+// only for the problem log).
+async function askForSafeHint(askModel, { system, user, sentences, rung, purpose, userId = 1, skillId }) {
   checkRung(rung);
   for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
     const answer = await askModel({ system, user, schema: HINT_SCHEMA, purpose });
@@ -130,6 +132,7 @@ async function askForSafeHint(askModel, { system, user, sentences, rung, purpose
     const problems = hintProblems(hint, sentences, rung);
     if (problems.length === 0) return { rung, hint: hint.trim(), lastRung: rung === LAST_RUNG };
     console.error("Hint rejected (try " + attempt + "):", problems);
+    logUsage(userId, "quality", "hint_rejected", { skillId, purpose, rung, attempt, problems, hint });
   }
   throw new GuidedFixError("Could not make a safe hint. Try again.", 502);
 }
@@ -167,7 +170,7 @@ const MAX_ATTEMPT_CHARS = 500;
 
 // Judges the attempt. Returns { outcome, feedback }. The AI labels; code saves and counts.
 // level = my target level: the English the feedback is written in.
-async function judgeAttempt(askModel, { pattern, sentence, attempt, level }) {
+async function judgeAttempt(askModel, { pattern, sentence, attempt, level, userId = 1 }) {
   if (typeof attempt !== "string" || attempt.trim() === "") {
     throw new GuidedFixError("Write your sentence first.", 400);
   }
@@ -180,6 +183,7 @@ async function judgeAttempt(askModel, { pattern, sentence, attempt, level }) {
   const system = JUDGE_SYSTEM + "\n\n" + languageRules(level);
   const answer = await askModel({ system, user, schema: JUDGE_SCHEMA, purpose: "judge_attempt" });
   if (!answer || !["correct", "error"].includes(answer.outcome) || typeof answer.feedback !== "string") {
+    logUsage(userId, "quality", "unusable", { purpose: "judge_attempt", raw: JSON.stringify(answer) });
     throw new GuidedFixError("Could not judge that answer. Try again.", 502);
   }
 

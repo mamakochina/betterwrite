@@ -33,6 +33,7 @@ const { LESSONS } = require("./practice");
 const { checkDailyLimit } = require("./cost-guard");
 const { squash } = require("./validate");
 const { findPhraseUses, todayWords } = require("./word-bank");
+const { logRouteError } = require("./usage-log");
 const { getBank, savePhraseUses, getOwnTopicWords } = require("./word-bank-store");
 
 const USER_ID = 1; // the only user until we add login
@@ -220,7 +221,7 @@ async function hint(body, curriculum, ai) {
 
   const verdict = last.result.verdicts.find((v) => v.id === itemId);
   const point = itemId === ACCURACY_ID ? curriculum.accuracy : skill.checklist.find((i) => i.id === itemId).text;
-  const item = { skillTitle: skill.title, point, evidence: verdict.evidence, reason: verdict.reason, writing: last.text, topic: last.topic, level: getProfile(USER_ID) };
+  const item = { skillTitle: skill.title, point, evidence: verdict.evidence, reason: verdict.reason, writing: last.text, topic: last.topic, level: getProfile(USER_ID), userId: USER_ID, skillId: skill.id };
   // The first hint skips "Locate" when the reason already names my words (firstRung()).
   const rung = body.rung === 1 ? firstRung(verdict.reason, last.text) : body.rung;
   return { ...(await getTaskHint(ai.askModel, item, rung)), itemId };
@@ -270,6 +271,8 @@ async function rewrite(body, curriculum, ai) {
     changes: Array.isArray(c1.changes) ? c1.changes : [],
     rewrite: body.text,
     level: getProfile(USER_ID),
+    userId: USER_ID,
+    skillId: skill.id,
   });
 }
 
@@ -310,6 +313,7 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
       if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
       sendJson(response, 200, await POST_ROUTES[urlPath](body, curriculum, ai, content));
     } catch (error) {
+      logRouteError(USER_ID, urlPath, error);
       if (error instanceof SyntaxError) {
         sendJson(response, 400, { error: "That request was not valid JSON." });
       } else if (typeof error.status === "number") {

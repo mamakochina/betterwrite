@@ -31,6 +31,7 @@ const { checkPlacement, checkLevel } = require("./level-ai");
 const { handleLevelRoute } = require("./level-routes");
 const { getPlacement, getLevelChecks } = require("./level-store");
 const { levelHistory } = require("./level-check");
+const { logRouteError } = require("./usage-log");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
 const ai = {
@@ -114,6 +115,7 @@ async function handleAnalyze(request, response) {
     }
     sendJson(response, 200, analysis);
   } catch (error) {
+    logRouteError(USER_ID, "/api/analyze", error);
     if (error instanceof AnalysisError) {
       sendJson(response, error.status, { error: error.message });
     } else if (error instanceof SyntaxError) {
@@ -131,6 +133,7 @@ async function handleImport(request, response) {
     const data = JSON.parse(await readBody(request, MAX_IMPORT_BYTES));
     sendJson(response, 200, importLedger(USER_ID, data));
   } catch (error) {
+    logRouteError(USER_ID, "/api/import", error);
     if (error instanceof SyntaxError) {
       sendJson(response, 400, { error: "That file is not valid JSON." });
     } else if (error instanceof AnalysisError) {
@@ -157,6 +160,7 @@ async function handleBlueprint(response) {
     };
     sendJson(response, 200, await makeBlueprint(getLedger(USER_ID), cachedWriter, profile));
   } catch (error) {
+    logRouteError(USER_ID, "/api/blueprint", error);
     console.error("Blueprint error:", error);
     sendJson(response, 500, { error: "Could not build the blueprint." });
   }
@@ -173,6 +177,7 @@ async function handleProfile(request, response) {
     const body = JSON.parse(await readBody(request));
     sendJson(response, 200, { profile: saveProfile(USER_ID, body.targetLevel, body.goal) });
   } catch (error) {
+    logRouteError(USER_ID, "/api/profile", error);
     const message = error instanceof SyntaxError ? "That request was not valid JSON." : error.message;
     sendJson(response, 400, { error: message });
   }
@@ -219,6 +224,7 @@ function handleRequest(request, response) {
     try {
       sendJson(response, 200, getLedger(USER_ID));
     } catch (error) {
+      logRouteError(USER_ID, urlPath, error);
       console.error("Could not load the ledger:", error);
       sendJson(response, 500, { error: "Could not load the ledger. Check the server window." });
     }
@@ -232,7 +238,13 @@ function handleRequest(request, response) {
 
   // GET /api/costs: today's and this month's AI cost, and today's checks (Settings page).
   if (request.method === "GET" && urlPath === "/api/costs") {
-    sendJson(response, 200, costSummary(USER_ID));
+    try {
+      sendJson(response, 200, costSummary(USER_ID));
+    } catch (error) {
+      logRouteError(USER_ID, urlPath, error);
+      console.error("Could not load the costs:", error);
+      sendJson(response, 500, { error: "Could not load the costs. Check the server window." });
+    }
     return;
   }
 
@@ -243,6 +255,7 @@ function handleRequest(request, response) {
       topicCache.clear(); // blueprint topics belong to the old data
       sendJson(response, 200, { ok: true });
     } catch (error) {
+      logRouteError(USER_ID, urlPath, error);
       console.error("Could not reset the data:", error);
       sendJson(response, 500, { error: "Could not reset your data. Nothing was deleted. Check the server window." });
     }
@@ -250,17 +263,30 @@ function handleRequest(request, response) {
   }
 
   if (request.method === "GET" && urlPath === "/api/progress") {
-    const levels = levelHistory(getPlacement(USER_ID), getLevelChecks(USER_ID));
-    sendJson(response, 200, makeProgress(getAnalyses(USER_ID), getLedger(USER_ID), levels));
+    try {
+      const levels = levelHistory(getPlacement(USER_ID), getLevelChecks(USER_ID));
+      sendJson(response, 200, makeProgress(getAnalyses(USER_ID), getLedger(USER_ID), levels));
+    } catch (error) {
+      logRouteError(USER_ID, urlPath, error);
+      console.error("Could not load the progress:", error);
+      sendJson(response, 500, { error: "Could not load your progress. Check the server window." });
+    }
     return;
   }
 
   if (request.method === "GET" && urlPath === "/api/export") {
-    response.writeHead(200, {
-      "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="betterwrite-ledger.json"',
-    });
-    response.end(JSON.stringify(exportLedger(USER_ID), null, 2));
+    try {
+      const backup = JSON.stringify(exportLedger(USER_ID), null, 2);
+      response.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="betterwrite-ledger.json"',
+      });
+      response.end(backup);
+    } catch (error) {
+      logRouteError(USER_ID, urlPath, error);
+      console.error("Could not make the backup:", error);
+      sendJson(response, 500, { error: "Could not make the backup. Check the server window." });
+    }
     return;
   }
 

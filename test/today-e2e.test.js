@@ -426,3 +426,70 @@ test("grammar fix: offered after 3 errors in real writing, gone once a fix is fi
   assert.strictEqual((await get("/api/today")).data.grammarFix, null);
   db.exec("DELETE FROM events");
 });
+
+// ---- The problem log (usage-log.js): AI slips and errors ----
+
+const { listUsage } = require("../usage-log");
+const SINCE = "2000-01-01T00:00:00.000Z";
+const usage = (kind) => listUsage(1, SINCE).filter((row) => row.kind === kind);
+
+// A practice task for skill 1 (a passed skill, so it can always be started), checked once with WEAK.
+async function startPractice() {
+  const page = await get("/api/today?skill=" + SKILL1.id);
+  const first = await post("/api/today/check", { skillId: SKILL1.id, topic: page.data.topic, text: WEAK, practice: true });
+  assert.strictEqual(first.status, 200);
+  return { taskId: first.data.taskId, topic: page.data.topic };
+}
+
+test("a rejected AI answer: the page gets a 502, and the log gets a quality row and an error row", async () => {
+  db.exec("DELETE FROM usage_log");
+  const saved = ai.checkTask;
+  ai.checkTask = (input) =>
+    checkTask(input, async (request) => {
+      const response = fakeCreateMessage(request);
+      const answer = JSON.parse(response.content[0].text);
+      answer.verdicts[0].evidence = "a quote the AI made up";
+      response.content[0].text = JSON.stringify(answer);
+      return response;
+    });
+  const page = await get("/api/today?skill=" + SKILL1.id);
+  const { status } = await post("/api/today/check", { skillId: SKILL1.id, topic: page.data.topic, text: WEAK, practice: true });
+  ai.checkTask = saved;
+  assert.strictEqual(status, 502);
+
+  const [slip] = usage("quality");
+  assert.strictEqual(slip.name, "rejected");
+  assert.strictEqual(slip.skillId, SKILL1.id);
+  assert.ok(slip.details.problems.length > 0);
+  const [error] = usage("error");
+  assert.strictEqual(error.name, "route");
+  assert.strictEqual(error.details.route, "/api/today/check");
+  assert.strictEqual(error.details.status, 502);
+  assert.match(error.details.message, /did not pass our checks/);
+});
+
+test("a failed route logs an error row; a bad JSON request is a 400 error row", async () => {
+  db.exec("DELETE FROM usage_log");
+  assert.strictEqual((await post("/api/today/hint", { taskId: "nope", rung: 1 })).status, 400);
+  const response = await fetch(baseUrl + "/api/today/check", { method: "POST", body: "{not json" });
+  assert.strictEqual(response.status, 400);
+  assert.deepStrictEqual(usage("error").map((row) => [row.details.route, row.details.status]), [
+    ["/api/today/hint", 400],
+    ["/api/today/check", 400],
+  ]);
+});
+
+test("a hint with a grammar word swapped for plain words writes a plain_words row", async () => {
+  const { taskId } = await startPractice();
+  db.exec("DELETE FROM usage_log");
+  const saved = ai.askModel;
+  ai.askModel = async () => ({ hint: "Look at the cleft in your first sentence." });
+  const hint = await post("/api/today/hint", { taskId, rung: 2 });
+  ai.askModel = saved;
+  assert.strictEqual(hint.status, 200);
+  assert.ok(!hint.data.hint.includes("cleft"));
+  const [row] = usage("quality");
+  assert.strictEqual(row.name, "plain_words");
+  assert.strictEqual(row.skillId, SKILL1.id);
+  assert.deepStrictEqual(row.details.swapped, ["cleft"]);
+});

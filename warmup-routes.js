@@ -2,6 +2,7 @@
 // server.js hands these requests over. "ai" is passed in so tests can use a fake one.
 const { AnalysisError } = require("./analyze");
 const { getWarmup, submitWarmup } = require("./warmup-store");
+const { logRouteError } = require("./usage-log");
 
 const USER_ID = 1; // the only user until we add login
 const MAX_BODY_BYTES = 20 * 1024;
@@ -41,6 +42,7 @@ function handleWarmup(request, response, urlPath, ai, now = () => new Date()) {
         sendJson(response, 200, await submitWarmup(USER_ID, body.id, body.answers, ai, now()));
       }
     } catch (error) {
+      logRouteError(USER_ID, urlPath, error);
       if (error instanceof AnalysisError) {
         sendJson(response, error.status, { error: error.message });
       } else if (error instanceof SyntaxError) {

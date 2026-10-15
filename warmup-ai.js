@@ -10,6 +10,7 @@ const { PATTERNS } = require("./patterns");
 const { AnalysisError, getClient, parseJsonAnswer, workOutCost } = require("./analyze");
 const { getProfile } = require("./profile");
 const { languageRules } = require("./reader-level");
+const { logUsage } = require("./usage-log");
 
 const MAX_ANSWER_CHARS = 400;
 
@@ -94,25 +95,27 @@ async function askSmallModel({ system, user, schema, purpose }, userId) {
 
 // Throws unless the answer is an array of the right size with usable values.
 // Used for the real AI and for any fake one, so bad answers never reach the database.
-function checkExercises(exercises, items) {
-  if (!Array.isArray(exercises) || exercises.length !== items.length) {
+function checkExercises(exercises, items, userId = 1) {
+  const refuse = () => {
+    logUsage(userId, "quality", "unusable", { purpose: "warmup_exercises", raw: JSON.stringify(exercises) });
     throw new AnalysisError("The AI's exercises did not pass our checks. Try again.", 502);
-  }
+  };
+  if (!Array.isArray(exercises) || exercises.length !== items.length) refuse();
   return exercises.map((exercise, i) => {
     const sentence = exercise && typeof exercise.sentence === "string" ? exercise.sentence.trim() : "";
-    if (sentence === "" || sentence.length > MAX_ANSWER_CHARS) {
-      throw new AnalysisError("The AI's exercises did not pass our checks. Try again.", 502);
-    }
+    if (sentence === "" || sentence.length > MAX_ANSWER_CHARS) refuse();
     return { pattern: items[i].pattern, original: items[i].sentence, sentence };
   });
 }
 
-function checkJudgements(results, count) {
-  if (!Array.isArray(results) || results.length !== count) {
+function checkJudgements(results, count, userId = 1) {
+  const refuse = () => {
+    logUsage(userId, "quality", "unusable", { purpose: "warmup_judge", raw: JSON.stringify(results) });
     throw new AnalysisError("The AI's answer did not pass our checks. Try again.", 502);
-  }
+  };
+  if (!Array.isArray(results) || results.length !== count) refuse();
   return results.map((r) => {
-    if (!r || typeof r.correct !== "boolean") throw new AnalysisError("The AI's answer did not pass our checks. Try again.", 502);
+    if (!r || typeof r.correct !== "boolean") refuse();
     return { correct: r.correct, note: typeof r.note === "string" ? r.note.slice(0, 200) : "" };
   });
 }
@@ -123,7 +126,7 @@ async function makeExercises(items, userId = 1) {
     .map((item, i) => `${i + 1}. pattern: ${describe(item.pattern)}\n<old_sentence>${item.sentence}</old_sentence>`)
     .join("\n");
   const answer = await askSmallModel({ system: MAKE_SYSTEM, user: list, schema: MAKE_SCHEMA, purpose: "warmup_exercises" }, userId);
-  return checkExercises(answer.exercises, items);
+  return checkExercises(answer.exercises, items, userId);
 }
 
 // exercises: [{ pattern, sentence }], answers: [string]. Returns [{ correct, note }].
@@ -134,7 +137,7 @@ async function judgeAnswers(exercises, answers, userId = 1) {
   // The notes are written in the English of my target level (reader-level.js).
   const system = JUDGE_SYSTEM + "\n\n" + languageRules(getProfile(userId));
   const answer = await askSmallModel({ system, user: list, schema: JUDGE_SCHEMA, purpose: "warmup_judge" }, userId);
-  return checkJudgements(answer.results, exercises.length);
+  return checkJudgements(answer.results, exercises.length, userId);
 }
 
 module.exports = { makeExercises, judgeAnswers, checkExercises, checkJudgements, MAX_ANSWER_CHARS };

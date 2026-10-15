@@ -17,6 +17,7 @@ const { saveAttempt, getAttempts } = require("./task-store");
 const { saveFreeWritingMistakes } = require("./ledger-store");
 const { checkDailyLimit } = require("./cost-guard");
 const { squash } = require("./validate");
+const { logRouteError } = require("./usage-log");
 
 const USER_ID = 1; // the only user until we add login
 
@@ -128,6 +129,7 @@ function handleLevelRoute(request, response, urlPath, readBody, content, ai) {
       if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
       sendJson(response, 200, await POST_ROUTES[urlPath](body, curriculum, ai));
     } catch (error) {
+      logRouteError(USER_ID, urlPath, error);
       if (error instanceof SyntaxError) {
         sendJson(response, 400, { error: "That request was not valid JSON." });
       } else if (typeof error.status === "number") {

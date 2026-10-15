@@ -110,3 +110,19 @@ test("judgeAttempt rejects empty, too long, and malformed answers", async () => 
   await assert.rejects(() => judgeAttempt(fakeAi({}), { ...base, attempt: "x".repeat(501) }), (e) => e.status === 400);
   await assert.rejects(() => judgeAttempt(fakeAi({ outcome: "maybe", feedback: "?" }), { ...base, attempt: "ok" }), (e) => e.status === 502);
 });
+
+test("a rejected hint and an unusable judge answer are written to the problem log", async () => {
+  const { listUsage } = require("../usage-log");
+  const db = require("../db");
+  db.exec("DELETE FROM usage_log");
+  const ai = fakeAi({ hint: "Yesterday we discussed the new budget for our team." });
+  await assert.rejects(() => getHint(ai, issue, 1), (error) => error.status === 502);
+  await assert.rejects(() => judgeAttempt(fakeAi({ outcome: "maybe" }), { pattern: "discuss_about", sentence: issue.sentence, attempt: "We talked." }), (error) => error.status === 502);
+  const rows = listUsage(1, "2000-01-01T00:00:00.000Z");
+  assert.deepStrictEqual(rows.map((r) => r.name), ["hint_rejected", "hint_rejected", "unusable"]);
+  assert.strictEqual(rows[0].details.rung, 1);
+  assert.strictEqual(rows[0].details.attempt, 1);
+  assert.strictEqual(rows[1].details.attempt, 2);
+  assert.ok(rows[0].details.problems.length > 0);
+  assert.strictEqual(rows[2].details.purpose, "judge_attempt");
+});

@@ -12,6 +12,7 @@ const { loadCurriculum } = require("../curriculum");
 const { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema } = require("../task-prompt");
 const { validateTaskCheck, validateC1Version, tidyTaskCheck, sharedContentWords } = require("../task-validate");
 const { checkTask, buildRequest, MAX_TASK_WORDS } = require("../task-check");
+const { listUsage } = require("../usage-log");
 
 const { curriculum } = loadCurriculum();
 const skill = curriculum.skills.find((s) => s.id === "c1-hedging"); // checklist: claim, hedged, not-overhedged
@@ -673,4 +674,65 @@ test("tidy: an other issue on the same words as a short not-yet quote is dropped
 test("the prompt asks for each slip to be reported once", () => {
   const system = buildTaskSystemPrompt(curriculum, skill, stage);
   assert.ok(system.includes("Report each slip ONCE"));
+});
+
+// ---- The problem log (usage-log.js): AI slips are written to the database ----
+
+const SINCE = "2000-01-01T00:00:00.000Z";
+const qualityRows = () => listUsage(1, SINCE).filter((row) => row.kind === "quality");
+
+test("a tidied answer writes a quality row with the notes and the skill", async () => {
+  db.exec("DELETE FROM usage_log");
+  const answer = goodAnswer();
+  answer.c1_version.changes[0].from = "than they think"; // not in my writing: the C1 version is dropped
+  await checkTask(input(), fakeApi(fakeResponse(answer)));
+  const rows = qualityRows();
+  assert.strictEqual(rows.length, 1);
+  assert.strictEqual(rows[0].name, "tidied");
+  assert.strictEqual(rows[0].skillId, skill.id);
+  assert.strictEqual(rows[0].details.purpose, "task_check");
+  assert.ok(rows[0].details.notes.some((note) => note.includes("c1_version dropped")));
+});
+
+test("a clean answer writes no quality row", async () => {
+  db.exec("DELETE FROM usage_log");
+  await checkTask(input(), fakeApi(fakeResponse(goodAnswer())));
+  assert.strictEqual(qualityRows().length, 0);
+});
+
+test("a rejected answer writes a quality row with the problems and the raw answer", async () => {
+  db.exec("DELETE FROM usage_log");
+  const answer = goodAnswer();
+  answer.verdicts[0].evidence = "a quote the AI made up";
+  await assert.rejects(checkTask(input(), fakeApi(fakeResponse(answer))), (error) => error.status === 502);
+  const [row] = qualityRows();
+  assert.strictEqual(row.name, "rejected");
+  assert.strictEqual(row.skillId, skill.id);
+  assert.ok(row.details.problems.length > 0);
+  assert.ok(row.details.raw.includes("a quote the AI made up"));
+});
+
+test("bad JSON, a refusal and a cut-off answer each write a quality row", async () => {
+  db.exec("DELETE FROM usage_log");
+  await assert.rejects(checkTask(input(), fakeApi(fakeResponse("not json"))), (error) => error.status === 502);
+  await assert.rejects(checkTask(input(), fakeApi(fakeResponse(goodAnswer(), { stop_reason: "refusal" }))), (error) => error.status === 422);
+  await assert.rejects(checkTask(input(), fakeApi(fakeResponse(goodAnswer(), { stop_reason: "max_tokens" }))), (error) => error.status === 502);
+  const rows = qualityRows();
+  assert.deepStrictEqual(rows.map((row) => row.name), ["bad_json", "refusal", "max_tokens"]);
+  assert.strictEqual(rows[0].details.raw, "not json");
+});
+
+test("a failing problem log never breaks a check", async () => {
+  db.exec("ALTER TABLE usage_log RENAME TO usage_log_away");
+  try {
+    const answer = goodAnswer();
+    answer.c1_version.changes[0].from = "than they think"; // would write a "tidied" row
+    const outcome = await checkTask(input(), fakeApi(fakeResponse(answer)));
+    assert.strictEqual(outcome.passed, true);
+    const bad = goodAnswer();
+    bad.verdicts[0].evidence = "a quote the AI made up";
+    await assert.rejects(checkTask(input(), fakeApi(fakeResponse(bad))), (error) => error.status === 502); // still the normal error
+  } finally {
+    db.exec("ALTER TABLE usage_log_away RENAME TO usage_log");
+  }
 });

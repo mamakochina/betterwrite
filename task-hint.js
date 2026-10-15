@@ -8,6 +8,7 @@
 const { RUNGS, askForSafeHint, splitSentences, findSentence } = require("./guided-fix");
 const { plainWords } = require("./plain-words");
 const { languageRules } = require("./reader-level");
+const { logUsage } = require("./usage-log");
 
 // Sentences shorter than this are not protected: a hint may well contain "It is cheap."
 // by chance, and giving away 3 words is not giving away the task.
@@ -46,9 +47,10 @@ function firstRung(reason, writing) {
   return 1;
 }
 
-// item = { skillTitle, point, evidence, reason, writing, topic, level? }:
+// item = { skillTitle, point, evidence, reason, writing, topic, level?, userId?, skillId? }:
 // point is what the checklist item (or the accuracy line) asks for, evidence and reason
 // come from the task check, level is my target level (the English the hint is written in).
+// userId and skillId are only for the problem log.
 // rung = 1 to 4. Returns { rung, hint, lastRung }.
 async function getTaskHint(askModel, item, rung) {
   const sentence = findSentence(item.writing, item.evidence) || item.evidence;
@@ -71,8 +73,15 @@ async function getTaskHint(askModel, item, rung) {
     sentences,
     rung,
     purpose: "task_hint_" + (RUNGS[rung - 1] || "bad_rung"),
+    userId: item.userId,
+    skillId: item.skillId,
   });
-  return { ...answer, hint: plainWords(answer.hint, item.writing, item.level).text };
+  const plain = plainWords(answer.hint, item.writing, item.level);
+  // A grammar word swapped for plain words is an AI slip worth knowing about.
+  if (plain.swapped.length > 0) {
+    logUsage(item.userId || 1, "quality", "plain_words", { skillId: item.skillId, purpose: "task_hint", rung, swapped: plain.swapped });
+  }
+  return { ...answer, hint: plain.text };
 }
 
 module.exports = { getTaskHint, firstRung };

@@ -1,3 +1,4 @@
+process.env.BETTERWRITE_DB = ":memory:";
 // Tests for the rewrite feedback (task-rewrite.js), with a fake small model: never the real AI.
 const test = require("node:test");
 const assert = require("node:assert");
@@ -58,4 +59,17 @@ test("a broken answer is an error, not empty feedback", async () => {
     const { askModel } = fake(answer);
     await assert.rejects(getRewriteFeedback(askModel, item), (error) => error.status === 502);
   }
+});
+
+test("an unusable answer is written to the problem log", async () => {
+  const { listUsage } = require("../usage-log");
+  const db = require("../db");
+  db.exec("DELETE FROM usage_log");
+  const { askModel } = fake({ good: "", fix: 5 });
+  await assert.rejects(() => getRewriteFeedback(askModel, { ...item, userId: 1, skillId: "c1-claims" }), (error) => error.status === 502);
+  const [row] = listUsage(1, "2000-01-01T00:00:00.000Z");
+  assert.strictEqual(row.kind, "quality");
+  assert.strictEqual(row.name, "unusable");
+  assert.strictEqual(row.skillId, "c1-claims");
+  assert.strictEqual(row.details.purpose, "task_rewrite");
 });

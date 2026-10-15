@@ -13,6 +13,7 @@ const { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema } = require
 const { validateTaskCheck, tidyTaskCheck } = require("./task-validate");
 const { findSmallThings } = require("./small-things");
 const { getProfile } = require("./profile");
+const { logUsage } = require("./usage-log");
 
 // A safety and cost cap only. The real word limits are per stage and only give a quiet note.
 const MAX_TASK_WORDS = 600;
@@ -96,20 +97,27 @@ async function checkTask(input, createMessage = callTheApi) {
   const logCall = (success) =>
     insertCall.run(userId, purpose, response.model, usage.input_tokens + cacheWrite + cacheRead, usage.output_tokens, cost, success ? 1 : 0);
 
+  // Every AI slip is also written to the problem log (usage-log.js), with the skill.
+  const slip = (name, details) => logUsage(userId, "quality", name, { skillId: skill.id, purpose, ...details });
+
   if (response.stop_reason === "refusal") {
     logCall(false);
+    slip("refusal");
     throw new AnalysisError("The AI declined to check this text.", 422);
   }
   if (response.stop_reason === "max_tokens") {
     logCall(false);
+    slip("max_tokens");
     throw new AnalysisError("The AI ran out of space before finishing. Try again.", 502);
   }
 
   let result;
+  const rawText = (response.content.find((block) => block.type === "text") || {}).text;
   try {
-    result = JSON.parse(response.content.find((block) => block.type === "text").text);
+    result = JSON.parse(rawText);
   } catch {
     logCall(false);
+    slip("bad_json", { raw: rawText });
     throw new AnalysisError("The AI's answer was not valid JSON. Try again.", 502);
   }
 
@@ -117,13 +125,17 @@ async function checkTask(input, createMessage = callTheApi) {
   if (problems.length > 0) {
     console.error("AI answer rejected:", problems);
     logCall(false);
+    slip("rejected", { problems, raw: rawText });
     throw new AnalysisError("The AI's answer did not pass our checks. Try again.", 502);
   }
 
   // Smaller problems are fixed instead of rejected: an example that uses my own words is
   // removed, and a broken C1 version is dropped. The rest of the check is still good.
   const notes = tidyTaskCheck(result, text, phrases, level);
-  if (notes.length > 0) console.error("AI answer tidied:", notes);
+  if (notes.length > 0) {
+    console.error("AI answer tidied:", notes);
+    slip("tidied", { notes });
+  }
   result.small_things = findSmallThings(text);
 
   logCall(true);

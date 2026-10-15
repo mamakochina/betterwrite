@@ -103,3 +103,18 @@ test("the hint is written for my level: the prompt has its language rules, and a
   await getTaskHint(simple, { ...item, level: "B2" }, 1);
   assert.ok(simple.calls[0].system.includes("reads your words at about B1"));
 });
+
+test("a grammar word swapped for plain words in a hint is written to the problem log", async () => {
+  const { listUsage } = require("../usage-log");
+  const db = require("../db");
+  db.exec("DELETE FROM usage_log");
+  const ai = fakeAi({ hint: "Look at the cleft in your first sentence." });
+  const result = await getTaskHint(ai, { ...item, userId: 1, skillId: "c1-hedging" }, 2);
+  assert.ok(!result.hint.includes("cleft"));
+  const [row] = listUsage(1, "2000-01-01T00:00:00.000Z");
+  assert.strictEqual(row.kind, "quality");
+  assert.strictEqual(row.name, "plain_words");
+  assert.strictEqual(row.skillId, "c1-hedging");
+  assert.deepStrictEqual(row.details.swapped, ["cleft"]);
+  assert.strictEqual(row.details.rung, 2);
+});

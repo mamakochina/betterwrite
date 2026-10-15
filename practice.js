@@ -9,6 +9,7 @@
 const LESSONS = require("./lessons.json");
 const { PATTERNS } = require("./patterns");
 const { languageRules } = require("./reader-level");
+const { logUsage } = require("./usage-log");
 
 const STEPS = ["pick", "fill", "rewrite", "own"];
 const MAX_ANSWER_CHARS = 300;
@@ -63,7 +64,7 @@ function publicLessons() {
 // The AI judge for "write your own sentence". Returns { verdict, comment }.
 // "ask" is the AI function; tests pass a fake one so they never call the real API.
 // level = my target level: the English the comment is written in (reader-level.js).
-async function judgeOwnSentence(pattern, sentence, ask, level) {
+async function judgeOwnSentence(pattern, sentence, ask, level, userId = 1) {
   const description = PATTERNS.find((p) => p.id === pattern).description;
   const answer = await ask({
     purpose: "practice_judge",
@@ -88,6 +89,7 @@ async function judgeOwnSentence(pattern, sentence, ask, level) {
     },
   });
   if (!answer || !["correct", "error", "not_used"].includes(answer.verdict)) {
+    logUsage(userId, "quality", "unusable", { purpose: "practice_judge", raw: JSON.stringify(answer) });
     throw new PracticeError("The AI's answer was not usable. Try again.", 502);
   }
   return { verdict: answer.verdict, comment: String(answer.comment || "") };
@@ -97,7 +99,7 @@ async function judgeOwnSentence(pattern, sentence, ask, level) {
 //   outcome  "correct" | "error" | "avoided" (avoided = the sentence did not use the pattern)
 //   sentence the text to save as the event's sentence
 // Throws PracticeError for bad requests.
-async function gradeAnswer({ pattern, step, item, answer }, ask, level) {
+async function gradeAnswer({ pattern, step, item, answer }, ask, level, userId = 1) {
   const entry = LESSONS[pattern];
   if (!entry) throw new PracticeError("There is no lesson for that pattern.", 400);
   if (!STEPS.includes(step)) throw new PracticeError("Unknown quiz step.", 400);
@@ -107,7 +109,7 @@ async function gradeAnswer({ pattern, step, item, answer }, ask, level) {
     const sentence = answer.trim();
     if (sentence.length > MAX_ANSWER_CHARS) throw new PracticeError("Keep it to one sentence.", 400);
     if (sentence.split(/\s+/).length < OWN_MIN_WORDS) throw new PracticeError("Write a full sentence.", 400);
-    const { verdict, comment } = await judgeOwnSentence(pattern, sentence, ask, level);
+    const { verdict, comment } = await judgeOwnSentence(pattern, sentence, ask, level, userId);
     if (verdict === "correct") return { outcome: "correct", sentence, feedback: "Correct. " + comment };
     if (verdict === "error") return { outcome: "error", sentence, feedback: "Not quite. " + comment };
     return { outcome: "avoided", sentence, feedback: "That sentence does not use the pattern. Try again with it. " + comment };

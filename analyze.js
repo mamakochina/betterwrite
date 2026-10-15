@@ -8,6 +8,7 @@ const { validateAnalysis } = require("./validate");
 const { findSentence } = require("./guided-fix");
 const { getProfile } = require("./profile");
 const { checkMonthlyBudget, fakeAiOnly } = require("./cost-guard");
+const { logUsage } = require("./usage-log");
 
 // An error whose message is safe to show to the user.
 // "status" is the HTTP status code the server will send back.
@@ -117,21 +118,27 @@ async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
   const logCall = (success) =>
     insertCall.run(userId, purpose, model, response.usage.input_tokens, response.usage.output_tokens, cost, success ? 1 : 0);
 
+  // Every AI slip is also written to the problem log (usage-log.js).
+  const slip = (name, details) => logUsage(userId, "quality", name, { purpose, ...details });
+
   if (response.stop_reason === "refusal") {
     logCall(false);
+    slip("refusal");
     throw new AnalysisError("The AI declined to analyze this text.", 422);
   }
   if (response.stop_reason === "max_tokens") {
     logCall(false);
+    slip("max_tokens");
     throw new AnalysisError("The AI ran out of space before finishing. Try again.", 502);
   }
 
   let analysis;
+  const textBlock = response.content.find((block) => block.type === "text");
   try {
-    const textBlock = response.content.find((block) => block.type === "text");
     analysis = JSON.parse(textBlock.text);
   } catch {
     logCall(false);
+    slip("bad_json", { raw: textBlock && textBlock.text });
     throw new AnalysisError("The AI's answer was not valid JSON. Try again.", 502);
   }
 
@@ -139,6 +146,7 @@ async function analyzeEssay(text, userId = 1, purpose = "essay_analysis") {
   if (problems.length > 0) {
     console.error("AI answer rejected:", problems);
     logCall(false);
+    slip("rejected", { problems, raw: textBlock.text });
     throw new AnalysisError("The AI's answer did not pass our checks. Try again.", 502);
   }
 

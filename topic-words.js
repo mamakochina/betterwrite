@@ -10,6 +10,7 @@ const { checkTopicWords, phraseKey, WORDS_PER_TOPIC } = require("./word-bank");
 const { getOwnTopicWords, saveOwnTopicWords } = require("./word-bank-store");
 const { getProfile } = require("./profile");
 const { languageRules } = require("./reader-level");
+const { logUsage } = require("./usage-log");
 
 const TOPIC_WORDS_SYSTEM = `You help an adult learner who is moving from B2 to C1 in English writing. They are about to write a short text on a topic they chose. Give them ${WORDS_PER_TOPIC} useful C1 words and word partnerships for writing about that topic.
 
@@ -61,6 +62,7 @@ async function wordsForTopic(topicWords, topic, askModel, userId = 1) {
   const { words, problems } = checkTopicWords(answer);
   if (problems.length > 0) {
     console.error("Topic words rejected:", problems);
+    logUsage(userId, "quality", "rejected", { purpose: "topic_words", problems, raw: JSON.stringify(answer) });
     throw new AnalysisError("Could not find words for this topic. Try again.", 502);
   }
   saveOwnTopicWords(userId, topic, words);

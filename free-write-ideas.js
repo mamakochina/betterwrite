@@ -12,6 +12,7 @@ const { AnalysisError } = require("./analyze");
 const { phraseKey } = require("./word-bank");
 const { checkIdeas, IDEA_COUNT, MAX_QUESTION_WORDS, MAX_IDEA_WORDS, MAX_SKILL_TIP_WORDS } = require("./free-write-plan");
 const { getProfile } = require("./profile");
+const { logUsage } = require("./usage-log");
 const { languageRules } = require("./reader-level");
 
 // The system prompt. It lists every skill (id, title and when to use it), so it is the same
@@ -84,6 +85,7 @@ async function ideasForTopic(topic, askModel, skills, userId = 1) {
   const { ideas, problems } = checkIdeas(answer, skills.map((s) => s.id));
   if (problems.length > 0) {
     console.error("Topic ideas rejected:", problems);
+    logUsage(userId, "quality", "rejected", { purpose: "topic_ideas", problems, raw: JSON.stringify(answer) });
     throw new AnalysisError("Could not find ideas for this topic. Try again.", 502);
   }
   saveIdeas(userId, topic, ideas);

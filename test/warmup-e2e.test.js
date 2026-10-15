@@ -179,3 +179,15 @@ test("bad AI answers are caught before they reach the database", () => {
   assert.throws(() => checkJudgements([], 1), /did not pass/);
   assert.deepStrictEqual(checkJudgements([{ correct: true, note: "ok" }], 1), [{ correct: true, note: "ok" }]);
 });
+
+test("unusable exercises and judgements are written to the problem log", () => {
+  const { listUsage } = require("../usage-log");
+  db.exec("DELETE FROM usage_log");
+  assert.throws(() => checkExercises([], [{ pattern: "articles", sentence: "x" }]), /did not pass/);
+  assert.throws(() => checkJudgements([], 1), /did not pass/);
+  const rows = listUsage(1, "2000-01-01T00:00:00.000Z");
+  assert.deepStrictEqual(rows.map((r) => [r.kind, r.name, r.details.purpose]), [
+    ["quality", "unusable", "warmup_exercises"],
+    ["quality", "unusable", "warmup_judge"],
+  ]);
+});

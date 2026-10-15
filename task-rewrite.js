@@ -6,6 +6,7 @@
 const { GuidedFixError } = require("./guided-fix");
 const { isNonEmptyString, squash } = require("./validate");
 const { languageRules } = require("./reader-level");
+const { logUsage } = require("./usage-log");
 
 const MAX_FEEDBACK_WORDS = 30; // each line is one short sentence
 const MAX_REWRITE_WORDS = 400; // a rewrite of a short essay (300 words) with room to spare
@@ -34,7 +35,8 @@ const REWRITE_SCHEMA = {
   additionalProperties: false,
 };
 
-// item = { skillTitle, canDo, original, c1Text, changes: [{ from, to, why }], rewrite, level? }.
+// item = { skillTitle, canDo, original, c1Text, changes: [{ from, to, why }], rewrite, level?, userId?, skillId? }
+// (userId and skillId are only for the problem log).
 // level = my target level: the English the feedback is written in (reader-level.js).
 // Returns { good, fix }. Throws a GuidedFixError (with a status) for a bad rewrite or answer.
 async function getRewriteFeedback(askModel, item) {
@@ -58,6 +60,7 @@ async function getRewriteFeedback(askModel, item) {
   const system = REWRITE_SYSTEM + "\n\n" + languageRules(item.level);
   const answer = await askModel({ system, user, schema: REWRITE_SCHEMA, purpose: "task_rewrite" });
   if (!answer || !isNonEmptyString(answer.good) || typeof answer.fix !== "string") {
+    logUsage(item.userId || 1, "quality", "unusable", { skillId: item.skillId, purpose: "task_rewrite", raw: JSON.stringify(answer) });
     throw new GuidedFixError("The feedback did not come through. Try again.", 502);
   }
   return { good: answer.good.trim(), fix: answer.fix.trim() };

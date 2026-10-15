@@ -14,6 +14,7 @@ const { levelTask } = require("./level-check");
 const { buildPlacementSystemPrompt, buildPlacementSchema, buildLevelSystemPrompt, buildLevelUserMessage, LEVEL_SCHEMA } = require("./level-prompt");
 const { validatePlacement, tidyPlacement, validateLevelCheck, tidyLevelCheck } = require("./level-validate");
 const { getProfile } = require("./profile"); // my target level sets the English of the answer
+const { logUsage } = require("./usage-log");
 
 // Safety and cost caps only. The real word limits are in the curriculum and only give a quiet note.
 const MAX_PLACEMENT_WORDS = 400;
@@ -57,6 +58,9 @@ function buildRequest(system, schema, taskText, text) {
   };
 }
 
+// Writes an AI slip to the problem log (usage-log.js).
+const slip = (userId, name, details) => logUsage(userId, "quality", name, details);
+
 // Sends the request, logs the cost (we pay either way), and returns { answer, cost, logCall }.
 // logCall(success) must be called once the answer is checked.
 async function ask(request, createMessage, userId, purpose) {
@@ -84,25 +88,31 @@ async function ask(request, createMessage, userId, purpose) {
 
   if (response.stop_reason === "refusal") {
     logCall(false);
+    slip(userId, "refusal", { purpose });
     throw new AnalysisError("The AI declined to check this text.", 422);
   }
   if (response.stop_reason === "max_tokens") {
     logCall(false);
+    slip(userId, "max_tokens", { purpose });
     throw new AnalysisError("The AI ran out of space before finishing. Try again.", 502);
   }
+  const rawText = (response.content.find((block) => block.type === "text") || {}).text;
   try {
-    return { answer: JSON.parse(response.content.find((block) => block.type === "text").text), cost, logCall };
+    return { answer: JSON.parse(rawText), cost, logCall };
   } catch {
     logCall(false);
+    slip(userId, "bad_json", { purpose, raw: rawText });
     throw new AnalysisError("The AI's answer was not valid JSON. Try again.", 502);
   }
 }
 
 // Rejects the answer (and logs a failed call) when there are problems.
-function rejectIf(problems, logCall) {
+// log = { userId, purpose, answer }: for the problem log.
+function rejectIf(problems, logCall, log) {
   if (problems.length === 0) return;
   console.error("AI answer rejected:", problems);
   logCall(false);
+  slip(log.userId, "rejected", { purpose: log.purpose, problems, raw: JSON.stringify(log.answer) });
   throw new AnalysisError("The AI's answer did not pass our checks. Try again.", 502);
 }
 
@@ -116,10 +126,14 @@ async function checkPlacement(input, createMessage = callTheApi) {
   const system = buildPlacementSystemPrompt(curriculum, getProfile(userId));
   const request = buildRequest(system, buildPlacementSchema(curriculum), placementTask(curriculum, topic), text);
   const { answer, cost, logCall } = await ask(request, createMessage, userId, purpose);
-  rejectIf(validatePlacement(answer, curriculum), logCall);
+  const log = { userId, purpose, answer };
+  rejectIf(validatePlacement(answer, curriculum), logCall, log);
 
   const notes = tidyPlacement(answer, text);
-  if (notes.length > 0) console.error("AI answer tidied:", notes);
+  if (notes.length > 0) {
+    console.error("AI answer tidied:", notes);
+    slip(userId, "tidied", { purpose, notes });
+  }
   logCall(true);
   return { result: answer, wordNote: lengthNote(curriculum.placement, text), costUsd: cost };
 }
@@ -133,11 +147,15 @@ async function checkLevel(input, createMessage = callTheApi) {
 
   const request = buildRequest(buildLevelSystemPrompt(curriculum, getProfile(userId)), LEVEL_SCHEMA, levelTask(curriculum, question), text);
   const { answer, cost, logCall } = await ask(request, createMessage, userId, purpose);
-  rejectIf(validateLevelCheck(answer), logCall);
+  const log = { userId, purpose, answer };
+  rejectIf(validateLevelCheck(answer), logCall, log);
 
   const { notes, usable } = tidyLevelCheck(answer, text);
-  if (notes.length > 0) console.error("AI answer tidied:", notes);
-  rejectIf(usable ? [] : ["no evidence quote is in the writing"], logCall);
+  if (notes.length > 0) {
+    console.error("AI answer tidied:", notes);
+    slip(userId, "tidied", { purpose, notes });
+  }
+  rejectIf(usable ? [] : ["no evidence quote is in the writing"], logCall, log);
   logCall(true);
   return { result: answer, wordNote: lengthNote(curriculum.levelCheck, text), costUsd: cost };
 }
