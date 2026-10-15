@@ -5,7 +5,7 @@
 // the instructions, the level's accuracy line and the skill's checklist. That is the
 // part the AI provider can cache. The task text (with its topic) and my writing go in
 // the user message, because they change every time.
-const { PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
+const { TAG_RULES, PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { ACCURACY_ID } = require("./ladder");
 const { languageRules } = require("./reader-level");
 
@@ -81,7 +81,7 @@ Every problem is one item in one list, in this order: the title (other issues on
   - text: keep their ideas, their topic and roughly their length (the same number of sentences). Change only what makes a real difference for this skill and for C1; keep everything else exactly as they wrote it. If the writing is already strong, change very little. Start with a capital letter and end with a full stop.
   - changes: at most ${MAX_C1_CHANGES}, the most useful first. Each with "from" (an exact quote from the learner's writing), "to" (the exact words that replace it, copied from your text) and "why" (ONE sentence of at most 20 words saying exactly what the change does: the rule it fixes, or what a reader now understands that they could not before; never just "more natural" or "better"). Keep "from" and "to" short: just the words that changed, with a word or two around them if needed.
 
-Mistake tags (use only these ids). If a mistake fits two tags, use the most specific one. Use "other" only when no tag fits.
+Mistake tags (use only these ids). ${TAG_RULES}
 ${patternList}
 
 Patterns that can be tagged as correct uses (use only these ids in correct_uses):

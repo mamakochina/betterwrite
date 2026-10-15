@@ -1,0 +1,8 @@
+{
+  "skill": "c1-participle",
+  "topic": "remote work and offices",
+  "expect": ["complete"],
+  "why": "From a real 'other' case (2026-10-12). 'companies cutting office space' has no verb ('are' is missing). The sentence is not complete; the mistake must NOT be tagged 'other' (tense_error covers a missing 'be' before -ing).",
+  "tags": [{ "words": "cutting", "not": ["other"] }],
+  "text": "Faced with the rising demand for remote-first work, companies cutting office space for a flexible workspace."
+}

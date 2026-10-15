@@ -4,7 +4,7 @@
 //
 // The AI judges and gives evidence. Code decides what that means: which skills count as passes
 // (placement.js) and where the band goes (level-check.js). The AI never moves me on the ladder.
-const { PATTERNS, PATTERN_IDS } = require("./patterns");
+const { TAG_RULES, PATTERNS, PATTERN_IDS } = require("./patterns");
 const { BANDS } = require("./config");
 const { placementSkills } = require("./placement");
 const { languageRules } = require("./reader-level");
@@ -48,7 +48,7 @@ Return:
 
 ${BAND_LIST}
 
-Mistake tags (use only these ids). If a mistake fits two tags, use the most specific one. Use "other" only when no tag fits.
+Mistake tags (use only these ids). ${TAG_RULES}
 ${patternList}
 
 Hard rules:

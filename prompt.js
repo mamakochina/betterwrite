@@ -1,7 +1,7 @@
 // What we tell the AI, and the exact shape of the answer we accept.
 // Kept in its own file so you can change the prompt and re-test it (step 4).
 const { BANDS } = require("./config");
-const { PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
+const { TAG_RULES, PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { languageRules } = require("./reader-level");
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
@@ -28,7 +28,7 @@ Return:
 - mistakes: EVERY mistake you can tag, each with its pattern tag, the full sentence it appears in, and "words": the exact wrong words inside that sentence, copied character for character (the smallest span that is wrong, at most 8 words; for a missing word, the words around the gap; empty only if you cannot point to it), and "fix": the right words that replace "words" in that sentence (only those words corrected, at most 8 words, so the sentence reads correctly when "fix" is put in place of "words"; empty when "words" is empty).
 - correct_uses: sentences where the writer got one of the patterns below RIGHT in a spot where a learner could easily get it wrong. Each with its pattern tag and the full sentence. At most 2 per pattern (pick the clearest). This is evidence that the writer has learned the skill, so be strict: only clear, non-trivial cases.
 
-Mistake tags (use only these ids). If a mistake fits two tags, use the most specific one. Use "other" only when no tag fits.
+Mistake tags (use only these ids). ${TAG_RULES}
 ${patternList}
 
 Patterns that can be tagged as correct uses (use only these ids in correct_uses):

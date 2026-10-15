@@ -1,0 +1,8 @@
+{
+  "skill": "c1-collocation",
+  "topic": "the cost of housing",
+  "expect": ["natural"],
+  "why": "From a real 'other' case (2026-10-13). 'demanding solutions to affordable housing' pairs the wrong words (a preposition and a verb): it must NOT be tagged 'other'; collocation_error or wrong_preposition are both fine.",
+  "tags": [{ "words": "demanding solutions to", "not": ["other"] }],
+  "text": "A growing body of evidence suggests that the cost of housing is growing at an alarming rate, and first-time buyers are demanding solutions to affordable housing."
+}

@@ -9,11 +9,14 @@
 // c1MaxChanges (optional): the most changes the C1 version should make (for strong answers).
 // phrases (optional): word bank phrases to send with the text, and how each should be judged:
 // { "in many cases": "correct" } ("correct", "wrong" or "not_used").
+// tags (optional): how mistakes should be tagged, see tag-check.js, for example
+// [{ "words": "bussiness", "oneOf": ["other"] }, { "words": "apply a ban", "not": ["other"] }].
 const fs = require("node:fs");
 const path = require("node:path");
 const { loadCurriculum } = require("./curriculum");
 const { checkTask } = require("./task-check");
 const { openRealApiGate } = require("./real-api-gate");
+const { checkTags } = require("./tag-check");
 
 const TASK_FOLDER = path.join(__dirname, "test-tasks");
 const RESULTS_FOLDER = path.join(__dirname, "test-results");
@@ -28,7 +31,7 @@ function notYetIds(result) {
 }
 
 // Compares the check with what the answer should get. Returns "OK" or "MISMATCH: why".
-function compare(answer, passed, notYet, c1, phraseUses) {
+function compare(answer, passed, notYet, c1, phraseUses, mistakes) {
   const { expect } = answer;
   if (expect === "pass" && !passed) return "MISMATCH: should pass";
   if (expect !== "pass" && passed) return "MISMATCH: should be not yet";
@@ -46,6 +49,8 @@ function compare(answer, passed, notYet, c1, phraseUses) {
     const judged = phraseUses.find((u) => u.phrase === phrase);
     if (!judged || judged.use !== expected) return "MISMATCH: \"" + phrase + "\" should be " + expected + ", got " + (judged ? judged.use : "nothing");
   }
+  const tagProblem = checkTags(answer.tags, mistakes);
+  if (tagProblem) return "MISMATCH: tag: " + tagProblem;
   return "OK";
 }
 
@@ -98,7 +103,7 @@ async function main() {
 
       const notYet = notYetIds(outcome.result);
       const c1 = outcome.result.c1_version;
-      const verdict = compare(answer, outcome.passed, notYet, c1, outcome.result.phrase_uses);
+      const verdict = compare(answer, outcome.passed, notYet, c1, outcome.result.phrase_uses, outcome.result.mistakes);
       if (verdict !== "OK") mismatches++;
       const got = outcome.passed ? "pass" : "not yet (" + notYet.join(", ") + ")";
       const expected = answer.expect === "pass" ? "pass" : "not yet (" + answer.expect.join(", ") + ")";

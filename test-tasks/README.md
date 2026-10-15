@@ -14,6 +14,8 @@ Each `.json` file here is one answer to a task, for checking the task check prom
 
 `expect` is `"pass"`, or a list of what should come back "not yet", for example `["hedged"]`. It can hold checklist ids, `"accuracy"`, `"on_topic"` (the writing is not about the task's topic), and small things that code finds and that block the pass, written as `"small:capital"` (no capital letter at the start) or `"small:final_punctuation"` (no . ! or ? at the end). A weak answer may get other items "not yet" too; only the listed ones must.
 
+`tags` (optional) checks how mistakes are tagged: `[{ "words": "nusiness", "oneOf": ["other"] }, { "words": "demanding solutions to", "not": ["other"] }]`. "words" is a piece of the wrong words (or of the sentence); `oneOf` lists the tags allowed, `not` the tags that must not be used. See `tag-check.js`. The mistake tags are also listed in each saved result under `result.mistakes`.
+
 `c1MaxChanges` (optional) is the most changes the C1 version may make, for strong answers: a strong text should come back with very few changes. Every result line says how many changes the C1 version made, or "no C1 version (dropped)" when code found it broken (a change that was not really in the text).
 
 `phrases` (optional) are word bank phrases sent with the text, as if I had saved them, with how each should be judged: `{ "in many cases": "correct" }` (`"correct"`, `"wrong"` or `"not_used"`). Every result line also says which word upgrade the check gave, if any.

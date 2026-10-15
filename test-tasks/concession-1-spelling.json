@@ -1,0 +1,8 @@
+{
+  "skill": "c1-concession",
+  "topic": "banning cars from city centres",
+  "expect": ["accuracy"],
+  "why": "From a real 'other' case (2026-10-13). The concession is fine, but 'nusiness' is a spelling slip. Spelling has no tag yet, so it should be tagged 'other' with only that word as the wrong words, and 'city centers' is only a US spelling (not a mistake).",
+  "tags": [{ "words": "nusiness", "oneOf": ["other"] }],
+  "text": "Admittedly, a ban on cars in the city centres has lowered traffic congestion, but business owners find it difficult to reach their local nusiness."
+}
