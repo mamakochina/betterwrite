@@ -30,7 +30,7 @@ const count = () => db.prepare("SELECT COUNT(*) AS n FROM usage_log").get().n;
 test("the constants are at the top of the file", () => {
   assert.strictEqual(MAX_TEXT, 2000);
   assert.strictEqual(MAX_DETAILS, 8192);
-  assert.strictEqual(MAX_REPORTS_PER_DAY, 30);
+  assert.strictEqual(MAX_REPORTS_PER_DAY, 100);
   assert.strictEqual(MAX_BROWSER_ERRORS_PER_DAY, 200);
 });
 

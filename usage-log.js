@@ -9,7 +9,7 @@
 //   action  something I did (asked for a hint, saw the C1 version, swapped the topic ...)
 //   quality an AI slip that code caught or fixed quietly
 //   error   a server or browser error
-//   report  my own "Is this wrong?" note
+//   report  my "Helpful" / "Not helpful" vote on a piece of feedback (report-routes.js)
 // A reset ("Start fresh") keeps this table on purpose (see reset.js).
 const db = require("./db");
 
@@ -18,7 +18,7 @@ const db = require("./db");
 const USAGE_LOG_ON = true;
 const MAX_TEXT = 2000; // every text in a row is cut to this many characters
 const MAX_DETAILS = 8 * 1024; // the details of a whole row, as JSON text, are cut to this size
-const MAX_REPORTS_PER_DAY = 30; // "Is this wrong?" reports per user per day
+const MAX_REPORTS_PER_DAY = 100; // "Helpful" / "Not helpful" votes per user per day
 const MAX_BROWSER_ERRORS_PER_DAY = 200; // so a broken page cannot flood the table
 const KINDS = ["check", "action", "quality", "error", "report"];
 const MAX_DEPTH = 6; // how deep inside lists and objects texts are cut
@@ -113,11 +113,19 @@ function countUsageSince(userId, kind, name, sinceIso) {
     .get(userId, kind, name, sinceIso).n;
 }
 
+// How many rows of one kind I have since a date, whatever their name (the daily vote limit).
+function countUsageKindSince(userId, kind, sinceIso) {
+  return db
+    .prepare("SELECT COUNT(*) AS n FROM usage_log WHERE user_id = ? AND kind = ? AND created_at >= ?")
+    .get(userId, kind, sinceIso).n;
+}
+
 module.exports = {
   logUsage,
   logRouteError,
   listUsage,
   countUsageSince,
+  countUsageKindSince,
   setUsageLogOn,
   USAGE_LOG_ON,
   MAX_TEXT,

@@ -3218,3 +3218,57 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
   .level-list li { grid-template-columns: 5.5rem 1fr auto; }
   .level-list .band-track { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* ---- "Helpful" / "Not helpful" under a piece of feedback (public/report-wrong.js) ----
+   Deliberately quiet: small outlined buttons in pencil grey, so the feedback itself stays the
+   loudest thing. A vote is neutral (no green or pink: those mean met / not yet). The box that
+   opens under "Not helpful" is a white slip with a 1px rule, in the page, not a pop-up. */
+.fb { margin-top: 10px; font-size: 13px; color: var(--pencil); min-width: 0; }
+.fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.fb-btn,
+.fb-btn:hover {
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pencil);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.fb-btn:hover { box-shadow: inset 0 0 0 1px var(--pencil); color: var(--ink); }
+.fb-btn[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--pencil);
+}
+.fb-status { flex: 1 1 14em; min-width: 0; }
+.fb-status:empty { display: none; }
+.fb-box {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+.fb-box[hidden] { display: none; }
+.fb-box .choices { margin: 0 0 10px; flex-direction: column; gap: 6px; }
+.fb-box .choices legend { font-size: 13px; margin-bottom: 6px; }
+.fb-box .choices label { min-height: 36px; font-size: 14px; font-weight: 400; }
+.fb-note-label { display: block; font-size: 13px; color: var(--pencil); }
+.fb-note { display: block; margin-top: 4px; font-family: inherit; font-size: 14px; line-height: 1.5; }
+.fb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fb-actions .btn.slim { margin-top: 0; }
+.fb-problem { margin: 8px 0 0; font-size: 13px; color: var(--pencil); }
+.fb-problem:empty { display: none; }
+/* Inside the places that lay their children out in a grid or reset their margins. */
+.changes li > .fb { grid-column: 2; }
+.note .fb { margin-top: 8px; }
+.met-list .fb { margin-top: 6px; }
+.hints .fb { margin-top: 8px; }
+@media (max-width: 560px) {
+  .fb-btn { min-height: 34px; padding: 4px 12px; }
+  .fb-actions .btn.slim { flex: 1 1 0; }
+}

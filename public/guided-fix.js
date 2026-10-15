@@ -81,6 +81,7 @@ function guidedFixFor(issue, fixId) {
     const hintText = makeElement("div", "", "hint");
     hintText.append(makeElement("strong", RUNG_TITLES[data.rung - 1]), makeElement("p", data.hint));
     hints.append(hintText);
+    feedbackButtons(hintText, { where: "free_write_hint", issue, rung: data.rung, hintText: data.hint });
     nextRung = data.rung + 1;
     if (data.lastRung) {
       hintButton.hidden = true; // no more hints

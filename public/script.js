@@ -128,7 +128,7 @@ function drawMarkedText(text, notes) {
   box.append(text.slice(position));
 }
 
-function drawNotes(notes, fixId) {
+function drawNotes(notes, fixId, text) {
   const list = document.getElementById("issues");
   list.replaceChildren();
   notes.forEach((note, i) => {
@@ -152,6 +152,8 @@ function drawNotes(notes, fixId) {
     const why = document.createElement("p");
     why.textContent = issue.explanation;
     li.append(num, title, quote, why);
+    // "Helpful" / "Not helpful" (report-wrong.js): the browser sends what it showed, Free write saves nothing.
+    feedbackButtons(li, { where: "free_write_issue", issue, text });
     // Only the top 2 issues (most important first, from the AI) get a guided fix, and only if
     // we found the full sentence.
     if (note.index < 2 && issue.sentence) li.append(guidedFixFor(issue, fixId));
@@ -184,7 +186,7 @@ function showResult(analysis, text) {
 
   const notes = orderNotes(analysis.issues, text);
   drawMarkedText(text, notes);
-  drawNotes(notes, fixId);
+  drawNotes(notes, fixId, text);
 
   // Nothing marked: say why, so an unmarked page is not a mystery.
   const markedNote = document.getElementById("marked-note");

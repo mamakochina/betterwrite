@@ -30,6 +30,7 @@ const { resetUserData } = require("./reset");
 const { checkPlacement, checkLevel } = require("./level-ai");
 const { handleLevelRoute } = require("./level-routes");
 const { handleLogRoute } = require("./log-routes");
+const { handleReportRoute } = require("./report-routes");
 const { getPlacement, getLevelChecks } = require("./level-store");
 const { levelHistory } = require("./level-check");
 const { logUsage, logRouteError } = require("./usage-log");
@@ -207,6 +208,8 @@ function handleRequest(request, response) {
   if (handleLevelRoute(request, response, urlPath, readBody, content, ai)) return;
 
   if (handleLogRoute(request, response, urlPath, readBody)) return;
+
+  if (handleReportRoute(request, response, urlPath, readBody, content)) return;
 
   if (request.method === "POST" && urlPath === "/api/analyze") {
     handleAnalyze(request, response);

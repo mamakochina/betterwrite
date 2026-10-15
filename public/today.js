@@ -544,6 +544,7 @@ function drawHints(body, item) {
       hint.append(make("span", "hint-label", rungName), data.hint);
       list.append(hint);
       item.shownHints.push({ label: rungName, text: data.hint });
+      feedbackButtons(hint, { where: "hint", taskId, itemId: data.itemId, rung: data.rung, hintText: data.hint });
       rung = data.rung + 1;
       hintButton.textContent = "Next hint";
       if (data.lastRung) {
@@ -600,6 +601,8 @@ function drawItem(list, item) {
   if (item.correct) drawRightWords(shows, rest, item.correct);
   if (shows.childElementCount === 0) shows.remove();
   if (item.hints) drawHints(rest, item);
+  // "Helpful" / "Not helpful" (not on the small things: code wrote those, not the AI).
+  if (taskId && !item.key.startsWith("s-")) feedbackButtons(rest, { where: "feedback", taskId, itemId: item.key });
   node.append(mark, body);
   for (const [type, on] of [["mouseenter", true], ["mouseleave", false], ["focusin", true], ["focusout", false]]) {
     node.addEventListener(type, () => link(item.key, on));
@@ -707,6 +710,7 @@ function drawDidWell(points) {
   for (const point of points) {
     const li = make("li");
     li.append(make("b", "", point.name + "."), " " + point.why);
+    if (taskId) feedbackButtons(li, { where: "feedback", taskId, itemId: point.key });
     list.append(li);
   }
   box.append(list);
@@ -735,6 +739,7 @@ function drawMetRow(points, shownAbove = []) {
   for (const point of rest) {
     const li = make("li");
     li.append(make("b", "", point.name + "."), " " + point.why);
+    if (taskId) feedbackButtons(li, { where: "feedback", taskId, itemId: point.key });
     list.append(li);
   }
   row.append(summary, list);
@@ -754,7 +759,7 @@ function drawC1(c1, mine, label, withRewrite = true) {
 
   // Numbered in the order the changes appear in my writing.
   const changes = (Array.isArray(c1.changes) ? c1.changes : [])
-    .map((change) => ({ ...change, at: findSpan(mine, change.from) }))
+    .map((change, index) => ({ ...change, index, at: findSpan(mine, change.from) })) // index = its place in the saved C1 version
     .sort((a, b) => (a.at ? a.at[0] : Infinity) - (b.at ? b.at[0] : Infinity))
     .map((change, i) => ({ ...change, n: i + 1 }));
   // Only the words that really change are struck or marked: words that both sides share at the
@@ -800,6 +805,9 @@ function drawC1(c1, mine, label, withRewrite = true) {
       const words = make("span", "ft");
       words.append(make("s", "", change.from), " → ", make("ins", "", change.to));
       li.append(words, make("p", "", change.why || ""));
+      // "Helpful" / "Not helpful" only for the task on screen (the server finds the change in its
+      // newest try); an old try in the history has no task to point at.
+      if (withRewrite && taskId) feedbackButtons(li, { where: "c1_change", taskId, changeIndex: change.index });
       list.append(li);
     }
     box.append(list);

@@ -452,7 +452,7 @@ test("hint ladder: one rung at a time under the first item, and the try counter"
   const item = page.locator('.item[data-k="c-noun-phrase"]');
   await item.getByRole("button", { name: "Get a hint" }).click();
   await expect(item.locator(".hints li")).toHaveCount(1);
-  await expect(item.locator(".hints li").first()).toHaveText("Hint 1 of 4: Locate" + HINTS[0]);
+  await expect(item.locator(".hints li").first()).toContainText("Hint 1 of 4: Locate" + HINTS[0]); // and its Helpful / Not helpful buttons
 
   for (let rung = 2; rung <= 4; rung++) await item.getByRole("button", { name: "Next hint" }).click();
   await expect(item.locator(".hint-label")).toHaveText(["Hint 1 of 4: Locate", "Hint 2 of 4: Name it", "Hint 3 of 4: Another topic", "Hint 4 of 4: Partial frame"]);
