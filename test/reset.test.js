@@ -27,14 +27,15 @@ function fill(userId) {
   db.prepare("INSERT INTO placement (user_id, status, date) VALUES (?, 'skipped', ?)").run(userId, d);
   db.prepare("INSERT INTO level_checks (user_id, question, text, result, band, date) VALUES (?, 'q', 'x', '{}', 'solid B2', ?)").run(userId, d);
   db.prepare("INSERT INTO ai_calls (user_id, purpose, model, input_tokens, output_tokens, cost_usd, success) VALUES (?, 'task_check', 'm', 1, 1, 0.01, 1)").run(userId);
+  db.prepare("INSERT INTO usage_log (user_id, created_at, kind, name, details) VALUES (?, ?, 'quality', 'tidied', '{}')").run(userId, d);
 }
 
 const count = (table, userId) => db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE user_id = ?`).get(userId).n;
 
-test("every table with learning data is in the reset list (only users, ai_calls and migrations are kept)", () => {
+test("every table with learning data is in the reset list (only users, ai_calls, usage_log and migrations are kept)", () => {
   const all = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => row.name);
   const kept = all.filter((name) => !TABLES.includes(name)).sort();
-  assert.deepStrictEqual(kept, ["ai_calls", "migrations", "users"]);
+  assert.deepStrictEqual(kept, ["ai_calls", "migrations", "usage_log", "users"]);
 });
 
 test("a reset deletes my learning data, keeps my cost log and other users' data", () => {
@@ -46,6 +47,7 @@ test("a reset deletes my learning data, keeps my cost log and other users' data"
     assert.strictEqual(count(table, 2), 1, table + " for user 2");
   }
   assert.strictEqual(count("ai_calls", 1), 1);
+  assert.strictEqual(count("usage_log", 1), 1, "the problem log is kept");
 });
 
 test("POST /api/reset empties the data; the app is back at first launch", async () => {

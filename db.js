@@ -239,6 +239,23 @@ db.exec(`
   )
 `);
 
+// The problem log (see usage-log.js): what goes wrong and where I get stuck, to improve the
+// prompts and the curriculum later. kind = check, action, quality, error or report.
+// details is JSON text. A reset ("Start fresh") KEEPS this table, like ai_calls (see reset.js).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS usage_log (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(user_id),
+    created_at TEXT NOT NULL,
+    kind       TEXT NOT NULL,
+    name       TEXT NOT NULL,
+    skill_id   TEXT,
+    task_id    TEXT,
+    details    TEXT NOT NULL DEFAULT '{}'
+  )
+`);
+db.exec("CREATE INDEX IF NOT EXISTS usage_log_user_date ON usage_log (user_id, created_at)");
+
 // For now there is only one user: you (user_id = 1).
 // "OR IGNORE" means: do nothing if user 1 already exists.
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (1)");
