@@ -5,6 +5,7 @@ const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
 const { PROVIDER_PRICE_FACTOR } = require("./config");
 const { applyPriceFactorFix } = require("./price-factor-fix");
+const { backfillChecks } = require("./usage-backfill");
 
 // The database file lives in the "data" folder (which Git ignores).
 // A hosted copy sets DATA_DIR to its permanent disk (so the database survives updates).
@@ -273,5 +274,8 @@ db.exec(`
 // The database is copied to data/betterwrite-before-price-factor.db first.
 const inMemory = dbFile === ":memory:";
 applyPriceFactorFix(db, PROVIDER_PRICE_FACTOR, inMemory ? null : path.join(path.dirname(dbFile), "betterwrite-before-price-factor.db"));
+
+// The tries made before the problem log existed become "check" rows in it, once (usage-backfill.js).
+backfillChecks(db);
 
 module.exports = db;

@@ -493,3 +493,103 @@ test("a hint with a grammar word swapped for plain words writes a plain_words ro
   assert.strictEqual(row.skillId, SKILL1.id);
   assert.deepStrictEqual(row.details.swapped, ["cleft"]);
 });
+
+// ---- The problem log: check summaries and actions ----
+
+const actions = (name) => usage("action").filter((row) => row.name === name);
+
+test("a check writes one check row with the try, the kind, what was not yet and the time", async () => {
+  db.exec("DELETE FROM usage_log");
+  const { taskId } = await startPractice(); // try 1 of a practice task, WEAK
+  const two = await post("/api/today/check", { taskId, skillId: SKILL1.id, topic: (await get("/api/today?skill=" + SKILL1.id)).data.open.topic, text: GOOD });
+  assert.strictEqual(two.status, 200);
+
+  const rows = usage("check");
+  assert.strictEqual(rows.length, 2);
+  assert.deepStrictEqual(rows.map((r) => [r.name, r.skillId, r.taskId]), [["task", SKILL1.id, taskId], ["task", SKILL1.id, taskId]]);
+  const [one, passed] = rows.map((r) => r.details);
+  assert.deepStrictEqual([one.try, one.kind, one.passed], [1, "practice", false]);
+  assert.deepStrictEqual(one.notYet, [SKILL1.checklist[0].id]); // the fake fails the first item of WEAK
+  assert.strictEqual(one.onTopic, true);
+  assert.strictEqual(one.words, WEAK.split(" ").length);
+  assert.ok(Number.isInteger(one.ms) && one.ms >= 0);
+  assert.deepStrictEqual([passed.try, passed.passed, passed.notYet], [2, true, []]);
+  assert.ok(!JSON.stringify(rows).includes(GOOD), "the log keeps no writing, only mistake sentences");
+});
+
+test("a mistake in the writing is logged with its tag and sentence", async () => {
+  db.exec("DELETE FROM usage_log");
+  const page = await get("/api/today?skill=" + SKILL1.id);
+  const text = "I want to discuss about the plan.";
+  await post("/api/today/check", { skillId: SKILL1.id, topic: page.data.topic, text, practice: true });
+  const [row] = usage("check");
+  assert.deepStrictEqual(row.details.mistakes, [{ pattern: "discuss_about", sentence: text }]);
+});
+
+test("a hint, a topic swap, an own topic and a rewrite check each write an action row", async () => {
+  const { taskId } = await startPractice();
+  db.exec("DELETE FROM usage_log");
+  const savedAsk = ai.askModel;
+  ai.askModel = async () => ({ hint: "Look at the start of your sentence." });
+  const hint = await post("/api/today/hint", { taskId, rung: 1 });
+  ai.askModel = savedAsk;
+  const [hintRow] = actions("hint");
+  assert.deepStrictEqual([hintRow.skillId, hintRow.taskId, hintRow.details.itemId, hintRow.details.rung], [SKILL1.id, taskId, hint.data.itemId, hint.data.rung]);
+
+  await post("/api/today/topic", { skillId: SKILL1.id, current: SKILL1.topics[0] });
+  await post("/api/today/topic", { skillId: SKILL1.id, own: "Space travel" });
+  assert.deepStrictEqual(actions("topic_changed").map((r) => [r.skillId, r.details]), [
+    [SKILL1.id, { where: "today", how: "swap" }],
+    [SKILL1.id, { where: "today", how: "own", topic: "Space travel" }],
+  ]);
+
+  // The C1 version may be seen after the reveal; then "Rewrite it yourself" is checked.
+  await post("/api/today/reveal", { taskId });
+  ai.askModel = async () => ({ good: "You make a clear claim now.", fix: "" });
+  const rewrite = await post("/api/today/rewrite", { taskId, text: "Online shopping has forced many shops to close down." });
+  ai.askModel = savedAsk;
+  assert.strictEqual(rewrite.status, 200);
+  assert.deepStrictEqual(actions("rewrite_checked").map((r) => [r.skillId, r.taskId]), [[SKILL1.id, taskId]]);
+});
+
+test("a reveal writes an action row: open task, after a pass, after the last try", async () => {
+  // 1. Open task.
+  const open = await startPractice();
+  db.exec("DELETE FROM usage_log");
+  assert.strictEqual((await post("/api/today/reveal", { taskId: open.taskId })).data.closed, true);
+  // 2. After a pass.
+  const page = await get("/api/today?skill=" + SKILL1.id);
+  const pass = await post("/api/today/check", { skillId: SKILL1.id, topic: page.data.topic, text: GOOD, practice: true });
+  assert.strictEqual(pass.data.passed, true);
+  await post("/api/today/reveal", { taskId: pass.data.taskId });
+  // 3. After the last try (3 tries, all not yet).
+  const body = { skillId: SKILL1.id, topic: (await get("/api/today?skill=" + SKILL1.id)).data.topic, text: WEAK, practice: true };
+  const first = await post("/api/today/check", body);
+  const topic = body.topic;
+  await post("/api/today/check", { ...body, taskId: first.data.taskId, text: WEAK + " Second." });
+  await post("/api/today/check", { ...body, taskId: first.data.taskId, text: WEAK + " Third.", topic });
+  await post("/api/today/reveal", { taskId: first.data.taskId });
+
+  assert.deepStrictEqual(actions("reveal").map((r) => r.details.when), ["open", "after_pass", "after_last_try"]);
+});
+
+test("the same text again writes a 'reused' action and no second check row", async () => {
+  const { taskId } = await startPractice();
+  db.exec("DELETE FROM usage_log");
+  const topic = (await get("/api/today?skill=" + SKILL1.id)).data.open.topic;
+  const again = await post("/api/today/check", { taskId, skillId: SKILL1.id, topic, text: WEAK });
+  assert.strictEqual(again.data.reused, true);
+  assert.deepStrictEqual(actions("reused").map((r) => [r.taskId, r.details.where]), [[taskId, "task"]]);
+  assert.strictEqual(usage("check").length, 0);
+});
+
+test("a copy of the C1 version is refused and written as a 'copy_refused' action", async () => {
+  const { taskId } = await startPractice();
+  const topic = (await get("/api/today?skill=" + SKILL1.id)).data.open.topic;
+  const c1 = (await post("/api/today/reveal", { taskId })).data.c1Version.text;
+  db.exec("DELETE FROM usage_log");
+  const copy = await post("/api/today/check", { skillId: SKILL1.id, topic, text: c1, practice: true });
+  assert.strictEqual(copy.status, 409);
+  assert.deepStrictEqual(actions("copy_refused").map((r) => r.skillId), [SKILL1.id]);
+  assert.strictEqual(usage("check").length, 0);
+});

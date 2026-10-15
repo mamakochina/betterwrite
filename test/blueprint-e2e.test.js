@@ -170,3 +170,20 @@ test("the same text as the last check gets the saved result back, with no AI cal
     ai.analyze = saved;
   }
 });
+
+test("the problem log: a Free write check writes one check row; the same text again writes a 'reused' action", async () => {
+  const { listUsage } = require("../usage-log");
+  const db = require("../db");
+  db.exec("DELETE FROM usage_log");
+  nextAnalysis = { ...analysis("solid B2", ["articles"]), issues: [{ pattern: "articles", quote: "q", explanation: "e" }] };
+  const post = () => fetch(base + "/api/analyze", { method: "POST", body: JSON.stringify({ text: "log essay text " + "word ".repeat(20) }) });
+  assert.strictEqual((await post()).status, 200);
+  assert.strictEqual((await post()).status, 200); // the same text: the saved result comes back
+
+  const rows = listUsage(1, "2000-01-01T00:00:00.000Z");
+  assert.deepStrictEqual(rows.map((r) => [r.kind, r.name]), [["check", "free_write"], ["action", "reused"]]);
+  const check = rows[0].details;
+  assert.deepStrictEqual([check.band, check.issues, check.mistakes, check.words], ["solid B2", 1, [{ pattern: "articles", sentence: "Sentence for articles." }], 23]);
+  assert.ok(Number.isInteger(check.ms));
+  assert.strictEqual(rows[1].details.where, "free_write");
+});

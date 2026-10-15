@@ -10,14 +10,15 @@
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { getLadder } = require("./ladder");
-const { placementPage, placementAttempts, canTakePlacement } = require("./placement");
+const { placementPage, placementAttempts, canTakePlacement, shownSkills } = require("./placement");
 const { nextQuestion, levelTask } = require("./level-check");
 const { getPlacement, savePlacement, saveLevelCheck, getLevelChecks } = require("./level-store");
 const { saveAttempt, getAttempts } = require("./task-store");
 const { saveFreeWritingMistakes } = require("./ledger-store");
 const { checkDailyLimit } = require("./cost-guard");
 const { squash } = require("./validate");
-const { logRouteError } = require("./usage-log");
+const { logUsage, logRouteError } = require("./usage-log");
+const { summarisePlacement, summariseLevelCheck } = require("./check-summary");
 
 const USER_ID = 1; // the only user until we add login
 
@@ -40,7 +41,9 @@ async function placementCheck(body, curriculum, ai) {
   checkDailyLimit(USER_ID);
 
   // The AI judges; checkPlacement() refuses empty or far too long text without calling it.
+  const started = Date.now();
   const checked = await ai.checkPlacement({ curriculum, topic: body.topic, text: body.text, userId: USER_ID });
+  const ms = Date.now() - started;
 
   // Saved in this order: the placement row first, so a second request can never add passes again.
   const id = crypto.randomUUID();
@@ -49,6 +52,12 @@ async function placementCheck(body, curriculum, ai) {
   for (const attempt of placementAttempts(curriculum, checked.result, { taskId: id, topic: body.topic, text: body.text, date })) {
     saveAttempt(USER_ID, attempt);
   }
+  logUsage(USER_ID, "check", "placement", summarisePlacement({
+    result: checked.result,
+    skillsFound: shownSkills(curriculum, checked.result).length,
+    text: body.text,
+    ms,
+  }));
   try {
     saveFreeWritingMistakes(USER_ID, "placement-" + id, checked.result.mistakes);
   } catch (error) {
@@ -89,13 +98,17 @@ async function levelCheck(body, curriculum, ai) {
   const checks = getLevelChecks(USER_ID);
   const last = checks[checks.length - 1];
   if (last && typeof body.text === "string" && squash(body.text) === squash(last.text)) {
+    logUsage(USER_ID, "action", "reused", { where: "level_check" });
     return { question: last.question, text: last.text, result: last.result, wordNote: null, reused: true };
   }
 
   checkDailyLimit(USER_ID);
   // The AI judges; checkLevel() refuses empty or far too long text without calling it.
+  const started = Date.now();
   const checked = await ai.checkLevel({ curriculum, question: body.question, text: body.text, userId: USER_ID });
+  const ms = Date.now() - started;
   saveLevelCheck(USER_ID, { question: body.question, text: body.text, result: checked.result });
+  logUsage(USER_ID, "check", "level_check", summariseLevelCheck({ result: checked.result, text: body.text, ms }));
   return { question: body.question, text: body.text, result: checked.result, wordNote: checked.wordNote };
 }
 

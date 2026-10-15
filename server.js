@@ -31,7 +31,8 @@ const { checkPlacement, checkLevel } = require("./level-ai");
 const { handleLevelRoute } = require("./level-routes");
 const { getPlacement, getLevelChecks } = require("./level-store");
 const { levelHistory } = require("./level-check");
-const { logRouteError } = require("./usage-log");
+const { logUsage, logRouteError } = require("./usage-log");
+const { summariseFreeWrite } = require("./check-summary");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
 const ai = {
@@ -102,11 +103,14 @@ async function handleAnalyze(request, response) {
     // no AI call, no check used, and nothing saved again. So the same text always gets the same band.
     const last = getLastAnalysis(USER_ID);
     if (last && squash(body.text) === squash(last.text)) {
+      logUsage(USER_ID, "action", "reused", { where: "free_write" });
       sendJson(response, 200, { ...last.result, reused: true });
       return;
     }
     checkDailyLimit(USER_ID); // an essay analysis counts as a check
+    const started = Date.now();
     const { analysis } = await ai.analyze(body.text); // user_id 1 until we add login
+    logUsage(USER_ID, "check", "free_write", summariseFreeWrite({ analysis, text: body.text, ms: Date.now() - started }));
     try {
       saveAnalysisEvents(USER_ID, analysis, body.text);
     } catch (error) {

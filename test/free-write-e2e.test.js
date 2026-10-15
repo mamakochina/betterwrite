@@ -83,3 +83,15 @@ test("POST /api/freewrite/ideas: one small-model call per topic, then the saved 
   assert.strictEqual((await post("/api/freewrite/ideas", { topic: "" })).status, 400);
   assert.strictEqual(smallCalls.length, 1);
 });
+
+test("the problem log: a topic swap and an own topic on Free write each write an action row", async () => {
+  const { listUsage } = require("../usage-log");
+  db.exec("DELETE FROM usage_log");
+  await post("/api/freewrite/topic", { current: topics[0] });
+  await post("/api/freewrite/topic", { own: "My grandmother's garden" });
+  const rows = listUsage(1, "2000-01-01T00:00:00.000Z").filter((r) => r.name === "topic_changed");
+  assert.deepStrictEqual(rows.map((r) => r.details), [
+    { where: "free_write", how: "swap" },
+    { where: "free_write", how: "own", topic: "My grandmother's garden" },
+  ]);
+});

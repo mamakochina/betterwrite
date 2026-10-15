@@ -15,7 +15,7 @@ const { pickTryToUse, phraseKey } = require("./word-bank");
 const { getAttempts } = require("./task-store");
 const { PLAN_STEPS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, watchOutFor, skillsToUse } = require("./free-write-plan");
 const { ideasForTopic } = require("./free-write-ideas");
-const { logRouteError } = require("./usage-log");
+const { logUsage, logRouteError } = require("./usage-log");
 
 const USER_ID = 1; // the only user until we add login
 
@@ -48,7 +48,12 @@ function page({ curriculum, coreWords }) {
 // POST /api/freewrite/topic { current } | { own } -> { topic }
 function topic(body, { curriculum }) {
   const topics = freeWriteTopics(curriculum);
-  if (body.own !== undefined) return { topic: readTopic(topics, body.own) };
+  if (body.own !== undefined) {
+    const own = readTopic(topics, body.own);
+    logUsage(USER_ID, "action", "topic_changed", { where: "free_write", how: "own", topic: own });
+    return { topic: own };
+  }
+  logUsage(USER_ID, "action", "topic_changed", { where: "free_write", how: "swap" });
   return { topic: nextFreeWriteTopic(topics, body.current) };
 }
 

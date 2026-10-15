@@ -182,3 +182,18 @@ test("the daily check limit stops a level check before the AI is called", { skip
   assert.strictEqual(status, 429);
   assert.strictEqual(apiCalls, before);
 });
+
+// ---- The problem log: a check row for the placement check and the level check ----
+
+test("the placement check and the level check each wrote a check row, and the reused essay an action row", () => {
+  const { listUsage } = require("../usage-log");
+  const rows = listUsage(1, "2000-01-01T00:00:00.000Z");
+  const checks = rows.filter((r) => r.kind === "check");
+  assert.deepStrictEqual(checks.map((r) => r.name), ["placement", "level_check"]);
+  const [placement, level] = checks.map((r) => r.details);
+  assert.deepStrictEqual([placement.band, placement.skillsFound, placement.mistakes, placement.words], ["solid B2", 2, 1, PARAGRAPH.split(" ").length]);
+  assert.ok(Number.isInteger(placement.ms));
+  assert.deepStrictEqual([level.band, level.words], ["high B2", ESSAY.split(" ").length]);
+  assert.ok(!JSON.stringify(checks).includes(ESSAY), "the log keeps no essay text");
+  assert.deepStrictEqual(rows.filter((r) => r.kind === "action").map((r) => [r.name, r.details.where]), [["reused", "level_check"]]);
+});
