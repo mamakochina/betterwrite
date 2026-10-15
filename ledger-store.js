@@ -2,7 +2,7 @@
 // this file only moves events in and out of the database.
 const crypto = require("node:crypto");
 const db = require("./db");
-const { checkEvent, summarize } = require("./ledger");
+const { checkEvent, summarize, textProgress } = require("./ledger");
 const { PATTERN_IDS } = require("./patterns");
 const { BANDS } = require("./config");
 
@@ -84,9 +84,9 @@ function pickCorrectUses(analysis, earlierErrorPatterns) {
 // The whole essay is one session, and an essay is free writing.
 // The band is saved too (one "analyses" row), so the progress page can show it over time,
 // with the checked text and the whole answer, so the same text gets this result back.
-// Returns the number of events saved.
-function saveAnalysisEvents(userId, analysis, text = "") {
-  const sessionId = crypto.randomUUID();
+// Returns the number of events saved. sessionId may be given, so the caller can ask
+// textProgressOf() what this text changed.
+function saveAnalysisEvents(userId, analysis, text = "", sessionId = crypto.randomUUID()) {
   const date = new Date().toISOString();
   const corrects = pickCorrectUses(analysis, patternsWithErrors(userId));
   const insert = db.prepare(INSERT_EVENT);
@@ -197,6 +197,12 @@ function getLedger(userId) {
     ),
     exampleMarks: row.examples.map((sentence) => wrongSpan(events, row.pattern, sentence)),
   }));
+}
+
+// What one saved text (session) changed in my ledger: { moves, before } (see textProgress()
+// in ledger.js).
+function textProgressOf(userId, sessionId) {
+  return textProgress(getEvents(userId), sessionId, new Date());
 }
 
 // The newest Free write analysis with its text: { text, result }, or null when there is none
@@ -328,4 +334,4 @@ function importLedger(userId, data) {
   return { added, skipped: data.events.length - added };
 }
 
-module.exports = { getEvents, saveAnalysisEvents, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, findAnalysisByText, getAnalysisHistory, getAnalysisById, countAnalyses, exportLedger, importLedger };
+module.exports = { getEvents, saveAnalysisEvents, textProgressOf, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, findAnalysisByText, getAnalysisHistory, getAnalysisById, countAnalyses, exportLedger, importLedger };

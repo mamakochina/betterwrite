@@ -4,6 +4,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 
 require("./db"); // opens the database and creates the tables
 const { isAllowed, askForPassword } = require("./password-gate");
@@ -14,7 +15,7 @@ const { handlePracticeRoute } = require("./practice-routes");
 
 const { handleWarmup } = require("./warmup-routes");
 const warmupAi = require("./warmup-ai");
-const { saveAnalysisEvents, findAnalysisByText, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger } = require("./ledger-store");
+const { saveAnalysisEvents, textProgressOf, findAnalysisByText, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger } = require("./ledger-store");
 const { makeBlueprint } = require("./blueprint");
 const { writeTopic } = require("./blueprint-ai");
 const { makeProgress } = require("./progress");
@@ -114,13 +115,18 @@ async function handleAnalyze(request, response) {
     const started = Date.now();
     const { analysis } = await ai.analyze(body.text); // user_id 1 until we add login
     logUsage(USER_ID, "check", "free_write", summariseFreeWrite({ analysis, text: body.text, ms: Date.now() - started }));
+    // "progress" = what this text changed in my ledger ("What moved", and "New" / "Again" on
+    // each note). Only for a fresh check: a reused or past result saved nothing new.
+    let progress = null;
     try {
-      saveAnalysisEvents(USER_ID, analysis, body.text);
+      const sessionId = crypto.randomUUID();
+      saveAnalysisEvents(USER_ID, analysis, body.text, sessionId);
+      progress = textProgressOf(USER_ID, sessionId);
     } catch (error) {
       // The analysis worked, so still show it even if saving to the ledger failed.
       console.error("Could not save ledger events:", error);
     }
-    sendJson(response, 200, analysis);
+    sendJson(response, 200, progress ? { ...analysis, progress } : analysis);
   } catch (error) {
     logRouteError(USER_ID, "/api/analyze", error);
     if (error instanceof AnalysisError) {

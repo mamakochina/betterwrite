@@ -164,6 +164,13 @@
 
       <p id="marked-note" class="quiet-note" hidden></p>
 
+      <!-- What this text changed in My ledger (script.js, drawMoves). Only after a fresh check:
+           a reused or past result saved nothing new. -->
+      <div class="moves" id="moves-part" hidden>
+        <h3 class="label">What moved in your ledger</h3>
+        <ul id="moves" class="moves-list"></ul>
+      </div>
+
       <!-- What worked comes first, so the check opens on what is right before the notes. -->
       <div class="worked" id="worked-part" hidden>
         <h3 class="label">What worked</h3>

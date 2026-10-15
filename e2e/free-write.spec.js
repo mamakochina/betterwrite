@@ -456,6 +456,38 @@ test("a result with no issues says nothing is marked; strengths are optional", a
   await expect(page.locator("#worked-part")).toBeHidden();
 });
 
+const PROGRESS = {
+  before: { discuss_about: 2, subject_verb_agreement: 0 },
+  moves: [
+    { pattern: "missing_article", before: "Learning", after: "Improving", errors: 0, corrects: 1, next: { status: "Retired", uses: 2, after: null } },
+    { pattern: "subject_verb_agreement", before: null, after: "Learning", errors: 1, corrects: 0, next: { status: "Improving", uses: 3, after: null } },
+    { pattern: "discuss_about", before: "Learning", after: "Learning", errors: 1, corrects: 0, next: { status: "Improving", uses: 1, after: null } },
+  ],
+};
+
+test("what moved in my ledger, and New / Again on each note (fresh check only)", async ({ page }) => {
+  await checkWriting(page, { ...MARKED_ANALYSIS, progress: PROGRESS });
+  const moves = page.locator("#moves > li");
+  await expect(page.locator("#moves-part")).toBeVisible();
+  await expect(moves).toHaveCount(3);
+  await expect(moves.nth(0)).toContainText("Moved up");
+  await expect(moves.nth(0)).toContainText("Still learning → Improving");
+  await expect(moves.nth(0)).toContainText("Use it right 2 more times in your writing to reach Retired.");
+  await expect(moves.nth(1)).toContainText("New");
+  await expect(moves.nth(2)).toContainText("Use it right 1 more time in your writing to reach Improving.");
+
+  // Notes: "Again" when I made this kind of mistake before, "New" when not, nothing for the rest.
+  await expect(page.locator("#note-1 .note-title .need")).toHaveText("Again: 2 times before");
+  await expect(page.locator("#note-2 .note-title .need")).toHaveCount(0);
+  await expect(page.locator("#note-3 .note-title .need")).toHaveText("New");
+});
+
+test("a reused result has no progress, so nothing about moves shows", async ({ page }) => {
+  await checkWriting(page, { ...MARKED_ANALYSIS, reused: true });
+  await expect(page.locator("#moves-part")).toBeHidden();
+  await expect(page.locator(".note-title .need")).toHaveCount(0);
+});
+
 test("a note on a slip that fits no group has a plain title, a spelling note has the lesson title", async ({ page }) => {
   await checkWriting(page, {
     ...MARKED_ANALYSIS,

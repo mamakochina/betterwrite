@@ -148,4 +148,85 @@ function summarize(events, now = new Date()) {
   return rows.sort((a, b) => a.pattern.localeCompare(b.pattern));
 }
 
-module.exports = { computeStatus, summarize, checkEvent, REAL_WRITING };
+// ---- What one text changed (for "What moved" after a Free write check) ----
+const MAX_SIMULATED_USES = 10; // nextStep() looks this many right uses ahead, no further
+const rank = (status) => STATUSES.indexOf(status);
+
+// What a pattern needs to move up one status, found by trying: add 1, 2, 3 ... right uses in
+// Free write, each in a new text, and see when computeStatus() gives a higher status. So it
+// always follows the rules above, relapses included, and never has its own copy of them.
+// Returns null when Retired, else { status (the one reached), uses, after }. after = the day
+// a recent mistake stops blocking (an ISO date), or null. uses = null when even
+// MAX_SIMULATED_USES right uses are not enough.
+function nextStep(events, now = new Date()) {
+  const status = computeStatus(events, now);
+  if (status === "Retired") return null;
+  const tryUses = (when) => {
+    const extra = [];
+    for (let k = 1; k <= MAX_SIMULATED_USES; k++) {
+      extra.push({ pattern: "next", sentence: "", outcome: "correct", sessionId: "next-" + k, source: "free_writing", date: new Date(when).toISOString() });
+      const reached = computeStatus([...events, ...extra], when);
+      if (rank(reached) > rank(status)) return { status: reached, uses: k };
+    }
+    return null;
+  };
+  const step = tryUses(new Date(now));
+  if (step) return { ...step, after: null };
+  // Still stuck: a recent mistake in real writing blocks Retired. Try again on the day it stops.
+  const errors = events.filter((e) => e.outcome === "error" && REAL_WRITING.includes(e.source));
+  if (errors.length > 0) {
+    const last = Math.max(...errors.map((e) => new Date(e.date).getTime()));
+    const free = new Date(last + RECENT_DAYS * DAY_MS + 1);
+    if (free > new Date(now)) {
+      const waited = computeStatus(events, free); // enough right uses already: only the wait is left
+      if (rank(waited) > rank(status)) return { status: waited, uses: 0, after: free.toISOString() };
+      const later = tryUses(free);
+      if (later) return { ...later, after: free.toISOString() };
+    }
+  }
+  return { status: STATUSES[rank(status) + 1], uses: null, after: null };
+}
+
+// What one session (one checked text) changed in the ledger. Pure code, no AI.
+// events = all my events, this session's included; sessionId = this text's session.
+// Returns:
+// - moves: one row per pattern this text added an event to: { pattern, before (status before
+//   this text, or null when the pattern is new to the ledger), after, errors and corrects (how
+//   many this text added), next (nextStep() after this text) }. Moved up first, then moved
+//   down, then new, then the rest; ties by pattern name.
+// - before: { pattern: how many mistakes of it I made in real writing before this text }, for
+//   every pattern with a mistake in this text, so a note can say "New" or "Again".
+function textProgress(events, sessionId, now = new Date()) {
+  events.forEach(checkEvent);
+  const mine = events.filter((e) => e.sessionId === sessionId);
+  const earlier = events.filter((e) => e.sessionId !== sessionId);
+  const patterns = [...new Set(mine.map((e) => e.pattern))];
+  const moves = patterns.map((pattern) => {
+    const old = earlier.filter((e) => e.pattern === pattern);
+    const all = events.filter((e) => e.pattern === pattern);
+    const added = mine.filter((e) => e.pattern === pattern);
+    return {
+      pattern,
+      before: old.length > 0 ? computeStatus(old, now) : null,
+      after: computeStatus(all, now),
+      errors: added.filter((e) => e.outcome === "error").length,
+      corrects: added.filter((e) => e.outcome === "correct").length,
+      next: nextStep(all, now),
+    };
+  });
+  const order = (m) => {
+    if (m.before === null) return 2;
+    if (rank(m.after) > rank(m.before)) return 0;
+    if (rank(m.after) < rank(m.before)) return 1;
+    return 3;
+  };
+  moves.sort((a, b) => order(a) - order(b) || a.pattern.localeCompare(b.pattern));
+  const before = {};
+  for (const e of mine) {
+    if (e.outcome !== "error") continue;
+    before[e.pattern] = earlier.filter((x) => x.pattern === e.pattern && x.outcome === "error" && REAL_WRITING.includes(x.source)).length;
+  }
+  return { moves, before };
+}
+
+module.exports = { computeStatus, summarize, checkEvent, nextStep, textProgress, REAL_WRITING };

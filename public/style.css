@@ -911,6 +911,7 @@ input[type="radio"] {
 /* The marked page: a white sheet with my text on it, read-only. */
 .notes,
 .worked,
+.moves,
 .plan-result,
 .history {
   background: var(--sheet);
@@ -921,6 +922,7 @@ input[type="radio"] {
   min-width: 0;
 }
 .notes > .label,
+.moves > .label,
 .history > .label,
 .plan-result > .label,
 .worked > .label {
@@ -952,6 +954,18 @@ input[type="radio"] {
 .length-note:empty { display: none; }
 .worked > .label { --mark: var(--g-under); }
 .pg-write #marked-note { margin: 0; }
+
+/* What moved in your ledger: one row per kind of mistake this text touched. The kind, a tag
+   (green Moved up / Right again, pink Moved down / Again, blue New), the status, then the next
+   step on its own line. Green stroke: this card is about progress. */
+.moves > .label { --mark: var(--g-under); }
+.moves-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.moves-list li { display: grid; gap: 2px; min-width: 0; }
+.moves-list li + li { border-top: 1px solid var(--rule); padding-top: 12px; }
+.moves-list p { margin: 0; overflow-wrap: anywhere; }
+.move-status { font-size: 14px; color: var(--pencil); white-space: nowrap; }
+.move-next { font-size: 15px; }
+.note-title .need { margin-left: 2px; vertical-align: 1px; white-space: nowrap; }
 
 /* Your past writing: one row per past check, newest first. A row is a quiet button: the date,
    band, size and notes on a small line, then the first words in the writing font. */
@@ -1038,6 +1052,7 @@ input[type="radio"] {
 @media (max-width: 560px) {
   .notes,
   .worked,
+  .moves,
   .history { padding: 16px 18px; }
 }
 

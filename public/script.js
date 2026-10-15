@@ -186,7 +186,77 @@ function rightWordsFor(issue, mistakes) {
   return match ? { words: match.words, fix: match.fix } : null;
 }
 
-function drawNotes(notes, fixId, text, mistakes) {
+// ---- What this text changed in My ledger (the server's "progress", fresh checks only) ----
+const STATUS_NAMES = { Learning: "Still learning", Improving: "Improving", Retired: "Retired" };
+const RANK = ["Learning", "Improving", "Retired"];
+
+// "New" or "Again: 3 times before" for a note, from how many mistakes of its kind I made in
+// real writing before this text. null = nothing to say (no progress, or a slip that fits no group).
+function noteTag(pattern, progress) {
+  if (!progress || pattern === OTHER || !(pattern in progress.before)) return null;
+  const n = progress.before[pattern];
+  const tag = document.createElement("span");
+  tag.className = n === 0 ? "need flag" : "need bad";
+  tag.textContent = n === 0 ? "New" : "Again: " + n + (n === 1 ? " time" : " times") + " before";
+  return tag;
+}
+
+// What a pattern still needs, from nextStep() in ledger.js, in plain words.
+function nextStepText(next) {
+  if (!next) return "You now use it right in your own writing.";
+  const to = STATUS_NAMES[next.status];
+  const times = (n) => n + (n === 1 ? " more time" : " more times");
+  if (next.uses === null) return "Keep using it right in your writing to reach " + to + ".";
+  if (next.after && next.uses === 0) return "It reaches " + to + " on " + shortDate(next.after) + " if you make no new mistake of this kind.";
+  if (next.after) return "Use it right " + times(next.uses) + ", with no new mistake of this kind before " + shortDate(next.after) + ", to reach " + to + ".";
+  return "Use it right " + times(next.uses) + " in your writing to reach " + to + ".";
+}
+
+function drawMoves(progress) {
+  const part = document.getElementById("moves-part");
+  const moves = progress ? progress.moves.filter((m) => m.pattern !== OTHER) : [];
+  part.hidden = moves.length === 0;
+  document.getElementById("moves").replaceChildren(...moves.map((m) => {
+    const li = document.createElement("li");
+    const name = document.createElement("strong");
+    name.textContent = patternTitle(m.pattern, lessonTitles);
+    const tag = document.createElement("span");
+    const status = document.createElement("span");
+    status.className = "move-status";
+    let line;
+    if (m.before === null) {
+      tag.className = "need flag";
+      tag.textContent = "New";
+      status.textContent = STATUS_NAMES[m.after];
+      line = "A new kind of mistake in your ledger. " + nextStepText(m.next);
+    } else if (RANK.indexOf(m.after) > RANK.indexOf(m.before)) {
+      tag.className = "need good";
+      tag.textContent = "Moved up";
+      status.textContent = STATUS_NAMES[m.before] + " → " + STATUS_NAMES[m.after];
+      line = nextStepText(m.next);
+    } else if (RANK.indexOf(m.after) < RANK.indexOf(m.before)) {
+      tag.className = "need bad";
+      tag.textContent = "Moved down";
+      status.textContent = STATUS_NAMES[m.before] + " → " + STATUS_NAMES[m.after];
+      line = "A mistake in this text after earlier right uses. " + nextStepText(m.next);
+    } else {
+      tag.className = m.errors > 0 ? "need bad" : "need good";
+      tag.textContent = m.errors > 0 ? "Again" : "Right again";
+      status.textContent = STATUS_NAMES[m.after];
+      line = nextStepText(m.next);
+    }
+    const head = document.createElement("p");
+    head.className = "move-head";
+    head.append(name, " ", tag, " ", status);
+    const next = document.createElement("p");
+    next.className = "move-next";
+    next.textContent = line;
+    li.append(head, next);
+    return li;
+  }));
+}
+
+function drawNotes(notes, fixId, text, mistakes, progress) {
   const list = document.getElementById("issues");
   list.replaceChildren();
   notes.forEach((note, i) => {
@@ -203,6 +273,8 @@ function drawNotes(notes, fixId, text, mistakes) {
     const title = document.createElement("strong");
     title.className = "note-title";
     title.textContent = patternLabel(issue.pattern);
+    const tag = noteTag(issue.pattern, progress);
+    if (tag) title.append(" ", tag);
     const quote = document.createElement("p");
     quote.className = "note-quote";
     const words = document.createElement("span");
@@ -270,7 +342,8 @@ function showResult(analysis, text, heading = "") {
   const notes = orderNotes(analysis.issues, text);
   checkNotes = notes;
   shownText = text;
-  drawNotes(notes, fixId, text, analysis.mistakes);
+  drawNotes(notes, fixId, text, analysis.mistakes, analysis.progress);
+  drawMoves(analysis.progress);
   drawBackdrop();
 
   // Nothing marked in the box: say why, so an unmarked box is not a mystery.

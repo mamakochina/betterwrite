@@ -1,7 +1,7 @@
 // Tests for the ledger rules in ledger.js. Run with: npm test
 const test = require("node:test");
 const assert = require("node:assert");
-const { computeStatus, summarize } = require("../ledger");
+const { computeStatus, summarize, nextStep, textProgress } = require("../ledger");
 
 const NOW = new Date("2026-10-11T12:00:00Z");
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -195,4 +195,69 @@ test("the summary counts task writing as real writing", () => {
   assert.strictEqual(row.errors, 1);
   assert.strictEqual(row.practiceCorrect, 1);
   assert.deepStrictEqual(row.examples, ["We discuss about it."]);
+});
+
+// ---- nextStep() and textProgress(): what one text changed ----
+
+test("nextStep: Learning needs 3 right uses (in new texts) for Improving", () => {
+  assert.deepStrictEqual(nextStep([ev("error", "e1", 30)], NOW), { status: "Improving", uses: 3, after: null });
+});
+
+test("nextStep: Retired has no next step", () => {
+  assert.strictEqual(nextStep(retiredHistory(), NOW), null);
+});
+
+test("nextStep: Improving needs 2 more right uses for Retired", () => {
+  const events = [ev("correct", "s1", 10), ev("correct", "s1", 10), ev("correct", "s2", 8)];
+  assert.strictEqual(computeStatus(events, NOW), "Improving");
+  assert.deepStrictEqual(nextStep(events, NOW), { status: "Retired", uses: 2, after: null });
+});
+
+test("nextStep: a recent mistake means waiting until it is 2 weeks old", () => {
+  const events = [
+    ev("error", "s0", 5),
+    ev("correct", "s1", 4), ev("correct", "s1", 4),
+    ev("correct", "s2", 3), ev("correct", "s2", 3),
+    ev("correct", "s3", 2),
+  ];
+  assert.strictEqual(computeStatus(events, NOW), "Improving");
+  const step = nextStep(events, NOW);
+  assert.strictEqual(step.status, "Retired");
+  assert.strictEqual(step.uses, 0);
+  assert.strictEqual(new Date(step.after).getTime(), NOW - 5 * DAY_MS + 14 * DAY_MS + 1);
+});
+
+test("textProgress: a pattern that moved up comes first, a new one after it", () => {
+  const events = [
+    ev("error", "e1", 20),
+    ev("correct", "s1", 10), ev("correct", "s1", 10),
+    ev("correct", "t", 0),
+    ev("error", "t", 0, "free_writing", "article_error", "a"),
+  ];
+  const { moves, before } = textProgress(events, "t", NOW);
+  assert.deepStrictEqual(moves, [
+    { pattern: "discuss_about", before: "Learning", after: "Improving", errors: 0, corrects: 1, next: { status: "Retired", uses: 2, after: null } },
+    { pattern: "article_error", before: null, after: "Learning", errors: 1, corrects: 0, next: { status: "Improving", uses: 3, after: null } },
+  ]);
+  assert.deepStrictEqual(before, { article_error: 0 });
+});
+
+test("textProgress: 'before' counts earlier mistakes in real writing only", () => {
+  const events = [
+    ev("error", "e1", 9),
+    ev("error", "t1", 5, "task"),
+    ev("error", "p1", 3, "practice"),
+    ev("error", "now", 0),
+  ];
+  const { moves, before } = textProgress(events, "now", NOW);
+  assert.deepStrictEqual(before, { discuss_about: 2 });
+  assert.strictEqual(moves[0].before, "Learning");
+  assert.strictEqual(moves[0].after, "Learning");
+});
+
+test("textProgress: a mistake after right uses shows a move down", () => {
+  const events = [...retiredHistory(), ev("error", "now", 0)];
+  const { moves } = textProgress(events, "now", NOW);
+  assert.strictEqual(moves[0].before, "Retired");
+  assert.strictEqual(moves[0].after, "Improving");
 });
