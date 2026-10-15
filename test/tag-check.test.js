@@ -10,7 +10,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const mistakes = [
-  { pattern: "other", sentence: "Reach their local nusiness.", words: "nusiness" },
+  { pattern: "spelling", sentence: "Reach their local nusiness.", words: "nusiness" },
   { pattern: "collocation_error", sentence: "Buyers are demanding solutions to housing.", words: "demanding solutions to" },
 ];
 
@@ -20,15 +20,15 @@ test("no expectations means no problem", () => {
 });
 
 test("oneOf and not are checked against the mistake that points at the words", () => {
-  assert.strictEqual(checkTags([{ words: "nusiness", oneOf: ["other"] }], mistakes), "");
+  assert.strictEqual(checkTags([{ words: "nusiness", oneOf: ["spelling"] }], mistakes), "");
   assert.strictEqual(checkTags([{ words: "demanding solutions", not: ["other"] }], mistakes), "");
-  assert.match(checkTags([{ words: "nusiness", not: ["other"] }], mistakes), /should not be/);
+  assert.match(checkTags([{ words: "nusiness", not: ["spelling"] }], mistakes), /should not be/);
   assert.match(checkTags([{ words: "demanding solutions", oneOf: ["wrong_preposition"] }], mistakes), /expected wrong_preposition/);
 });
 
 test("a missing mistake is reported; the sentence is used when the words do not match", () => {
-  assert.match(checkTags([{ words: "journmalism", oneOf: ["other"] }], mistakes), /no mistake found/);
-  assert.strictEqual(checkTags([{ words: "local nusiness", oneOf: ["other"] }], mistakes), "");
+  assert.match(checkTags([{ words: "journmalism", oneOf: ["spelling"] }], mistakes), /no mistake found/);
+  assert.strictEqual(checkTags([{ words: "local nusiness", oneOf: ["spelling"] }], mistakes), "");
 });
 
 test("every test-task with tags uses real tag ids", () => {
@@ -52,5 +52,6 @@ test("both the task check and Free write prompts carry the rule about other, spe
   }
   assert.ok(TAG_RULES.includes("use the most specific one"));
   assert.ok(TAG_RULES.includes("spelling"));
+  assert.ok(!/tag it "other"/.test(TAG_RULES), "spelling slips must not go to other");
   assert.ok(TAG_RULES.includes("list each one separately"));
 });

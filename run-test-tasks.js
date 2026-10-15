@@ -10,7 +10,7 @@
 // phrases (optional): word bank phrases to send with the text, and how each should be judged:
 // { "in many cases": "correct" } ("correct", "wrong" or "not_used").
 // tags (optional): how mistakes should be tagged, see tag-check.js, for example
-// [{ "words": "bussiness", "oneOf": ["other"] }, { "words": "apply a ban", "not": ["other"] }].
+// [{ "words": "bussiness", "oneOf": ["spelling"] }, { "words": "apply a ban", "not": ["other"] }].
 const fs = require("node:fs");
 const path = require("node:path");
 const { loadCurriculum } = require("./curriculum");

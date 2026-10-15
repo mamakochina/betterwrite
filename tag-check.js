@@ -1,5 +1,5 @@
 // Used by run-test-tasks.js: checks the mistake tags of a task check against what a test answer expects.
-// A test answer may have "tags": [{ "words": "bussiness", "not": ["other"] }, { "words": "apply a phone ban", "oneOf": ["collocation_error"] }].
+// A test answer may have "tags": [{ "words": "bussiness", "oneOf": ["spelling"] }, { "words": "apply a phone ban", "oneOf": ["collocation_error"] }].
 // "words" is a piece of the wrong words; a mistake matches when its wrong words, or its sentence, contain it.
 // "oneOf": the tag must be one of these. "not": the tag must not be one of these.
 // Returns "" when everything is as expected, otherwise a short reason.

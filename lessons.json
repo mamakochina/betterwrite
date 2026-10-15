@@ -587,5 +587,36 @@
       ],
       "own": "Write one formal sentence, as in an essay, about young people and technology. Use no short forms or chatty words."
     }
+  },
+  "spelling": {
+    "title": "spelling of common words",
+    "lesson": {
+      "when": "Use this when you know a word but spell it wrongly. A spell checker does not always catch it.",
+      "pattern": "Learn the tricky letters of each word: double letters, silent letters and look-alike endings.",
+      "examples": [
+        "business (not bussiness): one s in the middle, then iness.",
+        "environment (not enviroment): the n comes before the m.",
+        "necessary (not neccessary): one c, then two s."
+      ],
+      "traps": [
+        "Some words need double letters: recommend (one c, two m) and accommodation (two c, two m).",
+        "Read your text again slowly and check every long word."
+      ]
+    },
+    "quiz": {
+      "pick": [
+        { "prompt": "Choose the correct spelling.", "options": ["buisness", "business", "bussiness"], "answer": 1 },
+        { "prompt": "Choose the correct sentence.", "options": ["The goverment must act now.", "The government must act now.", "The govenment must act now."], "answer": 1 }
+      ],
+      "fill": [
+        { "prompt": "A healthy ___ (nature, air and water) matters to everyone.", "answers": ["environment"] },
+        { "prompt": "It is ___ (needed) to check every source before you write.", "answers": ["necessary"] }
+      ],
+      "rewrite": [
+        { "prompt": "I would recomend this course to every student.", "answers": ["I would recommend this course to every student."] },
+        { "prompt": "Good accomodation is hard to find in a big city.", "answers": ["Good accommodation is hard to find in a big city."] }
+      ],
+      "own": "Write one sentence about your work or studies, using the word \"business\", \"environment\" or \"necessary\"."
+    }
   }
 }

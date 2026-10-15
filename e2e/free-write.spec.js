@@ -434,6 +434,18 @@ test("a result with no issues says nothing is marked; strengths are optional", a
   await expect(page.locator("#worked-part")).toBeHidden();
 });
 
+test("a note on a slip that fits no group has a plain title, a spelling note has the lesson title", async ({ page }) => {
+  await checkWriting(page, {
+    ...MARKED_ANALYSIS,
+    issues: [
+      { pattern: "other", quote: "discuss about it", explanation: "A slip that fits no group.", sentence: "" },
+      { pattern: "spelling", quote: "Government", explanation: "Check the spelling.", sentence: "" },
+    ],
+  });
+  await expect(page.locator("#issues > li").first()).toContainText("Another slip (fits no group)");
+  await expect(page.locator("#issues > li").nth(1)).toContainText(/spelling/i);
+});
+
 test("a quote that is not in the text still gets its note, last, with a calm line", async ({ page }) => {
   await checkWriting(page, {
     ...MARKED_ANALYSIS,

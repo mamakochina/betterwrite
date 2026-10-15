@@ -65,6 +65,8 @@ fetch("/api/lessons")
   .catch(() => {});
 
 function patternLabel(id) {
+  // A note on one slip that fits no group: "Other mistakes" would read like a whole list.
+  if (id === OTHER) return "Another slip (fits no group)";
   return patternTitle(id, lessonTitles);
 }
 

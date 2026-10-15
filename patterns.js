@@ -23,14 +23,14 @@ const PATTERNS = [
   { id: "conditional_form", description: 'The wrong verb forms in an "if" sentence (for example "If I will have time, I call you", "If I would know, I would tell you").', correctUse: 'a correctly formed conditional (for example "If I had more time, I would travel.", "If they had acted sooner, they would have saved money.").' },
   { id: "passive_form", description: 'A wrongly formed passive, or a passive needed but not used (for example "the house was build", "the problem is solve", "this book wrote in 1990").', correctUse: 'a correctly formed passive (for example "the bridge was built in 1990", "decisions are made by a small group", "it has been shown").' },
   { id: "register_slip", description: 'An informal or chatty word in writing that should be formal (for example "kids", "a lot of", "stuff", "gonna", contractions like "don\'t" in an essay). Tag only when the task or text is clearly formal.', correctUse: 'a formal choice where learners often slip into an informal one, in formal writing (for example "children" not "kids", "a great deal of" not "a lot of", "do not" not "don\'t").' },
+  { id: "spelling", description: 'A word spelled wrongly, or a typo (for example "bussiness", "journmalism", "recieve", "definately", "enviroment", "perental"). Only for a word that exists but is spelled wrong. Put only the misspelled word in "words" and its right spelling in "fix". A US/UK spelling difference (center / centre) is not a mistake.' },
   { id: "other", description: "A real mistake that fits none of the tags above." },
 ];
 
 // One shared rule about "other", added to every prompt that tags mistakes. In the real data
-// (2026-10-15) most "other" tags were spelling slips and sentences with two mistakes where only
-// one got a tag. Spelling has no tag of its own yet, so it goes to "other" with ONLY the
-// misspelled word in "words" (see the problem log report).
-const TAG_RULES = `If a mistake fits two tags, use the most specific one. Use "other" only when no tag fits, so look through the whole list first: a wrong word next to its partner is collocation_error or wrong_preposition, a verb that does not match its subject is subject_verb_agreement, a missing or wrong verb form is tense_error, look-alike words are word_form, a missing a/an/the is missing_article. One sentence can hold several different mistakes: list each one separately with its own tag and its own "words". A spelling slip or typo (for example "bussiness", "journmalism") is not a grammar mistake: tag it "other" and put only the misspelled word in "words". A missing comma or a doubled linker ("While ..., but") also fits no tag: use "other".`;
+// (2026-10-15) about half of the "other" tags were spelling slips (now their own tag, "spelling")
+// and some were sentences with two mistakes where only one got a tag.
+const TAG_RULES = `If a mistake fits two tags, use the most specific one. Use "other" only when no tag fits, so look through the whole list first: a wrong word next to its partner is collocation_error or wrong_preposition, a verb that does not match its subject is subject_verb_agreement, a missing or wrong verb form is tense_error, look-alike words are word_form, a missing a/an/the is missing_article. One sentence can hold several different mistakes: list each one separately with its own tag and its own "words". A misspelled word or typo (for example "bussiness", "journmalism") is "spelling": put only the misspelled word in "words" and the right spelling in "fix". A missing comma or a doubled linker ("While ..., but") fits no tag: use "other".`;
 
 const PATTERN_IDS = PATTERNS.map((p) => p.id);
 const CORRECT_USE_IDS = PATTERNS.filter((p) => p.correctUse).map((p) => p.id);

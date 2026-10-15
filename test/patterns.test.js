@@ -10,17 +10,19 @@ const { loadCurriculum } = require("../curriculum");
 const OLD = ["discuss_about", "missing_article", "subject_verb_agreement", "overused_i_think", "repetitive_sentence_openers", "wrong_preposition", "tense_error"];
 // The 12 tags added in build step 8.
 const NEW = ["comma_splice", "word_order", "collocation_error", "word_form", "uncountable_noun", "gerund_infinitive", "relative_clause_error", "pronoun_reference", "missing_subject", "conditional_form", "passive_form", "register_slip"];
+// The tag added after the first problem-log report (2026-10-15): half of "other" was spelling.
+const LATER = ["spelling"];
 
-test("19 tags plus other, no doubles, the old ones kept", () => {
-  assert.deepStrictEqual([...PATTERN_IDS].sort(), [...OLD, ...NEW, "other"].sort());
+test("20 tags plus other, no doubles, the old ones kept", () => {
+  assert.deepStrictEqual([...PATTERN_IDS].sort(), [...OLD, ...NEW, ...LATER, "other"].sort());
   assert.strictEqual(new Set(PATTERN_IDS).size, PATTERN_IDS.length);
   assert.strictEqual(PATTERN_IDS[PATTERN_IDS.length - 1], "other", "other stays last");
 });
 
-test("every tag has a description; every one except other and the two style tags has a correct use", () => {
+test("every tag has a description; every one except other, spelling and the two style tags has a correct use", () => {
   for (const pattern of PATTERNS) assert.ok(pattern.description.length > 10, pattern.id);
   const noCorrectUse = PATTERN_IDS.filter((id) => !CORRECT_USE_IDS.includes(id)).sort();
-  assert.deepStrictEqual(noCorrectUse, ["other", "overused_i_think", "repetitive_sentence_openers"]);
+  assert.deepStrictEqual(noCorrectUse, ["other", "overused_i_think", "repetitive_sentence_openers", "spelling"]);
 });
 
 test("the Free write prompt and schema know every tag", () => {

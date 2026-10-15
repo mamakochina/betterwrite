@@ -70,7 +70,7 @@ function times(n) {
 
 // One plain sentence instead of "Errors | Opportunities | Last seen".
 function summaryLine(row) {
-  let text = row.pattern === OTHER ? "Mistakes that fit no group: " + times(row.errors) : "You made this mistake " + times(row.errors);
+  let text = row.pattern === OTHER ? "Slips that fit no group: " + times(row.errors) : "You made this mistake " + times(row.errors);
   text += ", last on " + shortDate(row.lastSeen) + ".";
   if (row.correct > 0) text += " You also got it right " + times(row.correct) + ".";
   if (row.avoided > 0) text += " You found a way around it " + times(row.avoided) + ".";
@@ -160,7 +160,7 @@ function showLedger(rows, lessons) {
     addExamples(card, rights, [], "Where you got it right", "right");
 
     if (row.pattern === OTHER) {
-      card.append(makeElement("p", "These mistakes do not fit one group, so there is no lesson for them. The feedback on each check explains them.", "ledger-note"));
+      card.append(makeElement("p", "These slips fit none of the groups above, so there is no lesson for them. The feedback on each check explains them.", "ledger-note"));
     } else if (row.status === "Learning") {
       // Only patterns that are still Learning offer the lesson and quiz.
       addPractice(card, row.pattern);

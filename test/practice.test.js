@@ -24,7 +24,7 @@ function words(text) {
 
 test("lessons.json has a lesson for every pattern except other, and nothing else", () => {
   assert.deepStrictEqual(Object.keys(LESSONS).sort(), [...ALL].sort());
-  assert.strictEqual(ALL.length, 19);
+  assert.strictEqual(ALL.length, 20);
 });
 
 test("each lesson is under 150 words with 2-3 examples and 1-2 traps", () => {
