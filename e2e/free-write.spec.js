@@ -242,7 +242,7 @@ test("nothing to try or watch: those parts stay hidden; failed ideas give one ca
   await setUp(page, { ...PAGE, tryToUse: [], watchOut: null });
   await page.route("**/api/freewrite/ideas", (route) => route.fulfill({ status: 502, json: { error: "Could not find ideas for this topic. Try again." } }));
   await page.goto("/write.html");
-  await expect(page.locator("#fw-question")).toHaveText("No question today. Write about the topic in your own way.");
+  await expect(page.locator("#fw-question")).toHaveText("No question for this topic today. Write about it in your own way: any angle is fine.");
   await expect(page.locator("#fw-question")).toHaveClass(/none/);
   await expect(page.locator("#fw-ideas-status")).toBeEmpty(); // the server's words stay out of the page
   await expect(page.locator("#fw-ideas-part")).toBeHidden(); // no "Ideas to get you thinking" over an empty list

@@ -110,7 +110,7 @@
       <label class="composer-label" for="essay">Your writing</label>
       <div class="editor">
         <div id="backdrop" aria-hidden="true"></div>
-        <textarea id="essay" rows="12" placeholder="Write here. Your topic is only for ideas: write about anything."></textarea>
+        <textarea id="essay" rows="12" placeholder="Write here: on this topic, or on anything you like."></textarea>
       </div>
       <!-- With the caret in marked words, this line says which note they belong to (script.js). -->
       <p class="mark-note" id="mark-note" role="status" hidden></p>
@@ -130,7 +130,8 @@
           <p class="wait-note" id="wait-note" role="status"></p>
         </div>
         <div class="btns">
-          <button id="plan-check" class="btn quiet" type="button" data-needs-ai>Check my plan</button>
+          <!-- A quiet link: a quick look before the real check, so it never competes with it. -->
+          <button id="plan-check" class="linkbtn" type="button" data-needs-ai>Check my plan</button>
           <button id="submit" class="btn" data-needs-ai>Check my writing</button>
         </div>
       </div>
@@ -148,8 +149,8 @@
       <p class="quiet-note" id="plan-reused" hidden>You already checked the plan of this exact text, so here is that result again.</p>
     </section>
 
-    <!-- The result (script.js, showResult): the band, the notes in the order they come in my
-         text, and what worked. The numbered marks are drawn on my writing box above (#backdrop),
+    <!-- The result (script.js, showResult): the band, what worked, then the notes in the order
+         they come in my text. The numbered marks are drawn on my writing box above (#backdrop),
          so I fix my words right there. -->
     <section id="result" hidden aria-labelledby="band">
       <div class="verdict-box band-box">
@@ -163,16 +164,18 @@
 
       <p id="marked-note" class="quiet-note" hidden></p>
 
+      <!-- What worked comes first, so the check opens on what is right before the notes. -->
+      <div class="worked" id="worked-part" hidden>
+        <h3 class="label">What worked</h3>
+        <ul id="strengths" class="worked-list"></ul>
+      </div>
+
       <div class="notes" id="notes-part" hidden>
         <h3 class="label">Notes on your writing</h3>
         <p class="quiet-note notes-lead">The numbers match the marks in your writing box. You can fix your words there.</p>
         <ol id="issues" class="notes-list"></ol>
       </div>
 
-      <div class="worked" id="worked-part" hidden>
-        <h3 class="label">What worked</h3>
-        <ul id="strengths" class="worked-list"></ul>
-      </div>
       <p class="quiet-note" id="ledger-note">The mistakes in this text are saved in <a href="ledger.html">My ledger</a>.</p>
     </section>
 

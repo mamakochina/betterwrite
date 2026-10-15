@@ -107,7 +107,7 @@
       status.textContent = "";
       el("fw-ideas-part").hidden = true;
       question.classList.add("none");
-      question.textContent = budgetWatch.paused ? "The question comes back when checks are on again." : "No question today. Write about the topic in your own way.";
+      question.textContent = budgetWatch.paused ? "The question comes back when checks are on again." : "No question for this topic today. Write about it in your own way: any angle is fine.";
     }
   }
 

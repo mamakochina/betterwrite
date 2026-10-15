@@ -224,13 +224,14 @@ function drawNotes(notes, fixId, text, mistakes) {
     const why = document.createElement("p");
     why.textContent = issue.explanation;
     li.append(num, title, quote, changed, why);
-    // "Helpful" / "Not helpful" (report-wrong.js): the browser sends what it showed, Free write saves nothing.
-    feedbackButtons(li, { where: "free_write_issue", issue, text });
     // Only the top 2 issues (most important first, from the AI) get a guided fix, and only if
-    // we found the full sentence.
+    // we found the full sentence. It comes before the votes: it is the note's one real action.
     if (note.index < 2 && issue.sentence) {
       li.append(guidedFixFor(issue, fixId, { rightWords: rightWordsFor(issue, mistakes), putInText }));
     }
+    // "Helpful" / "Not helpful" (report-wrong.js), last and quiet: the browser sends what it
+    // showed, Free write saves nothing.
+    feedbackButtons(li, { where: "free_write_issue", issue, text });
     // Pointing at a note lights up its words in the box.
     const light = (on) => {
       const mark = markOf(i + 1);

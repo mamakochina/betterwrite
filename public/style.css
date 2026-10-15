@@ -110,6 +110,7 @@
     --o-hl: #e8925a;  --o-tint: #33231a;  --o-strong: #ffbb85;
     --marker-soft: rgba(255, 216, 77, 0.3);
     --y-under: rgba(255, 216, 77, 0.32);
+    --topic-under: rgba(111, 151, 240, 0.5); /* the topic on the blue card: yellow on navy reads muddy */
     --b-under: rgba(111, 151, 240, 0.4);
     --v-under: rgba(154, 131, 236, 0.3);
     --p-under: rgba(224, 112, 155, 0.36);
@@ -137,6 +138,7 @@
   --o-hl: #e8925a;  --o-tint: #33231a;  --o-strong: #ffbb85;
   --marker-soft: rgba(255, 216, 77, 0.3);
   --y-under: rgba(255, 216, 77, 0.32);
+  --topic-under: rgba(111, 151, 240, 0.5); /* the topic on the blue card: yellow on navy reads muddy */
   --b-under: rgba(111, 151, 240, 0.4);
   --v-under: rgba(154, 131, 236, 0.3);
   --p-under: rgba(224, 112, 155, 0.36);
@@ -816,8 +818,10 @@ input[type="radio"] {
 }
 
 /* After a check, the mistakes are marked in the box itself (wavy pink, like Today), each with
-   a small number pill above its last word. The pill is absolutely placed, so it takes no room
-   and the marks stay exactly under the words of the textarea. */
+   a small number pill on the top edge of its first word. The pill is absolutely placed, so it
+   takes no room and the marks stay exactly under the words of the textarea. It is anchored at
+   the start of the marked words: words that wrap onto two lines keep it on the first line, and
+   it sits low enough not to cover the line above. */
 #backdrop mark.bad {
   position: relative;
   border-radius: 3px;
@@ -830,17 +834,17 @@ input[type="radio"] {
 #backdrop mark.bad::after {
   content: attr(data-n);
   position: absolute;
-  right: -12px;
-  top: -0.85em;
-  min-width: 16px;
-  padding: 0 4px;
+  left: -6px;
+  top: -0.5em;
+  min-width: 15px;
+  padding: 0 3px;
   border-radius: 999px;
   background: var(--p-strong);
   color: var(--sheet);
   font-family: var(--ui);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
-  line-height: 16px;
+  line-height: 15px;
   text-align: center;
 }
 
@@ -1043,7 +1047,7 @@ main.page > section.before {
   padding: 0;
   overflow: hidden;
 }
-.before h2 { margin: 0; padding: 20px 24px 4px; background: var(--b-tint); }
+.before h2 { margin: 0; padding: 20px 24px 4px; background: var(--b-tint); font-size: 20px; }
 .before > .before-part { padding-inline: 24px; }
 .before > .before-part:nth-of-type(1),
 .before > .before-part:nth-of-type(2) { background: var(--b-tint); border-top: 0; }
@@ -1067,27 +1071,29 @@ main.page > section.before {
 }
 /* Phones: a tighter top, so the top of the writing box shows above the tab bar. */
 @media (max-width: 560px) {
-  .pg-write main.page { gap: 12px; padding-top: 16px; }
+  .pg-write main.page { gap: 12px; padding-top: 10px; }
   .pg-write main.page > h1 { margin-top: 0; }
-  .before h2 { padding: 14px 18px 0; font-size: 22px; }
-  .before > .before-part:nth-of-type(1) { padding-top: 6px; padding-bottom: 12px; }
-  .before > .before-part:nth-of-type(2) { padding-block: 12px; }
+  .before h2 { padding: 14px 18px 0; font-size: 19px; }
+  .before > .before-part:nth-of-type(1) { padding-top: 4px; padding-bottom: 8px; }
+  .before > .before-part:nth-of-type(2) { padding-block: 8px; }
   .before-topic { font-size: 19px; margin-bottom: 8px; }
   .before-question { font-size: 18px; margin-bottom: 0; padding: 12px 14px; }
-  .before details.before-help { padding-top: 10px; }
-  .before details.before-help:not([open]) { padding-bottom: 10px; }
-  /* The plan and the help: two folds in one tight pair, no rule between them. */
-  #fw-plan-part { padding-block: 6px 0; }
-  #fw-plan-part + .before-help { border-top: 0; padding-top: 2px; }
+  .before details.before-help { padding-top: 0; }
+  .before details.before-help:not([open]) { padding-bottom: 4px; }
+  /* The plan and the help: two folds in one tight pair, no rule between them. Their rows are
+     44px tap targets, so they need no padding of their own. */
+  #fw-plan-part { padding-block: 2px 0; }
+  #fw-plan-part + .before-help { border-top: 0; padding-top: 0; }
 }
 .plan-words:empty { display: none; }
 .before .plan-words { margin: 8px 0 0; }
 /* My writing and its result, under "Before you write" (beside it on wide screens). */
 .write-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
-/* Wide screens (1100px and up): "Before you write" is a column on the left, open, and stays
-   in view while I write; my writing and its result are the right column. before-write.js
-   opens the help at the same width. */
+/* Wide screens (1100px and up): "Before you write" is a column on the left, open; my writing
+   and its result are the right column. before-write.js opens the help at the same width.
+   The column scrolls with the page: no scroll box of its own, so no plan step is ever cut
+   off, and the result sits straight under my writing. */
 @media (min-width: 1100px) {
   .pg-write main.page {
     max-width: 1120px;
@@ -1100,14 +1106,40 @@ main.page > section.before {
   .pg-write main.page > h1,
   .pg-write main.page > .lead,
   .pg-write main.page > .budget-note { grid-column: 1 / -1; }
-  .pg-write main.page > section.before {
-    grid-column: 1;
-    position: sticky;
-    top: 20px;
-    max-height: calc(100vh - 40px);
-    overflow-y: auto;
-  }
+  .pg-write main.page > section.before { grid-column: 1; }
   .pg-write .write-main { grid-column: 2; }
+}
+
+/* "Check my plan" is a quick look before the real check: a quiet link next to "Check my
+   writing", never a second button of the same weight. */
+#plan-check { --icon: var(--i-check); }
+.pg-write .composer-foot .btns { align-items: center; }
+
+/* On a Free write note, "Fix it step by step" is the one real action. The Helpful / Not helpful
+   votes (report-wrong.js) come last, as small text links, so a note reads as one thing to do. */
+.pg-write .fb-btn,
+.pg-write .fb-btn:hover {
+  min-height: 28px;
+  padding: 3px 6px;
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+.pg-write .fb-btn:hover { color: var(--ink); text-decoration-color: currentColor; }
+.pg-write .fb-btn[aria-pressed="true"] { background: var(--paper); text-decoration: none; }
+.pg-write .note .fb { margin-top: 6px; }
+.pg-write .fb-row { gap: 4px; }
+
+/* Phones and touch screens: every tap target on Free write is at least 44px high. */
+@media (max-width: 560px), (pointer: coarse) {
+  .pg-write .task-tools .linkbtn,
+  .pg-write #plan-check,
+  .pg-write .chip,
+  .pg-write .fb-btn { min-height: 44px; }
+  .before details.more > summary { min-height: 44px; display: flex; align-items: center; }
+  .pg-write .toggle { min-height: 44px; }
+  .pg-write .toggle input { width: 20px; height: 20px; flex: none; }
 }
 .before-part { padding: 16px 0; border-top: 1px solid var(--rule); }
 .before-part:first-of-type { border-top: 0; padding-top: 8px; }
@@ -1124,7 +1156,7 @@ main.page > section.before {
   line-height: 1.45;
   margin: 0 0 10px;
   padding: 0 4px;
-  background: linear-gradient(transparent 58%, var(--y-under) 58%);
+  background: linear-gradient(transparent 58%, var(--topic-under, var(--y-under)) 58%);
   overflow-wrap: anywhere;
 }
 .before-question {
