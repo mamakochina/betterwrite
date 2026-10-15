@@ -122,3 +122,29 @@ for (const size of SIZES) {
     });
   }
 }
+
+// A broken script is reported to the problem log (error-report.js): message, page and line,
+// never my writing, and at most 5 reports per page load.
+test("a script error and a rejected promise are reported once each, at most 5 per page load", async ({ page }) => {
+  const reports = [];
+  await page.route("**/api/log/error", async (route) => {
+    reports.push(route.request().postDataJSON());
+    await route.fulfill({ json: { ok: true, saved: true } });
+  });
+  await page.goto("/ledger.html");
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new Error("test boom");
+    });
+    Promise.reject(new Error("test rejection"));
+  });
+  await expect.poll(() => reports.length).toBe(2);
+  expect(reports.map((r) => r.message).sort()).toEqual(["Uncaught Error: test boom", "Unhandled rejection: test rejection"]);
+  expect(reports[0].page).toBe("/ledger.html");
+
+  await page.evaluate(() => {
+    for (let i = 0; i < 8; i++) setTimeout(() => { throw new Error("more " + i); });
+  });
+  await page.waitForTimeout(500);
+  expect(reports.length).toBe(5);
+});

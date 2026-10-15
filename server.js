@@ -1,6 +1,6 @@
 // A small web server using only Node's built-in tools.
 // It sends the files from the "public" folder to the browser,
-// and has a few API routes (today, words, freewrite, placement, level check, analyze, ledger, blueprint, progress, costs, export, import).
+// and has a few API routes (today, words, freewrite, placement, level check, log, analyze, ledger, blueprint, progress, costs, export, import).
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -29,6 +29,7 @@ const { squash } = require("./validate");
 const { resetUserData } = require("./reset");
 const { checkPlacement, checkLevel } = require("./level-ai");
 const { handleLevelRoute } = require("./level-routes");
+const { handleLogRoute } = require("./log-routes");
 const { getPlacement, getLevelChecks } = require("./level-store");
 const { levelHistory } = require("./level-check");
 const { logUsage, logRouteError } = require("./usage-log");
@@ -204,6 +205,8 @@ function handleRequest(request, response) {
   if (handleFreeWriteRoute(request, response, urlPath, readBody, content, ai)) return;
 
   if (handleLevelRoute(request, response, urlPath, readBody, content, ai)) return;
+
+  if (handleLogRoute(request, response, urlPath, readBody)) return;
 
   if (request.method === "POST" && urlPath === "/api/analyze") {
     handleAnalyze(request, response);
