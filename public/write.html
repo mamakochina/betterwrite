@@ -55,6 +55,18 @@
         <p class="chip-status" id="fw-ideas-status" role="status"></p>
       </div>
 
+      <!-- The plan: what a developed C1 paragraph needs, step by step, with how much to write.
+           Not inside the help below, so it is never hidden two folds deep. Open on wide screens,
+           folded on phones, so the writing box stays near the top (before-write.js).
+           "Check my plan" under the writing checks a draft against these steps. -->
+      <div class="before-part" id="fw-plan-part">
+        <details class="more" id="fw-plan-more">
+          <summary>Plan a C1 paragraph</summary>
+          <p class="small plan-words" id="fw-plan-words"></p>
+          <ol class="before-plan" id="fw-plan"></ol>
+        </details>
+      </div>
+
       <!-- The rest of the help: folded on phones, so the writing box is near the top; open on
            wide screens, where this card is a column beside my writing (before-write.js). -->
       <details class="more before-help" id="fw-help">
@@ -69,14 +81,6 @@
       <div class="before-part" id="fw-skills-part" hidden>
         <p class="label">Skills from Today to use on this topic</p>
         <ul class="before-skills" id="fw-skills"></ul>
-      </div>
-
-      <div class="before-part">
-        <!-- Folded on every screen (before-write.js), so the page starts short. -->
-        <details class="more" id="fw-plan-more">
-          <summary>Plan a C1 paragraph in 5 steps</summary>
-          <ol class="before-plan" id="fw-plan"></ol>
-        </details>
       </div>
 
       <div class="before-part">
@@ -121,14 +125,28 @@
              live lines are always on the page (empty = no space), so screen readers hear them. -->
         <div class="foot-info">
           <p id="word-count">0 words</p>
+          <!-- Under 150 words: how long a developed C1 paragraph is (plan-check.js). -->
+          <p class="length-note" id="length-note"></p>
           <p class="wait-note" id="wait-note" role="status"></p>
         </div>
-        <div class="btns"><button id="submit" class="btn" data-needs-ai>Check my writing</button></div>
+        <div class="btns">
+          <button id="plan-check" class="btn quiet" type="button" data-needs-ai>Check my plan</button>
+          <button id="submit" class="btn" data-needs-ai>Check my writing</button>
+        </div>
       </div>
       <p class="budget-reason" id="budget-reason" hidden></p>
       <!-- A hint ("Write something first.") or a failed check, in a soft panel at the foot of the card. -->
       <p id="message" role="status"></p>
     </div>
+
+    <!-- "Check my plan" (plan-check.js): each step of the plan, done, too thin or missing in my
+         draft, with my words and what to add. A quick look before the full check. -->
+    <section class="plan-result" id="plan-result" hidden aria-labelledby="plan-result-title" tabindex="-1">
+      <h3 class="label" id="plan-result-title">Your plan check</h3>
+      <p class="plan-lead" id="plan-lead"></p>
+      <ol class="plan-steps" id="plan-steps"></ol>
+      <p class="quiet-note" id="plan-reused" hidden>You already checked the plan of this exact text, so here is that result again.</p>
+    </section>
 
     <!-- The result (script.js, showResult): the band, the notes in the order they come in my
          text, and what worked. The numbered marks are drawn on my writing box above (#backdrop),
@@ -181,5 +199,6 @@
   <script src="budget-banner.js"></script>
   <script src="before-write.js"></script>
   <script src="script.js"></script>
+  <script src="plan-check.js"></script>
 </body>
 </html>

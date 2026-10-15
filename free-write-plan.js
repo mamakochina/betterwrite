@@ -18,15 +18,22 @@ const MAX_TOPIC_SKILLS = 3; // skills from Today shown under "Skills to use on t
 const MAX_SKILL_TIP_WORDS = 25; // one tip: how to use a skill on this topic
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// How a C1 paragraph is built (the shape of skill c1-developed-argument). The frames come
-// from the skills' useful language, so they match what the Today page teaches.
+// How a C1 paragraph is built (the shape of skill c1-developed-argument: a clear side, two
+// reasons each with support, the other side answered, a last sentence that says what follows).
+// Each step says how much to write, so the steps add up to 150-220 words: a short paragraph
+// with one reason and no example reads as B2, however good its sentences are. The frames come
+// from the skills' useful language, so they match what the Today page teaches. "id" names the
+// step for "Check my plan" (plan-check.js).
 const PLAN_STEPS = [
-  { title: "Make your point", tip: "Open with one sentence that takes a clear side. Every other sentence supports it.", frame: "There are strong grounds for believing that ..." },
-  { title: "Give your main reason", tip: "Say why, and show how one thing leads to another.", frame: "The most convincing reason is ..., which means that ..." },
-  { title: "Make it concrete", tip: "Add one specific example, case or fact, not another general statement.", frame: "A case in point is ..." },
-  { title: "Admit the other side", tip: "Name the strongest objection fairly, then answer it.", frame: "Admittedly, ... Even so, ..." },
-  { title: "Round it off", tip: "End by answering the question again in new words, or say what follows from it.", frame: "Taken together, these points suggest that ..." },
+  { id: "point", title: "Make your point", size: "1 sentence", tip: "Answer the question with one clear side. Every other sentence must support it.", frame: "There are strong grounds for believing that ..." },
+  { id: "reason1", title: "Give your first reason and explain it", size: "2-3 sentences", tip: "Say why, then explain how: what happens because of it, and to whom. A reason with no explanation is only a claim.", frame: "The most convincing reason is ..., which means that ..." },
+  { id: "reason2", title: "Give a second, different reason", size: "2 sentences", tip: "A new reason, not the first one in other words. Explain it too.", frame: "Equally important is ..." },
+  { id: "example", title: "Make it concrete", size: "1-2 sentences", tip: "One real example: a named group, place, product or number. Not another general statement.", frame: "A case in point is ..." },
+  { id: "other_side", title: "Answer the other side", size: "2 sentences", tip: "Name the strongest objection fairly, then say why your side still wins.", frame: "Admittedly, ... Even so, ..." },
+  { id: "close", title: "Round it off", size: "1 sentence", tip: "Say what follows from your argument, in new words. Do not copy your first sentence.", frame: "Taken together, these points suggest that ..." },
 ];
+// The length the plan aims at (the curriculum's full paragraph, stage 4).
+const PLAN_WORDS = { min: 150, max: 220 };
 
 // Every task topic in the curriculum, once each, in file order.
 function freeWriteTopics(curriculum) {
@@ -109,6 +116,7 @@ function checkIdeas(answer, skillIds = []) {
 
 module.exports = {
   PLAN_STEPS,
+  PLAN_WORDS,
   freeWriteTopics,
   topicOfTheDay,
   nextFreeWriteTopic,

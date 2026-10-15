@@ -199,6 +199,19 @@ db.exec(`
   )
 `);
 
+// "Check my plan" on Free write (plan-check.js): my last draft checked against the paragraph
+// plan, and the result, so the same text gets it back without a call. One row per user.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS plan_checks (
+    id      INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(user_id),
+    text    TEXT NOT NULL,
+    result  TEXT NOT NULL,
+    date    TEXT NOT NULL,
+    UNIQUE (user_id)
+  )
+`);
+
 // "Before you write" on Free write: the small model's question and ideas for a topic, written
 // once per topic and reused. ideas is JSON text: { question, angles: [3 strings] }.
 db.exec(`

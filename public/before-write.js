@@ -1,6 +1,6 @@
 // "Before you write" on the Free write page: today's topic ("Different topic", "My own topic"),
 // a question and 3 ideas for the topic (the small model, once per topic), the plan of a C1
-// paragraph, 6 words for the topic (save chips, word-chips.js), up to 2 "try to use" phrases
+// paragraph (6 steps, with how much to write; "Check my plan" is plan-check.js), 6 words for the topic (save chips, word-chips.js), up to 2 "try to use" phrases
 // from my word bank, and the mistake my ledger says to watch out for.
 // Everything from the server is added as plain text, never as HTML.
 // Wrapped in one function, so its names never clash with script.js on the same page.
@@ -134,14 +134,18 @@
 
   // ---- The parts that are the same for every topic ----
 
-  // "Plan a C1 paragraph in N steps": each step's title, tip and a sentence frame.
-  function drawPlan(steps) {
+  // "Plan a C1 paragraph": each step's title, how much to write, tip and a sentence frame.
+  // words = { min, max }: the length the steps add up to.
+  function drawPlan(steps, words) {
     el("fw-plan-more").querySelector("summary").textContent = "Plan a C1 paragraph in " + steps.length + " steps";
+    el("fw-plan-words").textContent = words ? "Together the steps make one paragraph of " + words.min + "-" + words.max + " words." : "";
     const list = el("fw-plan");
     list.textContent = "";
     for (const step of steps) {
       const li = make("li");
-      li.append(make("b", "", step.title), make("p", "", step.tip), make("p", "frame", step.frame));
+      const head = make("p", "plan-head");
+      head.append(make("b", "", step.title), make("span", "plan-size", step.size));
+      li.append(head, make("p", "", step.tip), make("p", "frame", step.frame));
       list.append(li);
     }
   }
@@ -211,11 +215,12 @@
     try {
       const data = await api("/api/freewrite");
       for (const key of data.saved) savedPhrases.add(key);
-      drawPlan(data.plan);
-      el("fw-plan-more").open = false; // folded on every screen, so the page starts short; one tap opens it
-      // The help is open where this card sits beside my writing (1100px and up, style.css),
-      // and folded on phones, so the writing box is near the top of the page.
-      el("fw-help").open = window.matchMedia("(min-width: 1100px)").matches;
+      drawPlan(data.plan, data.planWords);
+      // The plan and the help are open where this card sits beside my writing (1100px and up,
+      // style.css), and folded on phones, so the writing box is near the top of the page.
+      const wide = window.matchMedia("(min-width: 1100px)").matches;
+      el("fw-plan-more").open = wide;
+      el("fw-help").open = wide;
       drawTryToUse(data.tryToUse);
       drawWatchOut(data.watchOut);
       setTopic(rememberedTopic() || data.topic);

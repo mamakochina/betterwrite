@@ -18,10 +18,10 @@ const GOOD = {
   angles: ["Who saves money: the company or the worker?", "What happens to young staff who learn by watching others?", "Think of a city centre full of empty offices."],
 };
 
-test("the plan: 5 steps, each with a title, a tip and a sentence frame with a gap", () => {
-  assert.strictEqual(PLAN_STEPS.length, 5);
+test("the plan: 6 steps (the developed argument), each with an id, a title, how much to write, a tip and a frame with a gap", () => {
+  assert.deepStrictEqual(PLAN_STEPS.map((s) => s.id), ["point", "reason1", "reason2", "example", "other_side", "close"]);
   for (const step of PLAN_STEPS) {
-    assert.ok(step.title && step.tip && step.frame.includes("..."), JSON.stringify(step));
+    assert.ok(step.title && step.size && step.tip && step.frame.includes("..."), JSON.stringify(step));
   }
 });
 

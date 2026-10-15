@@ -18,6 +18,9 @@ const smallCalls = [];
 test.before(async () => {
   ai.askModel = async (request) => {
     smallCalls.push(request);
+    if (request.purpose === "plan_check") {
+      return { steps: PLAN_STEPS.map((s) => ({ id: s.id, status: s.id === "example" ? "missing" : "done", quote: "", note: "A note on " + s.id + "." })) };
+    }
     return {
       question: "Who really gains from this?",
       angles: ["Think of one person it helps.", "Think of one person it hurts.", "Picture the same place in ten years."],
@@ -45,6 +48,7 @@ test("GET /api/freewrite: today's topic and the plan; nothing to try or watch ye
   assert.strictEqual(status, 200);
   assert.strictEqual(data.topic, topicOfTheDay(topics));
   assert.deepStrictEqual(data.plan, PLAN_STEPS);
+  assert.deepStrictEqual(data.planWords, { min: 150, max: 220 });
   assert.deepStrictEqual([data.tryToUse, data.saved, data.watchOut], [[], [], null]);
   assert.strictEqual(smallCalls.length, 0);
 });
@@ -94,4 +98,18 @@ test("the problem log: a topic swap and an own topic on Free write each write an
     { where: "free_write", how: "swap" },
     { where: "free_write", how: "own", topic: "My grandmother's garden" },
   ]);
+});
+
+test("POST /api/freewrite/plan-check: one small-model call, the same text again is saved; too short never calls", async () => {
+  const text = "Streaming is overtaking cinemas. ".repeat(10);
+  const before = smallCalls.length;
+  const first = await post("/api/freewrite/plan-check", { text });
+  assert.strictEqual(first.status, 200);
+  assert.deepStrictEqual(first.data.steps.map((s) => s.status), ["done", "done", "done", "missing", "done", "done"]);
+  assert.strictEqual(first.data.reused, false);
+  const again = await post("/api/freewrite/plan-check", { text });
+  assert.strictEqual(again.data.reused, true);
+  assert.strictEqual((await post("/api/freewrite/plan-check", { text: "Too short." })).status, 400);
+  assert.strictEqual(smallCalls.length, before + 1);
+  assert.strictEqual(smallCalls[smallCalls.length - 1].purpose, "plan_check");
 });

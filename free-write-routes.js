@@ -6,6 +6,9 @@
 //   POST /api/freewrite/ideas  -> { topic } gives a question, 3 ideas and how to use my newest
 //                                 ladder skills on this topic (one small-model call the first
 //                                 time for each topic, then saved)
+//   POST /api/freewrite/plan-check -> { text } checks my draft against the paragraph plan: for
+//                                 each step done, thin or missing, with a note (one small-model
+//                                 call; the same text as my last plan check: saved result)
 //   GET  /api/freewrite/history      -> my past Free write checks, newest first (no AI)
 //   GET  /api/freewrite/history/<id> -> one past check: its text and its saved result (no AI)
 // "Words for this topic" uses POST /api/words/topic, like the Today page.
@@ -15,8 +18,9 @@ const { getLedger, getAnalysisHistory, getAnalysisById } = require("./ledger-sto
 const { getBank } = require("./word-bank-store");
 const { pickTryToUse, phraseKey } = require("./word-bank");
 const { getAttempts } = require("./task-store");
-const { PLAN_STEPS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, watchOutFor, skillsToUse } = require("./free-write-plan");
+const { PLAN_STEPS, PLAN_WORDS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, watchOutFor, skillsToUse } = require("./free-write-plan");
 const { ideasForTopic } = require("./free-write-ideas");
+const { checkPlan } = require("./plan-check");
 const { logUsage, logRouteError } = require("./usage-log");
 
 const USER_ID = 1; // the only user until we add login
@@ -35,12 +39,13 @@ function readTopic(topics, text) {
   return own.topic;
 }
 
-// GET /api/freewrite -> { topic, plan, tryToUse, saved, watchOut }
+// GET /api/freewrite -> { topic, plan, planWords, tryToUse, saved, watchOut }
 function page({ curriculum, coreWords }) {
   const bank = getBank(USER_ID);
   return {
     topic: topicOfTheDay(freeWriteTopics(curriculum)),
     plan: PLAN_STEPS,
+    planWords: PLAN_WORDS,
     tryToUse: pickTryToUse(bank, coreWords, null),
     saved: bank.map((e) => phraseKey(e.phrase)),
     watchOut: watchOutFor(getLedger(USER_ID)),
@@ -71,7 +76,12 @@ async function ideas(body, { curriculum }, ai) {
   return { topic: name, question: found.question, angles: found.angles, skills };
 }
 
-const POST_ROUTES = { "/api/freewrite/topic": topic, "/api/freewrite/ideas": ideas };
+// POST /api/freewrite/plan-check { text } -> { steps: [{ id, title, status, quote, note }], words, reused }
+function planCheck(body, content, ai) {
+  return checkPlan(body.text, ai.askModel, USER_ID);
+}
+
+const POST_ROUTES = { "/api/freewrite/topic": topic, "/api/freewrite/ideas": ideas, "/api/freewrite/plan-check": planCheck };
 
 // Returns true if the request was for one of our routes (and has been answered).
 // content = { curriculum, coreWords }; ai holds { askModel }.

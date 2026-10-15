@@ -3,16 +3,18 @@
 const { test, expect } = require("@playwright/test");
 
 const PLAN = [
-  { title: "Make your point", tip: "Open with one sentence that takes a clear side. Every other sentence supports it.", frame: "There are strong grounds for believing that ..." },
-  { title: "Give your main reason", tip: "Say why, and show how one thing leads to another.", frame: "The most convincing reason is ..., which means that ..." },
-  { title: "Make it concrete", tip: "Add one specific example, case or fact, not another general statement.", frame: "A case in point is ..." },
-  { title: "Admit the other side", tip: "Name the strongest objection fairly, then answer it.", frame: "Admittedly, ... Even so, ..." },
-  { title: "Round it off", tip: "End by answering the question again in new words, or say what follows from it.", frame: "Taken together, these points suggest that ..." },
+  { id: "point", title: "Make your point", size: "1 sentence", tip: "Answer the question with one clear side. Every other sentence must support it.", frame: "There are strong grounds for believing that ..." },
+  { id: "reason1", title: "Give your first reason and explain it", size: "2-3 sentences", tip: "Say why, then explain how.", frame: "The most convincing reason is ..., which means that ..." },
+  { id: "reason2", title: "Give a second, different reason", size: "2 sentences", tip: "A new reason.", frame: "Equally important is ..." },
+  { id: "example", title: "Make it concrete", size: "1-2 sentences", tip: "One real example.", frame: "A case in point is ..." },
+  { id: "other_side", title: "Answer the other side", size: "2 sentences", tip: "Name the objection, then answer it.", frame: "Admittedly, ... Even so, ..." },
+  { id: "close", title: "Round it off", size: "1 sentence", tip: "Say what follows.", frame: "Taken together, these points suggest that ..." },
 ];
 
 const PAGE = {
   topic: "working from home",
   plan: PLAN,
+  planWords: { min: 150, max: 220 },
   tryToUse: [{ id: 1, phrase: "to some extent", meaning: "partly, not completely" }],
   saved: ["to some extent", "a hybrid model"],
   watchOut: { label: "missing article", what: "A missing or wrong a/an/the before a noun.", lastSlip: "Government should act now." },
@@ -101,14 +103,16 @@ test("before you write: topic, question, ideas, plan, words, try to use and watc
   await expect(skills.first().locator("b")).toHaveText("Turn an action into one idea");
   await expect(skills.first().locator("p")).toHaveText(IDEAS["working from home"].skills[0].how);
 
-  // The plan: 5 steps, each with its title, tip and frame.
-  await expect(page.locator("#fw-plan-more summary")).toHaveText("Plan a C1 paragraph in 5 steps");
-  // It starts folded on every screen, so the page starts short.
-  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", false);
-  await page.locator("#fw-plan-more summary").click();
-  await expect(page.locator("#fw-plan li")).toHaveCount(5);
+  // The plan: 6 steps, each with its title, how much to write, tip and frame. It is not inside
+  // the help, and it is open beside my writing on wide screens, folded on phones.
+  await expect(page.locator("#fw-plan-more summary")).toHaveText("Plan a C1 paragraph in 6 steps");
+  await expect(page.locator("#fw-help #fw-plan-more")).toHaveCount(0);
+  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", wide);
+  if (!wide) await page.locator("#fw-plan-more summary").click();
+  await expect(page.locator("#fw-plan-words")).toHaveText("Together the steps make one paragraph of 150-220 words.");
+  await expect(page.locator("#fw-plan li")).toHaveCount(6);
   await expect(page.locator("#fw-plan li").first()).toHaveText(
-    "Make your pointOpen with one sentence that takes a clear side. Every other sentence supports it.There are strong grounds for believing that ..."
+    "Make your point1 sentenceAnswer the question with one clear side. Every other sentence must support it.There are strong grounds for believing that ..."
   );
 
   // Words for this topic: a saved one has a tick; a tap saves another.
@@ -214,16 +218,16 @@ test("on a phone the top of the writing box shows above the tab bar", async ({ p
   await expectNoSideScroll(page);
 });
 
-test("a closed fold inside the open help keeps its plus; an open one shows a minus", async ({ page }) => {
+test("a fold shows a plus when closed and a minus when open", async ({ page }) => {
   await setUp(page);
   await page.goto("/write.html");
-  const help = page.locator("#fw-help");
-  if (!(await help.evaluate((el) => el.open))) await help.locator("> summary").click();
   const icon = (selector) => page.locator(selector).evaluate((el) => getComputedStyle(el.querySelector(":scope > summary"), "::before").content);
-  expect(await icon("#fw-help")).toBe('"−"');
-  expect(await icon("#fw-plan-more")).toBe('"+"');
-  await page.locator("#fw-plan-more > summary").click();
-  expect(await icon("#fw-plan-more")).toBe('"−"');
+  for (const selector of ["#fw-help", "#fw-plan-more"]) {
+    await page.locator(selector).evaluate((el) => { el.open = false; });
+    expect(await icon(selector)).toBe('"+"');
+    await page.locator(selector + " > summary").click();
+    expect(await icon(selector)).toBe('"−"');
+  }
 });
 
 test("ideas that come back empty hide the ideas part", async ({ page }) => {
@@ -664,4 +668,79 @@ test("the same text again: the saved result with a quiet note; a new check hides
   await page.locator("#essay").fill("Working from home has changed how our teams talk.");
   await page.locator("#submit").click();
   await expect(page.locator("#reused-note")).toBeHidden();
+});
+
+// ---- Check my plan, and the length line ----
+
+const DRAFT =
+  "Streaming is overtaking cinemas. The most convincing reason is that streaming is convenient, which means that you " +
+  "do not need to leave your couch. Admittedly, cinemas offer an immersive experience, but pausing is unbeatable.";
+
+const PLAN_CHECK = {
+  words: 34,
+  reused: false,
+  steps: [
+    { id: "point", title: "Make your point", status: "done", quote: "Streaming is overtaking cinemas.", note: "Your first sentence takes a clear side." },
+    { id: "reason1", title: "Give your first reason and explain it", status: "thin", quote: "streaming is convenient", note: "Say what convenience changes for people who choose a film." },
+    { id: "reason2", title: "Give a second, different reason", status: "missing", quote: "", note: "Add a second reason, for example the price." },
+    { id: "example", title: "Make it concrete", status: "missing", quote: "", note: "Add one real example: a named service or a number." },
+    { id: "other_side", title: "Answer the other side", status: "thin", quote: "Admittedly, cinemas offer an immersive experience", note: "Say why pausing matters more than the big screen." },
+    { id: "close", title: "Round it off", status: "missing", quote: "", note: "End with what follows for cinemas." },
+  ],
+};
+
+test("the length line: under 150 words it says how long a developed paragraph is", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/write.html");
+  await expect(page.locator("#length-note")).toBeHidden();
+  await page.locator("#essay").fill(DRAFT);
+  await expect(page.locator("#length-note")).toHaveText("A developed C1 paragraph needs 150-220 words.");
+  await page.locator("#essay").fill("word ".repeat(160));
+  await expect(page.locator("#length-note")).toBeHidden();
+});
+
+test("check my plan: each step done, too thin or missing, with my words and what to add", async ({ page }) => {
+  await setUp(page);
+  const sent = [];
+  await page.route("**/api/freewrite/plan-check", async (route) => {
+    sent.push(route.request().postDataJSON());
+    await route.fulfill({ json: PLAN_CHECK });
+  });
+  await page.goto("/write.html");
+
+  // Too short: a hint, no call.
+  await page.locator("#essay").fill("Streaming is great.");
+  await page.getByRole("button", { name: "Check my plan" }).click();
+  await expect(page.locator("#message")).toHaveText("Write a few sentences first (at least 30 words), then check your plan.");
+  expect(sent).toHaveLength(0);
+
+  await page.locator("#essay").fill(DRAFT);
+  await page.getByRole("button", { name: "Check my plan" }).click();
+  const card = page.locator("#plan-result");
+  await expect(card).toBeVisible();
+  await expect(card).toBeFocused();
+  expect(sent).toEqual([{ text: DRAFT }]);
+  await expect(page.locator("#plan-lead")).toHaveText("1 of 6 steps are there. Add what is missing or too thin, then check your plan again.");
+  const rows = page.locator("#plan-steps li");
+  await expect(rows).toHaveCount(6);
+  await expect(rows.nth(0).locator(".need")).toHaveText("Done");
+  await expect(rows.nth(1).locator(".need")).toHaveText("Too thin");
+  await expect(rows.nth(1)).toContainText("Your words: streaming is convenient");
+  await expect(rows.nth(3).locator(".need")).toHaveText("Missing");
+  await expect(rows.nth(3).locator(".note-quote")).toHaveCount(0);
+  await expect(rows.nth(3)).toContainText("Add one real example: a named service or a number.");
+  await expect(page.locator("#plan-reused")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Check my plan" })).toBeEnabled();
+  await expectNoSideScroll(page);
+});
+
+test("check my plan: a failed call is one calm line and the writing stays", async ({ page }) => {
+  await setUp(page);
+  await page.route("**/api/freewrite/plan-check", (route) => route.fulfill({ status: 502, json: { error: "The plan check did not work this time. Try again." } }));
+  await page.goto("/write.html");
+  await page.locator("#essay").fill(DRAFT);
+  await page.getByRole("button", { name: "Check my plan" }).click();
+  await expect(page.locator("#message")).toHaveText("The plan check did not finish. Wait a moment, then press Check my plan again. Your writing is still here.");
+  await expect(page.locator("#plan-result")).toBeHidden();
+  await expect(page.locator("#essay")).toHaveValue(DRAFT);
 });

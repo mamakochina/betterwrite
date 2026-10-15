@@ -907,6 +907,7 @@ input[type="radio"] {
 /* The marked page: a white sheet with my text on it, read-only. */
 .notes,
 .worked,
+.plan-result,
 .history {
   background: var(--sheet);
   border: 1px solid var(--rule);
@@ -917,6 +918,7 @@ input[type="radio"] {
 }
 .notes > .label,
 .history > .label,
+.plan-result > .label,
 .worked > .label {
   --mark: var(--b-under);
   width: fit-content;
@@ -928,6 +930,22 @@ input[type="radio"] {
   background: linear-gradient(transparent 56%, var(--mark) 56%, var(--mark) 94%, transparent 94%);
 }
 .notes > .label { --mark: var(--p-under); }
+
+/* Check my plan: one row per step of the plan, with a tag (green Done, pink Too thin or Missing),
+   my words and what to add. A card like the notes; the card itself takes the keyboard. */
+.plan-result { scroll-margin-top: 16px; }
+.plan-result:focus { outline: none; }
+.plan-result:focus-visible { outline: 2px solid var(--pen); outline-offset: 4px; }
+.plan-lead { margin: 0 0 14px; }
+.plan-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.plan-step { display: grid; gap: 4px; min-width: 0; }
+.plan-step + .plan-step { border-top: 1px solid var(--rule); padding-top: 14px; }
+.plan-step > p { margin: 0; overflow-wrap: anywhere; }
+.plan-step.done .plan-note { color: var(--pencil); }
+.need.good { background: var(--g-tint); color: var(--g-strong); }
+/* Under the word count: how long a developed C1 paragraph is (only under 150 words). */
+.length-note { margin: 0; font-size: 13px; color: var(--pencil); }
+.length-note:empty { display: none; }
 .worked > .label { --mark: var(--g-under); }
 .pg-write #marked-note { margin: 0; }
 
@@ -1049,7 +1067,7 @@ main.page > section.before {
 }
 /* Phones: a tighter top, so the top of the writing box shows above the tab bar. */
 @media (max-width: 560px) {
-  .pg-write main.page { gap: 16px; padding-top: 16px; }
+  .pg-write main.page { gap: 12px; padding-top: 16px; }
   .pg-write main.page > h1 { margin-top: 0; }
   .before h2 { padding: 14px 18px 0; font-size: 22px; }
   .before > .before-part:nth-of-type(1) { padding-top: 6px; padding-bottom: 12px; }
@@ -1057,8 +1075,13 @@ main.page > section.before {
   .before-topic { font-size: 19px; margin-bottom: 8px; }
   .before-question { font-size: 18px; margin-bottom: 0; padding: 12px 14px; }
   .before details.before-help { padding-top: 10px; }
-  .before details.before-help:not([open]) { padding-bottom: 14px; }
+  .before details.before-help:not([open]) { padding-bottom: 10px; }
+  /* The plan and the help: two folds in one tight pair, no rule between them. */
+  #fw-plan-part { padding-block: 6px 0; }
+  #fw-plan-part + .before-help { border-top: 0; padding-top: 2px; }
 }
+.plan-words:empty { display: none; }
+.before .plan-words { margin: 8px 0 0; }
 /* My writing and its result, under "Before you write" (beside it on wide screens). */
 .write-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
@@ -1153,6 +1176,8 @@ main.page > section.before {
   font-weight: 700;
 }
 .before-plan b { font-weight: 700; }
+.before-plan .plan-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; }
+.plan-size { font-size: 12px; font-weight: 600; color: var(--b-strong); white-space: nowrap; }
 .before-plan p { margin: 2px 0 0; overflow-wrap: anywhere; }
 .before-plan .frame {
   font-family: var(--text);
