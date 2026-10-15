@@ -9,7 +9,8 @@
     "test:e2e": "playwright test",
     "test-essays": "node --env-file-if-exists=.env run-test-essays.js",
     "test-tasks": "node --env-file-if-exists=.env run-test-tasks.js",
-    "test-levels": "node --env-file-if-exists=.env run-test-levels.js"
+    "test-levels": "node --env-file-if-exists=.env run-test-levels.js",
+    "usage-report": "node run-usage-report.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0"

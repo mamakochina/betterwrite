@@ -19,3 +19,6 @@ Thumbs.db
 # Browser test output
 e2e-output/
 playwright-report/
+
+# Problem log reports (they hold my writing)
+reports/
