@@ -391,6 +391,12 @@ function draftOf(entry) {
   };
 }
 
+// The ISO date a report of the last `days` days starts at, or null for "all".
+function sinceFor(days, now = new Date()) {
+  if (days === "all") return null;
+  return new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
+}
+
 // ---- Markdown ----
 
 function day(iso) {
@@ -522,6 +528,7 @@ module.exports = {
   draftOf,
   noteKind,
   namesFromCurriculum,
+  sinceFor,
   PLACES,
   SLIP_KINDS,
   MAX_EXAMPLES,

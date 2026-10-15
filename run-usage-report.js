@@ -11,7 +11,7 @@
 // ignored by Git, because it holds my writing.
 const fs = require("node:fs");
 const path = require("node:path");
-const { buildReport, reportToMarkdown, draftOf, namesFromCurriculum } = require("./usage-report");
+const { buildReport, reportToMarkdown, draftOf, namesFromCurriculum, sinceFor } = require("./usage-report");
 
 const DEFAULT_DAYS = 30;
 const USER_ID = 1; // the only user until we add login
@@ -26,12 +26,6 @@ function parseDays(args) {
   const days = Number(value);
   if (!Number.isInteger(days) || days < 1) throw new Error('--days needs a whole number of days, or "all". For example: --days 7');
   return days;
-}
-
-// The ISO date the report starts at, or null for everything.
-function sinceFor(days, now = new Date()) {
-  if (days === "all") return null;
-  return new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
 }
 
 // This computer's calendar date, as 2026-10-15.

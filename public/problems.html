@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterWrite: Problem log</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="profile-guard.js"></script>
+  <script src="error-report.js"></script>
+</head>
+<body class="pg-problems">
+  <header class="site-header">
+    <div class="col">
+      <a class="brand" href="index.html">Better<span class="logo">Write</span></a>
+      <!-- Two groups: practise (Today, Warm-up, Free write) and review (Word bank, My ledger, Progress). -->
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" class="n-today">Today</a>
+        <a href="warmup.html" class="n-warmup">Warm-up</a>
+        <a href="write.html" class="n-write">Free write</a>
+        <span class="nav-gap" aria-hidden="true"></span>
+        <a href="words.html" class="n-words">Word bank</a>
+        <a href="ledger.html" class="n-ledger">My ledger</a>
+        <a href="progress.html" class="n-progress">Progress</a>
+      </nav>
+      <a href="settings.html" class="settings-link" aria-label="Settings"><span>Settings</span></a>
+    </div>
+  </header>
+  <main class="col page">
+    <h1>Problem log</h1>
+    <p class="lead">Where the coach went wrong and where you got stuck, so it can be improved. Only you see this.</p>
+
+    <div class="pl-controls">
+      <fieldset class="choices pl-range">
+        <legend>Time</legend>
+        <label><input type="radio" name="range" value="7"> Last 7 days</label>
+        <label><input type="radio" name="range" value="30" checked> Last 30 days</label>
+        <label><input type="radio" name="range" value="all"> All time</label>
+      </fieldset>
+      <a class="btn quiet" id="pl-download" href="/api/usage-report?days=30&amp;format=md" download>Download the report</a>
+    </div>
+
+    <p id="pl-status" role="status">Loading the problem log…</p>
+
+    <div id="pl-empty" hidden>
+      <p class="nothing-lead">Nothing in the log for this time.</p>
+      <p>Check a task on Today, then come back. Use Helpful and Not helpful under the feedback to tell the coach what works.</p>
+      <a class="btn" href="index.html">Go to Today</a>
+    </div>
+
+    <div id="pl-sections" hidden>
+      <section class="card" aria-labelledby="pl-h-feedback">
+        <h2 id="pl-h-feedback">Helpful and not helpful</h2>
+        <div id="pl-feedback"></div>
+      </section>
+      <section class="card" aria-labelledby="pl-h-stuck">
+        <h2 id="pl-h-stuck">Where you get stuck</h2>
+        <div id="pl-stuck"></div>
+      </section>
+      <section class="card" aria-labelledby="pl-h-mistakes">
+        <h2 id="pl-h-mistakes">Most common mistakes</h2>
+        <div id="pl-mistakes"></div>
+      </section>
+      <section class="card" aria-labelledby="pl-h-slips">
+        <h2 id="pl-h-slips">AI slips</h2>
+        <div id="pl-slips"></div>
+      </section>
+      <section class="card" aria-labelledby="pl-h-errors">
+        <h2 id="pl-h-errors">Errors</h2>
+        <div id="pl-errors"></div>
+      </section>
+      <section class="card" aria-labelledby="pl-h-speed">
+        <h2 id="pl-h-speed">How long checks take</h2>
+        <div id="pl-speed"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="problems.js"></script>
+</body>
+</html>

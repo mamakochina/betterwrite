@@ -3272,3 +3272,82 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
   .fb-btn { min-height: 34px; padding: 4px 12px; }
   .fb-actions .btn.slim { flex: 1 1 0; }
 }
+
+/* =====================================================================
+   Problem log (problems.html): the private page behind Settings > Improve the coach.
+   Pink, because it is about what went wrong. White sheets, rule-separated rows, no tables,
+   so it reads on a phone. See DESIGN.md.
+   ===================================================================== */
+.pg-problems { --c-hl: var(--p-hl); --c-tint: var(--p-tint); --c-strong: var(--p-strong); --c-under: var(--p-under); --icon: var(--i-ledger); }
+
+.pl-controls { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; }
+.pl-controls .choices { margin: 0; }
+.pl-controls .btn { text-decoration: none; padding: 10px 18px; font-size: 14px; }
+@media (max-width: 560px) {
+  .pl-controls .btn { flex: 1 1 100%; text-align: center; }
+}
+
+#pl-status { margin: 0; font-size: 14px; color: var(--pencil); }
+#pl-status:empty { display: none; }
+#pl-status.pl-error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--b-tint);
+  color: var(--ink);
+  font-size: 15px;
+}
+#pl-status.pl-error::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: var(--b-strong);
+  -webkit-mask: var(--i-info) center / contain no-repeat;
+  mask: var(--i-info) center / contain no-repeat;
+}
+#pl-status.pl-error .message-text { flex: 1 1 16rem; }
+#pl-status.pl-error button { padding: 6px 14px; font-size: 14px; }
+
+/* Nothing in the log: one pink card with the way to get started (like My ledger). */
+#pl-empty[hidden] { display: none; }
+#pl-empty {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 22px 24px;
+  border-radius: 12px;
+  background: var(--p-tint);
+  color: var(--ink);
+}
+#pl-empty p { margin: 0; max-width: 56ch; }
+#pl-empty .nothing-lead { font-family: var(--text); font-size: 19px; font-weight: 600; }
+#pl-empty .btn { margin-top: 10px; text-decoration: none; }
+
+#pl-sections { display: flex; flex-direction: column; gap: 20px; }
+#pl-sections h2 { margin-bottom: 10px; }
+#pl-sections h3 { margin: 22px 0 4px; font-size: 15px; font-weight: 700; }
+
+.pl-list,
+.pl-entries { list-style: none; margin: 0; padding: 0; }
+.pl-list > li,
+.pl-entries > li { padding: 10px 0; border-top: 1px solid var(--rule); min-width: 0; }
+.pl-list > li:first-child,
+.pl-entries > li:first-child { border-top: 0; padding-top: 0; }
+.pl-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.pl-name,
+.pl-entry-title { font-weight: 600; overflow-wrap: anywhere; }
+.pl-nums { font-size: 14px; color: var(--pencil); }
+.pl-detail { margin: 2px 0 0; font-size: 13px; color: var(--pencil); overflow-wrap: anywhere; }
+.pl-entry > .pl-entry-title { margin: 0; }
+.pl-line { margin: 6px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.pl-line b { color: var(--pencil); font-weight: 600; }
+.pl-example { margin: 4px 0 0; font-size: 14px; color: var(--pencil); overflow-wrap: anywhere; }
+.pl-quiet { margin: 0; color: var(--pencil); }
+
+/* A "Not helpful" vote is a slip of paper with what the coach said and what I said about it. */
+#pl-feedback .pl-entries > li { margin-top: 10px; padding: 12px 14px; border: 0; border-radius: 8px; background: var(--paper); }
+#pl-feedback .pl-entries > li:first-child { padding-top: 12px; }
