@@ -3,12 +3,31 @@
 // different calendar days on this computer.
 const test = require("node:test");
 const assert = require("node:assert");
-const { LEARNED_DAYS, ROUND_SIZE, wordStatus, pickRound, checkAnswer, gapOf, learnedUpgrades, sameText } = require("../learn-words");
+const {
+  LEARNED_DAYS,
+  ROUND_SIZE,
+  REVIEW_AFTER_DAYS,
+  MAX_REVIEWS_PER_ROUND,
+  LEVELS,
+  STAGES,
+  GAME_LIST,
+  GAMES,
+  COUNTING_GAMES,
+  wordStatus,
+  dueForReview,
+  planRound,
+  pickRound,
+  checkAnswer,
+  gapOf,
+  learnedUpgrades,
+  sameText,
+} = require("../learn-words");
 const { findWeakWords } = require("../public/upgrade-hints");
 
 const day = (n) => new Date(2026, 9, n, 10, 0).toISOString();
-const right = (n, game = "pick") => ({ game, correct: true, date: day(n) });
-const wrong = (n, game = "pick") => ({ game, correct: false, date: day(n) });
+// The default game is "gap": a game that counts towards "learned" (you type the word).
+const right = (n, game = "gap") => ({ game, correct: true, date: day(n) });
+const wrong = (n, game = "gap") => ({ game, correct: false, date: day(n) });
 
 const ITEMS = [1, 2, 3, 4, 5, 6, 7].map((n) => ({
   id: "w" + n,
@@ -31,11 +50,23 @@ test("wrong answers only make a word learning", () => {
 
 test("right twice on the same day is not enough: learned needs different days", () => {
   assert.strictEqual(LEARNED_DAYS, 2);
-  assert.deepStrictEqual(wordStatus([right(1), right(1, "gap")]), { status: "learning", correctDays: 1 });
+  assert.deepStrictEqual(wordStatus([right(1), right(1, "recall")]), { status: "learning", correctDays: 1 });
 });
 
 test("right on 2 different days makes a word learned", () => {
-  assert.deepStrictEqual(wordStatus([right(1), wrong(2), right(3, "match")]), { status: "learned", correctDays: 2 });
+  assert.deepStrictEqual(wordStatus([right(1), wrong(2), right(3, "recall")]), { status: "learned", correctDays: 2 });
+});
+
+test("right answers in games where you only choose or arrange do not make a word learned", () => {
+  const choosing = ["pick", "match", "spot", "build", "own"];
+  for (const game of choosing) assert.ok(!COUNTING_GAMES.includes(game), game + " should not count");
+  const answers = [right(1, "pick"), right(2, "match"), right(3, "spot"), right(4, "build"), right(5, "own")];
+  assert.deepStrictEqual(wordStatus(answers), { status: "learning", correctDays: 0 });
+});
+
+test("the games that count are the ones where you type: gap, recall, rewrite", () => {
+  assert.deepStrictEqual(COUNTING_GAMES, ["gap", "recall", "rewrite"]);
+  assert.deepStrictEqual(wordStatus([right(1, "gap"), right(2, "rewrite")]), { status: "learned", correctDays: 2 });
 });
 
 test("a round has at most 5 words, new words in file order", () => {

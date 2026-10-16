@@ -1,12 +1,15 @@
 // The web routes for the Learn words games. server.js hands requests to handleLearnRoute().
-//   GET  /api/learn          -> today's round (5 words with everything the games need) and my words
-//   POST /api/learn/answer   -> one answer { wordId, game, answer }; the server says if it is right
+//   GET  /api/learn          -> today's round (5 words with everything the games need, and why each
+//                               is there), the games in order with their level, and my words
+//   POST /api/learn/answer   -> one answer { wordId, game, answer, practice }; the server says if it is
+//                               right. practice: true is a second chance, it is checked but not saved
 //   GET  /api/learn/learned  -> the words I have learned, for the blue underline in my writing
 // No AI: the whole list is in vocab/upgrades-C1.json. A word I have just learned (right on 2
 // different days) is also saved in my word bank, so the task check and Free write can see
 // whether I use it in my own writing.
 const { AnalysisError } = require("./analyze");
-const { wordStatus, pickRound, checkAnswer, gapOf, learnedUpgrades, GAMES, LEARNED_DAYS } = require("./learn-words");
+const { wordStatus, planRound, checkAnswer, gapOf, learnedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_AFTER_DAYS, OWN_MIN_WORDS } = require("./learn-words");
+const { findSmallThings } = require("./small-things");
 const { saveAnswer, getAnswers } = require("./learn-store");
 const { savePhrase } = require("./word-bank-store");
 const { findWeakWords } = require("./public/upgrade-hints");
@@ -38,6 +41,20 @@ function wordView(item, answers) {
   };
 }
 
+// The games in the order I play them, with their level, as the page draws them.
+function gamesView() {
+  return GAME_LIST.map((game, index) => ({
+    id: game.id,
+    order: index + 1,
+    stage: game.stage,
+    name: game.name,
+    about: game.about,
+    level: game.level,
+    levelName: LEVELS[game.level - 1],
+    counts: game.counts,
+  }));
+}
+
 // GET /api/learn
 function page(content) {
   const items = content.upgradeWords.items;
@@ -46,7 +63,12 @@ function page(content) {
   const count = (name) => items.filter((item) => status(item).status === name).length;
   return {
     learnedDays: LEARNED_DAYS,
-    round: pickRound(items, answers).map((item) => wordView(item, answers[item.id])),
+    reviewAfterDays: REVIEW_AFTER_DAYS,
+    ownMinWords: OWN_MIN_WORDS,
+    levels: LEVELS,
+    stages: STAGES,
+    games: gamesView(),
+    round: planRound(items, answers).map(({ item, kind }) => ({ ...wordView(item, answers[item.id]), kind })),
     counts: { total: items.length, learned: count("learned"), learning: count("learning"), new: count("new") },
     words: items
       .filter((item) => status(item).status !== "new")
@@ -54,20 +76,36 @@ function page(content) {
   };
 }
 
-// POST /api/learn/answer -> { correct, answer, meaning, status, correctDays, justLearned }
+// POST /api/learn/answer -> { correct, answer, meaning, example, status, correctDays, justLearned, notes, practice }
+// A second chance (practice: true) is checked like any answer but not saved, because I have
+// already seen the right answer: it only helps me remember, it never counts.
+// notes = quiet small things in a sentence I wrote (a capital letter, a full stop).
 function answer(body, content) {
   const item = content.upgradeWords.items.find((i) => i.id === body.wordId);
   if (!item) throw new AnalysisError("That word is not in the list. Reload the page.", 400);
   if (!GAMES.includes(body.game)) throw new AnalysisError("Unknown game.", 400);
+  const practice = body.practice === true;
   const before = wordStatus(getAnswers(USER_ID)[item.id]);
   const correct = checkAnswer(item, body.game, body.answer);
-  saveAnswer(USER_ID, item.id, body.game, correct);
+  if (!practice) saveAnswer(USER_ID, item.id, body.game, correct);
   const after = wordStatus(getAnswers(USER_ID)[item.id]);
   const justLearned = before.status !== "learned" && after.status === "learned";
   if (justLearned) {
     savePhrase(USER_ID, { phrase: item.c1, meaning: item.meaning, example: item.example, source: "learn", upgradeFrom: item.weak[0] });
   }
-  return { correct, answer: item.c1, meaning: item.meaning, status: after.status, correctDays: after.correctDays, justLearned };
+  const writesSentence = body.game === "rewrite" || body.game === "own";
+  const notes = writesSentence && typeof body.answer === "string" ? findSmallThings(body.answer).map((t) => t.howToFix) : [];
+  return {
+    correct,
+    answer: item.c1,
+    meaning: item.meaning,
+    example: item.example,
+    status: after.status,
+    correctDays: after.correctDays,
+    justLearned,
+    notes,
+    practice,
+  };
 }
 
 // GET /api/learn/learned

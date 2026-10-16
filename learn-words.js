@@ -1,16 +1,55 @@
 // The rules of the "Learn words" games. Pure code: no database, no AI.
 //
 // Each word in vocab/upgrades-C1.json is a weak word (or phrase) and the C1 word that can
-// replace it. I learn a word by answering about it in the games (pick, gap, match).
+// replace it. A word is only really yours when you can bring it back from memory and use it,
+// so the games go in three steps, easiest first:
+//   1. Get to know the words: meet them, pick, match, spot the weak word, build the sentence.
+//      You choose or arrange. These help, but they do not count towards "learned".
+//   2. Remember them: fill the gap and say it from the meaning. You TYPE the word.
+//   3. Use them: rewrite a sentence with the word, write your own sentence.
+// Word status:
 // - new: I have never answered about it.
-// - learning: I have answered, but not right on enough different days.
-// - learned: I answered right on 2 different days (one lucky answer never counts).
+// - learning: I have answered, but not typed it right on enough different days.
+// - learned: I answered right in a game that counts (typed, see COUNTING_GAMES) on 2 different
+//   days. One lucky answer never counts.
+// A learned word comes back for a quick review after REVIEW_AFTER_DAYS, so it stays with me.
 // Only learned words get the blue underline in my writing and go into my word bank.
 const { dayOf } = require("./ladder");
+const { findPhrase } = require("./word-bank");
+const { findWeakWords } = require("./public/upgrade-hints");
 
-const LEARNED_DAYS = 2; // right answers on this many different days make a word learned
+const LEARNED_DAYS = 2; // right answers (in a game that counts) on this many different days make a word learned
 const ROUND_SIZE = 5; // words in one round
-const GAMES = ["pick", "gap", "match"]; // the games that count (the "meet" cards only teach)
+const REVIEW_AFTER_DAYS = 7; // a learned word is due for a review this many days after its last answer
+const MAX_REVIEWS_PER_ROUND = 2; // so new words keep coming
+const REWRITE_MIN_SHARE = 0.6; // a rewrite has at least this share of the words of the weak sentence
+const OWN_MIN_WORDS = 6; // my own sentence has at least this many words
+
+const LEVELS = ["Easy", "Medium", "Hard", "Very hard"]; // level 1 to 4 of a game
+
+// The steps, in the order I play them.
+const STAGES = [
+  { id: "know", title: "Get to know the words", about: "You choose or arrange. These help you notice the words, but they do not count towards “learned”." },
+  { id: "remember", title: "Remember them", about: "You type the word from memory. Right answers on 2 different days make a word learned." },
+  { id: "use", title: "Use them", about: "You write whole sentences with the words. This is how a word becomes part of your writing." },
+];
+
+// The games in the order I play them. level = 1 (easy) to 4 (very hard). counts = a right
+// answer counts towards "learned". answers = the game sends answers (the "meet" cards only teach).
+const GAME_LIST = [
+  { id: "meet", stage: "know", level: 1, counts: false, answers: false, name: "Meet the words", about: "See each word with its meaning and an example sentence." },
+  { id: "pick", stage: "know", level: 1, counts: false, answers: true, name: "Pick the stronger word", about: "Choose the C1 word that can replace a weak one." },
+  { id: "match", stage: "know", level: 1, counts: false, answers: true, name: "Match pairs", about: "Match each C1 word to its meaning." },
+  { id: "spot", stage: "know", level: 2, counts: false, answers: true, name: "Spot the weak word", about: "Find the word in a sentence that a C1 word can replace." },
+  { id: "build", stage: "know", level: 2, counts: false, answers: true, name: "Build the sentence", about: "Put the words in order and see which words go with the C1 word." },
+  { id: "gap", stage: "remember", level: 3, counts: true, answers: true, name: "Fill the gap", about: "Type the C1 word that fits the sentence." },
+  { id: "recall", stage: "remember", level: 3, counts: true, answers: true, name: "Say it from memory", about: "Read the meaning and type the C1 word. No sentence to help you." },
+  { id: "rewrite", stage: "use", level: 4, counts: true, answers: true, name: "Rewrite the sentence", about: "Write the whole sentence again with the stronger word." },
+  { id: "own", stage: "use", level: 4, counts: false, answers: true, name: "Write your own sentence", about: "Use the C1 word in a sentence about your own life. Practice: it does not count." },
+];
+
+const GAMES = GAME_LIST.filter((g) => g.answers).map((g) => g.id); // the games that send answers
+const COUNTING_GAMES = GAME_LIST.filter((g) => g.counts).map((g) => g.id); // right answers here make a word learned
 
 // The same text for comparing answers: no capitals, no spare spaces or end marks.
 function sameText(a, b) {
@@ -24,21 +63,44 @@ function sameText(a, b) {
 }
 
 // answers = [{ game, correct, date }] for one word.
-// Returns { status: "new" | "learning" | "learned", correctDays }.
+// Returns { status: "new" | "learning" | "learned", correctDays }. Only right answers in a
+// game that counts (COUNTING_GAMES) give days; any answer makes a new word "learning".
 function wordStatus(answers) {
   const list = Array.isArray(answers) ? answers : [];
-  const days = new Set(list.filter((a) => a.correct).map((a) => dayOf(a.date)));
   if (list.length === 0) return { status: "new", correctDays: 0 };
+  const days = new Set(list.filter((a) => a.correct && COUNTING_GAMES.includes(a.game)).map((a) => dayOf(a.date)));
   return { status: days.size >= LEARNED_DAYS ? "learned" : "learning", correctDays: days.size };
 }
 
-// The words for today's round, at most ROUND_SIZE (items in file order):
-// 1. words I am learning that I have not answered right today (their next day),
-// 2. new words,
-// 3. words I am learning that I already answered right today,
-// 4. learned words, the least recently answered first (a review when nothing else is left).
+// Whole days between two dates (calendar days, so a late night does not count as a new day).
+function daysBetween(from, to) {
+  const toUtc = (date) => {
+    const d = new Date(date);
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+  };
+  return toUtc(to) - toUtc(from);
+}
+
+// Is a learned word due for a review? Yes when my last answer in a game that counts was
+// REVIEW_AFTER_DAYS or more days ago, or was wrong on an earlier day (I forgot it, so it comes
+// back tomorrow). A word that is not learned is never "due": it is still being learned.
+function dueForReview(answers, today = new Date()) {
+  if (wordStatus(answers).status !== "learned") return false;
+  const counting = answers.filter((a) => COUNTING_GAMES.includes(a.game));
+  const last = counting.reduce((latest, a) => (!latest || a.date > latest.date ? a : latest), null);
+  if (!last) return false;
+  const days = daysBetween(last.date, today);
+  return days >= REVIEW_AFTER_DAYS || (!last.correct && days >= 1);
+}
+
+// The words for today's round, at most ROUND_SIZE, each with why it is there:
+//   "again"  a word I am learning (I have not typed it right today),
+//   "review" a learned word that is due (at most MAX_REVIEWS_PER_ROUND), or, when nothing else
+//            is left, a learned word, the least recently answered first,
+//   "new"    a word I have never answered about.
+// Order: again, due reviews, new, again (already typed right today), the other learned words.
 // answersById = { wordId: [{ game, correct, date }] }.
-function pickRound(items, answersById, today = new Date()) {
+function planRound(items, answersById, today = new Date()) {
   const todayKey = dayOf(today);
   const rows = items.map((item) => {
     const answers = answersById[item.id] || [];
@@ -46,23 +108,68 @@ function pickRound(items, answersById, today = new Date()) {
     return {
       item,
       status: wordStatus(answers).status,
-      doneToday: answers.some((a) => a.correct && dayOf(a.date) === todayKey),
+      doneToday: answers.some((a) => a.correct && COUNTING_GAMES.includes(a.game) && dayOf(a.date) === todayKey),
+      due: dueForReview(answers, today),
       last,
     };
   });
+  const byOldest = (a, b) => (a.last < b.last ? -1 : a.last > b.last ? 1 : 0);
   const learningOpen = rows.filter((r) => r.status === "learning" && !r.doneToday);
+  const due = rows.filter((r) => r.due).sort(byOldest);
   const fresh = rows.filter((r) => r.status === "new");
   const learningDone = rows.filter((r) => r.status === "learning" && r.doneToday);
-  const learned = rows.filter((r) => r.status === "learned").sort((a, b) => (a.last < b.last ? -1 : a.last > b.last ? 1 : 0));
-  return [...learningOpen, ...fresh, ...learningDone, ...learned].slice(0, ROUND_SIZE).map((r) => r.item);
+  const learnedRest = rows.filter((r) => r.status === "learned" && !due.slice(0, MAX_REVIEWS_PER_ROUND).includes(r)).sort(byOldest);
+  const plan = [
+    ...learningOpen.map((r) => ({ item: r.item, kind: "again" })),
+    ...due.slice(0, MAX_REVIEWS_PER_ROUND).map((r) => ({ item: r.item, kind: "review" })),
+    ...fresh.map((r) => ({ item: r.item, kind: "new" })),
+    ...learningDone.map((r) => ({ item: r.item, kind: "again" })),
+    ...learnedRest.map((r) => ({ item: r.item, kind: "review" })),
+  ];
+  return plan.slice(0, ROUND_SIZE);
 }
 
-// Is this answer right? Games "pick" and "gap": the answer is the C1 word. "match": the answer
-// is the word's meaning. The server checks, so the browser cannot just say "I was right".
+// Only the words of today's round (see planRound for the order).
+function pickRound(items, answersById, today = new Date()) {
+  return planRound(items, answersById, today).map((r) => r.item);
+}
+
+function wordCount(text) {
+  return String(text).trim().split(/\s+/).filter(Boolean).length;
+}
+
+// "Rewrite the sentence": the whole sentence again, with the C1 word in it (-s, -ed, -ing are
+// fine) and the weak word gone. It must not be much shorter than the weak sentence.
+function rewriteIsRight(item, text) {
+  const needed = Math.ceil(wordCount(item.weakSentence) * REWRITE_MIN_SHARE);
+  const weakLeft = findWeakWords(text, [{ weak: item.weak, c1: item.c1 }]).length;
+  return wordCount(text) >= needed && findPhrase(item.c1, text) !== null && weakLeft === 0;
+}
+
+// "Write your own sentence": the C1 word is in it (-s, -ed, -ing are fine), it is a real
+// sentence (OWN_MIN_WORDS words) and it is not just the example. Code cannot judge if the word
+// is used well, so this game never counts towards "learned".
+function ownIsRight(item, text) {
+  return wordCount(text) >= OWN_MIN_WORDS && findPhrase(item.c1, text) !== null && !sameText(text, item.example);
+}
+
+// Is this answer right? The server checks, so the browser cannot just say "I was right".
+// pick, gap, recall: the answer is the C1 word. match: the meaning. spot: the place (a number)
+// of the tapped word in the weak sentence, which must be inside the weak word. build: the words
+// in the order the learner built them, which must be the example sentence. rewrite and own: the
+// learner's sentence.
 function checkAnswer(item, game, answer) {
   if (!GAMES.includes(game)) throw new Error("Unknown game: " + game);
   if (typeof answer !== "string") return false;
-  return sameText(answer, game === "match" ? item.meaning : item.c1);
+  if (game === "match") return sameText(answer, item.meaning);
+  if (game === "build") return sameText(answer, item.example);
+  if (game === "rewrite") return rewriteIsRight(item, answer);
+  if (game === "own") return ownIsRight(item, answer);
+  if (game === "spot") {
+    const place = /^\d+$/.test(answer.trim()) ? Number(answer) : -1;
+    return findWeakWords(item.weakSentence, [{ weak: item.weak, c1: item.c1 }]).some((w) => place >= w.start && place < w.end);
+  }
+  return sameText(answer, item.c1); // pick, gap, recall
 }
 
 // The example sentence with the C1 word replaced by a gap: { text, firstLetter }.
@@ -81,4 +188,23 @@ function learnedUpgrades(items, answersById) {
     .map((item) => ({ id: item.id, weak: item.weak, c1: item.c1, meaning: item.meaning }));
 }
 
-module.exports = { LEARNED_DAYS, ROUND_SIZE, GAMES, sameText, wordStatus, pickRound, checkAnswer, gapOf, learnedUpgrades };
+module.exports = {
+  LEARNED_DAYS,
+  ROUND_SIZE,
+  REVIEW_AFTER_DAYS,
+  MAX_REVIEWS_PER_ROUND,
+  OWN_MIN_WORDS,
+  LEVELS,
+  STAGES,
+  GAME_LIST,
+  GAMES,
+  COUNTING_GAMES,
+  sameText,
+  wordStatus,
+  dueForReview,
+  planRound,
+  pickRound,
+  checkAnswer,
+  gapOf,
+  learnedUpgrades,
+};
