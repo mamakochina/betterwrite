@@ -874,7 +874,19 @@ test("nothing more for today with the ladder not done: no level check link", asy
 // and compares it with the saved snapshot.
 async function snap(page, testInfo, name) {
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  // The side panel scrolls inside itself (smooth scrolling can stop on a different pixel each run),
+  // so put it at the top and wait until it has stopped moving.
+  await page.evaluate(async () => {
+    window.scrollTo(0, 0);
+    const side = document.getElementById("today-side");
+    if (side) side.scrollTop = 0;
+    let last = -1;
+    while (!side || side.scrollTop !== last) {
+      last = side ? side.scrollTop : 0;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (!side) break;
+    }
+  });
   await page.screenshot({ path: "e2e-output/" + name + "-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
   await expect(page).toHaveScreenshot(name + ".png", { fullPage: true });
 }

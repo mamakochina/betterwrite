@@ -125,6 +125,7 @@
     --o-hl: #e8925a;  --o-tint: #33231a;  --o-strong: #ffbb85;
     --marker-soft: rgba(255, 216, 77, 0.3);
     --y-under: rgba(255, 216, 77, 0.32);
+  --logo-stroke: rgba(255, 216, 77, 0.5); /* stronger than the title strokes; the light B stays above AA large-text contrast */
     --topic-under: rgba(111, 151, 240, 0.5); /* the topic on the blue card: yellow on navy reads muddy */
     --b-under: rgba(111, 151, 240, 0.4);
     --v-under: rgba(154, 131, 236, 0.3);
@@ -153,6 +154,7 @@
   --o-hl: #e8925a;  --o-tint: #33231a;  --o-strong: #ffbb85;
   --marker-soft: rgba(255, 216, 77, 0.3);
   --y-under: rgba(255, 216, 77, 0.32);
+  --logo-stroke: rgba(255, 216, 77, 0.5); /* stronger than the title strokes; the light B stays above AA large-text contrast */
   --topic-under: rgba(111, 151, 240, 0.5); /* the topic on the blue card: yellow on navy reads muddy */
   --b-under: rgba(111, 151, 240, 0.4);
   --v-under: rgba(154, 131, 236, 0.3);
@@ -343,12 +345,14 @@ ul {
   position: absolute;
   z-index: -1;
   /* no left or top: it starts where the text starts, centred on the line */
-  margin-left: 0.02em;
-  width: 0.78em;
-  height: 0.5em;
+  /* The ink of the "B" is about 0.57em wide, starting 0.1em into its box, and 0.7em tall: the stroke
+     is 1.15x that width, centred on it, and covers its lower half. */
+  margin-left: 0.07em;
+  width: 0.66em;
+  height: 0.44em;
   border-radius: 2px 3px 2px 4px;
-  background: var(--y-under);
-  transform: translateY(0.1em) skewX(-6deg);
+  background: var(--logo-stroke, var(--y-hl));
+  transform: translateY(0.18em);
 }
 
 .nav {
