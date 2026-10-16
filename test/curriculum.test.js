@@ -294,3 +294,11 @@ test("broken JSON gives a message with the file name", () => {
   const root = writeFolder({ curriculum: "{ not json", coreWords: "{}", topicWords: "{}" });
   assert.throws(() => loadCurriculum(root), /curriculum\/C1\.json: could not be read/);
 });
+
+test("topic words: no placeholder words (one's, someone, something) that the word bank could never find in my text", () => {
+  for (const [topic, words] of Object.entries(REAL.topicWords.topics)) {
+    for (const w of words) {
+      assert.doesNotMatch(w.phrase, /\b(one's|oneself|someone'?s?|something)\b/i, `"${w.phrase}" (${topic})`);
+    }
+  }
+});

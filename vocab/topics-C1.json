@@ -1,2475 +1,2475 @@
 {
   "level": "C1",
-  "about": "Words for each task topic in curriculum/C1.json, written by Claude. 6 per topic (95 topics): phrase and plain meaning. Shown folded under the task; each can be saved to the word bank.",
+  "about": "Words for each task topic in curriculum/C1.json, written by Claude. 6 per topic (95 topics): the verbs, word partnerships and judging phrases a C1 writer uses to argue about the topic (not plain topic nouns), each with a plain meaning. Shown folded under the task; each can be saved to the word bank.",
   "topics": {
     "online shopping": [
       {
-        "phrase": "impulse buying",
-        "meaning": "buying things without planning"
+        "phrase": "cater to",
+        "meaning": "give people exactly what they need or want"
       },
       {
-        "phrase": "next-day delivery",
-        "meaning": "goods arrive the following day"
+        "phrase": "succumb to impulse buying",
+        "meaning": "give in and buy things you did not plan to"
       },
       {
-        "phrase": "a return policy",
-        "meaning": "the rules for sending items back"
+        "phrase": "undercut",
+        "meaning": "sell at a lower price than someone else"
       },
       {
-        "phrase": "brick-and-mortar shops",
-        "meaning": "physical shops on the street"
+        "phrase": "a convenience that comes at a cost",
+        "meaning": "an easy thing with a hidden downside"
       },
       {
-        "phrase": "customer reviews",
-        "meaning": "buyers' public opinions of products"
+        "phrase": "erode the high street",
+        "meaning": "slowly weaken town-centre shops"
       },
       {
-        "phrase": "packaging waste",
-        "meaning": "rubbish from boxes and wrapping"
+        "phrase": "tempt consumers into overspending",
+        "meaning": "make buyers spend more than they should"
       }
     ],
     "working from home": [
       {
-        "phrase": "the daily commute",
-        "meaning": "the journey to and from work"
-      },
-      {
-        "phrase": "work-life balance",
-        "meaning": "a healthy split between work and personal life"
-      },
-      {
-        "phrase": "remote collaboration",
-        "meaning": "working together from different places"
-      },
-      {
-        "phrase": "a hybrid arrangement",
-        "meaning": "some days at home, some in the office"
-      },
-      {
-        "phrase": "blur the boundaries",
+        "phrase": "blur the boundary between",
         "meaning": "make the line between two things unclear"
       },
       {
-        "phrase": "professional isolation",
-        "meaning": "being cut off from colleagues"
+        "phrase": "boost productivity",
+        "meaning": "make people get more work done"
+      },
+      {
+        "phrase": "a sense of isolation",
+        "meaning": "the feeling of being cut off from others"
+      },
+      {
+        "phrase": "foster team spirit",
+        "meaning": "help a group feel united"
+      },
+      {
+        "phrase": "reap the benefits",
+        "meaning": "get the good results of something"
+      },
+      {
+        "phrase": "spare employees a lengthy commute",
+        "meaning": "save workers from a long journey"
       }
     ],
     "fast fashion": [
       {
-        "phrase": "disposable clothing",
-        "meaning": "clothes made to be worn only briefly"
-      },
-      {
-        "phrase": "garment workers",
-        "meaning": "people who make clothes"
-      },
-      {
-        "phrase": "the supply chain",
-        "meaning": "every step from making a product to selling it"
-      },
-      {
-        "phrase": "textile waste",
-        "meaning": "thrown-away fabric and clothes"
-      },
-      {
-        "phrase": "ethical consumption",
-        "meaning": "buying in a way that avoids harm"
+        "phrase": "fuel overconsumption",
+        "meaning": "make people buy far more than they need"
       },
       {
         "phrase": "a throwaway culture",
-        "meaning": "the habit of replacing instead of keeping things"
+        "meaning": "a habit of replacing things instead of keeping them"
+      },
+      {
+        "phrase": "exploit workers",
+        "meaning": "treat workers unfairly to make a profit"
+      },
+      {
+        "phrase": "take a heavy toll on the environment",
+        "meaning": "do serious damage to nature"
+      },
+      {
+        "phrase": "turn a blind eye to",
+        "meaning": "choose to ignore something wrong"
+      },
+      {
+        "phrase": "shift towards sustainable alternatives",
+        "meaning": "move to choices that harm the planet less"
       }
     ],
     "smartphones in schools": [
       {
-        "phrase": "a classroom distraction",
-        "meaning": "something that pulls attention from learning"
+        "phrase": "undermine concentration",
+        "meaning": "make it harder to focus"
       },
       {
-        "phrase": "digital literacy",
-        "meaning": "the ability to use technology well and safely"
+        "phrase": "a constant source of distraction",
+        "meaning": "something that always pulls attention away"
       },
       {
-        "phrase": "cyberbullying",
-        "meaning": "bullying through phones or the internet"
+        "phrase": "enforce a ban",
+        "meaning": "make sure a rule against something is followed"
       },
       {
-        "phrase": "a phone ban",
-        "meaning": "a rule that forbids phones"
+        "phrase": "harness technology",
+        "meaning": "use technology in a useful way"
       },
       {
-        "phrase": "screen time",
-        "meaning": "time spent looking at screens"
+        "phrase": "curb cyberbullying",
+        "meaning": "limit unkind behaviour online"
       },
       {
-        "phrase": "an educational resource",
-        "meaning": "something that supports learning"
+        "phrase": "be glued to a screen",
+        "meaning": "look at a screen all the time"
       }
     ],
     "tourism in small towns": [
       {
-        "phrase": "the local economy",
-        "meaning": "the money and jobs in a place"
+        "phrase": "boost the local economy",
+        "meaning": "bring more money and jobs to the area"
       },
       {
-        "phrase": "seasonal work",
-        "meaning": "jobs available only part of the year"
+        "phrase": "put a strain on resources",
+        "meaning": "make it hard for the town to cope"
+      },
+      {
+        "phrase": "preserve local heritage",
+        "meaning": "keep a place's history and traditions safe"
+      },
+      {
+        "phrase": "price locals out",
+        "meaning": "make a place too expensive for residents"
       },
       {
         "phrase": "an influx of visitors",
         "meaning": "a large number of people arriving"
       },
       {
-        "phrase": "preserve the character of a place",
-        "meaning": "keep its special feel"
-      },
-      {
-        "phrase": "holiday rentals",
-        "meaning": "homes rented out to tourists"
-      },
-      {
-        "phrase": "strain local services",
-        "meaning": "put pressure on transport, water and waste collection"
+        "phrase": "lose its authentic charm",
+        "meaning": "stop feeling genuine and special"
       }
     ],
     "social media and friendship": [
       {
-        "phrase": "online interaction",
-        "meaning": "contact through the internet"
+        "phrase": "foster superficial connections",
+        "meaning": "encourage friendships with little depth"
       },
       {
-        "phrase": "face-to-face contact",
-        "meaning": "meeting in person"
+        "phrase": "keep in touch with",
+        "meaning": "stay in contact with someone"
       },
       {
-        "phrase": "maintain a friendship",
-        "meaning": "keep a friendship going"
+        "phrase": "a curated version of life",
+        "meaning": "a carefully chosen picture that hides problems"
       },
       {
-        "phrase": "a sense of belonging",
-        "meaning": "feeling part of a group"
+        "phrase": "drift apart",
+        "meaning": "slowly become less close"
       },
       {
-        "phrase": "social isolation",
-        "meaning": "being cut off from other people"
+        "phrase": "nurture a friendship",
+        "meaning": "take care of a friendship so it grows"
       },
       {
-        "phrase": "superficial connections",
-        "meaning": "relationships that are not deep"
+        "phrase": "a false sense of closeness",
+        "meaning": "feeling close to someone you hardly know"
       }
     ],
     "learning languages with apps": [
       {
-        "phrase": "bite-sized lessons",
-        "meaning": "very short lessons"
+        "phrase": "fit learning into a busy schedule",
+        "meaning": "study even when you have little time"
       },
       {
-        "phrase": "spaced repetition",
-        "meaning": "reviewing at growing intervals"
+        "phrase": "a gamified approach",
+        "meaning": "learning that uses points and levels like a game"
       },
       {
-        "phrase": "gamified learning",
-        "meaning": "learning designed like a game"
+        "phrase": "fall short of",
+        "meaning": "not reach the level that is needed"
       },
       {
-        "phrase": "speaking practice",
-        "meaning": "time spent using the language aloud"
+        "phrase": "pick up vocabulary",
+        "meaning": "learn words without much effort"
       },
       {
-        "phrase": "learner motivation",
-        "meaning": "the drive to keep studying"
+        "phrase": "lack real conversation practice",
+        "meaning": "not give a chance to speak with people"
       },
       {
-        "phrase": "real-life communication",
-        "meaning": "using a language with real people"
+        "phrase": "stay motivated",
+        "meaning": "keep wanting to continue"
       }
     ],
     "city life and stress": [
       {
-        "phrase": "a fast pace of life",
-        "meaning": "everything happening quickly"
+        "phrase": "take a toll on mental health",
+        "meaning": "damage how a person feels over time"
       },
       {
-        "phrase": "noise pollution",
-        "meaning": "harmful or annoying levels of noise"
+        "phrase": "the relentless pace",
+        "meaning": "a speed that never slows down"
       },
       {
-        "phrase": "overcrowded public spaces",
-        "meaning": "places with too many people"
+        "phrase": "escape the hustle and bustle",
+        "meaning": "get away from busy noisy activity"
       },
       {
-        "phrase": "green spaces",
-        "meaning": "parks and natural areas"
+        "phrase": "be overwhelmed by",
+        "meaning": "feel you cannot cope with too much of something"
       },
       {
-        "phrase": "chronic stress",
-        "meaning": "stress that lasts a long time"
+        "phrase": "a lack of green space",
+        "meaning": "few parks or natural areas"
       },
       {
-        "phrase": "a sense of anonymity",
-        "meaning": "feeling unknown among many people"
+        "phrase": "thrive on the energy",
+        "meaning": "do very well because of the lively atmosphere"
       }
     ],
     "a four-day working week": [
       {
-        "phrase": "a compressed schedule",
-        "meaning": "the same hours in fewer days"
+        "phrase": "improve work-life balance",
+        "meaning": "help people share time better between job and life"
       },
       {
-        "phrase": "employee wellbeing",
-        "meaning": "workers' health and happiness"
+        "phrase": "boost morale",
+        "meaning": "make workers feel more positive"
       },
       {
-        "phrase": "boost productivity",
-        "meaning": "increase how much is produced"
+        "phrase": "compress working hours",
+        "meaning": "fit the same work into fewer days"
       },
       {
-        "phrase": "burnout",
-        "meaning": "exhaustion caused by long-term stress"
+        "phrase": "reduce burnout",
+        "meaning": "lower the chance of being exhausted by work"
       },
       {
-        "phrase": "a pilot scheme",
-        "meaning": "a small trial before a full launch"
+        "phrase": "a trial period",
+        "meaning": "a short test to see if something works"
       },
       {
-        "phrase": "staff retention",
-        "meaning": "keeping employees from leaving"
+        "phrase": "put pressure on businesses",
+        "meaning": "make things difficult for companies"
       }
     ],
     "reading on screens": [
       {
-        "phrase": "digital reading",
-        "meaning": "reading on a device"
+        "phrase": "skim rather than read",
+        "meaning": "look quickly instead of reading carefully"
       },
       {
-        "phrase": "reading comprehension",
-        "meaning": "understanding what you read"
+        "phrase": "cause eye strain",
+        "meaning": "make the eyes tired and sore"
       },
       {
-        "phrase": "skim a text",
-        "meaning": "read quickly for the main idea"
+        "phrase": "retain information",
+        "meaning": "remember what you have read"
       },
       {
-        "phrase": "eye strain",
-        "meaning": "tired or sore eyes"
+        "phrase": "be easily distracted",
+        "meaning": "lose focus quickly"
       },
       {
-        "phrase": "deep reading",
-        "meaning": "slow, focused reading"
+        "phrase": "a portable library",
+        "meaning": "many books you can carry with you"
       },
       {
-        "phrase": "constant notifications",
-        "meaning": "frequent alerts on a device"
+        "phrase": "prefer the tactile experience",
+        "meaning": "like the feel of a real book"
       }
     ],
     "banning cars from city centres": [
       {
-        "phrase": "pedestrian zones",
-        "meaning": "areas only for people on foot"
+        "phrase": "cut emissions",
+        "meaning": "reduce harmful gases"
       },
       {
-        "phrase": "traffic congestion",
-        "meaning": "too much traffic, causing delays"
+        "phrase": "ease congestion",
+        "meaning": "make traffic less heavy"
       },
       {
-        "phrase": "air quality",
-        "meaning": "how clean the air is"
+        "phrase": "reclaim public space",
+        "meaning": "take streets back for people to use"
       },
       {
-        "phrase": "local businesses",
-        "meaning": "shops and companies in the area"
+        "phrase": "be a hardship for",
+        "meaning": "cause real difficulty for someone"
       },
       {
-        "phrase": "accessibility",
-        "meaning": "how easy it is for everyone to reach a place"
+        "phrase": "encourage cycling and walking",
+        "meaning": "give people a reason to move without cars"
       },
       {
-        "phrase": "public transport links",
-        "meaning": "bus, tram and train connections"
+        "phrase": "pose a threat to local businesses",
+        "meaning": "put shops at risk of losing customers"
       }
     ],
     "school uniforms": [
       {
-        "phrase": "a dress code",
-        "meaning": "rules about what to wear"
+        "phrase": "foster a sense of belonging",
+        "meaning": "help pupils feel part of a group"
       },
       {
-        "phrase": "a sense of identity",
-        "meaning": "feeling part of a group"
+        "phrase": "level the playing field",
+        "meaning": "make things fair for everyone"
       },
       {
-        "phrase": "peer pressure",
-        "meaning": "pressure from people your own age"
+        "phrase": "stifle individuality",
+        "meaning": "stop people showing who they are"
       },
       {
-        "phrase": "self-expression",
-        "meaning": "showing who you are"
+        "phrase": "place a financial burden on families",
+        "meaning": "make parents pay a lot"
       },
       {
-        "phrase": "the cost to families",
-        "meaning": "how much parents have to pay"
+        "phrase": "reduce peer pressure",
+        "meaning": "lower the push to follow friends"
       },
       {
-        "phrase": "social differences",
-        "meaning": "differences in wealth or status"
+        "phrase": "promote discipline",
+        "meaning": "help people follow rules and behave well"
       }
     ],
     "online degrees": [
       {
-        "phrase": "distance learning",
-        "meaning": "studying away from a campus"
+        "phrase": "widen access to education",
+        "meaning": "let more people study"
       },
       {
-        "phrase": "flexible study",
-        "meaning": "learning at times that suit you"
+        "phrase": "learn at a flexible pace",
+        "meaning": "learn as fast or slow as you want"
       },
       {
-        "phrase": "self-discipline",
-        "meaning": "making yourself keep working"
+        "phrase": "lack face-to-face interaction",
+        "meaning": "not have real meetings with teachers and students"
       },
       {
-        "phrase": "a recognised qualification",
-        "meaning": "a degree employers accept"
+        "phrase": "gain a recognised qualification",
+        "meaning": "get a certificate that employers accept"
       },
       {
-        "phrase": "campus life",
-        "meaning": "the social side of being at university"
+        "phrase": "require self-discipline",
+        "meaning": "need the ability to make yourself work"
       },
       {
-        "phrase": "tuition fees",
-        "meaning": "the money paid for a course"
+        "phrase": "have credibility with employers",
+        "meaning": "be trusted by people who give jobs"
       }
     ],
     "paying for news websites": [
       {
-        "phrase": "a paywall",
-        "meaning": "a barrier that asks you to pay to read"
+        "phrase": "safeguard quality journalism",
+        "meaning": "protect good, careful news reporting"
       },
       {
-        "phrase": "a subscription model",
-        "meaning": "paying regularly for access"
+        "phrase": "rely on advertising revenue",
+        "meaning": "depend on money from adverts"
       },
       {
-        "phrase": "quality journalism",
-        "meaning": "careful, well-researched reporting"
+        "phrase": "put up a paywall",
+        "meaning": "make people pay before they read"
       },
       {
-        "phrase": "advertising revenue",
-        "meaning": "money earned from adverts"
-      },
-      {
-        "phrase": "misinformation",
-        "meaning": "false or misleading information"
-      },
-      {
-        "phrase": "independent media",
-        "meaning": "news not controlled by a government or owner"
-      }
-    ],
-    "children having smartphones": [
-      {
-        "phrase": "parental controls",
-        "meaning": "settings that limit what children can do"
-      },
-      {
-        "phrase": "online safety",
-        "meaning": "protection from harm on the internet"
-      },
-      {
-        "phrase": "screen addiction",
-        "meaning": "being unable to stop using screens"
-      },
-      {
-        "phrase": "stay in touch",
-        "meaning": "keep in contact"
-      },
-      {
-        "phrase": "age-appropriate content",
-        "meaning": "material suitable for a child's age"
-      },
-      {
-        "phrase": "constant connectivity",
-        "meaning": "always being online"
-      }
-    ],
-    "young people leaving the countryside": [
-      {
-        "phrase": "rural depopulation",
-        "meaning": "people moving away from the countryside"
-      },
-      {
-        "phrase": "job opportunities",
-        "meaning": "chances to find work"
-      },
-      {
-        "phrase": "an ageing population",
-        "meaning": "a population with a growing share of older people"
-      },
-      {
-        "phrase": "urban migration",
-        "meaning": "moving from the countryside to cities"
-      },
-      {
-        "phrase": "village life",
-        "meaning": "life in a small rural community"
-      },
-      {
-        "phrase": "local services",
-        "meaning": "nearby shops, schools and clinics"
-      }
-    ],
-    "an old factory turned into a museum": [
-      {
-        "phrase": "industrial heritage",
-        "meaning": "buildings and history from industry"
-      },
-      {
-        "phrase": "urban regeneration",
-        "meaning": "improving a run-down area"
-      },
-      {
-        "phrase": "restore a building",
-        "meaning": "repair it to its original state"
-      },
-      {
-        "phrase": "a cultural landmark",
-        "meaning": "a well-known building of cultural value"
-      },
-      {
-        "phrase": "attract visitors",
-        "meaning": "bring people to a place"
-      },
-      {
-        "phrase": "preserve the past",
-        "meaning": "keep history from disappearing"
-      }
-    ],
-    "students choosing a university": [
-      {
-        "phrase": "entry requirements",
-        "meaning": "the grades needed to be accepted"
-      },
-      {
-        "phrase": "course content",
-        "meaning": "what is taught on a course"
-      },
-      {
-        "phrase": "university rankings",
-        "meaning": "lists comparing universities"
-      },
-      {
-        "phrase": "career prospects",
-        "meaning": "chances of a good job later"
-      },
-      {
-        "phrase": "student accommodation",
-        "meaning": "where students live"
-      },
-      {
-        "phrase": "living costs",
-        "meaning": "money needed for rent, food and travel"
-      }
-    ],
-    "companies cutting office space": [
-      {
-        "phrase": "overhead costs",
-        "meaning": "the regular costs of running a business"
-      },
-      {
-        "phrase": "hot-desking",
-        "meaning": "sharing desks instead of having your own"
-      },
-      {
-        "phrase": "a flexible workspace",
-        "meaning": "an office that changes to fit needs"
-      },
-      {
-        "phrase": "remote-first",
-        "meaning": "organised mainly around remote work"
-      },
-      {
-        "phrase": "commercial property",
-        "meaning": "buildings used for business"
-      },
-      {
-        "phrase": "team cohesion",
-        "meaning": "how well a team works together"
-      }
-    ],
-    "a city that hosted the Olympics": [
-      {
-        "phrase": "a sporting legacy",
-        "meaning": "the lasting effect of a sports event"
-      },
-      {
-        "phrase": "infrastructure investment",
-        "meaning": "spending on roads, transport and buildings"
-      },
-      {
-        "phrase": "white elephants",
-        "meaning": "expensive buildings that are no longer useful"
-      },
-      {
-        "phrase": "an international profile",
-        "meaning": "how well known a place is worldwide"
-      },
-      {
-        "phrase": "a boost to tourism",
-        "meaning": "an increase in visitors"
-      },
-      {
-        "phrase": "displace residents",
-        "meaning": "force people to leave their homes"
-      }
-    ],
-    "air pollution": [
-      {
-        "phrase": "harmful emissions",
-        "meaning": "gases that damage health or nature"
-      },
-      {
-        "phrase": "respiratory illnesses",
-        "meaning": "diseases of the lungs and breathing"
-      },
-      {
-        "phrase": "exhaust fumes",
-        "meaning": "gases from vehicles"
-      },
-      {
-        "phrase": "air quality standards",
-        "meaning": "legal limits on pollution"
-      },
-      {
-        "phrase": "fossil fuels",
-        "meaning": "coal, oil and gas"
-      },
-      {
-        "phrase": "a low-emission zone",
-        "meaning": "an area where polluting vehicles pay or are banned"
-      }
-    ],
-    "the cost of housing": [
-      {
-        "phrase": "affordable housing",
-        "meaning": "homes people on average incomes can pay for"
-      },
-      {
-        "phrase": "soaring rents",
-        "meaning": "rents rising very fast"
-      },
-      {
-        "phrase": "first-time buyers",
-        "meaning": "people buying their first home"
-      },
-      {
-        "phrase": "a housing shortage",
-        "meaning": "not enough homes"
-      },
-      {
-        "phrase": "property prices",
-        "meaning": "the cost of buying homes"
-      },
-      {
-        "phrase": "social housing",
-        "meaning": "homes rented cheaply by the state or charities"
-      }
-    ],
-    "artificial intelligence at work": [
-      {
-        "phrase": "automate routine tasks",
-        "meaning": "let machines do repetitive work"
-      },
-      {
-        "phrase": "job displacement",
-        "meaning": "people losing jobs to new technology"
-      },
-      {
-        "phrase": "human judgement",
-        "meaning": "people's ability to decide wisely"
-      },
-      {
-        "phrase": "upskilling",
-        "meaning": "learning new skills for work"
-      },
-      {
-        "phrase": "data privacy",
-        "meaning": "keeping personal information safe"
-      },
-      {
-        "phrase": "boost efficiency",
-        "meaning": "get work done faster with less waste"
-      }
-    ],
-    "a public health campaign": [
-      {
-        "phrase": "raise awareness",
-        "meaning": "help people know about an issue"
-      },
-      {
-        "phrase": "preventive measures",
-        "meaning": "actions taken to stop illness before it starts"
-      },
-      {
-        "phrase": "a target audience",
-        "meaning": "the group a message is for"
-      },
-      {
-        "phrase": "behavioural change",
-        "meaning": "people changing what they do"
-      },
-      {
-        "phrase": "public health",
-        "meaning": "the health of the whole population"
-      },
-      {
-        "phrase": "a vaccination programme",
-        "meaning": "an organised plan to vaccinate people"
-      }
-    ],
-    "volunteering": [
-      {
-        "phrase": "give back to the community",
-        "meaning": "help the place where you live"
-      },
-      {
-        "phrase": "a charitable organisation",
-        "meaning": "a group that helps people without profit"
-      },
-      {
-        "phrase": "unpaid work",
-        "meaning": "work without a salary"
-      },
-      {
-        "phrase": "civic engagement",
-        "meaning": "taking part in community life"
-      },
-      {
-        "phrase": "transferable skills",
-        "meaning": "skills useful in many jobs"
-      },
-      {
-        "phrase": "a sense of purpose",
-        "meaning": "feeling your life has meaning"
-      }
-    ],
-    "learning a musical instrument": [
-      {
-        "phrase": "regular practice",
-        "meaning": "practising often"
-      },
-      {
-        "phrase": "fine motor skills",
-        "meaning": "small, precise hand movements"
-      },
-      {
-        "phrase": "perseverance",
-        "meaning": "continuing despite difficulty"
-      },
-      {
-        "phrase": "musical ability",
-        "meaning": "skill in music"
-      },
-      {
-        "phrase": "a sense of achievement",
-        "meaning": "feeling proud of what you did"
-      },
-      {
-        "phrase": "a steep learning curve",
-        "meaning": "a lot to learn quickly at first"
-      }
-    ],
-    "moving to a new country": [
-      {
-        "phrase": "culture shock",
-        "meaning": "confusion felt in a new culture"
-      },
-      {
-        "phrase": "a language barrier",
-        "meaning": "difficulty communicating in another language"
-      },
-      {
-        "phrase": "settle in",
-        "meaning": "become comfortable in a new place"
-      },
-      {
-        "phrase": "homesickness",
-        "meaning": "missing home"
-      },
-      {
-        "phrase": "integrate into society",
-        "meaning": "become part of a community"
-      },
-      {
-        "phrase": "a support network",
-        "meaning": "people who help you"
-      }
-    ],
-    "the first year in a new job": [
-      {
-        "phrase": "a probation period",
-        "meaning": "a trial period at the start of a job"
-      },
-      {
-        "phrase": "workplace culture",
-        "meaning": "how people behave and work at a company"
-      },
-      {
-        "phrase": "build rapport",
-        "meaning": "develop good relationships"
-      },
-      {
-        "phrase": "meet expectations",
-        "meaning": "do what is expected"
-      },
-      {
-        "phrase": "a mentor",
-        "meaning": "an experienced person who guides you"
-      },
-      {
-        "phrase": "constructive feedback",
-        "meaning": "helpful advice on how to improve"
-      }
-    ],
-    "public transport": [
-      {
-        "phrase": "a reliable service",
-        "meaning": "one that runs on time"
-      },
-      {
-        "phrase": "a transport network",
-        "meaning": "connected routes and services"
-      },
-      {
-        "phrase": "off-peak hours",
-        "meaning": "less busy times"
-      },
-      {
-        "phrase": "fare prices",
-        "meaning": "the cost of tickets"
-      },
-      {
-        "phrase": "reduce car dependency",
-        "meaning": "make people need cars less"
-      },
-      {
-        "phrase": "rush hour",
-        "meaning": "the busiest travel times"
-      }
-    ],
-    "preparing for an exam": [
-      {
-        "phrase": "a revision timetable",
-        "meaning": "a study plan"
-      },
-      {
-        "phrase": "exam anxiety",
-        "meaning": "worry about tests"
-      },
-      {
-        "phrase": "past papers",
-        "meaning": "old exam questions"
-      },
-      {
-        "phrase": "time management",
-        "meaning": "using time well"
-      },
-      {
-        "phrase": "cram",
-        "meaning": "study a lot just before an exam"
-      },
-      {
-        "phrase": "active recall",
-        "meaning": "testing yourself instead of rereading"
-      }
-    ],
-    "streaming replacing cinemas": [
-      {
-        "phrase": "streaming platforms",
-        "meaning": "services that show films online"
-      },
-      {
-        "phrase": "the big screen",
-        "meaning": "the cinema"
-      },
-      {
-        "phrase": "a shared experience",
-        "meaning": "something enjoyed together"
-      },
-      {
-        "phrase": "box-office revenue",
-        "meaning": "money from cinema tickets"
-      },
-      {
-        "phrase": "on-demand viewing",
-        "meaning": "watching whenever you like"
-      },
-      {
-        "phrase": "a release window",
-        "meaning": "the time before a film appears elsewhere"
-      }
-    ],
-    "self-checkout machines": [
-      {
-        "phrase": "automation",
-        "meaning": "machines doing work people used to do"
-      },
-      {
-        "phrase": "customer service",
-        "meaning": "help given to shoppers"
-      },
-      {
-        "phrase": "staff cuts",
-        "meaning": "reducing the number of workers"
-      },
-      {
-        "phrase": "a technical fault",
-        "meaning": "a problem with a machine"
-      },
-      {
-        "phrase": "shoplifting",
-        "meaning": "stealing from shops"
-      },
-      {
-        "phrase": "human contact",
-        "meaning": "interaction with people"
-      }
-    ],
-    "remote learning": [
-      {
-        "phrase": "video conferencing",
-        "meaning": "meeting by video"
-      },
-      {
-        "phrase": "the digital divide",
-        "meaning": "the gap between people with and without technology"
-      },
-      {
-        "phrase": "student engagement",
-        "meaning": "how involved students are"
-      },
-      {
-        "phrase": "self-paced learning",
-        "meaning": "studying at your own speed"
-      },
-      {
-        "phrase": "screen fatigue",
-        "meaning": "tiredness from too much screen use"
-      },
-      {
-        "phrase": "face-to-face teaching",
-        "meaning": "teaching in person"
-      }
-    ],
-    "electric cars": [
-      {
-        "phrase": "charging stations",
-        "meaning": "places to recharge electric cars"
-      },
-      {
-        "phrase": "battery range",
-        "meaning": "how far a car can go on one charge"
-      },
-      {
-        "phrase": "carbon emissions",
-        "meaning": "CO2 released into the air"
-      },
-      {
-        "phrase": "government subsidies",
-        "meaning": "money from the state to lower costs"
-      },
-      {
-        "phrase": "renewable energy",
-        "meaning": "energy from wind, sun or water"
-      },
-      {
-        "phrase": "running costs",
-        "meaning": "the regular cost of using something"
-      }
-    ],
-    "shorter attention spans": [
-      {
-        "phrase": "constant distraction",
-        "meaning": "being interrupted all the time"
-      },
-      {
-        "phrase": "short-form content",
-        "meaning": "very short videos or posts"
-      },
-      {
-        "phrase": "sustained concentration",
-        "meaning": "focusing for a long time"
-      },
-      {
-        "phrase": "information overload",
-        "meaning": "more information than you can handle"
-      },
-      {
-        "phrase": "instant gratification",
-        "meaning": "wanting rewards immediately"
-      },
-      {
-        "phrase": "deep focus",
-        "meaning": "complete, undisturbed concentration"
-      }
-    ],
-    "rising food prices": [
-      {
-        "phrase": "the cost of living",
-        "meaning": "how much money everyday life needs"
-      },
-      {
-        "phrase": "household budgets",
-        "meaning": "how families plan their spending"
-      },
-      {
-        "phrase": "supply shortages",
-        "meaning": "not enough of a product"
-      },
-      {
-        "phrase": "food insecurity",
-        "meaning": "not having reliable access to enough food"
-      },
-      {
-        "phrase": "inflation",
-        "meaning": "prices rising over time"
-      },
-      {
-        "phrase": "staple foods",
-        "meaning": "basic foods people eat every day"
-      }
-    ],
-    "a new motorway near a village": [
-      {
-        "phrase": "traffic noise",
-        "meaning": "sound from vehicles"
-      },
-      {
-        "phrase": "property values",
-        "meaning": "what houses are worth"
-      },
-      {
-        "phrase": "faster connections",
-        "meaning": "quicker travel to other places"
-      },
-      {
-        "phrase": "the rural landscape",
-        "meaning": "how the countryside looks"
-      },
-      {
-        "phrase": "through traffic",
-        "meaning": "vehicles passing through without stopping"
-      },
-      {
-        "phrase": "economic growth",
-        "meaning": "an increase in business activity"
-      }
-    ],
-    "people sleeping less": [
-      {
-        "phrase": "sleep deprivation",
-        "meaning": "not getting enough sleep"
-      },
-      {
-        "phrase": "a sleep pattern",
-        "meaning": "regular times of sleeping and waking"
-      },
-      {
-        "phrase": "cognitive performance",
-        "meaning": "how well the brain works"
-      },
-      {
-        "phrase": "long working hours",
-        "meaning": "working many hours a day"
-      },
-      {
-        "phrase": "irritability",
-        "meaning": "getting annoyed easily"
-      },
-      {
-        "phrase": "the body clock",
-        "meaning": "the body's natural daily rhythm"
-      }
-    ],
-    "a city planting more trees": [
-      {
-        "phrase": "urban greenery",
-        "meaning": "plants and trees in a city"
-      },
-      {
-        "phrase": "provide shade",
-        "meaning": "give protection from the sun"
-      },
-      {
-        "phrase": "absorb carbon dioxide",
-        "meaning": "take CO2 out of the air"
-      },
-      {
-        "phrase": "the urban heat island effect",
-        "meaning": "cities being hotter than the countryside"
-      },
-      {
-        "phrase": "wildlife habitats",
-        "meaning": "places where animals live"
-      },
-      {
-        "phrase": "improve wellbeing",
-        "meaning": "make people healthier and happier"
-      }
-    ],
-    "online reviews": [
-      {
-        "phrase": "star ratings",
-        "meaning": "scores shown as stars"
-      },
-      {
-        "phrase": "word of mouth",
-        "meaning": "recommendations passed between people"
-      },
-      {
-        "phrase": "fake reviews",
-        "meaning": "false reviews written to mislead"
-      },
-      {
-        "phrase": "a business's reputation",
-        "meaning": "what people think of a business"
-      },
-      {
-        "phrase": "consumer trust",
-        "meaning": "how much buyers believe something"
-      },
-      {
-        "phrase": "make an informed decision",
-        "meaning": "decide with good information"
-      }
-    ],
-    "learning from failure": [
-      {
-        "phrase": "a setback",
-        "meaning": "something that slows your progress"
-      },
-      {
-        "phrase": "resilience",
-        "meaning": "the ability to recover from difficulty"
-      },
-      {
-        "phrase": "trial and error",
-        "meaning": "trying different ways until one works"
-      },
-      {
-        "phrase": "a learning opportunity",
-        "meaning": "a chance to learn"
-      },
-      {
-        "phrase": "fear of failure",
-        "meaning": "being afraid to fail"
-      },
-      {
-        "phrase": "bounce back",
-        "meaning": "recover quickly"
-      }
-    ],
-    "sport at school": [
-      {
-        "phrase": "physical education",
-        "meaning": "sport and exercise lessons at school"
-      },
-      {
-        "phrase": "teamwork",
-        "meaning": "working well with others"
-      },
-      {
-        "phrase": "physical fitness",
-        "meaning": "being strong and healthy"
-      },
-      {
-        "phrase": "competitive sport",
-        "meaning": "sport where you try to win"
-      },
-      {
-        "phrase": "a healthy lifestyle",
-        "meaning": "habits that keep you healthy"
-      },
-      {
-        "phrase": "build confidence",
-        "meaning": "become more sure of yourself"
-      }
-    ],
-    "technology helping older people": [
-      {
-        "phrase": "digital skills",
-        "meaning": "the ability to use technology"
-      },
-      {
-        "phrase": "video calls",
-        "meaning": "calls where people can see each other"
-      },
-      {
-        "phrase": "stay independent",
-        "meaning": "live without needing much help"
-      },
-      {
-        "phrase": "health monitoring",
-        "meaning": "checking health with devices"
-      },
-      {
-        "phrase": "user-friendly design",
-        "meaning": "design that is easy to use"
-      },
-      {
-        "phrase": "bridge the gap",
-        "meaning": "connect two separated groups"
-      }
-    ],
-    "small shops competing online": [
-      {
-        "phrase": "an online presence",
-        "meaning": "being visible on the internet"
-      },
-      {
-        "phrase": "e-commerce",
-        "meaning": "buying and selling online"
-      },
-      {
-        "phrase": "personal service",
-        "meaning": "attention given to each customer"
-      },
-      {
-        "phrase": "a loyal customer base",
-        "meaning": "customers who keep coming back"
-      },
-      {
-        "phrase": "profit margins",
-        "meaning": "the money kept after costs"
-      },
-      {
-        "phrase": "the high street",
-        "meaning": "a town's main shopping street"
-      }
-    ],
-    "what travel teaches us": [
-      {
-        "phrase": "broaden your horizons",
-        "meaning": "learn about new things and ideas"
-      },
-      {
-        "phrase": "cultural awareness",
-        "meaning": "understanding other cultures"
-      },
-      {
-        "phrase": "step out of your comfort zone",
-        "meaning": "try something unfamiliar"
-      },
-      {
-        "phrase": "open-mindedness",
-        "meaning": "willingness to consider new ideas"
-      },
-      {
-        "phrase": "adapt to new situations",
-        "meaning": "change to fit new conditions"
-      },
-      {
-        "phrase": "a different perspective",
-        "meaning": "another way of seeing things"
-      }
-    ],
-    "online friendships": [
-      {
-        "phrase": "a shared interest",
-        "meaning": "something people both enjoy"
-      },
-      {
-        "phrase": "geographical distance",
-        "meaning": "how far apart people live"
-      },
-      {
-        "phrase": "online communities",
-        "meaning": "groups that meet on the internet"
-      },
-      {
-        "phrase": "build trust",
-        "meaning": "make people believe in you over time"
-      },
-      {
-        "phrase": "anonymity",
-        "meaning": "not revealing who you are"
-      },
-      {
-        "phrase": "emotional support",
-        "meaning": "help with feelings"
-      }
-    ],
-    "living alone": [
-      {
-        "phrase": "independence",
-        "meaning": "not depending on others"
-      },
-      {
-        "phrase": "personal space",
-        "meaning": "room and time of your own"
-      },
-      {
-        "phrase": "household responsibilities",
-        "meaning": "the tasks of running a home"
-      },
-      {
-        "phrase": "loneliness",
-        "meaning": "feeling sad from being alone"
-      },
-      {
-        "phrase": "a single-person household",
-        "meaning": "a home with one resident"
-      },
-      {
-        "phrase": "a sense of freedom",
-        "meaning": "feeling free to choose"
-      }
-    ],
-    "free university education": [
-      {
-        "phrase": "tuition fees",
-        "meaning": "the money paid for a course"
-      },
-      {
-        "phrase": "student debt",
-        "meaning": "money students owe"
-      },
-      {
-        "phrase": "equal access",
-        "meaning": "the same chances for everyone"
-      },
-      {
-        "phrase": "public funding",
-        "meaning": "money from the government"
-      },
-      {
-        "phrase": "graduate employment",
-        "meaning": "jobs for people with degrees"
-      },
-      {
-        "phrase": "social mobility",
-        "meaning": "moving to a better social or economic position"
-      }
-    ],
-    "mass tourism": [
-      {
-        "phrase": "overtourism",
-        "meaning": "too many tourists in one place"
-      },
-      {
-        "phrase": "the tourist industry",
-        "meaning": "businesses that serve tourists"
-      },
-      {
-        "phrase": "heritage sites",
-        "meaning": "places of historical value"
-      },
-      {
-        "phrase": "local residents",
-        "meaning": "people who live in a place"
-      },
-      {
-        "phrase": "seasonal crowds",
-        "meaning": "crowds at certain times of year"
-      },
-      {
-        "phrase": "sustainable tourism",
-        "meaning": "tourism that does less harm"
-      }
-    ],
-    "using AI to write": [
-      {
-        "phrase": "AI-generated text",
-        "meaning": "writing produced by a computer"
-      },
-      {
-        "phrase": "original thinking",
-        "meaning": "your own ideas"
-      },
-      {
-        "phrase": "academic integrity",
-        "meaning": "honesty in study"
-      },
-      {
-        "phrase": "a writing assistant",
-        "meaning": "a tool that helps you write"
-      },
-      {
-        "phrase": "over-reliance",
-        "meaning": "depending on something too much"
-      },
-      {
-        "phrase": "develop your own voice",
-        "meaning": "build your personal way of writing"
-      }
-    ],
-    "why people move to big cities": [
-      {
-        "phrase": "career opportunities",
-        "meaning": "chances to build a career"
-      },
-      {
-        "phrase": "a higher standard of living",
-        "meaning": "a more comfortable life"
-      },
-      {
-        "phrase": "cultural attractions",
-        "meaning": "museums, theatres and concerts"
-      },
-      {
-        "phrase": "better-paid work",
-        "meaning": "jobs with higher salaries"
-      },
-      {
-        "phrase": "a diverse population",
-        "meaning": "people from many backgrounds"
-      },
-      {
-        "phrase": "a high cost of living",
-        "meaning": "expensive everyday life"
-      }
-    ],
-    "the role of grandparents today": [
-      {
-        "phrase": "childcare",
-        "meaning": "looking after children"
-      },
-      {
-        "phrase": "family ties",
-        "meaning": "close family relationships"
-      },
-      {
-        "phrase": "pass on traditions",
-        "meaning": "teach customs to younger people"
-      },
-      {
-        "phrase": "working parents",
-        "meaning": "parents who both have jobs"
-      },
-      {
-        "phrase": "the generation gap",
-        "meaning": "differences between age groups"
-      },
-      {
-        "phrase": "intergenerational contact",
-        "meaning": "contact between young and old"
-      }
-    ],
-    "why some habits are hard to break": [
-      {
-        "phrase": "a daily routine",
-        "meaning": "things you do every day"
-      },
-      {
-        "phrase": "a trigger",
-        "meaning": "something that starts a behaviour"
-      },
-      {
-        "phrase": "an instant reward",
-        "meaning": "a pleasure you get straight away"
-      },
-      {
-        "phrase": "willpower",
-        "meaning": "the strength to control yourself"
-      },
-      {
-        "phrase": "break a habit",
-        "meaning": "stop doing something regularly"
-      },
-      {
-        "phrase": "fall back into old habits",
-        "meaning": "start doing them again"
-      }
-    ],
-    "how a hobby can change someone's life": [
-      {
-        "phrase": "a creative outlet",
-        "meaning": "a way to express creativity"
-      },
-      {
-        "phrase": "relieve stress",
-        "meaning": "make stress smaller"
-      },
-      {
-        "phrase": "a new social circle",
-        "meaning": "a new group of friends"
-      },
-      {
-        "phrase": "discover a talent",
-        "meaning": "find something you are good at"
-      },
-      {
-        "phrase": "a sense of purpose",
-        "meaning": "feeling your life has meaning"
-      },
-      {
-        "phrase": "turn a hobby into a career",
-        "meaning": "earn a living from it"
-      }
-    ],
-    "what makes a good teacher": [
-      {
-        "phrase": "subject knowledge",
-        "meaning": "deep understanding of a subject"
-      },
-      {
-        "phrase": "engage students",
-        "meaning": "keep students interested and involved"
-      },
-      {
-        "phrase": "high expectations",
-        "meaning": "believing students can do a lot"
-      },
-      {
-        "phrase": "clear explanations",
-        "meaning": "teaching that is easy to follow"
-      },
-      {
-        "phrase": "a supportive classroom",
-        "meaning": "a class where students feel safe to try"
-      },
-      {
-        "phrase": "patience",
-        "meaning": "staying calm when things take time"
-      }
-    ],
-    "whether everyone should go to university": [
-      {
-        "phrase": "vocational training",
-        "meaning": "training for a specific job"
-      },
-      {
-        "phrase": "an apprenticeship",
-        "meaning": "learning a job while working"
-      },
-      {
-        "phrase": "academic ability",
-        "meaning": "skill at studying"
-      },
-      {
-        "phrase": "student debt",
-        "meaning": "money students owe"
-      },
-      {
-        "phrase": "a graduate job",
-        "meaning": "a job that needs a degree"
-      },
-      {
-        "phrase": "practical skills",
-        "meaning": "skills for doing real tasks"
-      }
-    ],
-    "banning advertising aimed at children": [
-      {
-        "phrase": "targeted advertising",
-        "meaning": "adverts aimed at a specific group"
-      },
-      {
-        "phrase": "unhealthy food",
-        "meaning": "food high in sugar, salt or fat"
-      },
-      {
-        "phrase": "pester power",
-        "meaning": "children pressuring parents to buy things"
-      },
-      {
-        "phrase": "advertising regulations",
-        "meaning": "rules about adverts"
-      },
-      {
-        "phrase": "media literacy",
-        "meaning": "understanding how media works"
-      },
-      {
-        "phrase": "influence children's choices",
-        "meaning": "affect what children want"
-      }
-    ],
-    "charging tourists a city tax": [
-      {
-        "phrase": "a tourist tax",
-        "meaning": "a fee paid by visitors"
-      },
-      {
-        "phrase": "overnight stays",
-        "meaning": "nights visitors spend in a place"
-      },
-      {
-        "phrase": "fund public services",
-        "meaning": "pay for things like cleaning and transport"
-      },
-      {
-        "phrase": "discourage visitors",
-        "meaning": "make people less likely to come"
-      },
-      {
-        "phrase": "maintenance costs",
-        "meaning": "money needed to keep things in good condition"
-      },
-      {
-        "phrase": "a fair contribution",
-        "meaning": "a reasonable share of the cost"
-      }
-    ],
-    "replacing exams with coursework": [
-      {
-        "phrase": "continuous assessment",
-        "meaning": "being assessed throughout a course"
-      },
-      {
-        "phrase": "exam pressure",
-        "meaning": "stress caused by exams"
-      },
-      {
-        "phrase": "plagiarism",
-        "meaning": "copying someone else's work"
-      },
-      {
-        "phrase": "a fair measure of ability",
-        "meaning": "a just way to judge skill"
-      },
-      {
-        "phrase": "independent research",
-        "meaning": "finding information on your own"
-      },
-      {
-        "phrase": "teacher assessment",
-        "meaning": "marks given by teachers"
-      }
-    ],
-    "whether social media does more good than harm": [
-      {
-        "phrase": "connect people",
-        "meaning": "bring people into contact"
+        "phrase": "be widely available free of charge",
+        "meaning": "be easy to get without paying"
       },
       {
         "phrase": "spread misinformation",
         "meaning": "pass on false information"
       },
       {
-        "phrase": "mental health",
-        "meaning": "emotional and psychological wellbeing"
+        "phrase": "hold the powerful to account",
+        "meaning": "make important people explain their actions"
+      }
+    ],
+    "children having smartphones": [
+      {
+        "phrase": "be exposed to harmful content",
+        "meaning": "see things that can hurt young people"
       },
       {
-        "phrase": "a platform for activism",
-        "meaning": "a place to campaign for change"
+        "phrase": "monitor screen time",
+        "meaning": "keep watch over how long a child uses a screen"
       },
       {
-        "phrase": "online harassment",
-        "meaning": "repeated abuse on the internet"
+        "phrase": "foster independence",
+        "meaning": "help a child learn to manage alone"
       },
       {
-        "phrase": "addictive design",
-        "meaning": "design that keeps users hooked"
+        "phrase": "become dependent on",
+        "meaning": "need something too much"
+      },
+      {
+        "phrase": "set clear boundaries",
+        "meaning": "make firm rules about what is allowed"
+      },
+      {
+        "phrase": "at an impressionable age",
+        "meaning": "when a person is easy to influence"
+      }
+    ],
+    "young people leaving the countryside": [
+      {
+        "phrase": "seek better prospects",
+        "meaning": "look for more chances to succeed"
+      },
+      {
+        "phrase": "rural depopulation",
+        "meaning": "fewer and fewer people living in country areas"
+      },
+      {
+        "phrase": "a lack of opportunities",
+        "meaning": "not enough jobs or chances"
+      },
+      {
+        "phrase": "the brain drain",
+        "meaning": "talented people leaving a place"
+      },
+      {
+        "phrase": "revitalise rural communities",
+        "meaning": "give country areas new life"
+      },
+      {
+        "phrase": "bridge the gap between",
+        "meaning": "reduce the difference between two things"
+      }
+    ],
+    "an old factory turned into a museum": [
+      {
+        "phrase": "breathe new life into",
+        "meaning": "make something old useful and lively again"
+      },
+      {
+        "phrase": "preserve industrial heritage",
+        "meaning": "protect the history of local industry"
+      },
+      {
+        "phrase": "a living reminder of",
+        "meaning": "something that keeps the past in people's minds"
+      },
+      {
+        "phrase": "regenerate a neighbourhood",
+        "meaning": "improve a run-down area"
+      },
+      {
+        "phrase": "attract cultural tourism",
+        "meaning": "bring visitors who come for history and art"
+      },
+      {
+        "phrase": "strike a balance between",
+        "meaning": "find a fair middle point between two things"
+      }
+    ],
+    "students choosing a university": [
+      {
+        "phrase": "weigh up the options",
+        "meaning": "think carefully about the good and bad of each choice"
+      },
+      {
+        "phrase": "a decisive factor",
+        "meaning": "the thing that settles the choice"
+      },
+      {
+        "phrase": "be saddled with debt",
+        "meaning": "have to pay back a large amount of money"
+      },
+      {
+        "phrase": "the reputation of a course",
+        "meaning": "how well a course is thought of"
+      },
+      {
+        "phrase": "open doors",
+        "meaning": "give a person more chances in future"
+      },
+      {
+        "phrase": "settle into a new environment",
+        "meaning": "get used to a new place"
+      }
+    ],
+    "companies cutting office space": [
+      {
+        "phrase": "cut overheads",
+        "meaning": "reduce the regular costs of running a business"
+      },
+      {
+        "phrase": "downsize",
+        "meaning": "make something smaller"
+      },
+      {
+        "phrase": "encourage hot-desking",
+        "meaning": "let workers use any free desk each day"
+      },
+      {
+        "phrase": "weaken company culture",
+        "meaning": "make shared habits and values less strong"
+      },
+      {
+        "phrase": "trim costs",
+        "meaning": "make costs a little lower"
+      },
+      {
+        "phrase": "adapt to changing working patterns",
+        "meaning": "change to fit how people now work"
+      }
+    ],
+    "a city that hosted the Olympics": [
+      {
+        "phrase": "leave a lasting legacy",
+        "meaning": "leave something good that stays for years"
+      },
+      {
+        "phrase": "a costly white elephant",
+        "meaning": "a big building nobody uses that was expensive"
+      },
+      {
+        "phrase": "raise the city's profile",
+        "meaning": "make the city better known"
+      },
+      {
+        "phrase": "stretch public finances",
+        "meaning": "use more public money than is comfortable"
+      },
+      {
+        "phrase": "regenerate run-down areas",
+        "meaning": "improve parts of the city in bad condition"
+      },
+      {
+        "phrase": "foster national pride",
+        "meaning": "help a country feel proud"
+      }
+    ],
+    "air pollution": [
+      {
+        "phrase": "curb emissions",
+        "meaning": "limit the harmful gases released"
+      },
+      {
+        "phrase": "pose a serious health risk",
+        "meaning": "be a real danger to people's health"
+      },
+      {
+        "phrase": "a major contributor to",
+        "meaning": "something that causes a large part of a problem"
+      },
+      {
+        "phrase": "tighten regulations",
+        "meaning": "make rules stricter"
+      },
+      {
+        "phrase": "respiratory illnesses",
+        "meaning": "diseases that affect breathing"
+      },
+      {
+        "phrase": "clean up the air",
+        "meaning": "make the air less harmful"
+      }
+    ],
+    "the cost of housing": [
+      {
+        "phrase": "be priced out of the market",
+        "meaning": "not be able to afford a home"
+      },
+      {
+        "phrase": "soaring prices",
+        "meaning": "prices that rise very fast"
+      },
+      {
+        "phrase": "a housing shortage",
+        "meaning": "not enough homes for the people who need them"
+      },
+      {
+        "phrase": "get onto the property ladder",
+        "meaning": "buy a first home"
+      },
+      {
+        "phrase": "intervene in the market",
+        "meaning": "act to change how things are bought and sold"
+      },
+      {
+        "phrase": "exacerbate inequality",
+        "meaning": "make the gap between rich and poor worse"
+      }
+    ],
+    "artificial intelligence at work": [
+      {
+        "phrase": "automate routine tasks",
+        "meaning": "make machines do repeated jobs"
+      },
+      {
+        "phrase": "render jobs obsolete",
+        "meaning": "make jobs no longer needed"
+      },
+      {
+        "phrase": "boost efficiency",
+        "meaning": "help work get done faster and better"
+      },
+      {
+        "phrase": "raise ethical concerns",
+        "meaning": "cause worries about what is right"
+      },
+      {
+        "phrase": "free up time for",
+        "meaning": "give people time to do other things"
+      },
+      {
+        "phrase": "be wary of",
+        "meaning": "be careful about something"
+      }
+    ],
+    "a public health campaign": [
+      {
+        "phrase": "raise awareness of",
+        "meaning": "help more people know about an issue"
+      },
+      {
+        "phrase": "change attitudes",
+        "meaning": "make people think differently"
+      },
+      {
+        "phrase": "target vulnerable groups",
+        "meaning": "aim at people most at risk"
+      },
+      {
+        "phrase": "promote healthy habits",
+        "meaning": "encourage ways of living that keep people well"
+      },
+      {
+        "phrase": "measure its impact",
+        "meaning": "find out how much difference it makes"
+      },
+      {
+        "phrase": "prevent rather than cure",
+        "meaning": "stop illness before it starts"
+      }
+    ],
+    "volunteering": [
+      {
+        "phrase": "give back to the community",
+        "meaning": "do good for the place where you live"
+      },
+      {
+        "phrase": "gain valuable experience",
+        "meaning": "learn useful things by doing"
+      },
+      {
+        "phrase": "make a tangible difference",
+        "meaning": "change things in a clear, real way"
+      },
+      {
+        "phrase": "be driven by altruism",
+        "meaning": "act out of a wish to help others"
+      },
+      {
+        "phrase": "broaden horizons",
+        "meaning": "get to know new people and ideas"
+      },
+      {
+        "phrase": "fill a gap in services",
+        "meaning": "do what official help does not cover"
+      }
+    ],
+    "learning a musical instrument": [
+      {
+        "phrase": "require sustained effort",
+        "meaning": "need hard work over a long time"
+      },
+      {
+        "phrase": "hone a skill",
+        "meaning": "improve an ability by practising"
+      },
+      {
+        "phrase": "a sense of achievement",
+        "meaning": "the pleasure of doing something difficult well"
+      },
+      {
+        "phrase": "improve coordination",
+        "meaning": "help the body and mind work together"
+      },
+      {
+        "phrase": "a creative outlet",
+        "meaning": "a way to show your feelings and ideas"
+      },
+      {
+        "phrase": "persevere",
+        "meaning": "keep trying even when it is hard"
+      }
+    ],
+    "moving to a new country": [
+      {
+        "phrase": "adapt to a different culture",
+        "meaning": "change to fit a new way of life"
+      },
+      {
+        "phrase": "experience culture shock",
+        "meaning": "feel confused by very different customs"
+      },
+      {
+        "phrase": "a steep learning curve",
+        "meaning": "a lot to learn in a short time"
+      },
+      {
+        "phrase": "feel uprooted",
+        "meaning": "feel taken away from the place you belong"
+      },
+      {
+        "phrase": "integrate into society",
+        "meaning": "become a full part of a community"
+      },
+      {
+        "phrase": "leave a comfort zone",
+        "meaning": "try things that feel difficult or new"
+      }
+    ],
+    "the first year in a new job": [
+      {
+        "phrase": "get to grips with",
+        "meaning": "become confident in a new situation"
+      },
+      {
+        "phrase": "be thrown in at the deep end",
+        "meaning": "be given hard tasks with little help"
+      },
+      {
+        "phrase": "build rapport with colleagues",
+        "meaning": "create a good working relationship"
+      },
+      {
+        "phrase": "take on responsibility",
+        "meaning": "agree to be in charge of something"
+      },
+      {
+        "phrase": "a probationary period",
+        "meaning": "an early time when a new worker is tested"
+      },
+      {
+        "phrase": "live up to expectations",
+        "meaning": "be as good as people hoped"
+      }
+    ],
+    "public transport": [
+      {
+        "phrase": "ease the pressure on roads",
+        "meaning": "reduce the number of cars"
+      },
+      {
+        "phrase": "be heavily subsidised",
+        "meaning": "receive a lot of public money to keep prices low"
+      },
+      {
+        "phrase": "a reliable and affordable alternative",
+        "meaning": "a choice that is dependable and cheap"
+      },
+      {
+        "phrase": "cut down on car use",
+        "meaning": "drive less"
+      },
+      {
+        "phrase": "be chronically overcrowded",
+        "meaning": "be too full almost all the time"
+      },
+      {
+        "phrase": "invest in infrastructure",
+        "meaning": "spend money on roads, rails and stations"
+      }
+    ],
+    "preparing for an exam": [
+      {
+        "phrase": "revise systematically",
+        "meaning": "go over what you know in an organised way"
+      },
+      {
+        "phrase": "cram at the last minute",
+        "meaning": "try to learn a lot very late"
+      },
+      {
+        "phrase": "perform under pressure",
+        "meaning": "do well when you feel stressed"
+      },
+      {
+        "phrase": "retain key concepts",
+        "meaning": "remember the main ideas"
+      },
+      {
+        "phrase": "manage time effectively",
+        "meaning": "plan time well"
+      },
+      {
+        "phrase": "suffer from exam anxiety",
+        "meaning": "feel very nervous about tests"
+      }
+    ],
+    "streaming replacing cinemas": [
+      {
+        "phrase": "spell the end for",
+        "meaning": "be the reason something stops existing"
+      },
+      {
+        "phrase": "a shared experience",
+        "meaning": "something people enjoy together"
+      },
+      {
+        "phrase": "at the touch of a button",
+        "meaning": "very quickly and easily"
+      },
+      {
+        "phrase": "struggle to compete",
+        "meaning": "find it hard to do as well as rivals"
+      },
+      {
+        "phrase": "draw audiences",
+        "meaning": "bring people in to watch"
+      },
+      {
+        "phrase": "a shift in viewing habits",
+        "meaning": "a change in how people watch films"
+      }
+    ],
+    "self-checkout machines": [
+      {
+        "phrase": "cut labour costs",
+        "meaning": "spend less money on paid workers"
+      },
+      {
+        "phrase": "lead to job losses",
+        "meaning": "cause people to lose their work"
+      },
+      {
+        "phrase": "speed up the process",
+        "meaning": "make something faster"
+      },
+      {
+        "phrase": "lose the human touch",
+        "meaning": "stop having friendly personal contact"
+      },
+      {
+        "phrase": "be prone to errors",
+        "meaning": "often go wrong"
+      },
+      {
+        "phrase": "shift the burden onto customers",
+        "meaning": "make shoppers do the work"
+      }
+    ],
+    "remote learning": [
+      {
+        "phrase": "widen access",
+        "meaning": "let more people take part"
+      },
+      {
+        "phrase": "a lack of interaction",
+        "meaning": "little contact between people"
+      },
+      {
+        "phrase": "demand self-discipline",
+        "meaning": "need you to push yourself to work"
+      },
+      {
+        "phrase": "exacerbate inequality",
+        "meaning": "make unfair differences between people worse"
+      },
+      {
+        "phrase": "fall behind",
+        "meaning": "learn more slowly than others"
+      },
+      {
+        "phrase": "offer flexibility",
+        "meaning": "let people choose when and where to study"
+      }
+    ],
+    "electric cars": [
+      {
+        "phrase": "reduce carbon emissions",
+        "meaning": "release less of the gas that warms the planet"
+      },
+      {
+        "phrase": "make the transition to",
+        "meaning": "change from one thing to another"
+      },
+      {
+        "phrase": "charging infrastructure",
+        "meaning": "the places and equipment for charging cars"
+      },
+      {
+        "phrase": "be prohibitively expensive",
+        "meaning": "cost so much that few can buy it"
+      },
+      {
+        "phrase": "wean society off fossil fuels",
+        "meaning": "slowly stop using oil and petrol"
+      },
+      {
+        "phrase": "a greener alternative",
+        "meaning": "a choice that does less harm to nature"
+      }
+    ],
+    "shorter attention spans": [
+      {
+        "phrase": "be bombarded with information",
+        "meaning": "receive too much information very fast"
+      },
+      {
+        "phrase": "struggle to concentrate",
+        "meaning": "find it hard to focus"
+      },
+      {
+        "phrase": "a constant stream of notifications",
+        "meaning": "messages that never stop arriving"
+      },
+      {
+        "phrase": "engage with complex ideas",
+        "meaning": "think deeply about difficult subjects"
+      },
+      {
+        "phrase": "a growing body of evidence",
+        "meaning": "more and more proof"
+      },
+      {
+        "phrase": "fragment our attention",
+        "meaning": "break our focus into small pieces"
+      }
+    ],
+    "rising food prices": [
+      {
+        "phrase": "put a strain on household budgets",
+        "meaning": "make it hard for families to pay"
+      },
+      {
+        "phrase": "be hit hardest",
+        "meaning": "suffer the most"
+      },
+      {
+        "phrase": "a soaring cost of living",
+        "meaning": "everyday costs that rise very fast"
+      },
+      {
+        "phrase": "cut back on",
+        "meaning": "use or buy less of something"
+      },
+      {
+        "phrase": "disrupt supply chains",
+        "meaning": "stop goods reaching shops as normal"
+      },
+      {
+        "phrase": "fall disproportionately on",
+        "meaning": "affect some groups far more than others"
+      }
+    ],
+    "a new motorway near a village": [
+      {
+        "phrase": "blight the landscape",
+        "meaning": "spoil the way a place looks"
+      },
+      {
+        "phrase": "disturb the peace",
+        "meaning": "break the quiet"
+      },
+      {
+        "phrase": "boost local trade",
+        "meaning": "bring more business to the area"
+      },
+      {
+        "phrase": "at the expense of",
+        "meaning": "causing harm to something else"
+      },
+      {
+        "phrase": "cut journey times",
+        "meaning": "make trips shorter"
+      },
+      {
+        "phrase": "destroy natural habitats",
+        "meaning": "ruin the homes of wild animals and plants"
+      }
+    ],
+    "people sleeping less": [
+      {
+        "phrase": "be sleep-deprived",
+        "meaning": "not get enough sleep"
+      },
+      {
+        "phrase": "impair judgement",
+        "meaning": "make it harder to decide well"
+      },
+      {
+        "phrase": "take a toll on health",
+        "meaning": "slowly harm someone's health"
+      },
+      {
+        "phrase": "a vicious circle",
+        "meaning": "a bad situation that keeps making itself worse"
+      },
+      {
+        "phrase": "burn the candle at both ends",
+        "meaning": "work and play late and rise early"
+      },
+      {
+        "phrase": "prioritise rest",
+        "meaning": "treat rest as more important than other things"
+      }
+    ],
+    "a city planting more trees": [
+      {
+        "phrase": "improve air quality",
+        "meaning": "make the air cleaner"
+      },
+      {
+        "phrase": "mitigate the effects of heat",
+        "meaning": "make very hot weather less harmful"
+      },
+      {
+        "phrase": "enhance the urban environment",
+        "meaning": "make the city a nicer place"
+      },
+      {
+        "phrase": "promote biodiversity",
+        "meaning": "help many kinds of plants and animals live there"
+      },
+      {
+        "phrase": "a long-term investment",
+        "meaning": "money spent now that pays back much later"
+      },
+      {
+        "phrase": "provide shade and shelter",
+        "meaning": "give protection from sun and rain"
+      }
+    ],
+    "online reviews": [
+      {
+        "phrase": "be swayed by",
+        "meaning": "be influenced to change your mind"
+      },
+      {
+        "phrase": "a biased opinion",
+        "meaning": "a view that is not fair"
+      },
+      {
+        "phrase": "fake reviews",
+        "meaning": "false opinions written to trick buyers"
+      },
+      {
+        "phrase": "make an informed decision",
+        "meaning": "choose with good knowledge"
+      },
+      {
+        "phrase": "take with a pinch of salt",
+        "meaning": "not completely believe"
+      },
+      {
+        "phrase": "a reliable indicator of quality",
+        "meaning": "something you can trust to show how good a thing is"
+      }
+    ],
+    "learning from failure": [
+      {
+        "phrase": "learn from mistakes",
+        "meaning": "improve by understanding what went wrong"
+      },
+      {
+        "phrase": "a valuable lesson",
+        "meaning": "something useful learned from experience"
+      },
+      {
+        "phrase": "bounce back",
+        "meaning": "recover quickly after a problem"
+      },
+      {
+        "phrase": "build resilience",
+        "meaning": "become better at dealing with hard times"
+      },
+      {
+        "phrase": "see a setback as an opportunity",
+        "meaning": "treat a problem as a chance to improve"
+      },
+      {
+        "phrase": "fear of failure",
+        "meaning": "being afraid of not succeeding"
+      }
+    ],
+    "sport at school": [
+      {
+        "phrase": "instil teamwork",
+        "meaning": "teach people to work well together"
+      },
+      {
+        "phrase": "promote physical well-being",
+        "meaning": "help people stay healthy"
+      },
+      {
+        "phrase": "combat childhood obesity",
+        "meaning": "fight against children being very overweight"
+      },
+      {
+        "phrase": "build character",
+        "meaning": "help a person develop good qualities"
+      },
+      {
+        "phrase": "a sense of fair play",
+        "meaning": "the habit of following rules and being fair"
+      },
+      {
+        "phrase": "encourage a lifelong habit",
+        "meaning": "help someone keep doing something all their life"
+      }
+    ],
+    "technology helping older people": [
+      {
+        "phrase": "stay independent for longer",
+        "meaning": "manage life alone for more years"
+      },
+      {
+        "phrase": "bridge the generation gap",
+        "meaning": "bring together old and young"
+      },
+      {
+        "phrase": "combat loneliness",
+        "meaning": "fight the feeling of being alone"
+      },
+      {
+        "phrase": "be wary of new technology",
+        "meaning": "be careful and unsure about new devices"
+      },
+      {
+        "phrase": "improve quality of life",
+        "meaning": "make daily life better"
+      },
+      {
+        "phrase": "feel left behind",
+        "meaning": "feel that the world has moved on without you"
+      }
+    ],
+    "small shops competing online": [
+      {
+        "phrase": "struggle to survive",
+        "meaning": "find it very hard to keep going"
+      },
+      {
+        "phrase": "offer a personal touch",
+        "meaning": "give friendly service made for each customer"
+      },
+      {
+        "phrase": "lose out to",
+        "meaning": "get less than a rival gets"
+      },
+      {
+        "phrase": "carve out a niche",
+        "meaning": "find a small area where you can succeed"
+      },
+      {
+        "phrase": "the heart of the community",
+        "meaning": "the most important place in a neighbourhood"
+      },
+      {
+        "phrase": "be undercut by larger rivals",
+        "meaning": "be beaten on price by bigger businesses"
+      }
+    ],
+    "what travel teaches us": [
+      {
+        "phrase": "broaden horizons",
+        "meaning": "learn about new places and ideas"
+      },
+      {
+        "phrase": "challenge assumptions",
+        "meaning": "test what you thought you knew"
+      },
+      {
+        "phrase": "gain a fresh perspective",
+        "meaning": "see things in a new way"
+      },
+      {
+        "phrase": "be immersed in a culture",
+        "meaning": "take full part in a way of life"
+      },
+      {
+        "phrase": "develop tolerance",
+        "meaning": "learn to accept other people's differences"
+      },
+      {
+        "phrase": "get off the beaten track",
+        "meaning": "visit places few tourists go"
+      }
+    ],
+    "online friendships": [
+      {
+        "phrase": "form genuine bonds",
+        "meaning": "create real, honest connections"
+      },
+      {
+        "phrase": "cut across geographical barriers",
+        "meaning": "link people in different places"
+      },
+      {
+        "phrase": "lack physical presence",
+        "meaning": "not be in the same room"
+      },
+      {
+        "phrase": "share common interests",
+        "meaning": "like the same things"
+      },
+      {
+        "phrase": "hide behind a screen",
+        "meaning": "act in a way you would not face to face"
+      },
+      {
+        "phrase": "be no substitute for",
+        "meaning": "not be able to replace something"
+      }
+    ],
+    "living alone": [
+      {
+        "phrase": "prize independence",
+        "meaning": "think freedom to decide for yourself is important"
+      },
+      {
+        "phrase": "be self-reliant",
+        "meaning": "have to manage without help"
+      },
+      {
+        "phrase": "a sense of solitude",
+        "meaning": "the feeling of being peacefully alone"
+      },
+      {
+        "phrase": "shoulder all the expenses",
+        "meaning": "pay for everything yourself"
+      },
+      {
+        "phrase": "be prone to loneliness",
+        "meaning": "often feel alone"
+      },
+      {
+        "phrase": "enjoy complete privacy",
+        "meaning": "have nobody else around"
+      }
+    ],
+    "free university education": [
+      {
+        "phrase": "remove financial barriers",
+        "meaning": "take away money problems that stop people"
+      },
+      {
+        "phrase": "widen participation",
+        "meaning": "get more people to take part"
+      },
+      {
+        "phrase": "a heavy burden on taxpayers",
+        "meaning": "a big cost for people who pay taxes"
+      },
+      {
+        "phrase": "graduate debt",
+        "meaning": "money students owe after they finish"
+      },
+      {
+        "phrase": "be funded out of taxation",
+        "meaning": "be paid for with public money"
+      },
+      {
+        "phrase": "devalue a degree",
+        "meaning": "make a qualification seem worth less"
+      }
+    ],
+    "mass tourism": [
+      {
+        "phrase": "overwhelm a destination",
+        "meaning": "bring more visitors than a place can cope with"
+      },
+      {
+        "phrase": "erode local culture",
+        "meaning": "slowly wear away traditional ways of life"
+      },
+      {
+        "phrase": "a major source of income",
+        "meaning": "a big way to earn money"
+      },
+      {
+        "phrase": "put pressure on infrastructure",
+        "meaning": "make roads, water and services struggle"
+      },
+      {
+        "phrase": "be commercialised",
+        "meaning": "be changed to make money"
+      },
+      {
+        "phrase": "promote responsible travel",
+        "meaning": "encourage visitors to behave carefully"
+      }
+    ],
+    "using AI to write": [
+      {
+        "phrase": "save time on drafting",
+        "meaning": "write a first version faster"
+      },
+      {
+        "phrase": "lack a personal voice",
+        "meaning": "not sound like a real individual"
+      },
+      {
+        "phrase": "rely heavily on",
+        "meaning": "depend a lot on"
+      },
+      {
+        "phrase": "undermine originality",
+        "meaning": "make work less new and personal"
+      },
+      {
+        "phrase": "blur the line between",
+        "meaning": "make the difference unclear"
+      },
+      {
+        "phrase": "produce generic content",
+        "meaning": "make text that is bland and could be about anything"
+      }
+    ],
+    "why people move to big cities": [
+      {
+        "phrase": "be drawn to",
+        "meaning": "feel attracted by"
+      },
+      {
+        "phrase": "a wider range of opportunities",
+        "meaning": "more kinds of jobs and chances"
+      },
+      {
+        "phrase": "pursue a career",
+        "meaning": "follow a path in your work"
+      },
+      {
+        "phrase": "a vibrant cultural scene",
+        "meaning": "lots of lively art, music and events"
+      },
+      {
+        "phrase": "the lure of",
+        "meaning": "the strong attraction of something"
+      },
+      {
+        "phrase": "improve prospects",
+        "meaning": "make your future chances better"
+      }
+    ],
+    "the role of grandparents today": [
+      {
+        "phrase": "provide childcare",
+        "meaning": "look after the children of working parents"
+      },
+      {
+        "phrase": "pass down traditions",
+        "meaning": "teach customs to the next generation"
+      },
+      {
+        "phrase": "a source of wisdom",
+        "meaning": "someone who gives good advice from experience"
+      },
+      {
+        "phrase": "bridge the generations",
+        "meaning": "connect people of different ages"
+      },
+      {
+        "phrase": "offer emotional support",
+        "meaning": "give comfort and care"
+      },
+      {
+        "phrase": "play an active part in",
+        "meaning": "be involved in something"
+      }
+    ],
+    "why some habits are hard to break": [
+      {
+        "phrase": "deeply ingrained",
+        "meaning": "fixed so strongly it is hard to change"
+      },
+      {
+        "phrase": "give in to temptation",
+        "meaning": "do the thing you tried to avoid"
+      },
+      {
+        "phrase": "trigger a craving",
+        "meaning": "start a strong wish for something"
+      },
+      {
+        "phrase": "break a vicious circle",
+        "meaning": "stop a bad pattern that repeats"
+      },
+      {
+        "phrase": "require willpower",
+        "meaning": "need strong self-control"
+      },
+      {
+        "phrase": "a force of habit",
+        "meaning": "doing something automatically without thinking"
+      }
+    ],
+    "how a hobby can change someone's life": [
+      {
+        "phrase": "turn a passion into a career",
+        "meaning": "make a job out of what you love"
+      },
+      {
+        "phrase": "provide an outlet for stress",
+        "meaning": "give a way to let tension go"
+      },
+      {
+        "phrase": "discover a hidden talent",
+        "meaning": "find an ability you did not know you had"
+      },
+      {
+        "phrase": "a sense of purpose",
+        "meaning": "a feeling that life has meaning"
+      },
+      {
+        "phrase": "meet like-minded people",
+        "meaning": "get to know people who share your views"
+      },
+      {
+        "phrase": "a transformative experience",
+        "meaning": "completely change how you see things"
+      }
+    ],
+    "what makes a good teacher": [
+      {
+        "phrase": "inspire students",
+        "meaning": "make learners want to do well"
+      },
+      {
+        "phrase": "cater to different learning styles",
+        "meaning": "teach in ways that suit each kind of learner"
+      },
+      {
+        "phrase": "foster curiosity",
+        "meaning": "help people want to find things out"
+      },
+      {
+        "phrase": "be approachable",
+        "meaning": "be easy to talk to"
+      },
+      {
+        "phrase": "give constructive feedback",
+        "meaning": "give comments that help someone improve"
+      },
+      {
+        "phrase": "command respect",
+        "meaning": "earn other people's respect"
+      }
+    ],
+    "whether everyone should go to university": [
+      {
+        "phrase": "be better suited to",
+        "meaning": "fit a person's abilities more"
+      },
+      {
+        "phrase": "vocational training",
+        "meaning": "learning the practical skills for a job"
+      },
+      {
+        "phrase": "a degree is no guarantee of",
+        "meaning": "a qualification does not promise something"
+      },
+      {
+        "phrase": "be under pressure to conform",
+        "meaning": "feel forced to do what others do"
+      },
+      {
+        "phrase": "enhance employability",
+        "meaning": "make a person easier to employ"
+      },
+      {
+        "phrase": "pursue an alternative path",
+        "meaning": "choose a different way"
+      }
+    ],
+    "banning advertising aimed at children": [
+      {
+        "phrase": "exploit young consumers",
+        "meaning": "use children's weakness to sell things"
+      },
+      {
+        "phrase": "be easily influenced",
+        "meaning": "change opinions without much effort"
+      },
+      {
+        "phrase": "fuel pester power",
+        "meaning": "make children keep asking parents to buy"
+      },
+      {
+        "phrase": "infringe on freedom of speech",
+        "meaning": "go against the right to speak freely"
+      },
+      {
+        "phrase": "promote unhealthy products",
+        "meaning": "encourage buying things bad for health"
+      },
+      {
+        "phrase": "a blanket ban",
+        "meaning": "a rule that stops something completely"
+      }
+    ],
+    "charging tourists a city tax": [
+      {
+        "phrase": "generate revenue",
+        "meaning": "bring in money"
+      },
+      {
+        "phrase": "offset the cost of",
+        "meaning": "make up for what something costs"
+      },
+      {
+        "phrase": "deter visitors",
+        "meaning": "put people off coming"
+      },
+      {
+        "phrase": "a fair contribution",
+        "meaning": "a reasonable amount of money to pay"
+      },
+      {
+        "phrase": "fund public services",
+        "meaning": "pay for things like transport and cleaning"
+      },
+      {
+        "phrase": "discourage overcrowding",
+        "meaning": "make fewer people crowd a place"
+      }
+    ],
+    "replacing exams with coursework": [
+      {
+        "phrase": "assess ability over time",
+        "meaning": "judge skill across many weeks"
+      },
+      {
+        "phrase": "reduce exam stress",
+        "meaning": "lower the worry before tests"
+      },
+      {
+        "phrase": "be open to plagiarism",
+        "meaning": "make it easy to copy others' work"
+      },
+      {
+        "phrase": "a more rounded picture",
+        "meaning": "a fuller view of a person's skills"
+      },
+      {
+        "phrase": "reward consistent effort",
+        "meaning": "give credit for steady hard work"
+      },
+      {
+        "phrase": "ensure fairness",
+        "meaning": "make sure everyone is treated equally"
+      }
+    ],
+    "whether social media does more good than harm": [
+      {
+        "phrase": "on balance",
+        "meaning": "after thinking about everything"
+      },
+      {
+        "phrase": "connect people across the world",
+        "meaning": "link people in different countries"
+      },
+      {
+        "phrase": "a breeding ground for",
+        "meaning": "a place where bad things grow easily"
+      },
+      {
+        "phrase": "give a voice to",
+        "meaning": "let people be heard"
+      },
+      {
+        "phrase": "take a toll on self-esteem",
+        "meaning": "slowly lower how people feel about themselves"
+      },
+      {
+        "phrase": "outweigh the drawbacks",
+        "meaning": "be more important than the bad points"
       }
     ],
     "traffic jams in a growing city": [
       {
-        "phrase": "traffic congestion",
-        "meaning": "too much traffic, causing delays"
+        "phrase": "bring traffic to a standstill",
+        "meaning": "make cars stop moving"
       },
       {
-        "phrase": "rapid urban growth",
-        "meaning": "a city getting bigger quickly"
+        "phrase": "ease congestion",
+        "meaning": "make traffic lighter"
       },
       {
-        "phrase": "road capacity",
-        "meaning": "how much traffic a road can carry"
+        "phrase": "lose productive hours",
+        "meaning": "waste time that could be used for work"
       },
       {
-        "phrase": "a congestion charge",
-        "meaning": "a fee for driving into busy areas"
+        "phrase": "tackle the root cause",
+        "meaning": "deal with the main reason for a problem"
       },
       {
-        "phrase": "car-sharing schemes",
-        "meaning": "systems for sharing cars"
+        "phrase": "invest in alternatives to the car",
+        "meaning": "spend money on other ways to travel"
       },
       {
-        "phrase": "commuting time",
-        "meaning": "time spent travelling to work"
+        "phrase": "a mounting problem",
+        "meaning": "a problem that keeps getting worse"
       }
     ],
     "loneliness among older people": [
       {
-        "phrase": "social isolation",
-        "meaning": "being cut off from other people"
+        "phrase": "be cut off from",
+        "meaning": "have no contact with"
       },
       {
-        "phrase": "community centres",
-        "meaning": "local buildings for activities"
+        "phrase": "a growing number of",
+        "meaning": "more and more of something"
       },
       {
-        "phrase": "limited mobility",
-        "meaning": "difficulty moving around"
+        "phrase": "tackle social isolation",
+        "meaning": "work to stop people being alone"
       },
       {
-        "phrase": "befriending services",
-        "meaning": "volunteers who visit lonely people"
+        "phrase": "lose a sense of purpose",
+        "meaning": "stop feeling life has a point"
       },
       {
-        "phrase": "regular social contact",
-        "meaning": "seeing people often"
+        "phrase": "a lifeline",
+        "meaning": "something that gives vital help"
       },
       {
-        "phrase": "physical and mental health",
-        "meaning": "health of body and mind"
+        "phrase": "the loss of a partner",
+        "meaning": "when a husband, wife or partner dies"
       }
     ],
     "students cheating with AI": [
       {
-        "phrase": "academic dishonesty",
-        "meaning": "cheating in study"
+        "phrase": "plagiarise",
+        "meaning": "copy another person's work and say it is yours"
       },
       {
-        "phrase": "AI detection tools",
-        "meaning": "software that tries to spot AI writing"
+        "phrase": "undermine academic integrity",
+        "meaning": "weaken honesty in education"
       },
       {
-        "phrase": "rethink assessment",
-        "meaning": "change how work is tested"
+        "phrase": "detect plagiarism",
+        "meaning": "find work that was copied"
       },
       {
-        "phrase": "in-class writing",
-        "meaning": "writing done during lessons"
+        "phrase": "take shortcuts",
+        "meaning": "choose the quick way instead of the right way"
       },
       {
-        "phrase": "a clear policy",
-        "meaning": "simple, known rules"
+        "phrase": "defeat the purpose of",
+        "meaning": "make something pointless"
       },
       {
-        "phrase": "learning outcomes",
-        "meaning": "what students should be able to do"
+        "phrase": "impose penalties",
+        "meaning": "give punishments"
       }
     ],
     "too much screen time for children": [
       {
-        "phrase": "screen time limits",
-        "meaning": "rules on time spent on screens"
+        "phrase": "lead a sedentary lifestyle",
+        "meaning": "move very little during the day"
       },
       {
-        "phrase": "physical activity",
-        "meaning": "exercise and movement"
+        "phrase": "be glued to a device",
+        "meaning": "use a phone or tablet all the time"
       },
       {
-        "phrase": "sleep quality",
-        "meaning": "how well you sleep"
+        "phrase": "limit exposure to",
+        "meaning": "reduce how much someone sees of something"
       },
       {
-        "phrase": "a sedentary lifestyle",
-        "meaning": "a life with too much sitting"
+        "phrase": "interfere with sleep",
+        "meaning": "make it harder to sleep well"
       },
       {
-        "phrase": "parental guidance",
-        "meaning": "advice and limits from parents"
+        "phrase": "hinder development",
+        "meaning": "slow down how a child grows and learns"
       },
       {
-        "phrase": "outdoor play",
-        "meaning": "playing outside"
+        "phrase": "strike a healthy balance",
+        "meaning": "find the right amount of each thing"
       }
     ],
     "litter in public parks": [
       {
-        "phrase": "litter bins",
-        "meaning": "containers for rubbish"
+        "phrase": "spoil the enjoyment of",
+        "meaning": "make something less pleasant"
       },
       {
-        "phrase": "fines for littering",
-        "meaning": "money paid as punishment for dropping rubbish"
+        "phrase": "impose fines",
+        "meaning": "make people pay money as punishment"
       },
       {
-        "phrase": "community clean-ups",
-        "meaning": "groups cleaning an area together"
+        "phrase": "a lack of civic pride",
+        "meaning": "people not caring about their town"
       },
       {
-        "phrase": "environmental awareness",
-        "meaning": "understanding of nature and its problems"
+        "phrase": "clean-up costs",
+        "meaning": "money needed to make a place tidy again"
       },
       {
-        "phrase": "plastic waste",
-        "meaning": "thrown-away plastic"
+        "phrase": "be ruined by",
+        "meaning": "be badly damaged by something"
       },
       {
-        "phrase": "harm wildlife",
-        "meaning": "hurt animals and plants"
+        "phrase": "raise public awareness",
+        "meaning": "help more people understand an issue"
       }
     ],
     "a four-day working week should be standard": [
       {
-        "phrase": "a shorter working week",
-        "meaning": "fewer working days or hours"
+        "phrase": "make a compelling case",
+        "meaning": "give strong, convincing reasons"
       },
       {
-        "phrase": "employee productivity",
-        "meaning": "how much workers produce"
+        "phrase": "maintain output",
+        "meaning": "keep producing the same amount"
       },
       {
-        "phrase": "work-life balance",
-        "meaning": "a healthy split between work and personal life"
+        "phrase": "be feasible",
+        "meaning": "be possible to do in practice"
       },
       {
-        "phrase": "economic competitiveness",
-        "meaning": "the ability to compete with other economies"
+        "phrase": "improve well-being",
+        "meaning": "help people feel healthier and happier"
       },
       {
-        "phrase": "customer-facing roles",
-        "meaning": "jobs that serve customers directly"
+        "phrase": "be impractical for some sectors",
+        "meaning": "not work in some kinds of business"
       },
       {
-        "phrase": "reduce burnout",
-        "meaning": "lower long-term exhaustion"
+        "phrase": "work smarter, not harder",
+        "meaning": "get more done with less effort"
       }
     ],
     "university education should be free": [
       {
-        "phrase": "free tuition",
-        "meaning": "courses with no fees"
+        "phrase": "be a basic right",
+        "meaning": "be something everyone should have"
       },
       {
-        "phrase": "taxpayers",
-        "meaning": "people who pay tax"
+        "phrase": "tackle inequality",
+        "meaning": "work to make society fairer"
       },
       {
-        "phrase": "widen participation",
-        "meaning": "let more kinds of people take part"
+        "phrase": "an unsustainable burden",
+        "meaning": "a cost that cannot continue for long"
       },
       {
-        "phrase": "a graduate tax",
-        "meaning": "a tax paid by people with degrees"
+        "phrase": "invest in the future",
+        "meaning": "spend now to gain later"
       },
       {
-        "phrase": "a skilled workforce",
-        "meaning": "workers with good skills"
+        "phrase": "graduate debt",
+        "meaning": "money that students owe after finishing"
       },
       {
-        "phrase": "an investment in the future",
-        "meaning": "spending now for later benefit"
+        "phrase": "equal access",
+        "meaning": "the same chance for everyone"
       }
     ],
     "cars should be banned from city centres": [
       {
-        "phrase": "car-free zones",
-        "meaning": "areas without cars"
+        "phrase": "pedestrianise",
+        "meaning": "make a street only for walkers"
       },
       {
-        "phrase": "cleaner air",
-        "meaning": "air with less pollution"
+        "phrase": "improve air quality",
+        "meaning": "make the air healthier"
       },
       {
-        "phrase": "delivery vehicles",
-        "meaning": "vans and lorries bringing goods"
+        "phrase": "curb emissions",
+        "meaning": "limit the amount of harmful gas"
       },
       {
-        "phrase": "people with disabilities",
-        "meaning": "people with physical or other impairments"
-      },
-      {
-        "phrase": "cycling infrastructure",
-        "meaning": "bike lanes and bike parking"
+        "phrase": "be a hardship for",
+        "meaning": "cause difficulty for someone"
       },
       {
         "phrase": "reclaim the streets",
         "meaning": "give roads back to people"
+      },
+      {
+        "phrase": "reduce noise pollution",
+        "meaning": "make cities less loud"
       }
     ],
     "children under 14 should not own smartphones": [
       {
-        "phrase": "child development",
-        "meaning": "how children grow and learn"
+        "phrase": "be vulnerable to",
+        "meaning": "be easily harmed by something"
       },
       {
-        "phrase": "online risks",
-        "meaning": "dangers on the internet"
+        "phrase": "a protective measure",
+        "meaning": "an action taken to keep people safe"
       },
       {
-        "phrase": "a basic phone",
-        "meaning": "a phone without internet apps"
+        "phrase": "curb excessive use",
+        "meaning": "stop too much use"
       },
       {
-        "phrase": "social exclusion",
-        "meaning": "being left out"
+        "phrase": "develop unhealthy habits",
+        "meaning": "start behaviours that are bad for you"
       },
       {
-        "phrase": "parental responsibility",
-        "meaning": "parents' duty to protect and guide"
+        "phrase": "parental control",
+        "meaning": "tools parents use to limit what children do"
       },
       {
-        "phrase": "a collective agreement",
-        "meaning": "a decision made together by a group"
+        "phrase": "be mature enough to",
+        "meaning": "be grown-up enough to do something"
       }
     ],
     "every school should teach coding": [
       {
-        "phrase": "computational thinking",
-        "meaning": "solving problems step by step, like a programmer"
+        "phrase": "equip students with skills",
+        "meaning": "give learners useful abilities"
       },
       {
-        "phrase": "the digital economy",
-        "meaning": "business based on digital technology"
+        "phrase": "develop problem-solving skills",
+        "meaning": "learn how to find answers to problems"
       },
       {
-        "phrase": "problem-solving skills",
-        "meaning": "the ability to work out answers"
+        "phrase": "prepare pupils for the job market",
+        "meaning": "get students ready for work"
       },
       {
-        "phrase": "a crowded curriculum",
-        "meaning": "too many subjects already"
+        "phrase": "digital literacy",
+        "meaning": "the ability to use technology well"
       },
       {
-        "phrase": "teacher training",
-        "meaning": "teaching teachers new skills"
+        "phrase": "stimulate logical thinking",
+        "meaning": "help people think in clear steps"
       },
       {
-        "phrase": "future-proof skills",
-        "meaning": "skills that stay useful"
+        "phrase": "be an essential skill",
+        "meaning": "be something you really need"
       }
     ],
     "the effects of social media on teenagers": [
       {
-        "phrase": "self-esteem",
-        "meaning": "how much you value yourself"
+        "phrase": "draw unfavourable comparisons",
+        "meaning": "judge yourself as worse than other people"
       },
       {
-        "phrase": "social comparison",
-        "meaning": "judging yourself against others"
+        "phrase": "suffer from low self-esteem",
+        "meaning": "have little confidence in yourself"
       },
       {
-        "phrase": "peer approval",
-        "meaning": "acceptance from people your age"
+        "phrase": "be susceptible to peer pressure",
+        "meaning": "be easily pushed by friends"
       },
       {
-        "phrase": "body image",
-        "meaning": "how you see your own body"
+        "phrase": "a distorted image of reality",
+        "meaning": "a false picture of how life is"
       },
       {
-        "phrase": "online validation",
-        "meaning": "approval through likes and comments"
+        "phrase": "experience online harassment",
+        "meaning": "be treated unkindly on the internet"
       },
       {
-        "phrase": "adolescence",
-        "meaning": "the teenage years"
+        "phrase": "shape identity",
+        "meaning": "help form who a person is"
       }
     ],
     "the benefits of learning a second language": [
       {
-        "phrase": "cognitive benefits",
-        "meaning": "advantages for the brain"
+        "phrase": "enhance cognitive ability",
+        "meaning": "improve how well the brain works"
       },
       {
-        "phrase": "career prospects",
-        "meaning": "chances of a good job"
+        "phrase": "open up career opportunities",
+        "meaning": "create more chances for work"
       },
       {
-        "phrase": "cultural understanding",
-        "meaning": "knowing how other cultures think"
-      },
-      {
-        "phrase": "bilingualism",
-        "meaning": "speaking two languages well"
-      },
-      {
-        "phrase": "employability",
-        "meaning": "how attractive you are to employers"
+        "phrase": "gain cultural insight",
+        "meaning": "understand another way of life better"
       },
       {
         "phrase": "communicate across cultures",
-        "meaning": "talk well with people from other cultures"
+        "meaning": "talk with people from different backgrounds"
+      },
+      {
+        "phrase": "sharpen the memory",
+        "meaning": "make remembering things better"
+      },
+      {
+        "phrase": "gain a competitive edge",
+        "meaning": "have an advantage over others"
       }
     ],
     "why companies should allow flexible hours": [
       {
-        "phrase": "flexible working arrangements",
-        "meaning": "choice about when or where to work"
+        "phrase": "attract and retain talent",
+        "meaning": "find good workers and keep them"
       },
       {
-        "phrase": "staff morale",
-        "meaning": "how positive workers feel"
+        "phrase": "accommodate different needs",
+        "meaning": "make space for what different people need"
       },
       {
-        "phrase": "caring responsibilities",
-        "meaning": "looking after children or relatives"
+        "phrase": "boost job satisfaction",
+        "meaning": "make workers happier in their jobs"
       },
       {
-        "phrase": "employee retention",
-        "meaning": "keeping workers from leaving"
+        "phrase": "reduce absenteeism",
+        "meaning": "mean fewer days missed from work"
       },
       {
-        "phrase": "judge output rather than hours",
-        "meaning": "measure results, not time"
+        "phrase": "a more motivated workforce",
+        "meaning": "workers who want to do well"
       },
       {
-        "phrase": "a family-friendly workplace",
-        "meaning": "a job that suits people with families"
+        "phrase": "be mutually beneficial",
+        "meaning": "be good for both sides"
       }
     ],
     "the impact of tourism on local communities": [
       {
-        "phrase": "economic benefits",
-        "meaning": "gains in money and jobs"
+        "phrase": "a double-edged sword",
+        "meaning": "something with both good and bad effects"
       },
       {
-        "phrase": "rising living costs",
-        "meaning": "everyday life getting more expensive"
+        "phrase": "generate employment",
+        "meaning": "create jobs"
       },
       {
-        "phrase": "cultural exchange",
-        "meaning": "sharing ideas and customs"
+        "phrase": "drive up prices",
+        "meaning": "make things cost more"
       },
       {
-        "phrase": "the commercialisation of culture",
-        "meaning": "turning culture into a product to sell"
+        "phrase": "dilute local traditions",
+        "meaning": "make customs weaker or less clear"
       },
       {
-        "phrase": "employment opportunities",
-        "meaning": "chances to find work"
+        "phrase": "bring in much-needed income",
+        "meaning": "provide money people really need"
       },
       {
-        "phrase": "community displacement",
-        "meaning": "residents being pushed out"
+        "phrase": "be overshadowed by",
+        "meaning": "be made to seem less important by something"
       }
     ],
     "the role of museums today": [
       {
-        "phrase": "cultural heritage",
-        "meaning": "the traditions and objects a society values"
+        "phrase": "safeguard cultural heritage",
+        "meaning": "protect a country's history and art"
       },
       {
-        "phrase": "public education",
-        "meaning": "learning offered to everyone"
+        "phrase": "make history accessible",
+        "meaning": "let everyone understand the past"
       },
       {
-        "phrase": "interactive exhibitions",
-        "meaning": "displays visitors can take part in"
+        "phrase": "spark curiosity",
+        "meaning": "make people want to know more"
       },
       {
-        "phrase": "digital collections",
-        "meaning": "museum objects available online"
+        "phrase": "bring the past to life",
+        "meaning": "make history feel real"
       },
       {
-        "phrase": "free admission",
-        "meaning": "no entry fee"
+        "phrase": "an educational resource",
+        "meaning": "something people can learn from"
       },
       {
-        "phrase": "colonial-era artefacts",
-        "meaning": "objects taken during colonial rule"
+        "phrase": "adapt to the digital age",
+        "meaning": "change to fit modern technology"
       }
     ],
     "Is it better to rent or to buy a home?": [
       {
-        "phrase": "a mortgage",
-        "meaning": "a loan to buy a home"
+        "phrase": "a sound investment",
+        "meaning": "a good way to use money for the future"
       },
       {
-        "phrase": "a deposit",
-        "meaning": "the first payment when buying"
+        "phrase": "be tied down",
+        "meaning": "not be free to move"
       },
       {
-        "phrase": "a long-term investment",
-        "meaning": "something that gains value over years"
+        "phrase": "pay off a mortgage",
+        "meaning": "finish paying back a home loan"
       },
       {
-        "phrase": "the flexibility to move",
-        "meaning": "freedom to change where you live"
+        "phrase": "throw money away on rent",
+        "meaning": "pay for something you will never own"
       },
       {
-        "phrase": "property maintenance",
-        "meaning": "repairs and upkeep of a home"
+        "phrase": "enjoy greater flexibility",
+        "meaning": "have more freedom to change"
       },
       {
-        "phrase": "rising house prices",
-        "meaning": "homes getting more expensive"
+        "phrase": "a sense of security",
+        "meaning": "feeling safe and settled"
       }
     ],
     "Should famous people be able to keep their private lives private?": [
       {
-        "phrase": "an invasion of privacy",
-        "meaning": "unwanted entry into someone's private life"
+        "phrase": "be in the public eye",
+        "meaning": "be known and watched by many people"
       },
       {
-        "phrase": "the public interest",
-        "meaning": "what the public has a real right to know"
+        "phrase": "invade privacy",
+        "meaning": "intrude on a person's private life"
       },
       {
-        "phrase": "the tabloid press",
-        "meaning": "popular, sensational newspapers"
+        "phrase": "come with the territory",
+        "meaning": "be a normal part of a situation"
       },
       {
-        "phrase": "a role model",
-        "meaning": "someone others copy"
+        "phrase": "be entitled to",
+        "meaning": "have a right to something"
       },
       {
-        "phrase": "media intrusion",
-        "meaning": "the press getting too close to private life"
+        "phrase": "a legitimate public interest",
+        "meaning": "a fair reason for people to want to know"
       },
       {
-        "phrase": "a public figure",
-        "meaning": "a well-known person"
+        "phrase": "be hounded by the press",
+        "meaning": "follow and bother again and again"
       }
     ],
     "Are exams a fair way to measure ability?": [
       {
-        "phrase": "standardised testing",
-        "meaning": "the same tests for everyone"
+        "phrase": "a narrow measure of ability",
+        "meaning": "a test that shows only a small part of skill"
       },
       {
-        "phrase": "rote learning",
-        "meaning": "memorising without understanding"
+        "phrase": "perform poorly under pressure",
+        "meaning": "do badly when stressed"
       },
       {
-        "phrase": "performance under pressure",
-        "meaning": "how well you do when stressed"
+        "phrase": "reward memorisation",
+        "meaning": "give marks for remembering facts"
       },
       {
-        "phrase": "objective assessment",
-        "meaning": "marking that does not depend on opinion"
+        "phrase": "a level playing field",
+        "meaning": "the same conditions for everyone"
       },
       {
-        "phrase": "test anxiety",
-        "meaning": "worry before and during tests"
+        "phrase": "a true reflection of",
+        "meaning": "an honest picture of something"
       },
       {
-        "phrase": "a snapshot of ability",
-        "meaning": "a measure taken at one moment"
+        "phrase": "assess critical thinking",
+        "meaning": "test how well someone can judge ideas"
       }
     ],
     "Should cities spend more on parks or on roads?": [
       {
-        "phrase": "public spending",
-        "meaning": "money spent by the government"
+        "phrase": "prioritise spending",
+        "meaning": "decide which things money goes to first"
       },
       {
-        "phrase": "green infrastructure",
-        "meaning": "parks, trees and natural areas in a city"
+        "phrase": "improve quality of life",
+        "meaning": "make daily life better"
       },
       {
-        "phrase": "road maintenance",
-        "meaning": "keeping roads in good repair"
+        "phrase": "ease the burden on",
+        "meaning": "make something less heavy or hard"
       },
       {
-        "phrase": "quality of life",
-        "meaning": "how good people's lives are"
+        "phrase": "a vital green lung",
+        "meaning": "a park that keeps a city's air healthy"
       },
       {
-        "phrase": "economic productivity",
-        "meaning": "how much an economy produces"
+        "phrase": "essential infrastructure",
+        "meaning": "basic systems like roads that a city needs"
       },
       {
-        "phrase": "competing priorities",
-        "meaning": "several important needs at once"
+        "phrase": "strike the right balance",
+        "meaning": "find the fair amount of each"
       }
     ],
     "Is it better to specialise early or to study widely?": [
       {
-        "phrase": "a broad education",
-        "meaning": "learning across many subjects"
+        "phrase": "gain in-depth expertise",
+        "meaning": "learn one subject very well"
       },
       {
-        "phrase": "expertise",
-        "meaning": "deep knowledge in one area"
+        "phrase": "keep options open",
+        "meaning": "avoid choosing too soon"
       },
       {
-        "phrase": "a well-rounded person",
-        "meaning": "someone with many skills and interests"
+        "phrase": "a well-rounded education",
+        "meaning": "learning that covers many areas"
       },
       {
-        "phrase": "early specialisation",
-        "meaning": "focusing on one area when young"
+        "phrase": "narrow the focus",
+        "meaning": "concentrate on fewer things"
       },
       {
-        "phrase": "transferable skills",
-        "meaning": "skills useful in many jobs"
+        "phrase": "adapt to a changing job market",
+        "meaning": "change to fit new kinds of work"
       },
       {
-        "phrase": "keep your options open",
-        "meaning": "avoid choices that limit your future"
+        "phrase": "a jack of all trades",
+        "meaning": "a person who knows a little about many things"
       }
     ],
     "Should governments tax sugary drinks?": [
       {
-        "phrase": "a sugar tax",
-        "meaning": "a tax on drinks with added sugar"
+        "phrase": "discourage consumption",
+        "meaning": "make people buy and drink less"
       },
       {
-        "phrase": "obesity rates",
-        "meaning": "the share of people who are seriously overweight"
-      },
-      {
-        "phrase": "public health costs",
-        "meaning": "money spent treating preventable illness"
-      },
-      {
-        "phrase": "consumer behaviour",
-        "meaning": "how people decide what to buy"
+        "phrase": "tackle obesity",
+        "meaning": "work against people being very overweight"
       },
       {
         "phrase": "a regressive tax",
-        "meaning": "a tax that hits poorer people hardest"
+        "meaning": "a tax that hits poor people hardest"
       },
       {
-        "phrase": "reformulate products",
-        "meaning": "change recipes, for example to use less sugar"
+        "phrase": "encourage manufacturers to reformulate",
+        "meaning": "make companies change their recipes"
+      },
+      {
+        "phrase": "interfere in personal choices",
+        "meaning": "get involved in decisions people should make alone"
+      },
+      {
+        "phrase": "ease the strain on the health service",
+        "meaning": "lower pressure on hospitals and doctors"
       }
     ],
     "Is it better to live in a city or in the countryside?": [
       {
-        "phrase": "urban amenities",
-        "meaning": "city services like hospitals, shops and theatres"
+        "phrase": "the peace and quiet",
+        "meaning": "calm without much noise"
       },
       {
-        "phrase": "a slower pace of life",
-        "meaning": "a calmer, less rushed way of living"
+        "phrase": "have easy access to amenities",
+        "meaning": "be near shops, schools and services"
       },
       {
-        "phrase": "a sense of community",
-        "meaning": "feeling connected to your neighbours"
+        "phrase": "a strong sense of community",
+        "meaning": "close, friendly links between neighbours"
       },
       {
-        "phrase": "career prospects",
-        "meaning": "chances of a good job"
+        "phrase": "escape the rat race",
+        "meaning": "get away from stressful competitive life"
       },
       {
-        "phrase": "the cost of living",
-        "meaning": "how much money everyday life needs"
+        "phrase": "a lack of job prospects",
+        "meaning": "few chances to find good work"
       },
       {
-        "phrase": "access to nature",
-        "meaning": "being able to enjoy natural places"
+        "phrase": "a higher standard of living",
+        "meaning": "a more comfortable way of life"
       }
     ],
     "Should university students have to work part-time?": [
       {
-        "phrase": "financial independence",
-        "meaning": "paying for yourself"
+        "phrase": "make ends meet",
+        "meaning": "have just enough money to live"
       },
       {
-        "phrase": "time management",
-        "meaning": "using time well"
+        "phrase": "juggle work and study",
+        "meaning": "manage both jobs and learning at once"
       },
       {
-        "phrase": "work experience",
-        "meaning": "practical experience of having a job"
+        "phrase": "gain practical experience",
+        "meaning": "learn useful skills by doing real work"
       },
       {
-        "phrase": "academic performance",
-        "meaning": "results in study"
+        "phrase": "detract from learning",
+        "meaning": "take attention away from learning"
       },
       {
-        "phrase": "student debt",
-        "meaning": "money students owe"
+        "phrase": "develop a strong work ethic",
+        "meaning": "learn to work hard and be reliable"
       },
       {
-        "phrase": "balance study and work",
-        "meaning": "give enough time to both"
+        "phrase": "be financially independent",
+        "meaning": "not need money from others"
       }
     ],
     "Do people rely too much on their phones?": [
       {
-        "phrase": "digital dependence",
-        "meaning": "needing devices too much"
+        "phrase": "be hooked on",
+        "meaning": "be unable to stop using something"
       },
       {
-        "phrase": "constant connectivity",
-        "meaning": "always being online"
+        "phrase": "a growing dependence on",
+        "meaning": "needing something more and more"
       },
       {
-        "phrase": "a productivity tool",
-        "meaning": "something that helps you get things done"
+        "phrase": "lose the ability to",
+        "meaning": "no longer be able to do something"
       },
       {
-        "phrase": "attention span",
-        "meaning": "how long you can focus"
+        "phrase": "be second nature",
+        "meaning": "be done without thinking"
       },
       {
-        "phrase": "digital wellbeing",
-        "meaning": "healthy use of technology"
+        "phrase": "constantly check",
+        "meaning": "look at something again and again"
       },
       {
-        "phrase": "switch off",
-        "meaning": "stop using devices and relax"
+        "phrase": "disconnect from",
+        "meaning": "stop being in touch with something"
       }
     ],
     "Should advertising be banned in public places?": [
       {
-        "phrase": "public space",
-        "meaning": "areas everyone can use"
+        "phrase": "be bombarded with adverts",
+        "meaning": "see far too many adverts"
       },
       {
-        "phrase": "visual clutter",
-        "meaning": "too many signs and images"
+        "phrase": "visual pollution",
+        "meaning": "things that make a place look ugly"
       },
       {
-        "phrase": "commercial messages",
-        "meaning": "adverts that try to sell"
+        "phrase": "generate revenue for councils",
+        "meaning": "bring money to local government"
       },
       {
-        "phrase": "an advertising ban",
-        "meaning": "a rule forbidding adverts"
+        "phrase": "restrict commercial freedom",
+        "meaning": "limit what companies are allowed to do"
       },
       {
-        "phrase": "a source of revenue",
-        "meaning": "a way to earn money"
+        "phrase": "manipulate consumers",
+        "meaning": "trick buyers into spending"
       },
       {
-        "phrase": "consumer culture",
-        "meaning": "a society focused on buying things"
+        "phrase": "impose a ban",
+        "meaning": "make a rule that stops something"
       }
     ],
     "Should all young people do a year of community service?": [
       {
-        "phrase": "national service",
-        "meaning": "a period of service for the country"
+        "phrase": "instil a sense of responsibility",
+        "meaning": "teach people to take duty seriously"
       },
       {
-        "phrase": "civic responsibility",
-        "meaning": "a duty to the community"
+        "phrase": "make participation compulsory",
+        "meaning": "force everyone to take part"
       },
       {
-        "phrase": "compulsory participation",
-        "meaning": "being required to take part"
+        "phrase": "contribute to society",
+        "meaning": "do things that help the wider community"
       },
       {
-        "phrase": "social cohesion",
-        "meaning": "different groups getting along"
+        "phrase": "infringe on personal freedom",
+        "meaning": "go against people's right to choose"
       },
       {
-        "phrase": "a gap year",
-        "meaning": "a year off before study or work"
+        "phrase": "gain life skills",
+        "meaning": "learn useful things for everyday life"
       },
       {
-        "phrase": "life skills",
-        "meaning": "practical skills for everyday life"
+        "phrase": "foster social cohesion",
+        "meaning": "help different groups live well together"
       }
     ],
     "Is tourism good for developing countries?": [
       {
-        "phrase": "foreign exchange earnings",
-        "meaning": "money coming in from abroad"
+        "phrase": "a vital source of foreign currency",
+        "meaning": "important money from other countries"
       },
       {
-        "phrase": "job creation",
-        "meaning": "making new jobs"
+        "phrase": "create employment",
+        "meaning": "make new jobs"
       },
       {
-        "phrase": "economic leakage",
-        "meaning": "tourist money that leaves the country"
+        "phrase": "leak abroad",
+        "meaning": "go to foreign companies instead of staying locally"
       },
       {
-        "phrase": "infrastructure development",
-        "meaning": "building roads, airports and services"
+        "phrase": "depend heavily on",
+        "meaning": "need something very much"
       },
       {
-        "phrase": "the commodification of culture",
-        "meaning": "turning culture into a product to sell"
+        "phrase": "exploit natural resources",
+        "meaning": "use nature for profit"
       },
       {
-        "phrase": "environmental degradation",
-        "meaning": "damage to nature"
+        "phrase": "alleviate poverty",
+        "meaning": "make being poor less hard"
       }
     ],
     "Should parents limit how much time children spend gaming?": [
       {
-        "phrase": "gaming addiction",
-        "meaning": "being unable to stop playing"
+        "phrase": "become addicted to",
+        "meaning": "need something so much it is hard to stop"
       },
       {
-        "phrase": "strategic thinking",
-        "meaning": "planning ahead"
+        "phrase": "strike a balance",
+        "meaning": "find the right mix of activities"
       },
       {
-        "phrase": "screen time limits",
-        "meaning": "rules on time spent on screens"
+        "phrase": "enhance problem-solving",
+        "meaning": "improve the ability to solve problems"
       },
       {
-        "phrase": "in-game purchases",
-        "meaning": "buying extras inside a game"
+        "phrase": "neglect homework",
+        "meaning": "not do schoolwork that is needed"
       },
       {
-        "phrase": "social interaction",
-        "meaning": "contact with other people"
+        "phrase": "set sensible limits",
+        "meaning": "make fair and reasonable rules"
       },
       {
-        "phrase": "set boundaries",
-        "meaning": "make clear limits"
+        "phrase": "be exposed to violent content",
+        "meaning": "see scenes of fighting and harm"
       }
     ],
     "Are online friendships as valuable as real-life ones?": [
       {
-        "phrase": "emotional support",
-        "meaning": "help with feelings"
+        "phrase": "form a deep bond",
+        "meaning": "create a very close connection"
       },
       {
-        "phrase": "a shared interest",
-        "meaning": "something people both enjoy"
+        "phrase": "lack face-to-face contact",
+        "meaning": "never meet in person"
       },
       {
-        "phrase": "physical presence",
-        "meaning": "being there in person"
+        "phrase": "confide in",
+        "meaning": "tell a person your most private feelings"
       },
       {
-        "phrase": "online communities",
-        "meaning": "groups that meet on the internet"
+        "phrase": "be on a par with",
+        "meaning": "be as good as something else"
       },
       {
-        "phrase": "a meaningful relationship",
-        "meaning": "a relationship that matters deeply"
+        "phrase": "be a poor substitute for",
+        "meaning": "not be a good replacement for"
       },
       {
-        "phrase": "geographical distance",
-        "meaning": "how far apart people live"
+        "phrase": "a sense of mutual trust",
+        "meaning": "both people believing in each other"
       }
     ],
     "Should companies have to let employees work from home?": [
       {
-        "phrase": "a legal right",
-        "meaning": "something the law guarantees"
+        "phrase": "be legally obliged to",
+        "meaning": "have to by law"
       },
       {
-        "phrase": "employee wellbeing",
-        "meaning": "workers' health and happiness"
+        "phrase": "a one-size-fits-all approach",
+        "meaning": "one rule used for every situation"
       },
       {
-        "phrase": "business needs",
-        "meaning": "what a company needs to work well"
+        "phrase": "impose a requirement",
+        "meaning": "make something a rule"
       },
       {
-        "phrase": "a remote work policy",
-        "meaning": "a company's rules on working from home"
+        "phrase": "be unsuited to",
+        "meaning": "not be right for something"
       },
       {
-        "phrase": "productivity",
-        "meaning": "how much work gets done"
+        "phrase": "offer a degree of flexibility",
+        "meaning": "give some freedom to choose"
       },
       {
-        "phrase": "commuting costs",
-        "meaning": "money spent travelling to work"
+        "phrase": "leave it to employers to decide",
+        "meaning": "let companies make the choice"
       }
     ],
     "Should the retirement age be raised?": [
       {
-        "phrase": "life expectancy",
-        "meaning": "how long people are expected to live"
+        "phrase": "an ageing population",
+        "meaning": "a country where more people are old"
       },
       {
-        "phrase": "the pension system",
-        "meaning": "how retirement income is paid"
+        "phrase": "put a strain on pensions",
+        "meaning": "make it hard to pay what retired people receive"
       },
       {
-        "phrase": "an ageing workforce",
-        "meaning": "more older people at work"
+        "phrase": "be physically demanding",
+        "meaning": "need a lot of body strength"
       },
       {
-        "phrase": "physically demanding jobs",
-        "meaning": "jobs that are hard on the body"
+        "phrase": "extend working life",
+        "meaning": "make people work for more years"
       },
       {
-        "phrase": "public finances",
-        "meaning": "the government's money"
+        "phrase": "be entitled to a rest",
+        "meaning": "have the right to stop working"
       },
       {
-        "phrase": "early retirement",
-        "meaning": "stopping work before the usual age"
+        "phrase": "a growing burden on the state",
+        "meaning": "a rising cost for the government"
       }
     ],
     "Should people pay more for products that harm the environment?": [
       {
-        "phrase": "the true cost",
-        "meaning": "the full cost, including harm caused"
+        "phrase": "the polluter pays principle",
+        "meaning": "the idea that those who cause harm pay for it"
       },
       {
-        "phrase": "environmental damage",
-        "meaning": "harm to nature"
+        "phrase": "internalise the cost",
+        "meaning": "make the buyer pay the true price"
       },
       {
-        "phrase": "a green tax",
-        "meaning": "a tax on polluting products"
+        "phrase": "discourage wasteful consumption",
+        "meaning": "make people buy less they do not need"
       },
       {
-        "phrase": "sustainable alternatives",
-        "meaning": "less harmful options"
+        "phrase": "hit low-income families hardest",
+        "meaning": "cost poor families the most"
       },
       {
-        "phrase": "low-income households",
-        "meaning": "families with little money"
+        "phrase": "a financial incentive",
+        "meaning": "money that encourages people to act"
       },
       {
-        "phrase": "change consumer habits",
-        "meaning": "change what people buy"
+        "phrase": "shift consumer behaviour",
+        "meaning": "change how people shop"
       }
     ],
     "Is it still worth learning a language when translation apps exist?": [
       {
-        "phrase": "machine translation",
-        "meaning": "translation done by computers"
+        "phrase": "fall short of",
+        "meaning": "not be as good as"
       },
       {
-        "phrase": "cultural nuance",
-        "meaning": "small differences in meaning between cultures"
+        "phrase": "convey nuance",
+        "meaning": "express small differences of meaning"
       },
       {
-        "phrase": "cognitive benefits",
-        "meaning": "advantages for the brain"
+        "phrase": "a poor substitute for",
+        "meaning": "not a good replacement for"
       },
       {
-        "phrase": "build relationships",
-        "meaning": "develop real connections with people"
+        "phrase": "build genuine rapport",
+        "meaning": "make a real friendly link with someone"
       },
       {
-        "phrase": "a career advantage",
-        "meaning": "something that helps you get ahead at work"
+        "phrase": "rely on technology",
+        "meaning": "depend on machines"
       },
       {
-        "phrase": "lost in translation",
-        "meaning": "meaning lost when words are translated"
+        "phrase": "gain a deeper understanding of",
+        "meaning": "understand something more fully"
       }
     ],
     "Should schools start later in the morning?": [
       {
-        "phrase": "teenage sleep patterns",
-        "meaning": "when teenagers naturally sleep and wake"
+        "phrase": "be sleep-deprived",
+        "meaning": "not get enough sleep"
       },
       {
-        "phrase": "academic performance",
-        "meaning": "results in study"
+        "phrase": "boost alertness",
+        "meaning": "help people think more clearly"
       },
       {
-        "phrase": "the school timetable",
-        "meaning": "the plan of school hours"
+        "phrase": "disrupt family routines",
+        "meaning": "upset how a family organises its day"
       },
       {
-        "phrase": "after-school activities",
-        "meaning": "clubs and sports after lessons"
+        "phrase": "a biological need",
+        "meaning": "something the body naturally needs"
       },
       {
-        "phrase": "working parents",
-        "meaning": "parents who both have jobs"
+        "phrase": "improve academic performance",
+        "meaning": "help people do better at school"
       },
       {
-        "phrase": "concentration levels",
-        "meaning": "how well people can focus"
+        "phrase": "pose logistical problems",
+        "meaning": "make planning and organising hard"
       }
     ],
     "Should countries invest in high-speed rail rather than airports?": [
       {
-        "phrase": "high-speed rail",
-        "meaning": "very fast trains"
+        "phrase": "cut carbon emissions",
+        "meaning": "release less harmful gas"
       },
       {
-        "phrase": "a carbon footprint",
-        "meaning": "the CO2 an activity produces"
+        "phrase": "a costly undertaking",
+        "meaning": "a big project that costs a lot"
       },
       {
-        "phrase": "regional connectivity",
-        "meaning": "links between regions"
+        "phrase": "shorten journey times",
+        "meaning": "make trips quicker"
       },
       {
-        "phrase": "infrastructure investment",
-        "meaning": "spending on transport and buildings"
+        "phrase": "improve connectivity",
+        "meaning": "make it easier to travel between places"
       },
       {
-        "phrase": "short-haul flights",
-        "meaning": "short plane journeys"
+        "phrase": "a more sustainable option",
+        "meaning": "a choice that harms nature less"
       },
       {
-        "phrase": "journey times",
-        "meaning": "how long trips take"
+        "phrase": "stimulate regional development",
+        "meaning": "help areas outside big cities to grow"
       }
     ]
   }

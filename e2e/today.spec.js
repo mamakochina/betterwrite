@@ -709,17 +709,17 @@ test("Words for this topic: closed at first, 6 words when opened, still there af
   await open.click();
   await expect(open).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#word-list li")).toHaveCount(6);
-  await expect(page.locator("#word-list li").first()).toContainText("impulse buying");
-  await expect(page.locator("#word-list li").first()).toContainText("buying things without planning");
-  await page.getByRole("button", { name: "Save impulse buying to your word bank" }).click();
-  expect(saves).toEqual([{ source: "topic", topic: "online shopping", phrase: "impulse buying" }]);
+  await expect(page.locator("#word-list li").first()).toContainText("cater to");
+  await expect(page.locator("#word-list li").first()).toContainText("give people exactly what they need or want");
+  await page.getByRole("button", { name: "Save cater to to your word bank" }).click();
+  expect(saves).toEqual([{ source: "topic", topic: "online shopping", phrase: "cater to" }]);
 
   // A new topic closes the list; it opens again with the new topic's words.
   await openTopicMenu(page);
   await page.getByRole("button", { name: "Different topic" }).click();
   await expect(page.locator("#topic-words")).toBeHidden();
   await open.click();
-  await expect(page.locator("#word-list li").first()).toContainText("the daily commute");
+  await expect(page.locator("#word-list li").first()).toContainText("blur the boundary between");
 
   // After a check the topic is locked, but the words stay.
   await page.locator("#draft").fill(TEXT);
