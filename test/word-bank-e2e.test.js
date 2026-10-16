@@ -211,7 +211,8 @@ test("the word upgrade from a check can be saved, only with the phrase the check
   assert.deepStrictEqual(good.data, { phrase: "numerous", alreadySaved: false });
   const entry = await bankPhrase("numerous");
   assert.strictEqual(entry.meaning, "a large number of");
-  assert.strictEqual(entry.from, "Word upgrade");
+  assert.strictEqual(entry.upgradeFrom, "many");
+  assert.strictEqual(entry.from, "Upgrade for “many”");
 });
 
 test("a phrase that is only there by chance, or used wrongly, is judged as such", async () => {

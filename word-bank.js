@@ -171,6 +171,7 @@ function todayWords(bank, coreWords, skillId) {
 
 // Where a saved phrase came from, in plain words.
 function sourceLabel(entry, curriculum, coreWords) {
+  if (entry.upgradeFrom) return "Upgrade for “" + entry.upgradeFrom + "”";
   if (entry.source === "core") {
     const group = coreWords.groups.find((g) => g.id === entry.groupId);
     return group ? group.name : "Core list";
@@ -203,6 +204,7 @@ function bankPage(bank, curriculum, coreWords) {
       meaning: e.meaning,
       example: e.example,
       from: sourceLabel(e, curriculum, coreWords),
+      upgradeFrom: e.upgradeFrom || "",
       status: phraseStatus(e.uses),
       correctDays: new Set(e.uses.filter((u) => u.correct).map((u) => dayOf(u.date))).size,
       savedAt: e.savedAt,

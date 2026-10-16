@@ -262,7 +262,7 @@ test("bankPage: my phrases with status and sentences, owned at the bottom, the c
     entry(2, 2, { phrase: "the rise / decline in ...", source: "skill", skillId: "c1-noun-phrase" }),
     entry(3, 3, { phrase: "impulse buying", source: "topic", topic: "online shopping",
       uses: [{ ...use("t3", 3, false), sentence: "I do impulse buying." }, { ...use("t3", 3, true), sentence: "Impulse buying is common." }, { ...use("t4", 3, true), sentence: "Impulse buying is common." }] }),
-    entry(4, 4, { phrase: "sprawling", source: "upgrade" }),
+    entry(4, 4, { phrase: "sprawling", source: "upgrade", upgradeFrom: "big" }),
   ];
   bank[0].uses = bank[0].uses.map((u, i) => ({ ...u, sentence: "We tend to agree " + i + "." }));
   const page = bankPage(bank, curriculum, coreWords);
@@ -270,7 +270,7 @@ test("bankPage: my phrases with status and sentences, owned at the bottom, the c
   assert.deepStrictEqual(page.mine.map((e) => [e.phrase, e.status]), [
     ["sprawling", "saved"], ["impulse buying", "tried"], ["the rise / decline in ...", "saved"], ["tend to", "owned"],
   ]);
-  assert.deepStrictEqual(page.mine.map((e) => e.from), ["Word upgrade", "Words for online shopping", "Turn an action into one idea", "Careful claims"]);
+  assert.deepStrictEqual(page.mine.map((e) => e.from), ["Upgrade for “big”", "Words for online shopping", "Turn an action into one idea", "Careful claims"]);
   // Newest first, each sentence once.
   assert.deepStrictEqual(page.mine[1].uses.map((u) => [u.sentence, u.correct]), [["Impulse buying is common.", true], ["I do impulse buying.", false]]);
   // Each sentence says where the phrase is, so the page highlights only the phrase.

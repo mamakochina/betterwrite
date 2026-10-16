@@ -9,7 +9,7 @@
 const { AnalysisError } = require("./analyze");
 const { checkOwnTopic } = require("./ladder");
 const { bankPage, phraseKey } = require("./word-bank");
-const { savePhrase, getBank, getOwnTopicWords } = require("./word-bank-store");
+const { savePhrase, getBank, getOwnTopicWords, fillUpgradeFrom } = require("./word-bank-store");
 const { getAttempts } = require("./task-store");
 const { wordsForTopic, builtInWords } = require("./topic-words");
 const { logRouteError } = require("./usage-log");
@@ -61,7 +61,8 @@ function findSavable(body, { curriculum, coreWords, topicWords }) {
       .flatMap((a) => (a.result && Array.isArray(a.result.word_upgrade) ? a.result.word_upgrade : []))
       .find((u) => u.to === body.phrase);
     if (!upgrade) throw notFound();
-    return coreEntry(coreWords, upgrade.to) || { phrase: upgrade.to, meaning: upgrade.meaning, source: "upgrade" };
+    const core = coreEntry(coreWords, upgrade.to);
+    return core ? { ...core, upgradeFrom: upgrade.from } : { phrase: upgrade.to, meaning: upgrade.meaning, source: "upgrade", upgradeFrom: upgrade.from };
   }
 
   throw new AnalysisError("Unknown source.", 400);
@@ -99,6 +100,7 @@ function handleWordBankRoute(request, response, urlPath, readBody, content, ai) 
   (async () => {
     try {
       if (isGet) {
+        fillUpgradeFrom(USER_ID, getAttempts(USER_ID)); // old upgrades: find the words they replaced, once
         sendJson(response, 200, bankPage(getBank(USER_ID), content.curriculum, content.coreWords));
         return;
       }

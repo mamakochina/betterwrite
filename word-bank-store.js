@@ -5,7 +5,7 @@ const { phraseKey } = require("./word-bank");
 
 const SOURCES = ["core", "skill", "topic", "upgrade"];
 
-// Saves a phrase. entry = { phrase, meaning?, example?, source, groupId?, skillId?, topic? }.
+// Saves a phrase. entry = { phrase, meaning?, example?, source, groupId?, skillId?, topic?, upgradeFrom? }.
 // The same phrase (any capitals) is only saved once. Returns { entry, alreadySaved }.
 function savePhrase(userId, entry, date = new Date().toISOString()) {
   if (typeof entry.phrase !== "string" || entry.phrase.trim() === "") throw new Error("The phrase is empty.");
@@ -14,8 +14,8 @@ function savePhrase(userId, entry, date = new Date().toISOString()) {
   const before = findPhraseRow(userId, key);
   if (before) return { entry: toEntry(before, []), alreadySaved: true };
   db.prepare(
-    `INSERT INTO word_bank (user_id, phrase, phrase_key, meaning, example, source, group_id, skill_id, topic, saved_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO word_bank (user_id, phrase, phrase_key, meaning, example, source, group_id, skill_id, topic, saved_at, upgrade_from)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
     userId,
     entry.phrase.trim(),
@@ -26,7 +26,8 @@ function savePhrase(userId, entry, date = new Date().toISOString()) {
     entry.groupId || null,
     entry.skillId || null,
     entry.topic || null,
-    date
+    date,
+    entry.upgradeFrom || ""
   );
   return { entry: toEntry(findPhraseRow(userId, key), []), alreadySaved: false };
 }
@@ -46,6 +47,7 @@ function toEntry(row, uses) {
     skillId: row.skill_id,
     topic: row.topic,
     savedAt: row.saved_at,
+    upgradeFrom: row.upgrade_from,
     uses,
   };
 }
@@ -65,6 +67,23 @@ function getBank(userId) {
           .map((u) => ({ sessionId: u.session_id, source: u.source, sentence: u.sentence, correct: u.correct === 1, date: u.date }))
       )
     );
+}
+
+// Old saved upgrades have no upgrade_from. Fill each empty one once from the task tries whose
+// word upgrade ("to") is that phrase. attempts = getAttempts(userId).
+function fillUpgradeFrom(userId, attempts) {
+  const empty = db.prepare("SELECT id, phrase_key FROM word_bank WHERE user_id = ? AND upgrade_from = '' AND source IN ('upgrade', 'core')").all(userId);
+  const update = db.prepare("UPDATE word_bank SET upgrade_from = ? WHERE id = ?");
+  for (const row of empty) {
+    for (const attempt of attempts) {
+      const list = attempt.result && Array.isArray(attempt.result.word_upgrade) ? attempt.result.word_upgrade : [];
+      const found = list.find((u) => typeof u.to === "string" && phraseKey(u.to) === row.phrase_key && u.from);
+      if (found) {
+        update.run(found.from, row.id);
+        break;
+      }
+    }
+  }
 }
 
 // Saves the phrases I used in one checked try. uses = [{ phraseId, sentence, correct }].
@@ -91,4 +110,4 @@ function saveOwnTopicWords(userId, topic, words, date = new Date().toISOString()
   );
 }
 
-module.exports = { savePhrase, getBank, savePhraseUses, getOwnTopicWords, saveOwnTopicWords };
+module.exports = { savePhrase, getBank, fillUpgradeFrom, savePhraseUses, getOwnTopicWords, saveOwnTopicWords };

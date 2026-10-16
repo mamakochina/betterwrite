@@ -165,9 +165,15 @@ db.exec(`
     skill_id   TEXT,
     topic      TEXT,
     saved_at   TEXT NOT NULL,
+    upgrade_from TEXT NOT NULL DEFAULT '',
     UNIQUE (user_id, phrase_key)
   )
 `);
+// "upgrade_from" = the words a saved word upgrade replaced (empty when it is not an upgrade or
+// not known). Added to an older database here.
+if (!db.prepare("PRAGMA table_info(word_bank)").all().some((column) => column.name === "upgrade_from")) {
+  db.exec("ALTER TABLE word_bank ADD COLUMN upgrade_from TEXT NOT NULL DEFAULT ''");
+}
 
 // Each time I used a saved phrase in my writing: one row per phrase per checked try.
 // session_id is the task id (all tries of a task are one session). correct is 1 when the

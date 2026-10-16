@@ -45,7 +45,7 @@ function drawEntry(entry) {
   const progress = make("p", "bank-progress");
   progress.append(drawPips(entry), make("span", "", statusLine(entry)));
   row.append(progress);
-  row.append(make("p", "bank-from", "From: " + entry.from));
+  row.append(make("p", "bank-from", entry.upgradeFrom ? entry.from : "From: " + entry.from));
 
   if (entry.uses.length > 0) {
     const uses = make("ul", "bank-uses");

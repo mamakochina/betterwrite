@@ -5,7 +5,7 @@ process.env.BETTERWRITE_DB = ":memory:";
 const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
-const { savePhrase, getBank, savePhraseUses, getOwnTopicWords, saveOwnTopicWords } = require("../word-bank-store");
+const { fillUpgradeFrom, savePhrase, getBank, savePhraseUses, getOwnTopicWords, saveOwnTopicWords } = require("../word-bank-store");
 
 function clear() {
   db.exec("DELETE FROM phrase_uses");
@@ -20,7 +20,7 @@ test("a phrase is saved with user_id and comes back with its details", () => {
   assert.strictEqual(db.prepare("SELECT user_id FROM word_bank").get().user_id, 1);
   assert.deepStrictEqual(getBank(1), [{
     id: saved.entry.id, phrase: "tend to", meaning: "usually", example: "Cats tend to sleep.", source: "core",
-    groupId: "hedging", skillId: null, topic: null, savedAt: "2026-10-11T10:00:00.000Z", uses: [],
+    groupId: "hedging", skillId: null, topic: null, savedAt: "2026-10-11T10:00:00.000Z", upgradeFrom: "", uses: [],
   }]);
 });
 
@@ -74,4 +74,21 @@ test("own topic words are saved once per topic (any capitals) and per user", () 
   saveOwnTopicWords(1, "city  GARDENS", [{ phrase: "other", meaning: "other" }]); // kept: the first one
   assert.deepStrictEqual(getOwnTopicWords(1, "city gardens"), words);
   assert.strictEqual(getOwnTopicWords(2, "City gardens"), null);
+});
+
+test("a saved upgrade keeps the words it replaced", () => {
+  clear();
+  savePhrase(1, { phrase: "sprawling", meaning: "spread out", source: "upgrade", upgradeFrom: "big" });
+  assert.strictEqual(getBank(1)[0].upgradeFrom, "big");
+});
+
+test("fillUpgradeFrom fills an old empty upgrade once, and leaves other phrases alone", () => {
+  clear();
+  savePhrase(1, { phrase: "sprawling", source: "upgrade" });
+  savePhrase(1, { phrase: "tend to", source: "core", groupId: "hedging" });
+  const attempts = [{ result: { word_upgrade: [{ from: "big", to: "Sprawling", meaning: "m" }] } }, { result: null }];
+  fillUpgradeFrom(1, attempts);
+  assert.deepStrictEqual(getBank(1).map((e) => e.upgradeFrom), ["big", ""]);
+  fillUpgradeFrom(1, [{ result: { word_upgrade: [{ from: "large", to: "sprawling", meaning: "m" }] } }]);
+  assert.strictEqual(getBank(1)[0].upgradeFrom, "big", "already filled, so not changed");
 });
