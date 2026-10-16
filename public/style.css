@@ -3944,3 +3944,31 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
     align-self: center;
   }
 }
+
+/* Phase 4b fix round: a compact band card (the reason is in a quiet fold), small arrow buttons
+   for the notes, and mission chips that wrap on wide screens. */
+.band-box .why-band { margin: var(--s-2) 0 0; }
+.band-box .why-band > summary { padding: 2px 0; font-size: var(--fs-small); color: var(--b-strong); background: none; box-shadow: none; min-height: 0; }
+.band-box .why-band p { margin: var(--s-2) 0 0; }
+.band-box .next-step { margin-top: var(--s-2); }
+#band-evidence { font-size: 16px; }
+.note-nav .note-step {
+  min-height: 28px;
+  min-width: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-chip);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: none;
+  font-size: 15px;
+  line-height: 1;
+}
+.note-nav .note-step:hover:not(:disabled) { background: var(--paper); border-color: var(--pencil); }
+.note-nav .note-step:disabled { opacity: 0.4; cursor: default; }
+@media (pointer: coarse) { .note-nav .note-step { min-height: 44px; min-width: 44px; } }
+@media (min-width: 561px) {
+  .mission-list { flex-wrap: wrap; }
+  .mission-chip { align-items: flex-start; padding-block: 4px; }
+  .mission-chip .mission-what { white-space: normal; overflow: visible; text-overflow: clip; }
+}

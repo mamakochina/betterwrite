@@ -394,6 +394,11 @@ test("the result: the banner, numbered marks in my writing box, notes in text or
   await checkWriting(page, MARKED_ANALYSIS);
   await expect(page.locator("#band-evidence")).toHaveText(MARKED_ANALYSIS.band_evidence);
   await expect(page.locator("#target-feedback")).toContainText("toward C1");
+  // Compact card: the Notes tab and the top of note 1 are on the first screen (wide screens).
+  if ((page.viewportSize()?.width ?? 1280) >= 1200) {
+    await expect(page.locator("#tab-notes")).toBeInViewport();
+    await expect(page.locator("#note-body-1")).toBeInViewport();
+  }
 
   // The marks are in the writing box itself (behind the text), numbered by place in the text.
   const marks = page.locator("#backdrop mark.bad");
@@ -420,6 +425,8 @@ test("the result: the banner, numbered marks in my writing box, notes in text or
   await expect(notes.nth(1).locator(".guided-fix")).toHaveCount(0); // "Government", the AI's number 3
 
   await expect(page.locator("#strengths li")).toHaveCount(2);
+  await expect(page.locator("#band-evidence")).toBeHidden(); // in the closed "Why this band" fold
+  await page.locator("#why-band summary").click();
   await expect(page.locator("#band-evidence")).toBeVisible();
 
   // Plain labels: the hint button says what it does, and the result says where mistakes went.

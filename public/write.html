@@ -134,10 +134,14 @@
           <h2 id="band" class="verdict-word" tabindex="-1"></h2>
           <!-- Only draws the band word (three groups of low / solid / high): not a score. -->
           <span class="band-meter" id="band-meter" aria-hidden="true"></span>
-          <p id="band-evidence"></p>
-          <p id="target-feedback" class="small" hidden></p>
           <!-- What to do next, when there are marks to fix (script.js, drawNextStep). -->
           <p id="next-step" class="next-step" hidden></p>
+          <!-- The reason and the target line are in a quiet fold, so the notes stay near the marks. -->
+          <details class="more why-band" id="why-band">
+            <summary>Why this band</summary>
+            <p id="band-evidence"></p>
+            <p id="target-feedback" class="small" hidden></p>
+          </details>
           <p id="reused-note" class="quiet-note" hidden>You already checked this exact text, so here is that result again. No new check was used.</p>
         </div>
 
@@ -149,9 +153,9 @@
         <!-- The notes, one at a time: the open note is in full, the others are one line each. -->
         <div class="notes" id="notes-part" role="tabpanel" aria-labelledby="tab-notes" hidden>
           <div class="note-nav" id="note-nav">
-            <button type="button" class="linkbtn" id="note-prev" aria-label="Previous note">&larr; Previous</button>
+            <button type="button" class="note-step" id="note-prev" aria-label="Previous note">&larr;</button>
             <span id="note-pos" role="status"></span>
-            <button type="button" class="linkbtn" id="note-next" aria-label="Next note">Next &rarr;</button>
+            <button type="button" class="note-step" id="note-next" aria-label="Next note">&rarr;</button>
           </div>
           <p class="quiet-note notes-lead">The numbers match the marks in your writing box. You can fix your words there.</p>
           <ol id="issues" class="notes-list"></ol>
