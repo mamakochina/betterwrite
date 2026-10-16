@@ -3845,3 +3845,102 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 /* A "Not helpful" vote is a slip of paper with what the coach said and what I said about it. */
 #pl-feedback .pl-entries > li { margin-top: 10px; padding: 12px 14px; border: 0; border-radius: 8px; background: var(--paper); }
 #pl-feedback .pl-entries > li:first-child { padding-top: 12px; }
+
+/* =====================================================================
+   Free write result, Phase 4b: the band card with a meter, tabs (Notes / What worked / Ledger),
+   one note at a time. The meter only draws the band word; it is not a score.
+   ===================================================================== */
+.band-meter { display: inline-flex; gap: var(--s-3); margin: var(--s-2) 0 var(--s-1); }
+.band-meter[hidden] { display: none; }
+.band-group { display: grid; gap: 3px; justify-items: start; }
+.band-segs { display: flex; gap: 3px; }
+.band-segs .seg {
+  width: 18px;
+  height: 7px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--b-strong) 20%, transparent);
+}
+.band-segs .seg.on { background: var(--b-strong); }
+.band-level { font-size: 11px; font-weight: 700; color: var(--b-strong); letter-spacing: 0.02em; }
+
+/* The thin strip above the paper (under 1200px, where the result sits below the writing card). */
+.band-strip {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  margin: 0 0 var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-chip);
+  background: var(--b-tint);
+}
+.band-strip:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+.band-strip .strip-label { font-size: var(--fs-small); font-weight: 600; color: var(--b-strong); }
+.band-strip strong { font-family: var(--text); font-size: 19px; }
+.band-strip .band-meter { margin: 0 0 0 auto; gap: var(--s-2); }
+.band-strip .band-segs .seg { width: 12px; height: 6px; }
+@media (max-width: 1199px) {
+  .band-strip:not([hidden]) { display: flex; }
+  /* The strip shows the band word, so the card keeps only the reason and the next step. */
+  .band-box #band, .band-box > .band-meter { display: none; }
+}
+
+/* Notes N / What worked / Ledger. */
+.res-tabs { display: flex; gap: var(--s-2); overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.res-tabs[hidden] { display: none; }
+.res-tabs::-webkit-scrollbar { display: none; }
+.res-tabs button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border-radius: 999px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.res-tabs button:hover { box-shadow: inset 0 0 0 1.5px var(--pencil); }
+.res-tabs button[aria-selected="true"] {
+  background: var(--b-tint);
+  color: var(--b-strong);
+  box-shadow: inset 0 0 0 1.5px var(--b-hl);
+}
+.res-tabs .tab-count { font-weight: 800; font-variant-numeric: tabular-nums; }
+.notes[hidden], .worked[hidden], .ledger-part[hidden], .note-body[hidden], .note-nav[hidden] { display: none; }
+.ledger-part { display: grid; gap: var(--s-4); min-width: 0; }
+.ledger-part > * { margin: 0; }
+
+/* One note at a time. */
+.note-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: 0 0 var(--s-2); }
+.note-nav #note-pos { font-size: var(--fs-small); font-weight: 600; color: var(--pencil); }
+.note-nav .linkbtn:disabled { opacity: 0.4; cursor: default; }
+.pg-write .notes { padding: var(--s-4) var(--s-5); }
+.pg-write .notes-list { gap: 0; }
+.pg-write .note { padding: var(--s-2) 0; border-top: 1px solid var(--rule); }
+.pg-write .note:first-child { border-top: 0; }
+.pg-write .note.current { padding-block: var(--s-3); }
+.note-head { margin: 0; font-size: inherit; font-family: inherit; letter-spacing: 0; }
+.note-head .item-toggle { width: 100%; min-height: 32px; justify-content: space-between; }
+.note-toggle[aria-expanded="false"] .note-title { font-weight: 600; }
+.note-body { display: grid; gap: 4px; min-width: 0; }
+.note-body > * { margin: 0; }
+.note.current .note-num { background: var(--p-strong); }
+.note:not(.current) .note-num { background: var(--p-tint); color: var(--p-strong); }
+@media (pointer: coarse) { .note-head .item-toggle { min-height: 44px; } .note-nav .linkbtn { min-height: 44px; } }
+
+/* Small fixes from the 4a review: air above the question; Past writing beside the page title. */
+.write-band > div[aria-live] { margin-top: var(--s-4); }
+@media (min-width: 1200px) {
+  .pg-write main.page > h1 { grid-column: 1; grid-row: 1; }
+  .pg-write #history-open {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+}

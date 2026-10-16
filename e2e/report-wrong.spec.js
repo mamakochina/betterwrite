@@ -260,11 +260,12 @@ test("Free write: each note on my writing and each guided-fix hint has the butto
   await expect(notes.first().getByRole("button", { name: "Helpful", exact: true })).toBeHidden();
   await notes.first().getByRole("button", { name: "Rate this note" }).click();
   await expect(notes.first().getByRole("button", { name: "Helpful", exact: true })).toBeFocused();
-  await notes.nth(1).getByRole("button", { name: "Rate this note" }).click();
-
   await notes.first().locator(".fb").getByRole("button", { name: "Helpful", exact: true }).click();
   await expect(notes.first().getByRole("button", { name: "✓ Helpful" })).toBeVisible();
 
+  // One note at a time: open note 2 to rate it.
+  await notes.nth(1).locator(".note-toggle").click();
+  await notes.nth(1).getByRole("button", { name: "Rate this note" }).click();
   await notes.nth(1).locator(".fb").getByRole("button", { name: "Not helpful", exact: true }).click();
   await expect(notes.nth(1).getByRole("radio")).toHaveCount(3);
   await notes.nth(1).getByLabel("The coach got this wrong").check();
@@ -273,6 +274,7 @@ test("Free write: each note on my writing and each guided-fix hint has the butto
 
   // A guided-fix hint on the first note.
   const first = notes.first();
+  await first.locator(".note-toggle").click();
   await first.getByRole("button", { name: "Fix it step by step" }).click();
   await first.getByRole("button", { name: "Show hint 1 of 4" }).click();
   const hint = first.locator(".hint .fb");

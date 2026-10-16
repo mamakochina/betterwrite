@@ -299,8 +299,12 @@ test("while the check runs, the button says so and the wait line shows; then the
   await expect(page.locator("#submit")).toHaveText("Check my writing");
   await expect(page.locator("#submit")).toBeEnabled();
   await expect(page.locator("#wait-note")).toBeEmpty();
-  await expect(page.locator("#band")).toBeFocused();
-  await expect(page.locator("#band")).toBeInViewport();
+  // Wide screens: the band in the side panel has the keyboard. Stacked layouts: the strip above the paper.
+  const stacked = (page.viewportSize()?.width ?? 1280) < 1200;
+  const where = page.locator(stacked ? "#band-strip" : "#band");
+  await expect(where).toBeFocused();
+  await expect(where).toBeInViewport();
+  await expect(page.locator(stacked ? "#strip-meter .seg.on" : "#band-meter .seg.on")).toHaveCount(5); // solid B2
   await expectNoSideScroll(page);
 });
 
@@ -443,11 +447,31 @@ test("I fix the marked words in the box: Find in my text selects them, the caret
   await page.locator("#note-1 .find-btn").click();
   await expect(essay).toBeFocused();
   expect(await essay.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe("discuss about it");
-  // With the caret in marked words, the line under the box names the note.
-  await expect(page.locator("#mark-note")).toContainText("Note 1:");
-  await expect(page.locator("#mark-note")).toContainText("Discuss needs no about.");
-  await page.locator("#mark-note button").click();
-  await expect(page.locator("#note-1")).toBeFocused();
+  // With the caret in marked words, their note opens (one at a time) and the keyboard stays in the box.
+  await expect(page.locator("#note-1")).toHaveClass(/current/);
+  await expect(page.locator("#note-1 .note-toggle")).toHaveAttribute("aria-expanded", "true");
+  await expect(essay).toBeFocused();
+  // Tap mark 2: note 2 opens, note 1 becomes a one-line row, the Notes tab shows.
+  await page.locator("#tab-worked").click();
+  await essay.evaluate((el) => {
+    const at = el.value.indexOf("Government should act") + 3;
+    el.setSelectionRange(at, at);
+    el.dispatchEvent(new Event("click"));
+  });
+  await expect(page.locator("#note-2")).toHaveClass(/current/);
+  await expect(page.locator("#note-1")).not.toHaveClass(/current/);
+  await expect(page.locator("#note-body-1")).toBeHidden();
+  await expect(page.locator("#note-body-2")).toBeVisible();
+  await expect(page.locator("#tab-notes")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#note-pos")).toHaveText("Note 2 of 3");
+  // Previous and next move between the notes; a tap on a one-line row opens it.
+  await page.locator("#note-next").click();
+  await expect(page.locator("#note-3")).toHaveClass(/current/);
+  await expect(page.locator("#note-next")).toBeDisabled();
+  await page.locator("#note-prev").click();
+  await page.locator("#note-1 .note-toggle").click();
+  await expect(page.locator("#note-1")).toHaveClass(/current/);
+  await expect(page.locator("#note-prev")).toBeDisabled();
 
   // Fix it in place: the mark goes and the note says I changed it; the other marks keep their numbers.
   await page.locator("#note-1 .find-btn").click();
@@ -460,7 +484,7 @@ test("I fix the marked words in the box: Find in my text selects them, the caret
   await expect(essay).toHaveValue(MARKED_TEXT.replace("discuss about it", "discuss it"));
 
   // Pointing at a note lights up its words in the box.
-  await page.locator("#note-3").hover();
+  await page.locator("#note-3 .note-toggle").hover();
   await expect(page.locator('#backdrop mark[data-n="3"]')).toHaveClass(/focus/);
 });
 
@@ -470,6 +494,7 @@ test("a result with no issues says nothing is marked; strengths are optional", a
   await expect(page.locator("#marked-note")).toHaveText("No problems stood out in this text, so nothing is marked.");
   await expect(page.locator("#notes-part")).toBeHidden();
   await expect(page.locator("#worked-part")).toBeHidden();
+  await expect(page.locator("#result-tabs")).toBeHidden(); // nothing to show: no tabs at all
 });
 
 const PROGRESS = {
@@ -484,6 +509,8 @@ const PROGRESS = {
 test("what moved in my ledger, and New / Again on each note (fresh check only)", async ({ page }) => {
   await checkWriting(page, { ...MARKED_ANALYSIS, progress: PROGRESS });
   const moves = page.locator("#moves > li");
+  await expect(page.locator("#tab-notes")).toContainText("Notes 3");
+  await page.locator("#tab-ledger").click();
   await expect(page.locator("#moves-part")).toBeVisible();
   await expect(moves).toHaveCount(3);
   await expect(moves.nth(0)).toContainText("Moved up");
@@ -515,6 +542,7 @@ test("the mission goes with the check; the result says how each goal went", asyn
   await page.locator("#submit").click();
   await expect(page.locator("#band")).toHaveText("solid B2");
   expect(sent.mission).toEqual({ skillId: "c1-hedging", pattern: "missing_article", phraseId: 1 });
+  await page.locator("#tab-ledger").click();
   await expect(page.locator("#mission-report-title")).toHaveText("Your mission: 1 of 2 done");
   const rows = page.locator("#mission-report > li");
   await expect(rows.nth(0)).toContainText("Avoid: Articles (a, an, the) Not yet");
@@ -574,6 +602,7 @@ test("the notes are about the text that was checked, even if I type while I wait
 
 async function openFix(page) {
   await checkWriting(page, { ...MARKED_ANALYSIS, mistakes: [{ pattern: "subject_verb_agreement", sentence: "In my opinion remote work give people more freedom.", words: "give", fix: "gives" }] });
+  await page.locator("#note-3 .note-toggle").click();
   const fix = page.locator("#note-3 .guided-fix");
   await fix.locator("button", { hasText: "Fix it step by step" }).click();
   return fix;

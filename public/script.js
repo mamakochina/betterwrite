@@ -89,13 +89,113 @@ function orderNotes(issues, text) {
 
 const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Brings a note into view and puts the keyboard on it.
-function goToNote(n) {
-  const note = document.getElementById("note-" + n);
-  if (!note) return;
-  note.scrollIntoView({ block: "center", behavior: lessMotion() ? "auto" : "smooth" });
-  note.focus({ preventScroll: true });
+// ---- The band meter: three groups (B1, B2, C1) of low / solid / high, filled up to the band ----
+// It only draws the band word (aria-hidden); it is not a score. A band that is not in the list
+// hides the meter; the word is still shown.
+const BANDS = ["low B1", "solid B1", "high B1", "low B2", "solid B2", "high B2", "low C1", "solid C1", "high C1"];
+
+function drawMeter(el, band) {
+  const key = String(band || "").trim().replace(/\s+/g, " ").toLowerCase();
+  const at = BANDS.findIndex((name) => name.toLowerCase() === key);
+  el.replaceChildren();
+  el.hidden = at < 0;
+  if (at < 0) return;
+  ["B1", "B2", "C1"].forEach((level, g) => {
+    const group = document.createElement("span");
+    group.className = "band-group";
+    const segs = document.createElement("span");
+    segs.className = "band-segs";
+    for (let step = 0; step < 3; step++) {
+      const seg = document.createElement("i");
+      seg.className = g * 3 + step <= at ? "seg on" : "seg";
+      segs.append(seg);
+    }
+    const name = document.createElement("span");
+    name.className = "band-level";
+    name.textContent = level;
+    group.append(segs, name);
+    el.append(group);
+  });
 }
+
+// ---- The result's tabs: Notes N / What worked / Ledger. A tab with nothing in it is not there ----
+let resultTabs = [];
+
+function showTab(key) {
+  const picked = resultTabs.find((tab) => tab.key === key);
+  if (!picked) return;
+  for (const tab of resultTabs) {
+    tab.button.setAttribute("aria-selected", String(tab === picked));
+    tab.button.tabIndex = tab === picked ? 0 : -1;
+    tab.panel.hidden = tab !== picked;
+  }
+}
+
+// has = which tabs have something to show. The first one is picked.
+function setUpTabs(has) {
+  const defs = [
+    { key: "notes", label: "Notes", count: checkNotes.length, panel: "notes-part" },
+    { key: "worked", label: "What worked", count: 0, panel: "worked-part" },
+    { key: "ledger", label: "Ledger", count: 0, panel: "ledger-part" },
+  ].filter((def) => has[def.key]);
+  const bar = document.getElementById("result-tabs");
+  for (const id of ["notes-part", "worked-part", "ledger-part"]) document.getElementById(id).hidden = true;
+  resultTabs = defs.map((def) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "tab-" + def.key;
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-controls", def.panel);
+    button.append(def.label);
+    if (def.count) {
+      const count = document.createElement("span");
+      count.className = "tab-count";
+      count.textContent = def.count;
+      button.append(" ", count);
+    }
+    button.addEventListener("click", () => showTab(def.key));
+    button.addEventListener("keydown", (event) => {
+      const at = resultTabs.findIndex((tab) => tab.button === button);
+      const to = event.key === "ArrowRight" ? at + 1 : event.key === "ArrowLeft" ? at - 1 : -1;
+      if (to < 0 || to >= resultTabs.length) return;
+      event.preventDefault();
+      resultTabs[to].button.focus();
+      showTab(resultTabs[to].key);
+    });
+    return { key: def.key, button, panel: document.getElementById(def.panel) };
+  });
+  bar.replaceChildren(...resultTabs.map((tab) => tab.button));
+  bar.hidden = resultTabs.length === 0;
+  if (resultTabs.length) showTab(resultTabs[0].key);
+}
+
+// ---- One note at a time: the open note is in full, the others are one line each ----
+const notePrev = document.getElementById("note-prev");
+const noteNext = document.getElementById("note-next");
+const notePos = document.getElementById("note-pos");
+
+// Opens note n (and closes the others) and shows the Notes tab. scroll = bring it into view.
+function selectNote(n, scroll = true) {
+  if (n < 1 || n > checkNotes.length) return;
+  checkNotes.forEach((note, i) => {
+    const on = i + 1 === n;
+    note.li.classList.toggle("current", on);
+    note.toggle.setAttribute("aria-expanded", String(on));
+    note.body.hidden = !on;
+  });
+  notePos.textContent = "Note " + n + " of " + checkNotes.length;
+  notePrev.disabled = n === 1;
+  noteNext.disabled = n === checkNotes.length;
+  document.getElementById("note-nav").hidden = checkNotes.length < 2;
+  showTab("notes");
+  if (scroll) checkNotes[n - 1].li.scrollIntoView({ block: "nearest", behavior: lessMotion() ? "auto" : "smooth" });
+}
+
+function currentNoteNumber() {
+  return checkNotes.findIndex((note) => note.li.classList.contains("current")) + 1;
+}
+notePrev.addEventListener("click", () => selectNote(currentNoteNumber() - 1));
+noteNext.addEventListener("click", () => selectNote(currentNoteNumber() + 1));
 
 // ---- The check's marks live in my writing box, so I fix the words right there ----
 // checkNotes = the notes of the result on screen, numbered in the order of the checked text.
@@ -144,26 +244,14 @@ function findInText(note) {
   showMarkNote();
 }
 
-// When the caret is inside marked words, the line under the box says which note it is.
-const markNote = document.getElementById("mark-note");
-function showMarkNote() {
+// When the caret is inside marked words, their note opens (and the Notes tab shows). The
+// keyboard stays in the box. explicit = I clicked or moved the caret; while I type, the note
+// is only lit up, so typing never pulls me away from another tab.
+function showMarkNote(explicit = true) {
   const at = essayBox.selectionStart;
   const mark = placeCheckMarks(essayBox.value).find((m) => at >= m.start && at <= m.end);
   checkNotes.forEach((note) => note.li && note.li.classList.toggle("lit", Boolean(mark) && mark.note === note));
-  if (!mark) {
-    markNote.hidden = true;
-    return;
-  }
-  const { issue } = mark.note;
-  const see = document.createElement("button");
-  see.type = "button";
-  see.className = "linkbtn";
-  see.textContent = "See note " + mark.n;
-  see.addEventListener("click", () => goToNote(mark.n));
-  const label = document.createElement("strong");
-  label.textContent = "Note " + mark.n + ": " + patternLabel(issue.pattern) + ". ";
-  markNote.replaceChildren(label, issue.explanation + " ", see);
-  markNote.hidden = false;
+  if (mark && explicit === true) selectNote(mark.n);
 }
 
 // "Put it in my text" (guided fix): swaps my sentence in the box for the fixed one.
@@ -316,11 +404,28 @@ function drawNotes(notes, fixId, text, mistakes, progress) {
     num.className = "note-num";
     num.setAttribute("aria-hidden", "true");
     num.textContent = i + 1;
+    // The one-line row: a button in the heading, like "What to fix" on Today.
+    const head = document.createElement("h3");
+    head.className = "note-head";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "item-toggle note-toggle";
+    toggle.setAttribute("aria-controls", "note-body-" + (i + 1));
+    toggle.setAttribute("aria-expanded", "false");
     const title = document.createElement("strong");
     title.className = "note-title";
     title.textContent = patternLabel(issue.pattern);
     const tag = noteTag(issue.pattern, progress);
     if (tag) title.append(" ", tag);
+    toggle.append(title);
+    toggle.addEventListener("click", () => selectNote(i + 1));
+    head.append(toggle);
+    const body = document.createElement("div");
+    body.className = "note-body";
+    body.id = "note-body-" + (i + 1);
+    body.hidden = true;
+    note.toggle = toggle;
+    note.body = body;
     const quote = document.createElement("p");
     quote.className = "note-quote";
     const words = document.createElement("span");
@@ -341,15 +446,16 @@ function drawNotes(notes, fixId, text, mistakes, progress) {
     note.changedLine = changed;
     const why = document.createElement("p");
     why.textContent = issue.explanation;
-    li.append(num, title, quote, changed, why);
+    body.append(quote, changed, why);
+    li.append(num, head, body);
     // Only the top 2 issues (most important first, from the AI) get a guided fix, and only if
     // we found the full sentence. It comes before the votes: it is the note's one real action.
     if (note.index < 2 && issue.sentence) {
-      li.append(guidedFixFor(issue, fixId, { rightWords: rightWordsFor(issue, mistakes), putInText }));
+      body.append(guidedFixFor(issue, fixId, { rightWords: rightWordsFor(issue, mistakes), putInText }));
     }
     // "Helpful" / "Not helpful" (report-wrong.js), last and quiet: the browser sends what it
     // showed, Free write saves nothing.
-    feedbackButtons(li, { where: "free_write_issue", issue, text }, { folded: "Rate this note" });
+    feedbackButtons(body, { where: "free_write_issue", issue, text }, { folded: "Rate this note" });
     // Pointing at a note lights up its words in the box.
     const light = (on) => {
       const mark = markOf(i + 1);
@@ -361,7 +467,6 @@ function drawNotes(notes, fixId, text, mistakes, progress) {
     li.addEventListener("focusout", () => light(false));
     list.append(li);
   });
-  document.getElementById("notes-part").hidden = notes.length === 0;
 }
 
 // text = the writing that was checked (the box may have changed since).
@@ -394,6 +499,10 @@ function showResult(analysis, text, heading = "") {
   drawBackdrop();
   showFirstMark();
   drawNextStep(notes);
+  drawMeter(document.getElementById("band-meter"), analysis.band);
+  drawMeter(document.getElementById("strip-meter"), analysis.band);
+  document.getElementById("strip-band").textContent = analysis.band;
+  document.getElementById("band-strip").hidden = false;
 
   // Nothing marked in the box: say why, so an unmarked box is not a mystery.
   const markedNote = document.getElementById("marked-note");
@@ -408,7 +517,13 @@ function showResult(analysis, text, heading = "") {
     li.textContent = s;
     return li;
   }));
-  document.getElementById("worked-part").hidden = analysis.strengths.length === 0;
+
+  setUpTabs({
+    notes: notes.length > 0,
+    worked: analysis.strengths.length > 0,
+    ledger: !document.getElementById("mission-part").hidden || !document.getElementById("moves-part").hidden,
+  });
+  selectNote(1, false);
 
   resultBox.hidden = false;
 }
@@ -452,6 +567,7 @@ submitButton.addEventListener("click", async function () {
   submitButton.disabled = true;
   submitButton.textContent = "Checking your writing…";
   resultBox.hidden = true;
+  document.getElementById("band-strip").hidden = true;
   showMessage("");
   waitNote.textContent = "This can take up to a minute.";
 
@@ -487,11 +603,18 @@ submitButton.addEventListener("click", async function () {
   }
 });
 
-// After a long wait the result can be below the screen (phones), so bring it into view
-// (a jump instead of a glide when the system asks for less motion) and move the keyboard
-// to its heading, so a screen reader starts reading there.
+// After a check the page does not jump on a wide screen: the side panel scrolls to its top and
+// the keyboard moves to the band, so a screen reader starts reading there. Under 1200px the
+// result is below the writing card, so the page scrolls to the band strip above the paper (a
+// jump instead of a glide when the system asks for less motion) and the strip takes the keyboard.
 function showResultInView() {
-  resultBox.scrollIntoView({ block: "start", behavior: lessMotion() ? "auto" : "smooth" });
+  if (window.matchMedia("(max-width: 1199px)").matches) {
+    const strip = document.getElementById("band-strip");
+    strip.scrollIntoView({ block: "start", behavior: lessMotion() ? "auto" : "smooth" });
+    strip.focus({ preventScroll: true });
+    return;
+  }
+  document.querySelector(".write-side").scrollTop = 0;
   document.getElementById("band").focus({ preventScroll: true });
 }
 
@@ -562,7 +685,7 @@ function onTypingForWarnings() {
   clearTimeout(pauseTimer);
   tipIssues = [];
   drawBackdrop();
-  showMarkNote();
+  showMarkNote(false);
   showNotes([]);
   if (warningsToggle.checked) pauseTimer = setTimeout(runChecks, PAUSE_MS);
 }
@@ -571,8 +694,8 @@ essayBox.addEventListener("input", onTypingForWarnings);
 essayBox.addEventListener("scroll", function () {
   backdrop.scrollTop = essayBox.scrollTop;
 });
-// Clicking into marked words, or moving the caret with the keys, shows their note under the box.
-essayBox.addEventListener("click", showMarkNote);
+// Clicking into marked words, or moving the caret with the keys, opens their note.
+essayBox.addEventListener("click", () => showMarkNote());
 essayBox.addEventListener("keyup", (event) => {
   if (event.key.startsWith("Arrow") || event.key === "Home" || event.key === "End") showMarkNote();
 });
