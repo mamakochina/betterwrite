@@ -928,7 +928,8 @@ input[type="radio"] {
   transform: rotate(45deg);
   transition: transform 0.15s;
 }
-.row[open] > summary::after { transform: rotate(-135deg); }
+.row[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
+@media (prefers-reduced-motion: reduce) { .row > summary::after { transition: none; } }
 .row > :not(summary) { padding: 0 var(--s-4) var(--s-4); }
 .row .row-meta { color: var(--pencil); font-size: var(--fs-small); font-weight: 400; }
 
