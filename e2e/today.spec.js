@@ -67,6 +67,12 @@ async function setUp(page, answer) {
 }
 
 // On phones "Different topic" and "My own topic" sit behind one "Change topic" button.
+// Revise by tapping the far end of the last line of my checked text (the text may start with an underline).
+async function reviseByTap(page) {
+  const box = await page.locator("#annotated").boundingBox();
+  await page.locator("#annotated").click({ position: { x: box.width - 6, y: box.height - 6 } });
+}
+
 async function openTopicMenu(page) {
   const menu = page.getByRole("button", { name: "Change topic" });
   if (await menu.isVisible() && (await menu.getAttribute("aria-expanded")) === "false") await menu.click();
@@ -164,7 +170,7 @@ test("while the check runs, a calm line says how long it takes, and it goes away
   await expect(page.locator("#message")).toHaveText("");
 });
 
-test("not yet: a tap in my checked text starts revising, no 'Revise my sentence' needed; a tap on an underline does not", async ({ page }) => {
+test("not yet: a tap in my checked text starts revising (no button); Enter does too; a tap on an underline does not", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: false }));
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
@@ -177,15 +183,23 @@ test("not yet: a tap in my checked text starts revising, no 'Revise my sentence'
   await expect(page.locator("#draft")).toBeHidden();
 
   // A tap on the plain words brings my text back in the box, focused, with the Check button.
-  // (The text starts with an underline, so tap at the far end of the last line.)
-  const box = await page.locator("#annotated").boundingBox();
-  await page.locator("#annotated").click({ position: { x: box.width - 6, y: box.height - 6 } });
+  await reviseByTap(page);
   await expect(page.locator("#draft")).toBeVisible();
   await expect(page.locator("#draft")).toBeFocused();
   await expect(page.locator("#draft")).toHaveValue(TEXT);
   await expect(page.locator("#check")).toBeVisible();
   await expect(page.locator("#revise")).toHaveCount(0);
   await expect(page.locator("#annotated")).not.toHaveClass(/can-edit/);
+
+  // The keyboard: check again, then Tab to my text and press Enter.
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(page.locator("#annotated")).toHaveAttribute("role", "button");
+  await expect(page.locator("#annotated")).toHaveAttribute("aria-label", /Press Enter to edit it/);
+  await page.locator("#annotated").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#draft")).toBeFocused();
+  await expect(page.locator("#annotated")).not.toHaveAttribute("tabindex", /.*/);
 });
 
 test("not yet: one What to fix list, points met, highlights, then revise my own text", async ({ page }) => {
@@ -277,9 +291,10 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   // Revise: my text comes back to edit, and the next check keeps the same task and topic.
   // The fix list stays under the writing box, short: same items, no buttons.
   const names = (await page.locator(".group-fix .item h3").allTextContents()).map((n) => n.replace(/(Needed to pass|Good to fix)$/, ""));
-  // "Revise my sentence" sits in the writing card's foot, next to the word count.
-  await expect(page.locator(".composer-foot #revise")).toBeVisible();
-  await page.getByRole("button", { name: "Revise my sentence" }).click();
+  // A quiet line in the writing card's foot says how to revise: there is no button.
+  await expect(page.locator(".composer-foot #revise")).toHaveText("Tap your sentence to fix it.");
+  await expect(page.getByRole("button", { name: "Revise my sentence" })).toHaveCount(0);
+  await reviseByTap(page);
   await expect(page.locator("#draft")).toHaveValue(TEXT);
   await expect(page.locator(".verdict-box")).toHaveCount(0);
   await expect(page.locator(".revise-fixes .label")).toHaveText("Fix these while you revise");
@@ -325,7 +340,7 @@ test("keyboard and screen reader: the verdict is announced short, and each under
   await expect(second).toBeFocused();
 
   // Revise clears the line, so it does not stay behind.
-  await page.getByRole("button", { name: "Revise my sentence" }).click();
+  await reviseByTap(page);
   await expect(page.locator("#announce")).toHaveText("");
 });
 
@@ -485,7 +500,7 @@ test("hint ladder: one rung at a time under the first item, and the try counter"
   await expectNoSideScroll(page);
 
   // Revising shows which try I am writing, and keeps the hints I got next to the writing box.
-  await page.getByRole("button", { name: "Revise my sentence" }).click();
+  await reviseByTap(page);
   await expect(page.locator("#count")).toContainText("Try 2 of 3");
   await expect(page.locator(".revise-fixes .hints li")).toHaveCount(4);
   await expect(page.locator(".revise-fixes .hint-label").first()).toHaveText("Hint 1 of 4: Locate");

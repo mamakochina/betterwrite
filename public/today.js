@@ -1094,11 +1094,14 @@ function drawChanges(changes, tryNumber) {
   return box;
 }
 
-// "Revise my ..." lives in the writing card's foot only while a "not yet" check is on screen.
+// The "Tap your ... to fix it." line lives in the writing card's foot only while a "not yet" check is on screen.
 function removeRevise() {
   const old = document.getElementById("revise");
   if (old) old.remove();
   annotated.classList.remove("can-edit");
+  annotated.removeAttribute("tabindex");
+  annotated.removeAttribute("role");
+  annotated.removeAttribute("aria-label");
 }
 
 // Start revising: my text comes back in the box, with the caret at `at` (the end by default).
@@ -1109,8 +1112,7 @@ function startRevising(at = draft.value.length) {
 }
 
 // A tap or click in my checked text (not on an underline) starts revising right there, with the
-// caret where I tapped, so I do not need "Revise my ..." first. Only while "Revise my ..." is on
-// screen, that is after a "not yet" with a try left.
+// caret where I tapped. Only after a "not yet" with a try left.
 annotated.addEventListener("click", (event) => {
   if (!annotated.classList.contains("can-edit")) return;
   if (event.target.closest("mark[data-n]")) return;
@@ -1123,6 +1125,13 @@ annotated.addEventListener("click", (event) => {
     at = Math.min(range.toString().length, draft.value.length);
   }
   startRevising(at);
+});
+// The keyboard: Enter or Space on my text (not on an underline inside it) starts revising.
+annotated.addEventListener("keydown", (event) => {
+  if (event.target !== annotated || !annotated.classList.contains("can-edit")) return;
+  if (event.key !== "Enter" && event.key !== " ") return;
+  event.preventDefault();
+  startRevising();
 });
 
 // The feedback under the composer.
@@ -1172,7 +1181,7 @@ function drawFeedback(check, previous = null) {
     ...blocking.map((t) => ({ key: "s-" + t.id, name: t.title, met: false, quote: "", why: "", fix: t.howToFix, example: "" })),
   ].map((item) => ({ ...item, needed: true }));
   const fixList = [...toFix, ...others.map((item) => ({ ...item, needed: false }))].map((item, i) => ({ ...item, n: i + 1 }));
-  // Kept for "Revise my ...": only when another try follows.
+  // Kept for while I revise: only when another try follows.
   fixesToRevise = check.passed || lastTry ? [] : fixList;
 
   // Before the fix list: what I changed since my last try, and what I did well.
@@ -1236,11 +1245,15 @@ function drawFeedback(check, previous = null) {
     const offer = drawFixOffer();
     if (offer) feedback.append(offer);
   } else {
-    // "Revise my ..." sits in the writing card's foot, where "Check" was, next to my text.
-    const revise = button("Revise my " + word, "btn", () => startRevising());
+    // No button: a tap in my text, or Enter on it with the keyboard, starts revising. A quiet
+    // line in the writing card's foot says so.
+    const revise = make("span", "revise-hint", "Tap your " + word + " to fix it.");
     revise.id = "revise";
     el("check").after(revise);
-    annotated.classList.add("can-edit"); // a tap in my text does the same
+    annotated.classList.add("can-edit");
+    annotated.tabIndex = 0;
+    annotated.setAttribute("role", "button");
+    annotated.setAttribute("aria-label", "Your " + word + ". Press Enter to edit it.");
     const buttons = [];
     const status = make("p", "reveal-status");
     status.setAttribute("role", "status");
