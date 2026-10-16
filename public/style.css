@@ -345,12 +345,12 @@ ul {
   position: absolute;
   z-index: -1;
   /* no left or top: it starts where the text starts, centred on the line */
-  /* The ink of the "B" is about 0.57em wide, starting 0.1em into its box, and 0.7em tall: the stroke
-     is 1.15x that width, centred on it, and covers its lower half. */
-  margin-left: 0.07em;
-  width: 0.66em;
-  height: 0.44em;
-  border-radius: 2px 3px 2px 4px;
+  /* The ink of the "B" is about 0.57em wide, starting 0.1em into its box, 0.7em tall. The band is 1.5x that
+     width, centred on it, from 40% of the letter's height to a little under the baseline. */
+  margin-left: -0.045em;
+  width: 0.86em;
+  height: 0.5em;
+  border-radius: 3px;
   background: var(--logo-stroke, var(--y-hl));
   transform: translateY(0.18em);
 }
