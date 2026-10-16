@@ -3973,3 +3973,7 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
   flex: 0 0 100%;
 }
 .skill .chip-status { order: 6; margin: calc(-1 * var(--s-2)) 0 0; }
+
+/* After a "not yet" a tap in my checked text starts revising (today.js), so show the text cursor. */
+.annotated.can-edit { cursor: text; }
+.annotated.can-edit mark[data-n] { cursor: pointer; }

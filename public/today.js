@@ -1098,7 +1098,32 @@ function drawChanges(changes, tryNumber) {
 function removeRevise() {
   const old = document.getElementById("revise");
   if (old) old.remove();
+  annotated.classList.remove("can-edit");
 }
+
+// Start revising: my text comes back in the box, with the caret at `at` (the end by default).
+function startRevising(at = draft.value.length) {
+  showWriting();
+  draft.focus();
+  draft.setSelectionRange(at, at);
+}
+
+// A tap or click in my checked text (not on an underline) starts revising right there, with the
+// caret where I tapped, so I do not need "Revise my ..." first. Only while "Revise my ..." is on
+// screen, that is after a "not yet" with a try left.
+annotated.addEventListener("click", (event) => {
+  if (!annotated.classList.contains("can-edit")) return;
+  if (event.target.closest("mark[data-n]")) return;
+  const selection = window.getSelection();
+  let at = draft.value.length;
+  if (selection && selection.rangeCount > 0 && annotated.contains(selection.anchorNode)) {
+    const range = document.createRange();
+    range.selectNodeContents(annotated);
+    range.setEnd(selection.anchorNode, selection.anchorOffset);
+    at = Math.min(range.toString().length, draft.value.length);
+  }
+  startRevising(at);
+});
 
 // The feedback under the composer.
 // check = { passed, result, wordNote, secure, triesLeft, hintItem, c1Available }.
@@ -1212,13 +1237,10 @@ function drawFeedback(check, previous = null) {
     if (offer) feedback.append(offer);
   } else {
     // "Revise my ..." sits in the writing card's foot, where "Check" was, next to my text.
-    const revise = button("Revise my " + word, "btn", () => {
-      showWriting();
-      draft.focus();
-      draft.setSelectionRange(draft.value.length, draft.value.length);
-    });
+    const revise = button("Revise my " + word, "btn", () => startRevising());
     revise.id = "revise";
     el("check").after(revise);
+    annotated.classList.add("can-edit"); // a tap in my text does the same
     const buttons = [];
     const status = make("p", "reveal-status");
     status.setAttribute("role", "status");

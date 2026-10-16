@@ -164,6 +164,30 @@ test("while the check runs, a calm line says how long it takes, and it goes away
   await expect(page.locator("#message")).toHaveText("");
 });
 
+test("not yet: a tap in my checked text starts revising, no 'Revise my sentence' needed; a tap on an underline does not", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(page.locator("#annotated")).toHaveClass(/can-edit/);
+
+  // An underline opens its item; it does not start revising.
+  await page.locator("#annotated mark.bad").click();
+  await expect(page.locator("#draft")).toBeHidden();
+
+  // A tap on the plain words brings my text back in the box, focused, with the Check button.
+  // (The text starts with an underline, so tap at the far end of the last line.)
+  const box = await page.locator("#annotated").boundingBox();
+  await page.locator("#annotated").click({ position: { x: box.width - 6, y: box.height - 6 } });
+  await expect(page.locator("#draft")).toBeVisible();
+  await expect(page.locator("#draft")).toBeFocused();
+  await expect(page.locator("#draft")).toHaveValue(TEXT);
+  await expect(page.locator("#check")).toBeVisible();
+  await expect(page.locator("#revise")).toHaveCount(0);
+  await expect(page.locator("#annotated")).not.toHaveClass(/can-edit/);
+});
+
 test("not yet: one What to fix list, points met, highlights, then revise my own text", async ({ page }) => {
   const sent = await setUp(page, checkAnswer({ passed: false }));
   await page.goto("/");
