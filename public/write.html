@@ -28,15 +28,18 @@
   </header>
   <main class="col page">
     <h1>Free write</h1>
+    <!-- Past writing: a native popover (no open or close code). Hidden until there is some. -->
+    <button type="button" class="linkbtn" id="history-open" popovertarget="history" hidden>Past writing</button>
     <p class="lead">Write about anything, up to 1000 words. Then check your writing against C1.</p>
     <p class="budget-note" id="budget-note" role="status" hidden></p>
 
-    <!-- Before you write: a topic, a question and ideas to get me thinking, the plan of a C1
-         paragraph and words for the topic. Filled by before-write.js. -->
-    <section class="before" id="before" aria-labelledby="before-title">
-      <h2 id="before-title">Before you write</h2>
+    <!-- My writing and its result: the right column on wide screens. -->
+    <div class="write-main">
 
-      <div class="before-part">
+    <!-- The composer: the same writing card as on the Today page. -->
+    <div class="composer">
+      <!-- The blue band: today's topic and the question to answer (before-write.js fills it). -->
+      <div class="write-band">
         <p class="label">Your topic (for ideas only)</p>
         <p class="before-topic" id="fw-topic"></p>
         <div class="task-tools">
@@ -48,55 +51,27 @@
           <button class="btn quiet" type="submit">Use this topic</button>
         </form>
         <p class="chip-status" id="fw-topic-status" role="status"></p>
+        <div aria-live="polite">
+          <p class="label">A question to answer</p>
+          <p class="before-question" id="fw-question"></p>
+          <p class="chip-status" id="fw-ideas-status" role="status"></p>
+        </div>
       </div>
-
-      <div class="before-part" aria-live="polite">
-        <p class="label">A question to answer</p>
-        <p class="before-question" id="fw-question"></p>
-        <p class="chip-status" id="fw-ideas-status" role="status"></p>
+      <!-- Three small buttons that open their fold in the side panel (before-write.js). -->
+      <div class="help-btns" role="group" aria-label="Help for this text">
+        <button type="button" class="help-btn" data-fold="fw-plan-more">Plan</button>
+        <button type="button" class="help-btn" data-fold="fw-help">Ideas</button>
+        <button type="button" class="help-btn" data-fold="fw-words-more">Words</button>
       </div>
-
-      <!-- The plan: what a developed C1 paragraph needs, step by step, with how much to write.
-           Not inside the help below, so it is never hidden two folds deep. Folded on every screen,
-           so the page opens on the topic, the question and my writing box.
-           "Check my plan" under the writing checks a draft against these steps. -->
-      <div class="before-part" id="fw-plan-part">
-        <details class="more" id="fw-plan-more">
-          <summary>Plan a C1 paragraph</summary>
-          <p class="small plan-words" id="fw-plan-words"></p>
-          <ol class="before-plan" id="fw-plan"></ol>
-        </details>
-      </div>
-
-      <!-- The rest of the help: folded on every screen, one tap away. -->
-      <details class="more before-help" id="fw-help">
-        <summary>Ideas, skills and words for this topic</summary>
-
-      <div class="before-part" id="fw-ideas-part">
-        <p class="label">Ideas to get you thinking</p>
-        <ul class="before-ideas" id="fw-ideas"></ul>
-      </div>
-
-      <!-- My newest skills from Today, each with where it fits on this topic. -->
-      <div class="before-part" id="fw-skills-part" hidden>
-        <p class="label">Skills from Today to use on this topic</p>
-        <ul class="before-skills" id="fw-skills"></ul>
-      </div>
-
-      <div class="before-part">
-        <p class="label">Words for this topic</p>
-        <ul class="word-list" id="fw-words" aria-label="Words for this topic"></ul>
-        <p class="chip-status" id="fw-words-status" role="status"></p>
-      </div>
-
-      </details>
-    </section>
-
-    <!-- My writing and its result: the right column on wide screens. -->
-    <div class="write-main">
-
-    <!-- The composer: the same writing card as on the Today page. -->
-    <div class="composer">
+      <!-- My mission for this text (mission.js picks it, before-write.js draws it): one row of
+           three chips, a skill from Today to show, a habit from My ledger to avoid, a phrase from
+           my word bank to try. A tap on a chip shows its detail. The goals go with the check and
+           the result says how each went (script.js). -->
+      <section class="mission" id="mission" aria-labelledby="mission-title" hidden>
+        <h2 class="mission-title" id="mission-title">Your mission for this text</h2>
+        <ul class="mission-list" id="mission-list"></ul>
+        <p class="mission-detail" id="mission-detail" role="status" hidden></p>
+      </section>
       <label class="composer-label" for="essay">Your writing</label>
       <div class="editor">
         <div id="backdrop" aria-hidden="true"></div>
@@ -106,13 +81,6 @@
       <p class="mark-note" id="mark-note" role="status" hidden></p>
       <p id="warning-notes"></p>
       <p class="quiet-note draft-note" id="draft-note" hidden>Your draft is back.</p>
-      <!-- My mission for this text (mission.js picks it, before-write.js draws it): a skill
-           from Today to show, a habit from My ledger to avoid, a phrase from my word bank to
-           try. It goes with the check, and the result says how each goal went (script.js). -->
-      <section class="mission" id="mission" aria-labelledby="mission-title" hidden>
-        <h2 class="mission-title" id="mission-title">Your mission for this text</h2>
-        <ul class="mission-list" id="mission-list"></ul>
-      </section>
       <!-- Quick tips belong to the writing, so the switch sits in the card, under the paper. -->
       <label class="toggle">
         <input type="checkbox" id="warnings-toggle"> Show quick tips as I write (blue dotted underlines, no AI)
@@ -137,63 +105,103 @@
       <p id="message" role="status"></p>
     </div>
 
-    <!-- "Check my plan" (plan-check.js): each step of the plan, done, too thin or missing in my
-         draft, with my words and what to add. A quick look before the full check. -->
-    <section class="plan-result" id="plan-result" hidden aria-labelledby="plan-result-title" tabindex="-1">
-      <h3 class="label" id="plan-result-title">Your plan check</h3>
-      <p class="plan-lead" id="plan-lead"></p>
-      <ol class="plan-steps" id="plan-steps"></ol>
-      <p class="quiet-note" id="plan-reused" hidden>You already checked the plan of this exact text, so here is that result again.</p>
-    </section>
+    </div>
 
-    <!-- The result (script.js, showResult): the band, what worked, then the notes in the order
-         they come in my text. The numbered marks are drawn on my writing box above (#backdrop),
-         so I fix my words right there. -->
-    <section id="result" hidden aria-labelledby="band">
-      <div class="verdict-box band-box">
-        <p id="result-from" class="small result-from" hidden></p>
-        <!-- tabindex="-1": the page moves the keyboard here when the result arrives. -->
-        <h2 id="band" class="verdict-word" tabindex="-1"></h2>
-        <p id="band-evidence"></p>
-        <p id="target-feedback" class="small" hidden></p>
-        <!-- What to do next, when there are marks to fix (script.js, drawNextStep). -->
-        <p id="next-step" class="next-step" hidden></p>
-        <p id="reused-note" class="quiet-note" hidden>You already checked this exact text, so here is that result again. No new check was used.</p>
-      </div>
+    <!-- The side panel: sticky beside the writing from 1200px. Before a check it holds the help;
+         after one, the result and the plan check come first, so the notes sit next to the marks. -->
+    <aside class="write-side" aria-label="Help and results">
+      <!-- "Check my plan" (plan-check.js): each step of the plan, done, too thin or missing in my
+           draft, with my words and what to add. A quick look before the full check. -->
+      <section class="plan-result" id="plan-result" hidden aria-labelledby="plan-result-title" tabindex="-1">
+        <h3 class="label" id="plan-result-title">Your plan check</h3>
+        <p class="plan-lead" id="plan-lead"></p>
+        <ol class="plan-steps" id="plan-steps"></ol>
+        <p class="quiet-note" id="plan-reused" hidden>You already checked the plan of this exact text, so here is that result again.</p>
+      </section>
 
-      <p id="marked-note" class="quiet-note" hidden></p>
+      <!-- The result (script.js, showResult): the band, what worked, then the notes in the order
+           they come in my text. The numbered marks are drawn on my writing box above (#backdrop),
+           so I fix my words right there. -->
+      <section id="result" hidden aria-labelledby="band">
+        <div class="verdict-box band-box">
+          <p id="result-from" class="small result-from" hidden></p>
+          <!-- tabindex="-1": the page moves the keyboard here when the result arrives. -->
+          <h2 id="band" class="verdict-word" tabindex="-1"></h2>
+          <p id="band-evidence"></p>
+          <p id="target-feedback" class="small" hidden></p>
+          <!-- What to do next, when there are marks to fix (script.js, drawNextStep). -->
+          <p id="next-step" class="next-step" hidden></p>
+          <p id="reused-note" class="quiet-note" hidden>You already checked this exact text, so here is that result again. No new check was used.</p>
+        </div>
 
-      <!-- How this text did on its mission (script.js, drawMissionReport). Fresh checks only. -->
-      <div class="moves mission-report" id="mission-part" hidden>
-        <h3 class="label" id="mission-report-title">Your mission</h3>
-        <ul id="mission-report" class="moves-list"></ul>
-      </div>
+        <p id="marked-note" class="quiet-note" hidden></p>
 
-      <!-- What this text changed in My ledger (script.js, drawMoves). Only after a fresh check:
-           a reused or past result saved nothing new. -->
-      <div class="moves" id="moves-part" hidden>
-        <h3 class="label">What moved in your ledger</h3>
-        <ul id="moves" class="moves-list"></ul>
-      </div>
+        <!-- How this text did on its mission (script.js, drawMissionReport). Fresh checks only. -->
+        <div class="moves mission-report" id="mission-part" hidden>
+          <h3 class="label" id="mission-report-title">Your mission</h3>
+          <ul id="mission-report" class="moves-list"></ul>
+        </div>
 
-      <!-- What worked comes first, so the check opens on what is right before the notes. -->
-      <div class="worked" id="worked-part" hidden>
-        <h3 class="label">What worked</h3>
-        <ul id="strengths" class="worked-list"></ul>
-      </div>
+        <!-- What this text changed in My ledger (script.js, drawMoves). Only after a fresh check:
+             a reused or past result saved nothing new. -->
+        <div class="moves" id="moves-part" hidden>
+          <h3 class="label">What moved in your ledger</h3>
+          <ul id="moves" class="moves-list"></ul>
+        </div>
 
-      <div class="notes" id="notes-part" hidden>
-        <h3 class="label">Notes on your writing</h3>
-        <p class="quiet-note notes-lead">The numbers match the marks in your writing box. You can fix your words there.</p>
-        <ol id="issues" class="notes-list"></ol>
-      </div>
+        <!-- What worked comes first, so the check opens on what is right before the notes. -->
+        <div class="worked" id="worked-part" hidden>
+          <h3 class="label">What worked</h3>
+          <ul id="strengths" class="worked-list"></ul>
+        </div>
 
-      <p class="quiet-note" id="ledger-note">The mistakes in this text are saved in <a href="ledger.html">My ledger</a>.</p>
-    </section>
+        <div class="notes" id="notes-part" hidden>
+          <h3 class="label">Notes on your writing</h3>
+          <p class="quiet-note notes-lead">The numbers match the marks in your writing box. You can fix your words there.</p>
+          <ol id="issues" class="notes-list"></ol>
+        </div>
+
+        <p class="quiet-note" id="ledger-note">The mistakes in this text are saved in <a href="ledger.html">My ledger</a>.</p>
+      </section>
+
+      <!-- Before you write: the plan of a C1 paragraph, ideas and skills, words for the topic.
+           Filled by before-write.js. Folded; the buttons Plan / Ideas / Words open them. -->
+      <section class="before" id="before" aria-labelledby="before-title">
+        <h2 id="before-title">Before you write</h2>
+        <div class="before-part" id="fw-plan-part">
+          <details class="more" id="fw-plan-more">
+            <summary>Plan a C1 paragraph</summary>
+            <p class="small plan-words" id="fw-plan-words"></p>
+            <ol class="before-plan" id="fw-plan"></ol>
+          </details>
+        </div>
+
+        <details class="more before-help" id="fw-help">
+          <summary>Ideas and skills for this topic</summary>
+          <div class="before-part" id="fw-ideas-part">
+            <p class="label">Ideas to get you thinking</p>
+            <ul class="before-ideas" id="fw-ideas"></ul>
+          </div>
+          <!-- My newest skills from Today, each with where it fits on this topic. -->
+          <div class="before-part" id="fw-skills-part" hidden>
+            <p class="label">Skills from Today to use on this topic</p>
+            <ul class="before-skills" id="fw-skills"></ul>
+          </div>
+        </details>
+
+        <details class="more before-help" id="fw-words-more">
+          <summary>Words for this topic</summary>
+          <div class="before-part">
+            <ul class="word-list" id="fw-words" aria-label="Words for this topic"></ul>
+            <p class="chip-status" id="fw-words-status" role="status"></p>
+          </div>
+        </details>
+      </section>
+    </aside>
 
     <!-- My past Free write checks (script.js, loadHistory). Open = the text goes back in the
          writing box with its marks and notes. -->
-    <section class="history" id="history" aria-labelledby="history-title" hidden>
+    <section class="history" id="history" popover aria-labelledby="history-title">
       <h3 class="label" id="history-title">Your past writing</h3>
       <ol class="history-list" id="history-list"></ol>
       <button type="button" class="linkbtn" id="history-more" hidden></button>
@@ -203,7 +211,6 @@
     <!-- A band check any time: the C1 level check (one essay on a new question). It sits after
          the writing, so the writing box is near the top of the page. -->
     <p class="band-check"><a class="linkbtn" id="band-check" href="level.html">Not sure of your level? Take the C1 level check (one essay)</a></p>
-    </div>
   </main>
 
   <script src="ledger-order.js"></script>

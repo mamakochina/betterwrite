@@ -1262,20 +1262,17 @@ input[type="radio"] {
   .history { padding: 16px 18px; }
 }
 
-/* Before you write (Free write): one card, its parts separated by rules.
-   The question is the one marked line: it is what the paragraph should answer. */
-main.page > section.before {
+/* Before you write (Free write): the side panel's help card. Its parts are folds separated by
+   rules. The topic and the question are not here: they are the blue band of the writing card. */
+.pg-write .before {
   padding: 0;
   overflow: hidden;
 }
-.before h2 { margin: 0; padding: 20px 24px 4px; background: var(--b-tint); font-size: 20px; }
+.before h2 { margin: 0; padding: 16px 24px 4px; font-size: var(--fs-h3); }
 .before > .before-part { padding-inline: 24px; }
-.before > .before-part:nth-of-type(1),
-.before > .before-part:nth-of-type(2) { background: var(--b-tint); border-top: 0; }
-.before > .before-part:nth-of-type(2) { border-bottom: 1px solid color-mix(in srgb, var(--b-hl) 45%, transparent); }
-.before > .before-part:last-child { padding-bottom: 20px; }
+.before > .before-part:last-child { padding-bottom: 12px; }
 @media (max-width: 560px) {
-  .before h2 { padding: 18px 18px 4px; }
+  .before h2 { padding: 14px 18px 4px; }
   .before > .before-part { padding-inline: 18px; }
 }
 /* The folded help ("Ideas, skills and words for this topic"): its parts keep the card's
@@ -1283,10 +1280,10 @@ main.page > section.before {
 .before details.before-help { margin: 0; border-top: 1px solid var(--rule); padding: 14px 24px 0; }
 .before details.more > summary { background: none; box-shadow: none; padding: 4px 0; }
 .before details.more > summary:hover { box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
-.before details.before-help:not([open]) { padding-bottom: 20px; }
+.before details.before-help:not([open]) { padding-bottom: 12px; }
 .before-help > .before-part { padding-inline: 0; }
 .before-help > .before-part:first-of-type { border-top: 0; padding-top: 14px; }
-.before-help > .before-part:last-child { padding-bottom: 20px; }
+.before-help > .before-part:last-child { padding-bottom: 16px; }
 @media (max-width: 560px) {
   .before details.before-help { padding-inline: 18px; }
 }
@@ -1294,9 +1291,7 @@ main.page > section.before {
 @media (max-width: 560px) {
   .pg-write main.page { gap: 12px; padding-top: 10px; }
   .pg-write main.page > h1 { margin-top: 0; }
-  .before h2 { padding: 14px 18px 0; font-size: 19px; }
-  .before > .before-part:nth-of-type(1) { padding-top: 4px; padding-bottom: 8px; }
-  .before > .before-part:nth-of-type(2) { padding-block: 8px; }
+  .before h2 { padding: 12px 18px 0; font-size: 17px; }
   .before-topic { font-size: 19px; margin-bottom: 8px; }
   .before-question { font-size: 18px; margin-bottom: 0; padding: 12px 14px; }
   .before details.before-help { padding-top: 0; }
@@ -1311,25 +1306,122 @@ main.page > section.before {
 /* My writing and its result, under "Before you write" (beside it on wide screens). */
 .write-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
-/* Wide screens (1200px and up): "Before you write" is a column on the left, open; my writing
-   and its result are the right column. before-write.js opens the help at the same width.
-   The column scrolls with the page: no scroll box of its own, so no plan step is ever cut
-   off, and the result sits straight under my writing. */
+/* Wide screens (1200px and up): my writing card is the left column, the side panel (the help
+   before a check; the result and the plan check after one) is the right column. The panel is
+   sticky and scrolls inside itself when its content is long (accepted trade-off), so the notes
+   stay beside the marks. Under 1200px the panel stacks after the writing card. */
+.write-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.write-side > * { margin: 0; }
 @media (min-width: 1200px) {
   .pg-write main.page {
     max-width: 1120px;
     display: grid;
-    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
     column-gap: 24px;
     row-gap: 20px;
     align-items: start;
   }
   .pg-write main.page > h1,
   .pg-write main.page > .lead,
-  .pg-write main.page > .budget-note { grid-column: 1 / -1; }
-  .pg-write main.page > section.before { grid-column: 1; }
-  .pg-write .write-main { grid-column: 2; }
+  .pg-write main.page > .budget-note,
+  .pg-write main.page > .band-check { grid-column: 1 / -1; }
+  .pg-write .write-main { grid-column: 1; }
+  .pg-write .write-side {
+    grid-column: 2;
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
 }
+
+/* The blue band at the top of the writing card: today's topic and the question. It runs to
+   the card's edges, so it undoes the card's padding. */
+.write-band {
+  margin: calc(-1 * var(--s-4)) calc(-1 * var(--s-6)) var(--s-3);
+  padding: var(--s-4) var(--s-6) var(--s-3);
+  background: var(--b-tint);
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--b-hl) 45%, transparent);
+}
+.write-band .label { font-size: 13px; font-weight: 600; color: var(--b-strong); margin: 0 0 6px; }
+.write-band .before-question { margin-bottom: 0; }
+@media (max-width: 560px) {
+  .write-band { margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-4)) var(--s-2); padding: var(--s-3) var(--s-4) var(--s-2); }
+}
+
+/* Plan / Ideas / Words: three small buttons that open a fold in the side panel. */
+.help-btns { display: flex; gap: var(--s-2); margin: 0 0 var(--s-3); }
+.help-btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 14px;
+  min-height: 32px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-chip);
+  background: var(--sheet);
+  color: var(--b-strong);
+  box-shadow: none;
+  cursor: pointer;
+}
+.help-btn:hover { background: var(--b-tint); }
+@media (max-width: 560px), (pointer: coarse) {
+  .help-btn { min-height: 44px; flex: 1; }
+}
+
+/* Your mission: one row of three chips; a tap shows the detail line under the row. */
+.mission { margin: 0 0 var(--s-3); padding: 0; border-top: 0; }
+.mission-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mission-list { display: flex; flex-wrap: nowrap; gap: var(--s-2); }
+.mission-chip {
+  font: inherit;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px 3px 4px;
+  min-height: 32px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-chip);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: none;
+  cursor: pointer;
+  text-align: left;
+}
+.mission-list li { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.mission-chip .mission-verb { white-space: nowrap; }
+.mission-chip:hover, .mission-chip[aria-expanded="true"] { background: var(--paper); border-color: var(--pencil); }
+.mission-chip .mission-what { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mission-chip .mission-verb { min-width: 0; }
+.mission-detail { margin: var(--s-2) 0 0; font-size: 14px; color: var(--pencil); overflow-wrap: anywhere; }
+@media (max-width: 560px), (pointer: coarse) {
+  .mission-chip { min-height: 44px; }
+}
+@media (max-width: 560px) {
+  .mission-list { overflow-x: auto; scrollbar-width: none; }
+  .mission-list li { flex: none; max-width: 75vw; }
+}
+
+/* Past writing: a quiet button at the top right of the page opens the list as a popover
+   (native: no open or close code). */
+.pg-write main.page { position: relative; }
+#history-open { position: absolute; top: 4px; right: var(--s-4); --icon: var(--i-progress); min-height: 34px; padding: 4px 10px; font-size: 13px; }
+#history-open[hidden] { display: none; }
+#history.history[popover] {
+  position: fixed;
+  inset: auto;
+  top: 72px;
+  right: 16px;
+  margin: 0;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(70dvh, 560px);
+  overflow-y: auto;
+  box-shadow: var(--shadow-lift, var(--shadow));
+}
+#history.history:not(:popover-open) { display: none; }
 
 /* "Check my plan" is a quick look before the real check: a quiet link next to "Check my
    writing", never a second button of the same weight. */
@@ -1391,9 +1483,6 @@ main.page > section.before {
 .before-part { padding: 16px 0; border-top: 1px solid var(--rule); }
 .before-part:first-of-type { border-top: 0; padding-top: 8px; }
 .before .label { font-size: 13px; font-weight: 600; color: var(--pencil); margin: 0 0 6px; }
-/* On the blue band, labels take the band's own colour, not grey. */
-.before > .before-part:nth-of-type(-n+2) .label,
-.before > .before-part:nth-of-type(-n+2) .small { color: var(--b-strong); }
 .before .small { font-size: 13px; color: var(--pencil); margin: 4px 0 0; overflow-wrap: anywhere; }
 .before-topic {
   display: inline-block;
@@ -3613,7 +3702,7 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
 
 /* The ways in: Today (ladder done), Free write ("Band check") and Progress. */
 #band-check { --icon: var(--i-progress); text-decoration: none; }
-.write-main > .band-check { margin: 4px 0 0; } /* after the writing and its result */
+main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .rest-actions { margin: 20px 0 0; justify-content: center; }
 
 /* Progress: the level checks have a fourth column naming where the band came from. */

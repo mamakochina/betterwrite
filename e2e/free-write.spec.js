@@ -97,7 +97,8 @@ test("before you write: topic, question, ideas, plan, words, and my mission in t
   // question and my writing box. One tap opens it.
   const help = page.locator("#fw-help");
   await expect(help).toHaveJSProperty("open", false);
-  await help.locator("> summary").click();
+  await page.getByRole("button", { name: "Ideas", exact: true }).click(); // the button opens its fold
+  await expect(help).toHaveJSProperty("open", true);
 
   // Skills from Today: each skill with where it fits on this topic.
   const skills = page.locator("#fw-skills li");
@@ -108,6 +109,7 @@ test("before you write: topic, question, ideas, plan, words, and my mission in t
   // The plan: 6 steps, each with its title, how much to write, tip and frame. It is not inside
   // the help, and it starts folded on every screen.
   await expect(page.locator("#fw-plan-more summary")).toHaveText("Plan a C1 paragraph in 6 steps");
+  await expect(page.locator(".write-side #fw-plan-more")).toHaveCount(1);
   await expect(page.locator("#fw-help #fw-plan-more")).toHaveCount(0);
   await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", false);
   await page.locator("#fw-plan-more summary").click();
@@ -117,7 +119,10 @@ test("before you write: topic, question, ideas, plan, words, and my mission in t
     "Make your point1 sentenceAnswer the question with one clear side. Every other sentence must support it.There are strong grounds for believing that ..."
   );
 
-  // Words for this topic: a saved one has a tick; a tap saves another.
+  // Words for this topic: their own fold, opened by the Words button; a saved one has a tick; a tap saves another.
+  await expect(page.locator("#fw-words-more")).toHaveJSProperty("open", false);
+  await page.getByRole("button", { name: "Words", exact: true }).click();
+  await expect(page.locator("#fw-words-more")).toHaveJSProperty("open", true);
   await expect(page.locator("#fw-words li")).toHaveCount(6);
   await expect(page.locator("#fw-words .chip.saved")).toHaveText(["a hybrid model✓"]);
   await page.route("**/api/words/save", (route) => route.fulfill({ json: { phrase: "flexible hours", alreadySaved: false } }));
@@ -126,14 +131,19 @@ test("before you write: topic, question, ideas, plan, words, and my mission in t
   await expect(page.locator("#fw-words .chip.saved")).toHaveCount(2);
 
   // My mission, in the writing card under the paper: a skill, a habit and a phrase.
+  // Three chips in one row; a tap on a chip shows its detail line.
   const mission = page.locator(".composer #mission li");
+  await page.locator("#mission .mission-chip").nth(0).click();
+  await expect(page.locator("#mission-detail")).toHaveText("A skill from your ladder on Today.");
+  await page.locator("#mission .mission-chip").nth(1).click();
+  await expect(page.locator("#mission-detail")).toContainText("4 times in your writing so far. Your last slip: “Government should act now.”");
+  await page.locator("#mission .mission-chip").nth(2).click();
+  await expect(page.locator("#mission-detail")).toContainText("partly, not completely");
   await expect(page.locator("#mission-title")).toHaveText("Your mission for this text");
   await expect(mission).toHaveCount(3);
-  await expect(mission.nth(0)).toContainText("Show Make a careful claim (hedging)A skill from your ladder on Today.");
+  await expect(mission.nth(0)).toContainText("Show Make a careful claim (hedging)");
   await expect(mission.nth(1)).toContainText("Avoid Articles (a, an, the)");
-  await expect(mission.nth(1)).toContainText("4 times in your writing so far. Your last slip: “Government should act now.”");
   await expect(mission.nth(2)).toContainText("Try “to some extent”");
-  await expect(mission.nth(2)).toContainText("partly, not completely");
 
   // Writing still works under it.
   await page.locator("#essay").fill("one two three");
@@ -204,8 +214,8 @@ test("the band check link comes after the writing and opens the C1 level check",
   const link = page.locator("#band-check");
   await expect(link).toHaveText("Not sure of your level? Take the C1 level check (one essay)");
   await expect(link).toHaveAttribute("href", "level.html");
-  // It sits in the writing column, after the writing box, so the box is near the top of the page.
-  await expect(page.locator(".write-main > .band-check #band-check")).toBeVisible();
+  // It is the last thing on the page, after the writing and the side panel.
+  await expect(page.locator("main.page > .band-check #band-check")).toBeVisible();
   const box = await page.locator(".composer").boundingBox();
   const linkBox = await link.boundingBox();
   expect(linkBox.y).toBeGreaterThan(box.y + box.height);
@@ -658,6 +668,11 @@ test("past writing: the list, and Open puts the text back with its marks and not
   await page.route("**/api/freewrite/history", (route) => route.fulfill({ json: { checks: PAST } }));
   await page.route("**/api/freewrite/history/7", (route) => route.fulfill({ json: { id: 7, date: PAST[0].date, band: "low C1", text: MARKED_TEXT, result: { ...MARKED_ANALYSIS, band: "low C1" } } }));
   await page.goto("/write.html");
+  // The list is a popover that the "Past writing" button in the page header opens.
+  await expect(page.locator("#history-open")).toHaveText("Past writing · 2");
+  await expect(page.locator("#history")).toBeHidden();
+  await page.locator("#history-open").click();
+  await expect(page.locator("#history")).toBeVisible();
   const rows = page.locator("#history-list .history-row");
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText("14 Oct · low C1 · 18 words · 3 notes");
@@ -670,10 +685,12 @@ test("past writing: the list, and Open puts the text back with its marks and not
   await rows.first().click();
   await (await dialog).dismiss();
   await expect(page.locator("#essay")).toHaveValue("Something new I am writing.");
+  await expect(page.locator("#history")).toBeVisible();
   dialog = page.waitForEvent("dialog");
   await rows.first().click();
   await (await dialog).accept();
   await expect(page.locator("#essay")).toHaveValue(MARKED_TEXT);
+  await expect(page.locator("#history")).toBeHidden(); // the popover closes
   await expect(page.locator("#result-from")).toHaveText("Your writing from 14 Oct");
   await expect(page.locator("#band")).toHaveText("low C1");
   await expect(page.locator("#backdrop mark.bad")).toHaveCount(3);
@@ -685,6 +702,7 @@ test("no past writing: the card stays hidden", async ({ page }) => {
   await page.goto("/write.html");
   await expect(page.locator("#essay")).toBeVisible();
   await expect(page.locator("#history")).toBeHidden();
+  await expect(page.locator("#history-open")).toBeHidden();
 });
 
 

@@ -151,30 +151,59 @@
     }
   }
 
-  // "Your mission for this text": one row per goal, each with a coloured verb (yellow Show =
-  // Today, pink Avoid = mistakes, violet Try = words) and a quiet line under it. The goals go
-  // with the check (window.freeWriteMission, read by script.js), so the result can report on them.
+  // "Your mission for this text": one row of chips, each with a coloured verb (yellow Show =
+  // Today, pink Avoid = mistakes, violet Try = words). A tap on a chip shows its detail line
+  // under the row; a second tap hides it. The goals go with the check
+  // (window.freeWriteMission, read by script.js), so the result can report on them.
   function drawMission(mission) {
     const list = el("mission-list");
+    const detail = el("mission-detail");
     list.textContent = "";
-    const row = (kind, verb, what, more) => {
+    detail.hidden = true;
+    detail.textContent = "";
+    let open = null;
+    const chip = (kind, verb, what, more) => {
       const li = make("li", "mission-" + kind);
-      li.append(make("b", "mission-verb", verb), " ", make("span", "mission-what", what));
-      if (more) li.append(make("p", "mission-more", more));
+      const button = make("button", "mission-chip");
+      button.type = "button";
+      button.setAttribute("aria-expanded", "false");
+      button.append(make("b", "mission-verb", verb), " ", make("span", "mission-what", what));
+      button.addEventListener("click", () => {
+        const closing = open === button;
+        if (open) open.setAttribute("aria-expanded", "false");
+        open = closing ? null : button;
+        button.setAttribute("aria-expanded", String(!closing));
+        detail.hidden = closing;
+        detail.textContent = closing ? "" : more;
+      });
+      li.append(button);
       list.append(li);
     };
-    if (mission.skill) row("skill", "Show", mission.skill.title, "A skill from your ladder on Today.");
+    if (mission.skill) chip("skill", "Show", mission.skill.title, "A skill from your ladder on Today.");
     if (mission.habit) {
       const times = mission.habit.errors === 1 ? "1 time" : mission.habit.errors + " times";
-      row("habit", "Avoid", mission.habit.title, times + " in your writing so far." + (mission.habit.lastSlip ? " Your last slip: “" + mission.habit.lastSlip + "”" : ""));
+      chip("habit", "Avoid", mission.habit.title, times + " in your writing so far." + (mission.habit.lastSlip ? " Your last slip: “" + mission.habit.lastSlip + "”" : ""));
     }
-    if (mission.phrase) row("phrase", "Try", "“" + mission.phrase.phrase + "”", mission.phrase.meaning || "From your word bank.");
+    if (mission.phrase) chip("phrase", "Try", "“" + mission.phrase.phrase + "”", mission.phrase.meaning || "From your word bank.");
     el("mission").hidden = list.children.length === 0;
     window.freeWriteMission = {
       skillId: mission.skill ? mission.skill.id : null,
       pattern: mission.habit ? mission.habit.pattern : null,
       phraseId: mission.phrase ? mission.phrase.id : null,
     };
+  }
+
+  // Plan / Ideas / Words: open that fold in the side panel. On wide screens the panel is
+  // beside the writing, so it only scrolls itself; under 1200px it is below the writing card,
+  // so the page scrolls to the fold.
+  for (const button of document.querySelectorAll(".help-btn")) {
+    button.addEventListener("click", () => {
+      const fold = el(button.dataset.fold);
+      fold.open = true;
+      const wide = window.matchMedia("(min-width: 1200px)").matches;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      fold.scrollIntoView({ block: wide ? "nearest" : "start", behavior: calm ? "auto" : "smooth" });
+    });
   }
 
   // ---- Different topic, My own topic ----

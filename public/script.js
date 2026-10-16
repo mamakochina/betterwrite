@@ -676,7 +676,9 @@ async function loadHistory() {
   } catch {
     return; // no history today: the page still works
   }
-  historyBox.hidden = checks.length === 0;
+  const openButton = document.getElementById("history-open");
+  openButton.hidden = checks.length === 0;
+  openButton.textContent = "Past writing · " + checks.length;
   historyList.replaceChildren(...checks.slice(0, HISTORY_SHOWN).map(historyRow));
   historyMore.hidden = checks.length <= HISTORY_SHOWN;
   historyMore.textContent = "Show all " + checks.length;
@@ -706,6 +708,7 @@ async function openPastCheck(id) {
   if (current && current !== check.text.trim() && current !== (shownText || "").trim()) {
     if (!confirm("Put this past writing in your writing box? The text in the box now will be replaced.")) return;
   }
+  historyBox.hidePopover();
   essayBox.value = check.text;
   updateWordCount();
   saveDraft();
