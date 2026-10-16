@@ -28,8 +28,6 @@
   </header>
   <main class="col page">
     <h1>Free write</h1>
-    <!-- Past writing: a native popover (no open or close code). Hidden until there is some. -->
-    <button type="button" class="linkbtn" id="history-open" popovertarget="history" hidden>Past writing</button>
     <p class="lead">Write about anything, up to 1000 words. Then check your writing against C1.</p>
     <p class="budget-note" id="budget-note" role="status" hidden></p>
 
@@ -72,7 +70,12 @@
         <ul class="mission-list" id="mission-list"></ul>
         <p class="mission-detail" id="mission-detail" role="status" hidden></p>
       </section>
-      <label class="composer-label" for="essay">Your writing</label>
+      <div class="composer-head">
+        <label class="composer-label" for="essay">Your writing</label>
+        <!-- Past writing: a native popover (no open or close code). Hidden until there is some.
+             It sits by the label because opening one puts its text in this box. -->
+        <button type="button" class="linkbtn" id="history-open" popovertarget="history" hidden>Past writing</button>
+      </div>
       <!-- Under 1200px the result sits below the writing card, so the band shows here, above the
            paper (script.js fills it after a check). -->
       <div class="band-strip" id="band-strip" tabindex="-1" hidden>

@@ -704,7 +704,7 @@ test("past writing: the list, and Open puts the text back with its marks and not
   await page.route("**/api/freewrite/history", (route) => route.fulfill({ json: { checks: PAST } }));
   await page.route("**/api/freewrite/history/7", (route) => route.fulfill({ json: { id: 7, date: PAST[0].date, band: "low C1", text: MARKED_TEXT, result: { ...MARKED_ANALYSIS, band: "low C1" } } }));
   await page.goto("/write.html");
-  // The list is a popover that the "Past writing" button in the page header opens.
+  // The list is a popover that the "Past writing" button on the "Your writing" line opens.
   await expect(page.locator("#history-open")).toHaveText("Past writing · 2");
   await expect(page.locator("#history")).toBeHidden();
   await page.locator("#history-open").click();

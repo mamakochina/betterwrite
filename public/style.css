@@ -1381,17 +1381,17 @@ input[type="radio"] {
   .mission-list li { flex: none; max-width: 75vw; }
 }
 
-/* Past writing: a quiet button at the top right of the page opens the list as a popover
-   (native: no open or close code). */
-.pg-write main.page { position: relative; }
-#history-open { position: absolute; top: 4px; right: var(--s-4); --icon: var(--i-progress); min-height: 34px; padding: 4px 10px; font-size: var(--fs-small); }
+/* Past writing: a quiet button on the "Your writing" line opens the list as a popover
+   (native: no open or close code), centred on the screen. */
+.composer-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: 0 0 6px; }
+.composer-head .composer-label { margin: 0; }
+#history-open { --icon: var(--i-progress); min-height: 34px; padding: 4px 10px; font-size: var(--fs-small); }
 #history-open[hidden] { display: none; }
 #history.history[popover] {
   position: fixed;
-  inset: auto;
-  top: 72px;
-  right: 16px;
-  margin: 0;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
   width: min(440px, calc(100vw - 32px));
   max-height: min(70dvh, 560px);
   overflow-y: auto;
@@ -2289,9 +2289,11 @@ section.where > h2 { width: fit-content; }
   font-weight: 600;
 }
 .practice-back {
-  margin: 14px 0 0;
+  margin: var(--s-4) 0 0;
   font-size: 14px;
+  text-align: left;
 }
+.practice-back:not([hidden]) + .progress { margin-top: var(--s-3); }
 .practice-back a {
   display: inline-flex;
   align-items: center;
@@ -2335,7 +2337,7 @@ section.where > h2 { width: fit-content; }
 .today-main > .skill-history { order: 4; }
 @media (min-width: 1200px) {
   .pg-today > .col { max-width: 1120px; }
-  .pg-today > .col > :not(#ladder):not(.budget-note):not(.today) { max-width: 688px; margin-inline: auto; }
+  .pg-today > .col > :not(#ladder):not(.practice-back):not(.budget-note):not(.today) { max-width: 688px; margin-inline: auto; }
   .today {
     grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
     column-gap: var(--s-6);
@@ -3941,18 +3943,8 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .note:not(.current) .note-num { background: var(--p-tint); color: var(--p-strong); }
 @media (pointer: coarse) { .note-head .item-toggle { min-height: 44px; } .note-nav .linkbtn { min-height: 44px; } }
 
-/* Small fixes from the 4a review: air above the question; Past writing beside the page title. */
+/* Small fix from the 4a review: air above the question. */
 .write-band > div[aria-live] { margin-top: var(--s-4); }
-@media (min-width: 1200px) {
-  .pg-write main.page > h1 { grid-column: 1; grid-row: 1; }
-  .pg-write #history-open {
-    position: static;
-    grid-column: 1;
-    grid-row: 1;
-    justify-self: end;
-    align-self: center;
-  }
-}
 
 /* a compact band card (the reason is in a quiet fold), small arrow buttons
    for the notes, and mission chips that wrap on wide screens. */
