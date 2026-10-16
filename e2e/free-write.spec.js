@@ -852,6 +852,29 @@ test("check my plan: each step done, too thin or missing, with my words and what
   await expectNoSideScroll(page);
 });
 
+test("after a check the side panel scrolls by itself so the band is at its top, even below a plan check", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1280) < 1200, "stacked layouts scroll the page to the band strip instead");
+  await setUp(page);
+  await page.route("**/api/freewrite/plan-check", (route) => route.fulfill({ json: PLAN_CHECK }));
+  await page.route("**/api/analyze", (route) => route.fulfill({ json: ANALYSIS }));
+  await page.goto("/write.html");
+  await page.locator("#essay").fill(DRAFT);
+  await page.getByRole("button", { name: "Check my plan" }).click();
+  await expect(page.locator("#plan-result")).toBeVisible();
+
+  await page.locator("#submit").click();
+  await expect(page.locator("#band")).toHaveText("solid B2");
+  // The plan check is above the band in the panel; the panel must have scrolled past it, so
+  // the band is inside the panel's visible part and the panel itself did not move on the page.
+  await expect.poll(() => page.locator(".write-side").evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
+  await expect.poll(async () => {
+    const side = await page.locator(".write-side").boundingBox();
+    const band = await page.locator("#band").boundingBox();
+    return band.y >= side.y && band.y + band.height <= side.y + side.height;
+  }).toBe(true);
+  await expect(page.locator("#band")).toBeInViewport();
+});
+
 test("check my plan: a failed call is one calm line and the writing stays", async ({ page }) => {
   await setUp(page);
   await page.route("**/api/freewrite/plan-check", (route) => route.fulfill({ status: 502, json: { error: "The plan check did not work this time. Try again." } }));

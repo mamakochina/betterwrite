@@ -603,7 +603,8 @@ submitButton.addEventListener("click", async function () {
   }
 });
 
-// After a check the page does not jump on a wide screen: the side panel scrolls to its top and
+// After a check the page brings the result into view by itself. On a wide screen the side panel
+// scrolls so the result is at its top (the plan check, if I ran it, sits above the result) and
 // the keyboard moves to the band, so a screen reader starts reading there. Under 1200px the
 // result is below the writing card, so the page scrolls to the band strip above the paper (a
 // jump instead of a glide when the system asks for less motion) and the strip takes the keyboard.
@@ -614,7 +615,10 @@ function showResultInView() {
     strip.focus({ preventScroll: true });
     return;
   }
-  document.querySelector(".write-side").scrollTop = 0;
+  // Only the panel scrolls (not the page), so the sticky panel keeps its place on the screen.
+  const side = document.querySelector(".write-side");
+  const top = side.scrollTop + document.getElementById("result").getBoundingClientRect().top - side.getBoundingClientRect().top;
+  side.scrollTo({ top, behavior: lessMotion() ? "auto" : "smooth" });
   document.getElementById("band").focus({ preventScroll: true });
 }
 
