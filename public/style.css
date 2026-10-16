@@ -3913,3 +3913,63 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .note-nav .note-step:hover:not(:disabled) { background: var(--paper); border-color: var(--pencil); }
 .note-nav .note-step:disabled { opacity: 0.4; cursor: default; }
 @media (pointer: coarse) { .note-nav .note-step { min-height: 44px; min-width: 44px; } }
+
+/* Skill card, opened: four labelled parts in one order (When to use it, Example, Tip, Useful
+   language), each starting with the same small yellow label and a hairline rule, so it reads as
+   one index card and not as loose boxes. The example is the only white slip: it is the paper.
+   Last in the file so it wins over the first version of these rules above. */
+.skill .more-body {
+  --skill-rule: color-mix(in srgb, var(--y-hl) 70%, transparent);
+  gap: var(--s-4);
+}
+.skill .more-body > * { min-width: 0; }
+.skill .when {
+  order: 1;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: 15px;
+}
+.skill .when b { margin-bottom: 2px; }
+.skill .more-body > .small,
+.skill .tip::before,
+.skill .chips::before {
+  font-family: var(--ui);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--y-strong);
+}
+.skill .more-body > .small {
+  order: 2;
+  margin: 0 0 calc(-1 * var(--s-3));
+  padding: var(--s-4) 0 0;
+  border-top: 1px solid var(--skill-rule);
+}
+.skill .model { order: 3; box-shadow: none; border: 1px solid var(--skill-rule); font-size: 17px; }
+.skill .tip {
+  order: 4;
+  display: block;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--skill-rule);
+  font-size: 15px;
+}
+.skill .tip::before {
+  content: "Tip";
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0 0 2px;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+}
+.skill .chips {
+  order: 5;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--skill-rule);
+}
+.skill .chips::before {
+  content: "Useful language (tap to save)";
+  flex: 0 0 100%;
+}
+.skill .chip-status { order: 6; margin: calc(-1 * var(--s-2)) 0 0; }
