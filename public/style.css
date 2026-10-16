@@ -1895,7 +1895,7 @@ input[type="radio"] {
 
 /* ---- Settings: Backup. The file input is hidden inside a button-like label. ---- */
 .backup-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.backup-btns .btn { padding: 8px 16px; font-size: 14px; text-decoration: none; }
+.backup-btns .btn { padding: 0 var(--s-4); font-size: 14px; text-decoration: none; }
 .file-btn { position: relative; display: inline-block; }
 .file-btn input[type="file"] {
   position: absolute;
@@ -1930,8 +1930,8 @@ input[type="radio"] {
    my fix is written in the blue-framed box, the verdict is green or pink under it. */
 .pg-warmup #items { display: grid; gap: 16px; margin-bottom: 20px; }
 .pg-warmup #items > .pattern { margin-top: 0; }
-.pg-warmup .pattern { padding: 20px 22px; }
-.pg-warmup .pattern h3 { margin: 0 0 12px; text-transform: none; font-size: 19px; line-height: 1.5; }
+.pg-warmup .pattern { padding: var(--s-4) var(--s-5); }
+.pg-warmup .pattern h3 { margin: 0 0 var(--s-3); text-transform: none; font-family: var(--display); font-weight: 700; font-size: var(--fs-h3); line-height: 1.5; }
 .pg-warmup .pattern h3 span {
   padding-inline: 4px;
   margin-left: -4px;
@@ -1941,8 +1941,8 @@ input[type="radio"] {
 }
 .pg-warmup .wu-original {
   margin: 0;
-  padding: 10px 14px;
-  border-radius: 10px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
   background: var(--p-tint);
   font-family: var(--text);
   font-size: 17px;
@@ -1960,7 +1960,7 @@ input[type="radio"] {
 .pg-warmup .verdict:empty { display: none; }
 .pg-warmup .verdict strong { font-weight: 700; }
 .pg-warmup .verdict.ok,
-.pg-warmup .verdict.warning { padding: 10px 14px; border-radius: 10px; }
+.pg-warmup .verdict.warning { padding: var(--s-3) var(--s-4); border-radius: var(--r-chip); }
 .pg-warmup .verdict.ok { color: var(--g-strong); background: var(--g-tint); }
 .pg-warmup .verdict.warning { color: var(--p-strong); background: var(--p-tint); }
 
@@ -1972,8 +1972,8 @@ input[type="radio"] {
   gap: 10px;
   align-items: flex-start;
   margin: 0;
-  padding: 14px 18px;
-  border-radius: 12px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-card);
   background: var(--b-tint);
   color: var(--ink);
   scroll-margin-top: 16px;
@@ -1999,7 +1999,7 @@ input[type="radio"] {
 .pg-warmup .wait-note { margin: 10px 0 0; }
 @media (max-width: 560px) {
   .pg-warmup #submit { width: 100%; }
-  .pg-warmup .pattern { padding: 18px 16px; }
+  .pg-warmup .pattern { padding: var(--s-4); }
 }
 
 /* Nothing due: the page's orange card with the next date and the way back to Today. */
@@ -2008,12 +2008,12 @@ input[type="radio"] {
   display: grid;
   gap: 8px;
   justify-items: start;
-  padding: 22px 24px;
+  padding: var(--s-5);
   background: var(--o-tint);
   color: var(--ink);
 }
 .pg-warmup #nothing p { margin: 0; max-width: 56ch; }
-.pg-warmup #nothing .nothing-lead { font-family: var(--text); font-size: 19px; font-weight: 600; }
+.pg-warmup #nothing .nothing-lead { font-family: var(--display); font-size: var(--fs-h2); font-weight: 700; }
 .pg-warmup #nothing .btn { margin-top: 10px; text-decoration: none; }
 
 /* ---- Progress page: one bar per essay ---- */
@@ -2035,13 +2035,13 @@ input[type="radio"] {
   display: block;
   height: 10px;
   background: var(--g-tint);
-  border-radius: 3px;
+  border-radius: var(--r-tag);
 }
 .band-bar {
   display: block;
   height: 100%;
   background: var(--g-hl);
-  border-radius: 3px;
+  border-radius: var(--r-tag);
 }
 @media (max-width: 480px) {
   .band-list li { grid-template-columns: 5.5rem 1fr; }
@@ -2054,10 +2054,10 @@ section.where { --mark: var(--g-under); }
 section.where > h2 { width: fit-content; }
 .where-ladder { font-size: 13px; color: var(--pencil); }
 .where-ladder .progress-line { margin-bottom: 2px; }
-.where-skill { margin: 0 0 10px; font-family: var(--text); font-size: 16px; color: var(--ink); }
+.where-skill { margin: 0 0 var(--s-3); font-family: var(--text); font-size: 17px; color: var(--ink); }
 .where-ladder .bar { gap: 6px; }
 .where-ladder .bar .tick { height: 8px; }
-.where-patterns { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.where-patterns { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
 .where-label { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--pencil); }
 .where-counts {
   list-style: none;
@@ -2065,29 +2065,32 @@ section.where > h2 { width: fit-content; }
   margin: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--s-2);
 }
+/* Stat tiles, like the .tabs tiles: the number big on top, the label under it. */
 .where-counts li {
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 700;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-card);
+  font-size: var(--fs-small);
+  font-weight: 600;
 }
-.where-counts strong { font-family: var(--text); font-size: 24px; line-height: 1.1; }
+.where-counts strong { font-family: var(--display); font-size: var(--fs-title); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .where-counts .learning { background: var(--p-tint); color: var(--p-strong); }
 .where-counts .improving { background: var(--y-tint); color: var(--y-strong); }
 .where-counts .retired { background: var(--g-tint); color: var(--g-strong); }
 .where-first { margin: 12px 0 0; }
 .where-first span { display: block; font-size: 13px; font-weight: 700; color: var(--p-strong); }
-.where-first a { font-family: var(--text); font-size: 17px; font-weight: 600; color: var(--ink); }
-.where-empty { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--g-tint); color: var(--ink); }
-.where .btns { margin: 18px 0 0; }
+.where-first a { font-family: var(--display); font-size: var(--fs-h3); font-weight: 700; color: var(--ink); }
+.where-empty { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-chip); background: var(--g-tint); color: var(--ink); }
+.where .btns { margin: var(--s-4) 0 0; }
 #retired { padding-left: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 #retired li {
   padding: 3px 9px;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
   background: var(--g-tint);
   color: var(--g-strong);
   font-weight: 600;
@@ -2117,8 +2120,8 @@ section.where > h2 { width: fit-content; }
   align-items: center;
   gap: 8px;
   min-height: 44px; /* easy to tap on a phone */
-  padding: 0 16px 0 12px;
-  border-radius: 10px;
+  padding: 0 var(--s-4) 0 var(--s-3);
+  border-radius: var(--r-btn);
   box-shadow: inset 0 0 0 1.5px var(--rule);
   cursor: pointer;
 }
@@ -2132,9 +2135,9 @@ section.where > h2 { width: fit-content; }
 
 /* ---- Settings: AI cost ---- */
 .costs { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 0; }
-.costs > div { flex: 1 1 140px; padding: 12px 16px; border-radius: 8px; background: var(--paper); }
+.costs > div { flex: 1 1 140px; padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--paper); }
 .costs dt { font-size: 13px; color: var(--pencil); }
-.costs dd { margin: 0; font-family: var(--text); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.costs dd { margin: 0; font-family: var(--display); font-size: var(--fs-title); font-weight: 800; font-variant-numeric: tabular-nums; }
 .cost-note { font-size: 13px; color: var(--pencil); margin: 10px 0 0; max-width: 70ch; }
 .reset-btns { margin-top: 14px; }
 #reset-button { color: var(--p-strong); }
@@ -3482,10 +3485,10 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
    button is the quiet one. */
 .fix-offer {
   margin-top: 20px;
-  padding: 18px 24px 20px;
+  padding: var(--s-4) var(--s-5);
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   box-shadow: var(--shadow);
   --mark: var(--p-under);
 }
@@ -3502,7 +3505,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .fix-offer p.label { margin: 0; }
 #rest-fix .fix-offer { margin: -44px 0 64px; } /* sits under the rest card, which has a big bottom margin */
 @media (max-width: 560px) {
-  .fix-offer { padding: 16px 18px 18px; border-radius: 12px; }
+  .fix-offer { padding: var(--s-4); }
 }
 
 /* The fix page: the lesson card, then the quiz card. */
@@ -3513,8 +3516,8 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .fix-rule,
 .fix-traps {
   margin: 0 0 16px;
-  padding: 12px 16px;
-  border-radius: 8px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
 }
 .fix-rule { background: var(--y-tint); }
 .fix-rule .label { color: var(--y-strong); }
@@ -3536,7 +3539,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .quiz { overflow-wrap: anywhere; }
 .quiz > :first-child { margin-top: 0; }
 .quiz .quiz-prompt {
-  margin: 6px 0 14px;
+  margin: 6px 0 var(--s-3);
   font-family: var(--text);
   font-size: 19px;
 }
@@ -3545,9 +3548,9 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .quiz button { margin: 0 10px 0 0; }
 .quiz p.ok,
 .quiz p.warning {
-  margin: 14px 0 12px;
-  padding: 10px 14px;
-  border-radius: 8px;
+  margin: var(--s-3) 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
   font-weight: 600;
 }
 .quiz p.ok { color: var(--g-strong); background: var(--g-tint); }
@@ -3564,8 +3567,8 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   align-items: center;
   gap: 10px;
   min-height: 44px; /* easy to tap on a phone */
-  padding: 8px 16px 8px 12px;
-  border-radius: 12px;
+  padding: var(--s-2) var(--s-4) var(--s-2) var(--s-3);
+  border-radius: var(--r-btn);
   box-shadow: inset 0 0 0 1.5px var(--rule);
   font-family: var(--text);
   font-size: 17px;
@@ -3594,9 +3597,9 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .check-steps > section {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   box-shadow: var(--shadow);
-  padding: 20px 24px;
+  padding: var(--s-4) var(--s-5);
 }
 .check-steps > section h2 { margin-top: 0; }
 .pg-placement .label,
@@ -3608,8 +3611,8 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .choices.questions { flex-direction: column; margin: 0; }
 .choices.questions label {
   align-items: flex-start;
-  padding: 10px 16px 10px 12px;
-  border-radius: 12px;
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3);
+  border-radius: var(--r-btn);
   font-family: var(--text);
   font-size: 17px;
   line-height: 1.4;
@@ -3679,10 +3682,10 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
 
 /* Where I start (placement) and "Saved" (level check): a white card with a green top edge. */
 .start-card {
-  padding: 18px 24px 20px;
+  padding: var(--s-4) var(--s-5);
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   box-shadow: var(--shadow);
   --mark: var(--g-under);
 }
@@ -3690,7 +3693,7 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
 .start-card > p:not(.label, .btns) { margin: 0 0 14px; }
 .start-card .btns { margin: 0; }
 @media (max-width: 560px) {
-  .start-card { padding: 16px 18px 18px; border-radius: 12px; }
+  .start-card { padding: var(--s-4); }
 }
 
 /* A calm note instead of the placement form (skipped, or already started). */
@@ -3701,8 +3704,8 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
 
 /* Level check: "you finished the ladder" and my last band. */
 .level-done {
-  padding: 12px 16px;
-  border-radius: 8px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
   background: var(--g-tint);
   color: var(--g-strong);
   font-weight: 600;
@@ -3785,7 +3788,7 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 
 .pl-controls { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; }
 .pl-controls .choices { margin: 0; }
-.pl-controls .btn { text-decoration: none; padding: 10px 18px; font-size: 14px; }
+.pl-controls .btn { text-decoration: none; padding: 0 var(--s-4); font-size: 14px; }
 @media (max-width: 560px) {
   .pl-controls .btn { flex: 1 1 100%; text-align: center; }
 }
@@ -3797,8 +3800,8 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
   flex-wrap: wrap;
   gap: 8px 10px;
   align-items: center;
-  padding: 14px 18px;
-  border-radius: 12px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-card);
   background: var(--b-tint);
   color: var(--ink);
   font-size: 15px;
@@ -3821,18 +3824,18 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
   display: grid;
   gap: 8px;
   justify-items: start;
-  padding: 22px 24px;
-  border-radius: 12px;
+  padding: var(--s-5);
+  border-radius: var(--r-card);
   background: var(--p-tint);
   color: var(--ink);
 }
 #pl-empty p { margin: 0; max-width: 56ch; }
-#pl-empty .nothing-lead { font-family: var(--text); font-size: 19px; font-weight: 600; }
+#pl-empty .nothing-lead { font-family: var(--display); font-size: var(--fs-h2); font-weight: 700; }
 #pl-empty .btn { margin-top: 10px; text-decoration: none; }
 
 #pl-sections { display: flex; flex-direction: column; gap: 20px; }
 #pl-sections h2 { margin-bottom: 10px; }
-#pl-sections h3 { margin: 22px 0 4px; font-size: 15px; font-weight: 700; }
+#pl-sections h3 { margin: var(--s-5) 0 4px; font-family: var(--display); font-size: var(--fs-h3); font-weight: 700; }
 
 .pl-list,
 .pl-entries { list-style: none; margin: 0; padding: 0; }
@@ -3852,7 +3855,7 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .pl-quiet { margin: 0; color: var(--pencil); }
 
 /* A "Not helpful" vote is a slip of paper with what the coach said and what I said about it. */
-#pl-feedback .pl-entries > li { margin-top: 10px; padding: 12px 14px; border: 0; border-radius: 8px; background: var(--paper); }
+#pl-feedback .pl-entries > li { margin-top: 10px; padding: var(--s-3) var(--s-4); border: 0; border-radius: var(--r-chip); background: var(--paper); }
 #pl-feedback .pl-entries > li:first-child { padding-top: 12px; }
 
 /* =====================================================================
