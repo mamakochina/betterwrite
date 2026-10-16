@@ -3,7 +3,7 @@
 const db = require("./db");
 const { phraseKey } = require("./word-bank");
 
-const SOURCES = ["core", "skill", "topic", "upgrade"];
+const SOURCES = ["core", "skill", "topic", "upgrade", "learn"];
 
 // Saves a phrase. entry = { phrase, meaning?, example?, source, groupId?, skillId?, topic?, upgradeFrom? }.
 // The same phrase (any capitals) is only saved once. Returns { entry, alreadySaved }.

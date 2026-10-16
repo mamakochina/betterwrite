@@ -15,6 +15,7 @@ const TABLES = [
   "task_attempts",
   "task_reveals",
   "task_practice",
+  "word_answers", // the Learn words games
   "phrase_uses",
   "word_bank",
   "own_topic_words",

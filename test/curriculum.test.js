@@ -5,7 +5,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, CurriculumError } = require("../curriculum");
+const { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, checkUpgradeWords, CurriculumError } = require("../curriculum");
 
 const ROOT = path.join(__dirname, "..");
 const readReal = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
@@ -13,12 +13,14 @@ const REAL = {
   curriculum: readReal("curriculum/C1.json"),
   coreWords: readReal("vocab/C1.json"),
   topicWords: readReal("vocab/topics-C1.json"),
+  upgradeWords: readReal("vocab/upgrades-C1.json"),
 };
 
 // Fresh copies, so one test's changes never leak into another.
 const curriculumCopy = () => structuredClone(REAL.curriculum);
 const coreWordsCopy = () => structuredClone(REAL.coreWords);
 const topicWordsCopy = () => structuredClone(REAL.topicWords);
+const upgradeWordsCopy = () => structuredClone(REAL.upgradeWords);
 const skillIds = REAL.curriculum.skills.map((s) => s.id);
 const taskTopics = REAL.curriculum.skills.flatMap((s) => s.topics);
 
@@ -264,28 +266,31 @@ test("level check word limits must be [min, max]", () => {
   assertProblem(checkCurriculum(c), 'levelCheck: "words" should be [min, max]');
 });
 
-// Writes the three files into a temporary folder, so loadCurriculum() can read them.
-function writeFolder({ curriculum, coreWords, topicWords }) {
+// Writes the four files into a temporary folder, so loadCurriculum() can read them.
+function writeFolder({ curriculum, coreWords, topicWords, upgradeWords = JSON.stringify(REAL.upgradeWords) }) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "betterwrite-curriculum-"));
   fs.mkdirSync(path.join(root, "curriculum"));
   fs.mkdirSync(path.join(root, "vocab"));
   fs.writeFileSync(path.join(root, "curriculum/C1.json"), curriculum);
   fs.writeFileSync(path.join(root, "vocab/C1.json"), coreWords);
   fs.writeFileSync(path.join(root, "vocab/topics-C1.json"), topicWords);
+  fs.writeFileSync(path.join(root, "vocab/upgrades-C1.json"), upgradeWords);
   return root;
 }
 
-test("the loader lists every problem from all three files at once", () => {
+test("the loader lists every problem from all four files at once", () => {
   const c = curriculumCopy();
   c.skills[0].task = "No topic here.";
   const w = coreWordsCopy();
   w.groups[0].skills.push("c1-no-such-skill");
   const t = topicWordsCopy();
   delete t.topics[taskTopics[0]];
-  const root = writeFolder({ curriculum: JSON.stringify(c), coreWords: JSON.stringify(w), topicWords: JSON.stringify(t) });
+  const u = upgradeWordsCopy();
+  u.items[0].distractors = ["only one"];
+  const root = writeFolder({ curriculum: JSON.stringify(c), coreWords: JSON.stringify(w), topicWords: JSON.stringify(t), upgradeWords: JSON.stringify(u) });
   assert.throws(() => loadCurriculum(root), (error) => {
     assert.ok(error instanceof CurriculumError);
-    assert.strictEqual(error.problems.length, 3);
+    assert.strictEqual(error.problems.length, 4);
     return true;
   });
 });
@@ -301,4 +306,57 @@ test("topic words: no placeholder words (one's, someone, something) that the wor
       assert.doesNotMatch(w.phrase, /\b(one's|oneself|someone'?s?|something)\b/i, `"${w.phrase}" (${topic})`);
     }
   }
+});
+
+// ---- Upgrade words (vocab/upgrades-C1.json, the Learn words games) ----
+
+test("the real upgrade words have at least 30 words", () => {
+  assert.ok(REAL.upgradeWords.items.length >= 30);
+  assert.deepStrictEqual(checkUpgradeWords(REAL.upgradeWords), []);
+});
+
+test("upgrade words: an id or a C1 word used twice is a problem", () => {
+  const u = upgradeWordsCopy();
+  u.items[1].id = u.items[0].id;
+  u.items[2].c1 = u.items[0].c1.toUpperCase();
+  const problems = checkUpgradeWords(u);
+  assertProblem(problems, "the id is used twice");
+  assertProblem(problems, "is in the list twice");
+});
+
+test("upgrade words: the example must hold the C1 word, the weak sentence a weak word", () => {
+  const u = upgradeWordsCopy();
+  u.items[0].example = "This sentence has no such word.";
+  u.items[1].weakSentence = "This sentence has none either.";
+  const problems = checkUpgradeWords(u);
+  assertProblem(problems, "does not hold the C1 word");
+  assertProblem(problems, "has none of the weak words");
+});
+
+test("upgrade words: exactly 2 wrong words, never the C1 word or a weak word", () => {
+  const u = upgradeWordsCopy();
+  u.items[0].distractors = [u.items[0].c1, "other"];
+  u.items[1].distractors = [u.items[1].weak[0], "other"];
+  u.items[2].distractors = ["one", "two", "three"];
+  const problems = checkUpgradeWords(u);
+  assertProblem(problems, "a wrong word is the C1 word");
+  assertProblem(problems, "a wrong word is a weak word");
+  assertProblem(problems, "exactly 2 wrong words");
+});
+
+test("upgrade words: underline can only be false", () => {
+  const u = upgradeWordsCopy();
+  u.items[0].underline = true;
+  u.items[1].underline = false;
+  const problems = checkUpgradeWords(u);
+  assert.strictEqual(problems.filter((p) => p.includes('"underline" can only be false')).length, 1);
+});
+
+test("upgrade words: weak words are lower case and never the C1 word", () => {
+  const u = upgradeWordsCopy();
+  u.items[0].weak = ["Big"];
+  u.items[1].weak = [u.items[1].c1];
+  const problems = checkUpgradeWords(u);
+  assertProblem(problems, "weak words should be lower case");
+  assertProblem(problems, "the C1 word is also a weak word");
 });

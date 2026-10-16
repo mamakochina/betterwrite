@@ -18,6 +18,7 @@
         <a href="index.html" class="n-today">Today</a>
         <a href="warmup.html" class="n-warmup">Warm-up</a>
         <a href="write.html" class="n-write" aria-current="page">Free write</a>
+        <a href="learn.html" class="n-learn">Learn</a>
         <span class="nav-group">Review</span>
         <a href="words.html" class="n-words">Word bank</a>
         <a href="ledger.html" class="n-ledger">My ledger</a>
@@ -210,6 +211,11 @@
             <ul class="word-list" id="fw-words" aria-label="Words for this topic"></ul>
             <p class="chip-status" id="fw-words-status" role="status"></p>
           </div>
+          <!-- Words I learned in Learn words and have not owned yet: try them in this text. -->
+          <div class="before-part" id="fw-learned-part" hidden>
+            <p class="label">Try your learned words (optional)</p>
+            <ul class="word-list" id="fw-learned"></ul>
+          </div>
         </details>
       </section>
     </aside>
@@ -230,6 +236,8 @@
 
   <script src="ledger-order.js"></script>
   <script src="checks.js"></script>
+  <script src="upgrade-hints.js"></script>
+  <script src="upgrade-tip.js"></script>
   <script src="report-wrong.js"></script>
   <script src="guided-fix.js"></script>
   <script src="word-chips.js"></script>

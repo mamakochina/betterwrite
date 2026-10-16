@@ -5,7 +5,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const PAGES = ["index", "warmup", "write", "words", "ledger", "progress", "settings", "fix", "level", "problems"];
+const PAGES = ["index", "warmup", "write", "learn", "words", "ledger", "progress", "settings", "fix", "level", "problems"];
 
 function headerOf(name) {
   const html = fs.readFileSync(path.join(__dirname, "..", "public", name + ".html"), "utf8");
@@ -14,7 +14,7 @@ function headerOf(name) {
   return match[0].split("\r\n").join("\n").replace(/ aria-current="page"/g, "");
 }
 
-test("the 10 nav pages share one header (apart from aria-current)", () => {
+test("the 11 nav pages share one header (apart from aria-current)", () => {
   const first = headerOf(PAGES[0]);
   for (const name of PAGES) assert.strictEqual(headerOf(name), first, name + ".html header differs");
 });

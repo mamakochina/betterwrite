@@ -147,13 +147,14 @@ function phraseStatus(uses) {
 }
 
 // Up to 2 phrases to try in today's task: Saved or Tried (not Owned), from a word group linked
-// to the skill (or saved from this skill's card), oldest saved first. skillId null (Free write,
+// to the skill (or saved from this skill's card) or a word I learned in the Learn words games,
+// oldest saved first. skillId null (Free write,
 // no skill): from my whole bank.
 // bank = [{ id, phrase, meaning, groupId, skillId, savedAt, uses }]; coreWords = vocab/C1.json.
 function pickTryToUse(bank, coreWords, skillId) {
   const groups = new Set(coreWords.groups.filter((g) => g.skills.includes(skillId)).map((g) => g.id));
   return bank
-    .filter((e) => skillId === null || groups.has(e.groupId) || e.skillId === skillId)
+    .filter((e) => skillId === null || e.source === "learn" || groups.has(e.groupId) || e.skillId === skillId)
     .filter((e) => phraseStatus(e.uses) !== "owned")
     .sort((a, b) => (a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : a.id - b.id))
     .slice(0, MAX_TRY_TO_USE)
@@ -181,6 +182,7 @@ function sourceLabel(entry, curriculum, coreWords) {
     return skill ? skill.title : "A skill card";
   }
   if (entry.source === "topic") return "Words for " + (entry.topic || "a topic");
+  if (entry.source === "learn") return "Learn words";
   return "Word upgrade";
 }
 
@@ -204,6 +206,7 @@ function bankPage(bank, curriculum, coreWords) {
       meaning: e.meaning,
       example: e.example,
       from: sourceLabel(e, curriculum, coreWords),
+      source: e.source,
       upgradeFrom: e.upgradeFrom || "",
       status: phraseStatus(e.uses),
       correctDays: new Set(e.uses.filter((u) => u.correct).map((u) => dayOf(u.date))).size,

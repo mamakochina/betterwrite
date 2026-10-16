@@ -1,0 +1,141 @@
+// Tests for the Learn words rules (learn-words.js) and the weak word finder
+// (public/upgrade-hints.js). Dates are built in local time, because "different days" means
+// different calendar days on this computer.
+const test = require("node:test");
+const assert = require("node:assert");
+const { LEARNED_DAYS, ROUND_SIZE, wordStatus, pickRound, checkAnswer, gapOf, learnedUpgrades, sameText } = require("../learn-words");
+const { findWeakWords } = require("../public/upgrade-hints");
+
+const day = (n) => new Date(2026, 9, n, 10, 0).toISOString();
+const right = (n, game = "pick") => ({ game, correct: true, date: day(n) });
+const wrong = (n, game = "pick") => ({ game, correct: false, date: day(n) });
+
+const ITEMS = [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+  id: "w" + n,
+  weak: ["weak" + n],
+  c1: "strong" + n,
+  meaning: "meaning " + n,
+  example: "The strong" + n + " word is here.",
+  weakSentence: "The weak" + n + " word is here.",
+  distractors: ["a", "b"],
+}));
+
+test("a word with no answers is new", () => {
+  assert.deepStrictEqual(wordStatus([]), { status: "new", correctDays: 0 });
+  assert.strictEqual(wordStatus(undefined).status, "new");
+});
+
+test("wrong answers only make a word learning", () => {
+  assert.deepStrictEqual(wordStatus([wrong(1), wrong(2)]), { status: "learning", correctDays: 0 });
+});
+
+test("right twice on the same day is not enough: learned needs different days", () => {
+  assert.strictEqual(LEARNED_DAYS, 2);
+  assert.deepStrictEqual(wordStatus([right(1), right(1, "gap")]), { status: "learning", correctDays: 1 });
+});
+
+test("right on 2 different days makes a word learned", () => {
+  assert.deepStrictEqual(wordStatus([right(1), wrong(2), right(3, "match")]), { status: "learned", correctDays: 2 });
+});
+
+test("a round has at most 5 words, new words in file order", () => {
+  const round = pickRound(ITEMS, {}, new Date(2026, 9, 10));
+  assert.strictEqual(ROUND_SIZE, 5);
+  assert.deepStrictEqual(round.map((i) => i.id), ["w1", "w2", "w3", "w4", "w5"]);
+});
+
+test("words I am learning come before new words on their next day", () => {
+  const answers = { w3: [right(1)], w6: [wrong(1)] };
+  const round = pickRound(ITEMS, answers, new Date(2026, 9, 2));
+  assert.deepStrictEqual(round.map((i) => i.id), ["w3", "w6", "w1", "w2", "w4"]);
+});
+
+test("a word answered right today waits behind the new words", () => {
+  const answers = { w1: [right(2)] };
+  const round = pickRound(ITEMS, answers, new Date(2026, 9, 2));
+  assert.deepStrictEqual(round.map((i) => i.id), ["w2", "w3", "w4", "w5", "w6"]);
+});
+
+test("when nothing is new, learned words come back for review, the oldest answer first", () => {
+  const answers = {};
+  ITEMS.forEach((item, i) => (answers[item.id] = [right(1 + i), right(10 + i)]));
+  const round = pickRound(ITEMS, answers, new Date(2026, 9, 25));
+  assert.deepStrictEqual(round.map((i) => i.id), ["w1", "w2", "w3", "w4", "w5"]);
+});
+
+test("the server checks answers: the C1 word for pick and gap, the meaning for match", () => {
+  const item = ITEMS[0];
+  assert.strictEqual(checkAnswer(item, "pick", "Strong1"), true);
+  assert.strictEqual(checkAnswer(item, "gap", "  strong1. "), true);
+  assert.strictEqual(checkAnswer(item, "gap", "weak1"), false);
+  assert.strictEqual(checkAnswer(item, "match", "meaning 1"), true);
+  assert.strictEqual(checkAnswer(item, "match", "strong1"), false);
+  assert.strictEqual(checkAnswer(item, "pick", 5), false);
+  assert.throws(() => checkAnswer(item, "meet", "strong1"), /Unknown game/);
+});
+
+test("sameText ignores capitals, spaces and end marks", () => {
+  assert.ok(sameText("Owing  To", "owing to."));
+  assert.ok(!sameText("owing", "owing to"));
+});
+
+test("the gap sentence hides the C1 word, also a phrase, also at the start", () => {
+  assert.deepStrictEqual(gapOf({ c1: "substantial", example: "The company reported a substantial increase." }), {
+    text: "The company reported a ___ increase.",
+    firstLetter: "s",
+  });
+  assert.strictEqual(gapOf({ c1: "owing to", example: "The match ended owing to rain." }).text, "The match ended ___ rain.");
+  assert.strictEqual(gapOf({ c1: "numerous", example: "Numerous studies agree." }).text, "___ studies agree.");
+});
+
+test("only learned words go to the writing boxes", () => {
+  const answers = { w1: [right(1), right(2)], w2: [right(1)] };
+  assert.deepStrictEqual(learnedUpgrades(ITEMS, answers), [{ id: "w1", weak: ["weak1"], c1: "strong1", meaning: "meaning 1" }]);
+});
+
+test("a learned word with underline false is learned but not underlined", () => {
+  const items = [{ ...ITEMS[0], underline: false }, ITEMS[1]];
+  const answers = { w1: [right(1), right(2)], w2: [right(1), right(2)] };
+  assert.deepStrictEqual(learnedUpgrades(items, answers).map((u) => u.id), ["w2"]);
+  assert.strictEqual(wordStatus(answers.w1).status, "learned");
+});
+
+// ---- findWeakWords ----
+const LEARNED = [
+  { weak: ["big", "large"], c1: "substantial" },
+  { weak: ["look at", "looks at"], c1: "examine" },
+  { weak: ["look"], c1: "glance" },
+  { weak: ["large"], c1: "considerable" },
+];
+
+test("a weak word with a learned C1 word is found, with every learned suggestion", () => {
+  const text = "A Big plan and a large one.";
+  const found = findWeakWords(text, LEARNED);
+  assert.deepStrictEqual(
+    found.map((f) => [text.slice(f.start, f.end), f.suggestions]),
+    [
+      ["Big", ["substantial"]],
+      ["large", ["substantial", "considerable"]],
+    ]
+  );
+});
+
+test("a phrase wins over its first word, and the space may be a line break", () => {
+  const found = findWeakWords("We look at\nit. We look away.", LEARNED);
+  assert.deepStrictEqual(
+    found.map((f) => [f.weak, f.suggestions]),
+    [
+      ["look at", ["examine"]],
+      ["look", ["glance"]],
+    ]
+  );
+});
+
+test("a weak word inside another word is not found", () => {
+  assert.deepStrictEqual(findWeakWords("A bigger, hard-big and biggest idea. Biggish.", LEARNED), []);
+});
+
+test("nothing learned, or no text, finds nothing", () => {
+  assert.deepStrictEqual(findWeakWords("A big plan.", []), []);
+  assert.deepStrictEqual(findWeakWords("", LEARNED), []);
+});

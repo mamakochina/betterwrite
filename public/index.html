@@ -19,6 +19,7 @@
         <a href="index.html" class="n-today" aria-current="page">Today</a>
         <a href="warmup.html" class="n-warmup">Warm-up</a>
         <a href="write.html" class="n-write">Free write</a>
+        <a href="learn.html" class="n-learn">Learn</a>
         <span class="nav-group">Review</span>
         <a href="words.html" class="n-words">Word bank</a>
         <a href="ledger.html" class="n-ledger">My ledger</a>
@@ -103,6 +104,8 @@
         <section class="composer" id="composer" aria-labelledby="draft-label">
           <label for="draft" class="composer-label" id="draft-label">Your writing</label>
           <div class="writing">
+            <!-- Behind the textarea: the same text with a blue underline on weak words I have a learned C1 word for (upgrade-tip.js). -->
+            <div class="upgrade-layer" id="upgrade-layer" aria-hidden="true"></div>
             <textarea id="draft" spellcheck="false"></textarea>
             <div class="annotated" id="annotated" role="group" aria-label="Your checked writing. Underlined parts are buttons: each opens its point in What to fix." hidden></div>
           </div>
@@ -131,6 +134,8 @@
     <div id="rest-fix"></div>
   </div>
 
+  <script src="upgrade-hints.js"></script>
+  <script src="upgrade-tip.js"></script>
   <script src="report-wrong.js"></script>
   <script src="word-chips.js"></script>
   <script src="budget-banner.js"></script>

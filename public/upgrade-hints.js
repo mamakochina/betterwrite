@@ -1,0 +1,35 @@
+// Finds weak words in my writing that I already know a stronger C1 word for.
+// Plain rules, no AI. Runs in the browser (Free write and Today) and in the tests (node).
+// upgrades = the words I have learned: [{ weak: ["big", "large"], c1: "substantial", meaning }].
+// Returns spans to underline in blue, in text order: [{ start, end, weak, suggestions }],
+// suggestions = the learned C1 words for that weak word (no doubles).
+
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function findWeakWords(text, upgrades) {
+  const byForm = new Map(); // weak form (lower case) -> the C1 words
+  for (const upgrade of upgrades || []) {
+    for (const form of upgrade.weak || []) {
+      const key = form.toLowerCase().replace(/\s+/g, " ");
+      if (!byForm.has(key)) byForm.set(key, []);
+      if (!byForm.get(key).includes(upgrade.c1)) byForm.get(key).push(upgrade.c1);
+    }
+  }
+  if (byForm.size === 0 || !text) return [];
+  // The longest forms first, so "look at" wins over "look". A weak word is a whole word:
+  // "hard" is not found in "hard-working" or "hardly".
+  const forms = [...byForm.keys()].sort((a, b) => b.length - a.length).map((f) => escapeRegex(f).replace(/ /g, "\\s+"));
+  const regex = new RegExp("(?<![A-Za-z'’-])(?:" + forms.join("|") + ")(?![A-Za-z'’]|-[A-Za-z])", "gi");
+  return [...text.matchAll(regex)].map((m) => ({
+    start: m.index,
+    end: m.index + m[0].length,
+    weak: m[0],
+    suggestions: byForm.get(m[0].toLowerCase().replace(/\s+/g, " ")),
+  }));
+}
+
+if (typeof module !== "undefined") {
+  module.exports = { findWeakWords };
+}

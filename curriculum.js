@@ -19,6 +19,7 @@ const WORDS_PER_TOPIC = 6;
 const MAX_MODEL_HIGHLIGHTS = 4; // key words marked in a model text on the skill card
 const PLACEMENT_TOPICS = 3; // the placement check: I choose one of 3 topics
 const MIN_LEVEL_QUESTIONS = 6; // the C1 level check: enough questions that each check can be new
+const MIN_UPGRADE_WORDS = 30; // vocab/upgrades-C1.json: enough words for many rounds of 5
 
 // An error that carries the full list of problems.
 class CurriculumError extends Error {
@@ -282,6 +283,62 @@ function checkTopicWords(topicWords, taskTopics) {
   return problems;
 }
 
+// Is this phrase in the text as whole words (any capitals)?
+function hasPhrase(text, phrase) {
+  const escaped = phrase
+    .trim()
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/\s+/g, "\\s+");
+  return new RegExp("(^|[^A-Za-z])" + escaped + "(?![A-Za-z])", "i").test(text);
+}
+
+// Checks vocab/upgrades-C1.json (the Learn words list): each C1 word once, with the weak
+// words it replaces, a meaning, an example with the C1 word, the same sentence with a weak
+// word, and 2 wrong options for the games.
+function checkUpgradeWords(upgradeWords) {
+  const problems = [];
+  if (!upgradeWords || typeof upgradeWords !== "object") return ["upgrade words: the file is not a JSON object"];
+  if (upgradeWords.level !== LEVEL) problems.push(`upgrade words: "level" should be "${LEVEL}"`);
+  const items = Array.isArray(upgradeWords.items) ? upgradeWords.items : [];
+  if (items.length < MIN_UPGRADE_WORDS) problems.push(`upgrade words: there should be at least ${MIN_UPGRADE_WORDS} words, found ${items.length}`);
+  const ids = new Set();
+  const c1Words = new Set();
+  items.forEach((item, i) => {
+    const label = isText(item.id) ? `upgrade word ${item.id}` : `upgrade word number ${i + 1}`;
+    checkTextFields(item, ["id", "c1", "meaning", "example", "weakSentence"], label, problems);
+    if (ids.has(item.id)) problems.push(`${label}: the id is used twice`);
+    ids.add(item.id);
+    if (isText(item.c1)) {
+      if (c1Words.has(sameText(item.c1))) problems.push(`${label}: the C1 word "${item.c1}" is in the list twice`);
+      c1Words.add(sameText(item.c1));
+    }
+    const weak = Array.isArray(item.weak) ? item.weak : [];
+    if (weak.length === 0 || !weak.every(isText)) {
+      problems.push(`${label}: "weak" should list at least one weak word`);
+    } else {
+      if (weak.some((w) => w !== w.toLowerCase())) problems.push(`${label}: weak words should be lower case`);
+      if (isText(item.c1) && weak.some((w) => sameText(w) === sameText(item.c1))) problems.push(`${label}: the C1 word is also a weak word`);
+      if (isText(item.weakSentence) && !weak.some((w) => hasPhrase(item.weakSentence, w))) {
+        problems.push(`${label}: "weakSentence" has none of the weak words`);
+      }
+    }
+    if (isText(item.c1) && isText(item.example) && !hasPhrase(item.example, item.c1)) {
+      problems.push(`${label}: "example" does not hold the C1 word "${item.c1}"`);
+    }
+    if (item.underline !== undefined && item.underline !== false) problems.push(`${label}: "underline" can only be false (leave it out otherwise)`);
+    const distractors = Array.isArray(item.distractors) ? item.distractors : [];
+    if (distractors.length !== 2 || !distractors.every(isText)) {
+      problems.push(`${label}: "distractors" should be exactly 2 wrong words`);
+    } else {
+      for (const d of distractors) {
+        if (isText(item.c1) && sameText(d) === sameText(item.c1)) problems.push(`${label}: a wrong word is the C1 word`);
+        if (weak.some((w) => isText(w) && sameText(w) === sameText(d))) problems.push(`${label}: a wrong word is a weak word`);
+      }
+    }
+  });
+  return problems;
+}
+
 // Reads one JSON file. A missing file or broken JSON becomes a clear message with the file name.
 function readJson(root, file) {
   try {
@@ -291,12 +348,13 @@ function readJson(root, file) {
   }
 }
 
-// Reads and checks all three files. Throws a CurriculumError listing every problem.
+// Reads and checks all four files. Throws a CurriculumError listing every problem.
 // root = the project folder (tests pass another folder).
 function loadCurriculum(root = __dirname) {
   const curriculum = readJson(root, `curriculum/${LEVEL}.json`);
   const coreWords = readJson(root, `vocab/${LEVEL}.json`);
   const topicWords = readJson(root, `vocab/topics-${LEVEL}.json`);
+  const upgradeWords = readJson(root, `vocab/upgrades-${LEVEL}.json`);
 
   const skills = Array.isArray(curriculum.skills) ? curriculum.skills : [];
   const skillIds = skills.map((skill) => skill.id);
@@ -306,9 +364,10 @@ function loadCurriculum(root = __dirname) {
     ...checkCurriculum(curriculum),
     ...checkCoreWords(coreWords, skillIds),
     ...checkTopicWords(topicWords, taskTopics),
+    ...checkUpgradeWords(upgradeWords),
   ];
   if (problems.length > 0) throw new CurriculumError(problems);
-  return { curriculum, coreWords, topicWords };
+  return { curriculum, coreWords, topicWords, upgradeWords };
 }
 
-module.exports = { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, CurriculumError, LEVEL };
+module.exports = { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, checkUpgradeWords, CurriculumError, LEVEL };

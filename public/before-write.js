@@ -132,6 +132,27 @@
     }
   }
 
+  // The words I learned in Learn words and do not own yet (up to 3, oldest first), to try in
+  // this text. They are in my word bank, so a check sees if I use them right.
+  async function loadLearnedWords() {
+    try {
+      const response = await fetch("/api/words");
+      if (!response.ok) return;
+      const bank = await response.json();
+      const picks = bank.mine.filter((entry) => entry.source === "learn" && entry.status !== "owned").slice(0, 3);
+      const list = el("fw-learned");
+      list.textContent = "";
+      for (const entry of picks) {
+        const li = make("li");
+        li.append(make("strong", "", entry.phrase), make("span", "meaning", entry.meaning));
+        list.append(li);
+      }
+      el("fw-learned-part").hidden = picks.length === 0;
+    } catch (error) {
+      console.error("Before you write: no learned words:", error.message);
+    }
+  }
+
   // ---- The parts that are the same for every topic ----
 
   // "Plan a C1 paragraph": each step's title, how much to write, tip and a sentence frame.
@@ -209,6 +230,7 @@
       for (const key of data.saved) savedPhrases.add(key);
       drawPlan(data.plan, data.planWords);
       setTopic(rememberedTopic() || data.topic);
+      loadLearnedWords();
     } catch (error) {
       // Writing still works without this part.
       console.error("Before you write could not load:", error.message);

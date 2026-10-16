@@ -632,27 +632,56 @@ let pauseTimer = null;
 let skippedRules = []; // rules the ledger says are Improving/Retired
 let tipIssues = []; // the quick tips on screen now
 
+// Blue underlines: weak words I already know a stronger C1 word for (Learn words, no AI).
+// They are found again after a short pause in typing (like the quick tips), so they never sit
+// in the wrong place while I type. upgradeText = the text they were found in.
+let learnedUpgrades = [];
+let upgradeSpans = [];
+let upgradeText = null;
+let upgradeTimer = null;
+
+function findUpgrades() {
+  upgradeTimer = null;
+  upgradeText = essayBox.value;
+  upgradeSpans = findWeakWords(upgradeText, learnedUpgrades);
+  drawBackdrop();
+}
+
 // Copies the text into the backdrop, wrapping marked spans in <mark>: the check's mistakes
 // (class "bad", numbered like their notes) and the quick tips (no class). Both are found
 // again in the text each time, so a mark follows its words while I type.
 // Uses text nodes only, so the text can never run as code.
 function drawBackdrop() {
   const text = essayBox.value;
-  const marks = [
+  const own = [
     ...placeCheckMarks(text).map((m) => ({ start: m.start, end: m.end, n: m.n })),
     ...tipIssues,
-  ].sort((a, b) => a.start - b.start);
+  ];
+  // A blue underline never covers a check mark or a quick tip.
+  const ups =
+    upgradeText === text
+      ? upgradeSpans.filter((u) => !own.some((o) => u.start < o.end && o.start < u.end)).map((u) => ({ start: u.start, end: u.end, up: u }))
+      : [];
+  if (upgradeText !== text && upgradeTimer === null && learnedUpgrades.length > 0) {
+    upgradeTimer = setTimeout(findUpgrades, UPGRADE_PAUSE_MS);
+  }
+  const marks = [...own, ...ups].sort((a, b) => a.start - b.start);
   showChangedNotes();
   backdrop.replaceChildren();
   let position = 0;
   for (const issue of marks) {
     if (issue.start < position) continue; // skip overlaps
     backdrop.append(text.slice(position, issue.start));
-    const mark = document.createElement("mark");
-    mark.textContent = text.slice(issue.start, issue.end);
-    if (issue.n) {
-      mark.className = "bad";
-      mark.dataset.n = issue.n;
+    let mark;
+    if (issue.up) {
+      mark = makeUpgradeMark(text, issue.up);
+    } else {
+      mark = document.createElement("mark");
+      mark.textContent = text.slice(issue.start, issue.end);
+      if (issue.n) {
+        mark.className = "bad";
+        mark.dataset.n = issue.n;
+      }
     }
     backdrop.append(mark);
     position = issue.end;
@@ -687,6 +716,8 @@ function runChecks() {
 // back after the pause. The check's marks are placed again at once.
 function onTypingForWarnings() {
   clearTimeout(pauseTimer);
+  clearTimeout(upgradeTimer);
+  upgradeTimer = null;
   tipIssues = [];
   drawBackdrop();
   showMarkNote(false);
@@ -695,6 +726,12 @@ function onTypingForWarnings() {
 }
 
 essayBox.addEventListener("input", onTypingForWarnings);
+setupUpgradeTip(essayBox, backdrop);
+loadLearnedUpgrades().then((upgrades) => {
+  learnedUpgrades = upgrades;
+  upgradeText = null; // find them again in the text on screen
+  drawBackdrop();
+});
 essayBox.addEventListener("scroll", function () {
   backdrop.scrollTop = essayBox.scrollTop;
 });

@@ -88,6 +88,7 @@
   --i-write: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E");
   --i-warmup: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z'/%3E%3C/svg%3E");
   --i-words: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E");
+  --i-learn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'/%3E%3C/svg%3E");
   --i-ledger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3Cpath d='M12 11h4M12 16h4M8 11h.01M8 16h.01'/%3E%3C/svg%3E");
   --i-progress: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 7 13.5 15.5 8.5 10.5 2 17'/%3E%3Cpath d='M16 7h6v6'/%3E%3C/svg%3E");
   --i-settings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4'/%3E%3C/svg%3E");
@@ -171,6 +172,7 @@
 .pg-write, .n-write       { --c-hl: var(--b-hl); --c-tint: var(--b-tint); --c-strong: var(--b-strong); --c-under: var(--b-under); --icon: var(--i-write); }
 .pg-warmup, .n-warmup     { --c-hl: var(--o-hl); --c-tint: var(--o-tint); --c-strong: var(--o-strong); --c-under: var(--o-under); --icon: var(--i-warmup); }
 .pg-words, .n-words       { --c-hl: var(--v-hl); --c-tint: var(--v-tint); --c-strong: var(--v-strong); --c-under: var(--v-under); --icon: var(--i-words); }
+.pg-learn, .n-learn       { --c-hl: var(--v-hl); --c-tint: var(--v-tint); --c-strong: var(--v-strong); --c-under: var(--v-under); --icon: var(--i-learn); }
 .pg-ledger, .n-ledger     { --c-hl: var(--p-hl); --c-tint: var(--p-tint); --c-strong: var(--p-strong); --c-under: var(--p-under); --icon: var(--i-ledger); }
 .pg-progress, .n-progress { --c-hl: var(--g-hl); --c-tint: var(--g-tint); --c-strong: var(--g-strong); --c-under: var(--g-under); --icon: var(--i-progress); }
 .pg-settings, .pg-setup { --c-hl: var(--b-hl); --c-tint: var(--b-tint); --c-strong: var(--b-strong); --c-under: var(--b-under); --c-under: var(--b-under); --icon: var(--i-settings); }
@@ -430,6 +432,8 @@ ul {
     font-size: 11px;
     justify-content: space-around;
   }
+  /* 7 tabs: on the narrowest phones the labels get a little smaller so none runs into the next. */
+  @media (max-width: 420px) { .nav { font-size: 10px; } }
   .nav a {
     flex: 1 1 0;
     min-width: 0;
@@ -3979,3 +3983,148 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .annotated.can-edit mark[data-n] { cursor: pointer; }
 .revise-hint { margin-left: auto; font-size: var(--fs-small); color: var(--pencil); font-weight: 500; }
 .annotated.can-edit:focus-visible { outline: 2px solid var(--b-strong); outline-offset: 4px; border-radius: 4px; }
+
+/* ---- Learn words (violet: words). Cards, option buttons and small games. ---- */
+.pg-learn main.page { gap: var(--s-6); }
+.pg-learn main.page > section {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  padding: var(--s-5);
+  box-shadow: var(--shadow);
+}
+.pg-learn main.page > section[hidden] { display: none; }
+.pg-learn main.page > section > h2 { font-family: var(--display); font-size: var(--fs-h2); margin: 0 0 var(--s-2); }
+.pg-learn .page-message {
+  background: var(--b-tint);
+  color: var(--ink);
+  border-radius: var(--r-btn);
+  padding: var(--s-3) var(--s-4);
+  margin: 0;
+}
+.pg-learn .page-message[hidden] { display: none; }
+.learn-counts { color: var(--pencil); margin: 0 0 var(--s-4); }
+.round-words { list-style: none; padding: 0; margin: 0 0 var(--s-5); display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.round-words li { background: var(--v-tint); color: var(--ink); border-radius: var(--r-chip); padding: 6px 12px; }
+.round-words strong { color: var(--v-strong); }
+.learn-instead { color: var(--pencil); font-size: var(--fs-small); }
+.learn-start { margin-bottom: var(--s-5); }
+.learn-start .btn { min-height: 48px; }
+.learn-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--s-3); }
+.learn-game {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 48px;
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-btn);
+  padding: var(--s-3) var(--s-4);
+  font: inherit;
+  cursor: pointer;
+}
+.learn-game strong { font-family: var(--display); color: var(--v-strong); }
+.learn-game span { font-size: var(--fs-small); color: var(--pencil); }
+.learn-game:hover { background: var(--v-tint); border-color: var(--v-hl); }
+
+.learn-step { font-size: var(--fs-small); font-weight: 700; color: var(--v-strong); text-transform: none; margin: 0 0 var(--s-3); }
+.learn-prompt { font-family: var(--display); font-weight: 600; font-size: var(--fs-h3); margin: 0 0 var(--s-3); }
+.learn-sentence { font-family: var(--text); font-size: 19px; line-height: 1.6; margin: 0 0 var(--s-4); }
+.learn-sentence.small { font-size: 16px; color: var(--pencil); }
+.learn-sentence mark { background: var(--marker-soft); color: inherit; padding: 0 2px; border-radius: 3px; }
+.learn-card { background: var(--v-tint); border-radius: var(--r-card); padding: var(--s-5); margin-bottom: var(--s-4); }
+.learn-word { font-family: var(--display); font-size: var(--fs-title); margin: 0 0 var(--s-2); line-height: 1.2; }
+.learn-word .weak { color: var(--pencil); text-decoration: line-through; text-decoration-thickness: 1px; }
+.learn-word .strong { color: var(--v-strong); }
+.learn-meaning { margin: 0 0 var(--s-3); }
+
+.learn-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-3); margin-bottom: var(--s-4); }
+.learn-option {
+  min-height: 48px;
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-btn);
+  padding: var(--s-2) var(--s-4);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.learn-option.small { font-weight: 400; font-size: 15px; }
+.learn-option:hover:not(:disabled) { background: var(--v-tint); border-color: var(--v-hl); }
+.learn-option.picked { background: var(--v-tint); border-color: var(--v-strong); box-shadow: inset 0 0 0 1px var(--v-strong); }
+.learn-option.right { background: var(--g-tint); border-color: var(--g-hl); color: var(--ink); }
+.learn-option.wrong { background: var(--p-tint); border-color: var(--p-hl); color: var(--ink); }
+.learn-option:disabled { cursor: default; opacity: 1; }
+.learn-feedback { border-radius: var(--r-btn); padding: var(--s-3) var(--s-4); margin-bottom: var(--s-4); }
+.learn-feedback.right { background: var(--g-tint); }
+.learn-feedback.wrong { background: var(--p-tint); }
+.learn-feedback-slot:empty { display: none; }
+.learn-win { background: var(--g-tint); border-radius: var(--r-btn); padding: var(--s-3) var(--s-4); margin: var(--s-3) 0 0; font-weight: 600; }
+.learn-note { color: var(--pencil); margin: var(--s-3) 0; }
+.learn-feedback .learn-win, .learn-feedback .learn-note { background: none; padding: 0; }
+.learn-gap { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-4); }
+.learn-gap input { flex: 1 1 200px; min-height: 48px; border: 1px solid var(--rule); border-radius: var(--r-btn); padding: 0 var(--s-4); font: inherit; background: var(--sheet); color: var(--ink); }
+.learn-gap input.right { background: var(--g-tint); border-color: var(--g-hl); }
+.learn-gap input.wrong { background: var(--p-tint); border-color: var(--p-hl); }
+.learn-match { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin-bottom: var(--s-3); }
+.learn-col { display: flex; flex-direction: column; gap: var(--s-2); }
+@media (max-width: 480px) { .learn-match { gap: var(--s-2); } .learn-option { padding: var(--s-2) var(--s-3); } }
+
+.learn-list { list-style: none; padding: 0; margin: 0; }
+.learn-row { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--rule); align-items: center; }
+.learn-row:first-child { border-top: 0; }
+.learn-pair { font-weight: 700; }
+.learn-meaning-small { grid-column: 1; color: var(--pencil); font-size: var(--fs-small); }
+.learn-row .pips { grid-column: 2; grid-row: 1; justify-self: end; }
+.learn-state { grid-column: 2; grid-row: 2; justify-self: end; font-size: var(--fs-small); color: var(--pencil); }
+.learn-row.learned .learn-state { color: var(--g-strong); font-weight: 700; }
+.learn-row.learned .pip.on { background: var(--g-strong); }
+
+/* The blue underline on a weak word I already know a stronger word for (Free write and Today). */
+.upgrade-tip {
+  position: fixed;
+  z-index: 50;
+  max-width: 260px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--r-btn);
+  padding: 8px 12px;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  box-shadow: var(--shadow-lift);
+  pointer-events: none;
+}
+.upgrade-tip[hidden] { display: none; }
+/* The layer behind Today's textarea: same text, same type, so the marks sit under the words. */
+.today .writing { position: relative; }
+.upgrade-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  font-family: var(--text);
+  font-size: 21px;
+  line-height: var(--line);
+  color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+@media (max-width: 560px) { .upgrade-layer { font-size: 19px; } }
+.today textarea#draft { position: relative; z-index: 1; }
+/* The blue underline itself: a soft blue under the weak word (solid, so it is not a quick tip). */
+mark.up,
+#backdrop mark.up {
+  background: var(--b-tint);
+  color: transparent;
+  border-radius: 3px;
+  text-decoration: underline solid 2px var(--pen);
+  text-underline-offset: 6px;
+}
+.upgrade-tip strong { color: var(--b-hl); }

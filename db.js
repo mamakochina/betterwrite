@@ -191,6 +191,19 @@ db.exec(`
   )
 `);
 
+// The Learn words games (see learn-words.js): one row per answer I gave about a word of
+// vocab/upgrades-C1.json. word_id is that file's id. correct is 1 or 0. The server checked it.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS word_answers (
+    id      INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(user_id),
+    word_id TEXT NOT NULL,
+    game    TEXT NOT NULL,
+    correct INTEGER NOT NULL,
+    date    TEXT NOT NULL
+  )
+`);
+
 // "Words for this topic" for topics I typed myself: the small model writes the 6 words once,
 // and they are kept here and reused. words is JSON text: [{ phrase, meaning }].
 db.exec(`

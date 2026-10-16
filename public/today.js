@@ -416,9 +416,35 @@ function growDraft() {
   draft.style.height = draft.scrollHeight + "px";
 }
 
+// ---- Blue underline: weak words I already know a stronger C1 word for (Learn words) ----
+// The marks are drawn in a layer behind the box. They are cleared while I type (they would sit
+// in the wrong place) and come back after a short pause.
+const upgradeLayer = el("upgrade-layer");
+let learnedUpgrades = [];
+let upgradeTimer = null;
+
+function drawUpgrades() {
+  upgradeTimer = null;
+  const spans = draft.hidden ? [] : findWeakWords(draft.value, learnedUpgrades);
+  drawUpgradeLayer(upgradeLayer, draft.value, spans);
+}
+
+function scheduleUpgrades() {
+  clearTimeout(upgradeTimer);
+  upgradeLayer.replaceChildren();
+  if (learnedUpgrades.length > 0) upgradeTimer = setTimeout(drawUpgrades, UPGRADE_PAUSE_MS);
+}
+
+setupUpgradeTip(draft, upgradeLayer);
+loadLearnedUpgrades().then((upgrades) => {
+  learnedUpgrades = upgrades;
+  drawUpgrades();
+});
+
 draft.addEventListener("input", () => {
   updateCount();
   growDraft();
+  scheduleUpgrades();
 });
 
 // Measure again once the fonts and the layout are final, and when the window changes size.
@@ -1287,6 +1313,7 @@ function showChecked(check, previous = null) {
   passed = Boolean(check.passed);
   drawFeedback(check, previous);
   draft.hidden = true;
+  upgradeLayer.replaceChildren();
   annotated.hidden = false;
   el("check").hidden = true;
   el("skill-more").open = false;
@@ -1304,6 +1331,7 @@ function showWriting() {
   el("check").hidden = false;
   updateCount();
   growDraft();
+  scheduleUpgrades();
 }
 
 el("check").addEventListener("click", async () => {
@@ -1410,6 +1438,7 @@ async function load() {
   drawTask(page.taskText);
   drawTryToUse();
   draft.value = page.open ? page.open.text : "";
+  scheduleUpgrades();
 
   // A task I started today comes back as I left it: checked, with its feedback and hints.
   const open = page.open;
