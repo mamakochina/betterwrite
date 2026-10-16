@@ -591,6 +591,7 @@ function drawItem(list, item) {
   const head = make("div", "item-head");
   const title = make("h3");
   const rest = make("div", "item-rest"); // everything under the title
+  const needTag = make("span", "need " + kind, item.needed ? "Needed to pass" : "Good to fix");
   if (item.n > 1) {
     rest.hidden = true;
     rest.id = "item-rest-" + item.key;
@@ -601,10 +602,12 @@ function drawItem(list, item) {
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-controls", rest.id);
     title.append(toggle);
+    toggle.append(needTag); // the tag sits inside the button, so the chevron can stay at the far right
   } else {
     title.textContent = item.name;
   }
-  head.append(title, make("span", "need " + kind, item.needed ? "Needed to pass" : "Good to fix"));
+  head.append(title);
+  if (!(item.n > 1)) head.append(needTag);
   body.append(head, rest);
   if (item.quote && !item.met) rest.append(yoursLine(item.quote));
   if (item.why) rest.append(make("p", "why", item.why));

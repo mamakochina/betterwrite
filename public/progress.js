@@ -10,6 +10,14 @@ function add(parent, tag, text, className) {
   return element;
 }
 
+// "12 Oct", or "12 Oct 2025" for another year (the same format as My ledger). The spaces do not break.
+function shortDate(iso) {
+  const date = new Date(iso);
+  const options = { day: "numeric", month: "short" };
+  if (date.getFullYear() !== new Date().getFullYear()) options.year = "numeric";
+  return date.toLocaleDateString("en-GB", options).replaceAll(" ", " ");
+}
+
 // One bar per entry. The bar length is the band's place on the A1-C2 scale.
 // label (optional) names where the band came from ("Placement", "Level check").
 function showBands(listId, emptyId, entries, maxLevel, label) {
@@ -18,7 +26,7 @@ function showBands(listId, emptyId, entries, maxLevel, label) {
   document.getElementById(emptyId).hidden = entries.length > 0;
   for (const entry of entries) {
     const item = add(list, "li", "");
-    add(item, "span", new Date(entry.date).toLocaleDateString(), "band-date");
+    add(item, "span", shortDate(entry.date), "band-date");
     add(item, "strong", entry.band, "band-name");
     const track = add(item, "span", "", "band-track");
     const bar = add(track, "span", "", "band-bar");

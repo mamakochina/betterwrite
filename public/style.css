@@ -171,7 +171,7 @@
 .pg-words, .n-words       { --c-hl: var(--v-hl); --c-tint: var(--v-tint); --c-strong: var(--v-strong); --c-under: var(--v-under); --icon: var(--i-words); }
 .pg-ledger, .n-ledger     { --c-hl: var(--p-hl); --c-tint: var(--p-tint); --c-strong: var(--p-strong); --c-under: var(--p-under); --icon: var(--i-ledger); }
 .pg-progress, .n-progress { --c-hl: var(--g-hl); --c-tint: var(--g-tint); --c-strong: var(--g-strong); --c-under: var(--g-under); --icon: var(--i-progress); }
-.pg-settings, .pg-setup, .n-settings { --c-hl: var(--b-hl); --c-tint: var(--b-tint); --c-strong: var(--b-strong); --c-under: var(--b-under); --c-under: var(--b-under); --icon: var(--i-settings); }
+.pg-settings, .pg-setup { --c-hl: var(--b-hl); --c-tint: var(--b-tint); --c-strong: var(--b-strong); --c-under: var(--b-under); --c-under: var(--b-under); --icon: var(--i-settings); }
 .pg-setup { --icon: var(--i-write); }
 
 /* ---- 4. Base ---- */
@@ -263,7 +263,7 @@ a {
 :focus-visible {
   outline: 2px solid var(--pen);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
 }
 
 .sr-only {
@@ -327,7 +327,7 @@ ul {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--s-2);
   font-family: var(--display);
   font-weight: 800;
   font-size: 19px;
@@ -337,34 +337,18 @@ ul {
   text-decoration: none;
 }
 
-/* The logo: a B in ink, marked with a stroke of yellow highlighter. No tile. */
+/* The logo: the wordmark itself, with a stroke of yellow highlighter behind its first letter, the "B". */
+.brand { position: relative; isolation: isolate; }
 .logo {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 32px;
-  margin-right: -4px;
-}
-.logo::before {
-  content: "";
   position: absolute;
-  left: -2px;
-  right: -3px;
-  bottom: 7px;
-  height: 11px;
+  z-index: -1;
+  /* no left or top: it starts where the text starts, centred on the line */
+  margin-left: 0.02em;
+  width: 0.78em;
+  height: 0.5em;
   border-radius: 2px 3px 2px 4px;
   background: var(--y-under);
-  transform: skewX(-12deg) rotate(-2deg);
-}
-.logo::after {
-  content: "B";
-  position: relative;
-  font-family: var(--text);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ink);
+  transform: translateY(0.1em) skewX(-6deg);
 }
 
 .nav {
@@ -381,7 +365,7 @@ ul {
   align-items: center;
   gap: 7px;
   padding: 8px 11px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   color: var(--pencil);
   font-weight: 500;
   text-decoration: none;
@@ -448,7 +432,7 @@ ul {
     flex-direction: column;
     gap: 3px;
     padding: 4px 2px;
-    border-radius: 8px;
+    border-radius: var(--r-chip);
     font-weight: 500;
     line-height: 1.2;
     text-align: center;
@@ -662,12 +646,12 @@ button.secondary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   background: var(--sheet);
   box-shadow: inset 0 0 0 1px var(--rule);
   padding: 6px 12px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 500;
 }
 .linkbtn::before {
@@ -743,7 +727,7 @@ input:not([type]):focus {
 textarea {
   width: 100%;
   font-family: var(--text);
-  font-size: 17px;
+  font-size: var(--fs-h3);
   line-height: 1.6;
   resize: vertical;
 }
@@ -797,7 +781,7 @@ input[type="radio"] {
 
 .composer-label {
   display: block;
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--pencil);
   margin: 0 0 6px;
@@ -814,7 +798,7 @@ input[type="radio"] {
 
 .count,
 #word-count {
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: var(--pencil);
   font-variant-numeric: tabular-nums;
   margin: 0;
@@ -828,7 +812,7 @@ input[type="radio"] {
 .count-try {
   margin-left: 10px;
   padding: 2px 9px;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
   background: var(--p-tint);
   color: var(--p-strong);
   font-weight: 600;
@@ -929,7 +913,6 @@ input[type="radio"] {
 .row[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
 @media (prefers-reduced-motion: reduce) { .row > summary::after { transition: none; } }
 .row > :not(summary) { padding: 0 var(--s-4) var(--s-4); }
-.row .row-meta { color: var(--pencil); font-size: var(--fs-small); font-weight: 400; }
 
 /* ---- Free write page: the essay in a composer. Quiet warnings: the textarea sits on
    top of a "backdrop" holding the same text; the backdrop draws the underlines. ---- */
@@ -1031,16 +1014,6 @@ input[type="radio"] {
   text-align: center;
 }
 
-/* The note of the marked words the caret is in, under the box. */
-.mark-note {
-  margin: 8px 0 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--p-tint);
-  font-size: 15px;
-  overflow-wrap: anywhere;
-}
-.mark-note .linkbtn { margin-left: 2px; }
 /* The note whose words the caret is in. */
 .note.lit .note-quote span { background: var(--p-under); }
 .find-btn { font-family: var(--ui); font-size: 14px; }
@@ -1089,7 +1062,7 @@ input[type="radio"] {
 .verdict-box.band-box { background: var(--b-tint); --mark: var(--b-under); }
 #result #band { margin: 0; }
 #result #band:focus-visible { outline: 2px solid var(--pen); outline-offset: 4px; }
-#band-evidence { font-family: var(--text); font-size: 17px; }
+#band-evidence { font-family: var(--text); font-size: var(--fs-h3); }
 
 /* The marked page: a white sheet with my text on it, read-only. */
 .notes,
@@ -1099,7 +1072,7 @@ input[type="radio"] {
 .history {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: var(--r-btn);
   box-shadow: var(--shadow);
   padding: 18px 28px;
   min-width: 0;
@@ -1133,7 +1106,7 @@ input[type="radio"] {
 .plan-step.done .plan-note { color: var(--pencil); }
 .need.good { background: var(--g-tint); color: var(--g-strong); }
 /* Under the word count: how long a developed C1 paragraph is (only under 150 words). */
-.length-note { margin: 0; font-size: 13px; color: var(--pencil); }
+.length-note { margin: 0; font-size: var(--fs-small); color: var(--pencil); }
 .length-note:empty { display: none; }
 .worked > .label { --mark: var(--g-under); }
 .pg-write #marked-note { margin: 0; }
@@ -1158,12 +1131,11 @@ input[type="radio"] {
 .mission-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .mission-list li { min-width: 0; overflow-wrap: anywhere; }
 .mission-what { font-weight: 700; }
-.mission-more { margin: 2px 0 0; font-size: 14px; color: var(--pencil); }
 .mission-verb {
   display: inline-block;
   min-width: 4.2em;
   padding: 1px 6px;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
   font-size: 12px;
   font-weight: 700;
   text-align: center;
@@ -1183,7 +1155,7 @@ input[type="radio"] {
   width: 100%;
   padding: 10px 4px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
   background: none;
   color: var(--ink);
   text-align: left;
@@ -1191,7 +1163,7 @@ input[type="radio"] {
   cursor: pointer;
 }
 .history-row:hover { background: var(--b-tint); }
-.history-meta { font-size: 13px; color: var(--pencil); }
+.history-meta { font-size: var(--fs-small); color: var(--pencil); }
 .history-preview { font-family: var(--text); font-size: 16px; overflow-wrap: anywhere; }
 .history .linkbtn { margin-top: 8px; }
 .history .quiet-note:empty { display: none; }
@@ -1226,7 +1198,7 @@ input[type="radio"] {
 }
 .note > :not(.note-num) { grid-column: 2; min-width: 0; margin: 0; }
 .note-title { font-weight: 700; }
-.note-quote { font-family: var(--text); font-size: 17px; }
+.note-quote { font-family: var(--text); font-size: var(--fs-h3); }
 .note-quote span {
   padding-inline: 2px;
   background: var(--marker-soft);
@@ -1291,7 +1263,7 @@ input[type="radio"] {
 @media (max-width: 560px) {
   .pg-write main.page { gap: 12px; padding-top: 10px; }
   .pg-write main.page > h1 { margin-top: 0; }
-  .before h2 { padding: 12px 18px 0; font-size: 17px; }
+  .before h2 { padding: 12px 18px 0; font-size: var(--fs-h3); }
   .before-topic { font-size: 19px; margin-bottom: 8px; }
   .before-question { font-size: 18px; margin-bottom: 0; padding: 12px 14px; }
   .before details.before-help { padding-top: 0; }
@@ -1344,7 +1316,7 @@ input[type="radio"] {
   border-radius: var(--r-card) var(--r-card) 0 0;
   border-bottom: 1px solid color-mix(in srgb, var(--b-hl) 45%, transparent);
 }
-.write-band .label { font-size: 13px; font-weight: 600; color: var(--b-strong); margin: 0 0 6px; }
+.write-band .label { font-size: var(--fs-small); font-weight: 600; color: var(--b-strong); margin: 0 0 6px; }
 .write-band .before-question { margin-bottom: 0; }
 @media (max-width: 560px) {
   .write-band { margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-4)) var(--s-2); padding: var(--s-3) var(--s-4) var(--s-2); }
@@ -1354,7 +1326,7 @@ input[type="radio"] {
 .help-btns { display: flex; gap: var(--s-2); margin: 0 0 var(--s-3); }
 .help-btn {
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 600;
   padding: 4px 14px;
   min-height: 32px;
@@ -1376,7 +1348,7 @@ input[type="radio"] {
 .mission-list { display: flex; flex-wrap: nowrap; gap: var(--s-2); }
 .mission-chip {
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-small);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1408,7 +1380,7 @@ input[type="radio"] {
 /* Past writing: a quiet button at the top right of the page opens the list as a popover
    (native: no open or close code). */
 .pg-write main.page { position: relative; }
-#history-open { position: absolute; top: 4px; right: var(--s-4); --icon: var(--i-progress); min-height: 34px; padding: 4px 10px; font-size: 13px; }
+#history-open { position: absolute; top: 4px; right: var(--s-4); --icon: var(--i-progress); min-height: 34px; padding: 4px 10px; font-size: var(--fs-small); }
 #history-open[hidden] { display: none; }
 #history.history[popover] {
   position: fixed;
@@ -1450,7 +1422,7 @@ input[type="radio"] {
   background: transparent;
   box-shadow: none;
   color: var(--pencil);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 500;
   text-decoration: underline;
   text-decoration-color: var(--rule);
@@ -1482,12 +1454,12 @@ input[type="radio"] {
 }
 .before-part { padding: 16px 0; border-top: 1px solid var(--rule); }
 .before-part:first-of-type { border-top: 0; padding-top: 8px; }
-.before .label { font-size: 13px; font-weight: 600; color: var(--pencil); margin: 0 0 6px; }
-.before .small { font-size: 13px; color: var(--pencil); margin: 4px 0 0; overflow-wrap: anywhere; }
+.before .label { font-size: var(--fs-small); font-weight: 600; color: var(--pencil); margin: 0 0 6px; }
+.before .small { font-size: var(--fs-small); color: var(--pencil); margin: 4px 0 0; overflow-wrap: anywhere; }
 .before-topic {
   display: inline-block;
   font-family: var(--text);
-  font-size: 20px;
+  font-size: var(--fs-h2);
   font-weight: 600;
   line-height: 1.45;
   margin: 0 0 10px;
@@ -1501,7 +1473,7 @@ input[type="radio"] {
   line-height: 1.45;
   margin: 0 0 16px;
   padding: 14px 16px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   background: var(--sheet);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--b-hl) 60%, transparent);
   overflow-wrap: anywhere;
@@ -1516,7 +1488,7 @@ input[type="radio"] {
 .before-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .before-skills li {
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   background: var(--y-tint);
   overflow-wrap: anywhere;
 }
@@ -1540,7 +1512,7 @@ input[type="radio"] {
   border-radius: 50%;
   background: var(--b-tint);
   color: var(--b-strong);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
 }
 .before-plan b { font-weight: 700; }
@@ -1553,15 +1525,13 @@ input[type="radio"] {
   display: inline-block;
   margin-top: 6px;
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
   background: var(--y-tint);
 }
-.before-watch { margin: 0; overflow-wrap: anywhere; }
-.before-watch b { font-weight: 700; color: var(--p-strong); }
 #fw-watch {
   margin: 4px 24px 0;
   padding: 14px 16px !important;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   border-top: 0;
   background: var(--p-tint);
 }
@@ -1578,7 +1548,7 @@ input[type="radio"] {
 }
 .blueprint h2 { margin-top: 0; }
 .blueprint-focus { font-weight: 600; }
-.blueprint-topic { font-family: var(--text); font-size: 17px; }
+.blueprint-topic { font-family: var(--text); font-size: var(--fs-h3); }
 .blueprint-slip { color: var(--pencil); }
 .blueprint summary { cursor: pointer; margin-top: 16px; color: var(--pencil); }
 
@@ -1590,7 +1560,7 @@ input[type="radio"] {
 .fix-panel {
   margin-top: 8px;
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   background: var(--y-tint);
 }
 
@@ -1617,7 +1587,7 @@ input[type="radio"] {
 .fix-answer {
   margin-top: 10px;
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   background: var(--sheet);
   border: 1px solid var(--g-hl);
 }
@@ -1638,7 +1608,7 @@ input[type="radio"] {
 .coach-pair p { margin: 0; overflow-wrap: anywhere; }
 .coach-q { font-weight: 600; }
 .coach-q::before { content: "You: "; color: var(--pencil); font-weight: 400; }
-.coach-a { padding: 8px 10px; margin-top: 4px !important; border-radius: 8px; background: var(--b-tint); }
+.coach-a { padding: 8px 10px; margin-top: 4px !important; border-radius: var(--r-chip); background: var(--b-tint); }
 .coach-form { display: grid; gap: 8px; justify-items: start; margin-top: 8px; }
 .coach-form textarea { width: 100%; font-size: 16px; }
 
@@ -1673,17 +1643,17 @@ input[type="radio"] {
   padding: 12px 16px;
   font-size: 19px;
   line-height: 1.6;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   resize: none;
 }
 
 /* The status of a pattern: a coloured pill. */
 .status {
   display: inline-block;
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
 }
 
 .status.learning {
@@ -1732,7 +1702,7 @@ input[type="radio"] {
   align-items: center;
   margin: 0;
   padding: 14px 18px;
-  border-radius: 12px;
+  border-radius: var(--r-btn);
   background: var(--b-tint);
   color: var(--ink);
 }
@@ -1773,8 +1743,8 @@ input[type="radio"] {
   display: inline-block;
   margin: 0 0 6px !important;
   padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 13px;
+  border-radius: var(--r-tag);
+  font-size: var(--fs-small);
   font-weight: 700;
   color: var(--p-strong);
   background: var(--p-tint);
@@ -1792,7 +1762,7 @@ input[type="radio"] {
 .ledger-status-note { margin: 2px 0 0 !important; font-size: 14px; color: var(--pencil); }
 .ledger-label {
   margin: 16px 0 6px !important;
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--pencil);
 }
@@ -1817,6 +1787,7 @@ input[type="radio"] {
 /* The exact wrong words in a mistake: pink wavy underline, like the pink marks in a checked text. */
 .ledger-examples mark {
   color: inherit;
+  background-color: transparent; /* the browser's own yellow mark colour must not show */
   background-image: linear-gradient(var(--notyet-soft), var(--notyet-soft));
   border-radius: 3px;
   text-decoration: underline wavy var(--notyet);
@@ -1835,13 +1806,13 @@ input[type="radio"] {
 .ledger-wrong:hover mark { text-decoration-thickness: 2.5px; }
 .ledger-wrong:focus-visible { outline: 2px solid var(--notyet); outline-offset: 2px; border-radius: 3px; }
 /* The same sentence with the right words in place, in green, under the mistake. */
-.ledger-tap-note { margin: -2px 0 8px !important; font-size: 13px; color: var(--pencil); }
+.ledger-tap-note { margin: -2px 0 8px !important; font-size: var(--fs-small); color: var(--pencil); }
 .ledger-right {
   margin: 8px 0 0 !important;
   padding-top: 8px;
   border-top: 1px solid var(--rule);
 }
-.ledger-right-label { font-family: var(--ui); font-size: 13px; font-weight: 600; color: var(--g-strong); }
+.ledger-right-label { font-family: var(--ui); font-size: var(--fs-small); font-weight: 600; color: var(--g-strong); }
 .ledger-examples .ledger-right mark {
   background-image: linear-gradient(var(--g-under), var(--g-under));
   text-decoration: none;
@@ -1858,7 +1829,7 @@ input[type="radio"] {
   list-style: none;
   width: fit-content;
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   font-size: 14px;
   color: var(--ink);
   background: var(--sheet);
@@ -1945,10 +1916,10 @@ input[type="radio"] {
   border-radius: var(--r-chip);
   background: var(--p-tint);
   font-family: var(--text);
-  font-size: 17px;
+  font-size: var(--fs-h3);
   line-height: 1.6;
 }
-.pg-warmup .wu-label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--pencil); }
+.pg-warmup .wu-label { display: block; margin: 14px 0 6px; font-size: var(--fs-small); font-weight: 600; color: var(--pencil); }
 .pg-warmup .pattern textarea { margin-top: 0; }
 /* Once checked, my fix stays easy to read: no focus frame, no typing caret. */
 .pg-warmup .pattern textarea[readonly] { cursor: default; }
@@ -2052,13 +2023,13 @@ input[type="radio"] {
 /* ---- Progress page: "Where you are", the summary at the top (green = progress) ---- */
 section.where { --mark: var(--g-under); }
 section.where > h2 { width: fit-content; }
-.where-ladder { font-size: 13px; color: var(--pencil); }
+.where-ladder { font-size: var(--fs-small); color: var(--pencil); }
 .where-ladder .progress-line { margin-bottom: 2px; }
-.where-skill { margin: 0 0 var(--s-3); font-family: var(--text); font-size: 17px; color: var(--ink); }
+.where-skill { margin: 0 0 var(--s-3); font-family: var(--text); font-size: var(--fs-h3); color: var(--ink); }
 .where-ladder .bar { gap: 6px; }
 .where-ladder .bar .tick { height: 8px; }
 .where-patterns { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
-.where-label { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--pencil); }
+.where-label { margin: 0 0 8px; font-size: var(--fs-small); font-weight: 700; color: var(--pencil); }
 .where-counts {
   list-style: none;
   padding: 0;
@@ -2083,7 +2054,7 @@ section.where > h2 { width: fit-content; }
 .where-counts .improving { background: var(--y-tint); color: var(--y-strong); }
 .where-counts .retired { background: var(--g-tint); color: var(--g-strong); }
 .where-first { margin: 12px 0 0; }
-.where-first span { display: block; font-size: 13px; font-weight: 700; color: var(--p-strong); }
+.where-first span { display: block; font-size: var(--fs-small); font-weight: 700; color: var(--p-strong); }
 .where-first a { font-family: var(--display); font-size: var(--fs-h3); font-weight: 700; color: var(--ink); }
 .where-empty { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-chip); background: var(--g-tint); color: var(--ink); }
 .where .btns { margin: var(--s-4) 0 0; }
@@ -2136,9 +2107,9 @@ section.where > h2 { width: fit-content; }
 /* ---- Settings: AI cost ---- */
 .costs { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 0; }
 .costs > div { flex: 1 1 140px; padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--paper); }
-.costs dt { font-size: 13px; color: var(--pencil); }
-.costs dd { margin: 0; font-family: var(--display); font-size: var(--fs-title); font-weight: 800; font-variant-numeric: tabular-nums; }
-.cost-note { font-size: 13px; color: var(--pencil); margin: 10px 0 0; max-width: 70ch; }
+.costs dt { font-size: var(--fs-small); color: var(--pencil); }
+.costs dd { margin: 0; font-family: var(--display); font-size: var(--fs-h2); font-weight: 800; font-variant-numeric: tabular-nums; }
+.cost-note { font-size: var(--fs-small); color: var(--pencil); margin: 10px 0 0; max-width: 70ch; }
 .reset-btns { margin-top: 14px; }
 #reset-button { color: var(--p-strong); }
 
@@ -2295,7 +2266,7 @@ section.where > h2 { width: fit-content; }
   background: var(--g-tint);
 }
 .history-text { margin: 0; font-size: 15px; overflow-wrap: anywhere; white-space: pre-wrap; }
-.history-meta { margin: 4px 0 0; font-size: 13px; color: var(--pencil); }
+.history-meta { margin: 4px 0 0; font-size: var(--fs-small); color: var(--pencil); }
 .history-list li > .btn { margin-top: 8px; }
 .history-list .c1-version { margin-top: 10px; }
 .practice-list a {
@@ -2396,12 +2367,12 @@ section.where > h2 { width: fit-content; }
 }
 
 .today .label {
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: var(--pencil);
   margin: 0 0 4px;
 }
 .today .small {
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: var(--pencil);
   margin: 0;
 }
@@ -2414,7 +2385,7 @@ section.where > h2 { width: fit-content; }
   align-items: center;
   gap: 8px;
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
 }
 #kicker::before,
@@ -2477,7 +2448,7 @@ section.where > h2 { width: fit-content; }
 }
 .skill .when b {
   display: block;
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   color: var(--y-strong);
 }
@@ -2588,7 +2559,7 @@ details.more[open] > summary::before { content: "\2212"; }
 
 .task {
   font-family: var(--text);
-  font-size: 20px;
+  font-size: var(--fs-h2);
   line-height: 1.5;
   margin: 0 0 var(--s-4);
   overflow-wrap: anywhere;
@@ -2643,10 +2614,10 @@ details.more[open] > summary::before { content: "\2212"; }
   .skill #kicker { margin-bottom: 6px; }
   .skill .cando { margin-top: 6px; font-size: 15px; line-height: 1.45; }
   .skill details.more { margin-top: 10px; }
-  .skill details.more summary { padding: 4px 12px 4px 6px; font-size: 13px; }
+  .skill details.more summary { padding: 4px 12px 4px 6px; font-size: var(--fs-small); }
   .task-block { padding: var(--s-3) var(--s-4); }
   #task-meta { margin-bottom: 6px; }
-  .task { font-size: 17px; line-height: 1.45; margin-bottom: 10px; }
+  .task { font-size: var(--fs-h3); line-height: 1.45; margin-bottom: 10px; }
 }
 
 /* Words for this topic: a two-column list (one column on phones), each phrase with its
@@ -2667,7 +2638,7 @@ details.more[open] > summary::before { content: "\2212"; }
   gap: var(--s-3) var(--s-5);
 }
 .word-list li { display: grid; justify-items: start; gap: 3px; }
-.word-list .meaning { font-size: 13px; color: var(--pencil); padding-left: 4px; }
+.word-list .meaning { font-size: var(--fs-small); color: var(--pencil); padding-left: 4px; }
 @media (max-width: 560px) {
   .word-list { grid-template-columns: minmax(0, 1fr); }
 }
@@ -2816,7 +2787,6 @@ body[data-stage="5"] .annotated {
   padding: var(--s-4) var(--s-5) var(--s-1);
   --mark: var(--p-under);
 }
-.group-flag { --mark: var(--b-under); }
 /* "What to fix": one numbered list. Pink numbers stop the pass, blue numbers are good to fix. */
 .group-lead { margin: 0 0 4px; font-size: 14px; color: var(--pencil); }
 .item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
@@ -2837,7 +2807,7 @@ body[data-stage="5"] .annotated {
   gap: 6px;
   padding: 2px 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
   background: none;
   box-shadow: none;
   font: inherit;
@@ -2855,6 +2825,10 @@ body[data-stage="5"] .annotated {
   border-bottom: 2px solid var(--pencil);
   transform: rotate(45deg) translateY(-2px);
 }
+/* The whole title row is the button: the chevron sits at the far right edge. */
+.item-head h3:has(> .item-toggle) { flex: 1 1 100%; min-width: 0; }
+.item-toggle { width: 100%; }
+.item-toggle::after { margin-left: auto; }
 .item-toggle[aria-expanded="true"]::after { transform: rotate(-135deg) translateY(-2px); }
 @media (pointer: coarse) { .item-toggle { min-height: 44px; } }
 .item-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -2904,7 +2878,7 @@ body[data-stage="5"] .annotated {
   height: 28px;
   border-radius: 50%;
   margin-top: -2px;
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
 }
 .today .dot.bad { background: var(--p-strong); color: var(--sheet); }
@@ -2928,7 +2902,7 @@ body[data-stage="5"] .annotated {
 .item .example q { font-family: var(--text); font-size: 16px; quotes: none; }
 /* My own words the item is about, and the right words (shown when I ask). */
 .item .yours, .item .right-words { margin-top: 6px; }
-.item .yours span, .item .right-words span { font-size: 13px; color: var(--pencil); }
+.item .yours span, .item .right-words span { font-size: var(--fs-small); color: var(--pencil); }
 .item .yours q, .item .right-words q { font-family: var(--text); font-size: 16px; quotes: none; }
 .item .yours q { background: var(--marker-soft); border-radius: 3px; padding: 0 3px; }
 .item .right-words { margin-top: 10px; }
@@ -2937,7 +2911,7 @@ body[data-stage="5"] .annotated {
 .quiet-note {
   display: flex;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: var(--pencil);
   margin: 0 0 12px 42px;
 }
@@ -2958,7 +2932,7 @@ body[data-stage="5"] .annotated {
 /* Free write while a check runs: the word count, and under it the wait line in pen blue.
    Empty, the wait line takes no space, but stays on the page as a live region. */
 .foot-info { min-width: 0; }
-.wait-note { margin: 0; font-size: 13px; font-weight: 500; color: var(--b-strong); }
+.wait-note { margin: 0; font-size: var(--fs-small); font-weight: 500; color: var(--b-strong); }
 .wait-note:not(:empty) { margin-top: 2px; }
 
 /* Free write: a hint or a failed check, a soft blue panel with the info icon at the foot of
@@ -3016,7 +2990,7 @@ body[data-stage="5"] .annotated {
   margin-top: 12px;
   margin-right: 8px;
   padding: 6px 14px 6px 10px;
-  font-size: 13px;
+  font-size: var(--fs-small);
   box-shadow: none;
 }
 .hint-btn {
@@ -3044,7 +3018,7 @@ body[data-stage="5"] .annotated {
   -webkit-mask-image: var(--i-eye);
   mask-image: var(--i-eye);
 }
-.hint-status, .reveal-status { margin: 6px 0 0; font-size: 13px; color: var(--pencil); }
+.hint-status, .reveal-status { margin: 6px 0 0; font-size: var(--fs-small); color: var(--pencil); }
 .hint-status:empty, .reveal-status:empty { display: none; }
 
 /* "What you changed since try 1" (blue) and "What you did well" (green): open cards
@@ -3066,7 +3040,7 @@ body[data-stage="5"] .annotated {
   display: inline-block;
   margin-left: 10px;
   padding: 1px 8px;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
   font-size: 12px;
   font-weight: 700;
 }
@@ -3101,16 +3075,16 @@ body[data-stage="5"] .annotated {
   border-radius: 50%;
   background: var(--g-strong);
   color: var(--sheet);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
 }
 .met-row .chev {
   margin-left: auto;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
   background: var(--g-tint);
   color: var(--g-strong);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 600;
 }
 .met-list { list-style: none; margin: 12px 0 4px; padding: 0 0 0 34px; display: grid; gap: 8px; }
@@ -3165,7 +3139,7 @@ body[data-stage="5"] .annotated {
 .version.c1 .small { color: var(--g-strong); }
 .version .t {
   font-family: var(--text);
-  font-size: 17px;
+  font-size: var(--fs-h3);
   line-height: 1.65;
   margin: 0;
   white-space: pre-line;
@@ -3193,7 +3167,7 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
 .changes p { margin: 2px 0 0; grid-column: 2; }
 /* A change I have put into my rewrite: its number becomes a green tick. */
 .changes li.done .num { background: var(--g-strong); color: var(--sheet); font-size: 0; }
-.changes li.done .num::after { content: "✓"; font-size: 13px; }
+.changes li.done .num::after { content: "✓"; font-size: var(--fs-small); }
 
 /* Rewrite it yourself: a small composer under the changes. */
 .rewrite { margin-top: 18px; display: grid; gap: 10px; justify-items: start; }
@@ -3276,7 +3250,7 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
   font-weight: 500;
   line-height: 1.4;
   padding: 4px 10px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   background: var(--v-tint);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v-strong) 25%, transparent);
@@ -3299,22 +3273,22 @@ button.chip.saved:hover {
   cursor: default;
 }
 .chip.saved .chip-mark { color: var(--sheet); }
-.chip-status { margin: 6px 0 0; font-size: 13px; color: var(--pencil); font-weight: 500; }
+.chip-status { margin: 6px 0 0; font-size: var(--fs-small); color: var(--pencil); font-weight: 500; }
 .chip-status:empty { display: none; }
 
 /* The word upgrade: a violet slip at the end of the verdict box. */
 .upgrade {
   margin-top: 14px;
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   background: var(--sheet);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v-hl) 70%, transparent);
   display: grid;
   justify-items: start;
   gap: 4px;
 }
-.upgrade-words { font-family: var(--text); font-size: 17px; overflow-wrap: anywhere; }
-.upgrade-words .label-inline { font-family: var(--ui); font-size: 13px; font-weight: 700; color: var(--v-strong); }
+.upgrade-words { font-family: var(--text); font-size: var(--fs-h3); overflow-wrap: anywhere; }
+.upgrade-words .label-inline { font-family: var(--ui); font-size: var(--fs-small); font-weight: 700; color: var(--v-strong); }
 .upgrade-words s { color: var(--pencil); }
 .upgrade-words b { font-weight: 700; color: var(--v-strong); }
 .btn.slim { padding: 6px 14px; font-size: 14px; margin-top: 6px; }
@@ -3336,7 +3310,7 @@ button.chip.saved:hover {
   align-items: flex-start;
   margin: 0;
   padding: 14px 18px;
-  border-radius: 12px;
+  border-radius: var(--r-btn);
   background: var(--b-tint);
   color: var(--ink);
 }
@@ -3402,14 +3376,14 @@ button.chip.saved:hover {
 .owned .pip { box-shadow: inset 0 0 0 2px var(--g-strong); }
 .owned .pip.on { background: var(--g-strong); }
 .bank-more { justify-self: start; margin-top: 4px; }
-.bank-row .bank-from { font-size: 13px; color: var(--pencil); }
+.bank-row .bank-from { font-size: var(--fs-small); color: var(--pencil); }
 .status-pill {
   flex: none;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
   background: var(--paper);
   color: var(--pencil);
 }
@@ -3422,7 +3396,7 @@ button.chip.saved:hover {
   align-items: center;
   gap: 12px;
   margin-top: 12px;
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   color: var(--g-strong);
 }
@@ -3433,7 +3407,7 @@ button.chip.saved:hover {
   margin-top: 8px;
   padding-top: 12px;
   border-top: 1px solid var(--rule);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   color: var(--pencil);
 }
@@ -3443,7 +3417,7 @@ button.chip.saved:hover {
   gap: 4px;
   overflow-wrap: anywhere;
 }
-.use-mark { font-family: var(--ui); font-size: 13px; font-weight: 700; }
+.use-mark { font-family: var(--ui); font-size: var(--fs-small); font-weight: 700; }
 .use-mark.ok { color: var(--met); }
 .use-mark.notyet { color: var(--notyet); }
 .use-sentence {
@@ -3461,7 +3435,7 @@ button.chip.saved:hover {
 }
 #mine-empty {
   padding: 18px 20px;
-  border-radius: 12px;
+  border-radius: var(--r-btn);
   background: var(--v-tint);
 }
 #mine-empty[hidden] { display: none; }
@@ -3490,7 +3464,7 @@ button.chip.saved:hover {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v-strong) 25%, transparent);
 }
 .pg-words .chip.saved .chip-mark { color: var(--v-strong); }
-.pg-words .chip-mark::after { font-size: 13px; }
+.pg-words .chip-mark::after { font-size: var(--fs-small); }
 .pg-words button.chip:not(.saved) .chip-mark::after { content: " Save"; }
 .pg-words .chip.saved .chip-mark::after { content: " Saved"; }
 @media (pointer: coarse) { .pg-words button.chip { min-height: 40px; } }
@@ -3517,7 +3491,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .fix-lesson .label,
 .quiz .quiz-step {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   color: var(--p-strong);
 }
@@ -3551,7 +3525,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   margin: 0 0 16px;
   padding-left: 20px;
   font-family: var(--text);
-  font-size: 17px;
+  font-size: var(--fs-h3);
 }
 .fix-examples li { margin-bottom: 4px; }
 .fix-examples li::marker { color: var(--g-strong); }
@@ -3592,7 +3566,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   border-radius: var(--r-btn);
   box-shadow: inset 0 0 0 1.5px var(--rule);
   font-family: var(--text);
-  font-size: 17px;
+  font-size: var(--fs-h3);
   cursor: pointer;
 }
 .quiz-options label:hover { box-shadow: inset 0 0 0 1.5px var(--pencil); }
@@ -3624,9 +3598,9 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 }
 .check-steps > section h2 { margin-top: 0; }
 .pg-placement .label,
-.pg-level .label { font-size: 13px; color: var(--pencil); margin: 0 0 4px; }
+.pg-level .label { font-size: var(--fs-small); color: var(--pencil); margin: 0 0 4px; }
 .pg-placement .small,
-.pg-level .small { font-size: 13px; color: var(--pencil); margin: 0; }
+.pg-level .small { font-size: var(--fs-small); color: var(--pencil); margin: 0; }
 
 /* The 3 placement questions: one choice per row, the question in Literata. */
 .choices.questions { flex-direction: column; margin: 0; }
@@ -3635,7 +3609,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3);
   border-radius: var(--r-btn);
   font-family: var(--text);
-  font-size: 17px;
+  font-size: var(--fs-h3);
   line-height: 1.4;
 }
 .choices.questions input { margin-top: 5px; accent-color: var(--pen); }
@@ -3670,8 +3644,6 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
 /* The band banner: green, like "Meets C1", with the band as the big word. */
 .band-box .label { color: var(--g-strong); font-weight: 700; margin: 0; }
 
-/* The feedback cards: met = a green top edge; the dots like the Today page. */
-.group-met { --mark: var(--g-under); }
 .group-foot { margin: 0 0 16px !important; }
 .pg-placement .dot,
 .pg-level .dot {
@@ -3681,7 +3653,7 @@ textarea.paper::placeholder { color: var(--pencil); opacity: 0.7; }
   height: 28px;
   border-radius: 50%;
   margin-top: -2px;
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
 }
 .pg-placement .dot::before,
@@ -3740,7 +3712,7 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 
 /* Progress: the level checks have a fourth column naming where the band came from. */
 .level-list li { grid-template-columns: 6.5rem 4.5rem 1fr 6rem; }
-.band-kind { font-size: 13px; color: var(--pencil); }
+.band-kind { font-size: var(--fs-small); color: var(--pencil); }
 @media (max-width: 480px) {
   .level-list li { grid-template-columns: 5.5rem 1fr auto; }
   .level-list .band-track { grid-column: 1 / -1; grid-row: 2; }
@@ -3750,16 +3722,16 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
    Deliberately quiet: small outlined buttons in pencil grey, so the feedback itself stays the
    loudest thing. A vote is neutral (no green or pink: those mean met / not yet). The box that
    opens under "Not helpful" is a white slip with a 1px rule, in the page, not a pop-up. */
-.fb { margin-top: 10px; font-size: 13px; color: var(--pencil); min-width: 0; }
+.fb { margin-top: 10px; font-size: var(--fs-small); color: var(--pencil); min-width: 0; }
 .fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .fb-btn,
 .fb-btn:hover {
   min-height: 28px;
   padding: 3px 10px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   background: transparent;
   color: var(--pencil);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 500;
   box-shadow: inset 0 0 0 1px var(--rule);
 }
@@ -3775,20 +3747,20 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .fb-box {
   margin-top: 8px;
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: var(--r-chip);
   background: var(--sheet);
   border: 1px solid var(--rule);
   color: var(--ink);
 }
 .fb-box[hidden] { display: none; }
 .fb-box .choices { margin: 0 0 10px; flex-direction: column; gap: 6px; }
-.fb-box .choices legend { font-size: 13px; margin-bottom: 6px; }
+.fb-box .choices legend { font-size: var(--fs-small); margin-bottom: 6px; }
 .fb-box .choices label { min-height: 36px; font-size: 14px; font-weight: 400; }
-.fb-note-label { display: block; font-size: 13px; color: var(--pencil); }
+.fb-note-label { display: block; font-size: var(--fs-small); color: var(--pencil); }
 .fb-note { display: block; margin-top: 4px; font-family: inherit; font-size: 14px; line-height: 1.5; }
 .fb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .fb-actions .btn.slim { margin-top: 0; }
-.fb-problem { margin: 8px 0 0; font-size: 13px; color: var(--pencil); }
+.fb-problem { margin: 8px 0 0; font-size: var(--fs-small); color: var(--pencil); }
 .fb-problem:empty { display: none; }
 /* Inside the places that lay their children out in a grid or reset their margins. */
 .changes li > .fb { grid-column: 2; }
@@ -3868,7 +3840,7 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .pl-name,
 .pl-entry-title { font-weight: 600; overflow-wrap: anywhere; }
 .pl-nums { font-size: 14px; color: var(--pencil); }
-.pl-detail { margin: 2px 0 0; font-size: 13px; color: var(--pencil); overflow-wrap: anywhere; }
+.pl-detail { margin: 2px 0 0; font-size: var(--fs-small); color: var(--pencil); overflow-wrap: anywhere; }
 .pl-entry > .pl-entry-title { margin: 0; }
 .pl-line { margin: 6px 0 0; font-size: 14px; overflow-wrap: anywhere; }
 .pl-line b { color: var(--pencil); font-weight: 600; }
@@ -3880,7 +3852,7 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 #pl-feedback .pl-entries > li:first-child { padding-top: 12px; }
 
 /* =====================================================================
-   Free write result, Phase 4b: the band card with a meter, tabs (Notes / What worked / Ledger),
+   Free write result: the band card with a meter, tabs (Notes / What worked / Ledger),
    one note at a time. The meter only draws the band word; it is not a score.
    ===================================================================== */
 .band-meter { display: inline-flex; gap: var(--s-3); margin: var(--s-2) 0 var(--s-1); }
@@ -3978,7 +3950,7 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
   }
 }
 
-/* Phase 4b fix round: a compact band card (the reason is in a quiet fold), small arrow buttons
+/* a compact band card (the reason is in a quiet fold), small arrow buttons
    for the notes, and mission chips that wrap on wide screens. */
 .band-box .why-band { margin: var(--s-2) 0 0; }
 .band-box .why-band > summary { padding: 2px 0; font-size: var(--fs-small); color: var(--b-strong); background: none; box-shadow: none; min-height: 0; }

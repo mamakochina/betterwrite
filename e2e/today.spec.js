@@ -211,7 +211,7 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   // Then the other issue, by its plain title (never the pattern id), tagged "Good to fix".
   // Only number 1 is open: this one is a single line until I tap its title.
   const other = items.nth(1);
-  await expect(other.locator("h3")).toHaveText("Claim too strong");
+  await expect(other.locator("h3")).toHaveText(/^Claim too strong/);
   await expect(other.locator(".need")).toHaveText("Good to fix");
   const toggle = other.getByRole("button", { name: "Claim too strong" });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -252,7 +252,7 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
 
   // Revise: my text comes back to edit, and the next check keeps the same task and topic.
   // The fix list stays under the writing box, short: same items, no buttons.
-  const names = await page.locator(".group-fix .item h3").allTextContents();
+  const names = (await page.locator(".group-fix .item h3").allTextContents()).map((n) => n.replace(/(Needed to pass|Good to fix)$/, ""));
   // "Revise my sentence" sits in the writing card's foot, next to the word count.
   await expect(page.locator(".composer-foot #revise")).toBeVisible();
   await page.getByRole("button", { name: "Revise my sentence" }).click();
@@ -313,7 +313,7 @@ test("off topic and small things stop the pass; a double space is only a quiet n
 
   const items = page.locator(".group").first().locator(".item h3");
   // The two points that stop the pass come first; the other issue comes after them.
-  await expect(items).toHaveText(["Stay on your topic", "Capital letter at the start", "A vague phrase"]);
+  await expect(items).toHaveText(["Stay on your topic", /^Capital letter at the start/, /^A vague phrase/]);
   await expect(page.locator(".group").first().locator(".need")).toHaveText(["Needed to pass", "Needed to pass", "Good to fix"]);
   await expect(page.locator(".group").first().locator(".item").first().locator(".fix")).toHaveText("What to do: Make your noun phrase about working from home itself.");
   await expect(page.locator(".group").first().locator(".quiet-note")).toHaveText("Double space: Remove the double space after “of”.");
