@@ -256,6 +256,11 @@ test("Free write: each note on my writing and each guided-fix hint has the butto
   const notes = page.locator("#issues .note");
   await expect(notes).toHaveCount(2);
   await expect(notes.locator(".fb")).toHaveCount(2);
+  // On a note the two buttons are folded behind one quiet link.
+  await expect(notes.first().getByRole("button", { name: "Helpful", exact: true })).toBeHidden();
+  await notes.first().getByRole("button", { name: "Rate this note" }).click();
+  await expect(notes.first().getByRole("button", { name: "Helpful", exact: true })).toBeFocused();
+  await notes.nth(1).getByRole("button", { name: "Rate this note" }).click();
 
   await notes.first().locator(".fb").getByRole("button", { name: "Helpful", exact: true }).click();
   await expect(notes.first().getByRole("button", { name: "✓ Helpful" })).toBeVisible();
@@ -311,6 +316,7 @@ for (const scheme of ["light", "dark"]) {
       await setUpFreeWrite(page);
       await checkEssay(page);
       const note = page.locator("#issues .note").first();
+      await note.getByRole("button", { name: "Rate this note" }).click();
       await note.locator(".fb").getByRole("button", { name: "Not helpful", exact: true }).click();
       await note.getByLabel("I don't understand it").check();
       await expect(note).toHaveScreenshot("report-box-free-write-" + scheme + ".png");

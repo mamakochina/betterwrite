@@ -349,7 +349,7 @@ function drawNotes(notes, fixId, text, mistakes, progress) {
     }
     // "Helpful" / "Not helpful" (report-wrong.js), last and quiet: the browser sends what it
     // showed, Free write saves nothing.
-    feedbackButtons(li, { where: "free_write_issue", issue, text });
+    feedbackButtons(li, { where: "free_write_issue", issue, text }, { folded: "Rate this note" });
     // Pointing at a note lights up its words in the box.
     const light = (on) => {
       const mark = markOf(i + 1);
@@ -392,6 +392,8 @@ function showResult(analysis, text, heading = "") {
   drawMissionReport(analysis.mission);
   drawMoves(analysis.progress);
   drawBackdrop();
+  showFirstMark();
+  drawNextStep(notes);
 
   // Nothing marked in the box: say why, so an unmarked box is not a mystery.
   const markedNote = document.getElementById("marked-note");
@@ -409,6 +411,26 @@ function showResult(analysis, text, heading = "") {
   document.getElementById("worked-part").hidden = analysis.strengths.length === 0;
 
   resultBox.hidden = false;
+}
+
+// A long text scrolls inside the writing box, so after a check mark 1 could be out of view and
+// note 1 would point at nothing. Scroll the box (and its marks) so mark 1 is on the first line.
+function showFirstMark() {
+  const mark = markOf(1);
+  if (!mark) return;
+  const line = parseFloat(getComputedStyle(essayBox).lineHeight) || 0;
+  essayBox.scrollTop = Math.max(0, mark.offsetTop - line);
+  backdrop.scrollTop = essayBox.scrollTop;
+}
+
+// One line under the band that says what to do next, only when there are marks to fix.
+function drawNextStep(notes) {
+  const next = document.getElementById("next-step");
+  const marked = notes.filter((note) => note.inText).length;
+  next.hidden = marked === 0;
+  next.textContent = marked === 1
+    ? "Next: fix the marked words in your writing box, then press Check my writing again."
+    : "Next: fix the " + marked + " marked places in your writing box, then press Check my writing again.";
 }
 
 // When "Check my writing" is clicked: check the length, then ask the server to analyze the essay.

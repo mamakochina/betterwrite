@@ -222,11 +222,6 @@
       const data = await api("/api/freewrite");
       for (const key of data.saved) savedPhrases.add(key);
       drawPlan(data.plan, data.planWords);
-      // The plan and the help are open where this card sits beside my writing (1100px and up,
-      // style.css), and folded on phones, so the writing box is near the top of the page.
-      const wide = window.matchMedia("(min-width: 1100px)").matches;
-      el("fw-plan-more").open = wide;
-      el("fw-help").open = wide;
       if (data.mission) drawMission(data.mission);
       setTopic(rememberedTopic() || data.topic);
     } catch (error) {

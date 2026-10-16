@@ -1167,6 +1167,29 @@ main.page > section.before {
 .pg-write .fb-btn:hover { color: var(--ink); text-decoration-color: currentColor; }
 .pg-write .fb-btn[aria-pressed="true"] { background: var(--paper); text-decoration: none; }
 .pg-write .note .fb { margin-top: 6px; }
+/* "Rate this note": the one link that opens the two votes on a Free write note. */
+.fb-open,
+.fb-open:hover {
+  min-height: 28px;
+  padding: 3px 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--pencil);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+.fb-open:hover { color: var(--ink); text-decoration-color: currentColor; }
+.fb-open[hidden], .fb-row[hidden] { display: none; }
+
+/* The guided fix opens inside its note: a 1px rule on the left, not another tinted box. */
+.pg-write .fix-panel { padding: 4px 0 4px 14px; border-radius: 0; background: none; border-left: 1px solid var(--rule); }
+
+/* The band box: the target line in ink (grey on blue was faint), then what to do next. */
+.band-box #target-feedback { color: var(--ink); font-size: 14px; }
+.next-step { margin: 10px 0 0; font-weight: 600; color: var(--b-strong); }
 .pg-write .fb-row { gap: 4px; }
 
 /* Phones and touch screens: every tap target on Free write is at least 44px high. */
@@ -1174,7 +1197,10 @@ main.page > section.before {
   .pg-write .task-tools .linkbtn,
   .pg-write #plan-check,
   .pg-write .chip,
-  .pg-write .fb-btn { min-height: 44px; }
+  .pg-write .fb-btn,
+  .pg-write .fb-open,
+  .pg-write .find-btn,
+  .pg-write .guided-fix > button { min-height: 44px; }
   .before details.more > summary { min-height: 44px; display: flex; align-items: center; }
   .pg-write .toggle { min-height: 44px; }
   .pg-write .toggle input { width: 20px; height: 20px; flex: none; }
@@ -1254,7 +1280,7 @@ main.page > section.before {
   font-size: 16px;
   display: inline-block;
   margin-top: 6px;
-  padding: 2px 8px;
+  padding: 5px 8px;
   border-radius: 6px;
   background: var(--y-tint);
 }

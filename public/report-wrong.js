@@ -2,7 +2,7 @@
 // problem log (POST /api/report) which feedback helped and which did not, so the prompts and the
 // curriculum can be improved later. A vote never changes my result, my pass or my progress.
 //
-//   feedbackButtons(target, context)
+//   feedbackButtons(target, context, options)
 //
 // target = the element the buttons are added to (at its end). context = what the server needs to
 // know which feedback this is, sent as it is with the vote:
@@ -11,7 +11,8 @@
 //               { where: "hint", taskId, itemId, rung, hintText }
 //   Free write: { where: "free_write_issue", issue, text }     issue = { pattern, quote, explanation, sentence }
 //               { where: "free_write_hint", issue, rung, hintText }
-// Returns the buttons' element.
+// options.folded = a label ("Rate this note"): the two buttons start hidden behind one quiet link
+// with that label, so a note shows one real action (Free write notes). Returns the buttons' element.
 //
 // "Helpful" saves at once. "Not helpful" opens a small box in the page (no pop-up): why, an
 // optional note, "Send" and "Cancel". One vote per point: the other button changes it, and the
@@ -35,9 +36,17 @@ function feedbackNode(tag, className, text) {
   return node;
 }
 
-function feedbackButtons(target, context) {
+function feedbackButtons(target, context, options = {}) {
   const root = feedbackNode("div", "fb");
   const row = feedbackNode("div", "fb-row");
+  // Folded: one link opens the buttons, and the keyboard moves to "Helpful".
+  let opener = null;
+  if (options.folded) {
+    opener = feedbackNode("button", "fb-open", options.folded);
+    opener.type = "button";
+    opener.setAttribute("aria-expanded", "false");
+    row.hidden = true;
+  }
   const helpful = feedbackNode("button", "fb-btn", "Helpful");
   const notHelpful = feedbackNode("button", "fb-btn", "Not helpful");
   const status = feedbackNode("span", "fb-status");
@@ -82,6 +91,15 @@ function feedbackButtons(target, context) {
   const problem = feedbackNode("p", "fb-problem");
   problem.setAttribute("role", "status");
   box.append(reasons, noteLabel, actions, problem);
+  if (opener) {
+    root.append(opener);
+    opener.addEventListener("click", () => {
+      opener.hidden = true;
+      row.hidden = false;
+      opener.setAttribute("aria-expanded", "true");
+      helpful.focus();
+    });
+  }
   root.append(row, box);
 
   let vote = null; // the vote that is saved: "helpful", "not_helpful", or null

@@ -93,12 +93,11 @@ test("before you write: topic, question, ideas, plan, words, and my mission in t
   await expect(page.locator("#fw-ideas li")).toHaveText(IDEAS["working from home"].angles);
   expect(asked.ideas).toEqual(["working from home"]);
 
-  // The rest of the help is open beside my writing on wide screens and folded on phones,
-  // so the writing box is near the top. One tap opens it.
+  // The rest of the help starts folded on every screen, so the page opens on the topic, the
+  // question and my writing box. One tap opens it.
   const help = page.locator("#fw-help");
-  const wide = page.viewportSize().width >= 1100;
-  await expect(help).toHaveJSProperty("open", wide);
-  if (!wide) await help.locator("> summary").click();
+  await expect(help).toHaveJSProperty("open", false);
+  await help.locator("> summary").click();
 
   // Skills from Today: each skill with where it fits on this topic.
   const skills = page.locator("#fw-skills li");
@@ -107,11 +106,11 @@ test("before you write: topic, question, ideas, plan, words, and my mission in t
   await expect(skills.first().locator("p")).toHaveText(IDEAS["working from home"].skills[0].how);
 
   // The plan: 6 steps, each with its title, how much to write, tip and frame. It is not inside
-  // the help, and it is open beside my writing on wide screens, folded on phones.
+  // the help, and it starts folded on every screen.
   await expect(page.locator("#fw-plan-more summary")).toHaveText("Plan a C1 paragraph in 6 steps");
   await expect(page.locator("#fw-help #fw-plan-more")).toHaveCount(0);
-  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", wide);
-  if (!wide) await page.locator("#fw-plan-more summary").click();
+  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", false);
+  await page.locator("#fw-plan-more summary").click();
   await expect(page.locator("#fw-plan-words")).toHaveText("Together the steps make one paragraph of 150-220 words.");
   await expect(page.locator("#fw-plan li")).toHaveCount(6);
   await expect(page.locator("#fw-plan li").first()).toHaveText(
