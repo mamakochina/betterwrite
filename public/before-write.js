@@ -1,8 +1,7 @@
 // "Before you write" on the Free write page: today's topic ("Different topic", "My own topic"),
 // a question and 3 ideas for the topic (the small model, once per topic), the plan of a C1
 // paragraph (6 steps, with how much to write; "Check my plan" is plan-check.js), 6 words for the
-// topic (save chips, word-chips.js), and my mission for this text in the writing card (a skill
-// from Today, a habit from My ledger, a phrase from my word bank; mission.js picks it).
+// topic (save chips, word-chips.js).
 // Everything from the server is added as plain text, never as HTML.
 // Wrapped in one function, so its names never clash with script.js on the same page.
 (() => {
@@ -151,48 +150,6 @@
     }
   }
 
-  // "Your mission for this text": one row of chips, each with a coloured verb (yellow Show =
-  // Today, pink Avoid = mistakes, violet Try = words). A tap on a chip shows its detail line
-  // under the row; a second tap hides it. The goals go with the check
-  // (window.freeWriteMission, read by script.js), so the result can report on them.
-  function drawMission(mission) {
-    const list = el("mission-list");
-    const detail = el("mission-detail");
-    list.textContent = "";
-    detail.hidden = true;
-    detail.textContent = "";
-    let open = null;
-    const chip = (kind, verb, what, more) => {
-      const li = make("li", "mission-" + kind);
-      const button = make("button", "mission-chip");
-      button.type = "button";
-      button.setAttribute("aria-expanded", "false");
-      button.append(make("b", "mission-verb", verb), " ", make("span", "mission-what", what));
-      button.addEventListener("click", () => {
-        const closing = open === button;
-        if (open) open.setAttribute("aria-expanded", "false");
-        open = closing ? null : button;
-        button.setAttribute("aria-expanded", String(!closing));
-        detail.hidden = closing;
-        detail.textContent = closing ? "" : more;
-      });
-      li.append(button);
-      list.append(li);
-    };
-    if (mission.skill) chip("skill", "Show", mission.skill.title, "A skill from your ladder on Today.");
-    if (mission.habit) {
-      const times = mission.habit.errors === 1 ? "1 time" : mission.habit.errors + " times";
-      chip("habit", "Avoid", mission.habit.title, times + " in your writing so far." + (mission.habit.lastSlip ? " Your last slip: “" + mission.habit.lastSlip + "”" : ""));
-    }
-    if (mission.phrase) chip("phrase", "Try", "“" + mission.phrase.phrase + "”", mission.phrase.meaning || "From your word bank.");
-    el("mission").hidden = list.children.length === 0;
-    window.freeWriteMission = {
-      skillId: mission.skill ? mission.skill.id : null,
-      pattern: mission.habit ? mission.habit.pattern : null,
-      phraseId: mission.phrase ? mission.phrase.id : null,
-    };
-  }
-
   // Plan / Ideas / Words: open that fold in the side panel. On wide screens the panel is
   // beside the writing, so it only scrolls itself; under 1200px it is below the writing card,
   // so the page scrolls to the fold.
@@ -251,7 +208,6 @@
       const data = await api("/api/freewrite");
       for (const key of data.saved) savedPhrases.add(key);
       drawPlan(data.plan, data.planWords);
-      if (data.mission) drawMission(data.mission);
       setTopic(rememberedTopic() || data.topic);
     } catch (error) {
       // Writing still works without this part.

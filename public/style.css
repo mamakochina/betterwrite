@@ -1127,26 +1127,6 @@ input[type="radio"] {
 .move-next { font-size: 15px; }
 .note-title .need { margin-left: 2px; vertical-align: 1px; white-space: nowrap; }
 
-/* Your mission for this text: inside the writing card, under the paper, so on a phone the
-   writing box stays at the top. One row per goal; the verb is a small square tag in the colour
-   of where the goal comes from (yellow Show = Today, pink Avoid = mistakes, violet Try = words). */
-.mission { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); }
-.mission-title { margin: 0 0 8px; font-family: var(--ui); font-size: 14px; font-weight: 700; color: var(--ink); }
-.mission-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.mission-list li { min-width: 0; overflow-wrap: anywhere; }
-.mission-what { font-weight: 700; }
-.mission-verb {
-  display: inline-block;
-  min-width: 4.2em;
-  padding: 1px 6px;
-  border-radius: var(--r-tag);
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
-}
-.mission-skill .mission-verb { background: var(--y-tint); color: var(--y-strong); }
-.mission-habit .mission-verb { background: var(--p-tint); color: var(--p-strong); }
-.mission-phrase .mission-verb { background: var(--v-tint); color: var(--v-strong); }
 .mission-report > .label { --mark: var(--y-under); }
 
 /* Your past writing: one row per past check, newest first. A row is a quiet button: the date,
@@ -1344,41 +1324,6 @@ input[type="radio"] {
 .help-btn:hover { background: var(--b-tint); }
 @media (max-width: 560px), (pointer: coarse) {
   .help-btn { min-height: 44px; flex: 1; }
-}
-
-/* Your mission: one row of three chips; a tap shows the detail line under the row. */
-.mission { margin: 0 0 var(--s-3); padding: 0; border-top: 0; }
-.mission-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.mission-list { display: flex; flex-wrap: nowrap; gap: var(--s-2); }
-.mission-chip {
-  font: inherit;
-  font-size: var(--fs-small);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  padding: 3px 10px 3px 4px;
-  min-height: 32px;
-  border: 1px solid var(--rule);
-  border-radius: var(--r-chip);
-  background: var(--sheet);
-  color: var(--ink);
-  box-shadow: none;
-  cursor: pointer;
-  text-align: left;
-}
-.mission-list li { flex: 0 1 auto; min-width: 0; max-width: 100%; }
-.mission-chip .mission-verb { white-space: nowrap; }
-.mission-chip:hover, .mission-chip[aria-expanded="true"] { background: var(--paper); border-color: var(--pencil); }
-.mission-chip .mission-what { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mission-chip .mission-verb { min-width: 0; }
-.mission-detail { margin: var(--s-2) 0 0; font-size: 14px; color: var(--pencil); overflow-wrap: anywhere; }
-@media (max-width: 560px), (pointer: coarse) {
-  .mission-chip { min-height: 44px; }
-}
-@media (max-width: 560px) {
-  .mission-list { overflow-x: auto; scrollbar-width: none; }
-  .mission-list li { flex: none; max-width: 75vw; }
 }
 
 /* Past writing: a quiet button on the "Your writing" line opens the list as a popover
@@ -3947,7 +3892,7 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .write-band > div[aria-live] { margin-top: var(--s-4); }
 
 /* a compact band card (the reason is in a quiet fold), small arrow buttons
-   for the notes, and mission chips that wrap on wide screens. */
+   for the notes. */
 .band-box .why-band { margin: var(--s-2) 0 0; }
 .band-box .why-band > summary { padding: 2px 0; font-size: var(--fs-small); color: var(--b-strong); background: none; box-shadow: none; min-height: 0; }
 .band-box .why-band p { margin: var(--s-2) 0 0; }
@@ -3968,81 +3913,3 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .note-nav .note-step:hover:not(:disabled) { background: var(--paper); border-color: var(--pencil); }
 .note-nav .note-step:disabled { opacity: 0.4; cursor: default; }
 @media (pointer: coarse) { .note-nav .note-step { min-height: 44px; min-width: 44px; } }
-@media (min-width: 561px) {
-  .mission-list { flex-wrap: wrap; }
-  .mission-chip { align-items: flex-start; padding-block: 4px; }
-  .mission-chip .mission-what { white-space: normal; overflow: visible; text-overflow: clip; }
-}
-
-/* Two clearly separate groups above the writing: "Help for this text" (three buttons) and
-   "Your mission for this text" (one row per goal, a fixed tag column, rules between rows, so
-   it reads as a list of goals and not as more buttons). Last in the file so it wins. */
-.group-label {
-  margin: 0 0 var(--s-2);
-  font-family: var(--ui);
-  font-size: var(--fs-small);
-  font-weight: 700;
-  color: var(--pencil);
-}
-.help-btns { margin-bottom: var(--s-4); }
-.mission {
-  margin: 0 0 var(--s-4);
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--rule);
-}
-.mission-title {
-  position: static;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip-path: none;
-  white-space: normal;
-  margin: 0 0 var(--s-2);
-  font-family: var(--ui);
-  font-size: var(--fs-small);
-  font-weight: 700;
-  color: var(--pencil);
-}
-.mission-list { display: block; overflow: visible; }
-.mission-list li { max-width: none; border-top: 1px solid var(--rule); }
-.mission-list li:first-child { border-top: 0; }
-.mission-chip {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  align-items: center;
-  gap: var(--s-3);
-  width: 100%;
-  padding: var(--s-2) 0;
-  min-height: 44px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  font-size: 15px;
-}
-.mission-chip:hover, .mission-chip[aria-expanded="true"] { background: none; }
-.mission-chip:hover .mission-what { text-decoration: underline; text-underline-offset: 3px; }
-.mission-chip .mission-verb { justify-self: start; text-align: center; min-width: 64px; }
-.mission-chip .mission-what { white-space: normal; overflow: visible; text-overflow: clip; }
-@media (max-width: 560px) {
-  .help-btns { margin-bottom: var(--s-3); }
-  .mission { margin-bottom: var(--s-3); padding-top: var(--s-3); }
-  .mission-chip { min-height: 40px; padding: 4px 0; }
-}
-/* On a phone the writing box must still show above the tab bar (e2e/free-write.spec.js), so
-   the groups stay apart by their rule and their different shapes, and the rows are tighter. */
-@media (max-width: 560px) {
-  .group-label { display: none; }
-  .mission { padding-top: var(--s-2); }
-  .mission-title { margin-bottom: 0; }
-  .mission-chip { min-height: 36px; padding: 2px 0; font-size: var(--fs-small); }
-}
-@media (max-width: 560px) {
-  .help-btns { margin-bottom: var(--s-2); }
-  .mission { margin-bottom: var(--s-2); }
-  .mission-title { font-size: 13px; line-height: 1.2; padding-bottom: 2px; }
-}
-@media (max-width: 560px) {
-  .mission { padding-top: var(--s-1); }
-  .mission-chip { padding: 0; }
-  .mission-title { padding-bottom: 0; }
-}
