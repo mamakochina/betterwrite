@@ -2349,28 +2349,49 @@ section.where > h2 { width: fit-content; }
 }
 .today > * { min-width: 0; }
 
-/* Wide screens (1200px and up): the skill card is a column on the left, beside my writing,
-   so the writing box is on the first screen and the skill's title and goal stay in view
-   while I write. "When to use it, example and tips" starts folded, so this card is short;
-   if I open it, the card just gets taller. It never scrolls inside itself. The task, my
-   writing and the feedback are the right column. */
+/* Under 1200px the two wrappers vanish and the order is: skill, task and writing, feedback,
+   my passed writing. From 1200px (the same shape as Free write): my writing and what belongs to
+   it are the left column; the right column is a sticky panel with the feedback on top (once
+   there is one) and the skill card under it. The panel scrolls inside itself when it is long. */
+.today-main, .today-side { display: contents; }
+.today-side > .skill { order: 1; }
+.today-main > .write-step { order: 2; }
+.today-side > .feedback { order: 3; }
+.today-main > .skill-history { order: 4; }
 @media (min-width: 1200px) {
   .pg-today > .col { max-width: 1120px; }
   .pg-today > .col > :not(#ladder):not(.budget-note):not(.today) { max-width: 688px; margin-inline: auto; }
   .today {
-    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
     column-gap: var(--s-6);
     align-items: start;
   }
-  .today > .skill {
+  .today-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
     grid-column: 1;
-    grid-row: 1 / span 3;
+    grid-row: 1;
+    min-width: 0;
   }
-  .today > .skill-history { grid-column: 2; }
-  .today > .feedback:empty { display: none; }
-  .today > .write-step { grid-column: 2; grid-row: 1; }
-  .today > .feedback { grid-column: 2; grid-row: 2; }
+  .today-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    position: sticky;
+    top: var(--s-4);
+    align-self: start;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+  .today-main > *, .today-side > * { order: 0; margin: 0; min-width: 0; }
+  .today-side > .feedback { order: -1; }
+  .today-side > .feedback:empty { display: none; }
+  /* The panel is narrow: the two C1 texts sit one above the other. */
+  .today-side .compare { grid-template-columns: minmax(0, 1fr); }
   .today h1 { font-size: 26px; }
 }
 

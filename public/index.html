@@ -40,8 +40,12 @@
 
     <!-- The same order on every screen: the skill (a yellow card), the task and my writing (one
          card: the task on a blue band, then the lined paper), then the feedback. From 1200px wide
-         the skill card is a column on the left, beside my writing and the feedback. -->
+         my writing is the left column and the skill and the feedback share a sticky panel. -->
     <main class="today" id="grid" hidden>
+      <!-- Two wrappers. Under 1200px they vanish (display: contents) and the order is skill, task and
+           writing, feedback. From 1200px: my writing on the left, a sticky panel on the right with the
+           feedback on top (once there is one) and the skill card under it. -->
+      <div class="today-side" id="today-side">
       <section class="skill" id="skill" aria-labelledby="skill-title">
         <p class="label" id="kicker"></p>
         <h1 id="skill-title"></h1>
@@ -62,6 +66,12 @@
         </details>
       </section>
 
+      <!-- Not a live region: it would read the whole fix list aloud. #announce says the short version. -->
+      <section class="feedback" id="verdict" aria-label="Feedback"></section>
+      <p class="sr-only" id="announce" role="status"></p>
+      </div>
+
+      <div class="today-main">
       <div class="write-step">
         <section class="task-block" aria-labelledby="task-meta">
           <p class="label" id="task-meta"></p>
@@ -107,12 +117,9 @@
         </section>
       </div>
 
-      <!-- Not a live region: it would read the whole fix list aloud. #announce says the short version. -->
-      <section class="feedback" id="verdict" aria-label="Feedback"></section>
-      <p class="sr-only" id="announce" role="status"></p>
-
       <!-- My passed writing for the skill on screen (practice and reviews). -->
       <section class="skill-history" id="skill-history" aria-label="Your correct writing for this skill" hidden></section>
+      </div>
     </main>
 
     <section class="rest" id="rest" hidden>

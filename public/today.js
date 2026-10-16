@@ -507,6 +507,20 @@ function link(key, on) {
   document.querySelectorAll('mark[data-k~="' + key + '"], .item[data-k="' + key + '"]').forEach((node) => node.classList.toggle("focus", on));
 }
 
+// From 1200px the feedback lives in a sticky panel that scrolls inside itself: scroll only the panel,
+// so the page does not jump. Under 1200px the page scrolls as before.
+function showInPanel(node, block) {
+  if (!node) return;
+  const behavior = reducedMotion() ? "auto" : "smooth";
+  if (window.matchMedia("(min-width: 1200px)").matches) {
+    const side = el("today-side");
+    if (block === "start") side.scrollTo({ top: 0, behavior });
+    else node.scrollIntoView({ block: "nearest", behavior });
+  } else {
+    node.scrollIntoView({ block, behavior });
+  }
+}
+
 // Opens one item of "What to fix" (if it is folded), scrolls to it and moves the keyboard there.
 function openItem(key) {
   const node = document.querySelector('.item[data-k="' + key + '"]');
@@ -515,7 +529,7 @@ function openItem(key) {
   if (fold) fold.open = true;
   const toggle = node.querySelector(".item-toggle");
   if (toggle && toggle.getAttribute("aria-expanded") === "false") toggle.click();
-  node.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+  showInPanel(node, "center");
   node.focus({ preventScroll: true });
 }
 
@@ -976,7 +990,7 @@ async function reveal(revealButton, status) {
     );
     feedback.querySelector(".next").prepend(make("p", "", "Now write one on a new topic to make it stick."));
     again.focus({ preventScroll: true });
-    feedback.querySelector(".c1-version").scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+    showInPanel(feedback.querySelector(".c1-version"), "start");
   } catch (error) {
     status.textContent = error.message;
     revealButton.disabled = false;
@@ -1279,7 +1293,7 @@ el("check").addEventListener("click", async () => {
     // Same text as the last check: the server showed the saved result (no try used).
     if (check.reused) showMessage("Your text has not changed since the last check, so this is the same result. No try was used.");
     const box = feedback.querySelector(".verdict-box");
-    if (box) box.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+    showInPanel(box, "start");
   } catch (error) {
     // The writing stays in the box, and a failed check costs no try: say so.
     showMessage(error.message + " Your writing is still here.");
