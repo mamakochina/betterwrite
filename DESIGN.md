@@ -72,6 +72,7 @@ Simple line icons (2px strokes, round ends), stored as `--i-<name>` custom prope
   2. **The skill** (the yellow card).
   3. **The task and my writing** (one white card: the task on a blue band at the top, then the lined paper).
   4. **The feedback**, directly under my writing.
+- **Today, Phase 5 (2026-10-16, modest, CSS only):** the Today section of `style.css` uses the shape and space tokens (`--r-card` 16px for the journey card, skill card, write card, verdict banner, What to fix, C1 version and rest card; `--r-chip`, `--r-tag`, `--s-*` for paddings), card headings in `--display` (skill title 28px, 24px on phones; "What to fix", "What you did well", item titles). Writing, task, model, examples, the verdict word and the C1 version stay Literata. A closed "What to fix" item reads like a row (at least 48px, title and chevron centred; the open item has the full layout), and the "points met" row is 48px tall. No HTML or JS change.
 
 ## Components
 - **Primary button:** pen blue (blue-black ink), white text, **48px tall, 12px radius**, bold, flat with a thin darker edge at the bottom (no glow); one per screen. Label says exactly what happens and uses the stage's piece ("Check my sentence", "Revise my paragraph", "Next skill").

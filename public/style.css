@@ -2146,9 +2146,9 @@ section.where > h2 { width: fit-content; }
 .page-message {
   color: var(--notyet);
   background: var(--p-tint);
-  padding: 12px 16px;
-  border-radius: 8px;
-  margin: 20px 0 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
+  margin: var(--s-5) 0 0;
 }
 
 /* "Checks are paused": one calm note when this month's AI budget is used (budget-banner.js).
@@ -2158,11 +2158,11 @@ section.where > h2 { width: fit-content; }
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  margin: 20px 0 0;
-  padding: 12px 16px;
+  margin: var(--s-5) 0 0;
+  padding: var(--s-3) var(--s-4);
   background: var(--b-tint);
   color: var(--ink);
-  border-radius: 8px;
+  border-radius: var(--r-chip);
 }
 .budget-note[hidden], .budget-reason[hidden] { display: none; }
 .budget-note::before {
@@ -2180,39 +2180,40 @@ section.where > h2 { width: fit-content; }
 /* My journey: where I am, and one segment per skill grouped by stage, with the stage
    names under it on wider screens (done = green, the skill on screen = yellow). */
 .progress {
-  margin-top: 20px;
-  padding: 16px 20px 14px;
+  margin-top: var(--s-5);
+  padding: var(--s-4);
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   box-shadow: var(--shadow);
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: var(--pencil);
 }
 .progress-line {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+  font-family: var(--display);
   font-size: 14px;
 }
-.progress-line > span:first-child { color: var(--ink); font-weight: 600; }
+.progress-line > span:first-child { color: var(--ink); font-weight: 700; }
 .progress b,
 .where-ladder b {
   display: inline-block;
   margin-right: 6px;
-  padding: 1px 8px;
-  border-radius: 6px;
+  padding: 1px var(--s-2);
+  border-radius: var(--r-tag);
   background: var(--pen);
   color: var(--pen-on);
   font-size: 12px;
   font-weight: 700;
 }
-.bar { display: flex; gap: 8px; }
+.bar { display: flex; gap: var(--s-2); }
 .bar .st { flex: var(--n); min-width: 0; display: grid; gap: 6px; }
 .st-ticks { display: flex; gap: 3px; }
-.bar .tick { flex: 1; height: 10px; border-radius: 3px; background: var(--rule); }
+.bar .tick { flex: 1; height: 10px; border-radius: var(--s-1); background: var(--rule); }
 .bar .tick.done { background: var(--g-hl); }
 .bar .tick.now { background: var(--y-hl); box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--y-strong); }
 .st-name {
@@ -2233,7 +2234,7 @@ section.where > h2 { width: fit-content; }
 .practice-fold > summary {
   list-style: none;
   cursor: pointer;
-  border-radius: 10px;
+  border-radius: var(--r-chip);
 }
 .practice-fold > summary::-webkit-details-marker { display: none; }
 .practice-fold > summary .progress-line > span:last-child::after {
@@ -2253,8 +2254,8 @@ section.where > h2 { width: fit-content; }
   gap: 6px;
 }
 .practice-list li {
-  padding: 10px 14px;
-  border-radius: 10px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
   background: var(--paper);
 }
 .practice-row {
@@ -2274,11 +2275,11 @@ section.where > h2 { width: fit-content; }
 .skill-history {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 14px;
-  padding: 14px 16px;
+  border-radius: var(--r-card);
+  padding: var(--s-4);
 }
 .skill-history .history-fold { margin-top: 0; }
-.skill-history .history-list li { padding: 8px 12px; border-radius: 10px; background: var(--g-tint); }
+.skill-history .history-list li { padding: var(--s-2) var(--s-3); border-radius: var(--r-chip); background: var(--g-tint); }
 .history-list {
   list-style: none;
   margin: 8px 0 0;
@@ -2303,8 +2304,8 @@ section.where > h2 { width: fit-content; }
 .practice-list a[aria-current="page"] { text-decoration-color: var(--y-hl); text-decoration-thickness: 3px; }
 .practice-list .small {
   flex: none;
-  padding: 1px 10px;
-  border-radius: 6px;
+  padding: 1px var(--s-3);
+  border-radius: var(--r-tag);
   background: var(--g-tint);
   color: var(--g-strong);
   font-weight: 600;
@@ -2317,8 +2318,8 @@ section.where > h2 { width: fit-content; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px 6px 10px;
-  border-radius: 8px;
+  padding: 6px var(--s-4) 6px var(--s-3);
+  border-radius: var(--r-chip);
   background: var(--sheet);
   box-shadow: inset 0 0 0 1px var(--rule);
   color: var(--ink);
@@ -2339,8 +2340,8 @@ section.where > h2 { width: fit-content; }
 
 .today {
   display: grid;
-  gap: 20px;
-  padding-block: 20px 64px;
+  gap: var(--s-4);
+  padding-block: var(--s-5) 64px;
   min-width: 0;
 }
 .today > * { min-width: 0; }
@@ -2356,7 +2357,7 @@ section.where > h2 { width: fit-content; }
   .today {
     grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr;
-    column-gap: 24px;
+    column-gap: var(--s-6);
     align-items: start;
   }
   .today > .skill {
@@ -2406,8 +2407,8 @@ section.where > h2 { width: fit-content; }
 /* 1. The skill: a yellow card, like a highlighted index card. */
 .skill {
   position: relative;
-  padding: 22px 26px 20px;
-  border-radius: 14px;
+  padding: var(--s-5);
+  border-radius: var(--r-card);
   background: var(--y-tint);
   border: 1px solid color-mix(in srgb, var(--y-hl) 70%, transparent);
 }
@@ -2415,11 +2416,14 @@ section.where > h2 { width: fit-content; }
 
 .today h1 {
   margin: 0;
-  font-size: 30px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: var(--fs-title);
+  line-height: 1.2;
 }
 @media (max-width: 560px) {
-  .today h1 { font-size: 25px; }
-  .skill { padding: 18px 18px 16px; border-radius: 12px; }
+  .today h1 { font-size: 24px; }
+  .skill { padding: var(--s-4); }
 }
 .cando {
   display: flex;
@@ -2442,8 +2446,8 @@ section.where > h2 { width: fit-content; }
    moment to use the skill is easy to spot. */
 .skill .when {
   margin: 0;
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
   background: var(--sheet);
   font-size: 15px;
 }
@@ -2455,7 +2459,7 @@ section.where > h2 { width: fit-content; }
 }
 .skill .when:has(span:empty) { display: none; }
 details.more {
-  margin-top: 16px;
+  margin-top: var(--s-4);
 }
 details.more summary {
   cursor: pointer;
@@ -2466,8 +2470,8 @@ details.more summary {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px 6px 8px;
-  border-radius: 8px;
+  padding: 6px var(--s-4) 6px var(--s-2);
+  border-radius: var(--r-chip);
   background: var(--sheet);
   box-shadow: inset 0 0 0 1px var(--rule);
 }
@@ -2491,8 +2495,8 @@ details.more[open] > summary::before { content: "\2212"; }
 .skill details.more summary::before { background: var(--y-hl); color: #3a2a00; }
 .more-body {
   display: grid;
-  gap: 14px;
-  padding-top: 16px;
+  gap: var(--s-4);
+  padding-top: var(--s-4);
 }
 /* The model: a white slip inside the yellow card, its key words highlighted. */
 .model {
@@ -2500,8 +2504,8 @@ details.more[open] > summary::before { content: "\2212"; }
   font-size: 18px;
   line-height: 1.65;
   margin: 0;
-  padding: 16px 18px;
-  border-radius: 8px;
+  padding: var(--s-4);
+  border-radius: var(--r-chip);
   background: var(--sheet);
   box-shadow: var(--shadow);
   white-space: pre-line; /* essay models keep their paragraphs */
@@ -2542,7 +2546,7 @@ details.more[open] > summary::before { content: "\2212"; }
 .write-step {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   box-shadow: var(--shadow);
   overflow: hidden;
   min-width: 0;
@@ -2552,7 +2556,7 @@ details.more[open] > summary::before { content: "\2212"; }
   box-shadow: 0 0 0 1px var(--pen), var(--shadow-lift);
 }
 .task-block {
-  padding: 22px 26px 18px;
+  padding: var(--s-5);
   background: var(--b-tint);
   border-bottom: 1px solid color-mix(in srgb, var(--b-hl) 45%, transparent);
 }
@@ -2562,7 +2566,7 @@ details.more[open] > summary::before { content: "\2212"; }
   font-family: var(--text);
   font-size: 20px;
   line-height: 1.5;
-  margin: 0 0 14px;
+  margin: 0 0 var(--s-4);
   overflow-wrap: anywhere;
 }
 .task em {
@@ -2587,10 +2591,10 @@ details.more[open] > summary::before { content: "\2212"; }
   min-width: 0;
   font-family: var(--text);
   font-size: 16px;
-  padding: 8px 14px;
-  border-radius: 10px;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-btn);
 }
-.own .btn { padding: 8px 18px; }
+.own .btn { padding: var(--s-2) var(--s-5); }
 
 /* The composer inside the write card: no card of its own. */
 .write-step .composer {
@@ -2600,24 +2604,23 @@ details.more[open] > summary::before { content: "\2212"; }
 }
 .write-step .composer:has(textarea:focus) { box-shadow: none; }
 @media (max-width: 560px) {
-  .task-block { padding: 18px 18px 16px; }
+  .task-block { padding: var(--s-4); }
   .task { font-size: 19px; }
-  .write-step { border-radius: 12px; }
 }
 
 /* On a phone the writing box should be on the first screen, above the tab bar. The skill
    card, the task and the gaps are a little tighter here to make room (2026-10-13). */
 @media (max-width: 560px) {
-  .pg-today .progress { margin-top: 12px; padding: 10px 16px; }
-  .pg-today .progress-line { margin-bottom: 8px; }
-  .today { gap: 14px; padding-block: 14px 56px; }
-  .skill { padding: 14px 16px 12px; }
+  .pg-today .progress { margin-top: var(--s-3); padding: var(--s-3) var(--s-4); }
+  .pg-today .progress-line { margin-bottom: var(--s-2); }
+  .today { gap: var(--s-3); padding-block: var(--s-3) 56px; }
+  .skill { padding: var(--s-3) var(--s-4); }
   .today h1 { font-size: 22px; line-height: 1.2; }
   .skill #kicker { margin-bottom: 6px; }
   .skill .cando { margin-top: 6px; font-size: 15px; line-height: 1.45; }
   .skill details.more { margin-top: 10px; }
   .skill details.more summary { padding: 4px 12px 4px 6px; font-size: 13px; }
-  .task-block { padding: 14px 16px 12px; }
+  .task-block { padding: var(--s-3) var(--s-4); }
   #task-meta { margin-bottom: 6px; }
   .task { font-size: 17px; line-height: 1.45; margin-bottom: 10px; }
 }
@@ -2625,9 +2628,9 @@ details.more[open] > summary::before { content: "\2212"; }
 /* Words for this topic: a two-column list (one column on phones), each phrase with its
    save chip and its meaning, on a white slip. Try to use: up to 2 phrases from my bank. */
 .topic-words {
-  margin-top: 14px;
-  padding: 14px 16px;
-  border-radius: 8px;
+  margin-top: var(--s-4);
+  padding: var(--s-4);
+  border-radius: var(--r-chip);
   background: var(--sheet);
   box-shadow: inset 0 0 0 1px var(--rule);
 }
@@ -2637,14 +2640,14 @@ details.more[open] > summary::before { content: "\2212"; }
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 20px;
+  gap: var(--s-3) var(--s-5);
 }
 .word-list li { display: grid; justify-items: start; gap: 3px; }
 .word-list .meaning { font-size: 13px; color: var(--pencil); padding-left: 4px; }
 @media (max-width: 560px) {
   .word-list { grid-template-columns: minmax(0, 1fr); }
 }
-.try-use { margin-top: 14px; }
+.try-use { margin-top: var(--s-4); }
 .try-use .label { font-weight: 600; }
 
 /* My writing in the composer. The textarea and the checked copy look exactly the same. */
@@ -2742,7 +2745,7 @@ body[data-stage="5"] .annotated {
 /* 3. The feedback, directly under my writing */
 .feedback {
   display: grid;
-  gap: 16px;
+  gap: var(--s-4);
 }
 .feedback:empty { display: none; }
 .feedback h2 { margin: 0; }
@@ -2753,8 +2756,8 @@ body[data-stage="5"] .annotated {
   position: relative;
   display: grid;
   gap: 6px;
-  padding: 22px 26px;
-  border-radius: 14px;
+  padding: var(--s-5);
+  border-radius: var(--r-card);
   scroll-margin-top: 80px;
 }
 .verdict-box.notyet { background: var(--p-tint); --mark: var(--p-under); }
@@ -2776,7 +2779,7 @@ body[data-stage="5"] .annotated {
 .fix-fold > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
 .fix-fold[open] > summary { padding-bottom: 8px; }
 @media (max-width: 560px) {
-  .verdict-box { padding: 18px 18px; border-radius: 12px; }
+  .verdict-box { padding: var(--s-4); }
   .verdict-word { font-size: 29px; }
 }
 
@@ -2784,9 +2787,9 @@ body[data-stage="5"] .annotated {
 .group {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   box-shadow: var(--shadow);
-  padding: 18px 24px 8px;
+  padding: var(--s-4) var(--s-5) var(--s-1);
   --mark: var(--p-under);
 }
 .group-flag { --mark: var(--b-under); }
@@ -2796,8 +2799,8 @@ body[data-stage="5"] .annotated {
 .need {
   font-size: 12px;
   font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 6px;
+  padding: 2px var(--s-2);
+  border-radius: var(--r-tag);
 }
 .need.bad { background: var(--p-tint); color: var(--p-strong); }
 .need.flag { background: var(--b-tint); color: var(--b-strong); }
@@ -2834,9 +2837,9 @@ body[data-stage="5"] .annotated {
 .item-rest[hidden] { display: none; }
 .item .example[hidden] { display: none; }
 .group > .label, .did-well > .label, .changed > .label {
-  font-family: var(--text);
-  font-size: 19px !important;
-  font-weight: 600;
+  font-family: var(--display);
+  font-size: var(--fs-h2) !important;
+  font-weight: 700;
   color: var(--ink) !important;
   margin: 0 0 6px -4px !important;
 }
@@ -2850,17 +2853,21 @@ body[data-stage="5"] .annotated {
 .item {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
-  gap: 4px 14px;
-  padding: 16px 0;
+  gap: var(--s-1) var(--s-3);
+  align-items: start;
+  padding: var(--s-4) 0;
   border-top: 1px solid var(--rule);
   counter-increment: item;
-  border-radius: 4px;
+  border-radius: var(--r-tag);
 }
-.item:first-child { border-top: 0; padding-top: 10px; }
+.item:first-child { border-top: 0; padding-top: var(--s-3); }
+/* A closed item reads like a short row: at least 48px tall, its title and chevron centred. */
+.item:has(> div > .item-rest[hidden]) { align-items: center; min-height: 48px; padding-block: var(--s-2); }
+.item:has(> div > .item-rest[hidden]) .dot { margin-top: 0; }
 .item:focus-visible { outline-offset: 4px; }
 .item h3 {
-  font-family: var(--ui);
-  font-size: 16px;
+  font-family: var(--display);
+  font-size: var(--fs-h3);
   font-weight: 700;
   letter-spacing: 0;
   margin: 0;
@@ -2881,16 +2888,16 @@ body[data-stage="5"] .annotated {
 .today .dot.flag { background: var(--b-tint); color: var(--b-strong); }
 .today .dot.flag::before { content: counter(item); }
 .item .fix {
-  margin-top: 10px;
-  padding: 10px 14px;
-  border-radius: 10px;
+  margin-top: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
   background: var(--g-tint);
 }
 .item .fix b { font-weight: 700; color: var(--g-strong); }
 .item .example {
-  margin-top: 10px;
-  padding: 10px 14px;
-  border-radius: 10px;
+  margin-top: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
   box-shadow: inset 0 0 0 1px var(--rule);
 }
 .item .example span { display: block; font-size: 12px; font-weight: 600; color: var(--pencil); }
@@ -2943,9 +2950,9 @@ body[data-stage="5"] .annotated {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  margin: 0 0 18px;
-  padding: 12px 16px;
-  border-radius: 8px;
+  margin: 0 0 var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
   background: var(--b-tint);
   color: var(--ink);
 }
@@ -2969,8 +2976,8 @@ body[data-stage="5"] .annotated {
 .today .hints:empty { display: none; }
 .today .hints li {
   font-size: 14px;
-  padding: 10px 14px;
-  border-radius: 10px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
   background: var(--y-tint);
   overflow-wrap: anywhere;
 }
@@ -3021,9 +3028,9 @@ body[data-stage="5"] .annotated {
 .changed, .did-well {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   box-shadow: var(--shadow);
-  padding: 16px 24px 12px;
+  padding: var(--s-4) var(--s-5) var(--s-3);
   --mark: var(--b-under);
 }
 .did-well { --mark: var(--g-under); }
@@ -3047,11 +3054,13 @@ body[data-stage="5"] .annotated {
 .met-row {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   box-shadow: var(--shadow);
-  padding: 12px 18px;
+  padding: 0 var(--s-4);
 }
+.met-row[open] { padding-bottom: var(--s-2); }
 .met-row summary {
+  min-height: 48px;
   cursor: pointer;
   list-style: none;
   display: flex;
@@ -3102,9 +3111,9 @@ body[data-stage="5"] .annotated {
 .c1-version {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   box-shadow: var(--shadow);
-  padding: 20px 24px;
+  padding: var(--s-5);
   --mark: var(--g-under);
 }
 .c1-version > .label {
@@ -3122,8 +3131,8 @@ body[data-stage="5"] .annotated {
   .compare { grid-template-columns: minmax(0, 1fr); }
 }
 .version {
-  padding: 14px 16px;
-  border-radius: 8px;
+  padding: var(--s-4);
+  border-radius: var(--r-chip);
   min-width: 0;
 }
 .version.mine { background: var(--paper); }
@@ -3169,8 +3178,8 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
 .rewrite-area[hidden] { display: none; }
 .rewrite-area .small { margin: 0; }
 .rewrite textarea {
-  padding: 12px 16px;
-  border-radius: 8px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
 }
 .rewrite-status { margin: 0; }
 .rewrite-status:empty { display: none; }
@@ -3183,9 +3192,9 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
 /* After the last try: the model again, to compare (a yellow card, like the skill). */
 .model-again {
   display: grid;
-  gap: 10px;
-  padding: 20px 24px;
-  border-radius: 14px;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: var(--r-card);
   background: var(--y-tint);
 }
 .model-again .label { margin: 0; font-weight: 700; color: var(--y-strong) !important; }
@@ -3194,9 +3203,9 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
    The circle is ::before, the tick (a mask) is ::after on top of it. */
 .rest {
   position: relative;
-  margin: 20px 0 64px;
-  padding: 116px 28px 40px;
-  border-radius: 14px;
+  margin: var(--s-5) 0 64px;
+  padding: 116px var(--s-6) var(--s-8);
+  border-radius: var(--r-card);
   background: var(--sheet);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow);
@@ -3219,7 +3228,7 @@ sup.n { font-family: var(--ui); font-size: 10px; font-weight: 700; color: var(--
   -webkit-mask: var(--i-check) center / 30px no-repeat;
   mask: var(--i-check) center / 30px no-repeat;
 }
-.rest h1 { margin: 0 0 6px; }
+.rest h1 { margin: 0 0 6px; font-family: var(--display); font-weight: 700; }
 .rest .cando { justify-content: center; color: var(--pencil); }
 
 @media (prefers-reduced-motion: reduce) {
