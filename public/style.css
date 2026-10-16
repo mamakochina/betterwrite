@@ -7,9 +7,17 @@
      pink   = not yet and my mistakes (My ledger)
      green  = met and progress (Progress)
      orange = Warm-up
-   Colours are variables, so dark mode only changes them in one place. */
+   Colours are variables, so dark mode only changes them in one place.
 
-/* ---- Fonts (self-hosted: Google Fonts is often blocked or slow in mainland China) ---- */
+   Sections, in order (search for the number):
+     1. Fonts          2. Tokens (colours, radii, spacing, type)   3. Page colours
+     4. Base           5. Header: top bar, tab bar (<= 900px) and left sidebar (>= 901px)
+     6. Page header and cards     7. Buttons     8. Tabs and rows (shared, new)
+     9. Forms          10. The composer (writing card)
+     11. Page sections: Free write, Today, Word bank, My ledger, Progress, Warm-up, Settings, ...
+   Look: same colours, cleaner and bolder, like a tidy language app (see DESIGN.md). */
+
+/* ---- 1. Fonts (self-hosted: Google Fonts is often blocked or slow in mainland China) ---- */
 @font-face {
   font-family: "Literata";
   src: url("fonts/literata.woff2") format("woff2");
@@ -25,7 +33,7 @@
   font-display: swap;
 }
 
-/* ---- Tokens ---- */
+/* ---- 2. Tokens ---- */
 :root {
   --paper: #f4f2ee;   /* page background: a desk of warm paper, not app grey */
   --sheet: #fffefc;   /* cards, the writing paper */
@@ -67,6 +75,13 @@
   --text: "Literata", "Iowan Old Style", Georgia, serif;
   --ui: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
   --nav-h: 64px;      /* the bottom tab bar on phones and tablets */
+  --sidebar-w: 208px; /* the left sidebar from 901px wide */
+
+  /* Shape and space (shared by every page; no dark copy needed). */
+  --r-card: 16px;  --r-btn: 12px;  --r-chip: 8px;  --r-tag: 6px;
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px;  --s-4: 16px;  --s-5: 20px;  --s-6: 24px;  --s-7: 32px;  --s-8: 40px;
+  --fs-title: 28px;  --fs-h2: 20px;  --fs-h3: 17px;  --fs-small: 13px;
+  --display: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif; /* headings: bold sans. The writing stays in --text (Literata). */
 
   /* Icons (simple line icons, drawn as CSS masks so they take any colour). */
   --i-today: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/%3E%3C/svg%3E");
@@ -149,7 +164,7 @@
   color-scheme: dark;
 }
 
-/* Each page has its own highlighter: the nav marks it, and the page header uses it. */
+/* ---- 3. Page colours ---- Each page has its own highlighter: the nav marks it, and the page header uses it. */
 .pg-today, .n-today       { --c-hl: var(--y-hl); --c-tint: var(--y-tint); --c-strong: var(--y-strong); --c-under: var(--y-under); --icon: var(--i-today); }
 .pg-write, .n-write       { --c-hl: var(--b-hl); --c-tint: var(--b-tint); --c-strong: var(--b-strong); --c-under: var(--b-under); --icon: var(--i-write); }
 .pg-warmup, .n-warmup     { --c-hl: var(--o-hl); --c-tint: var(--o-tint); --c-strong: var(--o-strong); --c-under: var(--o-under); --icon: var(--i-warmup); }
@@ -159,7 +174,7 @@
 .pg-settings, .pg-setup, .n-settings { --c-hl: var(--b-hl); --c-tint: var(--b-tint); --c-strong: var(--b-strong); --c-under: var(--b-under); --c-under: var(--b-under); --icon: var(--i-settings); }
 .pg-setup { --icon: var(--i-write); }
 
-/* ---- Base ---- */
+/* ---- 4. Base ---- */
 * {
   box-sizing: border-box;
 }
@@ -181,32 +196,32 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--text);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: 36px;
+  font-size: var(--fs-title);
   line-height: 1.15;
   letter-spacing: -0.02em;
-  margin: 0 0 8px;
+  margin: 0 0 var(--s-2);
 }
 
 h2 {
-  font-size: 23px;
+  font-size: var(--fs-h2);
   line-height: 1.25;
-  margin: 0 0 8px;
+  margin: 0 0 var(--s-2);
 }
 
 h3 {
-  font-size: 18px;
-  margin: 20px 0 8px;
+  font-size: var(--fs-h3);
+  margin: var(--s-4) 0 var(--s-2);
 }
 
 @media (max-width: 560px) {
-  h1 { font-size: 29px; }
+  :root { --fs-title: 24px; }
 }
 
 /* The signature: a stroke of highlighter across the lower half of a few words (page
@@ -262,7 +277,7 @@ a {
 
 .lead {
   color: var(--pencil);
-  margin: 0 0 20px;
+  margin: 0 0 var(--s-4);
 }
 
 ul {
@@ -290,9 +305,11 @@ ul {
 }
 
 /* =====================================================================
-   Header, shared by all pages: the logo, the nav and Settings.
-   Wide screens: one row; the nav is in two groups (practise | review).
-   Phones and tablets (900px and under): the nav becomes a tab bar at the bottom.
+   5. Header, shared by all pages: the logo, the nav and Settings.
+   901px and up: a left sidebar (`.site-header.sidebar`): logo, "Practise" and "Review"
+   groups, Settings at the bottom. The pages without a nav (setup, placement) keep the plain
+   top bar below.
+   900px and under: the logo and Settings stay at the top; the nav is a tab bar at the bottom.
    ===================================================================== */
 .site-header {
   background: var(--paper);
@@ -311,10 +328,10 @@ ul {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--text);
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: -0.01em;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   color: var(--ink);
   text-decoration: none;
@@ -383,12 +400,16 @@ ul {
   font-weight: 600;
 }
 
-/* The space between the two groups of the nav. */
-.nav-gap {
-  width: 1px;
-  height: 22px;
-  margin: 0 8px;
-  background: var(--rule);
+/* The label of a nav group ("Practise", "Review"): only the sidebar and the top bar show it
+   in some form; the tab bar hides it. */
+.nav-group {
+  display: none;
+  padding: var(--s-3) 12px var(--s-1);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pencil);
 }
 
 .settings-link {
@@ -462,8 +483,80 @@ ul {
     background: var(--c-tint);
     z-index: -1;
   }
-  .nav-gap { display: none; }
+  .nav-group { display: none; }
   body { padding-bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }
+}
+
+/* From 901px: the header is a fixed, full-height column on the left (the page is pushed
+   right by --sidebar-w). The current item sits on a tinted pill in its page's colour. */
+@media (min-width: 901px) {
+  body:has(> .site-header.sidebar) { padding-left: var(--sidebar-w); }
+  .site-header.sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    width: var(--sidebar-w);
+    overflow-y: auto;
+    background: var(--sheet);
+    border-bottom: 0;
+    border-right: 1px solid var(--rule);
+  }
+  .sidebar .col {
+    max-width: none;
+    min-height: 100%;
+    margin: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-2);
+    padding: var(--s-5) var(--s-3) var(--s-4);
+  }
+  .sidebar .brand { padding: 0 var(--s-2) var(--s-3); font-size: 21px; }
+  .sidebar .nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin: 0;
+    font-size: 15px;
+  }
+  .nav-group { display: block; }
+  .nav-group:first-child { padding-top: var(--s-1); }
+  .sidebar .nav a {
+    gap: var(--s-3);
+    padding: 10px 12px;
+    border-radius: var(--r-btn);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .sidebar .nav a[aria-current="page"] {
+    background: var(--c-tint);
+    color: var(--c-strong);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .sidebar .settings-link {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    width: auto;
+    height: auto;
+    margin-top: auto;
+    padding: 10px 12px;
+    border-radius: var(--r-btn);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sidebar .settings-link span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+  .sidebar .settings-link::before { width: 18px; height: 18px; color: var(--b-strong); }
 }
 
 /* On a touch screen, while I type, the tab bar steps aside, so the on-screen keyboard
@@ -479,17 +572,17 @@ ul {
 main.page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding-block: 28px 64px;
+  gap: var(--s-4);
+  padding-block: var(--s-5) 48px;
 }
 main.page > * { margin-block: 0; min-width: 0; }
 
 /* The page title: big, in Literata, with a stroke of the page's highlighter (the nav item
    of the page is marked the same way). No icon tile. */
 main.page > h1 {
-  margin: 12px 0 0 -4px;
+  margin: var(--s-1) 0 0 -4px;
 }
-main.page > h1 + .lead { margin: -10px 0 4px; max-width: 60ch; font-size: 16px; }
+main.page > h1 + .lead { margin: -8px 0 0; max-width: 60ch; font-size: 15px; }
 
 /* A card: a flat sheet of paper on the desk (hairline border, barely any shadow). */
 .card,
@@ -503,9 +596,9 @@ main.page > section,
 .core-group {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   box-shadow: var(--shadow);
-  padding: 20px 24px;
+  padding: var(--s-4) var(--s-5);
   min-width: 0;
 }
 main.page > section h2:first-child,
@@ -519,7 +612,7 @@ main.page > section h2:first-child,
   .backup,
   #profile-form,
   .bank-row,
-  .core-group { padding: 18px; border-radius: 12px; }
+  .core-group { padding: var(--s-4); border-radius: var(--r-card); }
 }
 
 /* ---- Buttons: primary (pen blue, round, one per screen) and quiet (outline) ---- */
@@ -528,8 +621,9 @@ button,
   font: inherit;
   font-weight: 600;
   border: 0;
-  border-radius: 10px;
-  padding: 12px 22px;
+  border-radius: var(--r-btn);
+  min-height: 48px;
+  padding: 0 var(--s-6);
   background: var(--pen);
   color: var(--pen-on);
   cursor: pointer;
@@ -560,7 +654,8 @@ button.secondary:hover {
 }
 
 button.secondary {
-  padding: 8px 16px;
+  padding: 0 var(--s-4);
+  min-height: 40px;
   font-size: 14px;
 }
 
@@ -690,9 +785,9 @@ input[type="radio"] {
 .composer {
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   box-shadow: var(--shadow);
-  padding: 18px 28px 0;
+  padding: var(--s-4) var(--s-6) 0;
   min-width: 0;
 }
 
@@ -744,9 +839,97 @@ input[type="radio"] {
 
 @media (max-width: 560px) {
   .composer {
-    padding: 16px 18px 0;
+    padding: var(--s-3) var(--s-4) 0;
   }
 }
+
+/* =====================================================================
+   8. Tabs and rows (shared parts; Phases 2-3 use them, no page does yet)
+   .tabs: filter buttons with a count. From 561px they are stat tiles in a row; on phones
+   one row of pills that scrolls sideways inside itself (the page never scrolls sideways).
+     <div class="tabs" role="tablist"><button role="tab" aria-selected="true">
+       <span class="tab-count">4</span><span class="tab-label">Learning</span></button>...</div>
+   .row: a short details/summary list row with a chevron.
+     <details class="row"><summary>Title <span class="row-meta">note</span></summary>...</details>
+   ===================================================================== */
+.tabs {
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button,
+.tabs .tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border-radius: 999px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.tabs button:hover,
+.tabs .tab:hover { background: var(--sheet); box-shadow: inset 0 0 0 1.5px var(--pencil); }
+.tabs [aria-selected="true"] {
+  background: var(--c-tint, var(--b-tint));
+  color: var(--c-strong, var(--b-strong));
+  box-shadow: inset 0 0 0 1.5px var(--c-hl, var(--b-hl));
+}
+.tabs .tab-count { font-variant-numeric: tabular-nums; font-weight: 800; }
+@media (min-width: 561px) {
+  .tabs { overflow: visible; }
+  .tabs button,
+  .tabs .tab {
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    min-height: 0;
+    padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-card);
+    text-align: left;
+  }
+  .tabs .tab-count { order: -1; font-family: var(--display); font-size: var(--fs-title); line-height: 1.1; }
+}
+
+.row {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  min-width: 0;
+}
+.row > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 48px;
+  padding: var(--s-2) var(--s-4);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.row > summary::-webkit-details-marker { display: none; }
+.row > summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid var(--pencil);
+  border-bottom: 2px solid var(--pencil);
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+.row[open] > summary::after { transform: rotate(-135deg); }
+.row > :not(summary) { padding: 0 var(--s-4) var(--s-4); }
+.row .row-meta { color: var(--pencil); font-size: var(--fs-small); font-weight: 400; }
 
 /* ---- Free write page: the essay in a composer. Quiet warnings: the textarea sits on
    top of a "backdrop" holding the same text; the backdrop draws the underlines. ---- */
@@ -1128,11 +1311,11 @@ main.page > section.before {
 /* My writing and its result, under "Before you write" (beside it on wide screens). */
 .write-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
-/* Wide screens (1100px and up): "Before you write" is a column on the left, open; my writing
+/* Wide screens (1200px and up): "Before you write" is a column on the left, open; my writing
    and its result are the right column. before-write.js opens the help at the same width.
    The column scrolls with the page: no scroll box of its own, so no plan step is ever cut
    off, and the result sits straight under my writing. */
-@media (min-width: 1100px) {
+@media (min-width: 1200px) {
   .pg-write main.page {
     max-width: 1120px;
     display: grid;
@@ -2076,12 +2259,12 @@ section.where > h2 { width: fit-content; }
 }
 .today > * { min-width: 0; }
 
-/* Wide screens (1100px and up): the skill card is a column on the left, beside my writing,
+/* Wide screens (1200px and up): the skill card is a column on the left, beside my writing,
    so the writing box is on the first screen and the skill's title and goal stay in view
    while I write. "When to use it, example and tips" starts folded, so this card is short;
    if I open it, the card just gets taller. It never scrolls inside itself. The task, my
    writing and the feedback are the right column. */
-@media (min-width: 1100px) {
+@media (min-width: 1200px) {
   .pg-today > .col { max-width: 1120px; }
   .pg-today > .col > :not(#ladder):not(.budget-note):not(.today) { max-width: 688px; margin-inline: auto; }
   .today {

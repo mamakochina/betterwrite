@@ -10,15 +10,16 @@
   <script src="error-report.js"></script>
 </head>
 <body class="pg-today today-page">
-  <header class="site-header">
+  <header class="site-header sidebar">
     <div class="col">
       <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
-      <!-- Two groups: practise (Today, Warm-up, Free write) and review (Word bank, My ledger, Progress). -->
+      <!-- Two groups: Practise (Today, Warm-up, Free write) and Review (Word bank, My ledger, Progress). From 901px wide this header is the left sidebar. -->
       <nav class="nav" aria-label="Main">
+        <span class="nav-group">Practise</span>
         <a href="index.html" class="n-today" aria-current="page">Today</a>
         <a href="warmup.html" class="n-warmup">Warm-up</a>
         <a href="write.html" class="n-write">Free write</a>
-        <span class="nav-gap" aria-hidden="true"></span>
+        <span class="nav-group">Review</span>
         <a href="words.html" class="n-words">Word bank</a>
         <a href="ledger.html" class="n-ledger">My ledger</a>
         <a href="progress.html" class="n-progress">Progress</a>
@@ -38,7 +39,7 @@
     <p class="budget-note" id="budget-note" role="status" hidden></p>
 
     <!-- The same order on every screen: the skill (a yellow card), the task and my writing (one
-         card: the task on a blue band, then the lined paper), then the feedback. From 1100px wide
+         card: the task on a blue band, then the lined paper), then the feedback. From 1200px wide
          the skill card is a column on the left, beside my writing and the feedback. -->
     <main class="today" id="grid" hidden>
       <section class="skill" id="skill" aria-labelledby="skill-title">

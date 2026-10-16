@@ -104,7 +104,7 @@ test("When to use it, example and tips starts closed on every screen, and the sk
   await setUp(page, checkAnswer({ passed: false }));
   await page.goto("/");
   await expect(page.locator("#skill-title")).not.toBeEmpty();
-  const wide = page.viewportSize().width >= 1100; // the two-column layout in public/style.css
+  const wide = page.viewportSize().width >= 1200; // the two-column layout in public/style.css
   // On wide screens the writing box is on the first screen, beside the skill card.
   if (wide) {
     const box = await page.locator("#draft").boundingBox();
