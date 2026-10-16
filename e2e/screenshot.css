@@ -7,3 +7,13 @@
   body { position: relative !important; }
   .nav { position: absolute !important; }
 }
+
+/* A row's chevron turns in 0.15s: a picture must not catch it half way. */
+*, *::before, *::after { transition: none !important; animation: none !important; }
+
+/* Desktop: the left sidebar is fixed to the viewport, and in a full-page picture its text can land
+   1-2px apart from run to run. Pin it to the page (body is its frame) like the phone tab bar. */
+@media (min-width: 901px) {
+  body { position: relative !important; }
+  .site-header.sidebar { position: absolute !important; }
+}

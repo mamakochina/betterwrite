@@ -3237,8 +3237,8 @@ button.chip.saved:hover {
 .pg-words .part-switch { max-width: 460px; }
 .bank-counts { margin: 0 0 var(--s-4); }
 .bank-counts[hidden] { display: none; }
-.bank-counts .tabs { flex-wrap: wrap; }
 @media (min-width: 561px) {
+  .bank-counts .tabs { flex-wrap: wrap; }
   .pg-words .bank-counts .tabs button {
     flex: none;
     flex-direction: row;
