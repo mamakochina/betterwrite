@@ -1,5 +1,7 @@
-// The Word bank page: my saved phrases (meaning, example, status, and my own sentences that
-// used them; Owned phrases at the bottom), then the core list to save from.
+// The Word bank page, in two parts chosen with a switch at the top: "My phrases" (each a folded
+// row: phrase, meaning, two dots and status; opened: example, status line, where from, my own
+// sentences; Owned phrases last; filter tabs All / Saved / Tried / Owned) and "Phrases to learn"
+// (the core list to save from).
 // The server decides every status (word-bank.js); this file only draws what GET /api/words sends.
 // My sentences are always added as plain text, never as HTML.
 
@@ -32,25 +34,34 @@ function drawPips(entry) {
   return pips;
 }
 
-// One of my phrases.
+// How many of my sentences show before "Show all N sentences".
+const SENTENCES_SHOWN = 2;
+
+// What is picked now: the part of the page and the status filter (kept when the page redraws).
+let part = "mine";
+let filter = "all";
+
+// One of my phrases: a folded row. Closed it shows the phrase, the meaning, the two dots and the status.
 function drawEntry(entry) {
-  const row = make("li", "bank-row " + entry.status);
-  const head = make("div", "bank-head");
+  const item = make("li", "bank-item");
+  item.dataset.status = entry.status;
+  const row = make("details", "row bank-row " + entry.status);
+  const head = make("summary");
   const title = make("h3", "bank-phrase");
   title.append(make("span", "", entry.phrase));
-  head.append(title, make("span", "status-pill " + entry.status, STATUS_NAMES[entry.status]));
+  head.append(title, drawPips(entry), make("span", "status-pill " + entry.status, STATUS_NAMES[entry.status]));
+  if (entry.meaning) head.append(make("span", "bank-meaning", entry.meaning));
   row.append(head);
-  if (entry.meaning) row.append(make("p", "bank-meaning", entry.meaning));
-  if (entry.example) row.append(make("p", "bank-example", entry.example));
-  const progress = make("p", "bank-progress");
-  progress.append(drawPips(entry), make("span", "", statusLine(entry)));
-  row.append(progress);
-  row.append(make("p", "bank-from", entry.upgradeFrom ? entry.from : "From: " + entry.from));
+
+  const body = make("div", "bank-body");
+  if (entry.example) body.append(make("p", "bank-example", entry.example));
+  body.append(make("p", "bank-progress", statusLine(entry)));
+  body.append(make("p", "bank-from", entry.upgradeFrom ? entry.from : "From: " + entry.from));
 
   if (entry.uses.length > 0) {
     const uses = make("ul", "bank-uses");
     uses.setAttribute("aria-label", "Your sentences with " + entry.phrase);
-    for (const use of entry.uses) {
+    entry.uses.forEach((use, i) => {
       const li = make("li");
       // The mark is about the phrase only: the rest of the sentence may still have mistakes,
       // so it never says the whole sentence is correct.
@@ -58,11 +69,26 @@ function drawEntry(entry) {
         make("span", "use-mark " + (use.correct ? "ok" : "notyet"), use.correct ? "✓ Phrase used well" : "Phrase not right yet"),
         drawSentence(use.sentence, use.marks || []),
       );
+      li.hidden = i >= SENTENCES_SHOWN;
       uses.append(li);
+    });
+    body.append(make("p", "bank-uses-title", "Your sentences"), uses);
+    if (entry.uses.length > SENTENCES_SHOWN) {
+      const more = make("button", "quiet bank-more", "Show all " + entry.uses.length + " sentences");
+      more.type = "button";
+      more.setAttribute("aria-expanded", "false");
+      more.addEventListener("click", () => {
+        const open = more.getAttribute("aria-expanded") !== "true";
+        uses.querySelectorAll("li").forEach((li, i) => (li.hidden = !open && i >= SENTENCES_SHOWN));
+        more.setAttribute("aria-expanded", String(open));
+        more.textContent = open ? "Show fewer sentences" : "Show all " + entry.uses.length + " sentences";
+      });
+      body.append(more);
     }
-    row.append(make("p", "bank-uses-title", "Your sentences"), uses);
   }
-  return row;
+  row.append(body);
+  item.append(row);
+  return item;
 }
 
 // One of my sentences, with only the phrase highlighted. marks = [{ start, end }] from the
@@ -79,17 +105,57 @@ function drawSentence(sentence, marks) {
   return line;
 }
 
-// "2 saved  1 tried  1 owned": the three steps a phrase goes through, each in its own colour.
+// Picks one tab in a bar made by makeTabs (used to keep the pick when the page redraws).
+function pressTab(bar, key) {
+  bar.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.key === key)));
+}
+
+// Shows only the phrases with the picked status. "All" shows everything, with the Owned label.
+function applyFilter() {
+  document.querySelectorAll("#mine > li").forEach((li) => {
+    li.hidden = filter !== "all" && (li.classList.contains("bank-divider") || li.dataset.status !== filter);
+  });
+}
+
+// Filter tabs with the real counts: All, Saved, Tried, Owned (a tab with 0 is hidden).
 function drawCounts(data) {
   const counts = el("counts");
   counts.hidden = data.mine.length === 0;
   counts.textContent = "";
-  ["saved", "tried", "owned"].forEach((status, i) => {
-    if (i > 0) counts.append(" ");
-    const item = make("span", "count " + status);
-    item.append(make("b", "", String(data.counts[status])), " " + status);
-    counts.append(item);
+  if (data.mine.length === 0) return;
+  const items = [{ key: "all", label: "All", count: data.mine.length }];
+  ["saved", "tried", "owned"].forEach((status) => items.push({ key: status, label: STATUS_NAMES[status], count: data.counts[status] }));
+  if (!items.some((item) => item.key === filter && item.count > 0)) filter = "all";
+  const bar = makeTabs("Filter by status", items, (key) => {
+    filter = key;
+    applyFilter();
   });
+  pressTab(bar, filter);
+  counts.append(bar);
+}
+
+// The switch at the top: "My phrases" and "Phrases to learn", each with its real count.
+// (A count of 0 is passed as text, because makeTabs leaves out a tab whose count is the number 0.)
+function drawSwitch(data) {
+  const box = el("part-switch");
+  box.textContent = "";
+  const learnCount = data.core.reduce((sum, group) => sum + group.items.length, 0);
+  const bar = makeTabs("Choose a part of the word bank", [
+    { key: "mine", label: "My phrases", count: String(data.mine.length) },
+    { key: "learn", label: "Phrases to learn", count: String(learnCount) },
+  ], (key) => {
+    part = key;
+    showPart();
+  });
+  pressTab(bar, part);
+  bar.classList.add("part-switch");
+  box.append(bar);
+  box.hidden = false;
+}
+
+function showPart() {
+  el("mine-section").hidden = part !== "mine";
+  el("core-section").hidden = part !== "learn";
 }
 
 function drawMine(data) {
@@ -109,6 +175,9 @@ function drawMine(data) {
   }
   el("mine-empty").hidden = data.mine.length > 0;
   drawCounts(data);
+  applyFilter();
+  drawSwitch(data);
+  showPart();
 }
 
 // The core list: one folded section per group, each phrase with its save chip, meaning and example.

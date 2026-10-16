@@ -592,7 +592,6 @@ main.page > section,
 .pattern,
 .backup,
 #profile-form,
-.bank-row,
 .core-group {
   background: var(--sheet);
   border: 1px solid var(--rule);
@@ -611,7 +610,6 @@ main.page > section h2:first-child,
   .pattern,
   .backup,
   #profile-form,
-  .bank-row,
   .core-group { padding: var(--s-4); border-radius: var(--r-card); }
 }
 
@@ -3232,46 +3230,60 @@ button.chip.saved:hover {
   mask: var(--i-info) center / contain no-repeat;
 }
 
-/* "2 saved  1 tried  1 owned": a dot in each status colour, so it reads as the legend. */
-.bank-counts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 16px; color: var(--pencil); font-weight: 600; }
+/* The switch at the top ("My phrases" / "Phrases to learn", two tiles) and, under it in My phrases,
+   the status filter (All, Saved, Tried, Owned): the shared .tabs, the filter as small pills. */
+.pg-words #part-switch { margin: 0; }
+.pg-words #part-switch[hidden] { display: none; }
+.pg-words .part-switch { max-width: 460px; }
+.bank-counts { margin: 0 0 var(--s-4); }
 .bank-counts[hidden] { display: none; }
-.bank-counts .count { display: inline-flex; align-items: baseline; gap: 5px; }
-.bank-counts .count::before {
-  content: "";
-  align-self: center;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--pencil);
+.bank-counts .tabs { flex-wrap: wrap; }
+@media (min-width: 561px) {
+  .pg-words .bank-counts .tabs button {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 40px;
+    padding: 0 var(--s-4);
+    border-radius: 999px;
+  }
+  .pg-words .bank-counts .tabs .tab-count { order: 0; font-family: inherit; font-size: inherit; line-height: inherit; }
+  .pg-words .bank-counts .tabs .tab-label { order: -1; }
 }
-.bank-counts .tried::before { background: var(--v-strong); }
-.bank-counts .owned::before { background: var(--g-strong); }
-.bank-counts b { font-family: var(--text); font-size: 20px; color: var(--ink); }
+@media (pointer: coarse) { .pg-words .tabs button { min-height: 44px; } }
 
-.bank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.bank-row { display: grid; gap: 6px; }
-.bank-row.owned { box-shadow: none; }
-.bank-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.bank-phrase { margin: 0; font-family: var(--text); font-size: 20px; line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; }
+/* A saved phrase is a folded row (the shared .row): phrase, status and two dots on one line, the
+   meaning under it; opened, the example, the status line, where it came from and my sentences. */
+.bank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.bank-list > li[hidden] { display: none; }
+.bank-row { box-shadow: none; }
+.bank-row > summary { flex-wrap: wrap; gap: var(--s-1) var(--s-3); padding-block: var(--s-3); }
+.bank-row > summary:hover .bank-phrase span { background-image: linear-gradient(transparent 55%, var(--v-under) 55%); }
+.bank-phrase { flex: 1 1 8rem; min-width: 0; margin: 0; font-family: var(--text); font-size: var(--fs-h3); line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; }
 /* The stroke sits on an inline span, so a phrase that wraps is marked line by line. */
 .bank-phrase span {
   background: linear-gradient(transparent 60%, var(--v-under) 60%);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+.bank-row > summary::after { margin-left: 0; }
+.bank-meaning { order: 1; flex: 0 0 100%; font-size: var(--fs-small); font-weight: 400; color: var(--pencil); overflow-wrap: anywhere; }
+.bank-body { display: grid; gap: 6px; }
 .bank-row p { margin: 0; overflow-wrap: anywhere; }
-.bank-meaning { color: var(--ink); }
-.bank-example { font-family: var(--text); font-size: 15px; line-height: 1.55; color: var(--pencil); }
-/* What moves the phrase on, next to its two dots: the one thing to act on, so it is not small grey print. */
-.bank-progress { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 14px; font-weight: 500; }
+.bank-example { font-family: var(--text); font-size: 15px; line-height: 1.55; color: var(--ink); }
+/* What moves the phrase on: the one thing to act on, so it is not small grey print. */
+.bank-progress { font-size: 14px; font-weight: 500; }
 .pips { flex: none; display: inline-flex; gap: 4px; }
 .pip { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--v-strong); }
 .pip.on { background: var(--v-strong); }
 .owned .pip { box-shadow: inset 0 0 0 2px var(--g-strong); }
 .owned .pip.on { background: var(--g-strong); }
+.bank-more { justify-self: start; margin-top: 4px; }
 .bank-row .bank-from { font-size: 13px; color: var(--pencil); }
 .status-pill {
   flex: none;
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 700;
   padding: 2px 8px;
@@ -3282,6 +3294,7 @@ button.chip.saved:hover {
 .status-pill.tried { color: var(--v-strong); background: var(--v-tint); }
 .status-pill.owned { color: var(--g-strong); background: var(--g-tint); }
 /* Owned phrases are last; a thin label with a rule shows where they start. */
+.bank-divider[hidden] { display: none; }
 .bank-divider {
   display: flex;
   align-items: center;

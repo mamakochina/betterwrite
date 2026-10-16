@@ -62,7 +62,8 @@ test("the nav has Word bank, marked on this page", async ({ page }) => {
 test("my phrases: meaning, example, where from, status and my own sentences, owned last", async ({ page }) => {
   await setUp(page);
   await page.goto("/words.html");
-  await expect(page.locator("#counts")).toHaveText("1 saved 1 tried 1 owned");
+  await expect(page.locator("#part-switch button")).toHaveText(["3My phrases", "3Phrases to learn"]);
+  await expect(page.locator("#counts button")).toHaveText(["3All", "1Saved", "1Tried", "1Owned"]);
   const rows = page.locator("#mine .bank-row");
   await expect(rows.locator(".bank-phrase")).toHaveText(["impulse buying", "pose a threat to", "tend to"]);
   await expect(rows.locator(".status-pill")).toHaveText(["Saved", "Tried", "Owned"]);
@@ -87,6 +88,36 @@ test("an empty bank says what to do", async ({ page }) => {
   await page.goto("/words.html");
   await expect(page.locator("#mine-empty")).toBeVisible();
   await expect(page.locator("#counts")).toBeHidden();
+  await expect(page.locator("#part-switch button")).toHaveText(["0My phrases", "3Phrases to learn"]);
+});
+
+test("the status filter hides the other phrases, and a row opens to show more", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/words.html");
+  const rows = page.locator("#mine .bank-row");
+  await expect(rows.locator(".bank-phrase")).toHaveCount(3);
+  // Closed rows show the phrase and meaning; the example opens with the row.
+  await expect(rows.nth(1).locator(".bank-example")).toBeHidden();
+  await rows.nth(1).locator("summary").click();
+  await expect(rows.nth(1).locator(".bank-example")).toBeVisible();
+  await page.getByRole("button", { name: "Owned" }).click();
+  await expect(page.locator("#mine .bank-row:visible .bank-phrase")).toHaveText(["tend to"]);
+  await expect(page.locator("#mine .bank-divider")).toBeHidden();
+  await page.getByRole("button", { name: "All" }).click();
+  await expect(page.locator("#mine .bank-row:visible")).toHaveCount(3);
+});
+
+test("a phrase with many sentences shows 2 and a button for the rest", async ({ page }) => {
+  const many = JSON.parse(JSON.stringify(BANK));
+  const extra = (n) => ({ sentence: "Sentence number " + n + " about shops.", correct: true, date: "2026-10-0" + n + "T10:00:00.000Z" });
+  many.mine[1].uses = [extra(5), extra(4), extra(3), extra(2)];
+  await setUp(page, many);
+  await page.goto("/words.html");
+  const row = page.locator("#mine .bank-row").nth(1);
+  await row.locator("summary").click();
+  await expect(row.locator(".bank-uses li:visible")).toHaveCount(2);
+  await row.getByRole("button", { name: "Show all 4 sentences" }).click();
+  await expect(row.locator(".bank-uses li:visible")).toHaveCount(4);
 });
 
 test("the core list: groups folded, saved phrases ticked, a tap saves and updates the counts", async ({ page }) => {
@@ -97,6 +128,7 @@ test("the core list: groups folded, saved phrases ticked, a tap saves and update
     await route.fulfill({ json: { phrase: "arguably", alreadySaved: false } });
   });
   await page.goto("/words.html");
+  await page.getByRole("button", { name: "Phrases to learn" }).click();
   const group = page.locator(".core-group").first();
   await expect(group.locator("summary")).toHaveText("Careful claims (1 of 2 saved)");
   await group.locator("summary").click();
@@ -114,7 +146,8 @@ test("the core list: groups folded, saved phrases ticked, a tap saves and update
   expect(saves).toEqual([{ source: "core", id: "v-arguably" }]);
   await expect(page.locator("#core-status")).toHaveText("Saved to your word bank.");
   await expect(group.locator("summary")).toHaveText("Careful claims (2 of 2 saved)");
-  await expect(page.locator("#counts")).toHaveText("2 saved 1 tried 1 owned");
+  await expect(page.locator("#part-switch button").first()).toHaveText("4My phrases");
+  await expect(page.locator("#counts button")).toHaveText(["4All", "2Saved", "1Tried", "1Owned"]);
 });
 
 test("a failed load says what to do", async ({ page }) => {
@@ -135,11 +168,22 @@ for (const scheme of ["light", "dark"]) {
     test("word bank", async ({ page }, testInfo) => {
       await setUp(page);
       await page.goto("/words.html");
-      await page.locator(".core-group summary").first().click();
-      await page.locator(".core-group summary").first().blur();
+      await page.locator("#mine .bank-row summary").nth(1).click();
+      await page.locator("#mine .bank-row summary").nth(1).blur();
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: "e2e-output/words-" + scheme + "-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
       await expect(page).toHaveScreenshot("words-" + scheme + ".png", { fullPage: true });
+    });
+
+    test("word bank, phrases to learn", async ({ page }, testInfo) => {
+      await setUp(page);
+      await page.goto("/words.html");
+      await page.getByRole("button", { name: "Phrases to learn" }).click();
+      await page.locator(".core-group summary").first().click();
+      await page.locator(".core-group summary").first().blur();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: "e2e-output/words-learn-" + scheme + "-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+      await expect(page).toHaveScreenshot("words-learn-" + scheme + ".png", { fullPage: true });
     });
   });
 }

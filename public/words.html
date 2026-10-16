@@ -32,17 +32,19 @@
     <p class="lead">Your C1 phrases. A phrase is yours once you use it correctly in your own writing on 2 different days.</p>
     <p class="page-message" id="page-message" hidden></p>
 
-    <section aria-labelledby="mine-title">
+    <div id="part-switch" hidden></div>
+
+    <section id="mine-section" aria-labelledby="mine-title">
       <h2 id="mine-title">Your phrases</h2>
       <p class="bank-counts" id="counts" hidden></p>
       <div id="mine-empty" hidden>
-        <p>Nothing saved yet. Save phrases from today's skill, the words for a topic, or the core list below, then use them in your writing.</p>
+        <p>Nothing saved yet. Save phrases from today's skill, the words for a topic, or the list under Phrases to learn, then use them in your writing.</p>
         <a class="btn quiet" href="index.html">Go to Today</a>
       </div>
       <ul class="bank-list" id="mine"></ul>
     </section>
 
-    <section aria-labelledby="core-title">
+    <section id="core-section" aria-labelledby="core-title" hidden>
       <h2 id="core-title">Core C1 phrases</h2>
       <p class="lead">Phrases that do a job in C1 writing, grouped by that job. Tap a phrase to save it.</p>
       <div id="core"></div>
@@ -50,6 +52,7 @@
     </section>
   </main>
 
+  <script src="tabs.js"></script>
   <script src="word-chips.js"></script>
   <script src="words.js"></script>
 </body>
