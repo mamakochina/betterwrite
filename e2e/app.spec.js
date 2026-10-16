@@ -113,7 +113,7 @@ test.describe("ledger page", () => {
   test("the cards: plain titles and summary, the one to work on first on top, right sentences apart, Other last", async ({ page }) => {
     const rows = [
       { pattern: "other", status: "Learning", errors: 9, opportunities: 9, correct: 0, avoided: 0, lastSeen: "2026-10-03T10:00:00Z", examples: ["Odd one."], exampleIsMistake: [true] },
-      { pattern: "missing_article", status: "Learning", errors: 1, opportunities: 1, correct: 0, avoided: 0, lastSeen: "2026-10-01T10:00:00Z", examples: ["She is teacher."], exampleIsMistake: [true] },
+      { pattern: "missing_article", status: "Learning", errors: 1, opportunities: 1, correct: 1, avoided: 0, lastSeen: "2026-10-01T10:00:00Z", examples: ["She is teacher.", "She is a teacher."], exampleIsMistake: [true, false] },
       { pattern: "wrong_preposition", status: "Learning", errors: 3, opportunities: 4, correct: 1, avoided: 0, lastSeen: "2026-10-02T10:00:00Z", examples: ["It depends of you.", "It depends on you."], exampleIsMistake: [true, false] },
     ];
     await page.route("**/api/ledger", (route) => route.fulfill({ json: rows }));
@@ -121,15 +121,21 @@ test.describe("ledger page", () => {
     const cards = page.locator(".ledger-card");
     await expect(cards.locator("h3")).toHaveText(["Fixed prepositions", "Articles (a, an, the)", "Other mistakes"]);
     await expect(cards.first().locator(".ledger-first")).toHaveText("Work on this first");
-    await expect(cards.first().locator(".ledger-summary")).toHaveText(/^You made this mistake 3 times, last on 2\sOct.* You also got it right once\.$/);
-    await expect(cards.first().locator(".ledger-examples:not(.right) li")).toHaveText(["It depends of you."]);
-    await expect(cards.first().locator(".ledger-examples.right li")).toHaveText(["It depends on you."]);
+    await expect(cards.first().locator(".ledger-meta")).toHaveText(/^3 times · last on 2.Oct/);
+    await expect(cards.first().locator(".ledger-examples li")).toHaveText(["It depends of you."]);
+    // The other patterns are closed rows; open one to see the summary and the sentences.
+    await expect(cards.nth(1).locator(".ledger-summary")).toBeHidden();
+    await cards.nth(1).locator("details.row > summary").click();
+    await expect(cards.nth(1).locator(".ledger-summary")).toHaveText(/^You made this mistake once, last on 1.Oct.* You also got it right once[.]$/);
+    await expect(cards.nth(1).locator(".ledger-examples:not(.right) li")).toHaveText(["She is teacher."]);
+    await expect(cards.nth(1).locator(".ledger-examples.right li")).toHaveText(["She is a teacher."]);
     await expect(cards.nth(2).locator(".practice")).toHaveCount(0);
     await expectNoSideScroll(page);
   });
 
   test("only the wrong words of a mistake are marked; a mistake with no saved words is shown as it is", async ({ page }) => {
     const rows = [
+      { pattern: "missing_article", status: "Learning", errors: 9, opportunities: 9, correct: 0, avoided: 0, lastSeen: "2026-10-05T10:00:00Z", examples: ["x"], exampleIsMistake: [true] },
       {
         pattern: "wrong_preposition", status: "Learning", errors: 2, opportunities: 2, correct: 0, avoided: 0, lastSeen: "2026-10-02T10:00:00Z",
         examples: ["It depends of you.", "She is good in maths."], exampleIsMistake: [true, true],
@@ -138,7 +144,8 @@ test.describe("ledger page", () => {
     ];
     await page.route("**/api/ledger", (route) => route.fulfill({ json: rows }));
     await page.goto("/ledger.html");
-    const items = page.locator(".ledger-examples li");
+    await page.locator(".ledger-card").nth(1).locator("details.row > summary").click();
+    const items = page.locator(".ledger-card").nth(1).locator(".ledger-examples li");
     await expect(items.nth(0).locator("mark")).toHaveText("depends of");
     await expect(items.nth(0)).toHaveText("It depends of you.");
     await expect(items.nth(1).locator("mark")).toHaveCount(0);
@@ -146,6 +153,7 @@ test.describe("ledger page", () => {
 
   test("tapping the underlined words shows the sentence with the right words", async ({ page }) => {
     const rows = [
+      { pattern: "missing_article", status: "Learning", errors: 9, opportunities: 9, correct: 0, avoided: 0, lastSeen: "2026-10-05T10:00:00Z", examples: ["x"], exampleIsMistake: [true] },
       {
         pattern: "wrong_preposition", status: "Learning", errors: 2, opportunities: 2, correct: 0, avoided: 0, lastSeen: "2026-10-02T10:00:00Z",
         examples: ["It depends of you.", "She is good in maths."], exampleIsMistake: [true, true],
@@ -155,7 +163,8 @@ test.describe("ledger page", () => {
     await page.route("**/api/ledger", (route) => route.fulfill({ json: rows }));
     await page.goto("/ledger.html");
     await expect(page.locator(".ledger-tap-note")).toHaveText("Tap the underlined words to see the right ones.");
-    const items = page.locator(".ledger-examples li");
+    await page.locator(".ledger-card").nth(1).locator("details.row > summary").click();
+    const items = page.locator(".ledger-card").nth(1).locator(".ledger-examples li");
     const wrong = items.nth(0).getByRole("button", { name: "depends of: show the right words" });
     await expect(wrong).toHaveAttribute("aria-expanded", "false");
     await expect(items.nth(0).locator(".ledger-right")).toBeHidden();
@@ -202,9 +211,16 @@ test.describe("ledger page", () => {
     await page.unroute("**/api/ledger");
     await page.route("**/api/ledger", (route) => route.fulfill({ json: rows }));
     await page.goto("/ledger.html");
-    await expect(page.locator("#ledger-counts")).toHaveText("3 kinds of mistake:1 still learning1 improving1 retired");
+    await expect(page.locator("#ledger-counts")).toHaveText("3All1Still learning1Improving1Retired");
+    await page.locator(".ledger-card summary").first().click();
+    await page.locator(".ledger-card summary").nth(1).click();
     await expect(page.locator(".ledger-status-note")).toHaveText(["Getting better. Keep using it right in your own writing.", "You now use it right in your own writing."]);
     await expect(page.locator(".ledger-card.first h3")).toHaveText("Fixed prepositions");
+    // Picking a tab hides the other statuses; a count of 0 would hide the tab itself.
+    await page.getByRole("button", { name: /Improving/ }).click();
+    await expect(page.locator(".ledger-card:visible")).toHaveCount(1);
+    await page.getByRole("button", { name: /All$/ }).click();
+    await expect(page.locator(".ledger-card:visible")).toHaveCount(3);
     // Each card is a labelled region.
     await expect(page.getByRole("region", { name: "Fixed prepositions" })).toHaveCount(1);
   });

@@ -52,16 +52,21 @@ const STATUS_NOTES = {
   Retired: "You now use it right in your own writing.",
 };
 
-// "3 still learning, 1 improving, 1 retired" as the same pills the cards use, so they read as a key.
+// Filter tabs with the real counts: All, Still learning, Improving, Retired (a tab with 0 is hidden).
+// Picking one hides the cards of the other statuses (the `hidden` attribute, no URL state).
 function showCounts(rows) {
   countsLine.textContent = "";
   countsLine.hidden = rows.length === 0;
   if (rows.length === 0) return;
-  countsLine.append(makeElement("span", rows.length === 1 ? "1 kind of mistake:" : rows.length + " kinds of mistake:", "counts-lead"));
+  const items = [{ key: "all", label: "All", count: rows.length }];
   STATUS_ORDER.forEach((status) => {
-    const n = rows.filter((row) => row.status === status).length;
-    if (n > 0) countsLine.append(makeElement("span", n + " " + STATUS_NAMES[status].toLowerCase(), "count-pill " + status.toLowerCase()));
+    items.push({ key: status, label: STATUS_NAMES[status], count: rows.filter((row) => row.status === status).length });
   });
+  countsLine.append(makeTabs("Filter by status", items, (key) => {
+    patternsBox.querySelectorAll(".ledger-card").forEach((card) => {
+      card.hidden = key !== "all" && card.dataset.status !== key;
+    });
+  }));
 }
 
 function times(n) {
@@ -115,12 +120,35 @@ function drawSentence(sentence, mark) {
 // sentence, in the same order.
 function addExamples(card, sentences, marks, label, kind) {
   if (sentences.length === 0) return;
-  card.append(makeElement("p", label, "ledger-label"));
+  if (label) card.append(makeElement("p", label, "ledger-label"));
   if (marks.some((mark) => mark && mark.fix)) card.append(makeElement("p", "Tap the underlined words to see the right ones.", "ledger-tap-note"));
   const list = document.createElement("ul");
   list.className = "ledger-examples " + kind;
   sentences.forEach((sentence, i) => list.append(drawSentence(sentence, marks[i])));
   card.append(list);
+}
+
+// The newest-first slips and the sentences where I got it right go into `body`.
+function addSlips(body, row, { all }) {
+  // The examples can include a sentence where I got it right: those are listed apart, in
+  // green, so a correct sentence is never shown as a mistake.
+  const flags = row.exampleIsMistake || row.examples.map(() => true);
+  const marks = row.exampleMarks || row.examples.map(() => null);
+  let mistakes = row.examples.filter((_, i) => flags[i]);
+  let mistakeMarks = marks.filter((_, i) => flags[i]);
+  const rights = row.examples.filter((_, i) => !flags[i]);
+  if (!all) {
+    // The "work on this first" card shows only the newest slip.
+    mistakes = mistakes.slice(0, 1);
+    mistakeMarks = mistakeMarks.slice(0, 1);
+  }
+  addExamples(body, mistakes, mistakeMarks, all ? (mistakes.length === 1 ? "Where it happened" : "Where it happened (newest first)") : "", "");
+  if (all) addExamples(body, rights, [], "Where you got it right", "right");
+}
+
+// "6 times · 14 Oct" (for the first card: "6 times · last on 14 Oct").
+function metaLine(row, long) {
+  return times(row.errors) + " · " + (long ? "last on " : "") + shortDate(row.lastSeen);
 }
 
 function showLedger(rows, lessons) {
@@ -132,40 +160,46 @@ function showLedger(rows, lessons) {
   [...rows].sort(workOnFirst).forEach((row, index) => {
     const card = document.createElement("section");
     card.className = "pattern ledger-card" + (row.pattern === OTHER ? " other" : "") + (row === first ? " first" : "");
+    card.dataset.status = row.status;
     card.setAttribute("aria-labelledby", "ledger-title-" + index);
 
-    const head = makeElement("div", "", "ledger-head");
-    const titles = makeElement("div", "");
-    if (row === first) titles.append(makeElement("p", "Work on this first", "ledger-first"));
     const title = makeElement("h3", "");
     title.id = "ledger-title-" + index;
-    // The one to work on first has its title marked with the highlighter.
-    if (row === first) title.append(makeElement("span", patternTitle(row.pattern, lessons)));
-    else title.textContent = patternTitle(row.pattern, lessons);
-    titles.append(title);
-    head.append(titles, makeElement("span", STATUS_NAMES[row.status] || row.status, "status " + row.status.toLowerCase()));
-    card.append(head);
+    const status = makeElement("span", STATUS_NAMES[row.status] || row.status, "status " + row.status.toLowerCase());
 
-    card.append(makeElement("p", summaryLine(row), "ledger-summary"));
-    if (STATUS_NOTES[row.status] && row.pattern !== OTHER) card.append(makeElement("p", STATUS_NOTES[row.status], "ledger-status-note"));
-
-    // The examples can include a sentence where I got it right: those are listed apart, in
-    // green, so a correct sentence is never shown as a mistake.
-    const flags = row.exampleIsMistake || row.examples.map(() => true);
-    const marks = row.exampleMarks || row.examples.map(() => null);
-    const mistakes = row.examples.filter((_, i) => flags[i]);
-    const mistakeMarks = marks.filter((_, i) => flags[i]);
-    const rights = row.examples.filter((_, i) => !flags[i]);
-    addExamples(card, mistakes, mistakeMarks, mistakes.length === 1 ? "Where it happened" : "Where it happened (newest first)", "");
-    addExamples(card, rights, [], "Where you got it right", "right");
-
-    if (row.pattern === OTHER) {
-      card.append(makeElement("p", "These slips fit none of the groups above, so there is no lesson for them. The feedback on each check explains them.", "ledger-note"));
-    } else if (row.status === "Learning") {
-      // Only patterns that are still Learning offer the lesson and quiz.
-      addPractice(card, row.pattern);
+    if (row === first) {
+      // The one to work on first: open and larger, the title marked with the highlighter.
+      const head = makeElement("div", "", "ledger-head");
+      const titles = makeElement("div", "");
+      titles.append(makeElement("p", "Work on this first", "ledger-first"));
+      title.append(makeElement("span", patternTitle(row.pattern, lessons)));
+      titles.append(title);
+      head.append(titles, status);
+      card.append(head, makeElement("p", metaLine(row, true), "ledger-meta"));
+      addSlips(card, row, { all: false });
+      if (row.status === "Learning") addPractice(card, row.pattern);
+      patternsBox.appendChild(card);
+      return;
     }
 
+    // Every other pattern is a short row that opens.
+    const details = document.createElement("details");
+    details.className = "row";
+    const summary = document.createElement("summary");
+    title.textContent = patternTitle(row.pattern, lessons);
+    summary.append(title, status, makeElement("span", metaLine(row, false), "ledger-meta"));
+    const body = makeElement("div", "", "ledger-body");
+    body.append(makeElement("p", summaryLine(row), "ledger-summary"));
+    if (STATUS_NOTES[row.status] && row.pattern !== OTHER) body.append(makeElement("p", STATUS_NOTES[row.status], "ledger-status-note"));
+    addSlips(body, row, { all: true });
+    if (row.pattern === OTHER) {
+      body.append(makeElement("p", "These slips fit none of the groups above, so there is no lesson for them. The feedback on each check explains them.", "ledger-note"));
+    } else if (row.status === "Learning") {
+      // Only patterns that are still Learning offer the lesson and quiz.
+      addPractice(body, row.pattern);
+    }
+    details.append(summary, body);
+    card.append(details);
     patternsBox.appendChild(card);
   });
 }
