@@ -126,7 +126,6 @@
     --o-hl: #e8925a;  --o-tint: #33231a;  --o-strong: #ffbb85;
     --marker-soft: rgba(255, 216, 77, 0.3);
     --y-under: rgba(255, 216, 77, 0.32);
-  --logo-stroke: rgba(255, 216, 77, 0.5); /* stronger than the title strokes; the light B stays above AA large-text contrast */
     --topic-under: rgba(111, 151, 240, 0.5); /* the topic on the blue card: yellow on navy reads muddy */
     --b-under: rgba(111, 151, 240, 0.4);
     --v-under: rgba(154, 131, 236, 0.3);
@@ -155,7 +154,6 @@
   --o-hl: #e8925a;  --o-tint: #33231a;  --o-strong: #ffbb85;
   --marker-soft: rgba(255, 216, 77, 0.3);
   --y-under: rgba(255, 216, 77, 0.32);
-  --logo-stroke: rgba(255, 216, 77, 0.5); /* stronger than the title strokes; the light B stays above AA large-text contrast */
   --topic-under: rgba(111, 151, 240, 0.5); /* the topic on the blue card: yellow on navy reads muddy */
   --b-under: rgba(111, 151, 240, 0.4);
   --v-under: rgba(154, 131, 236, 0.3);
@@ -341,20 +339,13 @@ ul {
   text-decoration: none;
 }
 
-/* The logo: the wordmark itself, with a stroke of yellow highlighter behind its first letter, the "B". */
-.brand { position: relative; isolation: isolate; }
+/* The logo: the blue tile with the white "B" and the yellow highlighter underline (logo.svg), then the name. */
 .logo {
-  position: absolute;
-  z-index: -1;
-  /* no left or top: it starts where the text starts, centred on the line */
-  /* The ink of the "B" is about 0.57em wide, starting 0.1em into its box, 0.7em tall. The band is 1.5x that
-     width, centred on it, from 40% of the letter's height to a little under the baseline. */
-  margin-left: -0.045em;
-  width: 0.86em;
-  height: 0.5em;
-  border-radius: 3px;
-  background: var(--logo-stroke, var(--y-hl));
-  transform: translateY(0.18em);
+  display: inline-block;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background: url("logo.svg") center / contain no-repeat;
 }
 
 .nav {
