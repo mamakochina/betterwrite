@@ -11,6 +11,8 @@
 //   hint              a hint on Today (itemId, rung, hintText)
 //   free_write_issue  a note on my writing on Free write (issue, text)
 //   free_write_hint   a guided-fix hint on Free write (issue, rung, hintText)
+//   learn_game        one of the nine Learn games (gameId, words)
+//   learn_page        the Learn page itself (words)
 // For the Today places the server fills in the context itself, from the newest saved try of
 // the task, so nothing has to be trusted from the browser. Free write saves nothing, so the
 // browser sends what it showed, and each part is cut to size.
@@ -20,14 +22,19 @@
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { getAttempts } = require("./task-store");
+const { GAME_LIST } = require("./learn-words");
 const { logUsage, logRouteError, countUsageKindSince, MAX_REPORTS_PER_DAY, MAX_TEXT } = require("./usage-log");
 const { startOfToday } = require("./log-routes");
 
 const USER_ID = 1; // the only user until we add login
-const WHERE = ["feedback", "c1_change", "hint", "free_write_issue", "free_write_hint"];
+const WHERE = ["feedback", "c1_change", "hint", "free_write_issue", "free_write_hint", "learn_game", "learn_page"];
+const LEARN_WHERE = ["learn_game", "learn_page"];
 const VOTES = ["helpful", "not_helpful"];
 const REASONS = ["got_it_wrong", "dont_understand", "something_else"];
 const HINT_REASONS = [...REASONS, "gives_away_answer"]; // hints only: "It gives away the answer"
+const LEARN_REASONS = ["unclear_or_wrong", "too_hard", "too_easy", "something_else"]; // Learn games and page
+const MAX_LEARN_WORDS = 10;
+const MAX_LEARN_WORD = 40;
 const MAX_NOTE = 300;
 const MAX_HINT_RUNG = 4;
 const MAX_ID = 100;
@@ -48,7 +55,7 @@ function readVote(body, where) {
   const out = { vote: body.vote };
   if (body.reason !== undefined && body.reason !== null && body.reason !== "") {
     if (body.vote !== "not_helpful") throw new AnalysisError("A reason only goes with \"Not helpful\".", 400);
-    const allowed = where === "hint" || where === "free_write_hint" ? HINT_REASONS : REASONS;
+    const allowed = LEARN_WHERE.includes(where) ? LEARN_REASONS : where === "hint" || where === "free_write_hint" ? HINT_REASONS : REASONS;
     if (!allowed.includes(body.reason)) throw new AnalysisError("That reason is not on the list.", 400);
     out.reason = body.reason;
   }
@@ -147,12 +154,26 @@ function freeWriteContext(body, where) {
   };
 }
 
+// The details of a Learn report: which game (or the page), and the words of the round, so a
+// complaint can be traced to the words. Nothing I wrote is sent.
+function learnContext(body, where) {
+  const words = Array.isArray(body.words) ? body.words.filter((w) => typeof w === "string" && w !== "").slice(0, MAX_LEARN_WORDS).map((w) => cut(w, MAX_LEARN_WORD)) : [];
+  if (where === "learn_page") return { words, point: "learn_page" };
+  const game = GAME_LIST.find((g) => g.id === body.gameId);
+  if (!game) throw new AnalysisError("Unknown game.", 400);
+  return { gameId: game.id, game: game.name, words, point: "learn_game|" + game.id };
+}
+
 // Checks the request and saves one row. Returns { saved: true }.
 function saveReport(body, curriculum) {
   const where = body.where;
   if (!WHERE.includes(where)) throw new AnalysisError("Unknown place for a vote.", 400);
   const vote = readVote(body, where);
-  const context = where === "free_write_issue" || where === "free_write_hint" ? freeWriteContext(body, where) : todayContext(body, where, curriculum);
+  const context = LEARN_WHERE.includes(where)
+    ? learnContext(body, where)
+    : where === "free_write_issue" || where === "free_write_hint"
+      ? freeWriteContext(body, where)
+      : todayContext(body, where, curriculum);
 
   if (countUsageKindSince(USER_ID, "report", startOfToday()) >= MAX_REPORTS_PER_DAY) {
     throw new AnalysisError("You have sent a lot of votes today. Please try again tomorrow.", 429);
@@ -191,4 +212,4 @@ function handleReportRoute(request, response, urlPath, readBody, content) {
   return true;
 }
 
-module.exports = { handleReportRoute, saveReport, WHERE, REASONS, HINT_REASONS };
+module.exports = { handleReportRoute, saveReport, WHERE, REASONS, HINT_REASONS, LEARN_REASONS };

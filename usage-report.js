@@ -27,6 +27,8 @@ const PLACES = {
   hint: "Hints on Today",
   free_write_issue: "Notes on Free write",
   free_write_hint: "Hints on Free write",
+  learn_game: "Games on Learn",
+  learn_page: "The Learn page",
 };
 const TODAY_PLACES = ["feedback", "c1_change", "hint"]; // the places that can become a test task
 
@@ -36,6 +38,9 @@ const REASONS = {
   dont_understand: "I don't understand it",
   something_else: "Something else",
   gives_away_answer: "It gives away the answer",
+  unclear_or_wrong: "Something was wrong or unclear",
+  too_hard: "Too hard",
+  too_easy: "Too easy",
 };
 
 // The kinds of AI slip, in plain words. `quality` rows named "tidied" are split into kinds by
@@ -171,19 +176,20 @@ function feedbackSection(rows, names) {
 function notHelpfulEntry(row, names) {
   const d = row.details;
   const free = row.name === "free_write_issue" || row.name === "free_write_hint";
+  const learn = row.name === "learn_game" || row.name === "learn_page";
   const entry = {
     id: row.id,
     createdAt: row.createdAt,
     where: row.name,
     place: PLACES[row.name] || row.name,
     skillId: row.skillId,
-    skill: free ? "Free write" : skillTitle(names, row.skillId),
+    skill: free ? "Free write" : learn ? "Learn" : skillTitle(names, row.skillId),
     taskId: row.taskId,
-    topic: d.topic || "",
+    topic: d.topic || (learn && Array.isArray(d.words) ? d.words.join(", ") : ""),
     tryNumber: d.tryNumber || null,
     itemId: d.itemId || null,
     changeIndex: Number.isInteger(d.changeIndex) ? d.changeIndex : null,
-    item: free ? d.pattern || "" : row.name === "c1_change" ? "C1 change " + (d.changeIndex + 1) : d.title || d.itemId || "",
+    item: learn ? d.game || "Learn page" : free ? d.pattern || "" : row.name === "c1_change" ? "C1 change " + (d.changeIndex + 1) : d.title || d.itemId || "",
     verdict: d.verdict || "",
     myWords: row.name === "c1_change" ? d.from || "" : d.quote || "",
     coachSaid: row.name === "c1_change" ? d.why || "" : d.why || d.explanation || "",

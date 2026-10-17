@@ -86,6 +86,7 @@ function feedbackLine(data, word, say = {}) {
   const example = sentenceWithMark(word.example, c1Span(word), "learn-sentence small");
   example.prepend(make("span", "learn-label", (say.exampleLabel || "Example") + ": "));
   box.append(example);
+  el("learn-announce").textContent = box.textContent;
   if (data.notes && data.notes.length > 0) box.append(make("p", "learn-note", data.notes.join(" ")));
   if (data.practice) {
     box.append(make("p", "learn-note", "Second chance: this answer is not saved. It only helps you remember."));
@@ -126,13 +127,24 @@ function startStep(gameId, position, total, practice) {
   return stage;
 }
 
-// Waits for a click on a "Next" button that is added to the stage.
-function waitForNext(stage, label) {
+// A quiet "Rate this game" link under the last screen of a game (report-wrong.js). A vote only
+// goes to the problem log; it never changes a word or a result.
+function addRate(stage, gameId) {
+  if (typeof feedbackButtons !== "function") return;
+  const rate = make("div", "learn-rate");
+  stage.append(rate);
+  feedbackButtons(rate, { where: "learn_game", gameId, words: learn.round.map((w) => w.c1) }, { folded: "Rate this game" });
+}
+
+// Waits for a click on a "Next" button that is added to the stage. With a gameId (the last
+// screen of a game) a rating link sits under the button.
+function waitForNext(stage, label, gameId) {
   return new Promise((resolve) => {
     const next = make("button", "btn", label);
     next.type = "button";
     next.addEventListener("click", resolve);
     stage.append(next);
+    if (gameId) addRate(stage, gameId);
     next.focus();
   });
 }
@@ -148,13 +160,13 @@ async function runQuestions(gameId, round, draw, retry) {
     const stage = startStep(gameId, i + 1, order.length, false);
     const data = await draw(word, stage, (answer) => postAnswer(word.id, gameId, answer, false));
     if (!data.correct && retry) again.push(word);
-    await waitForNext(stage, i === order.length - 1 && again.length === 0 ? "Done" : "Next");
+    await waitForNext(stage, i === order.length - 1 && again.length === 0 ? "Done" : "Next", i === order.length - 1 && again.length === 0 ? gameId : null);
   }
   for (let i = 0; i < again.length; i++) {
     const word = again[i];
     const stage = startStep(gameId, i + 1, again.length, true);
     await draw(word, stage, (answer) => postAnswer(word.id, gameId, answer, true));
-    await waitForNext(stage, i === again.length - 1 ? "Done" : "Next");
+    await waitForNext(stage, i === again.length - 1 ? "Done" : "Next", i === again.length - 1 ? gameId : null);
   }
 }
 
@@ -168,7 +180,7 @@ async function playMeet(round) {
     title.append(make("span", "weak", word.weak[0]), " → ", make("span", "strong", word.c1));
     card.append(title, make("p", "learn-meaning", word.meaning), sentenceWithMark(word.example, c1Span(word), "learn-sentence"));
     stage.append(card);
-    await waitForNext(stage, i === round.length - 1 ? "Done" : "Next word");
+    await waitForNext(stage, i === round.length - 1 ? "Done" : "Next word", i === round.length - 1 ? "meet" : null);
   }
 }
 
@@ -284,7 +296,7 @@ async function playMatch(round) {
       });
     }
   });
-  await waitForNext(stage, "Done");
+  await waitForNext(stage, "Done", "match");
 }
 
 // ---- Game 4: spot the weak word ----
@@ -567,6 +579,8 @@ async function play(ids) {
   showMessage("");
   el("home").hidden = true;
   el("words-section").hidden = true;
+  el("intro").hidden = true;
+  el("page-rate").hidden = true;
   el("stage").hidden = false;
   try {
     for (let i = 0; i < games.length; i++) {
@@ -622,11 +636,14 @@ function drawSummary() {
 
 async function backHome() {
   el("stage").hidden = true;
+  el("intro").hidden = false;
+  el("page-rate").hidden = false;
   el("home").hidden = false;
   await load();
 }
 
 // ---- The home part: counts, today's words, the games in order, my words ----
+const fold = { set: false }; // the games fold is opened or closed once, by screen width
 const KIND_TEXT = { new: "New", again: "Again", review: "Review" };
 
 function levelTag(game) {
@@ -666,15 +683,24 @@ function drawHome() {
     list.append(item);
   }
   const parts = Object.keys(mix).filter((k) => mix[k] > 0).map((k) => mix[k] + " " + KIND_TEXT[k].toLowerCase());
-  el("round-mix").textContent = parts.length > 0 ? "In this round: " + parts.join(" · ") + ". “Again” words are ones you started; “review” words are ones you learned, back for a quick check." : "";
+  // The meaning of Again and Review is only said when the round has one.
+  const meanings = [];
+  if (mix.again > 0) meanings.push("“Again”: you started it.");
+  if (mix.review > 0) meanings.push("“Review”: you learned it, quick check.");
+  el("round-mix").textContent = parts.length > 0 ? "In this round: " + parts.join(" · ") + ". " + meanings.join(" ") : "";
   const empty = learn.round.length === 0;
   el("play-all").hidden = empty;
   el("play-hint").hidden = empty;
-  el("play-hint").textContent = "All " + learn.games.length + " games, easiest first. It takes about 10 minutes. You can stop any time: your answers are saved.";
+  el("play-hint").textContent = "All " + learn.games.length + " games, easiest first. About 10 minutes. Stop any time: your answers are saved.";
   el("round-empty").hidden = !empty;
 
   const games = el("game-buttons");
   games.replaceChildren();
+  el("game-fold").hidden = empty;
+  if (!fold.set) {
+    el("game-fold").open = !window.matchMedia("(max-width: 560px)").matches;
+    fold.set = true;
+  }
   if (!empty) {
     for (const stage of learn.stages) {
       const group = make("div", "learn-group");
@@ -702,6 +728,13 @@ function drawHome() {
   el("words-section").hidden = learn.words.length === 0;
 }
 
+// The vote on the whole page, drawn once under "Your words".
+function drawPageRate() {
+  const box = el("page-rate");
+  if (typeof feedbackButtons !== "function" || box.firstChild) return;
+  feedbackButtons(box, { where: "learn_page", words: learn.round.map((w) => w.c1) }, { folded: "Rate this page" });
+}
+
 async function load() {
   try {
     const response = await fetch("/api/learn");
@@ -713,6 +746,7 @@ async function load() {
     return;
   }
   drawHome();
+  drawPageRate();
 }
 
 el("play-all").addEventListener("click", () => play(learn.games.map((g) => g.id)));

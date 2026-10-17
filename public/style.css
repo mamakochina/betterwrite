@@ -4004,20 +4004,31 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 }
 .pg-learn .page-message[hidden] { display: none; }
 .learn-counts { color: var(--pencil); margin: 0 0 var(--s-4); }
-.round-words { list-style: none; padding: 0; margin: 0 0 var(--s-5); display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.round-words li { background: var(--v-tint); color: var(--ink); border-radius: var(--r-chip); padding: 6px 12px; }
-.round-words strong { color: var(--v-strong); }
+/* The round: five words as rows, the C1 word big, so the words are the loudest thing on the page. */
+.round-words { list-style: none; padding: 0; margin: 0 0 var(--s-5); border-top: 1px solid var(--rule); }
+.round-words li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
+.round-words strong { font-family: var(--display); font-size: var(--fs-h2); line-height: 1.3; color: var(--v-strong); }
+.round-words .learn-kind { margin-left: 0; }
 .learn-instead { color: var(--pencil); font-size: var(--fs-small); }
 .learn-start { margin-bottom: var(--s-5); }
 .learn-start .btn { min-height: 48px; }
-.learn-mix { color: var(--pencil); font-size: var(--fs-small); margin: calc(-1 * var(--s-3)) 0 var(--s-5); }
+.learn-mix { color: var(--pencil); font-size: var(--fs-small); margin: var(--s-2) 0 0; }
+.learn-mix:empty { display: none; }
 .learn-hint { color: var(--pencil); font-size: var(--fs-small); margin: var(--s-2) 0 0; }
 .learn-kind { margin-left: var(--s-2); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--pencil); }
 .learn-kind.review { color: var(--g-strong); }
 .learn-kind.again { color: var(--v-strong); }
 
 /* The games, in the order I play them, in three steps. Each has a number and a level. */
-.learn-games { display: flex; flex-direction: column; gap: var(--s-5); }
+.learn-more { border-top: 1px solid var(--rule); padding-top: var(--s-2); }
+.learn-more[hidden] { display: none; }
+.learn-more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-family: var(--display); font-weight: 700; font-size: var(--fs-h3); cursor: pointer; list-style: none; }
+.learn-more > summary::-webkit-details-marker { display: none; }
+.learn-more > summary::after { content: ""; width: 10px; height: 10px; border-right: 2px solid var(--pencil); border-bottom: 2px solid var(--pencil); transform: rotate(45deg); margin-right: 4px; transition: transform 0.15s; }
+.learn-more[open] > summary::after { transform: rotate(-135deg); }
+@media (prefers-reduced-motion: reduce) { .learn-more > summary::after { transition: none; } }
+.learn-more > summary:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; border-radius: var(--r-chip); }
+.learn-games { display: flex; flex-direction: column; gap: var(--s-5); padding-top: var(--s-3); }
 .learn-group h3 { font-family: var(--display); font-size: var(--fs-h3); margin: 0 0 2px; }
 .learn-group-about { color: var(--pencil); font-size: var(--fs-small); margin: 0 0 var(--s-3); }
 .learn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s-3); }
@@ -4167,6 +4178,11 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .learn-use p { margin: 0 0 var(--s-3); }
 .learn-match { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin-bottom: var(--s-3); }
 .learn-col { display: flex; flex-direction: column; gap: var(--s-2); }
+@media (max-width: 560px) {
+  .learn-start .btn, .learn-stage .btn, .learn-gap button, .learn-write .btn { width: 100%; }
+  .learn-gap input { flex-basis: 100%; }
+  .learn-write .btn { align-self: stretch; }
+}
 @media (max-width: 480px) { .learn-match { gap: var(--s-2); } .learn-option { padding: var(--s-2) var(--s-3); } }
 
 .learn-list { list-style: none; padding: 0; margin: 0; }
@@ -4223,3 +4239,27 @@ mark.up,
   text-underline-offset: 6px;
 }
 .upgrade-tip strong { color: var(--b-hl); }
+
+/* ---- Learn: the quiet rating (report-wrong.js) ----
+   "Rate this game" under the last screen of a game and "Rate this page" at the foot of the page:
+   one small underlined link each, like the Free write notes. The two votes appear only when it
+   is opened, as text links, not buttons. */
+.learn-rate { margin-top: var(--s-4); }
+.learn-rate:empty, .learn-rate[hidden] { display: none; }
+.pg-learn .learn-stage .learn-rate { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--rule); }
+.pg-learn .fb { margin-top: 0; }
+.pg-learn .fb-row { gap: 4px; }
+.pg-learn .fb-btn,
+.pg-learn .fb-btn:hover {
+  min-height: 28px;
+  padding: 3px 6px;
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+.pg-learn .fb-btn:hover { color: var(--ink); text-decoration-color: currentColor; }
+.pg-learn .fb-btn[aria-pressed="true"] { background: var(--paper); text-decoration: none; }
+@media (max-width: 560px), (pointer: coarse) {
+  .pg-learn .fb-btn, .pg-learn .fb-open { min-height: 44px; }
+}

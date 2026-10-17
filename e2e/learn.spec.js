@@ -94,6 +94,13 @@ function tileText(token, index, total) {
   return text;
 }
 
+// One game from the list. On a phone the list is folded, so open it first.
+async function playOne(page, name) {
+  const fold = page.locator("#game-fold");
+  if (!(await fold.evaluate((node) => node.open))) await fold.locator("summary").click();
+  await page.locator("#game-buttons .learn-game", { hasText: name }).click();
+}
+
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const weakTextOf = (word) => word.weakSentence.slice(word.weakMark.start, word.weakMark.end);
 
@@ -135,6 +142,25 @@ test.describe("Learn words page", () => {
     await expect(page).toHaveScreenshot("learn-home.png", { fullPage: true });
   });
 
+  test("the round and its button come first; the games are folded on a phone and open on a wide screen", async ({ page }) => {
+    await fakeLearn(page);
+    await page.goto("/learn.html");
+    const narrow = page.viewportSize().width <= 560;
+    await expect(page.locator("#game-fold")).toHaveJSProperty("open", !narrow);
+    // The play button is visible without scrolling past the games.
+    await expect(page.locator("#play-all")).toBeInViewport();
+    if (narrow) {
+      await expect(page.locator("#play-all")).toHaveCSS("width", /^(3[0-9]{2}|[2-9][0-9]{2})(\.\d+)?px$/);
+      await page.locator("#game-fold summary").click();
+      await expect(page.locator("#game-fold")).toHaveJSProperty("open", true);
+    }
+    // In a game the intro is gone, so the game starts near the top; back home it returns.
+    await page.locator("#play-all").click();
+    await expect(page.locator("#intro")).toBeHidden();
+    await page.locator(".learn-leave").click();
+    await expect(page.locator("#intro")).toBeVisible();
+  });
+
   test("the whole round: nine games in order, a second chance for a wrong answer, then a summary", async ({ page }) => {
     const sent = await fakeLearn(page);
     await page.goto("/learn.html");
@@ -144,7 +170,7 @@ test.describe("Learn words page", () => {
     await expect(page.locator(".learn-path")).toHaveText("Game 1 of 9 · Easy");
     for (let i = 1; i <= 5; i++) {
       await expect(page.locator(".learn-step")).toHaveText("Meet the words · " + i + " of 5");
-      await page.locator("#stage .btn").click();
+      await page.locator("#stage > .btn").click();
     }
     expect(sent).toHaveLength(0);
 
@@ -270,7 +296,7 @@ test.describe("Learn words page", () => {
   test("a wrong pick says so, shows the right word, and comes back once as a second chance", async ({ page }) => {
     const sent = await fakeLearn(page);
     await page.goto("/learn.html");
-    await page.locator("#game-buttons .learn-game", { hasText: "Pick the stronger word" }).click();
+    await playOne(page, "Pick the stronger word");
     await expect(page.locator(".learn-path")).toHaveText("Easy");
     let missed = null;
     for (let i = 1; i <= 5; i++) {
@@ -301,7 +327,7 @@ test.describe("Learn words page", () => {
   test("spot the weak word: a wrong tap shows the weak word", async ({ page }) => {
     await fakeLearn(page);
     await page.goto("/learn.html");
-    await page.locator("#game-buttons .learn-game", { hasText: "Spot the weak word" }).click();
+    await playOne(page, "Spot the weak word");
     const c1 = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
     const word = ROUND.find((w) => w.c1 === c1);
     await page.locator(".learn-token").first().click(); // "The" is never the weak word
@@ -313,7 +339,7 @@ test.describe("Learn words page", () => {
   test("build the sentence: a wrong order says so and shows the sentence", async ({ page }) => {
     await fakeLearn(page);
     await page.goto("/learn.html");
-    await page.locator("#game-buttons .learn-game", { hasText: "Build the sentence" }).click();
+    await playOne(page, "Build the sentence");
     const c1 = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
     const word = ROUND.find((w) => w.c1 === c1);
     // The words backwards: wrong, whatever the sentence.
@@ -330,7 +356,7 @@ test.describe("Learn words page", () => {
   test("tapping a word in the sentence puts it back", async ({ page }) => {
     await fakeLearn(page);
     await page.goto("/learn.html");
-    await page.locator("#game-buttons .learn-game", { hasText: "Build the sentence" }).click();
+    await playOne(page, "Build the sentence");
     const total = await page.locator(".learn-tiles .learn-tile").count();
     await page.locator(".learn-tiles .learn-tile").first().click();
     await expect(page.locator(".learn-built .learn-tile")).toHaveCount(1);
@@ -343,7 +369,7 @@ test.describe("Learn words page", () => {
   test("rewrite: the old weak word is not accepted", async ({ page }) => {
     await fakeLearn(page);
     await page.goto("/learn.html");
-    await page.locator("#game-buttons .learn-game", { hasText: "Rewrite the sentence" }).click();
+    await playOne(page, "Rewrite the sentence");
     const sentence = await page.locator(".learn-sentence").first().textContent();
     await page.locator(".learn-write textarea").fill(sentence);
     await page.locator(".learn-write button").click();
@@ -373,7 +399,7 @@ test.describe("Learn words page", () => {
       })
     );
     await page.goto("/learn.html");
-    await page.locator("#game-buttons .learn-game", { hasText: "Write your own sentence" }).click();
+    await playOne(page, "Write your own sentence");
     await page.locator(".learn-write textarea").fill("My brother is a substantial man in my town.");
     await page.locator(".learn-write button").click();
     await expect(page.locator(".learn-feedback.wrong")).toContainText("Not yet.");
@@ -384,7 +410,7 @@ test.describe("Learn words page", () => {
   test("own sentence: a sentence that is too short says how long it should be", async ({ page }) => {
     await fakeLearn(page);
     await page.goto("/learn.html");
-    await page.locator("#game-buttons .learn-game", { hasText: "Write your own sentence" }).click();
+    await playOne(page, "Write your own sentence");
     await page.locator(".learn-write textarea").fill("Too short.");
     await page.locator(".learn-write button").click();
     await expect(page.locator(".learn-feedback.wrong")).toContainText("Write one sentence of 6 to 60 words");
@@ -406,7 +432,7 @@ test.describe("Learn words page", () => {
       });
     });
     await page.goto("/learn.html");
-    await page.locator("#game-buttons .learn-game", { hasText: "Write your own sentence" }).click();
+    await playOne(page, "Write your own sentence");
     const c1 = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
     const sentence = "My uncle has a " + c1 + " collection of old books.";
     await page.locator(".learn-write textarea").fill(sentence);
@@ -420,11 +446,46 @@ test.describe("Learn words page", () => {
     await expect(page.locator(".learn-step")).toHaveText(/Write your own sentence · 1 of 5/);
   });
 
+  test("a quiet rating: Rate this page on the home, Rate this game on the last screen of a game", async ({ page }) => {
+    await fakeLearn(page);
+    const votes = [];
+    await page.route("**/api/report", async (route) => {
+      votes.push(route.request().postDataJSON());
+      await route.fulfill({ json: { saved: true } });
+    });
+    await page.goto("/learn.html");
+
+    // The page: one quiet link, the votes only after it is opened.
+    const pageRate = page.locator("#page-rate");
+    await expect(pageRate.getByRole("button", { name: "Helpful" })).toBeHidden();
+    await pageRate.getByRole("button", { name: "Rate this page" }).click();
+    await pageRate.getByRole("button", { name: "Helpful", exact: true }).click();
+    await expect(pageRate.locator(".fb-status")).toContainText("Thanks, saved");
+    expect(votes[0]).toMatchObject({ where: "learn_page", vote: "helpful" });
+    expect(votes[0].words).toEqual(ROUND.map((w) => w.c1));
+
+    // A game: no rating until its last screen.
+    await playOne(page, "Meet the words");
+    await expect(page.locator("#page-rate")).toBeHidden();
+    for (let i = 0; i < ROUND.length - 1; i++) {
+      await expect(page.locator("#stage .fb-open")).toHaveCount(0);
+      await page.locator("#stage > .btn").click();
+    }
+    const gameRate = page.locator("#stage .learn-rate");
+    await gameRate.getByRole("button", { name: "Rate this game" }).click();
+    await gameRate.getByRole("button", { name: "Not helpful" }).click();
+    await gameRate.getByLabel("Too hard").check();
+    await expect(page.locator("#stage")).toHaveScreenshot("learn-rate-open.png");
+    await gameRate.getByRole("button", { name: "Send" }).click();
+    await expect(gameRate.locator(".fb-status")).toContainText("Thanks, saved");
+    expect(votes[1]).toMatchObject({ where: "learn_game", gameId: "meet", vote: "not_helpful", reason: "too_hard" });
+  });
+
   test("a game can be left; the answers so far are saved", async ({ page }) => {
     const sent = await fakeLearn(page);
     await page.goto("/learn.html");
     await page.locator("#play-all").click();
-    await page.locator("#stage .btn").click(); // meet: next word
+    await page.locator("#stage > .btn").click(); // meet: next word
     await page.getByRole("button", { name: "Stop and go back" }).click();
     await expect(page.locator("#page-message")).toContainText("You stopped. Your answers so far are saved.");
     await expect(page.locator("#home")).toBeVisible();

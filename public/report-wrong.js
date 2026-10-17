@@ -11,6 +11,8 @@
 //               { where: "hint", taskId, itemId, rung, hintText }
 //   Free write: { where: "free_write_issue", issue, text }     issue = { pattern, quote, explanation, sentence }
 //               { where: "free_write_hint", issue, rung, hintText }
+//   Learn:      { where: "learn_game", gameId, words }          a whole game (rated on its last screen)
+//               { where: "learn_page", words }                   the Learn page
 // options.folded = a label ("Rate this note"): the two buttons start hidden behind one quiet link
 // with that label, so a note shows one real action (Free write notes). Returns the buttons' element.
 //
@@ -25,6 +27,12 @@ const FEEDBACK_REASONS = [
   ["something_else", "Something else"],
 ];
 const HINT_REASON = ["gives_away_answer", "It gives away the answer"];
+const LEARN_REASONS = [
+  ["unclear_or_wrong", "Something was wrong or unclear"],
+  ["too_hard", "Too hard"],
+  ["too_easy", "Too easy"],
+  ["something_else", "Something else"],
+];
 const FEEDBACK_NOTE_MAX = 300; // the server cuts the note to the same size
 const FEEDBACK_THANKS = "Thanks, saved. It does not change your result.";
 let feedbackCount = 0; // gives each box its own radio group
@@ -65,9 +73,11 @@ function feedbackButtons(target, context, options = {}) {
   box.setAttribute("aria-label", "Why was this not helpful?");
   const group = "fb-reason-" + ++feedbackCount;
   const reasons = feedbackNode("fieldset", "choices fb-reasons");
-  reasons.append(feedbackNode("legend", "", "What was wrong with it?"));
   const isHint = context.where === "hint" || context.where === "free_write_hint";
-  for (const [value, label] of isHint ? [...FEEDBACK_REASONS, HINT_REASON] : FEEDBACK_REASONS) {
+  const isLearn = context.where === "learn_game" || context.where === "learn_page";
+  reasons.append(feedbackNode("legend", "", isLearn ? "What was the problem?" : "What was wrong with it?"));
+  const list = isLearn ? LEARN_REASONS : isHint ? [...FEEDBACK_REASONS, HINT_REASON] : FEEDBACK_REASONS;
+  for (const [value, label] of list) {
     const choice = feedbackNode("label");
     const radio = document.createElement("input");
     radio.type = "radio";

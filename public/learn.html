@@ -31,31 +31,41 @@
   </header>
   <main class="col page">
     <h1>Learn words</h1>
-    <p class="lead">Learn stronger C1 words to replace weak ones like “big” or “show”. The games go from easy to hard: get to know a word, type it from memory, then use it in a sentence. Type a word right on 2 different days and it is learned: it gets a blue underline when you write the weak word, and it goes into your Word bank. Learned words come back for a quick review after a week.</p>
+    <p class="lead" id="intro">Swap weak words like “big” or “show” for strong C1 ones. Type a word right on 2 different days and it is learned: it goes into your Word bank and gets a blue underline when you write the weak word.</p>
     <p class="page-message" id="page-message" hidden></p>
 
     <section id="home" aria-labelledby="round-title">
       <h2 id="round-title">Today's round</h2>
       <p class="learn-counts" id="counts"></p>
       <ul class="round-words" id="round-words" aria-label="The words in this round"></ul>
-      <p class="learn-mix" id="round-mix"></p>
       <div class="learn-start">
         <button type="button" class="btn" id="play-all">Play the whole round</button>
         <p class="learn-hint" id="play-hint"></p>
+        <p class="learn-mix" id="round-mix"></p>
         <p class="lead" id="round-empty" hidden>You have learned every word in the list. Reload tomorrow to review them.</p>
       </div>
-      <div class="learn-games" id="game-buttons" role="group" aria-label="Or play one game"></div>
+      <!-- The nine games: closed on phones so the round and its button stay on the first screen. -->
+      <details class="learn-more" id="game-fold">
+        <summary>Or play one game</summary>
+        <div class="learn-games" id="game-buttons" role="group" aria-label="Or play one game"></div>
+      </details>
     </section>
 
-    <section id="stage" class="learn-stage" aria-live="polite" hidden></section>
+    <!-- Not a live region: it would read a whole game aloud. #learn-announce says the short version. -->
+    <section id="stage" class="learn-stage" hidden></section>
+    <p class="sr-only" id="learn-announce" role="status"></p>
 
     <section id="words-section" aria-labelledby="words-title" hidden>
       <h2 id="words-title">Your words</h2>
-      <p class="lead">A word is learned when you type it right, in a game marked “Counts”, on 2 different days. After that it stays in your Word bank until you use it correctly in your own writing, and it comes back here for a review.</p>
+      <p class="lead">Learned words stay in your Word bank until you use them right in your own writing, and they come back here for a review.</p>
       <ul class="learn-list" id="learn-list"></ul>
     </section>
+
+    <!-- A quiet vote on the whole page (report-wrong.js); each game has its own on its last screen. -->
+    <div class="learn-rate" id="page-rate"></div>
   </main>
 
+  <script src="report-wrong.js"></script>
   <script src="upgrade-hints.js"></script>
   <script src="learn.js"></script>
 </body>

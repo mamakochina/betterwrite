@@ -245,3 +245,24 @@ test("a failed report is logged as an error row, like any route", async () => {
   assert.strictEqual(errors.length, 1);
   assert.deepStrictEqual([errors[0].details.route, errors[0].details.status], ["/api/report", 400]);
 });
+
+test("Learn: a vote on a game and on the page is saved with the round's words, never my writing", async () => {
+  const game = await post({ where: "learn_game", vote: "not_helpful", reason: "too_hard", note: "Too fast.", gameId: "gap", words: ["substantial", "x".repeat(100)], text: "made up" });
+  assert.deepStrictEqual(game, { status: 200, data: { saved: true } });
+  const page = await post({ where: "learn_page", vote: "helpful", words: ["substantial"] });
+  assert.strictEqual(page.status, 200);
+  const [g, p] = reports();
+  assert.strictEqual(g.name, "learn_game");
+  assert.deepStrictEqual(g.details, {
+    vote: "not_helpful", reason: "too_hard", note: "Too fast.", gameId: "gap", game: "Fill the gap",
+    words: ["substantial", "x".repeat(40)], point: "learn_game|gap",
+  });
+  assert.deepStrictEqual([p.name, p.details.point, p.details.vote], ["learn_page", "learn_page", "helpful"]);
+});
+
+test("Learn: an unknown game or a Today reason is refused", async () => {
+  assert.strictEqual((await post({ where: "learn_game", vote: "helpful", gameId: "nope" })).status, 400);
+  assert.strictEqual((await post({ where: "learn_game", vote: "not_helpful", reason: "got_it_wrong", gameId: "gap" })).status, 400);
+  assert.strictEqual((await post({ where: "learn_page", vote: "not_helpful", reason: "gives_away_answer" })).status, 400);
+  assert.strictEqual(reports().length, 0);
+});
