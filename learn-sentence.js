@@ -47,7 +47,7 @@ const SENTENCE_SCHEMA = {
   additionalProperties: false,
 };
 
-const wordsIn = (text) => text.split(/s+/).filter(Boolean).length;
+const wordsIn = (text) => text.split(/\s+/).filter(Boolean).length;
 
 // Keeps whole sentences up to CUT_AT_WORDS words (always the first one), so a long answer from the
 // model never floods the page.
