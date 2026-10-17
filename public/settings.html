@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BetterWrite: Settings</title>
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
   <script src="profile-guard.js"></script>
   <script src="error-report.js"></script>
 </head>
@@ -50,6 +51,14 @@
       <button type="submit">Save</button>
       <p id="message" aria-live="polite"></p>
     </form>
+
+    <section aria-labelledby="look-title">
+      <h2 id="look-title">Look</h2>
+      <label class="toggle look-toggle">
+        <input type="checkbox" id="dark-toggle"> Dark mode
+      </label>
+      <p class="cost-note">Until you choose, the app follows your device. This choice is kept in this browser only.</p>
+    </section>
 
     <section aria-labelledby="cost-title">
       <h2 id="cost-title">AI cost</h2>

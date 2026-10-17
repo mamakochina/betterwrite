@@ -24,6 +24,29 @@ test("says what to do when the costs cannot be loaded", async ({ page }) => {
 });
 
 // Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare.
+test('the dark mode switch changes the look, and every page keeps it', async ({ page }) => {
+  await setUp(page, { json: { todayUsd: 0, monthUsd: 0, checksToday: 0, dailyLimit: 20, budgetUsd: 6, budgetSpentUsd: 0 } });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/settings.html');
+  const toggle = page.locator('#dark-toggle');
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.goto('/words.html');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.goto('/settings.html');
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('the dark mode switch starts on when the device is dark', async ({ page }) => {
+  await setUp(page, { json: { todayUsd: 0, monthUsd: 0, checksToday: 0, dailyLimit: 20, budgetUsd: 6, budgetSpentUsd: 0 } });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/settings.html');
+  await expect(page.locator('#dark-toggle')).toBeChecked();
+});
+
 for (const scheme of ["light", "dark"]) {
   test.describe(scheme + " screenshots", () => {
     test.use({ colorScheme: scheme });
