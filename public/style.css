@@ -2148,40 +2148,43 @@ section.where > h2 { width: fit-content; }
   .st-name { display: none; }
 }
 
-/* Once a skill is passed, the journey opens the list of passed skills to practise. */
-.practice-fold > summary {
-  list-style: none;
-  cursor: pointer;
-  border-radius: var(--r-chip);
-}
-.practice-fold > summary::-webkit-details-marker { display: none; }
-.practice-fold > summary .progress-line > span:last-child::after {
-  content: "\25BE"; /* small down arrow: it opens */
-  display: inline-block;
-  margin-left: 6px;
-  transition: transform 0.15s;
-}
-.practice-fold[open] > summary .progress-line > span:last-child::after { transform: rotate(180deg); }
-.practice-fold > summary:hover .bar { opacity: 0.85; }
-.practice-fold > .label { margin: 16px 0 6px; font-weight: 600; color: var(--ink); }
-.practice-list {
-  list-style: none;
-  margin: 0;
+/* Each segment of the journey bar is a button: pointing at it shows the skill in a tip; a
+   passed skill opens as practice. */
+.progress { position: relative; }
+.bar .tick {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0; /* not the 48px of a normal button */
   padding: 0;
+  border: 0;
+  box-shadow: none;
+  cursor: default;
+  font: inherit;
+}
+.bar .tick::before { content: ""; position: absolute; inset: -12px 0; } /* a taller target than the 10px stripe */
+.bar .tick.can-open { cursor: pointer; }
+.bar button.tick:hover:not(.now), .bar button.tick:focus-visible:not(.now) { filter: brightness(0.92); }
+.bar .tick:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+.tick-tip {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, 10px); /* under the segment: above it the page's top could cut it off */
+  width: max-content;
+  max-width: min(280px, calc(100% - 16px));
+  padding: var(--s-2) var(--s-3);
   display: grid;
-  gap: 6px;
-}
-.practice-list li {
-  padding: var(--s-3) var(--s-4);
+  gap: 2px;
   border-radius: var(--r-chip);
-  background: var(--paper);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.4;
+  pointer-events: none;
 }
-.practice-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
+.tick-tip[hidden] { display: none; }
+.tick-tip b { display: block; margin: 0; padding: 0; background: none; color: inherit; font-size: 14px; }
+.tick-tip-go { font-weight: 600; text-decoration: underline; text-decoration-color: var(--y-hl); text-underline-offset: 3px; }
 /* My correct writing under a passed skill. */
 .history-fold { margin-top: 8px; }
 .history-fold > summary {
@@ -2205,29 +2208,10 @@ section.where > h2 { width: fit-content; }
   display: grid;
   gap: 8px;
 }
-.practice-list .history-list li {
-  padding: 8px 12px;
-  background: var(--g-tint);
-}
 .history-text { margin: 0; font-size: 15px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .history-meta { margin: 4px 0 0; font-size: var(--fs-small); color: var(--pencil); }
 .history-list li > .btn { margin-top: 8px; }
 .history-list .c1-version { margin-top: 10px; }
-.practice-list a {
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.practice-list a[aria-current="page"] { text-decoration-color: var(--y-hl); text-decoration-thickness: 3px; }
-.practice-list .small {
-  flex: none;
-  padding: 1px var(--s-3);
-  border-radius: var(--r-tag);
-  background: var(--g-tint);
-  color: var(--g-strong);
-  font-weight: 600;
-}
 .practice-back {
   margin: var(--s-4) 0 0;
   font-size: 14px;
@@ -2253,9 +2237,6 @@ section.where > h2 { width: fit-content; }
   background: currentColor;
   -webkit-mask: var(--i-back) center / contain no-repeat;
   mask: var(--i-back) center / contain no-repeat;
-}
-@media (prefers-reduced-motion: reduce) {
-  .practice-fold > summary .progress-line > span:last-child::after { transition: none; }
 }
 
 .today {

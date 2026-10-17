@@ -760,29 +760,33 @@ async function withPassedSkill(page) {
     const url = new URL(route.request().url());
     const response = await route.fetch({ url: url.origin + "/api/today" });
     const json = await response.json();
-    json.ladder[0].skills[0].passed = true;
+    json.ladder[0].skills[1].passed = true; // skill 2; skill 1 is the one on screen
     if (url.searchParams.get("skill")) json.kind = "practice";
     await route.fulfill({ response, json });
   });
 }
 
-test("practise a passed skill: tap the ladder, pick the skill, practise it, then back to today's task", async ({ page }) => {
+test("practise a passed skill: point at its bar segment, click it, practise it, then back to today's task", async ({ page }) => {
   const sent = await setUp(page, checkAnswer({ passed: true }));
   await withPassedSkill(page);
   await page.goto("/");
   await expect(page.locator("#practice-back")).toBeHidden();
-  await expect(page.locator(".practice-list")).toBeHidden();
+  await expect(page.locator("#tick-tip")).toBeHidden();
 
-  // Tapping the ladder bar opens the list of passed skills.
-  await page.locator(".practice-fold summary").click();
-  const link = page.getByRole("link", { name: "Turn an action into one idea" });
-  await expect(link).toHaveAttribute("href", "index.html?skill=c1-noun-phrase");
-  await expect(page.locator(".practice-list li")).toHaveCount(1);
-  await expect(page.locator(".practice-list li")).toContainText("Passed once");
+  // Pointing at a segment shows its skill; a passed skill says how to open it.
+  const segment = page.locator("#ladder .bar .tick").nth(1);
+  await segment.hover();
+  await expect(page.locator("#tick-tip")).toContainText("Make a careful claim (hedging)");
+  await expect(page.locator("#tick-tip")).toContainText("Passed once");
+  await expect(page.locator("#tick-tip")).toContainText("Click to practise it");
   await expectNoSideScroll(page);
+  // A skill not passed yet only says so (and is not a link).
+  await page.locator("#ladder .bar .tick").nth(5).hover();
+  await expect(page.locator("#tick-tip")).toContainText("Not passed yet");
+  await expect(page.locator("#tick-tip")).not.toContainText("practise");
 
-  await link.click();
-  await expect(page).toHaveURL(/index\.html\?skill=c1-noun-phrase$/);
+  await segment.click();
+  await expect(page).toHaveURL(/index\.html\?skill=c1-hedging$/);
   await expect(page.locator("#kicker")).toHaveText("Practice: a skill you have passed");
   await expect(page.locator("#practice-back")).toBeVisible();
 
@@ -798,29 +802,45 @@ test("practise a passed skill: tap the ladder, pick the skill, practise it, then
   await expect(page.locator("#practice-back")).toBeHidden();
 });
 
-test("under a passed skill, my correct writing is listed, newest first", async ({ page }) => {
+test("my correct writing is listed newest first, and the passed skill's bar segment counts it", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await page.route(/\/api\/today(\?.*)?$/, async (route) => {
     const response = await route.fetch();
     const json = await response.json();
     json.ladder[0].skills[0].passed = true;
-    json.history = {
-      "c1-noun-phrase": [
-        { date: "2026-10-12T09:00:00.000Z", topic: "Open-plan offices", text: "The rise of remote work has changed cities.", placement: false },
-        { date: "2026-10-10T09:00:00.000Z", topic: "Cities", text: "Their rapid growth worries planners.", placement: false },
-      ],
-    };
+    json.ladder[0].skills[1].passed = true;
+    const tries = [
+      { date: "2026-10-12T09:00:00.000Z", topic: "Open-plan offices", text: "The rise of remote work has changed cities.", placement: false },
+      { date: "2026-10-10T09:00:00.000Z", topic: "Cities", text: "Their rapid growth worries planners.", placement: false },
+    ];
+    json.history = { [json.skill.id]: tries, "c1-hedging": tries };
     await route.fulfill({ response, json });
   });
   await page.goto("/");
-  await page.locator(".practice-fold summary").first().click();
-  const fold = page.locator(".practice-list .history-fold");
+  // Pointing at the other passed skill says how many correct writings it has.
+  await page.locator("#ladder .bar .tick").nth(1).hover();
+  await expect(page.locator("#tick-tip")).toContainText("Your correct writing: 2");
+  // On the page of a skill I have passed, the list is open under the writing card.
+  const fold = page.locator("#skill-history .history-fold");
   await expect(fold.locator("summary")).toHaveText("Your correct writing (2)");
-  await expect(fold.locator(".history-text").first()).toBeHidden();
-  await fold.locator("summary").click();
   await expect(fold.locator(".history-text")).toHaveText(["The rise of remote work has changed cities.", "Their rapid growth worries planners."]);
   await expect(fold.locator(".history-meta").first()).toContainText("Open-plan offices");
   await expectNoSideScroll(page);
+});
+
+test("on a phone the first tap on a bar segment shows its skill, the second opens it", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await setUp(page, checkAnswer({ passed: true }));
+  await withPassedSkill(page);
+  await page.goto("/");
+  await page.locator("#ladder .bar .tick").nth(1).tap();
+  await expect(page.locator("#tick-tip")).toContainText("Tap again to practise it");
+  await expect(page).not.toHaveURL(/skill=/);
+  await expectNoSideScroll(page);
+  await page.locator("#ladder .bar .tick").nth(1).tap();
+  await expect(page).toHaveURL(/index\.html\?skill=c1-hedging$/);
+  await context.close();
 });
 
 test("on the page of a skill I have passed, my correct writing is already open under the writing card", async ({ page }) => {

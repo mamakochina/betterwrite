@@ -193,17 +193,61 @@ function drawLadder() {
 
   // One segment per skill, grouped by stage: done = green, the skill on screen = yellow.
   // Under each stage, its name (shown on wider screens), so I see the way from a sentence
-  // to an essay.
+  // to an essay. Each segment is a button: pointing at it (or focusing it, or a first tap on
+  // a phone) shows the skill in a small tip; a skill I have passed opens as practice.
+  const tip = make("div", "tick-tip");
+  tip.id = "tick-tip";
+  tip.setAttribute("role", "tooltip");
+  tip.hidden = true;
+  const touch = window.matchMedia("(hover: none)").matches;
+  let tipFor = null;
+
+  const showTip = (segment, skill) => {
+    tipFor = skill.id;
+    tip.textContent = "";
+    tip.append(make("b", "", skill.title), make("span", "", tickStatus(skill, onScreen)));
+    const writings = page.history && page.history[skill.id];
+    if (writings && writings.length > 0) tip.append(make("span", "", "Your correct writing: " + writings.length));
+    if (canOpen(skill, onScreen)) tip.append(make("span", "tick-tip-go", touch ? "Tap again to practise it" : "Click to practise it"));
+    tip.hidden = false;
+    // Centred over the segment, kept inside the card.
+    const at = segment.getBoundingClientRect();
+    const room = box.getBoundingClientRect();
+    const half = tip.offsetWidth / 2;
+    const middle = at.left + at.width / 2 - room.left;
+    tip.style.left = Math.max(half, Math.min(room.width - half, middle)) + "px";
+    tip.style.top = at.bottom - room.top + "px";
+  };
+  const hideTip = () => {
+    tipFor = null;
+    tip.hidden = true;
+  };
+
   const bar = make("div", "bar");
-  bar.setAttribute("aria-hidden", "true");
   for (const stage of page.ladder) {
     const group = make("div", "st");
     group.style.setProperty("--n", stage.skills.length);
     const ticks = make("div", "st-ticks");
     for (const skill of stage.skills) {
-      const segment = make("i", "tick");
+      const segment = make("button", "tick");
+      segment.type = "button";
+      segment.setAttribute("aria-label", skill.title + ". " + tickStatus(skill, onScreen) + (canOpen(skill, onScreen) ? ". Opens it as practice." : ""));
+      segment.setAttribute("aria-describedby", "tick-tip");
       if (skill.id === onScreen) segment.classList.add("now");
       else if (skill.passed) segment.classList.add("done");
+      if (canOpen(skill, onScreen)) segment.classList.add("can-open");
+      // A touch also fires pointerenter just before the click, so a phone is left to the click.
+      segment.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") showTip(segment, skill); });
+      segment.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") hideTip(); });
+      // Only a keyboard focus shows the tip: a tap or click also focuses the button, which would
+      // make the first tap on a phone open the skill at once.
+      segment.addEventListener("focus", () => { if (segment.matches(":focus-visible")) showTip(segment, skill); });
+      segment.addEventListener("blur", hideTip);
+      segment.addEventListener("click", () => {
+        // On a phone the first tap only shows the tip, so I see which skill it is.
+        if (touch && (tip.hidden || tipFor !== skill.id)) return showTip(segment, skill);
+        if (canOpen(skill, onScreen)) window.location.href = "index.html?skill=" + encodeURIComponent(skill.id);
+      });
       ticks.append(segment);
     }
     if (stage.skills.some((s) => s.id === onScreen)) group.classList.add("current");
@@ -211,33 +255,28 @@ function drawLadder() {
     group.append(ticks, make("span", "st-name", stage.name || ""));
     bar.append(group);
   }
-
-  // Once I have passed a skill, tapping the bar opens the list of passed skills to practise.
-  const passedSkills = all.filter((s) => s.passed);
-  if (passedSkills.length === 0) {
-    box.append(line, bar);
-  } else {
-    const fold = make("details", "practice-fold");
-    const summary = make("summary");
-    summary.append(line, bar);
-    const list = make("ul", "practice-list");
-    for (const skill of passedSkills) {
-      const item = make("li");
-      const row = make("div", "practice-row");
-      const a = make("a", "", skill.title);
-      a.href = "index.html?skill=" + encodeURIComponent(skill.id);
-      if (skill.id === practiceId) a.setAttribute("aria-current", "page");
-      row.append(a, make("span", "small", skill.secure ? "Secure" : "Passed once"));
-      item.append(row);
-      const history = drawHistory(page.history && page.history[skill.id]);
-      if (history) item.append(history);
-      list.append(item);
-    }
-    fold.append(summary, make("p", "label", "Practise a skill you have passed"), list);
-    box.append(fold);
-  }
+  box.append(line, bar, tip);
   box.hidden = false;
 }
+
+// What a ladder segment says about its skill.
+function tickStatus(skill, onScreen) {
+  if (skill.id === onScreen) return page.kind === "practice" ? "Practising it now" : page.kind === "review" ? "Review on screen now" : "Today's skill";
+  if (skill.passed) return skill.secure ? "Secure: passed on 2 different days" : "Passed once. Pass it on another day to make it secure.";
+  return "Not passed yet";
+}
+
+// A skill I have passed (and am not already on) opens as a practice task.
+function canOpen(skill, onScreen) {
+  return skill.passed && skill.id !== onScreen;
+}
+
+// A tap anywhere else puts the tip away (phones).
+document.addEventListener("click", (e) => {
+  if (!e.target.closest || e.target.closest(".bar .tick")) return;
+  const tip = document.getElementById("tick-tip");
+  if (tip) tip.hidden = true;
+});
 
 // ---- The skill ----
 
