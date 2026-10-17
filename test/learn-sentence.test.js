@@ -2,7 +2,7 @@ process.env.BETTERWRITE_DB = ":memory:";
 // Tests for the own-sentence judge (learn-sentence.js) with a fake small model: never the real AI.
 const test = require("node:test");
 const assert = require("node:assert");
-const { judgeOwnSentence } = require("../learn-sentence");
+const { judgeOwnSentence, tidyFix, shorten, FALLBACK_FIX } = require("../learn-sentence");
 const { CHECK_PURPOSES } = require("../cost-guard");
 
 const item = { c1: "substantial", meaning: "large in size, amount or importance", example: "The company reported a substantial increase in profits." };
@@ -33,7 +33,7 @@ test("sends the word, its meaning, the example and my sentence in tags, and asks
 test("the coach never writes my sentence: the prompt says so", async () => {
   const { askModel, calls } = fake({ verdict: "correct", reason: "Good.", how_to_fix: "" });
   await judgeOwnSentence(askModel, { item, text });
-  assert.ok(calls[0].system.includes("Do NOT write the corrected sentence"));
+  assert.ok(calls[0].system.includes("Do NOT write a sentence for the learner"));
 });
 
 test("the reason is written for my level", async () => {
@@ -80,4 +80,31 @@ test("a broken answer is an error and is written to the problem log", async () =
 
 test("the own-sentence check counts as a check in the daily limit", () => {
   assert.ok(CHECK_PURPOSES.includes("learn_sentence"));
+});
+
+test("the coach never writes my sentence: a fix that quotes a new sentence is replaced", async () => {
+  const written = [
+    "Replace it with 'energetic' or write 'I ate a substantial breakfast.'",
+    'Try: "My uncle bought a substantial house".',
+  ];
+  for (const how_to_fix of written) {
+    const { askModel } = fake({ verdict: "not_yet", reason: "It describes a size, not a feeling.", how_to_fix });
+    assert.strictEqual((await judgeOwnSentence(askModel, { item, text })).howToFix, FALLBACK_FIX);
+  }
+  assert.strictEqual(tidyFix("Use it with a thing that can be big, like 'a meal' or 'a sum'."), "Use it with a thing that can be big, like 'a meal' or 'a sum'.", "short quoted words are fine");
+});
+
+test("a long answer is cut to whole sentences, the first one always kept", () => {
+  const long = "You used it for a feeling. It means a large amount or size and never a feeling or an emotion at all. Big things like a meal or a sum or a change in a city are described with it.";
+  assert.strictEqual(shorten(long), "You used it for a feeling. It means a large amount or size and never a feeling or an emotion at all.");
+  const oneLong = "word ".repeat(40).trim() + ".";
+  assert.strictEqual(shorten(oneLong), oneLong, "one long sentence is kept whole, not cut in the middle");
+});
+
+test("the prompt asks for short lines and never to mention the example", async () => {
+  const { askModel, calls } = fake({ verdict: "correct", reason: "Good.", how_to_fix: "" });
+  await judgeOwnSentence(askModel, { item, text });
+  assert.ok(calls[0].system.includes("at most 20 words"));
+  assert.ok(calls[0].system.includes("never mention it"));
+  assert.ok(calls[0].system.includes("no other word to replace"));
 });
