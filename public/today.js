@@ -35,7 +35,6 @@ let topic = "";
 let taskId = null; // set after the first check: the topic is then locked
 let tries = 0; // checks of this task so far (the server counts; the page only shows it)
 let passed = false; // the task on screen is passed: no try line any more
-let fixesToRevise = []; // the last check's "What to fix" items, shown short while I revise
 // The last check of the task on screen: { text, items } (its "What to fix" list), so the next
 // check can say what I changed since then. Kept on this page only, not after a reload.
 let lastChecked = null;
@@ -405,7 +404,9 @@ function updateCount() {
   count.textContent = "";
   count.append(make("b", "", String(n)), (n === 1 ? " word" : " words") + " (aim for " + min + " to " + max + ")");
   if (taskId !== null && !passed && Number.isInteger(tries)) {
-    const now = annotated.hidden ? tries + 1 : tries;
+    // Writing a new try: the box is open, or I have started editing my checked text.
+    const editing = annotated.classList.contains("can-edit") && lastChecked && draft.value !== lastChecked.text;
+    const now = annotated.hidden || editing ? tries + 1 : tries;
     count.append(make("span", "count-try", "Try " + Math.max(1, Math.min(now, maxTries())) + " of " + maxTries()));
   }
 }
@@ -511,14 +512,19 @@ function drawAnnotated(text, items) {
   fillMarked(annotated, text, spans);
   // Each underline is a button: with the keyboard or a tap it opens its item in "What to fix".
   // The number is drawn by CSS, so the label says it too, for a screen reader.
+  // While my text can be edited, a tap puts the caret there AND opens the item, but the caret
+  // stays in my text (the keyboard is for typing, and the underline is not a separate tab stop).
   annotated.querySelectorAll("mark[data-n]").forEach((mark) => {
     const keys = mark.dataset.k.split(" ");
-    mark.tabIndex = 0;
-    mark.setAttribute("role", "button");
-    mark.setAttribute("aria-label", mark.textContent + ", point " + mark.dataset.n.split(",").join(" and "));
-    mark.addEventListener("click", () => openItem(keys[0]));
+    const editing = annotated.classList.contains("can-edit");
+    if (!editing) {
+      mark.tabIndex = 0;
+      mark.setAttribute("role", "button");
+      mark.setAttribute("aria-label", mark.textContent + ", point " + mark.dataset.n.split(",").join(" and "));
+    }
+    mark.addEventListener("click", () => openItem(keys[0], editing));
     mark.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
+      if (editing || (event.key !== "Enter" && event.key !== " ")) return;
       event.preventDefault();
       openItem(keys[0]);
     });
@@ -547,8 +553,9 @@ function showInPanel(node, block) {
   }
 }
 
-// Opens one item of "What to fix" (if it is folded), scrolls to it and moves the keyboard there.
-function openItem(key) {
+// Opens one item of "What to fix" (if it is folded), scrolls to it and moves the keyboard there
+// (keepFocus: leave the caret where it is, because I am editing my text).
+function openItem(key, keepFocus = false) {
   const node = document.querySelector('.item[data-k="' + key + '"]');
   if (!node) return;
   const fold = node.closest("details"); // after the last try the list is folded under the C1 version
@@ -556,7 +563,7 @@ function openItem(key) {
   const toggle = node.querySelector(".item-toggle");
   if (toggle && toggle.getAttribute("aria-expanded") === "false") toggle.click();
   showInPanel(node, "center");
-  node.focus({ preventScroll: true });
+  if (!keepFocus) node.focus({ preventScroll: true });
 }
 
 // ---- Drawing the feedback ----
@@ -664,38 +671,6 @@ function fixLine(text) {
   const fix = make("p", "fix");
   fix.append(make("b", "", "What to do:"), " " + text);
   return fix;
-}
-
-// While I revise, under the writing box: the last check's "What to fix", short (the same
-// numbers, my words, what to do and the hints I got), so I do not have to remember it.
-// No examples and no buttons: the full list comes back with the next check.
-function drawReviseFixes(items) {
-  const group = make("div", "group group-fix revise-fixes");
-  group.append(make("p", "label", "Fix these while you revise"));
-  const list = make("ul", "items");
-  for (const item of items) {
-    const kind = item.needed ? "bad" : "flag";
-    const node = make("li", "item item-" + kind);
-    const mark = make("span", "dot " + kind);
-    mark.setAttribute("aria-hidden", "true");
-    const body = make("div");
-    body.append(make("h3", "", item.name));
-    if (item.quote) body.append(yoursLine(item.quote));
-    if (item.fix) body.append(fixLine(item.fix));
-    if (item.shownHints && item.shownHints.length > 0) {
-      const hints = make("ol", "hints");
-      for (const hint of item.shownHints) {
-        const line = make("li");
-        line.append(make("span", "hint-label", hint.label), hint.text);
-        hints.append(line);
-      }
-      body.append(hints);
-    }
-    node.append(mark, body);
-    list.append(node);
-  }
-  group.append(list);
-  return group;
 }
 
 // A small button that shows one more thing at the end of the item, only when I ask (I try
@@ -1120,44 +1095,35 @@ function drawChanges(changes, tryNumber) {
   return box;
 }
 
-// The "Tap your ... to fix it." line lives in the writing card's foot only while a "not yet" check is on screen.
+// After a "not yet" with a try left, my checked text is the place to fix it: I edit it right there,
+// and its highlights stay (they are tied to the words, so they move as I type) until the next
+// check draws them again. The hidden textarea (`draft`) always holds the same text, because the
+// check reads it. A line in the writing card's foot says so.
+function makeEditable(word) {
+  // "plaintext-only" keeps pasted text plain; a browser without it falls back to a normal editable box.
+  annotated.contentEditable = "plaintext-only";
+  if (annotated.contentEditable !== "plaintext-only") annotated.contentEditable = "true";
+  annotated.classList.add("can-edit");
+  annotated.setAttribute("role", "textbox");
+  annotated.setAttribute("aria-multiline", "true");
+  annotated.setAttribute("aria-label", "Your " + word + ". You can edit it here. The highlights stay until you check again.");
+}
+
+// Back to a plain, read-only checked text (and the little line in the foot goes away).
 function removeRevise() {
   const old = document.getElementById("revise");
   if (old) old.remove();
+  annotated.removeAttribute("contenteditable");
   annotated.classList.remove("can-edit");
-  annotated.removeAttribute("tabindex");
-  annotated.removeAttribute("role");
-  annotated.removeAttribute("aria-label");
+  for (const name of ["tabindex", "role", "aria-label", "aria-multiline"]) annotated.removeAttribute(name);
 }
 
-// Start revising: my text comes back in the box, with the caret at `at` (the end by default).
-function startRevising(at = draft.value.length) {
-  showWriting();
-  draft.focus();
-  draft.setSelectionRange(at, at);
-}
-
-// A tap or click in my checked text (not on an underline) starts revising right there, with the
-// caret where I tapped. Only after a "not yet" with a try left.
-annotated.addEventListener("click", (event) => {
+// Every edit in my checked text goes into the textarea too, and the Check button comes back.
+annotated.addEventListener("input", () => {
   if (!annotated.classList.contains("can-edit")) return;
-  if (event.target.closest("mark[data-n]")) return;
-  const selection = window.getSelection();
-  let at = draft.value.length;
-  if (selection && selection.rangeCount > 0 && annotated.contains(selection.anchorNode)) {
-    const range = document.createRange();
-    range.selectNodeContents(annotated);
-    range.setEnd(selection.anchorNode, selection.anchorOffset);
-    at = Math.min(range.toString().length, draft.value.length);
-  }
-  startRevising(at);
-});
-// The keyboard: Enter or Space on my text (not on an underline inside it) starts revising.
-annotated.addEventListener("keydown", (event) => {
-  if (event.target !== annotated || !annotated.classList.contains("can-edit")) return;
-  if (event.key !== "Enter" && event.key !== " ") return;
-  event.preventDefault();
-  startRevising();
+  draft.value = annotated.innerText.replace(/\n$/, "");
+  el("check").hidden = false;
+  updateCount();
 });
 
 // The feedback under the composer.
@@ -1207,9 +1173,6 @@ function drawFeedback(check, previous = null) {
     ...blocking.map((t) => ({ key: "s-" + t.id, name: t.title, met: false, quote: "", why: "", fix: t.howToFix, example: "" })),
   ].map((item) => ({ ...item, needed: true }));
   const fixList = [...toFix, ...others.map((item) => ({ ...item, needed: false }))].map((item, i) => ({ ...item, n: i + 1 }));
-  // Kept for while I revise: only when another try follows.
-  fixesToRevise = check.passed || lastTry ? [] : fixList;
-
   // Before the fix list: what I changed since my last try, and what I did well.
   if (previous) {
     const changes = changesSinceLastTry(previous, draft.value, fixList);
@@ -1272,15 +1235,12 @@ function drawFeedback(check, previous = null) {
     const offer = drawFixOffer();
     if (offer) feedback.append(offer);
   } else {
-    // No button: a tap in my text, or Enter on it with the keyboard, starts revising. A quiet
-    // line in the writing card's foot says so.
-    const revise = make("span", "revise-hint", "Tap your " + word + " to fix it.");
+    // No button to start: my text is already editable, with its highlights. A quiet line in the
+    // writing card's foot says so; the Check button comes back with my first edit.
+    const revise = make("span", "revise-hint", "Fix your " + word + " right here. The highlights stay.");
     revise.id = "revise";
     el("check").after(revise);
-    annotated.classList.add("can-edit");
-    annotated.tabIndex = 0;
-    annotated.setAttribute("role", "button");
-    annotated.setAttribute("aria-label", "Your " + word + ". Press Enter to edit it.");
+    makeEditable(word);
     const buttons = [];
     const status = make("p", "reveal-status");
     status.setAttribute("role", "status");
@@ -1326,7 +1286,6 @@ function showWriting() {
   removeRevise();
   feedback.textContent = "";
   el("announce").textContent = "";
-  if (fixesToRevise.length > 0) feedback.append(drawReviseFixes(fixesToRevise));
   annotated.hidden = true;
   draft.hidden = false;
   el("check").hidden = false;
@@ -1341,7 +1300,7 @@ el("check").addEventListener("click", async () => {
   showMessage("");
   if (countWords(text) === 0) {
     showMessage("Write something first.");
-    draft.focus();
+    (annotated.classList.contains("can-edit") ? annotated : draft).focus();
     return;
   }
   const label = checkButton.textContent;
@@ -1420,7 +1379,6 @@ async function load() {
   taskId = page.open ? page.open.taskId : null;
   tries = page.open ? page.open.tries : 0;
   passed = false;
-  fixesToRevise = [];
   lastChecked = null;
 
   const word = piece();

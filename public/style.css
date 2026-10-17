@@ -3979,9 +3979,9 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 
 /* After a "not yet" a tap in my checked text starts revising (today.js), so show the text cursor. */
 .annotated.can-edit { cursor: text; }
-.annotated.can-edit mark[data-n] { cursor: pointer; }
+.annotated.can-edit mark[data-n] { cursor: text; }
 .revise-hint { margin-left: auto; font-size: var(--fs-small); color: var(--pencil); font-weight: 500; }
-.annotated.can-edit:focus-visible { outline: 2px solid var(--b-strong); outline-offset: 4px; border-radius: 4px; }
+.annotated.can-edit:focus { outline: 2px solid var(--b-strong); outline-offset: 4px; border-radius: 4px; }
 
 /* ---- Learn words (violet: words). Cards, option buttons and small games. ---- */
 .pg-learn main.page { gap: var(--s-6); }

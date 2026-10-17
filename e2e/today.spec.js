@@ -67,10 +67,13 @@ async function setUp(page, answer) {
 }
 
 // On phones "Different topic" and "My own topic" sit behind one "Change topic" button.
-// Revise by tapping the far end of the last line of my checked text (the text may start with an underline).
-async function reviseByTap(page) {
+// Edit my checked text right where it is: click the far end of its last line, then type there.
+// The underlines stay (the text is edited in place).
+async function editAtEnd(page, extra = " Really.") {
   const box = await page.locator("#annotated").boundingBox();
   await page.locator("#annotated").click({ position: { x: box.width - 6, y: box.height - 6 } });
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(extra);
 }
 
 async function openTopicMenu(page) {
@@ -170,36 +173,42 @@ test("while the check runs, a calm line says how long it takes, and it goes away
   await expect(page.locator("#message")).toHaveText("");
 });
 
-test("not yet: a tap in my checked text starts revising (no button); Enter does too; a tap on an underline does not", async ({ page }) => {
+test("not yet: my checked text is editable in place, the highlights stay, and a tap on one opens its explanation", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: false }));
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
   await expect(page.locator(".verdict-word")).toHaveText("Not yet");
-  await expect(page.locator("#annotated")).toHaveClass(/can-edit/);
+  const box = page.locator("#annotated");
+  await expect(box).toHaveClass(/can-edit/);
+  await expect(box).toHaveAttribute("role", "textbox");
+  await expect(page.locator("#check")).toBeHidden(); // it comes back with my first edit
 
-  // An underline opens its item; it does not start revising.
+  // A tap on an underline opens its explanation, and the caret stays in my text.
+  const item = page.locator('.item[data-k="c-noun-phrase"]');
   await page.locator("#annotated mark.bad").click();
+  await expect(item.locator(".item-rest")).toBeVisible();
+  await expect(box).toBeFocused();
   await expect(page.locator("#draft")).toBeHidden();
 
-  // A tap on the plain words brings my text back in the box, focused, with the Check button.
-  await reviseByTap(page);
-  await expect(page.locator("#draft")).toBeVisible();
-  await expect(page.locator("#draft")).toBeFocused();
-  await expect(page.locator("#draft")).toHaveValue(TEXT);
+  // Typing goes into my text, with the underlines still in place, and the Check button appears.
+  await editAtEnd(page);
+  await expect(box).toContainText(TEXT + " Really.");
+  await expect(page.locator("#annotated mark.bad")).toHaveText("Online shopping");
+  await expect(page.locator("#annotated mark.flag")).toHaveText("every town");
+  await expect(page.locator("#draft")).toHaveValue(TEXT + " Really.");
   await expect(page.locator("#check")).toBeVisible();
-  await expect(page.locator("#revise")).toHaveCount(0);
-  await expect(page.locator("#annotated")).not.toHaveClass(/can-edit/);
+  await expect(page.locator("#count")).toContainText("Try 2 of 5");
 
-  // The keyboard: check again, then Tab to my text and press Enter.
+  // The next check reads my edited text and draws the new result.
+  const sent = [];
+  await page.route("**/api/today/check", (route) => {
+    sent.push(JSON.parse(route.request().postData()));
+    route.fallback();
+  });
   await page.locator("#check").click();
   await expect(page.locator(".verdict-word")).toHaveText("Not yet");
-  await expect(page.locator("#annotated")).toHaveAttribute("role", "button");
-  await expect(page.locator("#annotated")).toHaveAttribute("aria-label", /Press Enter to edit it/);
-  await page.locator("#annotated").focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator("#draft")).toBeFocused();
-  await expect(page.locator("#annotated")).not.toHaveAttribute("tabindex", /.*/);
+  expect(sent[0].text).toBe(TEXT + " Really.");
 });
 
 test("not yet: one What to fix list, points met, highlights, then revise my own text", async ({ page }) => {
@@ -292,18 +301,16 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   // The fix list stays under the writing box, short: same items, no buttons.
   const names = (await page.locator(".group-fix .item h3").allTextContents()).map((n) => n.replace(/(Needed to pass|Good to fix)$/, ""));
   // A quiet line in the writing card's foot says how to revise: there is no button.
-  await expect(page.locator(".composer-foot #revise")).toHaveText("Tap your sentence to fix it.");
+  await expect(page.locator(".composer-foot #revise")).toHaveText("Fix your sentence right here. The highlights stay.");
   await expect(page.getByRole("button", { name: "Revise my sentence" })).toHaveCount(0);
-  await reviseByTap(page);
+  await editAtEnd(page, "");
   await expect(page.locator("#draft")).toHaveValue(TEXT);
-  await expect(page.locator(".verdict-box")).toHaveCount(0);
-  await expect(page.locator(".revise-fixes .label")).toHaveText("Fix these while you revise");
-  await expect(page.locator(".revise-fixes .item h3")).toHaveText(names);
-  await expect(page.locator(".revise-fixes .fix").first()).toContainText("What to do:");
-  await expect(page.locator(".revise-fixes button")).toHaveCount(0);
+  // The feedback stays under the writing box while I edit, so there is nothing to remember.
+  await expect(page.locator(".verdict-box")).toHaveCount(1);
+  await expect(page.locator(".group-fix .item h3")).toHaveCount(names.length);
   await expectNoSideScroll(page);
+  await page.locator("#annotated").fill("Online shopping destroys small shops in many towns.");
   await expect(page.locator("#count")).toContainText("Try 2 of 5");
-  await page.locator("#draft").fill("Online shopping destroys small shops in many towns.");
   await page.locator("#check").click();
   await expect(page.locator(".verdict-word")).toHaveText("Not yet");
   expect(sent[1].taskId).toBe("task-1");
@@ -328,20 +335,16 @@ test("keyboard and screen reader: the verdict is announced short, and each under
   await expect(page.locator("#announce")).toHaveText("Not yet. 2 points to fix. Start with number 1: Start with the idea as a noun.");
   await expect(page.locator("#verdict")).not.toHaveAttribute("aria-live", /.*/);
 
-  // The number on an underline is drawn by CSS, so the button's name says it.
-  const mark = page.getByRole("button", { name: "every town, point 2" });
+  // While my text can be edited, an underline is part of the text (a tap opens its point, see the
+  // test above); the list of points has the buttons for the keyboard.
+  const mark = page.locator("#annotated mark.flag");
   await expect(mark).toHaveText("every town");
+  await expect(mark).not.toHaveAttribute("role", /.*/);
   const second = page.locator(".item").nth(1);
   await expect(second.locator(".item-rest")).toBeHidden();
-  await mark.focus();
-  await page.keyboard.press("Enter");
+  await second.getByRole("button", { name: "Claim too strong" }).click();
   await expect(second.locator(".item-rest")).toBeVisible();
   await expect(second.getByRole("button", { name: "Claim too strong" })).toHaveAttribute("aria-expanded", "true");
-  await expect(second).toBeFocused();
-
-  // Revise clears the line, so it does not stay behind.
-  await reviseByTap(page);
-  await expect(page.locator("#announce")).toHaveText("");
 });
 
 test("off topic and small things stop the pass; a double space is only a quiet note", async ({ page }) => {
@@ -499,11 +502,11 @@ test("hint ladder: one rung at a time under the first item, and the try counter"
   expect(sent).toEqual([1, 2, 3, 4].map((rung) => ({ taskId: "task-1", rung })));
   await expectNoSideScroll(page);
 
-  // Revising shows which try I am writing, and keeps the hints I got next to the writing box.
-  await reviseByTap(page);
+  // Editing shows which try I am writing, and the hints I got stay in the list.
+  await editAtEnd(page);
   await expect(page.locator("#count")).toContainText("Try 2 of 5");
-  await expect(page.locator(".revise-fixes .hints li")).toHaveCount(4);
-  await expect(page.locator(".revise-fixes .hint-label").first()).toHaveText("Hint 1 of 4: Locate");
+  await expect(item.locator(".hints li")).toHaveCount(4);
+  await expect(item.locator(".hint-label").first()).toHaveText("Hint 1 of 4: Locate");
 });
 
 test("a failed hint shows the server's message and keeps the button", async ({ page }) => {
