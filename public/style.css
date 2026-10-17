@@ -2585,8 +2585,16 @@ details.more[open] > summary::before { content: "\2212"; }
 }
 .word-list li { display: grid; justify-items: start; gap: 3px; }
 .word-list .meaning { font-size: var(--fs-small); color: var(--pencil); padding-left: 4px; }
+/* On a phone the list is a slim column of rows (Today and Free write): a small phrase chip with
+   its meaning right under it, rows split by a hairline, so six words are no longer a screen tall. */
 @media (max-width: 560px) {
-  .word-list { grid-template-columns: minmax(0, 1fr); }
+  .topic-words { margin-top: var(--s-3); padding: var(--s-1) var(--s-3); }
+  .word-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .word-list li { gap: 2px; padding: 8px 0; border-top: 1px solid var(--rule); }
+  .word-list li:first-child { border-top: 0; }
+  .word-list .chip,
+  .pg-write .word-list .chip { min-height: 32px; padding: 2px 8px; font-size: var(--fs-small); gap: 4px; }
+  .word-list .meaning { font-size: 13px; line-height: 1.35; padding-left: 2px; }
 }
 .try-use { margin-top: var(--s-4); }
 .try-use .label { font-weight: 600; }

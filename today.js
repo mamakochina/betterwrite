@@ -16,12 +16,12 @@
 // so it still needs passes on 2 different days to make the skill secure. Practice tasks
 // never take over the plan above: today's task comes back as I left it.
 //
-// A task has at most 3 tries. After the third "not yet" the task stays not passed and
-// the page moves on: a failed review waits for another day (ladder.js already skips a
-// review tried today), and the current skill comes back tomorrow on a new topic.
+// A task has at most 5 tries. After the last "not yet" the task stays not passed, I see the
+// C1 version and the model, and the same skill comes back at once on a new topic (like
+// "Show me a C1 version").
 const { getLadder, nextTopic, fillTask, dayOf, ACCURACY_ID } = require("./ladder");
 
-const MAX_TRIES_PER_TASK = 3; // checks per task; also a cost guard
+const MAX_TRIES_PER_TASK = 5; // checks per task; also a cost guard
 
 // One task's state: { tries, passed, revealed, triesLeft, usedUp }.
 // revealed = I asked to see the C1 version: the task is closed and stays not passed.
@@ -114,8 +114,9 @@ function planToday(skills, attempts, now = new Date(), practiceId = null) {
     if (state.triesLeft > 0) {
       return { kind: isReview(last.skillId) ? "review" : "learn", skillId: last.skillId, open: openTask(skills, attempts, last, state), resting: null, ladder };
     }
-    // I asked to see the C1 version of my last task: the same skill again, on a new topic.
-    if (state.revealed) {
+    // I asked to see the C1 version of my last task, or used every try: the same skill
+    // again, on a new topic.
+    if (state.revealed || state.usedUp) {
       return { kind: isReview(last.skillId) ? "review" : "learn", skillId: last.skillId, open: null, resting: null, ladder };
     }
   }

@@ -160,7 +160,7 @@ async function check(body, curriculum, ai, content) {
       throw new AnalysisError("You have seen the C1 version of this task, so it is closed. Try the skill on a new topic.", 409);
     }
     if (state.usedUp) {
-      throw new AnalysisError("You have used your " + MAX_TRIES_PER_TASK + " tries for this task. Reload the page to move on.", 409);
+      throw new AnalysisError("You have used your " + MAX_TRIES_PER_TASK + " tries for this task. Reload the page to start it again on a new topic.", 409);
     }
     topic = tries[0].topic;
 

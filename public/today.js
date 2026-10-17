@@ -26,7 +26,7 @@ const message = el("message");
 const PIECE = { 1: "sentence", 2: "sentences", 3: "paragraph", 4: "paragraph", 5: "essay" };
 const ACCURACY_ID = "accuracy";
 const ACCURACY_NAME = "Correct English";
-const DEFAULT_MAX_TRIES = 3; // only used if the server does not say
+const DEFAULT_MAX_TRIES = 5; // only used if the server does not say
 // The hint ladder's rungs, in order. The server makes one hint at a time.
 const HINT_NAMES = ["Locate", "Name it", "Another topic", "Partial frame"];
 // The state of the page. "page" is what GET /api/today sent.
@@ -1266,8 +1266,9 @@ function drawFeedback(check, previous = null) {
     const topicLine = make("p", "small");
     drawModel(text, topicLine);
     again.append(make("p", "label", "Compare with the model"), text, topicLine);
-    if (practiceId) feedback.append(again, drawNext([button("Back to today's task", "btn", backToToday)], null));
-    else feedback.append(again, drawNext([button("Move on", "btn", () => load())], "This skill comes back on another day, on a new topic."));
+    const newTopic = button("Try it on a new topic", "btn", () => load());
+    if (practiceId) feedback.append(again, drawNext([newTopic, button("Back to today's task", "btn quiet", backToToday)], "Write it again on a new topic to make it stick."));
+    else feedback.append(again, drawNext([newTopic], "Write it again on a new topic to make it stick."));
     const offer = drawFixOffer();
     if (offer) feedback.append(offer);
   } else {

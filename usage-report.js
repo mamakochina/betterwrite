@@ -18,7 +18,7 @@
 
 const MAX_EXAMPLES = 3; // example sentences per mistake pattern or AI slip kind
 const MAX_EXAMPLE_TEXT = 200; // an example is cut to this many characters
-const ALL_TRIES = 3; // a task that reached this try used all its tries (MAX_TRIES_PER_TASK in today.js)
+const ALL_TRIES = 5; // a task that reached this try used all its tries (MAX_TRIES_PER_TASK in today.js)
 
 // Where a "Helpful" / "Not helpful" vote can be, in plain words (the `name` of a report row).
 const PLACES = {
@@ -233,7 +233,7 @@ function stuckSection(rows, names) {
       const d = row.details;
       skill.started.add(row.taskId || "row-" + row.id);
       skill.checks += 1;
-      if (d.passed && d.try >= 1 && d.try <= ALL_TRIES) skill.passedOnTry[d.try] += 1;
+      if (d.passed && d.try >= 1 && d.try <= 3) skill.passedOnTry[d.try] += 1;
       if (d.try >= ALL_TRIES) skill.allTriesUsed.add(row.taskId || "row-" + row.id);
       const ids = [...(d.notYet || [])];
       if (d.onTopic === false) ids.push("on_topic");
@@ -466,7 +466,7 @@ function reportToMarkdown(report) {
     line("No task checks yet.");
   } else {
     line();
-    line("| Skill | Tasks | Passed on try 1 / 2 / 3 | All 3 tries used | C1 shown | Hints |");
+    line("| Skill | Tasks | Passed on try 1 / 2 / 3 | All 5 tries used | C1 shown | Hints |");
     line("|---|---|---|---|---|---|");
     for (const s of report.stuck) {
       line("| " + s.skill + " | " + s.started + " | " + s.passedTry1 + " / " + s.passedTry2 + " / " + s.passedTry3 + " | " + s.allTriesUsed + " | " + s.revealed + " | " + s.hints + " |");

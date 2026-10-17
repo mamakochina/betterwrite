@@ -111,7 +111,7 @@ function drawStuck(box, skills) {
       makeElement(
         "p",
         plural(s.started, "task", "tasks") + " · passed on try 1 / 2 / 3: " + s.passedTry1 + " / " + s.passedTry2 + " / " + s.passedTry3 +
-          " · all 3 tries used: " + s.allTriesUsed + " · C1 version shown: " + s.revealed + " · hints: " + s.hints,
+          " · all 5 tries used: " + s.allTriesUsed + " · C1 version shown: " + s.revealed + " · hints: " + s.hints,
         "pl-detail"
       )
     );

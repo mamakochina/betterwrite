@@ -20,7 +20,7 @@ const attempt = (taskId, text, c1, extra = {}) => ({
 });
 
 test("a C1 version the server still holds back was never shown, so it is not compared", () => {
-  const attempts = [attempt("t1", TRY1, C1)]; // try 1 of 3, not passed, not revealed
+  const attempts = [attempt("t1", TRY1, C1)]; // try 1 of 5, not passed, not revealed
   assert.deepStrictEqual(shownC1Texts(attempts), []);
   assert.deepStrictEqual(copyCheck(attempts, TRY2, []), { score: 0, copy: false });
 });
@@ -30,7 +30,7 @@ test("a C1 version I was shown (revealed, passed or last try) is compared", () =
     const attempts = [attempt("t1", TRY1, C1, extra)];
     assert.deepStrictEqual(copyCheck(attempts, TRY2, []), { score: 1, copy: true });
   }
-  const usedUp = [attempt("t1", "One.", "x"), attempt("t1", "Two.", "y"), attempt("t1", TRY1, C1)];
+  const usedUp = [attempt("t1", "One.", "x"), attempt("t1", "Two.", "y"), attempt("t1", "Three.", "z"), attempt("t1", "Four.", "w"), attempt("t1", TRY1, C1)];
   assert.strictEqual(copyCheck(usedUp, TRY2, []).copy, true);
   // Only the newest try's C1 version is on screen, not older ones of the same task.
   assert.deepStrictEqual(shownC1Texts(usedUp), [C1]);

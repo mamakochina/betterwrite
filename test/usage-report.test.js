@@ -122,6 +122,8 @@ test("section 2: tasks, passes by try, all tries used, reveals, hints and not-ye
     check("c", { try: 1, passed: false, notYet: ["hedged", "accuracy"], onTopic: false, blocking: ["capital"] }),
     check("c", { try: 2, passed: false, notYet: ["hedged"], onTopic: true, blocking: [] }),
     check("c", { try: 3, passed: false, notYet: ["hedged"], onTopic: true, blocking: [] }),
+    check("c", { try: 4, passed: false, notYet: ["hedged"], onTopic: true, blocking: [] }),
+    check("c", { try: 5, passed: false, notYet: ["hedged"], onTopic: true, blocking: [] }),
     row("action", "hint", { itemId: "hedged", rung: 1 }, { skillId: "c1-hedging", taskId: "c" }),
     row("action", "hint", { itemId: "hedged", rung: 2 }, { skillId: "c1-hedging", taskId: "c" }),
     row("action", "reveal", { when: "after_last_try" }, { skillId: "c1-hedging", taskId: "c" }),
@@ -133,13 +135,13 @@ test("section 2: tasks, passes by try, all tries used, reveals, hints and not-ye
   const s = stuck[0];
   assert.strictEqual(s.skill, "Make careful claims");
   assert.strictEqual(s.started, 3);
-  assert.strictEqual(s.checks, 6);
+  assert.strictEqual(s.checks, 8);
   assert.deepStrictEqual([s.passedTry1, s.passedTry2, s.passedTry3], [1, 1, 0]);
   assert.strictEqual(s.allTriesUsed, 1);
   assert.strictEqual(s.revealed, 1);
   assert.strictEqual(s.hints, 2);
   const count = (id) => s.notYet.find((n) => n.itemId === id).count;
-  assert.strictEqual(count("hedged"), 4);
+  assert.strictEqual(count("hedged"), 6);
   assert.strictEqual(count("accuracy"), 1);
   assert.strictEqual(count("on_topic"), 1);
   assert.strictEqual(count("small:capital"), 1);

@@ -148,7 +148,7 @@ test("the same text again: the saved result comes back, with no AI call and no t
   const { status, data } = await post("/api/today/check", { taskId, skillId: SKILL1.id, topic: "my city's buses", text: "  " + WEAK + "\n" });
   assert.strictEqual(status, 200);
   assert.strictEqual(data.reused, true);
-  assert.deepStrictEqual([data.tries, data.triesLeft, data.passed], [1, 2, false]);
+  assert.deepStrictEqual([data.tries, data.triesLeft, data.passed], [1, 4, false]);
   assert.strictEqual(data.result.verdicts[0].verdict, "not_yet");
   assert.strictEqual(apiCalls, callsBefore);
   assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_attempts").get().n, 1);
@@ -284,9 +284,9 @@ test("a reveal closes the task: no more checks or hints, and the skill comes bac
   assert.strictEqual(apiCalls, callsBefore);
 });
 
-// ---- Hints and the 3-try limit (build step 5) ----
+// ---- Hints and the 5-try limit (build step 5) ----
 
-test("hints, then 3 tries: the third not yet closes the task, a 4th try is refused, the skill rests", async () => {
+test("hints, then 5 tries: the fifth not yet closes the task, a 6th try is refused, the same skill comes back on a new topic", async () => {
   const hintCalls = [];
   ai.askModel = async (request) => {
     hintCalls.push(request);
@@ -298,7 +298,7 @@ test("hints, then 3 tries: the third not yet closes the task, a 4th try is refus
   // Try 1: not yet. The hints are about the first not-yet item (the fake fails the first one).
   const one = await post("/api/today/check", body);
   assert.strictEqual(one.status, 200);
-  assert.deepStrictEqual([one.data.tries, one.data.triesLeft, one.data.hintItem], [1, 2, firstItem.id]);
+  assert.deepStrictEqual([one.data.tries, one.data.triesLeft, one.data.hintItem], [1, 4, firstItem.id]);
   const id = one.data.taskId;
 
   const hint = await post("/api/today/hint", { taskId: id, rung: 1 });
@@ -312,39 +312,45 @@ test("hints, then 3 tries: the third not yet closes the task, a 4th try is refus
 
   // A reload keeps the hint item and the tries left.
   const reload = await get("/api/today");
-  assert.deepStrictEqual([reload.data.open.triesLeft, reload.data.open.hintItem, reload.data.maxTries], [2, firstItem.id, 3]);
+  assert.deepStrictEqual([reload.data.open.triesLeft, reload.data.open.hintItem, reload.data.maxTries], [4, firstItem.id, 5]);
 
-  // Tries 2 and 3 (new texts, each with a tagged mistake): still not yet. After the third
+  // Tries 2 to 5 (new texts, each with a tagged mistake): still not yet. After the fifth
   // there are no tries and no hints left.
   const two = await post("/api/today/check", { ...body, taskId: id, text: "We discuss about online shopping." });
   const three = await post("/api/today/check", { ...body, taskId: id, text: "We discuss about online shopping a lot." });
+  const fourth = await post("/api/today/check", { ...body, taskId: id, text: "We discuss about online shopping a lot today." });
+  const five = await post("/api/today/check", { ...body, taskId: id, text: "We discuss about online shopping a lot of days." });
   assert.strictEqual(two.data.tries, 2);
-  assert.deepStrictEqual([three.data.tries, three.data.triesLeft, three.data.hintItem, three.data.passed], [3, 0, null, false]);
+  assert.deepStrictEqual([three.data.tries, three.data.triesLeft, three.data.passed], [3, 2, false]);
+  assert.deepStrictEqual([fourth.data.tries, fourth.data.triesLeft], [4, 1]);
+  assert.deepStrictEqual([five.data.tries, five.data.triesLeft, five.data.hintItem, five.data.passed], [5, 0, null, false]);
   // After the last try, the C1 version comes with the answer.
-  assert.strictEqual(two.data.result.c1_version, undefined);
-  assert.strictEqual(three.data.result.c1_version.text, coachVersion("We discuss about online shopping a lot."));
+  assert.strictEqual(fourth.data.result.c1_version, undefined);
+  assert.strictEqual(five.data.result.c1_version.text, coachVersion("We discuss about online shopping a lot of days."));
 
-  // Their mistakes went to the ledger as task events, both in the session of this task.
+  // Their mistakes went to the ledger as task events, all in the session of this task.
   const events = db.prepare("SELECT pattern, sentence, outcome, session_id, source FROM events ORDER BY id").all();
   assert.deepStrictEqual(events.map((e) => [e.pattern, e.outcome, e.session_id, e.source]), [
     ["discuss_about", "error", id, "task"],
     ["discuss_about", "error", id, "task"],
+    ["discuss_about", "error", id, "task"],
+    ["discuss_about", "error", id, "task"],
   ]);
   const ledger = await get("/api/ledger");
-  assert.strictEqual(ledger.data[0].errors, 2);
+  assert.strictEqual(ledger.data[0].errors, 4);
   assert.strictEqual((await post("/api/today/hint", { taskId: id, rung: 2 })).status, 409);
 
-  // A 4th try is refused before the AI is called.
+  // A 6th try is refused before the AI is called.
   const callsBefore = apiCalls;
-  const four = await post("/api/today/check", { ...body, taskId: id, text: "A fourth text." });
-  assert.strictEqual(four.status, 409);
-  assert.match(four.data.error, /used your 3 tries/);
+  const six = await post("/api/today/check", { ...body, taskId: id, text: "A sixth text." });
+  assert.strictEqual(six.status, 409);
+  assert.match(six.data.error, /used your 5 tries/);
   assert.strictEqual(apiCalls, callsBefore);
 
-  // The page moves on: the current skill rests until tomorrow, and the task stays not passed.
+  // The page moves on at once: the same skill again as a new task on a new topic, and the old task stays not passed.
   const after = await get("/api/today");
-  assert.strictEqual(after.data.kind, "done");
-  assert.deepStrictEqual(after.data.resting, { id: SKILL2.id, title: SKILL2.title });
+  assert.deepStrictEqual([after.data.kind, after.data.skill.id, after.data.open], ["learn", SKILL2.id, null]);
+  assert.notStrictEqual(after.data.topic, SKILL2.topics[0]);
   assert.strictEqual(after.data.ladder[0].skills[1].passed, false);
 });
 
@@ -385,7 +391,7 @@ test("practise a passed skill from the ladder: its own task, it never takes over
 
   // Today's page is unchanged; picking skill 1 again brings the practice task back as I left it.
   const today = await get("/api/today");
-  assert.strictEqual(today.data.kind, "done");
+  assert.deepStrictEqual([today.data.kind, today.data.skill.id, today.data.open], ["learn", SKILL2.id, null]);
   const again = await get("/api/today?skill=" + SKILL1.id);
   assert.strictEqual(again.data.open.taskId, id);
   assert.strictEqual(again.data.open.tries, 1);
@@ -562,12 +568,14 @@ test("a reveal writes an action row: open task, after a pass, after the last try
   const pass = await post("/api/today/check", { skillId: SKILL1.id, topic: page.data.topic, text: GOOD, practice: true });
   assert.strictEqual(pass.data.passed, true);
   await post("/api/today/reveal", { taskId: pass.data.taskId });
-  // 3. After the last try (3 tries, all not yet).
+  // 3. After the last try (5 tries, all not yet).
   const body = { skillId: SKILL1.id, topic: (await get("/api/today?skill=" + SKILL1.id)).data.topic, text: WEAK, practice: true };
   const first = await post("/api/today/check", body);
   const topic = body.topic;
   await post("/api/today/check", { ...body, taskId: first.data.taskId, text: WEAK + " Second." });
   await post("/api/today/check", { ...body, taskId: first.data.taskId, text: WEAK + " Third.", topic });
+  await post("/api/today/check", { ...body, taskId: first.data.taskId, text: WEAK + " Fourth.", topic });
+  await post("/api/today/check", { ...body, taskId: first.data.taskId, text: WEAK + " Fifth.", topic });
   await post("/api/today/reveal", { taskId: first.data.taskId });
 
   assert.deepStrictEqual(actions("reveal").map((r) => r.details.when), ["open", "after_pass", "after_last_try"]);

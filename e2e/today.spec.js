@@ -7,7 +7,7 @@ const TEXT = "Online shopping destroys small shops in every town.";
 
 // A check answer shaped like the server's, with evidence quoted from TEXT.
 function checkAnswer({ passed, tries = 1 }) {
-  const triesLeft = passed ? 0 : 3 - tries;
+  const triesLeft = passed ? 0 : 5 - tries;
   return {
     taskId: "task-1",
     tries,
@@ -275,8 +275,8 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   // The C1 version is not on the page yet; I can ask for it. The try line says what that means.
   await expect(page.locator(".c1-version")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Show me a C1 version" })).toBeVisible();
-  await expect(page.locator(".next .small")).toHaveText("Try 1 of 3. Seeing the C1 version ends this task, and you practise on a new topic instead.");
-  await expect(page.locator("#count")).toHaveText("8 words (aim for 8 to 50)Try 1 of 3");
+  await expect(page.locator(".next .small")).toHaveText("Try 1 of 5. Seeing the C1 version ends this task, and you practise on a new topic instead.");
+  await expect(page.locator("#count")).toHaveText("8 words (aim for 8 to 50)Try 1 of 5");
 
   // Focusing an item lights up its words.
   await first.focus();
@@ -302,7 +302,7 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   await expect(page.locator(".revise-fixes .fix").first()).toContainText("What to do:");
   await expect(page.locator(".revise-fixes button")).toHaveCount(0);
   await expectNoSideScroll(page);
-  await expect(page.locator("#count")).toContainText("Try 2 of 3");
+  await expect(page.locator("#count")).toContainText("Try 2 of 5");
   await page.locator("#draft").fill("Online shopping destroys small shops in many towns.");
   await page.locator("#check").click();
   await expect(page.locator(".verdict-word")).toHaveText("Not yet");
@@ -371,7 +371,7 @@ test("an old server without maxTries still shows a real try line", async ({ page
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator("#count")).toContainText("Try 1 of 3");
+  await expect(page.locator("#count")).toContainText("Try 1 of 5");
   await expect(page.locator("body")).not.toContainText("NaN");
   await expect(page.locator("body")).not.toContainText("undefined");
 });
@@ -484,7 +484,7 @@ test("hint ladder: one rung at a time under the first item, and the try counter"
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator("#count")).toContainText("Try 1 of 3");
+  await expect(page.locator("#count")).toContainText("Try 1 of 5");
 
   // Only the first not-yet item has the ladder.
   await expect(page.locator(".hint-btn")).toHaveCount(1);
@@ -501,7 +501,7 @@ test("hint ladder: one rung at a time under the first item, and the try counter"
 
   // Revising shows which try I am writing, and keeps the hints I got next to the writing box.
   await reviseByTap(page);
-  await expect(page.locator("#count")).toContainText("Try 2 of 3");
+  await expect(page.locator("#count")).toContainText("Try 2 of 5");
   await expect(page.locator(".revise-fixes .hints li")).toHaveCount(4);
   await expect(page.locator(".revise-fixes .hint-label").first()).toHaveText("Hint 1 of 4: Locate");
 });
@@ -517,8 +517,8 @@ test("a failed hint shows the server's message and keeps the button", async ({ p
   await expect(page.getByRole("button", { name: "Get a hint" })).toBeEnabled();
 });
 
-test("the last try: the C1 version and the model, no revise, no hints, then move on", async ({ page }) => {
-  await setUp(page, checkAnswer({ passed: false, tries: 3 }));
+test("the last try: the C1 version and the model, no revise, no hints, then try a new topic", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false, tries: 5 }));
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
@@ -534,17 +534,13 @@ test("the last try: the C1 version and the model, no revise, no hints, then move
   await expect(page.locator(".model-again .model mark").first()).toHaveText("The sudden arrival of rental e-scooters");
   await expect(page.locator("#revise")).toHaveCount(0);
   await expect(page.locator(".hint-btn")).toHaveCount(0);
-  await expect(page.locator("#count")).toContainText("Try 3 of 3");
+  await expect(page.locator("#count")).toContainText("Try 5 of 5");
   await expectNoSideScroll(page);
 
-  // Move on loads today again: here the server says the skill rests until tomorrow.
-  await page.route("**/api/today", async (route) => {
-    const real = await (await route.fetch()).json();
-    await route.fulfill({ json: { ...real, kind: "done", resting: { id: "c1-noun-phrase", title: "Turn an action into one idea" } } });
-  });
-  await page.getByRole("button", { name: "Move on" }).click();
-  await expect(page.locator("#rest-title")).toHaveText("Nothing more for today");
-  await expect(page.locator("#rest-text")).toHaveText("You used every try on “Turn an action into one idea” today. It comes back tomorrow on a new topic.");
+  // "Try it on a new topic" loads today again: the same skill comes back as a new task.
+  await page.getByRole("button", { name: "Try it on a new topic" }).click();
+  await expect(page.locator("#draft")).toBeVisible();
+  await expect(page.locator("#draft")).toHaveValue("");
 });
 
 test("Show me a C1 version: the task closes, then Try it on a new topic", async ({ page }) => {

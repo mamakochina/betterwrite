@@ -49,7 +49,7 @@ test("a task I started today and have not passed stays on screen, with its topic
     taskId: "open",
     topic: "fast fashion",
     tries: 2,
-    triesLeft: 1,
+    triesLeft: 3,
     text: "Second try.",
     result: { summary: "x" },
     c1Available: false,
@@ -65,12 +65,12 @@ function verdicts(skill, notYet = []) {
 }
 
 test("taskState counts tries, tries left and a used-up task", () => {
-  const tries = [1, 2, 3].map((h) => attempt(S1, false, at(11, h), { taskId: "t" }));
-  assert.strictEqual(MAX_TRIES_PER_TASK, 3);
-  assert.deepStrictEqual(taskState(tries.slice(0, 1), "t"), { tries: 1, passed: false, revealed: false, triesLeft: 2, usedUp: false });
-  assert.deepStrictEqual(taskState(tries, "t"), { tries: 3, passed: false, revealed: false, triesLeft: 0, usedUp: true });
-  const passedOnThird = [...tries.slice(0, 2), attempt(S1, true, at(11, 3), { taskId: "t" })];
-  assert.deepStrictEqual(taskState(passedOnThird, "t"), { tries: 3, passed: true, revealed: false, triesLeft: 0, usedUp: false });
+  const tries = [1, 2, 3, 4, 5].map((h) => attempt(S1, false, at(11, h), { taskId: "t" }));
+  assert.strictEqual(MAX_TRIES_PER_TASK, 5);
+  assert.deepStrictEqual(taskState(tries.slice(0, 1), "t"), { tries: 1, passed: false, revealed: false, triesLeft: 4, usedUp: false });
+  assert.deepStrictEqual(taskState(tries, "t"), { tries: 5, passed: false, revealed: false, triesLeft: 0, usedUp: true });
+  const passedOnLast = [...tries.slice(0, 4), attempt(S1, true, at(11, 5), { taskId: "t" })];
+  assert.deepStrictEqual(taskState(passedOnLast, "t"), { tries: 5, passed: true, revealed: false, triesLeft: 0, usedUp: false });
 });
 
 // ---- The C1 version (golden rule 3) ----
@@ -129,32 +129,24 @@ test("an open task names the item its hints are about", () => {
   assert.strictEqual(plan.open.hintItem, second);
 });
 
-test("after 3 not-yet tries the task closes and the current skill rests until tomorrow", () => {
-  const tries = [9, 10, 11].map((h) => attempt(S1, false, at(11, h), { taskId: "t" }));
+test("after 5 not-yet tries the task closes and the same skill comes back at once on a new topic", () => {
+  const tries = [7, 8, 9, 10, 11].map((h) => attempt(S1, false, at(11, h), { taskId: "t" }));
   const plan = planToday(SKILLS, tries, NOW);
-  assert.strictEqual(plan.kind, "done");
-  assert.strictEqual(plan.open, null);
-  assert.strictEqual(plan.resting, S1);
-
-  const tomorrow = planToday(SKILLS, tries, new Date(2026, 9, 12, 9));
-  assert.deepStrictEqual([tomorrow.kind, tomorrow.skillId, tomorrow.resting], ["learn", S1, null]);
+  assert.deepStrictEqual([plan.kind, plan.skillId, plan.open, plan.resting], ["learn", S1, null, null]);
   // ...on a topic it has not used yet.
-  assert.notStrictEqual(todayPage(curriculum, tries, new Date(2026, 9, 12, 9)).topic, tries[0].topic);
+  assert.notStrictEqual(todayPage(curriculum, tries, NOW).topic, tries[0].topic);
 });
 
-test("a review that uses up its tries moves on to the current skill", () => {
-  const attempts = [attempt(S1, true, at(9)), ...[9, 10, 11].map((h) => attempt(S1, false, at(11, h), { taskId: "rev" }))];
+test("a review that uses up its tries comes back as a review of the same skill on a new topic", () => {
+  const attempts = [attempt(S1, true, at(9)), ...[7, 8, 9, 10, 11].map((h) => attempt(S1, false, at(11, h), { taskId: "rev" }))];
   const plan = planToday(SKILLS, attempts, NOW);
-  assert.deepStrictEqual([plan.kind, plan.skillId, plan.open, plan.resting], ["learn", S2, null, null]);
+  assert.deepStrictEqual([plan.kind, plan.skillId, plan.open, plan.resting], ["review", S1, null, null]);
 });
 
-test("the page: a resting skill sends its title for the message, and the try limit is sent", () => {
-  const tries = [9, 10, 11].map((h) => attempt(S1, false, at(11, h), { taskId: "t" }));
-  const page = todayPage(curriculum, tries, NOW);
-  assert.strictEqual(page.kind, "done");
-  assert.deepStrictEqual(page.resting, { id: S1, title: SKILLS[0].title });
-  assert.strictEqual(page.maxTries, 3);
-  assert.strictEqual(todayPage(curriculum, [], NOW).resting, undefined);
+test("the page: the try limit is sent, and a fresh page has no resting skill", () => {
+  const page = todayPage(curriculum, [], NOW);
+  assert.strictEqual(page.maxTries, 5);
+  assert.strictEqual(page.resting, undefined);
 });
 
 test("a failed review stays open the same day, and is called a review", () => {
@@ -302,7 +294,7 @@ test("practice: after a pass, a reveal or every try, the skill can be practised 
   assert.strictEqual(planToday(SKILLS, passed, NOW, S1).open, null);
   const revealed = [attempt(S1, true, at(9)), attempt(S1, false, at(11, 9), { practice: true, revealed: true })];
   assert.strictEqual(planToday(SKILLS, revealed, NOW, S1).open, null);
-  const usedUp = [attempt(S1, true, at(9)), ...[9, 10, 11].map((h) => attempt(S1, false, at(11, h), { taskId: "u", practice: true }))];
+  const usedUp = [attempt(S1, true, at(9)), ...[7, 8, 9, 10, 11].map((h) => attempt(S1, false, at(11, h), { taskId: "u", practice: true }))];
   assert.strictEqual(planToday(SKILLS, usedUp, NOW, S1).open, null);
 });
 
