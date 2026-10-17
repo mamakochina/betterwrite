@@ -235,7 +235,7 @@ function handleRequest(request, response) {
 
   if (handleWordBankRoute(request, response, urlPath, readBody, content, ai)) return;
 
-  if (handleLearnRoute(request, response, urlPath, readBody, content)) return;
+  if (handleLearnRoute(request, response, urlPath, readBody, content, ai)) return;
 
   if (handleFreeWriteRoute(request, response, urlPath, readBody, content, ai)) return;
 

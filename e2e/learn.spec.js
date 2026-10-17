@@ -49,6 +49,7 @@ async function fakeLearn(page, { learned = [], words = [], round = ROUND } = {})
         learnedDays: 2,
         reviewAfterDays: 7,
         ownMinWords: 6,
+        ownMaxWords: 60,
         levels: LEVELS,
         stages: STAGES,
         games: GAMES,
@@ -75,6 +76,10 @@ async function fakeLearn(page, { learned = [], words = [], round = ROUND } = {})
         justLearned: false,
         notes: [],
         practice: body.practice === true,
+        // "Write your own sentence": a sentence that passes the free check is judged by the coach (faked here).
+        judged: body.game === "own" && correct,
+        reason: body.game === "own" && correct ? "You use the word well here." : "",
+        howToFix: "",
       },
     });
   });
@@ -122,8 +127,9 @@ test.describe("Learn words page", () => {
     ]);
     await expect(games.locator(".learn-level")).toHaveText(["Easy", "Easy", "Easy", "Medium", "Medium", "Hard", "Hard", "Very hard", "Very hard"]);
     // The games that count towards "learned" say so.
-    await expect(games.locator(".learn-tag")).toHaveCount(3);
+    await expect(games.locator(".learn-tag")).toHaveCount(4);
     await expect(games.filter({ hasText: "Fill the gap" }).locator(".learn-tag")).toHaveText("Counts");
+    await expect(games.filter({ hasText: "Write your own sentence" }).locator(".learn-tag")).toHaveText("Counts");
     await expect(games.filter({ hasText: "Pick the stronger word" }).locator(".learn-tag")).toHaveCount(0);
     await expect(page.locator("#play-hint")).toContainText("All 9 games, easiest first");
     await expect(page).toHaveScreenshot("learn-home.png", { fullPage: true });
@@ -242,14 +248,14 @@ test.describe("Learn words page", () => {
       await page.locator("#stage > .btn").click();
     }
 
-    // 9. Write your own sentence: practice, it does not count.
-    await expect(page.locator(".learn-path")).toHaveText("Game 9 of 9 · Very hard");
+    // 9. Write your own sentence: the coach judges it, and it counts.
+    await expect(page.locator(".learn-path")).toHaveText("Game 9 of 9 · Very hard · Counts towards learned");
     for (let i = 1; i <= 5; i++) {
       await expect(page.locator(".learn-step")).toHaveText("Write your own sentence · " + i + " of 5");
       const c1 = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
       await page.locator(".learn-write textarea").fill("Yesterday I met a person who was " + c1 + ".");
       await page.locator(".learn-write button").click();
-      await expect(page.locator(".learn-feedback.right")).toContainText("practice");
+      await expect(page.locator(".learn-feedback.right")).toContainText("You use the word well here.");
       await page.locator("#stage > .btn").click();
     }
 
@@ -344,6 +350,74 @@ test.describe("Learn words page", () => {
     await expect(page.locator(".learn-feedback.wrong")).toContainText("Not yet.");
     await expect(page.locator(".learn-feedback.wrong")).toContainText("take out");
     await expect(page.locator(".learn-feedback .learn-label")).toHaveText("One way to write it: ");
+  });
+
+  test("own sentence: the coach's reason and what to do are shown when it is not yet right", async ({ page }) => {
+    await fakeLearn(page);
+    await page.route("**/api/learn/answer", (route) =>
+      route.fulfill({
+        json: {
+          correct: false,
+          answer: ROUND[0].c1,
+          meaning: ROUND[0].meaning,
+          example: ROUND[0].example,
+          status: "learning",
+          correctDays: 0,
+          justLearned: false,
+          notes: [],
+          practice: false,
+          judged: true,
+          reason: "You wrote 'substantial' for a person, but it describes an amount.",
+          howToFix: "Use it with a size, an amount or an effect.",
+        },
+      })
+    );
+    await page.goto("/learn.html");
+    await page.locator("#game-buttons .learn-game", { hasText: "Write your own sentence" }).click();
+    await page.locator(".learn-write textarea").fill("My brother is a substantial man in my town.");
+    await page.locator(".learn-write button").click();
+    await expect(page.locator(".learn-feedback.wrong")).toContainText("Not yet.");
+    await expect(page.locator(".learn-feedback.wrong")).toContainText("for a person, but it describes an amount.");
+    await expect(page.locator(".learn-feedback.wrong")).toContainText("Use it with a size, an amount or an effect.");
+  });
+
+  test("own sentence: a sentence that is too short says how long it should be", async ({ page }) => {
+    await fakeLearn(page);
+    await page.goto("/learn.html");
+    await page.locator("#game-buttons .learn-game", { hasText: "Write your own sentence" }).click();
+    await page.locator(".learn-write textarea").fill("Too short.");
+    await page.locator(".learn-write button").click();
+    await expect(page.locator(".learn-feedback.wrong")).toContainText("Write one sentence of 6 to 60 words");
+  });
+
+  test("own sentence: if the check cannot finish, my sentence stays and I can press Check again", async ({ page }) => {
+    await fakeLearn(page);
+    let calls = 0;
+    await page.route("**/api/learn/answer", async (route) => {
+      calls += 1;
+      if (calls === 1) {
+        await route.fulfill({ status: 429, json: { error: "Too many requests right now. Wait a minute and try again." } });
+        return;
+      }
+      const body = route.request().postDataJSON();
+      const item = ITEMS.find((i) => i.id === body.wordId);
+      await route.fulfill({
+        json: { correct: true, answer: item.c1, meaning: item.meaning, example: item.example, status: "learning", correctDays: 1, justLearned: false, notes: [], practice: false, judged: true, reason: "You use it well.", howToFix: "" },
+      });
+    });
+    await page.goto("/learn.html");
+    await page.locator("#game-buttons .learn-game", { hasText: "Write your own sentence" }).click();
+    const c1 = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
+    const sentence = "My uncle has a " + c1 + " collection of old books.";
+    await page.locator(".learn-write textarea").fill(sentence);
+    await page.locator(".learn-write button").click();
+    await expect(page.locator(".learn-feedback")).toContainText("The check did not finish.");
+    await expect(page.locator(".learn-feedback")).toContainText("Your sentence is still here.");
+    await expect(page.locator(".learn-write textarea")).toHaveValue(sentence);
+    await expect(page.locator(".learn-write textarea")).toBeEnabled();
+    await page.locator(".learn-write button").click();
+    await expect(page.locator(".learn-feedback.right")).toContainText("You use it well.");
+    await expect(page.locator(".learn-step")).toHaveText(/Write your own sentence · 1 of 5/);
   });
 
   test("a game can be left; the answers so far are saved", async ({ page }) => {

@@ -6,7 +6,8 @@
 //   1. Get to know the words: meet them, pick, match, spot the weak word, build the sentence.
 //      You choose or arrange. These help, but they do not count towards "learned".
 //   2. Remember them: fill the gap and say it from the meaning. You TYPE the word.
-//   3. Use them: rewrite a sentence with the word, write your own sentence.
+//   3. Use them: rewrite a sentence with the word, write your own sentence (the small model
+//      judges if the word is used well: learn-sentence.js).
 // Word status:
 // - new: I have never answered about it.
 // - learning: I have answered, but not typed it right on enough different days.
@@ -24,6 +25,7 @@ const REVIEW_AFTER_DAYS = 7; // a learned word is due for a review this many day
 const MAX_REVIEWS_PER_ROUND = 2; // so new words keep coming
 const REWRITE_MIN_SHARE = 0.6; // a rewrite has at least this share of the words of the weak sentence
 const OWN_MIN_WORDS = 6; // my own sentence has at least this many words
+const OWN_MAX_WORDS = 60; // and at most this many: it is one sentence, not an essay
 
 const LEVELS = ["Easy", "Medium", "Hard", "Very hard"]; // level 1 to 4 of a game
 
@@ -45,7 +47,7 @@ const GAME_LIST = [
   { id: "gap", stage: "remember", level: 3, counts: true, answers: true, name: "Fill the gap", about: "Type the C1 word that fits the sentence." },
   { id: "recall", stage: "remember", level: 3, counts: true, answers: true, name: "Say it from memory", about: "Read the meaning and type the C1 word. No sentence to help you." },
   { id: "rewrite", stage: "use", level: 4, counts: true, answers: true, name: "Rewrite the sentence", about: "Write the whole sentence again with the stronger word." },
-  { id: "own", stage: "use", level: 4, counts: false, answers: true, name: "Write your own sentence", about: "Use the C1 word in a sentence about your own life. Practice: it does not count." },
+  { id: "own", stage: "use", level: 4, counts: true, answers: true, name: "Write your own sentence", about: "Use the C1 word in a sentence about your own life. The coach checks it." },
 ];
 
 const GAMES = GAME_LIST.filter((g) => g.answers).map((g) => g.id); // the games that send answers
@@ -146,18 +148,19 @@ function rewriteIsRight(item, text) {
   return wordCount(text) >= needed && findPhrase(item.c1, text) !== null && weakLeft === 0;
 }
 
-// "Write your own sentence": the C1 word is in it (-s, -ed, -ing are fine), it is a real
-// sentence (OWN_MIN_WORDS words) and it is not just the example. Code cannot judge if the word
-// is used well, so this game never counts towards "learned".
+// "Write your own sentence", the first check (code, free): the C1 word is in it (-s, -ed, -ing
+// are fine), it is a real sentence (OWN_MIN_WORDS to OWN_MAX_WORDS words) and it is not just the
+// example. Only a sentence that passes goes on to the small model, which judges if the word is
+// used well (learn-sentence.js). Code cannot judge that, so this is never enough on its own.
 function ownIsRight(item, text) {
-  return wordCount(text) >= OWN_MIN_WORDS && findPhrase(item.c1, text) !== null && !sameText(text, item.example);
+  return wordCount(text) >= OWN_MIN_WORDS && wordCount(text) <= OWN_MAX_WORDS && findPhrase(item.c1, text) !== null && !sameText(text, item.example);
 }
 
 // Is this answer right? The server checks, so the browser cannot just say "I was right".
 // pick, gap, recall: the answer is the C1 word. match: the meaning. spot: the place (a number)
 // of the tapped word in the weak sentence, which must be inside the weak word. build: the words
 // in the order the learner built them, which must be the example sentence. rewrite and own: the
-// learner's sentence.
+// learner's sentence (for own, only the code check: the route then asks the small model).
 function checkAnswer(item, game, answer) {
   if (!GAMES.includes(game)) throw new Error("Unknown game: " + game);
   if (typeof answer !== "string") return false;
@@ -194,6 +197,7 @@ module.exports = {
   REVIEW_AFTER_DAYS,
   MAX_REVIEWS_PER_ROUND,
   OWN_MIN_WORDS,
+  OWN_MAX_WORDS,
   LEVELS,
   STAGES,
   GAME_LIST,

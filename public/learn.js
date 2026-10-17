@@ -466,7 +466,9 @@ function drawRecall(word, stage, send) {
 }
 
 // ---- Games 8 and 9: write a whole sentence (rewrite it, write your own) ----
-// config = { game, prompt, sentence, sentenceMark, hint, right, wrong, exampleLabel }
+// config = { game, prompt, sentence, sentenceMark, hint, label, right(data), wrong(data), exampleLabel, wait }
+// If the check cannot finish (for example the coach is busy), the sentence stays in the box and
+// the form opens again, so nothing I wrote is lost.
 function drawWrite(word, stage, send, config) {
   stage.append(make("p", "learn-prompt", config.prompt));
   if (config.sentence) stage.append(sentenceWithMark(config.sentence, config.sentenceMark));
@@ -480,23 +482,29 @@ function drawWrite(word, stage, send, config) {
   submit.type = "submit";
   form.append(box, submit);
   const feedback = make("div", "learn-feedback-slot");
+  feedback.setAttribute("role", "status");
   stage.append(form, feedback);
   box.focus();
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!box.value.trim()) return;
       box.disabled = true;
       submit.disabled = true;
+      if (config.wait) feedback.replaceChildren(make("p", "learn-note", config.wait));
       try {
         const data = await send(box.value);
         box.classList.add(data.correct ? "right" : "wrong");
         feedback.replaceChildren(
-          feedbackLine(data, word, { game: config.game, lead: data.correct ? "Good." : "Not yet.", text: data.correct ? config.right : config.wrong, exampleLabel: config.exampleLabel })
+          feedbackLine(data, word, { game: config.game, lead: data.correct ? "Good." : "Not yet.", text: data.correct ? config.right(data) : config.wrong(data), exampleLabel: config.exampleLabel })
         );
         resolve(data);
       } catch (error) {
-        reject(error);
+        box.disabled = false;
+        submit.disabled = false;
+        const info = make("div", "learn-feedback wrong");
+        info.append(make("strong", "", "The check did not finish. "), make("span", "", error.message + " Your sentence is still here."));
+        feedback.replaceChildren(info);
       }
     });
   });
@@ -511,10 +519,16 @@ function drawRewrite(word, stage, send) {
     sentenceMark: word.weakMark,
     hint: "Write the whole sentence here.",
     label: "Your new sentence with " + word.c1,
-    right: "You used “" + word.c1 + "” in place of “" + weakText + "”. It means: " + word.meaning + ".",
-    wrong: "Write the whole sentence, use “" + word.c1 + "”, and take out “" + weakText + "”.",
+    right: () => "You used “" + word.c1 + "” in place of “" + weakText + "”. It means: " + word.meaning + ".",
+    wrong: () => "Write the whole sentence, use “" + word.c1 + "”, and take out “" + weakText + "”.",
     exampleLabel: "One way to write it",
   });
+}
+
+// What the coach said about my own sentence: its reason, then what to do. A sentence that failed
+// the free check (too short, no C1 word) has no reason from the coach.
+function coachWords(data) {
+  return [data.reason, data.howToFix].filter(Boolean).join(" ");
 }
 
 function drawOwn(word, stage, send) {
@@ -526,8 +540,9 @@ function drawOwn(word, stage, send) {
     sentenceMark: null,
     hint: "Write a sentence with “" + word.c1 + "” in it.",
     label: "Your own sentence with " + word.c1,
-    right: "You used “" + word.c1 + "”. This game is practice: it does not count towards “learned”. Is yours like the example?",
-    wrong: "Write a sentence of at least " + learn.ownMinWords + " words that has “" + word.c1 + "” in it.",
+    wait: "The coach is reading your sentence. This takes a few seconds.",
+    right: (data) => coachWords(data) || "You used “" + word.c1 + "” well.",
+    wrong: (data) => coachWords(data) || "Write one sentence of " + learn.ownMinWords + " to " + learn.ownMaxWords + " words that has “" + word.c1 + "” in it.",
     exampleLabel: "Example",
   });
 }

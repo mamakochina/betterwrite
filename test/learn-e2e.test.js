@@ -3,11 +3,12 @@ process.env.BETTERWRITE_DB = ":memory:";
 
 const test = require("node:test");
 const assert = require("node:assert");
-const { server } = require("../server");
+const { server, ai } = require("../server");
 const { loadCurriculum } = require("../curriculum");
 const { saveAnswer, getAnswers } = require("../learn-store");
 const { getBank } = require("../word-bank-store");
 const { pickTryToUse } = require("../word-bank");
+const db = require("../db");
 
 const { upgradeWords, coreWords } = loadCurriculum();
 const FIRST = upgradeWords.items[0];
@@ -112,14 +113,91 @@ test("each new game is checked by the server", async () => {
   assert.strictEqual(await answer("spot", "0.5"), false);
 });
 
-test("my own sentence is checked, with quiet notes about capital letters and full stops", async () => {
+// ---- "Write your own sentence": code checks the basics, the small model judges (a FAKE model here) ----
+const realAskModel = ai.askModel;
+let modelCalls = [];
+function fakeModel(answer) {
+  modelCalls = [];
+  ai.askModel = async (request) => {
+    modelCalls.push(request);
+    if (answer instanceof Error) throw answer;
+    return answer;
+  };
+}
+test.after(() => {
+  ai.askModel = realAskModel;
+});
+const ownAnswers = (wordId) => (getAnswers(1)[wordId] || []).filter((a) => a.game === "own");
+
+test("my own sentence: the coach says it is used well, so it counts and notes are quiet", async () => {
   const item = upgradeWords.items[3];
+  fakeModel({ verdict: "correct", reason: "You use '" + item.c1 + "' with its right meaning.", how_to_fix: "" });
   const data = await (await post("/api/learn/answer", { wordId: item.id, game: "own", answer: "yesterday i met a person who was " + item.c1 })).json();
   assert.strictEqual(data.correct, true);
+  assert.strictEqual(data.judged, true);
+  assert.match(data.reason, /right meaning/);
+  assert.strictEqual(data.howToFix, "");
   assert.ok(data.notes.length >= 2, "capital letter and full stop");
   assert.strictEqual(data.example, item.example);
+  assert.strictEqual(modelCalls.length, 1);
+  assert.strictEqual(modelCalls[0].purpose, "learn_sentence");
+  assert.ok(modelCalls[0].user.includes("<word>" + item.c1 + "</word>") && modelCalls[0].user.includes("yesterday i met a person"));
+  assert.deepStrictEqual(ownAnswers(item.id).map((a) => a.correct), [true], "saved as a right answer");
   const noNotes = await (await post("/api/learn/answer", { wordId: item.id, game: "own", answer: "Yesterday I met a person who was " + item.c1 + "." })).json();
   assert.deepStrictEqual(noNotes.notes, []);
+});
+
+test("my own sentence: the coach says not yet, so it is saved as wrong with a reason and what to do", async () => {
+  const item = upgradeWords.items[6];
+  fakeModel({ verdict: "not_yet", reason: "You wrote '" + item.c1 + "' but the sentence does not show what it means.", how_to_fix: "Add a detail that shows the meaning." });
+  const data = await (await post("/api/learn/answer", { wordId: item.id, game: "own", answer: "I think my town is " + item.c1 + " today." })).json();
+  assert.strictEqual(data.correct, false);
+  assert.strictEqual(data.judged, true);
+  assert.match(data.reason, /does not show/);
+  assert.strictEqual(data.howToFix, "Add a detail that shows the meaning.");
+  assert.deepStrictEqual(ownAnswers(item.id).map((a) => a.correct), [false]);
+});
+
+test("my own sentence: a sentence that fails the free check never reaches the model", async () => {
+  const item = upgradeWords.items[7];
+  fakeModel({ verdict: "correct", reason: "Fine.", how_to_fix: "" });
+  for (const answer of ["Too short " + item.c1 + ".", "A long sentence without the word in it at all, really.", item.example]) {
+    const data = await (await post("/api/learn/answer", { wordId: item.id, game: "own", answer })).json();
+    assert.strictEqual(data.correct, false);
+    assert.strictEqual(data.judged, false);
+    assert.strictEqual(data.reason, "");
+  }
+  assert.strictEqual(modelCalls.length, 0, "no AI call, no cost");
+});
+
+test("my own sentence: if the model cannot answer, nothing is saved and the page can try again", async () => {
+  const item = upgradeWords.items[8];
+  const sentence = "My cousin told me about a " + item.c1 + " idea she had at work.";
+  fakeModel(null); // a broken answer
+  const broken = await post("/api/learn/answer", { wordId: item.id, game: "own", answer: sentence });
+  assert.strictEqual(broken.status, 502);
+  assert.match((await broken.json()).error, /still here/);
+  const { GuidedFixError } = require("../guided-fix");
+  fakeModel(new GuidedFixError("Too many requests right now. Wait a minute and try again.", 429));
+  const busy = await post("/api/learn/answer", { wordId: item.id, game: "own", answer: sentence });
+  assert.strictEqual(busy.status, 429);
+  assert.strictEqual(ownAnswers(item.id).length, 0, "a failed check is not a wrong answer");
+});
+
+test("my own sentence counts towards learned: right on 2 different days", async () => {
+  const item = upgradeWords.items[9];
+  const yesterday = new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString();
+  saveAnswer(1, item.id, "own", true, yesterday);
+  fakeModel({ verdict: "correct", reason: "You use it well.", how_to_fix: "" });
+  const data = await (await post("/api/learn/answer", { wordId: item.id, game: "own", answer: "My uncle has a " + item.c1 + " collection of old books at home." })).json();
+  assert.strictEqual(data.status, "learned");
+  assert.strictEqual(data.justLearned, true);
+  assert.ok(getBank(1).some((e) => e.phrase === item.c1), "saved in the word bank");
+});
+
+test("each model check is written to the problem log", async () => {
+  const rows = db.prepare("SELECT COUNT(*) AS n FROM usage_log WHERE name = 'learn_sentence_checked'").get();
+  assert.ok(rows.n >= 3);
 });
 
 test("only typed games make a word learned: choosing on 2 days is not enough", async () => {
@@ -155,6 +233,6 @@ test("an unknown word or game is refused", async () => {
 test("the round moves on: words answered right today wait behind new words", async () => {
   const page = await get("/api/learn");
   assert.ok(!page.round.some((w) => w.id === FIRST.id), "a learned word is not in the round while new words are left");
-  assert.strictEqual(page.counts.learned, 1);
+  assert.strictEqual(page.counts.learned, 2, "the first word and the own-sentence word are learned");
   assert.ok(page.words.some((w) => w.id === FIRST.id && w.status === "learned"));
 });

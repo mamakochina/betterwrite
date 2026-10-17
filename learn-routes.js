@@ -4,16 +4,20 @@
 //   POST /api/learn/answer   -> one answer { wordId, game, answer, practice }; the server says if it is
 //                               right. practice: true is a second chance, it is checked but not saved
 //   GET  /api/learn/learned  -> the words I have learned, for the blue underline in my writing
-// No AI: the whole list is in vocab/upgrades-C1.json. A word I have just learned (right on 2
+// No AI for the games, except "Write your own sentence": the small model judges if I used the word
+// well (learn-sentence.js, one tiny call, logged in ai_calls). The list is in vocab/upgrades-C1.json. A word I have just learned (right on 2
 // different days) is also saved in my word bank, so the task check and Free write can see
 // whether I use it in my own writing.
 const { AnalysisError } = require("./analyze");
-const { wordStatus, planRound, checkAnswer, gapOf, learnedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_AFTER_DAYS, OWN_MIN_WORDS } = require("./learn-words");
+const { wordStatus, planRound, checkAnswer, gapOf, learnedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_AFTER_DAYS, OWN_MIN_WORDS, OWN_MAX_WORDS } = require("./learn-words");
 const { findSmallThings } = require("./small-things");
 const { saveAnswer, getAnswers } = require("./learn-store");
 const { savePhrase } = require("./word-bank-store");
 const { findWeakWords } = require("./public/upgrade-hints");
-const { logRouteError } = require("./usage-log");
+const { judgeOwnSentence } = require("./learn-sentence");
+const { getProfile } = require("./profile"); // my target level sets the English of the reason
+const { checkDailyLimit } = require("./cost-guard");
+const { logUsage, logRouteError } = require("./usage-log");
 
 const USER_ID = 1; // the only user until we add login
 
@@ -65,6 +69,7 @@ function page(content) {
     learnedDays: LEARNED_DAYS,
     reviewAfterDays: REVIEW_AFTER_DAYS,
     ownMinWords: OWN_MIN_WORDS,
+    ownMaxWords: OWN_MAX_WORDS,
     levels: LEVELS,
     stages: STAGES,
     games: gamesView(),
@@ -76,17 +81,28 @@ function page(content) {
   };
 }
 
-// POST /api/learn/answer -> { correct, answer, meaning, example, status, correctDays, justLearned, notes, practice }
+// POST /api/learn/answer -> { correct, answer, meaning, example, status, correctDays, justLearned, notes, practice,
+//                              judged, reason, howToFix }
 // A second chance (practice: true) is checked like any answer but not saved, because I have
 // already seen the right answer: it only helps me remember, it never counts.
 // notes = quiet small things in a sentence I wrote (a capital letter, a full stop).
-function answer(body, content) {
+// "Write your own sentence": code checks the basics first (free). Only a sentence that passes goes
+// to the small model (judged: true, with reason and howToFix); it is right only when the model says
+// "correct". If the model cannot answer, nothing is saved and the page says to try again.
+async function answer(body, content, ai) {
   const item = content.upgradeWords.items.find((i) => i.id === body.wordId);
   if (!item) throw new AnalysisError("That word is not in the list. Reload the page.", 400);
   if (!GAMES.includes(body.game)) throw new AnalysisError("Unknown game.", 400);
   const practice = body.practice === true;
   const before = wordStatus(getAnswers(USER_ID)[item.id]);
-  const correct = checkAnswer(item, body.game, body.answer);
+  let correct = checkAnswer(item, body.game, body.answer);
+  let judgement = null;
+  if (body.game === "own" && correct) {
+    checkDailyLimit(USER_ID);
+    judgement = await judgeOwnSentence(ai.askModel, { item, text: body.answer, level: getProfile(USER_ID), userId: USER_ID, wordId: item.id });
+    correct = judgement.verdict === "correct";
+    logUsage(USER_ID, "action", "learn_sentence_checked", { wordId: item.id, verdict: judgement.verdict });
+  }
   if (!practice) saveAnswer(USER_ID, item.id, body.game, correct);
   const after = wordStatus(getAnswers(USER_ID)[item.id]);
   const justLearned = before.status !== "learned" && after.status === "learned";
@@ -105,6 +121,9 @@ function answer(body, content) {
     justLearned,
     notes,
     practice,
+    judged: judgement !== null,
+    reason: judgement ? judgement.reason : "",
+    howToFix: judgement ? judgement.howToFix : "",
   };
 }
 
@@ -115,7 +134,7 @@ function learned(content) {
 
 // Returns true if the request was for one of our routes (and has been answered).
 // content = { upgradeWords, ... }.
-function handleLearnRoute(request, response, urlPath, readBody, content) {
+function handleLearnRoute(request, response, urlPath, readBody, content, ai) {
   const isGet = request.method === "GET" && (urlPath === "/api/learn" || urlPath === "/api/learn/learned");
   const isPost = request.method === "POST" && urlPath === "/api/learn/answer";
   if (!isGet && !isPost) return false;
@@ -128,7 +147,7 @@ function handleLearnRoute(request, response, urlPath, readBody, content) {
       }
       const body = JSON.parse(await readBody(request));
       if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
-      sendJson(response, 200, answer(body, content));
+      sendJson(response, 200, await answer(body, content, ai));
     } catch (error) {
       logRouteError(USER_ID, urlPath, error);
       if (error instanceof SyntaxError) {

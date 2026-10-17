@@ -48,17 +48,17 @@ test("the games are in order, easiest first, in three steps", () => {
   assert.deepStrictEqual(stageOrder, [...stageOrder].sort((a, b) => a - b));
 });
 
-test("only games that send answers can be answered; only typed games count", () => {
+test("only games that send answers can be answered; only games where I type count", () => {
   assert.ok(!GAMES.includes("meet"));
   assert.strictEqual(GAMES.length, 8);
-  assert.deepStrictEqual(COUNTING_GAMES, ["gap", "recall", "rewrite"]);
+  assert.deepStrictEqual(COUNTING_GAMES, ["gap", "recall", "rewrite", "own"]);
   for (const id of COUNTING_GAMES) assert.ok(GAMES.includes(id));
   // Nothing in the first step (choose or arrange) counts.
   for (const game of GAME_LIST.filter((g) => g.stage === "know")) assert.strictEqual(game.counts, false);
 });
 
 test("right answers in games where you only choose or arrange do not make a word learned", () => {
-  const answers = [right(1, "pick"), right(2, "match"), right(3, "spot"), right(4, "build"), right(5, "own")];
+  const answers = [right(1, "pick"), right(2, "match"), right(3, "spot"), right(4, "build")];
   assert.deepStrictEqual(wordStatus(answers), { status: "learning", correctDays: 0 });
   assert.deepStrictEqual(wordStatus([right(1, "gap"), right(2, "rewrite")]), { status: "learned", correctDays: 2 });
 });
@@ -122,12 +122,13 @@ test("rewrite: -s, -ed and -ing endings of the C1 word are fine", () => {
   assert.strictEqual(checkAnswer(item, "rewrite", "The latest report shows a clear trend in sales."), false);
 });
 
-test("own sentence: has the C1 word, is a real sentence, is not the example", () => {
+test("own sentence, the free first check: has the C1 word, is one real sentence, is not the example", () => {
   assert.strictEqual(checkAnswer(REAL, "own", "My brother earns a substantial salary in Dubai."), true);
   assert.strictEqual(checkAnswer(REAL, "own", "A substantial salary."), false, "fewer than 6 words");
   assert.strictEqual(checkAnswer(REAL, "own", "My brother earns a big salary in Dubai."), false, "no C1 word");
   assert.strictEqual(checkAnswer(REAL, "own", REAL.example), false, "the example is not my own sentence");
   assert.strictEqual(checkAnswer(REAL, "own", 42), false);
+  assert.strictEqual(checkAnswer(REAL, "own", "My brother earns a substantial salary. ".repeat(15)), false, "more than 60 words is not one sentence");
 });
 
 // ---- coming back: reviews ----

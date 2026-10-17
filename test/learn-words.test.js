@@ -58,14 +58,14 @@ test("right on 2 different days makes a word learned", () => {
 });
 
 test("right answers in games where you only choose or arrange do not make a word learned", () => {
-  const choosing = ["pick", "match", "spot", "build", "own"];
+  const choosing = ["pick", "match", "spot", "build"];
   for (const game of choosing) assert.ok(!COUNTING_GAMES.includes(game), game + " should not count");
-  const answers = [right(1, "pick"), right(2, "match"), right(3, "spot"), right(4, "build"), right(5, "own")];
+  const answers = [right(1, "pick"), right(2, "match"), right(3, "spot"), right(4, "build")];
   assert.deepStrictEqual(wordStatus(answers), { status: "learning", correctDays: 0 });
 });
 
-test("the games that count are the ones where you type: gap, recall, rewrite", () => {
-  assert.deepStrictEqual(COUNTING_GAMES, ["gap", "recall", "rewrite"]);
+test("the games that count are the ones where you type: gap, recall, rewrite, own sentence", () => {
+  assert.deepStrictEqual(COUNTING_GAMES, ["gap", "recall", "rewrite", "own"]);
   assert.deepStrictEqual(wordStatus([right(1, "gap"), right(2, "rewrite")]), { status: "learned", correctDays: 2 });
 });
 
