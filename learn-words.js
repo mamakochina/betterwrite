@@ -16,7 +16,7 @@
 // A learned word comes back for a quick review after REVIEW_AFTER_DAYS, so it stays with me.
 // Only learned words get the blue underline in my writing and go into my word bank.
 const { dayOf } = require("./ladder");
-const { findPhrase } = require("./word-bank");
+const { findPhrase, phraseSpans } = require("./word-bank");
 const { findWeakWords } = require("./public/upgrade-hints");
 
 const LEARNED_DAYS = 2; // right answers (in a game that counts) on this many different days make a word learned
@@ -156,6 +156,27 @@ function ownIsRight(item, text) {
   return wordCount(text) >= OWN_MIN_WORDS && wordCount(text) <= OWN_MAX_WORDS && findPhrase(item.c1, text) !== null && !sameText(text, item.example);
 }
 
+// "Build the sentence": there can be more than one good order ("The new results demonstrate
+// that ..." and "The results demonstrate that the new ..." are both fine), and code cannot judge
+// grammar. The game is about which words go WITH the C1 word, so an order is right when it is
+// the example's order, or when the C1 word keeps the same word before it and the same word
+// after it as in the example.
+function buildIsRight(item, answer) {
+  if (sameText(answer, item.example)) return true;
+  const tokens = (s) => String(s).toLowerCase().replace(/[‘’]/g, "'").match(/[a-z0-9]+(?:['-][a-z0-9]+)*/g) || [];
+  const spans = phraseSpans(item.c1, item.example);
+  if (spans.length === 0) return false;
+  const before = tokens(item.example.slice(0, spans[0].start));
+  const phrase = tokens(item.example.slice(spans[0].start, spans[spans.length - 1].end));
+  const after = tokens(item.example.slice(spans[spans.length - 1].end));
+  const built = tokens(answer);
+  if (built.length !== before.length + phrase.length + after.length) return false;
+  const at = built.findIndex((_, i) => phrase.every((p, k) => built[i + k] === p));
+  if (at === -1) return false;
+  const sameWord = (a, b) => a === b; // both undefined = nothing there (start or end of sentence)
+  return sameWord(built[at - 1], before[before.length - 1]) && sameWord(built[at + phrase.length], after[0]);
+}
+
 // Is this answer right? The server checks, so the browser cannot just say "I was right".
 // pick, gap, recall: the answer is the C1 word. match: the meaning. spot: the place (a number)
 // of the tapped word in the weak sentence, which must be inside the weak word. build: the words
@@ -165,7 +186,7 @@ function checkAnswer(item, game, answer) {
   if (!GAMES.includes(game)) throw new Error("Unknown game: " + game);
   if (typeof answer !== "string") return false;
   if (game === "match") return sameText(answer, item.meaning);
-  if (game === "build") return sameText(answer, item.example);
+  if (game === "build") return buildIsRight(item, answer);
   if (game === "rewrite") return rewriteIsRight(item, answer);
   if (game === "own") return ownIsRight(item, answer);
   if (game === "spot") {

@@ -101,6 +101,15 @@ test("build: the words must come in the order of the example", () => {
   assert.strictEqual(checkAnswer(REAL, "build", "The company reported a increase substantial in profits."), false);
 });
 
+test("build: another good order is right when the C1 word keeps its neighbours", () => {
+  const item = { ...REAL, c1: "demonstrate", example: "The results demonstrate that the new method works well." };
+  assert.strictEqual(checkAnswer(item, "build", "the new results demonstrate that the method works well"), true);
+  assert.strictEqual(checkAnswer(item, "build", "The results demonstrate that the new method works well."), true);
+  // the C1 word has other neighbours, or the words are not the same
+  assert.strictEqual(checkAnswer(item, "build", "that the results demonstrate the new method works well"), false);
+  assert.strictEqual(checkAnswer(item, "build", "The results demonstrate that the method works well."), false);
+});
+
 test("rewrite: the whole sentence with the C1 word and without the weak word", () => {
   assert.strictEqual(checkAnswer(REAL, "rewrite", "The company reported a substantial increase in profits."), true);
   assert.strictEqual(checkAnswer(REAL, "rewrite", "This year the firm announced a substantial rise in its profits."), true, "my own words are fine");
