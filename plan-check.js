@@ -17,6 +17,7 @@ const { getProfile } = require("./profile");
 const { logUsage } = require("./usage-log");
 const { languageRules } = require("./reader-level");
 const { plainWords } = require("./plain-words");
+const { currentUserId } = require("./people");
 
 const STATUSES = ["done", "thin", "missing"];
 const MIN_PLAN_WORDS = 30; // fewer words: too early to check a plan (no call)
@@ -148,7 +149,7 @@ function savePlanCheck(userId, text, result, date = new Date().toISOString()) {
 
 // Checks my draft against the plan: { steps, words, reused }.
 // No call for too short or too long text, or for the same text as my last plan check.
-async function checkPlan(text, askModel, userId = 1) {
+async function checkPlan(text, askModel, userId = currentUserId()) {
   if (typeof text !== "string") throw new AnalysisError("Send your writing as text.", 400);
   const words = countWords(text);
   if (words < MIN_PLAN_WORDS) throw new AnalysisError("Write a few sentences first (at least " + MIN_PLAN_WORDS + " words), then check your plan.", 400);

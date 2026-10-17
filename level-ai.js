@@ -15,6 +15,7 @@ const { buildPlacementSystemPrompt, buildPlacementSchema, buildLevelSystemPrompt
 const { validatePlacement, tidyPlacement, validateLevelCheck, tidyLevelCheck } = require("./level-validate");
 const { getProfile } = require("./profile"); // my target level sets the English of the answer
 const { logUsage } = require("./usage-log");
+const { currentUserId } = require("./people");
 
 // Safety and cost caps only. The real word limits are in the curriculum and only give a quiet note.
 const MAX_PLACEMENT_WORDS = 400;
@@ -120,7 +121,7 @@ function rejectIf(problems, logCall, log) {
 // Returns { result, wordNote, costUsd }. result: { skills: [{ id, shown, evidence, reason }],
 // band, band_reason, mistakes, summary }. Which skills count as passes is decided by placement.js.
 async function checkPlacement(input, createMessage = callTheApi) {
-  const { curriculum, topic, text, userId = 1, purpose = "placement_check" } = input;
+  const { curriculum, topic, text, userId = currentUserId(), purpose = "placement_check" } = input;
   checkLength(text, MAX_PLACEMENT_WORDS, "the placement paragraph");
 
   const system = buildPlacementSystemPrompt(curriculum, getProfile(userId));
@@ -142,7 +143,7 @@ async function checkPlacement(input, createMessage = callTheApi) {
 // Returns { result, wordNote, costUsd }. result: { band, band_reason, evidence: [{ quote, point,
 // kind }], missing, summary }.
 async function checkLevel(input, createMessage = callTheApi) {
-  const { curriculum, question, text, userId = 1, purpose = "level_check" } = input;
+  const { curriculum, question, text, userId = currentUserId(), purpose = "level_check" } = input;
   checkLength(text, MAX_LEVEL_WORDS, "the level check");
 
   const request = buildRequest(buildLevelSystemPrompt(curriculum, getProfile(userId)), LEVEL_SCHEMA, levelTask(curriculum, question), text);

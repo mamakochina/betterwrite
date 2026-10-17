@@ -10,8 +10,8 @@ const { savePracticeEvent } = require("./ledger-store");
 const { PATTERN_IDS } = require("./patterns");
 const { getProfile } = require("./profile"); // my target level sets the English of the hints
 const { logRouteError } = require("./usage-log");
+const { currentUserId } = require("./people");
 
-const USER_ID = 1; // the only user until we add login
 
 function sendJson(response, status, data) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -34,7 +34,7 @@ function readIssue(body) {
   const issue = readIssueFields(body);
   issue.quote = typeof body.quote === "string" ? body.quote.slice(0, 300) : "";
   issue.explanation = typeof body.explanation === "string" ? body.explanation.slice(0, 500) : "";
-  issue.level = getProfile(USER_ID);
+  issue.level = getProfile(currentUserId());
   return issue;
 }
 
@@ -51,22 +51,22 @@ async function answer(body, ai) {
   if (right && typeof right.words === "string" && typeof right.fix === "string") {
     issue.rightWords = { words: right.words.slice(0, 200), fix: right.fix.slice(0, 200) };
   }
-  return getAnswer(ai.askModel, issue, USER_ID);
+  return getAnswer(ai.askModel, issue, currentUserId());
 }
 
 async function ask(body, ai) {
   const issue = readIssue(body);
-  return askCoach(ai.askModel, { issue, question: body.question, earlier: body.earlier, revealed: body.revealed === true }, USER_ID);
+  return askCoach(ai.askModel, { issue, question: body.question, earlier: body.earlier, revealed: body.revealed === true }, currentUserId());
 }
 
 async function attempt(body, ai) {
   const { pattern, sentence, quote, explanation, level } = readIssue(body);
   if (!isText(body.fixId, 64)) throw new GuidedFixError("fixId is missing.", 400);
-  const result = await judgeAttempt(ai.askModel, { pattern, sentence, quote, explanation, attempt: body.attempt, level, userId: USER_ID });
+  const result = await judgeAttempt(ai.askModel, { pattern, sentence, quote, explanation, attempt: body.attempt, level, userId: currentUserId() });
   // The AI only labels the attempt. Code saves it as a practice event, but not after I have
   // seen the right sentence (copied, not proven).
   if (body.revealed !== true) {
-    savePracticeEvent(USER_ID, { pattern, sentence: body.attempt.trim(), outcome: result.outcome, sessionId: body.fixId });
+    savePracticeEvent(currentUserId(), { pattern, sentence: body.attempt.trim(), outcome: result.outcome, sessionId: body.fixId });
   }
   return result;
 }
@@ -85,7 +85,7 @@ function handleGuidedFixRoute(request, response, urlPath, readBody, ai) {
       if (typeof body !== "object" || body === null) throw new GuidedFixError("Send a JSON object.", 400);
       sendJson(response, 200, await work(body, ai));
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       if (error instanceof GuidedFixError) {
         sendJson(response, error.status, { error: error.message });
       } else if (error instanceof SyntaxError) {

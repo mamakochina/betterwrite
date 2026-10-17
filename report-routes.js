@@ -25,8 +25,8 @@ const { getAttempts } = require("./task-store");
 const { GAME_LIST } = require("./learn-words");
 const { logUsage, logRouteError, countUsageKindSince, MAX_REPORTS_PER_DAY, MAX_TEXT } = require("./usage-log");
 const { startOfToday } = require("./log-routes");
+const { currentUserId } = require("./people");
 
-const USER_ID = 1; // the only user until we add login
 const WHERE = ["feedback", "c1_change", "hint", "free_write_issue", "free_write_hint", "learn_game", "learn_page"];
 const LEARN_WHERE = ["learn_game", "learn_page"];
 const VOTES = ["helpful", "not_helpful"];
@@ -69,7 +69,7 @@ function readVote(body, where) {
 
 // The newest saved try of a task: { last, tryNumber }. Throws 400 for an unknown task.
 function newestTry(taskId) {
-  const tries = typeof taskId === "string" ? getAttempts(USER_ID).filter((a) => a.taskId === taskId) : [];
+  const tries = typeof taskId === "string" ? getAttempts(currentUserId()).filter((a) => a.taskId === taskId) : [];
   if (tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
   return { last: tries[tries.length - 1], tryNumber: tries.length };
 }
@@ -175,11 +175,11 @@ function saveReport(body, curriculum) {
       ? freeWriteContext(body, where)
       : todayContext(body, where, curriculum);
 
-  if (countUsageKindSince(USER_ID, "report", startOfToday()) >= MAX_REPORTS_PER_DAY) {
+  if (countUsageKindSince(currentUserId(), "report", startOfToday()) >= MAX_REPORTS_PER_DAY) {
     throw new AnalysisError("You have sent a lot of votes today. Please try again tomorrow.", 429);
   }
   const { skillId, taskId, ...details } = context;
-  logUsage(USER_ID, "report", where, { skillId, taskId, ...vote, ...details });
+  logUsage(currentUserId(), "report", where, { skillId, taskId, ...vote, ...details });
   return { saved: true };
 }
 
@@ -200,7 +200,7 @@ function handleReportRoute(request, response, urlPath, readBody, content) {
       if (typeof body !== "object" || body === null || Array.isArray(body)) throw new AnalysisError("Send a JSON object.", 400);
       sendJson(response, 200, saveReport(body, content.curriculum));
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       if (typeof error.status === "number") {
         sendJson(response, error.status, { error: error.message });
       } else {

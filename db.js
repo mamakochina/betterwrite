@@ -289,9 +289,14 @@ db.exec(`
 `);
 db.exec("CREATE INDEX IF NOT EXISTS usage_log_user_date ON usage_log (user_id, created_at)");
 
-// For now there is only one user: you (user_id = 1).
+// User 1 is you (AYB). More people can be added (a guest, friends): see people.js.
 // "OR IGNORE" means: do nothing if user 1 already exists.
 db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (1)");
+// "name" = what the profile is called. Added to an older database here; user 1 is AYB.
+if (!db.prepare("PRAGMA table_info(users)").all().some((column) => column.name === "name")) {
+  db.exec("ALTER TABLE users ADD COLUMN name TEXT NOT NULL DEFAULT ''");
+}
+db.exec("UPDATE users SET name = 'AYB' WHERE user_id = 1 AND name = ''");
 
 // One-time data fixes that are done: one row each, so none can run twice.
 // The app keeps no user data here (no user_id): a fix is done for the whole database.

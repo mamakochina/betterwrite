@@ -19,8 +19,8 @@ const { checkDailyLimit } = require("./cost-guard");
 const { squash } = require("./validate");
 const { logUsage, logRouteError } = require("./usage-log");
 const { summarisePlacement, summariseLevelCheck } = require("./check-summary");
+const { currentUserId } = require("./people");
 
-const USER_ID = 1; // the only user until we add login
 
 function sendJson(response, status, data) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -29,7 +29,7 @@ function sendJson(response, status, data) {
 
 // Placement is only for a fresh start: once, before any task was checked.
 function checkPlacementOpen() {
-  if (!canTakePlacement(getPlacement(USER_ID), getAttempts(USER_ID))) {
+  if (!canTakePlacement(getPlacement(currentUserId()), getAttempts(currentUserId()))) {
     throw new AnalysisError("The placement check is only for a fresh start, and you have already started.", 409);
   }
 }
@@ -38,53 +38,53 @@ function checkPlacementOpen() {
 async function placementCheck(body, curriculum, ai) {
   checkPlacementOpen();
   if (!curriculum.placement.topics.includes(body.topic)) throw new AnalysisError("Choose one of the three topics.", 400);
-  checkDailyLimit(USER_ID);
+  checkDailyLimit(currentUserId());
 
   // The AI judges; checkPlacement() refuses empty or far too long text without calling it.
   const started = Date.now();
-  const checked = await ai.checkPlacement({ curriculum, topic: body.topic, text: body.text, userId: USER_ID });
+  const checked = await ai.checkPlacement({ curriculum, topic: body.topic, text: body.text, userId: currentUserId() });
   const ms = Date.now() - started;
 
   // Saved in this order: the placement row first, so a second request can never add passes again.
   const id = crypto.randomUUID();
   const date = new Date().toISOString();
-  savePlacement(USER_ID, { status: "done", topic: body.topic, text: body.text, result: checked.result, date });
+  savePlacement(currentUserId(), { status: "done", topic: body.topic, text: body.text, result: checked.result, date });
   for (const attempt of placementAttempts(curriculum, checked.result, { taskId: id, topic: body.topic, text: body.text, date })) {
-    saveAttempt(USER_ID, attempt);
+    saveAttempt(currentUserId(), attempt);
   }
-  logUsage(USER_ID, "check", "placement", summarisePlacement({
+  logUsage(currentUserId(), "check", "placement", summarisePlacement({
     result: checked.result,
     skillsFound: shownSkills(curriculum, checked.result).length,
     text: body.text,
     ms,
   }));
   try {
-    saveFreeWritingMistakes(USER_ID, "placement-" + id, checked.result.mistakes);
+    saveFreeWritingMistakes(currentUserId(), "placement-" + id, checked.result.mistakes);
   } catch (error) {
     // The placement worked and is saved, so still show it even if the ledger failed.
     console.error("Could not save ledger events for the placement:", error);
   }
-  return { ...placementPage(curriculum, getPlacement(USER_ID), getAttempts(USER_ID)), wordNote: checked.wordNote };
+  return { ...placementPage(curriculum, getPlacement(currentUserId()), getAttempts(currentUserId())), wordNote: checked.wordNote };
 }
 
 // POST /api/placement/skip {} -> the placement page (status "skipped").
 function placementSkip(body, curriculum) {
   checkPlacementOpen();
-  savePlacement(USER_ID, { status: "skipped" });
-  return placementPage(curriculum, getPlacement(USER_ID), getAttempts(USER_ID));
+  savePlacement(currentUserId(), { status: "skipped" });
+  return placementPage(curriculum, getPlacement(currentUserId()), getAttempts(currentUserId()));
 }
 
 // The level check page: the question for a new check, its task text and limits, whether the
 // ladder is done (then the Today page offers the check too), and my newest check, or null.
 function levelPage(curriculum) {
-  const checks = getLevelChecks(USER_ID);
+  const checks = getLevelChecks(currentUserId());
   const question = nextQuestion(curriculum.levelCheck.questions, checks);
   const last = checks[checks.length - 1];
   return {
     question,
     task: levelTask(curriculum, question),
     words: curriculum.levelCheck.words,
-    ladderDone: getLadder(curriculum.skills, getAttempts(USER_ID)).ladderDone,
+    ladderDone: getLadder(curriculum.skills, getAttempts(currentUserId())).ladderDone,
     last: last ? { question: last.question, band: last.band, date: last.date } : null,
   };
 }
@@ -95,20 +95,20 @@ async function levelCheck(body, curriculum, ai) {
 
   // Same text as my newest check (spaces and line breaks aside): show that result again.
   // No AI call, and nothing new is saved.
-  const checks = getLevelChecks(USER_ID);
+  const checks = getLevelChecks(currentUserId());
   const last = checks[checks.length - 1];
   if (last && typeof body.text === "string" && squash(body.text) === squash(last.text)) {
-    logUsage(USER_ID, "action", "reused", { where: "level_check" });
+    logUsage(currentUserId(), "action", "reused", { where: "level_check" });
     return { question: last.question, text: last.text, result: last.result, wordNote: null, reused: true };
   }
 
-  checkDailyLimit(USER_ID);
+  checkDailyLimit(currentUserId());
   // The AI judges; checkLevel() refuses empty or far too long text without calling it.
   const started = Date.now();
-  const checked = await ai.checkLevel({ curriculum, question: body.question, text: body.text, userId: USER_ID });
+  const checked = await ai.checkLevel({ curriculum, question: body.question, text: body.text, userId: currentUserId() });
   const ms = Date.now() - started;
-  saveLevelCheck(USER_ID, { question: body.question, text: body.text, result: checked.result });
-  logUsage(USER_ID, "check", "level_check", summariseLevelCheck({ result: checked.result, text: body.text, ms }));
+  saveLevelCheck(currentUserId(), { question: body.question, text: body.text, result: checked.result });
+  logUsage(currentUserId(), "check", "level_check", summariseLevelCheck({ result: checked.result, text: body.text, ms }));
   return { question: body.question, text: body.text, result: checked.result, wordNote: checked.wordNote };
 }
 
@@ -119,7 +119,7 @@ const POST_ROUTES = {
 };
 
 const GET_ROUTES = {
-  "/api/placement": (curriculum) => placementPage(curriculum, getPlacement(USER_ID), getAttempts(USER_ID)),
+  "/api/placement": (curriculum) => placementPage(curriculum, getPlacement(currentUserId()), getAttempts(currentUserId())),
   "/api/level-check": levelPage,
 };
 
@@ -142,7 +142,7 @@ function handleLevelRoute(request, response, urlPath, readBody, content, ai) {
       if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
       sendJson(response, 200, await POST_ROUTES[urlPath](body, curriculum, ai));
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       if (error instanceof SyntaxError) {
         sendJson(response, 400, { error: "That request was not valid JSON." });
       } else if (typeof error.status === "number") {

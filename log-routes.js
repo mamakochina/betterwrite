@@ -6,8 +6,8 @@
 // sent to the AI, and a bad request is a 400, never a server error.
 const { AnalysisError } = require("./analyze");
 const { logUsage, countUsageSince, MAX_BROWSER_ERRORS_PER_DAY } = require("./usage-log");
+const { currentUserId } = require("./people");
 
-const USER_ID = 1; // the only user until we add login
 const MAX_MESSAGE = 300;
 const MAX_PAGE = 100;
 
@@ -25,8 +25,8 @@ function startOfToday(now = new Date()) {
 
 // Saves the error unless today's limit is reached. Returns true when it was saved.
 function saveBrowserError(body) {
-  if (countUsageSince(USER_ID, "error", "browser", startOfToday()) >= MAX_BROWSER_ERRORS_PER_DAY) return false;
-  logUsage(USER_ID, "error", "browser", {
+  if (countUsageSince(currentUserId(), "error", "browser", startOfToday()) >= MAX_BROWSER_ERRORS_PER_DAY) return false;
+  logUsage(currentUserId(), "error", "browser", {
     message: body.message.slice(0, MAX_MESSAGE),
     page: typeof body.page === "string" ? body.page.slice(0, MAX_PAGE) : "",
     line: Number.isFinite(body.line) ? Math.floor(body.line) : null,

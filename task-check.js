@@ -14,6 +14,7 @@ const { validateTaskCheck, tidyTaskCheck } = require("./task-validate");
 const { findSmallThings } = require("./small-things");
 const { getProfile } = require("./profile");
 const { logUsage } = require("./usage-log");
+const { currentUserId } = require("./people");
 
 // A safety and cost cap only. The real word limits are per stage and only give a quiet note.
 const MAX_TASK_WORDS = 600;
@@ -58,7 +59,7 @@ function buildRequest(curriculum, skill, taskText, text, phrases = [], level) {
 //   "met", and no small thing blocks
 // - wordNote: a quiet note when the length is outside the stage's limits, otherwise null
 async function checkTask(input, createMessage = callTheApi) {
-  const { curriculum, skill, topic, text, phrases = [], userId = 1, purpose = "task_check" } = input;
+  const { curriculum, skill, topic, text, phrases = [], userId = currentUserId(), purpose = "task_check" } = input;
   const level = input.level || getProfile(userId);
 
   // Never call the AI for empty text (cost guard).

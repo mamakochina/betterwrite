@@ -3,8 +3,8 @@
 const { AnalysisError } = require("./analyze");
 const { getWarmup, submitWarmup } = require("./warmup-store");
 const { logRouteError } = require("./usage-log");
+const { currentUserId } = require("./people");
 
-const USER_ID = 1; // the only user until we add login
 const MAX_BODY_BYTES = 20 * 1024;
 
 function sendJson(response, status, data) {
@@ -36,13 +36,13 @@ function handleWarmup(request, response, urlPath, ai, now = () => new Date()) {
   (async () => {
     try {
       if (isGet) {
-        sendJson(response, 200, await getWarmup(USER_ID, ai, now()));
+        sendJson(response, 200, await getWarmup(currentUserId(), ai, now()));
       } else {
         const body = JSON.parse(await readBody(request));
-        sendJson(response, 200, await submitWarmup(USER_ID, body.id, body.answers, ai, now()));
+        sendJson(response, 200, await submitWarmup(currentUserId(), body.id, body.answers, ai, now()));
       }
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       if (error instanceof AnalysisError) {
         sendJson(response, error.status, { error: error.message });
       } else if (error instanceof SyntaxError) {

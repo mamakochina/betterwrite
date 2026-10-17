@@ -8,6 +8,7 @@ const { PATTERNS } = require("./patterns");
 const { languageRules } = require("./reader-level");
 const { logUsage } = require("./usage-log");
 const { plainWords } = require("./plain-words");
+const { currentUserId } = require("./people");
 
 // The four rungs, in order. The user sees one at a time.
 const RUNGS = ["locate", "category", "example", "frame"];
@@ -128,7 +129,7 @@ function checkRung(rung) {
 // then gives up. Shared by the free-write guided fix and the Today page (task-hint.js).
 // request = { system, user, sentences, rung, purpose, userId?, skillId? } (userId and skillId are
 // only for the problem log).
-async function askForSafeHint(askModel, { system, user, sentences, rung, purpose, userId = 1, skillId }) {
+async function askForSafeHint(askModel, { system, user, sentences, rung, purpose, userId = currentUserId(), skillId }) {
   checkRung(rung);
   for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
     const answer = await askModel({ system, user, schema: HINT_SCHEMA, purpose });
@@ -192,7 +193,7 @@ const MAX_ATTEMPT_CHARS = 500;
 // Judges the attempt. Returns { outcome, feedback }. The AI labels; code saves and counts.
 // quote and explanation = the words and the note of the issue, so the judge checks THIS problem
 // (with the type alone, "other" let it praise any change). level = the English of the feedback.
-async function judgeAttempt(askModel, { pattern, sentence, attempt, quote = "", explanation = "", level, userId = 1 }) {
+async function judgeAttempt(askModel, { pattern, sentence, attempt, quote = "", explanation = "", level, userId = currentUserId() }) {
   if (typeof attempt !== "string" || attempt.trim() === "") {
     throw new GuidedFixError("Write your sentence first.", 400);
   }
@@ -259,7 +260,7 @@ function answerProblems(answer, sentence) {
 // rightWords = { words, fix } from the same check's mistakes list, when it has one for this
 // sentence: the answer then uses those right words, so it agrees with My ledger.
 // Returns { fixed_sentence, why }.
-async function getAnswer(askModel, issue, userId = 1) {
+async function getAnswer(askModel, issue, userId = currentUserId()) {
   const right = issue.rightWords;
   const user =
     issueLines(issue) +
@@ -306,7 +307,7 @@ const COACH_SCHEMA = {
 // issue = { pattern, quote, sentence, explanation, level? }; question = my question;
 // earlier = [{ question, answer }] asked before about this issue; revealed = I have seen the
 // right sentence. Returns { answer }.
-async function askCoach(askModel, { issue, question, earlier = [], revealed = false }, userId = 1) {
+async function askCoach(askModel, { issue, question, earlier = [], revealed = false }, userId = currentUserId()) {
   if (typeof question !== "string" || question.trim() === "") throw new GuidedFixError("Write your question first.", 400);
   if (question.length > MAX_QUESTION_CHARS) {
     throw new GuidedFixError("Keep your question under " + MAX_QUESTION_CHARS + " characters.", 400);

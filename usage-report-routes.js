@@ -7,8 +7,8 @@
 const { AnalysisError } = require("./analyze");
 const { buildReport, reportToMarkdown, namesFromCurriculum, sinceFor } = require("./usage-report");
 const { listUsage, logRouteError } = require("./usage-log");
+const { currentUserId } = require("./people");
 
-const USER_ID = 1; // the only user until we add login
 const DEFAULT_DAYS = 30;
 const MAX_DAYS = 3650;
 
@@ -35,7 +35,7 @@ function handleUsageReportRoute(request, response, urlPath, content) {
     const days = readDays(query.get("days"));
     const now = new Date();
     const since = sinceFor(days, now);
-    const rows = listUsage(USER_ID, since || "0000-01-01T00:00:00.000Z");
+    const rows = listUsage(currentUserId(), since || "0000-01-01T00:00:00.000Z");
     const report = buildReport(rows, { since, now, names: namesFromCurriculum(content.curriculum) });
     report.days = days;
 
@@ -53,7 +53,7 @@ function handleUsageReportRoute(request, response, urlPath, content) {
   } catch (error) {
     const status = typeof error.status === "number" ? error.status : 500;
     if (status >= 500) console.error("Could not build the problem log report:", error);
-    logRouteError(USER_ID, urlPath, error);
+    logRouteError(currentUserId(), urlPath, error);
     response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
     response.end(JSON.stringify({ error: status === 400 ? error.message : "Could not load the problem log. Check the server window." }));
   }

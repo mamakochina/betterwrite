@@ -14,6 +14,7 @@ const { checkIdeas, IDEA_COUNT, MAX_QUESTION_WORDS, MAX_IDEA_WORDS, MAX_SKILL_TI
 const { getProfile } = require("./profile");
 const { logUsage } = require("./usage-log");
 const { languageRules } = require("./reader-level");
+const { currentUserId } = require("./people");
 
 // The system prompt. It lists every skill (id, title and when to use it), so it is the same
 // for every topic. level = my target level (or my profile): the English it is written in.
@@ -76,7 +77,7 @@ function saveIdeas(userId, topic, ideas, date = new Date().toISOString()) {
 
 // The question, ideas and skill tips for a topic: { question, angles, skills: { skillId: how } }.
 // skills = the curriculum's skills. Only a topic never asked for before calls the AI.
-async function ideasForTopic(topic, askModel, skills, userId = 1) {
+async function ideasForTopic(topic, askModel, skills, userId = currentUserId()) {
   const saved = getSavedIdeas(userId, topic);
   if (saved) return saved;
 

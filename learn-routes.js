@@ -18,8 +18,8 @@ const { judgeOwnSentence } = require("./learn-sentence");
 const { getProfile } = require("./profile"); // my target level sets the English of the reason
 const { checkDailyLimit } = require("./cost-guard");
 const { logUsage, logRouteError } = require("./usage-log");
+const { currentUserId } = require("./people");
 
-const USER_ID = 1; // the only user until we add login
 
 function sendJson(response, status, data) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -62,7 +62,7 @@ function gamesView() {
 // GET /api/learn
 function page(content) {
   const items = content.upgradeWords.items;
-  const answers = getAnswers(USER_ID);
+  const answers = getAnswers(currentUserId());
   const status = (item) => wordStatus(answers[item.id]);
   const count = (name) => items.filter((item) => status(item).status === name).length;
   return {
@@ -94,20 +94,20 @@ async function answer(body, content, ai) {
   if (!item) throw new AnalysisError("That word is not in the list. Reload the page.", 400);
   if (!GAMES.includes(body.game)) throw new AnalysisError("Unknown game.", 400);
   const practice = body.practice === true;
-  const before = wordStatus(getAnswers(USER_ID)[item.id]);
+  const before = wordStatus(getAnswers(currentUserId())[item.id]);
   let correct = checkAnswer(item, body.game, body.answer);
   let judgement = null;
   if (body.game === "own" && correct) {
-    checkDailyLimit(USER_ID);
-    judgement = await judgeOwnSentence(ai.askModel, { item, text: body.answer, level: getProfile(USER_ID), userId: USER_ID, wordId: item.id });
+    checkDailyLimit(currentUserId());
+    judgement = await judgeOwnSentence(ai.askModel, { item, text: body.answer, level: getProfile(currentUserId()), userId: currentUserId(), wordId: item.id });
     correct = judgement.verdict === "correct";
-    logUsage(USER_ID, "action", "learn_sentence_checked", { wordId: item.id, verdict: judgement.verdict });
+    logUsage(currentUserId(), "action", "learn_sentence_checked", { wordId: item.id, verdict: judgement.verdict });
   }
-  if (!practice) saveAnswer(USER_ID, item.id, body.game, correct);
-  const after = wordStatus(getAnswers(USER_ID)[item.id]);
+  if (!practice) saveAnswer(currentUserId(), item.id, body.game, correct);
+  const after = wordStatus(getAnswers(currentUserId())[item.id]);
   const justLearned = before.status !== "learned" && after.status === "learned";
   if (justLearned) {
-    savePhrase(USER_ID, { phrase: item.c1, meaning: item.meaning, example: item.example, source: "learn", upgradeFrom: item.weak[0] });
+    savePhrase(currentUserId(), { phrase: item.c1, meaning: item.meaning, example: item.example, source: "learn", upgradeFrom: item.weak[0] });
   }
   const writesSentence = body.game === "rewrite" || body.game === "own";
   const notes = writesSentence && typeof body.answer === "string" ? findSmallThings(body.answer).map((t) => t.howToFix) : [];
@@ -129,7 +129,7 @@ async function answer(body, content, ai) {
 
 // GET /api/learn/learned
 function learned(content) {
-  return { upgrades: learnedUpgrades(content.upgradeWords.items, getAnswers(USER_ID)) };
+  return { upgrades: learnedUpgrades(content.upgradeWords.items, getAnswers(currentUserId())) };
 }
 
 // Returns true if the request was for one of our routes (and has been answered).
@@ -149,7 +149,7 @@ function handleLearnRoute(request, response, urlPath, readBody, content, ai) {
       if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
       sendJson(response, 200, await answer(body, content, ai));
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       if (error instanceof SyntaxError) {
         sendJson(response, 400, { error: "That request was not valid JSON." });
       } else if (typeof error.status === "number") {

@@ -8,7 +8,7 @@
   const el = (id) => document.getElementById(id);
   // The topic I picked today stays after a reload (this browser only). A new day starts
   // with the new topic of the day.
-  const TOPIC_KEY = "betterwrite-freewrite-topic";
+  const TOPIC_KEY = "betterwrite-freewrite-topic" + (window.profileKeySuffix ? window.profileKeySuffix() : "");
   let topic = null;
 
   function make(tag, className, text) {

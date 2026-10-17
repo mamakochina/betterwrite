@@ -36,8 +36,8 @@ const { findPhraseUses, todayWords } = require("./word-bank");
 const { logUsage, logRouteError } = require("./usage-log");
 const { summariseTaskCheck } = require("./check-summary");
 const { getBank, savePhraseUses, getOwnTopicWords } = require("./word-bank-store");
+const { currentUserId } = require("./people");
 
-const USER_ID = 1; // the only user until we add login
 
 function sendJson(response, status, data) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -76,10 +76,10 @@ function changeTopic(body, curriculum) {
     if (own.error) throw new AnalysisError(own.error, 400);
     topic = own.topic;
   } else {
-    topic = nextTopic(skill, getAttempts(USER_ID), typeof body.current === "string" ? body.current : null);
+    topic = nextTopic(skill, getAttempts(currentUserId()), typeof body.current === "string" ? body.current : null);
   }
   const own = body.own !== undefined;
-  logUsage(USER_ID, "action", "topic_changed", { skillId: skill.id, where: "today", how: own ? "own" : "swap", topic: own ? topic : undefined });
+  logUsage(currentUserId(), "action", "topic_changed", { skillId: skill.id, where: "today", how: own ? "own" : "swap", topic: own ? topic : undefined });
   return { topic, taskText: fillTask(skill, topic) };
 }
 
@@ -87,20 +87,20 @@ function changeTopic(body, curriculum) {
 // useful language, the core word bank, the words for this topic, my saved phrases and the
 // word upgrades the checks gave me.
 function suggestedPhrases(content, skill, topic, attempts) {
-  const topicWords = builtInWords(content.topicWords, topic) || getOwnTopicWords(USER_ID, topic) || [];
+  const topicWords = builtInWords(content.topicWords, topic) || getOwnTopicWords(currentUserId(), topic) || [];
   const upgrades = attempts.flatMap((a) => (a.result && Array.isArray(a.result.word_upgrade) ? a.result.word_upgrade : []));
   return [
     ...skill.usefulLanguage,
     ...content.coreWords.items.map((i) => i.phrase),
     ...topicWords.map((w) => w.phrase),
-    ...getBank(USER_ID).map((e) => e.phrase),
+    ...getBank(currentUserId()).map((e) => e.phrase),
     ...upgrades.map((u) => u.to),
   ].filter((p) => typeof p === "string");
 }
 
 // The answer to a check, from the tries saved so far. lastResult/lastPassed = the newest try.
 function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, extra = {}) {
-  const after = getAttempts(USER_ID);
+  const after = getAttempts(currentUserId());
   const state = getLadder(curriculum.skills, after).skills.find((s) => s.id === skill.id);
   const task = taskState(after, taskId);
   return {
@@ -134,7 +134,7 @@ function taskKind(curriculum, attempts, skillId, taskId, practice) {
 // practice: true = a new task for a passed skill I picked from the ladder.
 async function check(body, curriculum, ai, content) {
   const skill = findSkill(curriculum, body.skillId);
-  const attempts = getAttempts(USER_ID);
+  const attempts = getAttempts(currentUserId());
   let taskId = body.taskId;
   let topic;
 
@@ -168,7 +168,7 @@ async function check(body, curriculum, ai, content) {
     // again. No AI call, and no try is used.
     const last = tries[tries.length - 1];
     if (typeof body.text === "string" && last.result && squash(body.text) === squash(last.text)) {
-      logUsage(USER_ID, "action", "reused", { skillId: skill.id, taskId, where: "task" });
+      logUsage(currentUserId(), "action", "reused", { skillId: skill.id, taskId, where: "task" });
       return checkAnswer(curriculum, skill, taskId, last.text, last.result, last.passed, { reused: true });
     }
   }
@@ -176,30 +176,30 @@ async function check(body, curriculum, ai, content) {
   // A pass needs my own writing: a near-copy of a C1 version I have been shown is never
   // checked (coach-copy.js). Refused before any AI call or save, so no try is used.
   if (typeof body.text === "string" && copyCheck(attempts, body.text, suggestedPhrases(content, skill, topic, attempts)).copy) {
-    logUsage(USER_ID, "action", "copy_refused", { skillId: skill.id, taskId: body.taskId });
+    logUsage(currentUserId(), "action", "copy_refused", { skillId: skill.id, taskId: body.taskId });
     throw new AnalysisError("That is the coach's C1 version. Write it in your own words.", 409);
   }
 
-  checkDailyLimit(USER_ID);
+  checkDailyLimit(currentUserId());
 
   // My saved phrases in the text (code finds them; the check says if each is used correctly).
-  const found = typeof body.text === "string" ? findPhraseUses(getBank(USER_ID), body.text) : [];
+  const found = typeof body.text === "string" ? findPhraseUses(getBank(currentUserId()), body.text) : [];
 
   // The AI judges; checkTask() refuses empty or too long text without calling it.
   const kind = taskKind(curriculum, attempts, skill.id, taskId, body.practice);
   const tryNumber = attempts.filter((a) => a.taskId === taskId).length + 1;
   const started = Date.now();
-  const checked = await ai.checkTask({ curriculum, skill, topic, text: body.text, phrases: found.map((f) => f.phrase), userId: USER_ID });
+  const checked = await ai.checkTask({ curriculum, skill, topic, text: body.text, phrases: found.map((f) => f.phrase), userId: currentUserId() });
   const ms = Date.now() - started;
-  saveAttempt(USER_ID, { taskId, skillId: skill.id, topic, text: body.text, passed: checked.passed, result: checked.result });
-  logUsage(USER_ID, "check", "task", {
+  saveAttempt(currentUserId(), { taskId, skillId: skill.id, topic, text: body.text, passed: checked.passed, result: checked.result });
+  logUsage(currentUserId(), "check", "task", {
     skillId: skill.id,
     taskId,
     ...summariseTaskCheck({ result: checked.result, text: body.text, passed: checked.passed, tryNumber, kind, ms }),
   });
-  if (body.practice === true && body.taskId == null) savePractice(USER_ID, taskId);
+  if (body.practice === true && body.taskId == null) savePractice(currentUserId(), taskId);
   try {
-    saveTaskEvents(USER_ID, taskId, checked.result);
+    saveTaskEvents(currentUserId(), taskId, checked.result);
   } catch (error) {
     // The check worked and the try is saved, so still show it even if the ledger failed.
     console.error("Could not save ledger events for the task:", error);
@@ -223,13 +223,13 @@ function saveFoundPhrases(taskId, found, result) {
     const use = judged.find((u) => u.phrase === f.phrase);
     if (use && use.use !== "not_used") uses.push({ phraseId: f.id, sentence: f.sentence, correct: use.use === "correct" });
   }
-  savePhraseUses(USER_ID, taskId, "task", uses);
+  savePhraseUses(currentUserId(), taskId, "task", uses);
 }
 
 // POST /api/today/hint { taskId, rung } -> { rung, hint, lastRung, itemId }
 // The hint is always about the newest try of the task, and about its first "not yet" item.
 async function hint(body, curriculum, ai) {
-  const attempts = getAttempts(USER_ID);
+  const attempts = getAttempts(currentUserId());
   const tries = attempts.filter((a) => a.taskId === body.taskId);
   if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
   const state = taskState(attempts, body.taskId);
@@ -244,11 +244,11 @@ async function hint(body, curriculum, ai) {
 
   const verdict = last.result.verdicts.find((v) => v.id === itemId);
   const point = itemId === ACCURACY_ID ? curriculum.accuracy : skill.checklist.find((i) => i.id === itemId).text;
-  const item = { skillTitle: skill.title, point, evidence: verdict.evidence, reason: verdict.reason, writing: last.text, topic: last.topic, level: getProfile(USER_ID), userId: USER_ID, skillId: skill.id };
+  const item = { skillTitle: skill.title, point, evidence: verdict.evidence, reason: verdict.reason, writing: last.text, topic: last.topic, level: getProfile(currentUserId()), userId: currentUserId(), skillId: skill.id };
   // The first hint skips "Locate" when the reason already names my words (firstRung()).
   const rung = body.rung === 1 ? firstRung(verdict.reason, last.text) : body.rung;
   const answer = await getTaskHint(ai.askModel, item, rung);
-  logUsage(USER_ID, "action", "hint", { skillId: skill.id, taskId: body.taskId, itemId, rung: answer.rung });
+  logUsage(currentUserId(), "action", "hint", { skillId: skill.id, taskId: body.taskId, itemId, rung: answer.rung });
   return { ...answer, itemId };
 }
 
@@ -258,7 +258,7 @@ async function hint(body, curriculum, ai) {
 // try, this closes the task: no more checks or hints, and it stays not passed. The same skill
 // then comes back as a new task on a new topic. No AI call: the version came with the check.
 function reveal(body) {
-  const attempts = getAttempts(USER_ID);
+  const attempts = getAttempts(currentUserId());
   const tries = attempts.filter((a) => a.taskId === body.taskId);
   if (typeof body.taskId !== "string" || tries.length === 0) {
     throw new AnalysisError("Check your writing first. The C1 version comes after you have tried.", 400);
@@ -269,8 +269,8 @@ function reveal(body) {
   }
   const state = taskState(attempts, body.taskId);
   const closed = !state.passed && !state.usedUp; // a passed or used-up task is already over
-  if (closed) saveReveal(USER_ID, body.taskId);
-  logUsage(USER_ID, "action", "reveal", {
+  if (closed) saveReveal(currentUserId(), body.taskId);
+  logUsage(currentUserId(), "action", "reveal", {
     skillId: last.skillId,
     taskId: body.taskId,
     when: state.passed ? "after_pass" : state.usedUp ? "after_last_try" : "open",
@@ -283,14 +283,14 @@ function reveal(body) {
 // newest try. Practice only: nothing is saved except the cost, and it never changes my progress.
 // It counts toward the daily check limit, like a check.
 async function rewrite(body, curriculum, ai) {
-  const attempts = getAttempts(USER_ID);
+  const attempts = getAttempts(currentUserId());
   const tries = attempts.filter((a) => a.taskId === body.taskId);
   if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
   const last = tries[tries.length - 1];
   if (!hasC1(last.result) || !canSeeC1(taskState(attempts, body.taskId))) {
     throw new AnalysisError("Rewriting comes after you have seen the C1 version.", 409);
   }
-  checkDailyLimit(USER_ID);
+  checkDailyLimit(currentUserId());
   const skill = findSkill(curriculum, last.skillId);
   const c1 = last.result.c1_version;
   const feedback = await getRewriteFeedback(ai.askModel, {
@@ -300,11 +300,11 @@ async function rewrite(body, curriculum, ai) {
     c1Text: c1.text,
     changes: Array.isArray(c1.changes) ? c1.changes : [],
     rewrite: body.text,
-    level: getProfile(USER_ID),
-    userId: USER_ID,
+    level: getProfile(currentUserId()),
+    userId: currentUserId(),
     skillId: skill.id,
   });
-  logUsage(USER_ID, "action", "rewrite_checked", { skillId: skill.id, taskId: body.taskId });
+  logUsage(currentUserId(), "action", "rewrite_checked", { skillId: skill.id, taskId: body.taskId });
   return feedback;
 }
 
@@ -330,14 +330,14 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
       if (isGet) {
         // The page, plus what it needs from my word bank (saved phrases, "try to use").
         // ?skill=<id> = a passed skill I picked from the ladder to practise.
-        const attempts = getAttempts(USER_ID);
+        const attempts = getAttempts(currentUserId());
         const practiceId = new URL(request.url, "http://localhost").searchParams.get("skill");
         if (practiceId !== null) checkPractice(curriculum, attempts, practiceId);
         const page = todayPage(curriculum, attempts, new Date(), practiceId);
         sendJson(response, 200, {
           ...page,
-          words: todayWords(getBank(USER_ID), coreWords, page.skill ? page.skill.id : null),
-          grammarFix: pickGrammarFix(getEvents(USER_ID), LESSONS),
+          words: todayWords(getBank(currentUserId()), coreWords, page.skill ? page.skill.id : null),
+          grammarFix: pickGrammarFix(getEvents(currentUserId()), LESSONS),
         });
         return;
       }
@@ -345,7 +345,7 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
       if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
       sendJson(response, 200, await POST_ROUTES[urlPath](body, curriculum, ai, content));
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       if (error instanceof SyntaxError) {
         sendJson(response, 400, { error: "That request was not valid JSON." });
       } else if (typeof error.status === "number") {

@@ -11,6 +11,7 @@ const { getOwnTopicWords, saveOwnTopicWords } = require("./word-bank-store");
 const { getProfile } = require("./profile");
 const { languageRules } = require("./reader-level");
 const { logUsage } = require("./usage-log");
+const { currentUserId } = require("./people");
 
 const TOPIC_WORDS_SYSTEM = `You help an adult learner who is moving from B2 to C1 in English writing. They are about to write a short text on a topic they chose. Give them ${WORDS_PER_TOPIC} useful C1 words and word partnerships for writing about that topic.
 
@@ -53,7 +54,7 @@ function builtInWords(topicWords, topic) {
 
 // The 6 words for a topic: [{ phrase, meaning }]. Only an own topic that has never been asked
 // for before calls the AI.
-async function wordsForTopic(topicWords, topic, askModel, userId = 1) {
+async function wordsForTopic(topicWords, topic, askModel, userId = currentUserId()) {
   const builtIn = builtInWords(topicWords, topic);
   if (builtIn) return builtIn;
   const saved = getOwnTopicWords(userId, topic);

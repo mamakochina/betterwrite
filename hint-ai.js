@@ -6,6 +6,7 @@ const db = require("./db");
 const { HINT_MODEL } = require("./config");
 const { GuidedFixError } = require("./guided-fix");
 const { parseJsonAnswer, getClient, workOutCost } = require("./analyze");
+const { currentUserId } = require("./people");
 
 const insertCall = db.prepare(`
   INSERT INTO ai_calls (user_id, purpose, model, input_tokens, output_tokens, cost_usd, success)
@@ -13,7 +14,7 @@ const insertCall = db.prepare(`
 `);
 
 // Asks the small model and returns the parsed JSON answer.
-async function askSmallModel({ system, user, schema, purpose }, userId = 1) {
+async function askSmallModel({ system, user, schema, purpose }, userId = currentUserId()) {
   // The shared client (analyze.js) checks the monthly budget and the API key, and has no
   // internet under tests. Its message is passed on as the error type the hint routes know.
   let client;

@@ -5,6 +5,7 @@ const db = require("./db");
 const { TOPIC_MODEL } = require("./config");
 const { PATTERNS } = require("./patterns");
 const { getClient, workOutCost } = require("./analyze");
+const { currentUserId } = require("./people");
 
 const SYSTEM_PROMPT = `You write one short writing topic for an adult English learner.
 The topic must be a plain subject to write about, under 20 words, in one line.
@@ -23,7 +24,7 @@ function targetLine(profile) {
 }
 
 // Returns the AI's topic text (blueprint.js cleans and checks it). Throws on failure.
-async function writeTopic(patternId, profile = null, userId = 1) {
+async function writeTopic(patternId, profile = null, userId = currentUserId()) {
   const pattern = PATTERNS.find((p) => p.id === patternId);
   const response = await getClient().messages.create(
     {

@@ -41,6 +41,8 @@ const { summariseFreeWrite } = require("./check-summary");
 const { getBank, savePhraseUses } = require("./word-bank-store");
 const { findPhraseUses } = require("./word-bank");
 const { checkMission, missionReport, TREND_TEXTS } = require("./mission");
+const { currentUserId, userIdFromCookie, runAs } = require("./people");
+const { handleProfilesRoute } = require("./profiles-routes");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
 const ai = {
@@ -57,7 +59,6 @@ const ai = {
 const content = loadCurriculum(); // { curriculum, coreWords, topicWords }
 
 const PORT = process.env.PORT || 3000; // the browser tests use a different port
-const USER_ID = 1; // the only user until we add login
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 const PUBLIC_FOLDER = path.join(__dirname, "public");
 const MAX_BODY_BYTES = 20 * 1024; // 1000 words is about 7 KB, so this is generous
@@ -113,7 +114,7 @@ function saveFreeWritePhrases(sessionId, found, analysis) {
     const use = (analysis.phrase_uses || []).find((u) => u.phrase === f.phrase);
     if (use && use.use !== "not_used") uses.push({ phraseId: f.id, sentence: f.sentence, correct: use.use === "correct" });
   }
-  savePhraseUses(USER_ID, sessionId, "free_writing", uses);
+  savePhraseUses(currentUserId(), sessionId, "free_writing", uses);
 }
 
 async function handleAnalyze(request, response) {
@@ -124,30 +125,30 @@ async function handleAnalyze(request, response) {
     }
     // The same text as a saved check (spaces and line breaks aside) gets that result back:
     // no AI call, no check used, and nothing saved again. So the same text always gets the same band.
-    const last = findAnalysisByText(USER_ID, body.text, squash);
+    const last = findAnalysisByText(currentUserId(), body.text, squash);
     if (last) {
-      logUsage(USER_ID, "action", "reused", { where: "free_write" });
+      logUsage(currentUserId(), "action", "reused", { where: "free_write" });
       sendJson(response, 200, { ...last.result, reused: true });
       return;
     }
-    checkDailyLimit(USER_ID); // an essay analysis counts as a check
+    checkDailyLimit(currentUserId()); // an essay analysis counts as a check
     // My saved word bank phrases in the text: code finds them, the check says how each is used.
-    const bank = getBank(USER_ID);
+    const bank = getBank(currentUserId());
     const found = findPhraseUses(bank, body.text);
     const started = Date.now();
-    const { analysis } = await ai.analyze(body.text, USER_ID, "essay_analysis", found.map((f) => f.phrase)); // user_id 1 until we add login
-    logUsage(USER_ID, "check", "free_write", summariseFreeWrite({ analysis, text: body.text, ms: Date.now() - started }));
+    const { analysis } = await ai.analyze(body.text, currentUserId(), "essay_analysis", found.map((f) => f.phrase)); 
+    logUsage(currentUserId(), "check", "free_write", summariseFreeWrite({ analysis, text: body.text, ms: Date.now() - started }));
     // "progress" = what this text changed in my ledger ("What moved", and "New" / "Again" on
     // each note); "mission" = how the text did on the mission the page showed. Only for a
     // fresh check: a reused or past result saved nothing new.
     const extra = {};
     try {
       const sessionId = crypto.randomUUID();
-      saveAnalysisEvents(USER_ID, analysis, body.text, sessionId);
+      saveAnalysisEvents(currentUserId(), analysis, body.text, sessionId);
       saveFreeWritePhrases(sessionId, found, analysis);
-      extra.progress = textProgressOf(USER_ID, sessionId);
+      extra.progress = textProgressOf(currentUserId(), sessionId);
       const mission = checkMission(body.mission, { skills: content.curriculum.skills, bank });
-      const trend = mission.pattern ? freeWriteTrend(USER_ID, mission.pattern, TREND_TEXTS) : [];
+      const trend = mission.pattern ? freeWriteTrend(currentUserId(), mission.pattern, TREND_TEXTS) : [];
       const report = missionReport(mission, analysis, found, trend, bank);
       if (report.goals > 0) extra.mission = report;
     } catch (error) {
@@ -156,7 +157,7 @@ async function handleAnalyze(request, response) {
     }
     sendJson(response, 200, { ...analysis, ...extra });
   } catch (error) {
-    logRouteError(USER_ID, "/api/analyze", error);
+    logRouteError(currentUserId(), "/api/analyze", error);
     if (error instanceof AnalysisError) {
       sendJson(response, error.status, { error: error.message });
     } else if (error instanceof SyntaxError) {
@@ -172,9 +173,9 @@ async function handleAnalyze(request, response) {
 async function handleImport(request, response) {
   try {
     const data = JSON.parse(await readBody(request, MAX_IMPORT_BYTES));
-    sendJson(response, 200, importLedger(USER_ID, data));
+    sendJson(response, 200, importLedger(currentUserId(), data));
   } catch (error) {
-    logRouteError(USER_ID, "/api/import", error);
+    logRouteError(currentUserId(), "/api/import", error);
     if (error instanceof SyntaxError) {
       sendJson(response, 400, { error: "That file is not valid JSON." });
     } else if (error instanceof AnalysisError) {
@@ -191,17 +192,17 @@ async function handleImport(request, response) {
 const topicCache = new Map();
 async function handleBlueprint(response) {
   try {
-    const sessions = countAnalyses(USER_ID);
-    const profile = getProfile(USER_ID);
+    const sessions = countAnalyses(currentUserId());
+    const profile = getProfile(currentUserId());
     const cachedWriter = async (pattern) => {
       // The target and goal are in the key, so changing them gives a new topic.
-      const key = pattern + "|" + sessions + "|" + (profile ? profile.targetLevel + "|" + profile.goal : "");
+      const key = currentUserId() + "|" + pattern + "|" + sessions + "|" + (profile ? profile.targetLevel + "|" + profile.goal : "");
       if (!topicCache.has(key)) topicCache.set(key, await ai.writeTopic(pattern, profile));
       return topicCache.get(key);
     };
-    sendJson(response, 200, await makeBlueprint(getLedger(USER_ID), cachedWriter, profile));
+    sendJson(response, 200, await makeBlueprint(getLedger(currentUserId()), cachedWriter, profile));
   } catch (error) {
-    logRouteError(USER_ID, "/api/blueprint", error);
+    logRouteError(currentUserId(), "/api/blueprint", error);
     console.error("Blueprint error:", error);
     sendJson(response, 500, { error: "Could not build the blueprint." });
   }
@@ -211,26 +212,32 @@ async function handleBlueprint(response) {
 // PUT /api/profile: saves them.
 async function handleProfile(request, response) {
   if (request.method === "GET") {
-    sendJson(response, 200, { profile: getProfile(USER_ID) });
+    sendJson(response, 200, { profile: getProfile(currentUserId()) });
     return;
   }
   try {
     const body = JSON.parse(await readBody(request));
-    sendJson(response, 200, { profile: saveProfile(USER_ID, body.targetLevel, body.goal) });
+    sendJson(response, 200, { profile: saveProfile(currentUserId(), body.targetLevel, body.goal) });
   } catch (error) {
-    logRouteError(USER_ID, "/api/profile", error);
+    logRouteError(currentUserId(), "/api/profile", error);
     const message = error instanceof SyntaxError ? "That request was not valid JSON." : error.message;
     sendJson(response, 400, { error: message });
   }
 }
 
-const server = http.createServer(handleRequest);
+// Every request runs as the profile named in its cookie (AYB when there is none), so the
+// routes and everything they call can ask currentUserId() instead of passing the user along.
+const server = http.createServer((request, response) => {
+  runAs(userIdFromCookie(request.headers.cookie), () => handleRequest(request, response));
+});
 
 function handleRequest(request, response) {
   const urlPath = request.url.split("?")[0];
 
   // Hosted online: ask for the password first (APP_PASSWORD; off when it is not set).
   if (!isAllowed(request, process.env.APP_PASSWORD)) return askForPassword(response);
+
+  if (handleProfilesRoute(request, response, urlPath, readBody)) return;
 
   if (handleWarmup(request, response, urlPath, warmupAi)) return;
 
@@ -271,9 +278,9 @@ function handleRequest(request, response) {
 
   if (request.method === "GET" && urlPath === "/api/ledger") {
     try {
-      sendJson(response, 200, getLedger(USER_ID));
+      sendJson(response, 200, getLedger(currentUserId()));
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       console.error("Could not load the ledger:", error);
       sendJson(response, 500, { error: "Could not load the ledger. Check the server window." });
     }
@@ -288,9 +295,9 @@ function handleRequest(request, response) {
   // GET /api/costs: today's and this month's AI cost, and today's checks (Settings page).
   if (request.method === "GET" && urlPath === "/api/costs") {
     try {
-      sendJson(response, 200, costSummary(USER_ID));
+      sendJson(response, 200, costSummary(currentUserId()));
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       console.error("Could not load the costs:", error);
       sendJson(response, 500, { error: "Could not load the costs. Check the server window." });
     }
@@ -300,11 +307,11 @@ function handleRequest(request, response) {
   // POST /api/reset: deletes all my learning data ("Start fresh" on the Settings page).
   if (request.method === "POST" && urlPath === "/api/reset") {
     try {
-      resetUserData(USER_ID);
+      resetUserData(currentUserId());
       topicCache.clear(); // blueprint topics belong to the old data
       sendJson(response, 200, { ok: true });
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       console.error("Could not reset the data:", error);
       sendJson(response, 500, { error: "Could not reset your data. Nothing was deleted. Check the server window." });
     }
@@ -313,10 +320,10 @@ function handleRequest(request, response) {
 
   if (request.method === "GET" && urlPath === "/api/progress") {
     try {
-      const levels = levelHistory(getPlacement(USER_ID), getLevelChecks(USER_ID));
-      sendJson(response, 200, makeProgress(getAnalyses(USER_ID), getLedger(USER_ID), levels));
+      const levels = levelHistory(getPlacement(currentUserId()), getLevelChecks(currentUserId()));
+      sendJson(response, 200, makeProgress(getAnalyses(currentUserId()), getLedger(currentUserId()), levels));
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       console.error("Could not load the progress:", error);
       sendJson(response, 500, { error: "Could not load your progress. Check the server window." });
     }
@@ -325,14 +332,14 @@ function handleRequest(request, response) {
 
   if (request.method === "GET" && urlPath === "/api/export") {
     try {
-      const backup = JSON.stringify(exportLedger(USER_ID), null, 2);
+      const backup = JSON.stringify(exportLedger(currentUserId()), null, 2);
       response.writeHead(200, {
         "Content-Type": "application/json; charset=utf-8",
         "Content-Disposition": 'attachment; filename="betterwrite-ledger.json"',
       });
       response.end(backup);
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       console.error("Could not make the backup:", error);
       sendJson(response, 500, { error: "Could not make the backup. Check the server window." });
     }

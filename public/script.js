@@ -755,7 +755,8 @@ warningsToggle.addEventListener("change", async function () {
 // One draft only, the latest, with no date: writing from yesterday still comes back.
 // It stays after a check (the text belongs with its result); an empty box removes it.
 // Storage can be blocked (private windows), so every read and write is in try/catch.
-const DRAFT_KEY = "betterwrite-freewrite-draft";
+// Kept apart for each profile (profile-menu.js); AYB has no suffix.
+const DRAFT_KEY = "betterwrite-freewrite-draft" + (window.profileKeySuffix ? window.profileKeySuffix() : "");
 const DRAFT_PAUSE_MS = 500;
 const draftNote = document.getElementById("draft-note");
 let draftTimer = null;

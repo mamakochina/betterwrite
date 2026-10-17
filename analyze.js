@@ -10,6 +10,7 @@ const { findSentence } = require("./guided-fix");
 const { getProfile } = require("./profile");
 const { checkMonthlyBudget, fakeAiOnly } = require("./cost-guard");
 const { logUsage } = require("./usage-log");
+const { currentUserId } = require("./people");
 
 // An error whose message is safe to show to the user.
 // "status" is the HTTP status code the server will send back.
@@ -81,7 +82,7 @@ function buildEssayMessage(text, phrases = []) {
 // Returns { analysis, costUsd }. "purpose" is saved in ai_calls, so test runs
 // can be told apart from real essays. phrases = my word bank phrases code found in the text
 // (findPhraseUses() in word-bank.js); the answer says how each one is used (phrase_uses).
-async function analyzeEssay(text, userId = 1, purpose = "essay_analysis", phrases = []) {
+async function analyzeEssay(text, userId = currentUserId(), purpose = "essay_analysis", phrases = []) {
   const words = countWords(text);
   if (words < MIN_WORDS || words > MAX_WORDS) {
     const why = words < MIN_WORDS ? "Write something first." : "That is too long: " + words + " words. Keep it under " + MAX_WORDS + ".";

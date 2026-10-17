@@ -11,6 +11,7 @@ const { AnalysisError, getClient, parseJsonAnswer, workOutCost } = require("./an
 const { getProfile } = require("./profile");
 const { languageRules } = require("./reader-level");
 const { logUsage } = require("./usage-log");
+const { currentUserId } = require("./people");
 
 const MAX_ANSWER_CHARS = 400;
 
@@ -95,7 +96,7 @@ async function askSmallModel({ system, user, schema, purpose }, userId) {
 
 // Throws unless the answer is an array of the right size with usable values.
 // Used for the real AI and for any fake one, so bad answers never reach the database.
-function checkExercises(exercises, items, userId = 1) {
+function checkExercises(exercises, items, userId = currentUserId()) {
   const refuse = () => {
     logUsage(userId, "quality", "unusable", { purpose: "warmup_exercises", raw: JSON.stringify(exercises) });
     throw new AnalysisError("The AI's exercises did not pass our checks. Try again.", 502);
@@ -108,7 +109,7 @@ function checkExercises(exercises, items, userId = 1) {
   });
 }
 
-function checkJudgements(results, count, userId = 1) {
+function checkJudgements(results, count, userId = currentUserId()) {
   const refuse = () => {
     logUsage(userId, "quality", "unusable", { purpose: "warmup_judge", raw: JSON.stringify(results) });
     throw new AnalysisError("The AI's answer did not pass our checks. Try again.", 502);
@@ -121,7 +122,7 @@ function checkJudgements(results, count, userId = 1) {
 }
 
 // items: [{ pattern, sentence }] (my old sentences). Returns [{ pattern, original, sentence }].
-async function makeExercises(items, userId = 1) {
+async function makeExercises(items, userId = currentUserId()) {
   const list = items
     .map((item, i) => `${i + 1}. pattern: ${describe(item.pattern)}\n<old_sentence>${item.sentence}</old_sentence>`)
     .join("\n");
@@ -130,7 +131,7 @@ async function makeExercises(items, userId = 1) {
 }
 
 // exercises: [{ pattern, sentence }], answers: [string]. Returns [{ correct, note }].
-async function judgeAnswers(exercises, answers, userId = 1) {
+async function judgeAnswers(exercises, answers, userId = currentUserId()) {
   const list = exercises
     .map((e, i) => `${i + 1}. pattern: ${describe(e.pattern)}\nexercise: ${e.sentence}\n<answer>${answers[i]}</answer>`)
     .join("\n");

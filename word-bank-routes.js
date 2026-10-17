@@ -13,8 +13,8 @@ const { savePhrase, getBank, getOwnTopicWords, fillUpgradeFrom } = require("./wo
 const { getAttempts } = require("./task-store");
 const { wordsForTopic, builtInWords } = require("./topic-words");
 const { logRouteError } = require("./usage-log");
+const { currentUserId } = require("./people");
 
-const USER_ID = 1; // the only user until we add login
 
 function sendJson(response, status, data) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -49,14 +49,14 @@ function findSavable(body, { curriculum, coreWords, topicWords }) {
 
   if (body.source === "topic") {
     if (typeof body.topic !== "string") throw notFound();
-    const words = builtInWords(topicWords, body.topic) || getOwnTopicWords(USER_ID, body.topic) || [];
+    const words = builtInWords(topicWords, body.topic) || getOwnTopicWords(currentUserId(), body.topic) || [];
     const word = words.find((w) => w.phrase === body.phrase);
     if (!word) throw notFound();
     return coreEntry(coreWords, word.phrase) || { phrase: word.phrase, meaning: word.meaning, source: "topic", topic: body.topic };
   }
 
   if (body.source === "upgrade") {
-    const tries = getAttempts(USER_ID).filter((a) => a.taskId === body.taskId);
+    const tries = getAttempts(currentUserId()).filter((a) => a.taskId === body.taskId);
     const upgrade = tries
       .flatMap((a) => (a.result && Array.isArray(a.result.word_upgrade) ? a.result.word_upgrade : []))
       .find((u) => u.to === body.phrase);
@@ -70,7 +70,7 @@ function findSavable(body, { curriculum, coreWords, topicWords }) {
 
 // POST /api/words/save -> { phrase, alreadySaved }
 function save(body, content) {
-  const { entry, alreadySaved } = savePhrase(USER_ID, findSavable(body, content));
+  const { entry, alreadySaved } = savePhrase(currentUserId(), findSavable(body, content));
   return { phrase: entry.phrase, alreadySaved };
 }
 
@@ -83,8 +83,8 @@ async function topic(body, { topicWords }, ai) {
     if (own.error) throw new AnalysisError(own.error, 400);
     name = own.topic;
   }
-  const words = await wordsForTopic(topicWords, name, ai.askModel, USER_ID);
-  const saved = new Set(getBank(USER_ID).map((e) => phraseKey(e.phrase)));
+  const words = await wordsForTopic(topicWords, name, ai.askModel, currentUserId());
+  const saved = new Set(getBank(currentUserId()).map((e) => phraseKey(e.phrase)));
   return { topic: name, words: words.map((w) => ({ ...w, saved: saved.has(phraseKey(w.phrase)) })) };
 }
 
@@ -100,15 +100,15 @@ function handleWordBankRoute(request, response, urlPath, readBody, content, ai) 
   (async () => {
     try {
       if (isGet) {
-        fillUpgradeFrom(USER_ID, getAttempts(USER_ID)); // old upgrades: find the words they replaced, once
-        sendJson(response, 200, bankPage(getBank(USER_ID), content.curriculum, content.coreWords));
+        fillUpgradeFrom(currentUserId(), getAttempts(currentUserId())); // old upgrades: find the words they replaced, once
+        sendJson(response, 200, bankPage(getBank(currentUserId()), content.curriculum, content.coreWords));
         return;
       }
       const body = JSON.parse(await readBody(request));
       if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
       sendJson(response, 200, await POST_ROUTES[urlPath](body, content, ai));
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       if (error instanceof SyntaxError) {
         sendJson(response, 400, { error: "That request was not valid JSON." });
       } else if (typeof error.status === "number") {

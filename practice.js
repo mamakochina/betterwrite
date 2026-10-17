@@ -10,6 +10,7 @@ const LESSONS = require("./lessons.json");
 const { PATTERNS } = require("./patterns");
 const { languageRules } = require("./reader-level");
 const { logUsage } = require("./usage-log");
+const { currentUserId } = require("./people");
 
 const STEPS = ["pick", "fill", "rewrite", "own"];
 const MAX_ANSWER_CHARS = 300;
@@ -64,7 +65,7 @@ function publicLessons() {
 // The AI judge for "write your own sentence". Returns { verdict, comment }.
 // "ask" is the AI function; tests pass a fake one so they never call the real API.
 // level = my target level: the English the comment is written in (reader-level.js).
-async function judgeOwnSentence(pattern, sentence, ask, level, userId = 1) {
+async function judgeOwnSentence(pattern, sentence, ask, level, userId = currentUserId()) {
   const description = PATTERNS.find((p) => p.id === pattern).description;
   const answer = await ask({
     purpose: "practice_judge",
@@ -99,7 +100,7 @@ async function judgeOwnSentence(pattern, sentence, ask, level, userId = 1) {
 //   outcome  "correct" | "error" | "avoided" (avoided = the sentence did not use the pattern)
 //   sentence the text to save as the event's sentence
 // Throws PracticeError for bad requests.
-async function gradeAnswer({ pattern, step, item, answer }, ask, level, userId = 1) {
+async function gradeAnswer({ pattern, step, item, answer }, ask, level, userId = currentUserId()) {
   const entry = LESSONS[pattern];
   if (!entry) throw new PracticeError("There is no lesson for that pattern.", 400);
   if (!STEPS.includes(step)) throw new PracticeError("Unknown quiz step.", 400);

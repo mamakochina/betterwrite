@@ -25,8 +25,8 @@ const { PLAN_STEPS, PLAN_WORDS, freeWriteTopics, topicOfTheDay, nextFreeWriteTop
 const { ideasForTopic } = require("./free-write-ideas");
 const { checkPlan } = require("./plan-check");
 const { logUsage, logRouteError } = require("./usage-log");
+const { currentUserId } = require("./people");
 
-const USER_ID = 1; // the only user until we add login
 
 function sendJson(response, status, data) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -45,13 +45,13 @@ function readTopic(topics, text) {
 // GET /api/freewrite -> { topic, plan, planWords, saved, mission }
 // mission = "Your mission for this text" (mission.js): { skill, habit, phrase }, each or null.
 function page({ curriculum, coreWords }) {
-  const bank = getBank(USER_ID);
+  const bank = getBank(currentUserId());
   return {
     topic: topicOfTheDay(freeWriteTopics(curriculum)),
     plan: PLAN_STEPS,
     planWords: PLAN_WORDS,
     saved: bank.map((e) => phraseKey(e.phrase)),
-    mission: withTitles(pickMission({ skills: curriculum.skills, attempts: getAttempts(USER_ID), rows: getLedger(USER_ID), bank, coreWords })),
+    mission: withTitles(pickMission({ skills: curriculum.skills, attempts: getAttempts(currentUserId()), rows: getLedger(currentUserId()), bank, coreWords })),
   };
 }
 
@@ -66,10 +66,10 @@ function topic(body, { curriculum }) {
   const topics = freeWriteTopics(curriculum);
   if (body.own !== undefined) {
     const own = readTopic(topics, body.own);
-    logUsage(USER_ID, "action", "topic_changed", { where: "free_write", how: "own", topic: own });
+    logUsage(currentUserId(), "action", "topic_changed", { where: "free_write", how: "own", topic: own });
     return { topic: own };
   }
-  logUsage(USER_ID, "action", "topic_changed", { where: "free_write", how: "swap" });
+  logUsage(currentUserId(), "action", "topic_changed", { where: "free_write", how: "swap" });
   return { topic: nextFreeWriteTopic(topics, body.current) };
 }
 
@@ -78,8 +78,8 @@ function topic(body, { curriculum }) {
 // that have a tip for this topic.
 async function ideas(body, { curriculum }, ai) {
   const name = readTopic(freeWriteTopics(curriculum), body.topic);
-  const found = await ideasForTopic(name, ai.askModel, curriculum.skills, USER_ID);
-  const skills = skillsToUse(curriculum.skills, getAttempts(USER_ID))
+  const found = await ideasForTopic(name, ai.askModel, curriculum.skills, currentUserId());
+  const skills = skillsToUse(curriculum.skills, getAttempts(currentUserId()))
     .filter((id) => found.skills[id])
     .map((id) => ({ id, title: curriculum.skills.find((s) => s.id === id).title, how: found.skills[id] }));
   return { topic: name, question: found.question, angles: found.angles, skills };
@@ -87,7 +87,7 @@ async function ideas(body, { curriculum }, ai) {
 
 // POST /api/freewrite/plan-check { text } -> { steps: [{ id, title, status, quote, note }], words, reused }
 function planCheck(body, content, ai) {
-  return checkPlan(body.text, ai.askModel, USER_ID);
+  return checkPlan(body.text, ai.askModel, currentUserId());
 }
 
 const POST_ROUTES = { "/api/freewrite/topic": topic, "/api/freewrite/ideas": ideas, "/api/freewrite/plan-check": planCheck };
@@ -96,9 +96,9 @@ const POST_ROUTES = { "/api/freewrite/topic": topic, "/api/freewrite/ideas": ide
 // content = { curriculum, coreWords }; ai holds { askModel }.
 // GET /api/freewrite/history and /api/freewrite/history/<id>. Returns the answer, or throws.
 function history(urlPath) {
-  if (urlPath === "/api/freewrite/history") return { checks: getAnalysisHistory(USER_ID) };
+  if (urlPath === "/api/freewrite/history") return { checks: getAnalysisHistory(currentUserId()) };
   const id = Number(urlPath.slice("/api/freewrite/history/".length));
-  const check = Number.isInteger(id) && id > 0 ? getAnalysisById(USER_ID, id) : null;
+  const check = Number.isInteger(id) && id > 0 ? getAnalysisById(currentUserId(), id) : null;
   if (!check) throw new AnalysisError("That writing was not found.", 404);
   return check;
 }
@@ -123,7 +123,7 @@ function handleFreeWriteRoute(request, response, urlPath, readBody, content, ai)
       if (typeof body !== "object" || body === null) throw new AnalysisError("Send a JSON object.", 400);
       sendJson(response, 200, await POST_ROUTES[urlPath](body, content, ai));
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       if (error instanceof SyntaxError) {
         sendJson(response, 400, { error: "That request was not valid JSON." });
       } else if (typeof error.status === "number") {

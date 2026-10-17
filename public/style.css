@@ -4243,3 +4243,103 @@ mark.up,
 @media (max-width: 560px), (pointer: coarse) {
   .pg-learn .fb-btn, .pg-learn .fb-open { min-height: 44px; }
 }
+
+/* ---- Profiles: the block under the logo (a pill in the top bar on phones) and its menu ---- */
+/* The colour says whose profile it is: blue = AYB, orange = Guest, violet = a friend. */
+[data-kind="ayb"] { --who-tint: var(--b-tint); --who-strong: var(--b-strong); --who-hl: var(--b-hl); }
+[data-kind="guest"] { --who-tint: var(--o-tint); --who-strong: var(--o-strong); --who-hl: var(--o-hl); }
+[data-kind="friend"] { --who-tint: var(--v-tint); --who-strong: var(--v-strong); --who-hl: var(--v-hl); }
+
+.profile-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--who-tint);
+  color: var(--who-strong);
+  box-shadow: inset 0 0 0 1.5px var(--who-hl);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.site-header .profile-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: var(--r-btn);
+  background: var(--who-tint, var(--paper));
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--who-hl, var(--rule));
+  text-align: left;
+}
+.site-header .profile-btn:hover { background: var(--who-tint, var(--paper)); box-shadow: inset 0 0 0 2px var(--who-strong, var(--pencil)); }
+.profile-btn[hidden] { display: none; }
+.profile-btn::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid var(--who-strong, var(--pencil));
+  border-bottom: 2px solid var(--who-strong, var(--pencil));
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+.profile-words { display: grid; min-width: 0; line-height: 1.2; }
+.profile-label { font-size: 12px; color: var(--who-strong, var(--pencil)); }
+.profile-name { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (min-width: 901px) {
+  .sidebar .profile-btn { width: 100%; margin-bottom: var(--s-2); }
+}
+@media (max-width: 900px) {
+  .site-header .profile-btn { min-height: 40px; padding: 4px 10px 4px 6px; max-width: 46vw; margin-inline: 8px auto; }
+  .profile-btn .profile-avatar { width: 28px; height: 28px; font-size: 14px; }
+  .profile-label { display: none; }
+  .profile-btn::after { display: none; }
+}
+
+.profile-menu[popover] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(400px, calc(100vw - 32px));
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: var(--s-5);
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-lift, var(--shadow));
+}
+.profile-menu:not(:popover-open) { display: none; }
+.profile-menu::backdrop { background: rgba(20, 22, 30, 0.35); }
+.profile-menu-title { margin: 0 0 var(--s-3); font-size: var(--fs-h3); }
+.profile-list { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; gap: var(--s-2); }
+.profile-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  text-align: left;
+}
+.profile-item:hover { background: var(--who-tint); box-shadow: inset 0 0 0 1.5px var(--who-hl); }
+.profile-item[aria-current="true"] { background: var(--who-tint); box-shadow: inset 0 0 0 2px var(--who-strong); }
+.profile-item-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-active { margin-left: auto; font-size: var(--fs-small); font-weight: 700; color: var(--who-strong); }
+.profile-guest { width: 100%; --who-tint: var(--o-tint); }
+.profile-note { margin: var(--s-2) 0 var(--s-4); font-size: var(--fs-small); color: var(--pencil); }
+.profile-add { display: grid; gap: var(--s-2); border-top: 1px solid var(--rule); padding-top: var(--s-4); }
+.profile-add-label { display: grid; gap: 6px; font-weight: 600; }
+.profile-message:empty { display: none; }

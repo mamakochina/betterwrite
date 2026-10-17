@@ -5,8 +5,8 @@ const { publicLessons, gradeAnswer, PracticeError } = require("./practice");
 const { savePracticeEvent } = require("./ledger-store");
 const { getProfile } = require("./profile"); // my target level sets the English of the feedback
 const { logRouteError } = require("./usage-log");
+const { currentUserId } = require("./people");
 
-const USER_ID = 1; // the only user until we add login
 
 function sendJson(response, status, data) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -17,10 +17,10 @@ async function practice(body, ai) {
   if (typeof body.quizId !== "string" || body.quizId.trim() === "" || body.quizId.length > 64) {
     throw new PracticeError("quizId is missing.", 400);
   }
-  const result = await gradeAnswer(body, ai.askModel, getProfile(USER_ID), USER_ID);
+  const result = await gradeAnswer(body, ai.askModel, getProfile(currentUserId()), currentUserId());
   // The AI (for "own") only labels the sentence. Code saves it as a practice event.
   // One quizId = one run through the ladder = one session for the ledger.
-  savePracticeEvent(USER_ID, {
+  savePracticeEvent(currentUserId(), {
     pattern: body.pattern,
     sentence: result.sentence,
     outcome: result.outcome,
@@ -46,7 +46,7 @@ function handlePracticeRoute(request, response, urlPath, readBody, ai) {
       if (typeof body !== "object" || body === null) throw new PracticeError("Send a JSON object.", 400);
       sendJson(response, 200, await practice(body, ai));
     } catch (error) {
-      logRouteError(USER_ID, urlPath, error);
+      logRouteError(currentUserId(), urlPath, error);
       if (typeof error.status === "number") {
         sendJson(response, error.status, { error: error.message });
       } else if (error instanceof SyntaxError) {
