@@ -208,7 +208,10 @@ function drawLadder() {
     tip.append(make("b", "", skill.title), make("span", "", tickStatus(skill, onScreen)));
     const writings = page.history && page.history[skill.id];
     if (writings && writings.length > 0) tip.append(make("span", "", "Your correct writing: " + writings.length));
-    if (canOpen(skill, onScreen)) tip.append(make("span", "tick-tip-go", touch ? "Tap again to practise it" : "Click to practise it"));
+    if (canOpen(skill, onScreen)) {
+      const verb = isNext(skill, onScreen) ? "go to it" : "practise it";
+      tip.append(make("span", "tick-tip-go", (touch ? "Tap again to " : "Click to ") + verb));
+    }
     tip.hidden = false;
     // Centred over the segment, kept inside the card.
     const at = segment.getBoundingClientRect();
@@ -231,7 +234,7 @@ function drawLadder() {
     for (const skill of stage.skills) {
       const segment = make("button", "tick");
       segment.type = "button";
-      segment.setAttribute("aria-label", skill.title + ". " + tickStatus(skill, onScreen) + (canOpen(skill, onScreen) ? ". Opens it as practice." : ""));
+      segment.setAttribute("aria-label", skill.title + ". " + tickStatus(skill, onScreen) + (canOpen(skill, onScreen) ? (isNext(skill, onScreen) ? ". Opens today's task." : ". Opens it as practice.") : ""));
       segment.setAttribute("aria-describedby", "tick-tip");
       if (skill.id === onScreen) segment.classList.add("now");
       else if (skill.passed) segment.classList.add("done");
@@ -246,7 +249,7 @@ function drawLadder() {
       segment.addEventListener("click", () => {
         // On a phone the first tap only shows the tip, so I see which skill it is.
         if (touch && (tip.hidden || tipFor !== skill.id)) return showTip(segment, skill);
-        if (canOpen(skill, onScreen)) window.location.href = "index.html?skill=" + encodeURIComponent(skill.id);
+        if (canOpen(skill, onScreen)) window.location.href = isNext(skill, onScreen) ? "index.html" : "index.html?skill=" + encodeURIComponent(skill.id);
       });
       ticks.append(segment);
     }
@@ -263,12 +266,19 @@ function drawLadder() {
 function tickStatus(skill, onScreen) {
   if (skill.id === onScreen) return page.kind === "practice" ? "Practising it now" : page.kind === "review" ? "Review on screen now" : "Today's skill";
   if (skill.passed) return skill.secure ? "Secure: passed on 2 different days" : "Passed once. Pass it on another day to make it secure.";
-  return "Not passed yet";
+  return isNext(skill, onScreen) ? "Next up: today's skill" : "Not passed yet";
 }
 
-// A skill I have passed (and am not already on) opens as a practice task.
+// The skill today's task is about (the first one I have never passed), when I am looking at
+// another one, for example a practice task.
+function isNext(skill, onScreen) {
+  return Boolean(page.current) && page.current.id === skill.id && skill.id !== onScreen;
+}
+
+// A skill I have passed (and am not already on) opens as a practice task; the next skill
+// opens today's task.
 function canOpen(skill, onScreen) {
-  return skill.passed && skill.id !== onScreen;
+  return skill.id !== onScreen && (skill.passed || isNext(skill, onScreen));
 }
 
 // A tap anywhere else puts the tip away (phones).

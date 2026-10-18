@@ -802,6 +802,26 @@ test("practise a passed skill: point at its bar segment, click it, practise it, 
   await expect(page.locator("#practice-back")).toBeHidden();
 });
 
+test("on a practice page the next skill's bar segment says so and opens today's task", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    // Pretend today's task is skill 3 while the page shows another skill (like a practice page).
+    json.kind = "practice";
+    json.current = { id: json.ladder[0].skills[2].id, title: "x", position: 3, stage: { stage: 1, name: "Sentence" } };
+    await route.fulfill({ response, json });
+  });
+  await page.goto("/");
+  const next = page.locator("#ladder .bar .tick").nth(2);
+  await next.hover();
+  await expect(page.locator("#tick-tip")).toContainText("Next up: today's skill");
+  await expect(page.locator("#tick-tip")).toContainText("Click to go to it");
+  await expect(page.locator("#ladder .bar .tick").nth(3)).not.toHaveClass(/can-open/);
+  await next.click();
+  await expect(page).toHaveURL(/index\.html$/);
+});
+
 test("my correct writing is listed newest first, and the passed skill's bar segment counts it", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await page.route(/\/api\/today(\?.*)?$/, async (route) => {
