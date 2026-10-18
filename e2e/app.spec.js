@@ -151,6 +151,18 @@ test.describe("ledger page", () => {
     await expect(items.nth(1).locator("mark")).toHaveCount(0);
   });
 
+  test("a sentence that counted in several checks says so", async ({ page }) => {
+    const rows = [
+      {
+        pattern: "register_slip", status: "Learning", errors: 4, opportunities: 5, correct: 1, avoided: 0, lastSeen: "2026-10-15T10:00:00Z",
+        examples: ["You don`t need to leave."], exampleIsMistake: [true], exampleMarks: [null], exampleCounts: [4],
+      },
+    ];
+    await page.route("**/api/ledger", (route) => route.fulfill({ json: rows }));
+    await page.goto("/ledger.html");
+    await expect(page.locator(".ledger-examples li .ledger-repeat")).toHaveText("Found in 4 checks");
+  });
+
   test("tapping the underlined words shows the sentence with the right words", async ({ page }) => {
     const rows = [
       { pattern: "missing_article", status: "Learning", errors: 9, opportunities: 9, correct: 0, avoided: 0, lastSeen: "2026-10-05T10:00:00Z", examples: ["x"], exampleIsMistake: [true] },

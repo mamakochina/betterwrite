@@ -118,13 +118,18 @@ function drawSentence(sentence, mark) {
 
 // A labelled list of my sentences (nothing when there are none). marks has one entry per
 // sentence, in the same order.
-function addExamples(card, sentences, marks, label, kind) {
+function addExamples(card, sentences, marks, label, kind, counts = []) {
   if (sentences.length === 0) return;
   if (label) card.append(makeElement("p", label, "ledger-label"));
   if (marks.some((mark) => mark && mark.fix)) card.append(makeElement("p", "Tap the underlined words to see the right ones.", "ledger-tap-note"));
   const list = document.createElement("ul");
   list.className = "ledger-examples " + kind;
-  sentences.forEach((sentence, i) => list.append(drawSentence(sentence, marks[i])));
+  sentences.forEach((sentence, i) => {
+    const line = drawSentence(sentence, marks[i]);
+    // The same sentence checked again and again is listed once, so say how many times it counted.
+    if (counts[i] > 1) line.append(makeElement("span", "Found in " + counts[i] + " checks", "ledger-repeat"));
+    list.append(line);
+  });
   card.append(list);
 }
 
@@ -134,15 +139,18 @@ function addSlips(body, row, { all }) {
   // green, so a correct sentence is never shown as a mistake.
   const flags = row.exampleIsMistake || row.examples.map(() => true);
   const marks = row.exampleMarks || row.examples.map(() => null);
+  const counts = row.exampleCounts || row.examples.map(() => 1);
   let mistakes = row.examples.filter((_, i) => flags[i]);
   let mistakeMarks = marks.filter((_, i) => flags[i]);
+  let mistakeCounts = counts.filter((_, i) => flags[i]);
   const rights = row.examples.filter((_, i) => !flags[i]);
   if (!all) {
     // The "work on this first" card shows only the newest slip.
     mistakes = mistakes.slice(0, 1);
     mistakeMarks = mistakeMarks.slice(0, 1);
+    mistakeCounts = mistakeCounts.slice(0, 1);
   }
-  addExamples(body, mistakes, mistakeMarks, all ? (mistakes.length === 1 ? "Where it happened" : "Where it happened (newest first)") : "", "");
+  addExamples(body, mistakes, mistakeMarks, all ? (mistakes.length === 1 ? "Where it happened" : "Where it happened (newest first)") : "", "", mistakeCounts);
   if (all) addExamples(body, rights, [], "Where you got it right", "right");
 }
 

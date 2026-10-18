@@ -196,6 +196,11 @@ function getLedger(userId) {
       events.some((e) => e.pattern === row.pattern && e.sentence === sentence && e.outcome === "error")
     ),
     exampleMarks: row.examples.map((sentence) => wrongSpan(events, row.pattern, sentence)),
+    // How many saved errors each example stands for: one sentence checked again in several
+    // checks is listed once but counted each time, so the page can say so.
+    exampleCounts: row.examples.map(
+      (sentence) => events.filter((e) => e.pattern === row.pattern && e.sentence === sentence && e.outcome === "error").length
+    ),
   }));
 }
 

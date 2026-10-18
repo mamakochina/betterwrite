@@ -264,6 +264,16 @@ test("wrong words survive an export and an import", () => {
   assert.deepStrictEqual(getLedger(1)[0].exampleMarks, [{ start: 3, end: 16, fix: "discuss" }]);
 });
 
+test("one sentence checked in several checks is listed once, and its count says how often it counted", () => {
+  clear();
+  const mistake = { pattern: "discuss_about", sentence: "We discuss about it.", words: "discuss about", fix: "discuss" };
+  for (let i = 0; i < 3; i++) saveAnalysisEvents(1, { band: "solid B1", mistakes: [mistake], correct_uses: [] });
+  const row = getLedger(1)[0];
+  assert.strictEqual(row.errors, 3);
+  assert.deepStrictEqual(row.examples, ["We discuss about it."]);
+  assert.deepStrictEqual(row.exampleCounts, [3]);
+});
+
 test("the right words are kept only with real wrong words, and only when they change something", () => {
   clear();
   saveTaskEvents(1, "task-1", {

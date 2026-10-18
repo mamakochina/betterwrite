@@ -1886,6 +1886,7 @@ button.ledger-wrong:hover {
   border-top: 1px solid var(--rule);
 }
 .ledger-right-label { font-family: var(--ui); font-size: var(--fs-small); font-weight: 600; color: var(--g-strong); }
+.ledger-repeat { display: block; margin-top: 4px; font-family: var(--ui); font-size: var(--fs-small); color: var(--pencil); }
 .ledger-examples .ledger-right mark {
   background-image: linear-gradient(var(--g-under), var(--g-under));
   text-decoration: none;
