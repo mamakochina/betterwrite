@@ -36,8 +36,8 @@ const ITEMS = [1, 2, 3, 4, 5, 6, 7].map((n) => ({
 
 // ---- the games: order, level, what counts ----
 test("the games are in order, easiest first, in three steps", () => {
-  assert.strictEqual(GAME_LIST.length, 9);
-  assert.deepStrictEqual(GAME_LIST.map((g) => g.id), ["meet", "pick", "match", "spot", "build", "gap", "recall", "rewrite", "own"]);
+  assert.strictEqual(GAME_LIST.length, 10);
+  assert.deepStrictEqual(GAME_LIST.map((g) => g.id), ["meet", "pick", "match", "spot", "build", "gap", "recall", "rewrite", "mine", "own"]);
   assert.deepStrictEqual(LEVELS, ["Easy", "Medium", "Hard", "Very hard"]);
   const levels = GAME_LIST.map((g) => g.level);
   assert.deepStrictEqual(levels, [...levels].sort((a, b) => a - b), "a later game is never easier than an earlier one");
@@ -52,8 +52,8 @@ test("the games are in order, easiest first, in three steps", () => {
 
 test("only games that send answers can be answered; only games where I type count", () => {
   assert.ok(!GAMES.includes("meet"));
-  assert.strictEqual(GAMES.length, 8);
-  assert.deepStrictEqual(COUNTING_GAMES, ["gap", "recall", "rewrite", "own"]);
+  assert.strictEqual(GAMES.length, 9);
+  assert.deepStrictEqual(COUNTING_GAMES, ["gap", "recall", "rewrite", "mine", "own"]);
   for (const id of COUNTING_GAMES) assert.ok(GAMES.includes(id));
   // Nothing in the first step (choose or arrange) counts.
   for (const game of GAME_LIST.filter((g) => g.stage === "know")) assert.strictEqual(game.counts, false);
@@ -280,4 +280,24 @@ test("a Word bank word with no example or weak sentence is answered safely", () 
   const mine = { ...NO_TEXT, weakSentence: "We are using a new plan for the bus.", example: "We are adopting a new plan for the bus." };
   assert.strictEqual(checkAnswer(mine, "rewrite", "We are adopting a new plan for the bus."), true);
   assert.strictEqual(checkAnswer(mine, "rewrite", "We are using a new plan for the bus."), false);
+});
+
+// ---- "Upgrade your own writing" (mine) ----
+test("exerciseFor: a list word due for review rewrites a sentence I really wrote when there is one", () => {
+  const own = { ...WITH_WEAK, ownSentence: "I told the weak1 story to my friends yesterday." };
+  assert.strictEqual(exerciseFor({ item: own, kind: "review" }), "mine");
+  assert.strictEqual(exerciseFor({ item: WITH_WEAK, kind: "review" }), "rewrite", "no sentence of mine: as before");
+  assert.strictEqual(exerciseFor({ item: own, kind: "new" }), "see", "only reviews use it");
+  // a Word bank upgrade keeps "rewrite": its weak sentence already is my own
+  assert.strictEqual(exerciseFor({ item: { ...own, id: "bank-4" }, kind: "review" }), "rewrite");
+});
+
+test("mine: the sentence of mine is rewritten with the C1 word and without the weak word", () => {
+  const item = { ...WITH_WEAK, ownSentence: "I told the weak1 story to my friends yesterday." };
+  assert.strictEqual(checkAnswer(item, "mine", "I told the strong1 story to my friends yesterday."), true);
+  assert.strictEqual(checkAnswer(item, "mine", "I told the weak1 story to my friends yesterday."), false, "weak word left in");
+  assert.strictEqual(checkAnswer(item, "mine", "I told the story."), false, "much shorter");
+  assert.strictEqual(checkAnswer(WITH_WEAK, "mine", "The strong1 word is here."), false, "no sentence of mine: never right");
+  assert.ok(GAME_LIST.find((g) => g.id === "mine").counts);
+  assert.strictEqual(wordStatus([right(1, "mine"), right(2, "mine")]).status, "learned");
 });

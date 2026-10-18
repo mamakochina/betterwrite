@@ -95,3 +95,39 @@ test("distractors are two C1 words of the list, never the phrase itself, the sam
   assert.ok(!same.distractors.some((c1) => c1.toLowerCase() === "numerous"));
   assert.deepStrictEqual(bankItem(upgradeRow, attempts, []).distractors, []);
 });
+
+// ---- ownSentenceFor: a real sentence of mine that holds the weak word ----
+const { ownSentenceFor, ownSentenceOf } = require("../learn-items");
+const BIG = { id: "up-big", c1: "substantial", weak: ["big", "large"] };
+
+test("ownSentenceFor gives the newest sentence of mine that holds a weak word", () => {
+  const texts = [
+    "Nothing here. We built a big new library in my town last year.", // newest
+    "My uncle has a large collection of old coins at home.",
+  ];
+  assert.strictEqual(ownSentenceFor(BIG, texts), "We built a big new library in my town last year.");
+  assert.strictEqual(ownSentenceFor(BIG, [texts[1], texts[0]]), "My uncle has a large collection of old coins at home.", "the order of the texts decides");
+});
+
+test("ownSentenceFor needs 6 to 40 words, a whole weak word, and not the C1 word", () => {
+  assert.strictEqual(ownSentenceFor(BIG, ["A big plan today."]), "", "too short");
+  const long = "We talked about a big plan " + "and more ".repeat(20) + "today.";
+  assert.strictEqual(ownSentenceFor(BIG, [long]), "", "too long");
+  assert.strictEqual(ownSentenceFor(BIG, ["The bigger plan was good for all of us here."]), "", "bigger is not big");
+  assert.strictEqual(ownSentenceFor(BIG, ["We made a big and substantial plan for the town."]), "", "already uses the C1 word");
+  assert.strictEqual(ownSentenceFor(BIG, ["We built a big new library in my town last year."]).length > 0, true, "six words is enough");
+  assert.strictEqual(ownSentenceFor(BIG, ["A big plan for my town today."]), "A big plan for my town today.");
+});
+
+test("ownSentenceFor gives an empty string when nothing matches or there is no writing", () => {
+  assert.strictEqual(ownSentenceFor(BIG, ["We walked to the park and had lunch there."]), "");
+  assert.strictEqual(ownSentenceFor(BIG, []), "");
+  assert.strictEqual(ownSentenceFor(BIG, undefined), "");
+  assert.strictEqual(ownSentenceFor({ id: "x", c1: "adopting", weak: [] }, ["We are using the new system at school now."]), "");
+});
+
+test("a word upgrade from a check already has my sentence; other words search my writing", () => {
+  const item = bankItem(upgradeRow, attempts, LIST);
+  assert.strictEqual(ownSentenceOf(item, []), "Many cities are Using electric buses.");
+  assert.strictEqual(ownSentenceOf(BIG, ["We built a big new library in my town last year."]), "We built a big new library in my town last year.");
+});

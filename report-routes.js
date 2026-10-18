@@ -11,7 +11,7 @@
 //   hint              a hint on Today (itemId, rung, hintText)
 //   free_write_issue  a note on my writing on Free write (issue, text)
 //   free_write_hint   a guided-fix hint on Free write (issue, rung, hintText)
-//   learn_game        one of the nine Learn games (gameId, words)
+//   learn_game        one of the ten Learn games (gameId, words)
 //   learn_page        the Learn page itself (words)
 // For the Today places the server fills in the context itself, from the newest saved try of
 // the task, so nothing has to be trusted from the browser. Free write saves nothing, so the

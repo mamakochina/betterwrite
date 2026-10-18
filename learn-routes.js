@@ -11,12 +11,13 @@
 // ids "bank-<row id>"). A list word I have just learned (right on 2 different days) is also saved
 // in my word bank, so the task check and Free write can see whether I use it in my own writing.
 const { AnalysisError } = require("./analyze");
-const { wordStatus, planRound, checkAnswer, gapOf, learnedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_STEPS, OWN_MIN_WORDS, OWN_MAX_WORDS } = require("./learn-words");
-const { isTrainable, bankItem } = require("./learn-items");
+const { wordStatus, planRound, exerciseFor, checkAnswer, gapOf, learnedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_STEPS, OWN_MIN_WORDS, OWN_MAX_WORDS } = require("./learn-words");
+const { isTrainable, bankItem, ownSentenceOf } = require("./learn-items");
 const { findSmallThings } = require("./small-things");
 const { saveAnswer, getAnswers } = require("./learn-store");
 const { savePhrase, getBank, fillUpgradeFrom } = require("./word-bank-store");
 const { getAttempts } = require("./task-store");
+const { getAnalysisTexts } = require("./ledger-store");
 const { savedUpgradeHints, phraseStatus, phraseKey } = require("./word-bank");
 const { findWeakWords } = require("./public/upgrade-hints");
 const { judgeOwnSentence } = require("./learn-sentence");
@@ -55,11 +56,20 @@ function myBankItems(listItems) {
     .map((row) => ({ item: bankItem(row, attempts, listItems), owned: phraseStatus(row.uses) === "owned" }));
 }
 
+// My past writing as texts, newest first: Today tasks (every try) and Free write checks.
+// "Upgrade your own writing" takes its sentences from here. Read-only.
+function myWritingTexts() {
+  const tries = getAttempts(currentUserId()).map((a) => ({ date: a.date, text: a.text }));
+  const checks = getAnalysisTexts(currentUserId());
+  return [...tries, ...checks].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).map((w) => w.text);
+}
+
 // One word as the page needs it: the card, the gap sentence, the weak sentence with the weak
 // word marked, and the wrong options for the games. A Word bank word may have no example or
 // no weak sentence: then gap and weakMark are null.
 function wordView(item, answers) {
   const weak = findWeakWords(item.weakSentence, [{ weak: item.weak, c1: item.c1 }])[0];
+  const own = findWeakWords(item.ownSentence || "", [{ weak: item.weak, c1: item.c1 }])[0];
   return {
     id: item.id,
     weak: item.weak,
@@ -68,6 +78,8 @@ function wordView(item, answers) {
     example: item.example,
     weakSentence: item.weakSentence,
     weakMark: weak ? { start: weak.start, end: weak.end } : null,
+    ownSentence: item.ownSentence || "",
+    ownMark: own ? { start: own.start, end: own.end } : null,
     underline: item.underline !== false,
     gap: item.example ? gapOf(item) : null,
     distractors: item.distractors,
@@ -104,6 +116,7 @@ function page(content) {
   const bankItems = mine.filter((m) => !m.owned).map((m) => m.item);
   const bankKeys = new Set(mine.map((m) => phraseKey(m.item.c1)));
   const freshList = listItems.filter((item) => !bankKeys.has(phraseKey(item.c1)) || (answers[item.id] || []).length > 0);
+  const texts = myWritingTexts();
   const status = (item) => wordStatus(answers[item.id]);
   const count = (name) => listItems.filter((item) => status(item).status === name).length;
 
@@ -124,7 +137,11 @@ function page(content) {
     levels: LEVELS,
     stages: STAGES,
     games: gamesView(),
-    round: planRound([...bankItems, ...freshList], answers).map(({ item, kind, exercise }) => ({ ...wordView(item, answers[item.id]), kind, exercise })),
+    round: planRound([...bankItems, ...freshList], answers).map(({ item, kind }) => {
+      const withOwn = { ...item, ownSentence: ownSentenceOf(item, texts) }; // a sentence of mine, for "mine"
+      const view = wordView(withOwn, answers[item.id]);
+      return { ...view, kind, exercise: exerciseFor({ item: withOwn, kind, correctDays: view.correctDays }) };
+    }),
     counts: { total: listItems.length, learned: count("learned"), learning: count("learning"), new: count("new") },
     path: {
       practising: notOwned.filter((item) => status(item).status === "learning").length,
@@ -160,7 +177,13 @@ async function answer(body, content, ai) {
   if (!GAMES.includes(body.game)) throw new AnalysisError("Unknown game.", 400);
   const practice = body.practice === true;
   const before = wordStatus(getAnswers(currentUserId())[item.id]);
-  let correct = checkAnswer(item, body.game, body.answer);
+  let checked = item;
+  if (body.game === "mine") {
+    // The sentence is found again on the server, never taken from the browser.
+    checked = { ...item, ownSentence: ownSentenceOf(item, myWritingTexts()) };
+    if (checked.ownSentence === "") throw new AnalysisError("No sentence of yours uses this word yet.", 400);
+  }
+  let correct = checkAnswer(checked, body.game, body.answer);
   let judgement = null;
   if (body.game === "own" && correct) {
     checkDailyLimit(currentUserId());
@@ -174,7 +197,7 @@ async function answer(body, content, ai) {
   if (justLearned && !isBankItem(item)) { // a Word bank word is already in the bank
     savePhrase(currentUserId(), { phrase: item.c1, meaning: item.meaning, example: item.example, source: "learn", upgradeFrom: item.weak[0] });
   }
-  const writesSentence = body.game === "rewrite" || body.game === "own";
+  const writesSentence = body.game === "rewrite" || body.game === "mine" || body.game === "own";
   const notes = writesSentence && typeof body.answer === "string" ? findSmallThings(body.answer).map((t) => t.howToFix) : [];
   return {
     correct,

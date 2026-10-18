@@ -6,10 +6,13 @@
 // A word upgrade from one of my checks gets MY sentence as the weak sentence and the matching
 // sentence of the C1 version as the example, so "Use it" rewrites a sentence I really wrote.
 const { phraseKey, findPhrase, sentencesOf } = require("./word-bank");
+const { findWeakWords } = require("./public/upgrade-hints");
 
 const TRAINABLE_SOURCES = ["upgrade", "core", "topic"]; // skill-card chips are templates; "learn" words are already list words
 const MAX_WORDS = 5; // a longer phrase cannot be typed from memory
 const DISTRACTORS = 2;
+const OWN_SENTENCE_MIN_WORDS = 6; // a sentence of mine to upgrade is a real sentence...
+const OWN_SENTENCE_MAX_WORDS = 40; // ...but not a very long one
 
 // Can this Word bank phrase be trained? It needs a plain meaning, and it must be a short phrase
 // that can be typed: no "..." gaps, no "a / b" choices, no brackets, no "+ grammar notes".
@@ -84,4 +87,26 @@ function bankItem(row, attempts, listItems) {
   };
 }
 
-module.exports = { isTrainable, bankItem, TRAINABLE_SOURCES, MAX_WORDS };
+// A sentence I really wrote that holds a weak word of this word: the NEWEST one, or "".
+// texts = my past writing, newest first (strings). A sentence needs 6 to 40 words, and it must
+// not hold the C1 word already.
+function ownSentenceFor(item, texts) {
+  const upgrade = [{ weak: item.weak || [], c1: item.c1 }];
+  const words = (s) => s.split(/\s+/).filter(Boolean).length;
+  for (const text of texts || []) {
+    const found = sentencesOf(text || "").find(
+      (sentence) => words(sentence) >= OWN_SENTENCE_MIN_WORDS && words(sentence) <= OWN_SENTENCE_MAX_WORDS && findWeakWords(sentence, upgrade).length > 0 && findPhrase(item.c1, sentence) === null
+    );
+    if (found) return found;
+  }
+  return "";
+}
+
+// The sentence of mine for "Upgrade your own writing": a word upgrade from one of my checks
+// already has my sentence (its weak sentence); any other word looks in my past writing.
+function ownSentenceOf(item, texts) {
+  if (String(item.id).startsWith("bank-") && item.source === "upgrade" && item.weakSentence) return item.weakSentence;
+  return ownSentenceFor(item, texts);
+}
+
+module.exports = { isTrainable, bankItem, ownSentenceFor, ownSentenceOf, TRAINABLE_SOURCES, MAX_WORDS };

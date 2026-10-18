@@ -238,6 +238,12 @@ function findAnalysisByText(userId, text, squash) {
   return row ? { text: row.text, result: JSON.parse(row.result) } : null;
 }
 
+// The texts of my past Free write checks that kept their text, newest first: [{ date, text }].
+// Read-only. The Learn game "Upgrade your own writing" takes sentences from them.
+function getAnalysisTexts(userId) {
+  return db.prepare("SELECT date, text FROM analyses WHERE user_id = ? AND text != '' ORDER BY id DESC").all(userId);
+}
+
 // How many past checks the Free write history lists, and how many words of each it shows.
 const HISTORY_LIMIT = 50;
 const PREVIEW_WORDS = 12;
@@ -349,4 +355,4 @@ function importLedger(userId, data) {
   return { added, skipped: data.events.length - added };
 }
 
-module.exports = { getEvents, saveAnalysisEvents, textProgressOf, freeWriteTrend, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, findAnalysisByText, getAnalysisHistory, getAnalysisById, countAnalyses, exportLedger, importLedger };
+module.exports = { getEvents, saveAnalysisEvents, textProgressOf, freeWriteTrend, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, findAnalysisByText, getAnalysisTexts, getAnalysisHistory, getAnalysisById, countAnalyses, exportLedger, importLedger };

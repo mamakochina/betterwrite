@@ -140,3 +140,57 @@ test("a list word that is also a saved phrase is not in the round twice", async 
   const c1s = page.round.map((w) => w.c1.toLowerCase());
   assert.strictEqual(new Set(c1s).size, c1s.length);
 });
+
+// ---- "Upgrade your own writing" (mine): a sentence I really wrote, found by the server ----
+const MINE_WORD = upgradeWords.items[21]; // "deal with" -> "address"
+const daysAgo = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();
+const addAnalysis = (text, date) =>
+  db.prepare("INSERT INTO analyses (user_id, session_id, band, date, text, result) VALUES (1, ?, 'solid B2', ?, ?, '{}')").run("s-" + date, date, text);
+const mine = (answer, extra = {}) => post("/api/learn/answer", { wordId: MINE_WORD.id, game: "mine", answer, ...extra });
+
+test("mine: no sentence of mine uses the word yet, so the answer is refused with a clear message", async () => {
+  const response = await mine("We must address the problem of noise in our town.");
+  assert.strictEqual(response.status, 400);
+  assert.match((await response.json()).error, /No sentence of yours uses this word yet/);
+  assert.strictEqual((getAnswers(1)[MINE_WORD.id] || []).length, 0, "nothing saved");
+});
+
+test("mine: the newest sentence of mine wins, from a Today try or a Free write check", async () => {
+  saveAttempt(1, { taskId: "t2", skillId: "c1-hedging", topic: "Noise", text: "I could not deal with the noise in my street last winter.", passed: false, date: daysAgo(5) });
+  addAnalysis("The council must deal with the traffic problem in the city centre soon.", daysAgo(2));
+  // make the word a due review so it is in the round: learned on two days, a while ago
+  saveAnswer(1, MINE_WORD.id, "gap", true, daysAgo(12));
+  saveAnswer(1, MINE_WORD.id, "recall", true, daysAgo(10));
+  const word = (await get("/api/learn")).round.find((w) => w.id === MINE_WORD.id);
+  assert.ok(word, "a learned word that is due is in the round");
+  assert.strictEqual(word.kind, "review");
+  assert.strictEqual(word.exercise, "mine");
+  assert.strictEqual(word.ownSentence, "The council must deal with the traffic problem in the city centre soon.", "the newer Free write text");
+  assert.strictEqual(word.ownSentence.slice(word.ownMark.start, word.ownMark.end), "deal with");
+  // other words have no sentence of mine: empty string and no mark
+  const other = (await get("/api/learn")).round.find((w) => w.id !== MINE_WORD.id);
+  assert.deepStrictEqual([other.ownSentence, other.ownMark], ["", null]);
+});
+
+test("mine: right when the weak word is gone and the C1 word is in; wrong when the weak word stays", async () => {
+  const right = await (await mine("The council must address the traffic problem in the city centre soon.")).json();
+  assert.strictEqual(right.correct, true);
+  assert.strictEqual(right.answer, "address");
+  assert.deepStrictEqual(right.notes, []);
+  const stays = await (await mine("The council must deal with the traffic problem in the city centre soon.")).json();
+  assert.strictEqual(stays.correct, false);
+  const noCapital = await (await mine("the council must address the traffic problem in the city centre soon")).json();
+  assert.strictEqual(noCapital.correct, true);
+  assert.ok(noCapital.notes.length >= 2, "capital letter and full stop are quiet notes");
+  assert.deepStrictEqual(getAnswers(1)[MINE_WORD.id].filter((a) => a.game === "mine").map((a) => a.correct), [true, false, true]);
+});
+
+test("mine: a sentence sent by the browser is never trusted", async () => {
+  const sneaky = await (await mine("We need to address it now.", { ownSentence: "We need to deal with it now." })).json();
+  assert.strictEqual(sneaky.correct, false, "judged against the sentence the server found, which is longer");
+});
+
+test("mine: a Word bank upgrade uses the sentence from its check", async () => {
+  const data = await (await post("/api/learn/answer", { wordId: "bank-" + upgrade.id, game: "mine", answer: "Many cities are adopting electric buses.", practice: true })).json();
+  assert.strictEqual(data.correct, true);
+});

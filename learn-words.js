@@ -6,8 +6,8 @@
 //   1. Get to know the words: meet them, pick, match, spot the weak word, build the sentence.
 //      You choose or arrange. These help, but they do not count towards "learned".
 //   2. Remember them: fill the gap and say it from the meaning. You TYPE the word.
-//   3. Use them: rewrite a sentence with the word, write your own sentence (the small model
-//      judges if the word is used well: learn-sentence.js).
+//   3. Use them: rewrite a sentence with the word, upgrade a sentence I really wrote, write my
+//      own sentence (the small model judges if the word is used well: learn-sentence.js).
 // Word status:
 // - new: I have never answered about it.
 // - learning: I have answered, but not typed it right on enough different days.
@@ -50,6 +50,7 @@ const GAME_LIST = [
   { id: "gap", stage: "remember", level: 3, counts: true, answers: true, name: "Fill the gap", about: "Type the C1 word that fits the sentence." },
   { id: "recall", stage: "remember", level: 3, counts: true, answers: true, name: "Say it from memory", about: "Read the meaning and type the C1 word. No sentence to help you." },
   { id: "rewrite", stage: "use", level: 4, counts: true, answers: true, name: "Rewrite the sentence", about: "Write the whole sentence again with the stronger word." },
+  { id: "mine", stage: "use", level: 4, counts: true, answers: true, name: "Upgrade your own writing", about: "Rewrite a sentence you really wrote, with the stronger word." },
   { id: "own", stage: "use", level: 4, counts: true, answers: true, name: "Write your own sentence", about: "Use the C1 word in a sentence about your own life. The coach checks it." },
 ];
 
@@ -121,12 +122,16 @@ function hasWeakSentence(item) {
 //   "gap"     a word I am learning that I have never typed right yet, with a usable example,
 //   "recall"  type the word from its meaning only: a new word with no example, or a word I am
 //             learning (it has been typed right before, or has no example),
-//   "rewrite" a word due for review, when it has a sentence of mine with a weak word in it,
+//   "mine"    a LIST word due for review, when a sentence I really wrote holds its weak word
+//             (item.ownSentence, see learn-items.js); Word bank upgrades keep "rewrite" below,
+//             because their weak sentence already is my own,
+//   "rewrite" a word due for review, when it has a sentence with a weak word in it,
 //   "own"     a word due for review otherwise: write my own sentence (the small model checks it).
 function exerciseFor(row) {
   const { item, kind } = row;
   if (kind === "new") return hasGap(item) ? "see" : "recall";
   if (kind === "again") return (row.correctDays || 0) === 0 && hasGap(item) ? "gap" : "recall";
+  if (item.ownSentence && !String(item.id).startsWith("bank-")) return "mine";
   return hasWeakSentence(item) ? "rewrite" : "own";
 }
 
@@ -230,6 +235,7 @@ function checkAnswer(item, game, answer) {
   if (game === "match") return sameText(answer, item.meaning);
   if (game === "build") return buildIsRight(item, answer);
   if (game === "rewrite") return rewriteIsRight(item, answer);
+  if (game === "mine") return rewriteIsRight({ ...item, weakSentence: item.ownSentence || "" }, answer); // my own sentence, found by the server
   if (game === "own") return ownIsRight(item, answer);
   if (game === "spot") {
     const place = /^\d+$/.test(answer.trim()) ? Number(answer) : -1;

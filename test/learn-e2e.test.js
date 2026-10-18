@@ -40,10 +40,10 @@ test("GET /api/learn gives a round of 5 words with everything the games need", a
   assert.strictEqual(word.kind, "new", "the page says why the word is in the round");
 });
 
-test("GET /api/learn sends the nine games in order, each with a level, in three steps", async () => {
+test("GET /api/learn sends the ten games in order, each with a level, in three steps", async () => {
   const page = await get("/api/learn");
-  assert.deepStrictEqual(page.games.map((g) => g.id), ["meet", "pick", "match", "spot", "build", "gap", "recall", "rewrite", "own"]);
-  assert.deepStrictEqual(page.games.map((g) => g.order), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepStrictEqual(page.games.map((g) => g.id), ["meet", "pick", "match", "spot", "build", "gap", "recall", "rewrite", "mine", "own"]);
+  assert.deepStrictEqual(page.games.map((g) => g.order), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   assert.deepStrictEqual(page.levels, ["Easy", "Medium", "Hard", "Very hard"]);
   const gap = page.games.find((g) => g.id === "gap");
   assert.deepStrictEqual([gap.levelName, gap.counts, gap.stage], ["Hard", true, "remember"]);
