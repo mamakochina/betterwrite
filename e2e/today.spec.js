@@ -166,7 +166,7 @@ test("empty writing is not sent", async ({ page }) => {
   expect(sent).toHaveLength(0);
 });
 
-test("while the check runs, a calm line says how long it takes, and it goes away after", async ({ page }) => {
+test("while the check runs, a bar and the current step show, and they go away after", async ({ page }) => {
   let answer;
   const answered = new Promise((resolve) => (answer = resolve));
   await setUp(page, checkAnswer({ passed: true }));
@@ -177,9 +177,16 @@ test("while the check runs, a calm line says how long it takes, and it goes away
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator("#message")).toHaveText("Reading your sentence… this usually takes 20 to 30 seconds.");
+  await expect(page.locator("#wait")).toBeVisible();
+  await expect(page.locator("#wait-step")).toHaveText("Reading your sentence");
+  await expect(page.locator("#wait-time")).toHaveText("About 20 to 30 seconds");
+
+  await expect(page.locator("#announce")).toHaveText("Checking your sentence. This usually takes 20 to 30 seconds.");
+  // The bar has started to fill, and it never looks finished before the answer.
+  await expect.poll(() => page.locator("#wait-fill").evaluate((n) => n.style.transform)).not.toBe("scaleX(0)");
   answer();
   await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator("#wait")).toBeHidden();
   await expect(page.locator("#message")).toHaveText("");
 });
 
@@ -775,6 +782,21 @@ async function withPassedSkill(page) {
     await route.fulfill({ response, json });
   });
 }
+
+test("the arrows by \"Skill N of 19\" step to the skill before and after, where it can open", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  await withPassedSkill(page);
+  await page.goto("/");
+  const before = page.locator("#ladder .step-prev");
+  const after = page.locator("#ladder .step-next");
+  // Skill 1 on screen: nothing before it; skill 2 is passed, so the arrow after opens it as practice.
+  await expect(page.locator("#ladder .progress-line")).toHaveText("C1 Stage 1 of 5: SentenceSkill 1 of 19");
+  await expect(before).toBeDisabled();
+  await expect(after).toBeEnabled();
+  await expect(after).toHaveAccessibleName(/Skill after this one: Make a careful claim/);
+  await after.click();
+  await expect(page).toHaveURL(/index\.html\?skill=c1-hedging$/);
+});
 
 test("practise a passed skill: point at its bar segment, click it, practise it, then back to today's task", async ({ page }) => {
   const sent = await setUp(page, checkAnswer({ passed: true }));

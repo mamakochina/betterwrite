@@ -183,7 +183,16 @@ function drawLadder() {
   const where = make("span");
   if (page.skill) {
     where.append(make("b", "", "C1"), " Stage " + page.stage.stage + " of " + page.ladder.length + ": " + page.stage.name);
-    line.append(where, make("span", "", "Skill " + page.position + " of " + page.totalSkills));
+    // "Skill 3 of 19" with an arrow on each side to step to the skill before or after this one.
+    // A step only works where a segment of the bar would open too (a passed skill, or today's).
+    const at = all.findIndex((s) => s.id === onScreen);
+    const steps = make("span", "skill-steps");
+    steps.append(
+      stepButton("prev", all[at - 1], onScreen),
+      make("span", "", "Skill " + page.position + " of " + page.totalSkills),
+      stepButton("next", all[at + 1], onScreen)
+    );
+    line.append(where, steps);
     box.setAttribute("aria-label", "C1 ladder: stage " + page.stage.stage + " of " + page.ladder.length + ", skill " + page.position + " of " + page.totalSkills + ", " + passedCount + " passed");
   } else {
     where.append(make("b", "", "C1"), " ladder");
@@ -205,21 +214,26 @@ function drawLadder() {
   const showTip = (segment, skill) => {
     tipFor = skill.id;
     tip.textContent = "";
-    tip.append(make("b", "", skill.title), make("span", "", tickStatus(skill, onScreen)));
+    const status = make("span", "tick-tip-status");
+    status.dataset.state = tickState(skill, onScreen);
+    status.append(make("i"), tickStatus(skill, onScreen));
+    tip.append(make("b", "", skill.title), status);
     const writings = page.history && page.history[skill.id];
-    if (writings && writings.length > 0) tip.append(make("span", "", "Your correct writing: " + writings.length));
+    if (writings && writings.length > 0) tip.append(make("span", "tick-tip-count", "Your correct writing: " + writings.length));
     if (canOpen(skill, onScreen)) {
       const verb = isNext(skill, onScreen) ? "go to it" : "practise it";
       tip.append(make("span", "tick-tip-go", (touch ? "Tap again to " : "Click to ") + verb));
     }
     tip.hidden = false;
-    // Centred over the segment, kept inside the card.
+    // Centred under the segment, kept inside the card; the little arrow still points at the segment.
     const at = segment.getBoundingClientRect();
     const room = box.getBoundingClientRect();
     const half = tip.offsetWidth / 2;
     const middle = at.left + at.width / 2 - room.left;
-    tip.style.left = Math.max(half, Math.min(room.width - half, middle)) + "px";
+    const left = Math.max(half, Math.min(room.width - half, middle));
+    tip.style.left = left + "px";
     tip.style.top = at.bottom - room.top + "px";
+    tip.style.setProperty("--arrow-x", Math.max(14, Math.min(tip.offsetWidth - 14, middle - (left - half))) + "px");
   };
   const hideTip = () => {
     tipFor = null;
@@ -249,7 +263,7 @@ function drawLadder() {
       segment.addEventListener("click", () => {
         // On a phone the first tap only shows the tip, so I see which skill it is.
         if (touch && (tip.hidden || tipFor !== skill.id)) return showTip(segment, skill);
-        if (canOpen(skill, onScreen)) window.location.href = isNext(skill, onScreen) ? "index.html" : "index.html?skill=" + encodeURIComponent(skill.id);
+        openSkill(skill, onScreen);
       });
       ticks.append(segment);
     }
@@ -267,6 +281,35 @@ function tickStatus(skill, onScreen) {
   if (skill.id === onScreen) return page.kind === "practice" ? "Practising it now" : page.kind === "review" ? "Review on screen now" : "Today's skill";
   if (skill.passed) return skill.secure ? "Secure: passed on 2 different days" : "Passed once. Pass it on another day to make it secure.";
   return isNext(skill, onScreen) ? "Next up: today's skill" : "Not passed yet";
+}
+
+// The colour of the dot in the tip.
+function tickState(skill, onScreen) {
+  if (skill.id === onScreen || isNext(skill, onScreen)) return "now";
+  if (skill.passed) return skill.secure ? "secure" : "passed";
+  return "todo";
+}
+
+// Opens a skill the way its bar segment does: today's task, or a practice task.
+function openSkill(skill, onScreen) {
+  if (!canOpen(skill, onScreen)) return;
+  window.location.href = isNext(skill, onScreen) ? "index.html" : "index.html?skill=" + encodeURIComponent(skill.id);
+}
+
+// The arrow before or after "Skill 3 of 19": goes to the neighbouring skill when it can open.
+function stepButton(direction, skill, onScreen) {
+  const button = make("button", "step-btn step-" + direction);
+  button.type = "button";
+  const word = direction === "prev" ? "Skill before this one" : "Skill after this one";
+  if (skill && canOpen(skill, onScreen)) {
+    button.setAttribute("aria-label", word + ": " + skill.title);
+    button.title = skill.title;
+    button.addEventListener("click", () => openSkill(skill, onScreen));
+  } else {
+    button.disabled = true;
+    button.setAttribute("aria-label", skill ? word + " (not passed yet)" : word + " (there is none)");
+  }
+  return button;
 }
 
 // The skill today's task is about (the first one I have never passed), when I am looking at
