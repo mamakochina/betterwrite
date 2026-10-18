@@ -830,6 +830,9 @@ test("on a practice page the next skill's bar segment says so and opens today's 
   await expect(page.locator("#ladder .bar .tick").nth(3)).not.toHaveClass(/can-open/);
   await next.click();
   await expect(page).toHaveURL(/index\.html$/);
+  // The click loads the page again, and its /api/today call may still be inside the handler above.
+  // Remove the handler and let that call end quietly, so the test does not stop on a disposed response.
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
 test("my correct writing is listed newest first, and the passed skill's bar segment counts it", async ({ page }) => {
