@@ -658,7 +658,7 @@ function openItem(key, keepFocus = false) {
 
 // The hint ladder under one item: "Get a hint", then "Next hint", one rung at a time.
 // The server picks the item and words the hint; the hint is added as plain text.
-function drawHints(body, item, actions) {
+function drawHints(body, item) {
   item.shownHints = [];
   const list = make("ol", "hints");
   const hintButton = button("Get a hint", "hint-btn");
@@ -693,9 +693,7 @@ function drawHints(body, item, actions) {
       hintButton.disabled = false;
     }
   });
-  // The hint button joins "See an example" in one row of actions; the hints appear under that row.
-  actions.append(hintButton);
-  body.append(list, status);
+  body.append(list, hintButton, status);
 }
 
 // One item in "What to fix", always in the same order: its number, a plain title, a tag
@@ -739,8 +737,8 @@ function drawItem(list, item) {
   rest.append(shows);
   if (item.example) drawExample(shows, rest, item.example);
   if (item.correct) drawRightWords(shows, rest, item.correct);
-  if (item.hints) drawHints(rest, item, shows);
   if (shows.childElementCount === 0) shows.remove();
+  if (item.hints) drawHints(rest, item);
   // "Helpful" / "Not helpful" (not on the small things: code wrote those, not the AI).
   if (taskId && !item.key.startsWith("s-")) feedbackButtons(rest, { where: "feedback", taskId, itemId: item.key });
   node.append(mark, body);
