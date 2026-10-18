@@ -6,7 +6,7 @@ const assert = require("node:assert");
 const { server, ai } = require("../server");
 const { loadCurriculum } = require("../curriculum");
 const { saveAnswer, getAnswers } = require("../learn-store");
-const { getBank } = require("../word-bank-store");
+const { getBank, savePhrase } = require("../word-bank-store");
 const { pickTryToUse } = require("../word-bank");
 const db = require("../db");
 
@@ -60,6 +60,13 @@ test("a wrong answer is saved and the word is learning, not learned", async () =
   assert.strictEqual(data.status, "learning");
   assert.strictEqual(data.justLearned, false);
   assert.deepStrictEqual((await get("/api/learn/learned")).upgrades, []);
+});
+
+test("a word upgrade saved from a check is also found for the underline", async () => {
+  savePhrase(1, { phrase: "substantial", meaning: "large in amount", source: "upgrade", upgradeFrom: "a lot of" });
+  const learned = (await get("/api/learn/learned")).upgrades;
+  assert.deepStrictEqual(learned, [{ weak: ["a lot of"], c1: "substantial", meaning: "large in amount" }]);
+  db.prepare("DELETE FROM word_bank WHERE phrase = ?").run("substantial"); // the other tests share this database
 });
 
 test("right on 2 different days: learned, saved in the word bank, and found for the underline", async () => {

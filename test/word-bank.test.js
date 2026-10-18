@@ -4,6 +4,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const {
+  savedUpgradeHints,
   phraseKey,
   phrasePattern,
   findPhrase,
@@ -293,4 +294,20 @@ test("phraseSpans: where the phrase is in a sentence, one span per part, [] when
   assert.deepStrictEqual(show("the growing reliance on ...", "The Growing reliance on apps is new."), ["Growing reliance on"]);
   assert.deepStrictEqual(show("transforms", "Nothing changes here."), []);
   assert.deepStrictEqual(show("tend to", ""), []);
+});
+
+test("savedUpgradeHints: saved word upgrades become blue-underline hints, Learn words and odd ones are left out", () => {
+  const bank = [
+    { phrase: "substantial", meaning: "large in amount", source: "upgrade", upgradeFrom: "a lot of" },
+    { phrase: "tackle", meaning: "deal with", source: "core", upgradeFrom: "" },
+    { phrase: "mitigate", meaning: "make less bad", source: "learn", upgradeFrom: "reduce" },
+    { phrase: "pivotal", meaning: "very important", source: "upgrade", upgradeFrom: "very important" },
+    { phrase: "foster", meaning: "help grow", source: "upgrade", upgradeFrom: "a very long weak phrase that is not one idea at all" },
+    { phrase: "curb", meaning: "limit", source: "upgrade", upgradeFrom: "stop it; limit" },
+    { phrase: "Notable", meaning: "worth noting", source: "upgrade", upgradeFrom: "big" },
+  ];
+  assert.deepStrictEqual(savedUpgradeHints(bank, ["notable"]), [
+    { weak: ["a lot of"], c1: "substantial", meaning: "large in amount" },
+    { weak: ["very important"], c1: "pivotal", meaning: "very important" },
+  ]);
 });

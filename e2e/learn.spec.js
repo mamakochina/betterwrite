@@ -544,6 +544,20 @@ test.describe("The blue underline", () => {
     await expect(page.locator(".upgrade-tip")).toBeHidden();
   });
 
+  test("the underline shows at once while I type: when the word is finished, not before", async ({ page }) => {
+    await fakeLearn(page, { learned: LEARNED });
+    for (const [url, box, marks] of [["/write.html", "#essay", "#backdrop mark.up"], ["/index.html", "#draft", "#upgrade-layer mark.up"]]) {
+      await page.goto(url);
+      await page.locator(box).click();
+      await page.keyboard.type("The city has a big", { delay: 10 });
+      await expect(page.locator(marks)).toHaveCount(0); // "big" could still become "bigger"
+      await page.keyboard.type(" ", { delay: 10 });
+      await expect(page.locator(marks)).toHaveText("big"); // no waiting for a pause
+      await page.keyboard.type("problem", { delay: 10 });
+      await expect(page.locator(marks)).toHaveText("big"); // and it stays while I keep typing
+    }
+  });
+
   test("Free write: with nothing learned there is no underline", async ({ page }) => {
     await fakeLearn(page, { learned: [] });
     await page.goto("/write.html");

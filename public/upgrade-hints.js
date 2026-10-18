@@ -30,6 +30,13 @@ function findWeakWords(text, upgrades) {
   }));
 }
 
+// A weak word right at the end of the text, with the caret just after it, may still be growing
+// ("big" on its way to "bigger"), so it waits for the next space or mark. Everything else is
+// underlined at once.
+function finishedWords(spans, text, caret) {
+  return spans.filter((span) => !(span.end === text.length && span.end === caret));
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { findWeakWords };
+  module.exports = { findWeakWords, finishedWords };
 }

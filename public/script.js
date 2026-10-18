@@ -634,18 +634,15 @@ let skippedRules = []; // rules the ledger says are Improving/Retired
 let tipIssues = []; // the quick tips on screen now
 
 // Blue underlines: weak words I already know a stronger C1 word for (Learn words, no AI).
-// They are found again after a short pause in typing (like the quick tips), so they never sit
-// in the wrong place while I type. upgradeText = the text they were found in.
+// They are found again at once on every key (plain rules, no AI), so the underline shows as soon
+// as I finish the word. upgradeText = the text they were found in.
 let learnedUpgrades = [];
 let upgradeSpans = [];
 let upgradeText = null;
-let upgradeTimer = null;
 
-function findUpgrades() {
-  upgradeTimer = null;
-  upgradeText = essayBox.value;
-  upgradeSpans = findWeakWords(upgradeText, learnedUpgrades);
-  drawBackdrop();
+function findUpgrades(text) {
+  upgradeText = text;
+  upgradeSpans = findWeakWords(text, learnedUpgrades);
 }
 
 // Copies the text into the backdrop, wrapping marked spans in <mark>: the check's mistakes
@@ -659,13 +656,11 @@ function drawBackdrop() {
     ...tipIssues,
   ];
   // A blue underline never covers a check mark or a quick tip.
-  const ups =
-    upgradeText === text
-      ? upgradeSpans.filter((u) => !own.some((o) => u.start < o.end && o.start < u.end)).map((u) => ({ start: u.start, end: u.end, up: u }))
-      : [];
-  if (upgradeText !== text && upgradeTimer === null && learnedUpgrades.length > 0) {
-    upgradeTimer = setTimeout(findUpgrades, UPGRADE_PAUSE_MS);
-  }
+  if (upgradeText !== text) findUpgrades(text);
+  const caret = document.activeElement === essayBox ? essayBox.selectionStart : -1;
+  const ups = finishedWords(upgradeSpans, text, caret)
+    .filter((u) => !own.some((o) => u.start < o.end && o.start < u.end))
+    .map((u) => ({ start: u.start, end: u.end, up: u }));
   const marks = [...own, ...ups].sort((a, b) => a.start - b.start);
   showChangedNotes();
   backdrop.replaceChildren();
@@ -717,8 +712,6 @@ function runChecks() {
 // back after the pause. The check's marks are placed again at once.
 function onTypingForWarnings() {
   clearTimeout(pauseTimer);
-  clearTimeout(upgradeTimer);
-  upgradeTimer = null;
   tipIssues = [];
   drawBackdrop();
   showMarkNote(false);

@@ -257,7 +257,24 @@ function checkTopicWords(answer) {
   return { words, problems: ["only " + words.length + " usable words, " + WORDS_PER_TOPIC + " needed", ...notes] };
 }
 
+// The saved word upgrades (from a check or the core list) as blue-underline hints:
+// [{ weak: ["a lot of"], c1, meaning }]. bank = getBank() rows. Words from Learn are left out
+// (the Learn list has them, with its own rules); so are phrases without known weak words and
+// weak words that are not a short plain word or phrase.
+function savedUpgradeHints(bank, skipC1 = []) {
+  const skip = new Set(skipC1.map((c1) => phraseKey(c1)));
+  const hints = [];
+  for (const entry of bank) {
+    if (entry.source === "learn" || skip.has(phraseKey(entry.phrase))) continue;
+    const weak = String(entry.upgradeFrom || "").replace(/\s+/g, " ").trim();
+    if (weak === "" || weak.length > 40 || weak.split(" ").length > 4 || !/^[A-Za-z' -]+$/.test(weak)) continue;
+    hints.push({ weak: [weak], c1: entry.phrase, meaning: entry.meaning || "" });
+  }
+  return hints;
+}
+
 module.exports = {
+  savedUpgradeHints,
   phraseKey,
   phrasePattern,
   wordsOf,

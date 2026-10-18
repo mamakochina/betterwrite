@@ -12,7 +12,8 @@ const { AnalysisError } = require("./analyze");
 const { wordStatus, planRound, checkAnswer, gapOf, learnedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_AFTER_DAYS, OWN_MIN_WORDS, OWN_MAX_WORDS } = require("./learn-words");
 const { findSmallThings } = require("./small-things");
 const { saveAnswer, getAnswers } = require("./learn-store");
-const { savePhrase } = require("./word-bank-store");
+const { savePhrase, getBank } = require("./word-bank-store");
+const { savedUpgradeHints } = require("./word-bank");
 const { findWeakWords } = require("./public/upgrade-hints");
 const { judgeOwnSentence } = require("./learn-sentence");
 const { getProfile } = require("./profile"); // my target level sets the English of the reason
@@ -129,7 +130,10 @@ async function answer(body, content, ai) {
 
 // GET /api/learn/learned
 function learned(content) {
-  return { upgrades: learnedUpgrades(content.upgradeWords.items, getAnswers(currentUserId())) };
+  // The words learned in Learn, plus the word upgrades I saved from checks: both get the blue underline.
+  const fromLearn = learnedUpgrades(content.upgradeWords.items, getAnswers(currentUserId()));
+  const fromBank = savedUpgradeHints(getBank(currentUserId()), fromLearn.map((u) => u.c1));
+  return { upgrades: [...fromLearn, ...fromBank] };
 }
 
 // Returns true if the request was for one of our routes (and has been answered).

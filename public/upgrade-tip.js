@@ -3,8 +3,6 @@
 // The words to look for come from GET /api/learn/learned; the matching is findWeakWords() in
 // upgrade-hints.js (plain rules, no AI). Words are always added as text, never as HTML.
 
-const UPGRADE_PAUSE_MS = 600; // the underline appears after a short pause in typing
-
 // The learned words: [{ weak: [...], c1, meaning }]. An empty list when it cannot load.
 async function loadLearnedUpgrades() {
   try {

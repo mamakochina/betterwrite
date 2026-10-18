@@ -510,22 +510,18 @@ function growDraft() {
 }
 
 // ---- Blue underline: weak words I already know a stronger C1 word for (Learn words) ----
-// The marks are drawn in a layer behind the box. They are cleared while I type (they would sit
-// in the wrong place) and come back after a short pause.
+// The marks are drawn in a layer behind the box, on every key, as soon as I finish the word.
 const upgradeLayer = el("upgrade-layer");
 let learnedUpgrades = [];
-let upgradeTimer = null;
 
 function drawUpgrades() {
-  upgradeTimer = null;
-  const spans = draft.hidden ? [] : findWeakWords(draft.value, learnedUpgrades);
+  const caret = document.activeElement === draft ? draft.selectionStart : -1;
+  const spans = draft.hidden ? [] : finishedWords(findWeakWords(draft.value, learnedUpgrades), draft.value, caret);
   drawUpgradeLayer(upgradeLayer, draft.value, spans);
 }
 
 function scheduleUpgrades() {
-  clearTimeout(upgradeTimer);
-  upgradeLayer.replaceChildren();
-  if (learnedUpgrades.length > 0) upgradeTimer = setTimeout(drawUpgrades, UPGRADE_PAUSE_MS);
+  drawUpgrades();
 }
 
 setupUpgradeTip(draft, upgradeLayer);
