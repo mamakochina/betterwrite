@@ -2304,8 +2304,8 @@ section.where > h2 { width: fit-content; }
   margin: 0;
 }
 
-/* The heading of a step: its icon in the step's colour, then its name. No tile. */
-#kicker,
+/* The heading of a task step: its icon in the step's colour, then its name. No tile. On Today
+   the "2" badge below replaces the icon. */
 #task-meta {
   position: relative;
   display: flex;
@@ -2315,7 +2315,6 @@ section.where > h2 { width: fit-content; }
   font-size: var(--fs-small);
   font-weight: 700;
 }
-#kicker::before,
 #task-meta::before {
   content: "";
   flex: none;
@@ -2326,15 +2325,72 @@ section.where > h2 { width: fit-content; }
   mask: var(--icon) center / contain no-repeat;
 }
 
-/* 1. The skill: a yellow card, like a highlighted index card. */
+/* 1. The skill: a yellow card with a strong yellow band on top ("1  Read this before you
+   write"), so it is clear that this comes first. The task below has the blue "2". */
 .skill {
+  --card-bg: color-mix(in srgb, var(--y-hl) 22%, var(--sheet));
+  --band-ink: #3a2a00;
+  --title-stroke: var(--y-hl);
+  --fold-border-hover: color-mix(in srgb, var(--y-hl) 60%, #7a5700);
   position: relative;
-  padding: var(--s-5);
+  padding: 0;
+  overflow: hidden; /* so the band follows the card's rounded corners */
+  flex-shrink: 0;   /* in the side panel the card keeps its height; the panel scrolls, not the card */
   border-radius: var(--r-card);
-  background: var(--y-tint);
-  border: 1px solid color-mix(in srgb, var(--y-hl) 70%, transparent);
+  background: var(--card-bg);
+  border: 2px solid var(--y-hl);
 }
-#kicker { color: var(--y-strong); --icon: var(--i-bulb); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .skill {
+    --card-bg: var(--y-tint);
+    --title-stroke: color-mix(in srgb, var(--y-hl) 40%, transparent); /* softer, so light text stays readable */
+    --fold-border-hover: color-mix(in srgb, var(--y-hl) 60%, #fff);
+  }
+}
+:root[data-theme="dark"] .skill {
+  --card-bg: var(--y-tint);
+  --title-stroke: color-mix(in srgb, var(--y-hl) 40%, transparent);
+  --fold-border-hover: color-mix(in srgb, var(--y-hl) 60%, #fff);
+}
+
+/* The round step badge, the same size for step 1 (a real element) and step 2 (task-meta::before). */
+.step-badge,
+.pg-today #task-meta::before {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font: 700 15px/1 var(--ui);
+}
+
+/* The band. Badge and text on the left, the kind of skill ("Today's skill") on the right.
+   space-between puts the kind on the right when it fits and at the left, under the text,
+   when it wraps; its left margin lines it up with the text, not with the badge. */
+.skill-band {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 10px var(--s-5);
+  background: var(--y-hl);
+  color: var(--band-ink);
+}
+.step-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 17px/1.25 var(--ui);
+}
+.step-badge { background: var(--band-ink); color: var(--y-hl); }
+.skill-band #kicker {
+  margin: 0 0 0 38px; /* badge (28px) + gap (10px) */
+  font: 600 13px/1.25 var(--ui);
+  color: color-mix(in srgb, var(--band-ink) 85%, transparent);
+}
+.skill-body { padding: var(--s-5); }
 
 .today h1 {
   margin: 0;
@@ -2343,9 +2399,20 @@ section.where > h2 { width: fit-content; }
   font-size: var(--fs-title);
   line-height: 1.2;
 }
+/* The skill title has the yellow highlighter stroke. Inline, so the stroke hugs the words even
+   when the title wraps; padding on the right only, so nothing sticks out to the left of the
+   first letter. */
+.today .skill h1 {
+  display: inline;
+  font-size: 26px;
+  line-height: 1.4;
+  padding: 0 4px 0 0;
+  background: linear-gradient(transparent 56%, var(--title-stroke) 56%, var(--title-stroke) 94%, transparent 94%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 @media (max-width: 560px) {
   .today h1 { font-size: 24px; }
-  .skill { padding: var(--s-4); }
 }
 .cando {
   display: flex;
@@ -2354,6 +2421,7 @@ section.where > h2 { width: fit-content; }
   color: var(--ink);
   margin: 8px 0 0;
 }
+.skill .cando { margin-top: 12px; }
 .skill .cando::before {
   content: "";
   flex: none;
@@ -2414,7 +2482,42 @@ details.more summary::before {
 }
 /* ">" so a closed fold inside an open one (the plan inside the help) keeps its "+". */
 details.more[open] > summary::before { content: "\2212"; }
-.skill details.more summary::before { background: var(--y-hl); color: #3a2a00; }
+
+/* The skill card's fold: a full-width button row with a chevron on the right that turns over
+   when it is open. Only this fold; the others (Free write, Word bank) keep the "+" look. */
+.skill details.more { margin-top: var(--s-4); }
+.skill details.more > summary {
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--s-4);
+  border: 2px solid var(--y-hl);
+  border-radius: var(--r-btn);
+  background: var(--sheet);
+  box-shadow: none;
+  color: var(--ink);
+  font: 600 15px/1.3 var(--ui);
+}
+.skill details.more > summary:hover { border-color: var(--fold-border-hover); background: var(--y-tint); }
+.skill details.more > summary:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
+.skill details.more > summary::before,
+.skill details.more[open] > summary::before { content: none; display: none; } /* the "+" */
+.skill details.more > summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: -4px 4px 0 0;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s, margin 0.15s;
+}
+.skill details.more[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+/* Two labels in the button, swapped by CSS only. */
+.skill details.more:not([open]) .when-open,
+.skill details.more[open] .when-closed { display: none; }
 .more-body {
   display: grid;
   gap: var(--s-4);
@@ -2483,6 +2586,21 @@ details.more[open] > summary::before { content: "\2212"; }
   border-bottom: 1px solid color-mix(in srgb, var(--b-hl) 45%, transparent);
 }
 #task-meta { color: var(--b-strong); --icon: var(--i-write); }
+/* On Today the task heading starts with the blue "2" badge (the same size as the "1"), not an
+   icon. The number is decoration; the text of the heading is unchanged. */
+.pg-today #task-meta {
+  gap: 10px;
+  margin: 0 0 12px;
+  font: 700 15px/1.25 var(--ui);
+}
+.pg-today #task-meta::before {
+  content: "2";
+  content: "2" / "";
+  background: var(--b-strong);
+  color: var(--sheet);
+  -webkit-mask: none;
+  mask: none;
+}
 
 .task {
   font-family: var(--text);
@@ -2536,14 +2654,18 @@ details.more[open] > summary::before { content: "\2212"; }
   .pg-today .progress { margin-top: var(--s-3); padding: var(--s-3) var(--s-4); }
   .pg-today .progress-line { margin-bottom: var(--s-2); }
   .today { gap: var(--s-3); padding-block: var(--s-3) 56px; }
-  .skill { padding: var(--s-3) var(--s-4); }
+  .skill-band { padding: 8px var(--s-4); gap: 2px 8px; }
+  .step-lead { gap: 8px; font-size: 16px; }
+  .skill-band #kicker { margin-left: 36px; font-size: 12px; } /* badge (28px) + gap (8px) */
+  .skill-body { padding: var(--s-3) var(--s-4) var(--s-4); }
   .today h1 { font-size: 22px; line-height: 1.2; }
-  .skill #kicker { margin-bottom: 6px; }
-  .skill .cando { margin-top: 6px; font-size: 15px; line-height: 1.45; }
-  .skill details.more { margin-top: 10px; }
-  .skill details.more summary { padding: 4px 12px 4px 6px; font-size: var(--fs-small); }
+  .today .skill h1 { font-size: 22px; line-height: 1.35; }
+  .skill .cando { margin-top: 8px; font-size: 15px; line-height: 1.45; }
+  .skill details.more { margin-top: 12px; }
+  .skill details.more > summary { min-height: 44px; font-size: 14px; }
   .task-block { padding: var(--s-3) var(--s-4); }
-  #task-meta { margin-bottom: 6px; }
+  #task-meta { margin-bottom: 6px; } /* Placement and Level check */
+  .pg-today #task-meta { gap: 8px; margin-bottom: 8px; font-size: 14px; } /* one line, so the writing box rises */
   .task { font-size: var(--fs-h3); line-height: 1.45; margin-bottom: 10px; }
 }
 

@@ -53,13 +53,18 @@
            feedback on top (once there is one) and the skill card under it. -->
       <div class="today-side" id="today-side">
       <section class="skill" id="skill" aria-labelledby="skill-title">
-        <p class="label" id="kicker"></p>
+        <!-- Step 1: a yellow band on top ("1", what to do, and which kind of skill this is). -->
+        <div class="skill-band">
+          <span class="step-lead"><span class="step-badge" aria-hidden="true">1</span><span id="skill-step">Read this before you write</span></span>
+          <p class="label" id="kicker"></p>
+        </div>
+        <div class="skill-body">
         <h1 id="skill-title"></h1>
         <p class="cando" id="skill-cando"></p>
-        <!-- Folded on phones, so my task and the writing box are on the first screen. On wide
-             screens the skill card sits beside my writing and starts open (today.js). -->
+        <!-- Always folded on arrival, so my task and the writing box are on the first screen.
+             The button says "See ..." when closed and "Hide ..." when open (style.css swaps them). -->
         <details class="more" id="skill-more">
-          <summary>When to use it, example and tips</summary>
+          <summary><span class="when-closed">See the example and tips</span><span class="when-open">Hide the example and tips</span></summary>
           <div class="more-body">
             <!-- When this skill fits in my writing, on any topic (curriculum "whenToUse"). -->
             <p class="when"><b>When to use it</b> <span id="skill-when"></span></p>
@@ -70,6 +75,7 @@
             <p class="chip-status" id="phrases-status" role="status"></p>
           </div>
         </details>
+        </div>
       </section>
 
       <!-- Not a live region: it would read the whole fix list aloud. #announce says the short version. -->

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prototype: Today, skill first</title>
+  <!-- Prototype only. It uses the real style.css, so every colour and size is from DESIGN.md.
+       Nothing here is wired to the app. Use the switch at the top to compare.
+       Both versions use the real two-column layout (writing left, skill card in the right panel
+       from 1200px; one column with the skill above the task under 1200px). -->
+  <link rel="stylesheet" href="../public/style.css">
+  <script src="../public/theme.js"></script>
+  <style>
+    /* ---------- prototype furniture (not part of the proposal) ---------- */
+    .proto-bar { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap;
+      padding: 10px 16px; background: #1f2430; color: #fff; font: 600 14px/1.3 "Schibsted Grotesk", system-ui, sans-serif; }
+    .proto-bar button { font: inherit; padding: 8px 14px; min-height: 0; border-radius: 10px; border: 1px solid #5b6478; background: transparent; color: #fff; cursor: pointer; box-shadow: none; }
+    .proto-bar button[aria-pressed="true"] { background: #ffd84d; color: #1f2430; border-color: #ffd84d; }
+    .proto-bar span { opacity: .75; font-weight: 500; }
+    body[data-v="now"] .v-new, body[data-v="new"] .v-now { display: none !important; }
+
+    /* ======================= THE PROPOSAL (everything below is scoped to .v-new) ======================= */
+
+    /* Colours for the proposal. Light: a warmer yellow body. Dark: the normal dark yellow tint. */
+    .v-new {
+      --card-bg: color-mix(in srgb, var(--y-hl) 22%, var(--sheet));
+      --band-ink: #3a2a00;
+      --title-stroke: var(--y-hl);
+      --fold-border-hover: color-mix(in srgb, var(--y-hl) 60%, #7a5700);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .v-new {
+        --card-bg: var(--y-tint);
+        --title-stroke: color-mix(in srgb, var(--y-hl) 40%, transparent); /* softer, so light text stays readable on it */
+        --fold-border-hover: color-mix(in srgb, var(--y-hl) 60%, #fff);
+      }
+    }
+    :root[data-theme="dark"] .v-new {
+      --card-bg: var(--y-tint);
+      --title-stroke: color-mix(in srgb, var(--y-hl) 40%, transparent);
+      --fold-border-hover: color-mix(in srgb, var(--y-hl) 60%, #fff);
+    }
+
+    /* The round step badge, shared by step 1 and step 2 so they read as a pair. */
+    .v-new .badge {
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font: 700 15px/1 var(--ui);
+    }
+
+    /* 1. Step 1 band: edge to edge on top of the card, strong yellow, dark text. */
+    .v-new .skill {
+      padding: 0;
+      overflow: hidden;                       /* so the band follows the card's rounded corners */
+      background: var(--card-bg);
+      border: 2px solid var(--y-hl);
+      border-radius: var(--r-card);
+    }
+    .v-new .step1-band {
+      display: flex;
+      flex-wrap: wrap;                        /* narrow panel: "Today's skill" drops under the text */
+      align-items: center;
+      gap: 6px 10px;
+      padding: 10px var(--s-5);
+      background: var(--y-hl);
+      color: var(--band-ink);
+    }
+    .v-new .step1-band .badge { background: var(--band-ink); color: var(--y-hl); }
+    .v-new .step1-text { font: 700 17px/1.25 var(--ui); }
+    .v-new .step1-band .kicker {
+      margin-left: auto;
+      font: 600 13px/1.25 var(--ui);
+      color: color-mix(in srgb, var(--band-ink) 85%, transparent);
+      white-space: nowrap;
+    }
+    .v-new .skill-body { padding: var(--s-5); }
+
+    /* 3. The title gets the yellow highlighter stroke; inline so it hugs the words, even when it wraps. */
+    .v-new .skill h1 {
+      display: inline;
+      font-size: 26px;
+      line-height: 1.4;
+      padding: 0 4px;
+      background: linear-gradient(transparent 56%, var(--title-stroke) 56%, var(--title-stroke) 94%, transparent 94%);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .v-new .skill .cando { margin-top: 12px; }
+
+    /* 4. The fold: a real, full-width button row with a chevron. */
+    .v-new .skill details.more { margin-top: var(--s-4); }
+    .v-new .skill details.more > summary,
+    .v-new .skill details.more[open] > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      min-height: 48px;
+      padding: 0 var(--s-4);
+      border: 2px solid var(--y-hl);
+      border-radius: var(--r-btn);
+      background: var(--sheet);
+      box-shadow: none;
+      color: var(--ink);
+      font: 600 15px/1.3 var(--ui);
+      cursor: pointer;
+    }
+    .v-new .skill details.more > summary:hover { border-color: var(--fold-border-hover); background: var(--y-tint); }
+    .v-new .skill details.more > summary:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
+    .v-new .skill details.more > summary::before,
+    .v-new .skill details.more[open] > summary::before { content: none; display: none; }   /* the old "+" */
+    /* The chevron is drawn with two borders and turns over when the fold is open. */
+    .v-new .skill details.more > summary::after {
+      content: "";
+      flex: none;
+      width: 9px;
+      height: 9px;
+      margin: -4px 4px 0 0;
+      border-right: 2.5px solid currentColor;
+      border-bottom: 2.5px solid currentColor;
+      transform: rotate(45deg);
+      transition: transform 0.15s, margin 0.15s;
+    }
+    .v-new .skill details.more[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+    /* Two labels in the button, swapped by CSS only. */
+    .v-new details.more:not([open]) .lbl-open,
+    .v-new details.more[open] .lbl-closed { display: none; }
+    .v-new .skill details.more .more-body { padding-top: var(--s-4); }
+
+    /* 2. Step 2 badge on the task band. */
+    .v-new .task-block .step2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px;
+      font: 700 15px/1.25 var(--ui);   /* same weight as the step 1 text, a touch smaller */
+      color: var(--b-strong);
+    }
+    .v-new .task-block .step2 .badge { background: var(--b-strong); color: var(--sheet); }
+
+    /* 5. Phones (and the one-column layout, where the skill sits above the task). */
+    @media (max-width: 560px) {
+      .v-new .step1-band { padding: 8px var(--s-4); gap: 4px 8px; }
+      .v-new .step1-text { font-size: 16px; }
+      .v-new .step1-band .kicker { margin-left: 38px; font-size: 12px; }   /* wraps under the text, like a subtitle */
+      .v-new .skill-body { padding: var(--s-4); }
+      .v-new .skill h1 { font-size: 22px; line-height: 1.35; }
+      .v-new .skill .cando { margin-top: 8px; font-size: 15px; line-height: 1.45; }
+      .v-new .skill details.more { margin-top: 12px; }
+      .v-new .skill details.more > summary,
+      .v-new .skill details.more[open] > summary { min-height: 44px; font-size: 14px; }
+      .v-new .task-block .step2 { margin-bottom: 8px; }
+    }
+  </style>
+</head>
+<body class="pg-today today-page" data-v="new">
+  <div class="proto-bar">
+    <span>Prototype:</span>
+    <button type="button" id="b-now" aria-pressed="false">Now</button>
+    <button type="button" id="b-new" aria-pressed="true">Proposed</button>
+  </div>
+
+  <header class="site-header sidebar">
+    <div class="col">
+      <a class="brand" href="#"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
+      <nav class="nav" aria-label="Main">
+        <span class="nav-group">Practise</span>
+        <a href="#" class="n-today" aria-current="page">Today</a>
+        <a href="#" class="n-warmup">Warm-up</a>
+        <a href="#" class="n-write">Free write</a>
+        <a href="#" class="n-learn">Learn</a>
+        <span class="nav-group">Review</span>
+        <a href="#" class="n-words">Word bank</a>
+        <a href="#" class="n-ledger">My ledger</a>
+        <a href="#" class="n-progress">Progress</a>
+      </nav>
+      <a href="#" class="settings-link" aria-label="Settings"><span>Settings</span></a>
+    </div>
+  </header>
+
+  <div class="col">
+    <div class="progress">
+      <p class="small" style="margin:0 0 8px">Skill 1 of 19</p>
+      <div class="bar" style="display:flex;gap:6px">
+        <span style="flex:1;height:10px;border-radius:5px;background:var(--y-hl)"></span>
+        <span style="flex:1;height:10px;border-radius:5px;background:var(--line,#e3dfd4)"></span>
+        <span style="flex:1;height:10px;border-radius:5px;background:var(--line,#e3dfd4)"></span>
+        <span style="flex:1;height:10px;border-radius:5px;background:var(--line,#e3dfd4)"></span>
+        <span style="flex:1;height:10px;border-radius:5px;background:var(--line,#e3dfd4)"></span>
+        <span style="flex:1;height:10px;border-radius:5px;background:var(--line,#e3dfd4)"></span>
+      </div>
+    </div>
+
+    <!-- ================= NOW: the real markup and classes, unchanged ================= -->
+    <main class="today v-now">
+      <div class="today-side">
+        <section class="skill" aria-labelledby="skill-title">
+          <p class="label" id="kicker">Today's skill</p>
+          <h1 id="skill-title">Turn an action into one idea</h1>
+          <p class="cando">I can turn an action like 'prices rose quickly' into one idea like 'the rapid rise in prices', and then say what it causes.</p>
+          <details class="more">
+            <summary>When to use it, example and tips</summary>
+            <div class="more-body">
+              <p class="when"><b>When to use it</b> <span>When a sentence says what happened with a verb and you want a shorter, stronger start.</span></p>
+              <p class="model">The rapid growth of online shopping has emptied many high streets.</p>
+              <p class="small">Example, on another topic: shopping</p>
+              <p class="tip">Start from the verb, then change it into a noun: rose becomes the rise.</p>
+              <ul class="chips" aria-label="Useful language">
+                <li><button type="button" class="chip"><span class="chip-mark">+</span> the rapid rise in</button></li>
+                <li><button type="button" class="chip"><span class="chip-mark">+</span> which led to</button></li>
+                <li><button type="button" class="chip"><span class="chip-mark">+</span> as a result of</button></li>
+              </ul>
+            </div>
+          </details>
+        </section>
+      </div>
+      <div class="today-main">
+        <div class="write-step">
+          <section class="task-block">
+            <p class="label" id="task-meta">Your task: one sentence, 15 to 35 words</p>
+            <p class="task">Write one sentence about <em>fashion</em>. Make an action into one idea (like 'the rise in prices' instead of 'prices rose') and say what it causes.</p>
+            <div class="task-tools"><button type="button" class="linkbtn">Different topic</button><button type="button" class="linkbtn">My own topic</button><button type="button" class="linkbtn">Words for this topic</button></div>
+          </section>
+          <section class="composer">
+            <label class="composer-label">Your writing</label>
+            <div class="writing"><textarea spellcheck="false" style="min-height:150px" aria-label="Your writing"></textarea></div>
+            <div class="composer-foot"><span class="count">0 words</span><div class="btns"><button type="button" class="btn">Check my writing</button></div></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- ================= PROPOSED: same content and places; step 1 and step 2 made obvious ================= -->
+    <main class="today v-new">
+      <div class="today-side">
+        <section class="skill" aria-labelledby="skill-title-new">
+          <!-- Step 1 band: the badge, the instruction, and the old "Today's skill" label on the right. -->
+          <div class="step1-band">
+            <span class="badge" aria-hidden="true">1</span>
+            <span class="step1-text">Read this before you write</span>
+            <span class="kicker">Today's skill</span>
+          </div>
+          <div class="skill-body">
+            <h1 id="skill-title-new">Turn an action into one idea</h1>
+            <p class="cando">I can turn an action like 'prices rose quickly' into one idea like 'the rapid rise in prices', and then say what it causes.</p>
+            <details class="more">
+              <summary><span class="lbl-closed">See the example and tips</span><span class="lbl-open">Hide the example and tips</span></summary>
+              <div class="more-body">
+                <p class="when"><b>When to use it</b> <span>When a sentence says what happened with a verb and you want a shorter, stronger start.</span></p>
+                <p class="model">The rapid growth of online shopping has emptied many high streets.</p>
+                <p class="small">Example, on another topic: shopping</p>
+                <p class="tip">Start from the verb, then change it into a noun: rose becomes the rise.</p>
+                <ul class="chips" aria-label="Useful language">
+                  <li><button type="button" class="chip"><span class="chip-mark">+</span> the rapid rise in</button></li>
+                  <li><button type="button" class="chip"><span class="chip-mark">+</span> which led to</button></li>
+                  <li><button type="button" class="chip"><span class="chip-mark">+</span> as a result of</button></li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+      <div class="today-main">
+        <div class="write-step">
+          <section class="task-block">
+            <p class="step2"><span class="badge" aria-hidden="true">2</span>Your task: one sentence, 15 to 35 words</p>
+            <p class="task">Write one sentence about <em>fashion</em>. Make an action into one idea (like 'the rise in prices' instead of 'prices rose') and say what it causes.</p>
+            <div class="task-tools"><button type="button" class="linkbtn">Different topic</button><button type="button" class="linkbtn">My own topic</button><button type="button" class="linkbtn">Words for this topic</button></div>
+          </section>
+          <section class="composer">
+            <label class="composer-label">Your writing</label>
+            <div class="writing"><textarea spellcheck="false" style="min-height:150px" aria-label="Your writing"></textarea></div>
+            <div class="composer-foot"><span class="count">0 words</span><div class="btns"><button type="button" class="btn">Check my writing</button></div></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    var bn = document.getElementById("b-now"), bw = document.getElementById("b-new");
+    function show(v) { document.body.dataset.v = v; bn.setAttribute("aria-pressed", v === "now"); bw.setAttribute("aria-pressed", v === "new"); }
+    bn.onclick = function () { show("now"); }; bw.onclick = function () { show("new"); };
+  </script>
+</body>
+</html>

@@ -109,7 +109,7 @@ test("shows today's skill, the task with its topic, and the progress bar", async
   await expectNoSideScroll(page);
 });
 
-test("When to use it, example and tips starts closed on every screen, and the skill card never scrolls inside itself", async ({ page }) => {
+test("'See the example and tips' starts closed on every screen, the step 1 band changes after a check, and the skill card never scrolls inside itself", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: false }));
   await page.goto("/");
   await expect(page.locator("#skill-title")).not.toBeEmpty();
@@ -120,18 +120,28 @@ test("When to use it, example and tips starts closed on every screen, and the sk
     expect(box.y).toBeLessThan(page.viewportSize().height - 200);
   }
   await expect(page.locator("#skill-more")).not.toHaveAttribute("open", "");
+  // The yellow band says to read first, and the fold button names what it opens.
+  await expect(page.locator("#skill-step")).toHaveText("Read this before you write");
+  await expect(page.locator("#skill-more .when-closed")).toBeVisible();
+  await expect(page.locator("#skill-more .when-open")).toBeHidden();
+  await expect(page.locator("#skill-more summary")).toHaveText("See the example and tips", { useInnerText: true });
 
   // Opened, the card gets taller; it never grows a scrollbar of its own.
   await page.locator("#skill-more summary").click();
+  await expect(page.locator("#skill-more .when-closed")).toBeHidden();
+  await expect(page.locator("#skill-more .when-open")).toBeVisible();
+  await expect(page.locator("#skill-more summary")).toHaveText("Hide the example and tips", { useInnerText: true });
   const scrolls = await page.locator("#skill").evaluate((card) => card.scrollHeight > card.clientHeight + 1);
   expect(scrolls).toBe(false);
   await page.locator("#skill-more summary").click();
+  await expect(page.locator("#skill-more summary")).toHaveText("See the example and tips", { useInnerText: true });
 
-  // It closes after a check.
+  // It closes after a check, and the band now says what I am practising.
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
   await expect(page.locator(".verdict-word")).toHaveText("Not yet");
   await expect(page.locator("#skill-more")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#skill-step")).toHaveText("The skill you are practising");
 });
 
 test("Different topic and My own topic change the topic in the task", async ({ page }) => {

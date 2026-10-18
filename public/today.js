@@ -1327,6 +1327,9 @@ function showChecked(check, previous = null) {
   annotated.hidden = false;
   el("check").hidden = true;
   el("skill-more").open = false;
+  // Step 1 of the skill card: "read this" only while I can still write; after a check the card
+  // is what I am practising.
+  el("skill-step").textContent = "The skill you are practising";
   updateCount();
 }
 
@@ -1335,6 +1338,7 @@ function showWriting() {
   removeRevise();
   feedback.textContent = "";
   el("announce").textContent = "";
+  el("skill-step").textContent = "Read this before you write";
   annotated.hidden = true;
   draft.hidden = false;
   el("check").hidden = false;
