@@ -1,6 +1,6 @@
 # Settings for hosting on Fly.io. "app" must be a name nobody else uses: change it if
 # `fly launch` or `fly deploy` says it is taken.
-app = "betterwrite-ayoub"
+app = "betterwrite"
 primary_region = "cdg"
 
 [build]
