@@ -32,14 +32,13 @@
         : "";
   }
 
-  // A draft that comes back after a reload, or a past check opened into the box, does not fire
-  // "input", so the line is also updated when the page has loaded.
+  // script.js sends "wordcount" whenever it updates the word count: typing, a draft or text the
+  // browser put back, a past check opened into the box. So the line always follows the count.
+  box.addEventListener("wordcount", updateLength);
   box.addEventListener("input", () => {
-    updateLength();
     // The card is about the text I checked: once I change it, it says so.
     if (checkedText !== null) el("plan-reused").hidden = true;
   });
-  window.addEventListener("load", updateLength);
   updateLength();
 
   // ---- Check my plan ----

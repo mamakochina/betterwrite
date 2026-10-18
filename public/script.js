@@ -13,7 +13,8 @@ function countWords(text) {
 function updateWordCount() {
   const count = countWords(essayBox.value);
   wordCountText.textContent = count + (count === 1 ? " word" : " words");
-
+  // Tells plan-check.js, so the length line under the count always follows the same text.
+  essayBox.dispatchEvent(new Event("wordcount"));
 }
 
 // Run every time the text changes.
@@ -794,6 +795,11 @@ function restoreDraft() {
 }
 
 restoreDraft();
+// The browser may put text back in the box by itself (reload, back button), and then the
+// draft above is skipped, so count what is really in the box. "pageshow" also covers a page
+// that comes back from the back/forward cache or is restored after this script ran.
+updateWordCount();
+window.addEventListener("pageshow", updateWordCount);
 drawBackdrop();
 
 // ---- Your past writing (the Free write history) ----

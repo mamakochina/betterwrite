@@ -891,6 +891,44 @@ test("the length line: under 150 words it says how long a developed paragraph is
   await expect(page.locator("#length-note")).toBeHidden();
 });
 
+test("the word count and the length line follow text the browser puts back (back button)", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/write.html");
+  // Text in the box with no "input" event and no saved draft, like the browser's own restore.
+  await page.evaluate(() => {
+    localStorage.clear();
+    document.getElementById("essay").value = "word ".repeat(40);
+  });
+  await page.goto("/settings.html");
+  await page.goBack();
+  await expect(page.locator("#essay")).toHaveValue("word ".repeat(40));
+  await expect(page.locator("#word-count")).toHaveText("40 words");
+  await expect(page.locator("#length-note")).toHaveText("A developed C1 paragraph needs 150-220 words.");
+
+  // 160 words: the count is right and the length line is gone.
+  await page.evaluate(() => {
+    document.getElementById("essay").value = "word ".repeat(160);
+    window.dispatchEvent(new Event("pageshow"));
+  });
+  await expect(page.locator("#word-count")).toHaveText("160 words");
+  await expect(page.locator("#length-note")).toBeHidden();
+});
+
+test("past writing: the word count and the length line match the opened text", async ({ page }) => {
+  await setUp(page);
+  const text = "word ".repeat(40).trim();
+  await page.route("**/api/freewrite/history", (route) =>
+    route.fulfill({ json: { checks: [{ id: 7, date: "2026-10-14T10:00:00Z", band: "low C1", words: 40, notes: 0, preview: "word word" }] } }));
+  await page.route("**/api/freewrite/history/7", (route) =>
+    route.fulfill({ json: { id: 7, date: "2026-10-14T10:00:00Z", band: "low C1", text, result: { band: "low C1", band_evidence: "", issues: [], strengths: [], mistakes: [], phrase_uses: [] } } }));
+  await page.goto("/write.html");
+  await page.locator("#history-open").click();
+  await page.locator("#history-list .history-row").first().click();
+  await expect(page.locator("#essay")).toHaveValue(text);
+  await expect(page.locator("#word-count")).toHaveText("40 words");
+  await expect(page.locator("#length-note")).toHaveText("A developed C1 paragraph needs 150-220 words.");
+});
+
 test("check my plan: each step done, too thin or missing, with my words and what to add", async ({ page }) => {
   await setUp(page);
   const sent = [];
