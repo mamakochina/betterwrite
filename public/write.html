@@ -190,52 +190,50 @@
         </div>
       </section>
 
-      <!-- Start here (before-write.js fills it): a yellow card like the skill card on Today. Three
-           numbered rows, numbered by CSS so a hidden row never leaves a gap: 1 Get ideas (open on
-           arrival), 2 Plan your paragraph, 3 Pick words to use. -->
+      <!-- Start here (before-write.js fills it): a yellow card like the skill card on Today. Under
+           the band, three tabs (numbered by CSS, so a hidden tab never leaves a gap): 1 Ideas
+           (selected on arrival), 2 Plan, 3 Words. Only the selected step shows, so all three are
+           in view at once. -->
       <section class="before start-here" id="before" aria-labelledby="before-title">
         <div class="skill-band">
           <span class="step-lead"><span class="step-badge" aria-hidden="true"></span><h2 id="before-title">Start here: get ready to write</h2></span>
           <span class="start-kicker">about 3 minutes</span>
         </div>
-        <div class="start-body">
-          <details class="start-fold" id="fw-help" open>
-            <summary><span class="fold-text"><b>Get ideas</b><small id="fw-help-sub">3 ideas, plus skills from Today</small></span></summary>
-            <div class="fold-body">
-              <div class="before-part" id="fw-ideas-part">
-                <p class="label">Ideas to get you thinking</p>
-                <ul class="before-ideas" id="fw-ideas"></ul>
-              </div>
-              <!-- My newest skills from Today, each with where it fits on this topic. -->
-              <div class="before-part" id="fw-skills-part" hidden>
-                <p class="label">Skills from Today to use on this topic</p>
-                <ul class="before-skills" id="fw-skills"></ul>
-              </div>
-            </div>
-          </details>
+        <div class="start-tabs" role="tablist" aria-label="Get ready to write">
+          <button type="button" class="start-tab" role="tab" id="tab-fw-help" aria-controls="fw-help" aria-selected="true">Ideas</button>
+          <button type="button" class="start-tab" role="tab" id="tab-fw-plan-more" aria-controls="fw-plan-more" aria-selected="false" tabindex="-1">Plan</button>
+          <button type="button" class="start-tab" role="tab" id="tab-fw-words-more" aria-controls="fw-words-more" aria-selected="false" tabindex="-1">Words</button>
+        </div>
 
-          <details class="start-fold" id="fw-plan-more">
-            <summary><span class="fold-text"><b>Plan your paragraph</b><small id="fw-plan-sub">6 steps, 150 to 220 words</small></span></summary>
-            <div class="fold-body">
-              <p class="small plan-words" id="fw-plan-words"></p>
-              <ol class="before-plan" id="fw-plan"></ol>
-            </div>
-          </details>
+        <div class="start-panel" id="fw-help" role="tabpanel" aria-labelledby="tab-fw-help">
+          <div class="before-part" id="fw-ideas-part">
+            <p class="label">Ideas to get you thinking</p>
+            <ul class="before-ideas" id="fw-ideas"></ul>
+          </div>
+          <!-- My newest skills from Today, each with where it fits on this topic. -->
+          <div class="before-part" id="fw-skills-part" hidden>
+            <p class="label">Skills from Today to use on this topic</p>
+            <ul class="before-skills" id="fw-skills"></ul>
+          </div>
+          <button type="button" class="btn quiet start-next" data-next="fw-plan-more">Next: Plan your paragraph &rarr;</button>
+        </div>
 
-          <details class="start-fold" id="fw-words-more">
-            <summary><span class="fold-text"><b>Pick words to use</b><small id="fw-words-sub">Strong words for this topic</small></span></summary>
-            <div class="fold-body">
-              <div class="before-part">
-                <ul class="word-list" id="fw-words" aria-label="Words for this topic"></ul>
-                <p class="chip-status" id="fw-words-status" role="status"></p>
-              </div>
-              <!-- Words I learned in Learn words and have not owned yet: try them in this text. -->
-              <div class="before-part" id="fw-learned-part" hidden>
-                <p class="label">Try your learned words (optional)</p>
-                <ul class="word-list" id="fw-learned"></ul>
-              </div>
-            </div>
-          </details>
+        <div class="start-panel" id="fw-plan-more" role="tabpanel" aria-labelledby="tab-fw-plan-more" hidden>
+          <p class="small plan-words" id="fw-plan-words"></p>
+          <ol class="before-plan" id="fw-plan"></ol>
+          <button type="button" class="btn quiet start-next" data-next="fw-words-more">Next: Pick words to use &rarr;</button>
+        </div>
+
+        <div class="start-panel" id="fw-words-more" role="tabpanel" aria-labelledby="tab-fw-words-more" hidden>
+          <div class="before-part">
+            <ul class="word-list" id="fw-words" aria-label="Words for this topic"></ul>
+            <p class="chip-status" id="fw-words-status" role="status"></p>
+          </div>
+          <!-- Words I learned in Learn words and have not owned yet: try them in this text. -->
+          <div class="before-part" id="fw-learned-part" hidden>
+            <p class="label">Try your learned words (optional)</p>
+            <ul class="word-list" id="fw-learned"></ul>
+          </div>
         </div>
       </section>
     </aside>

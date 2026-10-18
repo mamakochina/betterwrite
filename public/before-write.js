@@ -1,8 +1,9 @@
 // "Start here: get ready to write" on the Free write page: today's topic ("Different topic",
 // "My own topic"), a question and 3 ideas for the topic (the small model, once per topic), the
 // plan of a C1 paragraph (6 steps, with how much to write; "Check my plan" is plan-check.js),
-// 6 words for the topic (save chips, word-chips.js). The help is three numbered rows: 1 Get
-// ideas, 2 Plan your paragraph, 3 Pick words to use. Row 1 starts open (write.html).
+// 6 words for the topic (save chips, word-chips.js). The help is three numbered tabs: 1 Ideas,
+// 2 Plan, 3 Words. Only the selected one shows, so all three are in view on arrival. Ideas is
+// selected first (write.html).
 // Everything from the server is added as plain text, never as HTML.
 // Wrapped in one function, so its names never clash with script.js on the same page.
 (() => {
@@ -69,17 +70,68 @@
     loadWords(name);
   }
 
-  // Row 1 and its small "1 Ideas" button (under 1200px) show together. A hidden row does not
-  // count, so the others are numbered again by CSS.
-  function showIdeasRow(show) {
-    el("fw-help").hidden = !show;
-    document.querySelector('.help-btn[data-fold="fw-help"]').hidden = !show;
+  // ---- The three tabs: 1 Ideas, 2 Plan, 3 Words ----
+
+  const STEPS = ["fw-help", "fw-plan-more", "fw-words-more"]; // the panels' ids, in order
+  const tabOf = (id) => el("tab-" + id);
+  const shownSteps = () => STEPS.filter((id) => !tabOf(id).hidden);
+
+  // Selects one tab and shows only its panel (a tab that is hidden cannot be selected).
+  function selectStep(id) {
+    if (tabOf(id).hidden) return;
+    for (const step of STEPS) {
+      const on = step === id;
+      tabOf(step).setAttribute("aria-selected", String(on));
+      tabOf(step).tabIndex = on ? 0 : -1;
+      el(step).hidden = !on;
+    }
   }
 
-  // The plain line under "Get ideas": what is inside.
-  function ideasSubtitle(ideas, skills) {
-    if (ideas && skills) return ideas + (ideas === 1 ? " idea" : " ideas") + ", plus skills from Today";
-    return ideas ? ideas + (ideas === 1 ? " idea" : " ideas") : "Skills from Today for this topic";
+  // Brings the tab bar into view. Wide screens: the side panel scrolls so the bar is at its
+  // top. Under 1200px the panel is below the writing, so the page scrolls to the card.
+  function showTabBar() {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior = calm ? "auto" : "smooth";
+    const side = document.querySelector(".write-side");
+    if (window.matchMedia("(min-width: 1200px)").matches) {
+      const bar = el("before").querySelector(".start-tabs").getBoundingClientRect();
+      const top = side.getBoundingClientRect().top;
+      side.scrollBy({ top: bar.top - top - 8, behavior });
+    } else {
+      el("before").scrollIntoView({ block: "start", behavior });
+    }
+  }
+
+  for (const id of STEPS) {
+    const tab = tabOf(id);
+    tab.addEventListener("click", () => selectStep(id));
+    // Arrow keys, Home and End move between the tabs that are shown.
+    tab.addEventListener("keydown", (event) => {
+      const list = shownSteps();
+      const at = list.indexOf(id);
+      const to = event.key === "ArrowRight" ? at + 1 : event.key === "ArrowLeft" ? at - 1 : event.key === "Home" ? 0 : event.key === "End" ? list.length - 1 : -1;
+      if (to < 0 || to >= list.length) return;
+      event.preventDefault();
+      tabOf(list[to]).focus();
+      selectStep(list[to]);
+    });
+  }
+
+  // "Next: ..." at the end of a panel: the next tab, with the tab bar kept in view.
+  for (const button of document.querySelectorAll(".start-next")) {
+    button.addEventListener("click", () => {
+      selectStep(button.dataset.next);
+      tabOf(button.dataset.next).focus({ preventScroll: true });
+      showTabBar();
+    });
+  }
+
+  // The Ideas tab and its small "1 Ideas" button (under 1200px) show together. A hidden tab
+  // does not count, so the others are numbered again by CSS. If Ideas was selected, Plan is.
+  function showIdeasTab(show) {
+    tabOf("fw-help").hidden = !show;
+    document.querySelector('.help-btn[data-fold="fw-help"]').hidden = !show;
+    if (!show && !el("fw-help").hidden) selectStep("fw-plan-more");
   }
 
   async function loadIdeas(asked) {
@@ -93,8 +145,7 @@
     skills.textContent = "";
     el("fw-skills-part").hidden = true;
     el("fw-ideas-part").hidden = false;
-    showIdeasRow(true);
-    el("fw-help-sub").textContent = "Finding ideas…";
+    showIdeasTab(true);
     status.textContent = "Finding a question and ideas…";
     try {
       const data = await api("/api/freewrite/ideas", { topic: asked });
@@ -112,9 +163,8 @@
         skills.append(li);
       }
       el("fw-skills-part").hidden = tips.length === 0;
-      // Nothing to show: no empty row 1 (the other rows are numbered again).
-      el("fw-help-sub").textContent = ideasSubtitle(angles.length, tips.length);
-      showIdeasRow(angles.length > 0 || tips.length > 0);
+      // Nothing to show: no empty Ideas tab (the other tabs are numbered again).
+      showIdeasTab(angles.length > 0 || tips.length > 0);
     } catch (error) {
       if (asked !== topic) return;
       // No question and no ideas: one calm line in the question's place, and the empty
@@ -125,7 +175,7 @@
       if (asked !== topic) return;
       status.textContent = "";
       el("fw-ideas-part").hidden = true;
-      showIdeasRow(false);
+      showIdeasTab(false);
       question.classList.add("none");
       question.textContent = budgetWatch.paused ? "The question comes back when checks are on again." : "No question for this topic today. Write about it in your own way: any angle is fine.";
     }
@@ -140,7 +190,6 @@
       const data = await api("/api/words/topic", { topic: asked });
       if (asked !== topic) return;
       status.textContent = "";
-      el("fw-words-sub").textContent = data.words.length + " strong words for this topic";
       for (const word of data.words) {
         if (word.saved) savedPhrases.add(phraseKey(word.phrase));
         const li = make("li");
@@ -179,7 +228,6 @@
   // "Plan your paragraph": each step's title, how much to write, tip and a sentence frame.
   // words = { min, max }: the length the steps add up to.
   function drawPlan(steps, words) {
-    el("fw-plan-sub").textContent = steps.length + " steps" + (words ? ", " + words.min + " to " + words.max + " words" : "");
     el("fw-plan-words").textContent = words ? "Together the steps make one paragraph of " + words.min + "-" + words.max + " words." : "";
     const list = el("fw-plan");
     list.textContent = "";
@@ -193,13 +241,11 @@
   }
 
   // "1 Ideas", "2 Plan", "3 Words" (only under 1200px, where the card is below the writing):
-  // open that row and scroll the page to it.
+  // select that tab and scroll the page to the card.
   for (const button of document.querySelectorAll(".help-btn")) {
     button.addEventListener("click", () => {
-      const fold = el(button.dataset.fold);
-      fold.open = true;
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      fold.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      selectStep(button.dataset.fold);
+      showTabBar();
     });
   }
 
