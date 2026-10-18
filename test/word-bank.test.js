@@ -304,6 +304,8 @@ test("savedUpgradeHints: saved word upgrades become blue-underline hints, Learn 
     { phrase: "pivotal", meaning: "very important", source: "upgrade", upgradeFrom: "very important" },
     { phrase: "foster", meaning: "help grow", source: "upgrade", upgradeFrom: "a very long weak phrase that is not one idea at all" },
     { phrase: "curb", meaning: "limit", source: "upgrade", upgradeFrom: "stop it; limit" },
+    { phrase: "pursue", meaning: "work towards", source: "upgrade", upgradeFrom: "have" },
+    { phrase: "attend", meaning: "be present at", source: "upgrade", upgradeFrom: "going to" },
     { phrase: "Notable", meaning: "worth noting", source: "upgrade", upgradeFrom: "big" },
   ];
   assert.deepStrictEqual(savedUpgradeHints(bank, ["notable"]), [

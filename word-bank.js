@@ -261,6 +261,15 @@ function checkTopicWords(answer) {
 // [{ weak: ["a lot of"], c1, meaning }]. bank = getBank() rows. Words from Learn are left out
 // (the Learn list has them, with its own rules); so are phrases without known weak words and
 // weak words that are not a short plain word or phrase.
+// Everyday words that would be underlined all over my text ("have", "going to"): a weak phrase
+// made only of these is never underlined, because one upgrade ("have goals" -> "pursue goals")
+// does not fit every "have".
+const EVERYDAY_WORDS = new Set(
+  ("a an the to of in on at for from with by and or but is are was were be been being am do does did done have has had " +
+    "make makes made get gets got go goes going went use used using take takes took give gives gave way ways thing things " +
+    "new good bad it this that").split(" ")
+);
+
 function savedUpgradeHints(bank, skipC1 = []) {
   const skip = new Set(skipC1.map((c1) => phraseKey(c1)));
   const hints = [];
@@ -268,6 +277,7 @@ function savedUpgradeHints(bank, skipC1 = []) {
     if (entry.source === "learn" || skip.has(phraseKey(entry.phrase))) continue;
     const weak = String(entry.upgradeFrom || "").replace(/\s+/g, " ").trim();
     if (weak === "" || weak.length > 40 || weak.split(" ").length > 4 || !/^[A-Za-z' -]+$/.test(weak)) continue;
+    if (weak.toLowerCase().split(" ").every((word) => EVERYDAY_WORDS.has(word))) continue;
     hints.push({ weak: [weak], c1: entry.phrase, meaning: entry.meaning || "" });
   }
   return hints;
