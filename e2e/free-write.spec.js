@@ -83,22 +83,23 @@ async function expectNoSideScroll(page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-test("before you write: topic, question, ideas, plan and words", async ({ page }) => {
+test("start here: topic, question, ideas, plan and words", async ({ page }) => {
   const asked = await setUp(page);
   await page.goto("/write.html");
   const before = page.locator("#before");
-  await expect(before.locator("h2")).toHaveText("Before you write");
+  await expect(before.locator("h2")).toHaveText("Start here: get ready to write");
   await expect(page.locator("#fw-topic")).toHaveText("working from home");
   await expect(page.locator("#fw-question")).toHaveText(IDEAS["working from home"].question);
   await expect(page.locator("#fw-ideas li")).toHaveText(IDEAS["working from home"].angles);
   expect(asked.ideas).toEqual(["working from home"]);
 
-  // The rest of the help starts folded on every screen, so the page opens on the topic, the
-  // question and my writing box. One tap opens it.
+  // Row 1 (Get ideas) is open on arrival, on every screen; rows 2 and 3 start closed.
   const help = page.locator("#fw-help");
-  await expect(help).toHaveJSProperty("open", false);
-  await page.getByRole("button", { name: "Ideas", exact: true }).click(); // the button opens its fold
   await expect(help).toHaveJSProperty("open", true);
+  await expect(help.locator("summary")).toContainText("Get ideas");
+  await expect(help.locator("summary small")).toHaveText("3 ideas, plus skills from Today");
+  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", false);
+  await expect(page.locator("#fw-words-more")).toHaveJSProperty("open", false);
 
   // Skills from Today: each skill with where it fits on this topic.
   const skills = page.locator("#fw-skills li");
@@ -106,22 +107,24 @@ test("before you write: topic, question, ideas, plan and words", async ({ page }
   await expect(skills.first().locator("b")).toHaveText("Turn an action into one idea");
   await expect(skills.first().locator("p")).toHaveText(IDEAS["working from home"].skills[0].how);
 
-  // The plan: 6 steps, each with its title, how much to write, tip and frame. It is not inside
-  // the help, and it starts folded on every screen.
-  await expect(page.locator("#fw-plan-more summary")).toHaveText("Plan a C1 paragraph in 6 steps");
+  // The plan: 6 steps, each with its title, how much to write, tip and frame. It is its own row.
+  await expect(page.locator("#fw-plan-more summary b")).toHaveText("Plan your paragraph");
+  await expect(page.locator("#fw-plan-more summary small")).toHaveText("6 steps, 150 to 220 words");
   await expect(page.locator(".write-side #fw-plan-more")).toHaveCount(1);
   await expect(page.locator("#fw-help #fw-plan-more")).toHaveCount(0);
-  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", false);
   await page.locator("#fw-plan-more summary").click();
+  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", true);
   await expect(page.locator("#fw-plan-words")).toHaveText("Together the steps make one paragraph of 150-220 words.");
   await expect(page.locator("#fw-plan li")).toHaveCount(6);
   await expect(page.locator("#fw-plan li").first()).toHaveText(
     "Make your point1 sentenceAnswer the question with one clear side. Every other sentence must support it.There are strong grounds for believing that ..."
   );
 
-  // Words for this topic: their own fold, opened by the Words button; a saved one has a tick; a tap saves another.
+  // Pick words to use: their own row; a saved one has a tick; a tap saves another.
+  await expect(page.locator("#fw-words-more summary b")).toHaveText("Pick words to use");
+  await expect(page.locator("#fw-words-more summary small")).toHaveText("6 strong words for this topic");
   await expect(page.locator("#fw-words-more")).toHaveJSProperty("open", false);
-  await page.getByRole("button", { name: "Words", exact: true }).click();
+  await page.locator("#fw-words-more summary").click();
   await expect(page.locator("#fw-words-more")).toHaveJSProperty("open", true);
   await expect(page.locator("#fw-words li")).toHaveCount(6);
   await expect(page.locator("#fw-words .chip.saved")).toHaveText(["a hybrid model✓"]);
@@ -223,16 +226,70 @@ test("on a phone the top of the writing box shows above the tab bar", async ({ p
   await expectNoSideScroll(page);
 });
 
-test("a fold shows a plus when closed and a minus when open", async ({ page }) => {
+test("the three rows are in the order Ideas, Plan, Words, and tapping a row opens and closes it", async ({ page }) => {
   await setUp(page);
   await page.goto("/write.html");
-  const icon = (selector) => page.locator(selector).evaluate((el) => getComputedStyle(el.querySelector(":scope > summary"), "::before").content);
-  for (const selector of ["#fw-help", "#fw-plan-more"]) {
-    await page.locator(selector).evaluate((el) => { el.open = false; });
-    expect(await icon(selector)).toBe('"+"');
-    await page.locator(selector + " > summary").click();
-    expect(await icon(selector)).toBe('"−"');
+  await expect(page.locator("#before .start-fold")).toHaveCount(3);
+  const ids = await page.locator("#before .start-fold").evaluateAll((rows) => rows.map((row) => row.id));
+  expect(ids).toEqual(["fw-help", "fw-plan-more", "fw-words-more"]);
+  // The yellow band says what to do and how long it takes.
+  await expect(page.locator("#before .skill-band")).toContainText("Start here: get ready to write");
+  await expect(page.locator("#before .start-kicker")).toHaveText("about 3 minutes");
+  // Row 1 closes and opens again; the others open and close.
+  for (const id of ["fw-help", "fw-plan-more", "fw-words-more"]) {
+    const row = page.locator("#" + id);
+    const wasOpen = await row.evaluate((el) => el.open);
+    await row.locator("> summary").click();
+    await expect(row).toHaveJSProperty("open", !wasOpen);
+    await row.locator("> summary").click();
+    await expect(row).toHaveJSProperty("open", wasOpen);
   }
+  // The rows are stacked in order down the card.
+  const tops = await page.locator("#before .start-fold").evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().top));
+  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+});
+
+test("wide screen: the yellow card is never clipped, and the side panel scrolls to the end of it", async ({ page }) => {
+  await setUp(page);
+  await page.setViewportSize({ width: 1400, height: 850 });
+  await page.goto("/write.html");
+  await expect(page.locator("#fw-question")).toHaveText(IDEAS["working from home"].question);
+  // All three rows open: the card is much taller than the panel (100vh - 32px).
+  await page.locator("#fw-plan-more summary").click();
+  await page.locator("#fw-words-more summary").click();
+  await expect(page.locator("#fw-words li")).toHaveCount(6);
+  const clipped = await page.locator("#before").evaluate((card) => card.scrollHeight > card.clientHeight + 1);
+  expect(clipped).toBe(false); // the card keeps its height; the panel scrolls, not the card
+  const sizes = await page.locator(".write-side").evaluate((panel) => ({ scroll: panel.scrollHeight, client: panel.clientHeight }));
+  expect(sizes.scroll).toBeGreaterThan(sizes.client); // there is something to scroll to
+  // Scroll the panel to its end: the last word and the bottom of the card are in view.
+  await page.locator(".write-side").evaluate((panel) => { panel.scrollTop = panel.scrollHeight; });
+  await expect(page.locator("#fw-words li").last()).toBeInViewport();
+  const panel = await page.locator(".write-side").boundingBox();
+  const card = await page.locator("#before").boundingBox();
+  expect(card.y + card.height).toBeLessThanOrEqual(panel.y + panel.height + 1);
+});
+
+test("the help buttons (1 Ideas, 2 Plan, 3 Words) show under 1200px only and open their row", async ({ page }) => {
+  await setUp(page);
+  await page.setViewportSize({ width: 1400, height: 850 });
+  await page.goto("/write.html");
+  await expect(page.locator("#fw-question")).toHaveText(IDEAS["working from home"].question);
+  await expect(page.locator(".help-wrap")).toBeHidden();
+  await expect(page.locator(".composer-label .step-badge")).toBeVisible(); // the blue "4"
+  await expect(page.locator(".composer-label")).toContainText("Write your paragraph");
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.locator(".help-wrap")).toBeVisible();
+  await expect(page.locator(".group-label")).toHaveText("Stuck? Start here");
+  await expect(page.locator(".help-btn")).toHaveText(["Ideas", "Plan", "Words"]);
+  expect(await page.locator(".help-btn").evaluateAll((buttons) => buttons.map((b) => b.dataset.fold))).toEqual(["fw-help", "fw-plan-more", "fw-words-more"]);
+  await expect(page.locator(".composer-label .step-badge")).toBeHidden(); // no "4" when the panel is below
+  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", false);
+  await page.getByRole("button", { name: "Plan", exact: true }).click();
+  await expect(page.locator("#fw-plan-more")).toHaveJSProperty("open", true);
+  await page.getByRole("button", { name: "Words", exact: true }).click();
+  await expect(page.locator("#fw-words-more")).toHaveJSProperty("open", true);
 });
 
 test("ideas that come back empty hide the ideas part", async ({ page }) => {
@@ -243,6 +300,16 @@ test("ideas that come back empty hide the ideas part", async ({ page }) => {
   await expect(page.locator("#fw-ideas-part")).toBeHidden();
 });
 
+test("no ideas and no skills: row 1 and its help button are hidden, not left empty", async ({ page }) => {
+  await setUp(page);
+  await page.route("**/api/freewrite/ideas", (route) => route.fulfill({ json: { topic: "working from home", question: "A question?", angles: [], skills: [] } }));
+  await page.goto("/write.html");
+  await expect(page.locator("#fw-question")).toHaveText("A question?");
+  await expect(page.locator("#fw-help")).toBeHidden();
+  await expect(page.locator('.help-btn[data-fold="fw-help"]')).toBeHidden();
+  await expect(page.locator("#before .start-fold:visible")).toHaveCount(2); // Plan and Words stay
+});
+
 test("failed ideas give one calm line and no empty ideas part", async ({ page }) => {
   await setUp(page, { ...PAGE, mission: { skill: null, habit: null, phrase: null } });
   await page.route("**/api/freewrite/ideas", (route) => route.fulfill({ status: 502, json: { error: "Could not find ideas for this topic. Try again." } }));
@@ -251,6 +318,7 @@ test("failed ideas give one calm line and no empty ideas part", async ({ page })
   await expect(page.locator("#fw-question")).toHaveClass(/none/);
   await expect(page.locator("#fw-ideas-status")).toBeEmpty(); // the server's words stay out of the page
   await expect(page.locator("#fw-ideas-part")).toBeHidden(); // no "Ideas to get you thinking" over an empty list
+  await expect(page.locator("#fw-help")).toBeHidden(); // and no empty row 1
   await expect(page.locator("#fw-words li")).toHaveCount(6);
 });
 
@@ -724,7 +792,7 @@ for (const scheme of ["light", "dark"]) {
   test.describe(scheme + " screenshots", () => {
     test.use({ colorScheme: scheme });
 
-    test("before you write", async ({ page }, testInfo) => {
+    test("start here", async ({ page }, testInfo) => {
       await setUp(page);
       await page.goto("/write.html");
       await expect(page.locator("#fw-ideas li")).toHaveCount(3);

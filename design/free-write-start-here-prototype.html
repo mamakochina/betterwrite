@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prototype: Free write, start here</title>
+  <!-- Prototype only. It uses the real style.css, so every colour and size is from DESIGN.md.
+       Nothing here is wired to the app. Use the switch at the top to compare:
+         Now = the current Free write page.
+         Proposed A = the "start here" card in blue.   Proposed B = the same card in yellow.
+       From 1200px the page is two columns (writing left, the card in the panel on the right).
+       Under 1200px it is one column and the card sits BELOW the writing card, like the real page. -->
+  <link rel="stylesheet" href="../public/style.css">
+  <script src="../public/theme.js"></script>
+  <style>
+    /* ---------- prototype furniture (not part of the proposal) ---------- */
+    .proto-bar { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap;
+      padding: 10px 16px; background: #1f2430; color: #fff; font: 600 14px/1.3 "Schibsted Grotesk", system-ui, sans-serif; }
+    .proto-bar button { font: inherit; padding: 8px 14px; min-height: 0; border-radius: 10px; border: 1px solid #5b6478; background: transparent; color: #fff; cursor: pointer; box-shadow: none; }
+    .proto-bar button[aria-pressed="true"] { background: #ffd84d; color: #1f2430; border-color: #ffd84d; }
+    .proto-bar span { opacity: .75; font-weight: 500; }
+    body[data-v="now"] .v-new, body:not([data-v="now"]) .v-now { display: none !important; }
+
+    /* The real page styles the textarea by its id (#essay). The prototype has two copies of the
+       page, so it uses a class with the same rules. */
+    .proto-essay {
+      display: block; position: relative; width: 100%; margin: 0; padding: 0;
+      font-family: var(--text); font-size: 21px; line-height: var(--line);
+      border: 0; border-radius: 0; resize: none; height: calc(var(--line) * 12);
+      overflow-y: scroll; scrollbar-width: thin; background-color: transparent;
+      background-image: linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px));
+      background-size: 100% var(--line); background-attachment: local;
+    }
+    .proto-essay:focus { outline: none; box-shadow: none; }
+    .proto-essay::placeholder { color: var(--pencil); opacity: .7; }
+
+    /* ======================= THE PROPOSAL (everything below is scoped to .v-new) ======================= */
+
+    /* One set of colours per variant. A = blue (the colour of writing), B = yellow (the colour of
+       "read / do this first" on Today). Everything else reads these variables. */
+    body[data-v="a"] .v-new {
+      --band: var(--b-hl);
+      --band-ink: #0d1b4a;          /* dark navy on the blue band: 8.9:1 light, 5.6:1 dark */
+      --tint: var(--b-tint);
+      --row-hover-border: color-mix(in srgb, var(--b-hl) 60%, #1c3d9a);
+    }
+    body[data-v="b"] .v-new {
+      --band: var(--y-hl);
+      --band-ink: #3a2a00;          /* the same dark brown as the Today band */
+      --tint: var(--y-tint);
+      --row-hover-border: color-mix(in srgb, var(--y-hl) 60%, #7a5700);
+    }
+    .v-new { --card-bg: color-mix(in srgb, var(--band) 16%, var(--sheet)); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .v-new { --card-bg: var(--tint); }
+      :root:not([data-theme="light"]) body[data-v="a"] .v-new { --row-hover-border: color-mix(in srgb, var(--b-hl) 60%, #fff); }
+      :root:not([data-theme="light"]) body[data-v="b"] .v-new { --row-hover-border: color-mix(in srgb, var(--y-hl) 60%, #fff); }
+    }
+    :root[data-theme="dark"] .v-new { --card-bg: var(--tint); }
+    :root[data-theme="dark"] body[data-v="a"] .v-new { --row-hover-border: color-mix(in srgb, var(--b-hl) 60%, #fff); }
+    :root[data-theme="dark"] body[data-v="b"] .v-new { --row-hover-border: color-mix(in srgb, var(--y-hl) 60%, #fff); }
+
+    /* The round badge. On the card's band it holds an icon; on the writing card it holds the "4". */
+    .v-new .badge {
+      flex: none; display: inline-grid; place-items: center;
+      width: 28px; height: 28px; border-radius: 50%;
+      font: 700 15px/1 var(--ui);
+    }
+
+    /* 1. The "start here" card: a strong band edge to edge, a 2px border in the band colour. */
+    .v-new .before.start-card {
+      padding: 0;
+      overflow: hidden;
+      background: var(--card-bg);
+      border: 2px solid var(--band);
+      border-radius: var(--r-card);
+    }
+    .v-new .start-band {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+      padding: 10px var(--s-5);
+      background: var(--band); color: var(--band-ink);
+    }
+    /* The badge shows a light bulb (the "get ready" idea), not a "1": the rows below are 1, 2, 3
+       and the writing is 4, so a second "1" would be confusing. To use a "1" instead, put the
+       number in the span and remove the mask rule. */
+    .v-new .start-band .badge { background: var(--band-ink); color: var(--band); }
+    .v-new .start-band .badge::before {
+      content: ""; width: 16px; height: 16px; background: currentColor;
+      -webkit-mask: var(--i-bulb) center / contain no-repeat; mask: var(--i-bulb) center / contain no-repeat;
+    }
+    .v-new .before .start-band h2 { margin: 0; padding: 0; font: 700 17px/1.25 var(--ui); color: inherit; }
+    .v-new .start-band .kicker {
+      margin-left: auto; white-space: nowrap;
+      font: 600 13px/1.25 var(--ui);
+      color: color-mix(in srgb, var(--band-ink) 85%, transparent);
+    }
+    .v-new .start-body { padding: var(--s-4) var(--s-5) var(--s-5); display: grid; gap: var(--s-3); }
+
+    /* 2. The three numbered rows: full-width buttons with a number, a title, one plain line and
+       a chevron that turns over when the row is open. */
+    .v-new .start-fold { margin: 0; }
+    .v-new .before details.start-fold > summary {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%; min-height: 60px; padding: 8px var(--s-4);
+      border: 2px solid var(--band); border-radius: var(--r-btn);
+      background: var(--sheet); box-shadow: none;
+      color: var(--ink); list-style: none; cursor: pointer;
+    }
+    .v-new .before details.start-fold > summary::-webkit-details-marker { display: none; }
+    .v-new .before details.start-fold > summary::before { content: none; display: none; }   /* no "+" */
+    .v-new .before details.start-fold > summary:hover { border-color: var(--row-hover-border); background: var(--tint); box-shadow: none; text-decoration: none; }
+    .v-new .before details.start-fold > summary:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
+    .v-new .start-fold .num {
+      flex: none; display: inline-grid; place-items: center;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--band); color: var(--band-ink);
+      font: 700 15px/1 var(--ui);
+    }
+    .v-new .start-fold .fold-text { display: grid; gap: 1px; min-width: 0; flex: 1; }
+    .v-new .start-fold .fold-text b { font: 700 16px/1.3 var(--ui); }
+    .v-new .start-fold .fold-text small { font: 400 13px/1.35 var(--ui); color: var(--pencil); }
+    .v-new .before details.start-fold > summary::after {
+      content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0;
+      border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+      transform: rotate(45deg); transition: transform .15s, margin .15s;
+    }
+    .v-new .start-fold[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+    .v-new .start-fold .fold-body { padding: var(--s-3) var(--s-1) var(--s-2); }
+    .v-new .start-fold .fold-body > .before-part:first-child { border-top: 0; padding-top: 4px; }
+    .v-new .start-fold .fold-body > .before-part:last-child { padding-bottom: 8px; }
+
+    /* In B the card is yellow, so the yellow skill strips would melt into it: they become white slips. */
+    body[data-v="b"] .v-new .before-skills li { background: var(--sheet); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--y-hl) 70%, transparent); }
+
+    /* 3. The writing card: a blue round "4" on the label. */
+    .v-new .composer-label { display: flex; align-items: center; gap: 10px; font: 700 15px/1.25 var(--ui); color: var(--b-strong); }
+    .v-new .composer-label .badge { background: var(--b-strong); color: var(--sheet); }
+
+    /* 4. The Plan / Ideas / Words buttons: only where the panel is BELOW the writing card
+       (under 1200px). They are re-labelled 1 Ideas, 2 Plan, 3 Words to match the panel. */
+    .v-new .group-label { margin: 0 0 var(--s-2); font: 600 var(--fs-small)/1.3 var(--ui); color: var(--pencil); }
+    .v-new .help-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .v-new .help-btn .num {
+      display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--b-strong); color: var(--sheet); font: 700 12px/1 var(--ui);
+    }
+    @media (min-width: 1200px) {
+      .v-new .help-wrap { display: none; }
+    }
+    /* Under 1200px the panel is below the writing, so a "4" on the writing would come before the
+       1-2-3 in reading order: the badge is hidden there. */
+    @media (max-width: 1199px) {
+      .v-new .composer-label .badge { display: none; }
+    }
+
+    /* 6. Phones: tighter band and rows, 44px minimum. */
+    @media (max-width: 560px) {
+      .v-new .start-band { padding: 8px var(--s-4); gap: 4px 8px; }
+      .v-new .before .start-band h2 { font-size: 16px; }
+      .v-new .start-band .kicker { margin-left: 38px; font-size: 12px; }   /* under the text, like a subtitle */
+      .v-new .start-body { padding: var(--s-3) var(--s-4) var(--s-4); gap: var(--s-2); }
+      .v-new .before details.start-fold > summary { min-height: 52px; padding: 6px var(--s-3); gap: 10px; }
+      .v-new .start-fold .fold-text b { font-size: 15px; }
+      .v-new .start-fold .fold-text small { font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body class="pg-write" data-v="a">
+  <div class="proto-bar">
+    <span>Prototype:</span>
+    <button type="button" data-v="now" aria-pressed="false">Now</button>
+    <button type="button" data-v="a" aria-pressed="true">Proposed A (blue)</button>
+    <button type="button" data-v="b" aria-pressed="false">Proposed B (yellow)</button>
+  </div>
+
+  <header class="site-header sidebar">
+    <div class="col">
+      <a class="brand" href="#"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
+      <nav class="nav" aria-label="Main">
+        <span class="nav-group">Practise</span>
+        <a href="#" class="n-today">Today</a>
+        <a href="#" class="n-warmup">Warm-up</a>
+        <a href="#" class="n-write" aria-current="page">Free write</a>
+        <a href="#" class="n-learn">Learn</a>
+        <span class="nav-group">Review</span>
+        <a href="#" class="n-words">Word bank</a>
+        <a href="#" class="n-ledger">My ledger</a>
+        <a href="#" class="n-progress">Progress</a>
+      </nav>
+      <a href="#" class="settings-link" aria-label="Settings"><span>Settings</span></a>
+    </div>
+  </header>
+
+  <!-- ================= NOW: the real markup and classes, unchanged ================= -->
+  <main class="col page v-now">
+    <h1>Free write</h1>
+    <p class="lead">Write about anything, up to 1000 words. Then check your writing against C1.</p>
+
+    <div class="write-main">
+      <div class="composer">
+        <div class="write-band">
+          <p class="label">Your topic (for ideas only)</p>
+          <p class="before-topic">shorter attention spans</p>
+          <div class="task-tools">
+            <button type="button" class="linkbtn">Different topic</button>
+            <button type="button" class="linkbtn">My own topic</button>
+          </div>
+          <div>
+            <p class="label">A question to answer</p>
+            <p class="before-question">Are shorter attention spans mainly caused by technology, or do other modern life factors play an equal role?</p>
+          </div>
+        </div>
+        <p class="group-label">Help for this text</p>
+        <div class="help-btns" role="group" aria-label="Help for this text">
+          <button type="button" class="help-btn" data-fold="plan">Plan</button>
+          <button type="button" class="help-btn" data-fold="ideas">Ideas</button>
+          <button type="button" class="help-btn" data-fold="words">Words</button>
+        </div>
+        <div class="composer-head">
+          <label class="composer-label">Your writing</label>
+        </div>
+        <div class="editor"><textarea class="proto-essay" rows="12" placeholder="Write here: on this topic, or on anything you like."></textarea></div>
+        <label class="toggle"><input type="checkbox"> Show quick tips as I write (blue dotted underlines, no AI)</label>
+        <div class="composer-foot">
+          <div class="foot-info"><p style="margin:0;font-size:13px;color:var(--pencil)">0 words</p></div>
+          <div class="btns">
+            <button type="button" class="linkbtn">Check my plan</button>
+            <button type="button" class="btn">Check my writing</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="write-side" aria-label="Help and results">
+      <section class="before" aria-labelledby="before-title-now">
+        <h2 id="before-title-now">Before you write</h2>
+        <div class="before-part">
+          <details class="more" data-fold-id="plan">
+            <summary>Plan a C1 paragraph in 6 steps</summary>
+            <p class="small plan-words">Together the steps make one paragraph of 150-220 words.</p>
+            <ol class="before-plan">
+              <li><p class="plan-head"><b>Make your point</b><span class="plan-size">1 sentence</span></p><p>Answer the question with one clear side. Every other sentence must support it.</p><p class="frame">There are strong grounds for believing that ...</p></li>
+              <li><p class="plan-head"><b>Give your first reason and explain it</b><span class="plan-size">2-3 sentences</span></p><p>Say why, then explain how: what happens because of it, and to whom.</p><p class="frame">The most convincing reason is ..., which means that ...</p></li>
+              <li><p class="plan-head"><b>Give a second, different reason</b><span class="plan-size">2 sentences</span></p><p>A new reason, not the first one in other words. Explain it too.</p><p class="frame">Equally important is ...</p></li>
+              <li><p class="plan-head"><b>Make it concrete</b><span class="plan-size">1-2 sentences</span></p><p>One real example: a named group, place, product or number.</p><p class="frame">A case in point is ...</p></li>
+              <li><p class="plan-head"><b>Answer the other side</b><span class="plan-size">2 sentences</span></p><p>Name the strongest objection fairly, then say why your side still wins.</p><p class="frame">Admittedly, ... Even so, ...</p></li>
+              <li><p class="plan-head"><b>Round it off</b><span class="plan-size">1 sentence</span></p><p>Say what follows from your argument, in new words.</p><p class="frame">Taken together, these points suggest that ...</p></li>
+            </ol>
+          </details>
+        </div>
+        <details class="more before-help" data-fold-id="ideas">
+          <summary>Ideas and skills for this topic</summary>
+          <div class="before-part">
+            <p class="label">Ideas to get you thinking</p>
+            <ul class="before-ideas">
+              <li>Technology sends us a constant stream of alerts, but who decides to look at them?</li>
+              <li>Long working days leave little energy for slow, deep reading.</li>
+              <li>Compare how you read a book today with ten years ago. What changed, and why?</li>
+            </ul>
+          </div>
+          <div class="before-part">
+            <p class="label">Skills from Today to use on this topic</p>
+            <ul class="before-skills">
+              <li><b>Turn an action into one idea</b><p class="small">Write "the rise of short videos" instead of "short videos have risen".</p></li>
+              <li><b>Say what something causes</b><p class="small">Use "which led to" to link a habit to its effect on focus.</p></li>
+            </ul>
+          </div>
+        </details>
+        <details class="more before-help" data-fold-id="words">
+          <summary>Words for this topic</summary>
+          <div class="before-part">
+            <ul class="word-list">
+              <li><button type="button" class="chip"><span class="chip-mark">+</span> sustain concentration</button><span class="meaning">keep your attention on one thing for a long time</span></li>
+              <li><button type="button" class="chip"><span class="chip-mark">+</span> a constant stream of</button><span class="meaning">something that never stops coming</span></li>
+              <li><button type="button" class="chip"><span class="chip-mark">+</span> erode the ability to</button><span class="meaning">slowly make someone less able to do something</span></li>
+              <li><button type="button" class="chip"><span class="chip-mark">+</span> compete for attention</button><span class="meaning">try to make people look at you, not at other things</span></li>
+              <li><button type="button" class="chip"><span class="chip-mark">+</span> take a toll on</button><span class="meaning">cause slow harm to</span></li>
+              <li><button type="button" class="chip"><span class="chip-mark">+</span> a short-lived trend</button><span class="meaning">something popular for only a short time</span></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ================= PROPOSED: a "start here" card, 1-2-3 in the panel, 4 on the writing ================= -->
+  <main class="col page v-new">
+    <h1>Free write</h1>
+    <p class="lead">Write about anything, up to 1000 words. Then check your writing against C1.</p>
+
+    <div class="write-main">
+      <div class="composer">
+        <div class="write-band">
+          <p class="label">Your topic (for ideas only)</p>
+          <p class="before-topic">shorter attention spans</p>
+          <div class="task-tools">
+            <button type="button" class="linkbtn">Different topic</button>
+            <button type="button" class="linkbtn">My own topic</button>
+          </div>
+          <div>
+            <p class="label">A question to answer</p>
+            <p class="before-question">Are shorter attention spans mainly caused by technology, or do other modern life factors play an equal role?</p>
+          </div>
+        </div>
+        <!-- Only under 1200px (hidden by CSS from 1200px, where the card is right beside the writing). -->
+        <div class="help-wrap">
+          <p class="group-label">Stuck? Start here</p>
+          <div class="help-btns" role="group" aria-label="Stuck? Start here">
+            <button type="button" class="help-btn" data-fold="ideas"><span class="num" aria-hidden="true">1</span>Ideas</button>
+            <button type="button" class="help-btn" data-fold="plan"><span class="num" aria-hidden="true">2</span>Plan</button>
+            <button type="button" class="help-btn" data-fold="words"><span class="num" aria-hidden="true">3</span>Words</button>
+          </div>
+        </div>
+        <div class="composer-head">
+          <label class="composer-label"><span class="badge" aria-hidden="true">4</span>Write your paragraph</label>
+        </div>
+        <div class="editor"><textarea class="proto-essay" rows="12" placeholder="Write here: on this topic, or on anything you like."></textarea></div>
+        <label class="toggle"><input type="checkbox"> Show quick tips as I write (blue dotted underlines, no AI)</label>
+        <div class="composer-foot">
+          <div class="foot-info"><p style="margin:0;font-size:13px;color:var(--pencil)">0 words</p></div>
+          <div class="btns">
+            <button type="button" class="linkbtn">Check my plan</button>
+            <button type="button" class="btn">Check my writing</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="write-side" aria-label="Help and results">
+      <section class="before start-card" aria-labelledby="before-title-new">
+        <!-- The strong band: a badge, the instruction, and the time on the right. -->
+        <div class="start-band">
+          <span class="badge" aria-hidden="true"></span>
+          <h2 id="before-title-new">Start here: get ready to write</h2>
+          <span class="kicker">about 3 minutes</span>
+        </div>
+        <div class="start-body">
+          <!-- Step 1 starts open, so there is always a visible place to begin. -->
+          <details class="start-fold" data-fold-id="ideas" open>
+            <summary>
+              <span class="num" aria-hidden="true">1</span>
+              <span class="fold-text"><b>Get ideas</b><small>3 ideas, plus skills from Today</small></span>
+            </summary>
+            <div class="fold-body">
+              <div class="before-part">
+                <p class="label">Ideas to get you thinking</p>
+                <ul class="before-ideas">
+                  <li>Technology sends us a constant stream of alerts, but who decides to look at them?</li>
+                  <li>Long working days leave little energy for slow, deep reading.</li>
+                  <li>Compare how you read a book today with ten years ago. What changed, and why?</li>
+                </ul>
+              </div>
+              <div class="before-part">
+                <p class="label">Skills from Today to use on this topic</p>
+                <ul class="before-skills">
+                  <li><b>Turn an action into one idea</b><p class="small">Write "the rise of short videos" instead of "short videos have risen".</p></li>
+                  <li><b>Say what something causes</b><p class="small">Use "which led to" to link a habit to its effect on focus.</p></li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <details class="start-fold" data-fold-id="plan">
+            <summary>
+              <span class="num" aria-hidden="true">2</span>
+              <span class="fold-text"><b>Plan your paragraph</b><small>6 steps, 150 to 220 words</small></span>
+            </summary>
+            <div class="fold-body">
+              <p class="small plan-words" style="margin-top:0">Together the steps make one paragraph of 150-220 words.</p>
+              <ol class="before-plan">
+                <li><p class="plan-head"><b>Make your point</b><span class="plan-size">1 sentence</span></p><p>Answer the question with one clear side. Every other sentence must support it.</p><p class="frame">There are strong grounds for believing that ...</p></li>
+                <li><p class="plan-head"><b>Give your first reason and explain it</b><span class="plan-size">2-3 sentences</span></p><p>Say why, then explain how: what happens because of it, and to whom.</p><p class="frame">The most convincing reason is ..., which means that ...</p></li>
+                <li><p class="plan-head"><b>Give a second, different reason</b><span class="plan-size">2 sentences</span></p><p>A new reason, not the first one in other words. Explain it too.</p><p class="frame">Equally important is ...</p></li>
+                <li><p class="plan-head"><b>Make it concrete</b><span class="plan-size">1-2 sentences</span></p><p>One real example: a named group, place, product or number.</p><p class="frame">A case in point is ...</p></li>
+                <li><p class="plan-head"><b>Answer the other side</b><span class="plan-size">2 sentences</span></p><p>Name the strongest objection fairly, then say why your side still wins.</p><p class="frame">Admittedly, ... Even so, ...</p></li>
+                <li><p class="plan-head"><b>Round it off</b><span class="plan-size">1 sentence</span></p><p>Say what follows from your argument, in new words.</p><p class="frame">Taken together, these points suggest that ...</p></li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="start-fold" data-fold-id="words">
+            <summary>
+              <span class="num" aria-hidden="true">3</span>
+              <span class="fold-text"><b>Pick words to use</b><small>6 strong words for this topic</small></span>
+            </summary>
+            <div class="fold-body">
+              <div class="before-part">
+                <ul class="word-list">
+                  <li><button type="button" class="chip"><span class="chip-mark">+</span> sustain concentration</button><span class="meaning">keep your attention on one thing for a long time</span></li>
+                  <li><button type="button" class="chip"><span class="chip-mark">+</span> a constant stream of</button><span class="meaning">something that never stops coming</span></li>
+                  <li><button type="button" class="chip"><span class="chip-mark">+</span> erode the ability to</button><span class="meaning">slowly make someone less able to do something</span></li>
+                  <li><button type="button" class="chip"><span class="chip-mark">+</span> compete for attention</button><span class="meaning">try to make people look at you, not at other things</span></li>
+                  <li><button type="button" class="chip"><span class="chip-mark">+</span> take a toll on</button><span class="meaning">cause slow harm to</span></li>
+                  <li><button type="button" class="chip"><span class="chip-mark">+</span> a short-lived trend</button><span class="meaning">something popular for only a short time</span></li>
+                </ul>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    // The switch: Now / A / B. The page's own colours do not change; only data-v on <body>.
+    var switches = document.querySelectorAll(".proto-bar button");
+    function show(v) {
+      document.body.dataset.v = v;
+      switches.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === v); });
+    }
+    switches.forEach(function (b) { b.onclick = function () { show(b.dataset.v); }; });
+
+    // The small Plan / Ideas / Words buttons open that fold in the same page version (like before-write.js).
+    document.querySelectorAll(".help-btn").forEach(function (btn) {
+      btn.onclick = function () {
+        var fold = btn.closest("main").querySelector('[data-fold-id="' + btn.dataset.fold + '"]');
+        fold.open = true;
+        fold.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      };
+    });
+  </script>
+</body>
+</html>

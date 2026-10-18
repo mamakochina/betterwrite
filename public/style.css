@@ -1213,47 +1213,130 @@ input[type="radio"] {
   .history { padding: 16px 18px; }
 }
 
-/* Before you write (Free write): the side panel's help card. Its parts are folds separated by
-   rules. The topic and the question are not here: they are the blue band of the writing card. */
-.pg-write .before {
+/* Start here (Free write): the side panel's help card, in the yellow of "read this first" on
+   Today. A yellow band (the same .skill-band, .step-lead and .step-badge as the Today skill
+   card), then three rows. Each row is a full-width button with a number, a title, one plain
+   line and a chevron: 1 Get ideas, 2 Plan your paragraph, 3 Pick words to use. The numbers are
+   a CSS counter, so a row that is hidden (no ideas) never leaves a gap. The topic and the
+   question are not here: they are the blue band of the writing card. */
+.pg-write .start-here {
+  --band-ink: #3a2a00;
+  --card-bg: color-mix(in srgb, var(--y-hl) 16%, var(--sheet));
+  --row-hover-border: color-mix(in srgb, var(--y-hl) 60%, #7a5700);
   padding: 0;
-  overflow: hidden;
+  overflow: hidden; /* so the band follows the card's rounded corners */
+  flex-shrink: 0;   /* in the side panel the card keeps its height; the panel scrolls, not the card */
+  background: var(--card-bg);
+  border: 2px solid var(--y-hl);
+  border-radius: var(--r-card);
 }
-.before h2 { margin: 0; padding: 16px 24px 4px; font-size: var(--fs-h3); }
-.before > .before-part { padding-inline: 24px; }
-.before > .before-part:last-child { padding-bottom: 12px; }
-@media (max-width: 560px) {
-  .before h2 { padding: 14px 18px 4px; }
-  .before > .before-part { padding-inline: 18px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pg-write .start-here {
+    --card-bg: var(--y-tint);
+    --row-hover-border: color-mix(in srgb, var(--y-hl) 60%, #fff);
+  }
 }
-/* The folded help ("Ideas, skills and words for this topic"): its parts keep the card's
-   side padding, and the summary sits on a rule like the other parts. */
-.before details.before-help { margin: 0; border-top: 1px solid var(--rule); padding: 14px 24px 0; }
-.before details.more > summary { background: none; box-shadow: none; padding: 4px 0; }
-.before details.more > summary:hover { box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
-.before details.before-help:not([open]) { padding-bottom: 12px; }
-.before-help > .before-part { padding-inline: 0; }
-.before-help > .before-part:first-of-type { border-top: 0; padding-top: 14px; }
-.before-help > .before-part:last-child { padding-bottom: 16px; }
+:root[data-theme="dark"] .pg-write .start-here {
+  --card-bg: var(--y-tint);
+  --row-hover-border: color-mix(in srgb, var(--y-hl) 60%, #fff);
+}
+/* The badge on the band holds a light bulb ("get ready"), not a number: the rows are 1, 2, 3
+   and the writing is 4. */
+.start-here .step-badge::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--i-bulb) center / contain no-repeat;
+  mask: var(--i-bulb) center / contain no-repeat;
+}
+.start-here h2 { margin: 0; padding: 0; background: none; font: inherit; color: inherit; }
+.start-kicker {
+  margin: 0 0 0 38px; /* badge (28px) + gap (10px): under the text when it wraps */
+  white-space: nowrap;
+  font: 600 13px/1.25 var(--ui);
+  color: color-mix(in srgb, var(--band-ink) 85%, transparent);
+}
+.start-body {
+  counter-reset: start-step;
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+}
+.start-fold { counter-increment: start-step; margin: 0; }
+.start-fold[hidden] { display: none; }
+.start-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px var(--s-4);
+  border: 2px solid var(--y-hl);
+  border-radius: var(--r-btn);
+  background: var(--sheet);
+  color: var(--ink);
+  list-style: none;
+  cursor: pointer;
+}
+.start-fold > summary::-webkit-details-marker { display: none; }
+.start-fold > summary:hover { border-color: var(--row-hover-border); background: var(--y-tint); }
+.start-fold > summary:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
+/* The row's number. The second "content" line is for browsers that know the empty alt text. */
+.start-fold > summary::before {
+  content: counter(start-step);
+  content: counter(start-step) / "";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--y-hl);
+  color: var(--band-ink);
+  font: 700 15px/1 var(--ui);
+}
+.start-fold .fold-text { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.start-fold .fold-text b { font: 700 16px/1.3 var(--ui); }
+.start-fold .fold-text small { font: 400 13px/1.35 var(--ui); color: var(--pencil); }
+/* The chevron turns over when the row is open (the same as the Today skill card's button). */
+.start-fold > summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: -4px 4px 0 0;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s, margin 0.15s;
+}
+.start-fold[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) { .start-fold > summary::after { transition: none; } }
+/* What is inside a row: its parts are separated by a rule, but only between two shown parts. */
+.start-fold .fold-body { padding: var(--s-3) var(--s-1) var(--s-2); }
+.start-fold .fold-body > .before-part { padding: 0; }
+.start-fold .fold-body > .before-part:not([hidden]) ~ .before-part {
+  margin-top: var(--s-4);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--rule);
+}
 @media (max-width: 560px) {
-  .before details.before-help { padding-inline: 18px; }
+  .start-kicker { margin-left: 36px; font-size: 12px; } /* badge (28px) + gap (8px) */
+  .start-body { padding: var(--s-3) var(--s-4) var(--s-4); gap: var(--s-2); }
+  .start-fold > summary { min-height: 52px; padding: 6px var(--s-3); gap: 10px; }
+  .start-fold .fold-text b { font-size: 15px; }
+  .start-fold .fold-text small { font-size: 12.5px; }
 }
 /* Phones: a tighter top, so the top of the writing box shows above the tab bar. */
 @media (max-width: 560px) {
   .pg-write main.page { gap: 12px; padding-top: 10px; }
   .pg-write main.page > h1 { margin-top: 0; }
-  .before h2 { padding: 12px 18px 0; font-size: var(--fs-h3); }
   .before-topic { font-size: 19px; margin-bottom: 8px; }
   .before-question { font-size: 18px; margin-bottom: 0; padding: 12px 14px; }
-  .before details.before-help { padding-top: 0; }
-  .before details.before-help:not([open]) { padding-bottom: 4px; }
-  /* The plan and the help: two folds in one tight pair, no rule between them. Their rows are
-     44px tap targets, so they need no padding of their own. */
-  #fw-plan-part { padding-block: 2px 0; }
-  #fw-plan-part + .before-help { border-top: 0; padding-top: 0; }
 }
 .plan-words:empty { display: none; }
 .before .plan-words { margin: 8px 0 0; }
+.start-fold .plan-words { margin-top: 0; }
 /* My writing and its result, under "Before you write" (beside it on wide screens). */
 .write-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
@@ -1301,9 +1384,18 @@ input[type="radio"] {
   .write-band { margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-4)) var(--s-2); padding: var(--s-3) var(--s-4) var(--s-2); }
 }
 
-/* Plan / Ideas / Words: three small buttons that open a fold in the side panel. */
-.help-btns { display: flex; gap: var(--s-2); margin: 0 0 var(--s-3); }
+/* "Stuck? Start here": 1 Ideas, 2 Plan, 3 Words. Only under 1200px, where the side panel is
+   below the writing; each opens its row of "Start here". Numbered by CSS like the rows, so a
+   hidden "Ideas" button renumbers the others. */
+.help-wrap { margin: 0 0 var(--s-3); }
+.group-label { margin: 0 0 var(--s-2); font-size: var(--fs-small); font-weight: 600; line-height: 1.3; color: var(--pencil); }
+.help-btns { display: flex; gap: var(--s-2); margin: 0; counter-reset: help-step; }
 .help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  counter-increment: help-step;
   font: inherit;
   font-size: var(--fs-small);
   font-weight: 600;
@@ -1316,9 +1408,40 @@ input[type="radio"] {
   box-shadow: none;
   cursor: pointer;
 }
+.help-btn[hidden] { display: none; }
+.help-btn::before {
+  content: counter(help-step);
+  content: counter(help-step) / "";
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--b-strong);
+  color: var(--sheet);
+  font: 700 12px/1 var(--ui);
+}
 .help-btn:hover { background: var(--b-tint); }
 @media (max-width: 560px), (pointer: coarse) {
   .help-btn { min-height: 44px; flex: 1; }
+}
+@media (min-width: 1200px) {
+  .help-wrap { display: none; }
+}
+
+/* The writing card's label is step 4, after the three rows of "Start here". Its blue round "4"
+   shows from 1200px only: under that the panel is below the writing, so a "4" would come
+   before the 1-2-3 in reading order. */
+.pg-write .composer-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 15px/1.25 var(--ui);
+  color: var(--b-strong);
+}
+.pg-write .composer-label .step-badge { background: var(--b-strong); color: var(--sheet); }
+@media (max-width: 1199px) {
+  .pg-write .composer-label .step-badge { display: none; }
 }
 
 /* Past writing: a quiet button on the "Your writing" line opens the list as a popover
@@ -1392,12 +1515,9 @@ input[type="radio"] {
   .pg-write .fb-open,
   .pg-write .find-btn,
   .pg-write .guided-fix > button { min-height: 44px; }
-  .before details.more > summary { min-height: 44px; display: flex; align-items: center; }
   .pg-write .toggle { min-height: 44px; }
   .pg-write .toggle input { width: 20px; height: 20px; flex: none; }
 }
-.before-part { padding: 16px 0; border-top: 1px solid var(--rule); }
-.before-part:first-of-type { border-top: 0; padding-top: 8px; }
 .before .label { font-size: var(--fs-small); font-weight: 600; color: var(--pencil); margin: 0 0 6px; }
 .before .small { font-size: var(--fs-small); color: var(--pencil); margin: 4px 0 0; overflow-wrap: anywhere; }
 .before-topic {
@@ -1428,12 +1548,13 @@ input[type="radio"] {
 .before-ideas { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .before-ideas li { overflow-wrap: anywhere; }
 .before-ideas li::marker { color: var(--b-strong); }
-/* Skills from Today: yellow like the skill card on Today, one strip per skill. */
+/* Skills from Today: one white slip per skill with a yellow edge (the card around is yellow). */
 .before-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .before-skills li {
   padding: 10px 14px;
   border-radius: var(--r-chip);
-  background: var(--y-tint);
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--y-hl) 70%, transparent);
   overflow-wrap: anywhere;
 }
 .before-skills b { font-weight: 700; color: var(--y-strong); }
@@ -1470,7 +1591,8 @@ input[type="radio"] {
   margin-top: 6px;
   padding: 5px 8px;
   border-radius: var(--r-tag);
-  background: var(--y-tint);
+  background: var(--sheet); /* a white slip: the card around it is yellow */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--y-hl) 70%, transparent);
 }
 #fw-watch {
   margin: 4px 24px 0;
