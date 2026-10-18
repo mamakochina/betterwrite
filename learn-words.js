@@ -26,6 +26,7 @@ const ROUND_SIZE = 5; // words in one round
 // with the days I typed it right: 2 days (just learned) -> 3, 3 days -> 7, 4 or more -> 21.
 const REVIEW_STEPS = [3, 7, 21];
 const MAX_REVIEWS_PER_ROUND = 2; // so new words keep coming
+const MIN_MY_WORDS_PER_ROUND = 2; // places kept for new words from my Word bank, so my own words always show up
 const REWRITE_MIN_SHARE = 0.6; // a rewrite has at least this share of the words of the weak sentence
 const OWN_MIN_WORDS = 6; // my own sentence has at least this many words
 const OWN_MAX_WORDS = 60; // and at most this many: it is one sentence, not an essay
@@ -143,7 +144,8 @@ function exerciseFor(row) {
 //   "new"    a word I have never answered about.
 // Order: again, due reviews, new, again (already typed right today), the other learned words.
 // The order of `items` decides between words of the same kind: put my own Word bank words first
-// and they come before the list words.
+// and they come before the list words. New Word bank words also keep MIN_MY_WORDS_PER_ROUND
+// places, so words I am still learning can never push my own words out of every round.
 // answersById = { wordId: [{ game, correct, date }] }.
 function planRound(items, answersById, today = new Date()) {
   const todayKey = dayOf(today);
@@ -163,7 +165,10 @@ function planRound(items, answersById, today = new Date()) {
   const byOldest = (a, b) => (a.last < b.last ? -1 : a.last > b.last ? 1 : 0);
   const learningOpen = rows.filter((r) => r.status === "learning" && !r.doneToday);
   const due = rows.filter((r) => r.due).sort(byOldest);
-  const fresh = rows.filter((r) => r.status === "new");
+  // New words from my Word bank (ids "bank-...") keep MIN_MY_WORDS_PER_ROUND places, even when
+  // words I am learning would fill the whole round.
+  const mine = rows.filter((r) => r.status === "new" && String(r.item.id).startsWith("bank-")).slice(0, MIN_MY_WORDS_PER_ROUND);
+  const fresh = rows.filter((r) => r.status === "new" && !mine.includes(r));
   const learningDone = rows.filter((r) => r.status === "learning" && r.doneToday);
   const learnedRest = rows.filter((r) => r.status === "learned" && !due.slice(0, MAX_REVIEWS_PER_ROUND).includes(r)).sort(byOldest);
   const plan = [
@@ -173,7 +178,10 @@ function planRound(items, answersById, today = new Date()) {
     ...learningDone.map((r) => ({ row: r, kind: "again" })),
     ...learnedRest.map((r) => ({ row: r, kind: "review" })),
   ];
-  return plan.slice(0, ROUND_SIZE).map(({ row, kind }) => ({ item: row.item, kind, exercise: exerciseFor({ item: row.item, kind, correctDays: row.correctDays }) }));
+  const head = plan.slice(0, ROUND_SIZE - mine.length);
+  const firstNew = head.findIndex((p) => p.kind === "new");
+  head.splice(firstNew === -1 ? head.length : firstNew, 0, ...mine.map((r) => ({ row: r, kind: "new" })));
+  return head.map(({ row, kind }) => ({ item: row.item, kind, exercise: exerciseFor({ item: row.item, kind, correctDays: row.correctDays }) }));
 }
 
 // Only the words of today's round (see planRound for the order).

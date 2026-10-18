@@ -34,36 +34,56 @@
     </div>
   </header>
   <main class="col page">
-    <h1>Learn words</h1>
-    <p class="lead" id="intro">Swap weak words like “big” or “show” for strong C1 ones. Type a word right on 2 different days and it is learned: it goes into your Word bank and gets a blue underline when you write the weak word.</p>
+    <!-- The title, the lead and the three steps hide while a practice or a game is on screen. -->
+    <div id="intro">
+      <h1>Learn words</h1>
+      <p class="lead">Five words a day, chosen for you. Swap weak words for strong C1 ones, then use them in your own writing.</p>
+      <ol class="learn-steps" aria-label="The three steps">
+        <li><span class="num" aria-hidden="true">1</span>See it</li>
+        <li><span class="num" aria-hidden="true">2</span>Remember it</li>
+        <li><span class="num" aria-hidden="true">3</span>Use it in your writing</li>
+      </ol>
+    </div>
     <p class="page-message" id="page-message" hidden></p>
 
-    <section id="home" aria-labelledby="round-title">
-      <h2 id="round-title">Today's round</h2>
-      <p class="learn-counts" id="counts"></p>
-      <ul class="round-words" id="round-words" aria-label="The words in this round"></ul>
-      <div class="learn-start">
-        <button type="button" class="btn" id="play-all">Play the whole round</button>
-        <p class="learn-hint" id="play-hint"></p>
-        <p class="learn-mix" id="round-mix"></p>
-        <p class="lead" id="round-empty" hidden>You have learned every word in the list. Reload tomorrow to review them.</p>
-      </div>
-      <!-- The nine games: closed on phones so the round and its button stay on the first screen. -->
-      <details class="learn-more" id="game-fold">
-        <summary>Or play one game</summary>
-        <div class="learn-games" id="game-buttons" role="group" aria-label="Or play one game"></div>
-      </details>
-    </section>
+    <div id="home" class="learn-home">
+      <!-- One clear daily practice: the five words, where each comes from, and one button. -->
+      <section class="learn-sheet learn-practice" id="practice" aria-labelledby="practice-title">
+        <div class="learn-head">
+          <h2 id="practice-title">Today's practice</h2>
+          <p class="learn-sub" id="practice-sub"></p>
+        </div>
+        <div class="learn-start" id="start-box">
+          <button type="button" class="btn" id="start-practice">Start today's practice</button>
+          <p class="learn-hint">Stop any time: your answers are saved.</p>
+        </div>
+        <ul class="round-words" id="round-words" aria-label="The words in today's practice"></ul>
+        <div class="learn-empty" id="round-empty" hidden>
+          <p><strong>Every word on your list is learned.</strong> They come back for a review in a few days.</p>
+          <p>The best next step is to use them: write something in Free write.</p>
+          <a class="btn" href="write.html">Open Free write</a>
+        </div>
+      </section>
+
+      <section class="learn-sheet" id="words-section" aria-labelledby="words-title" hidden>
+        <h2 id="words-title">Your words</h2>
+        <ul class="learn-stats" id="path-stats" aria-label="Where your words are"></ul>
+        <ul class="learn-list" id="learn-list"></ul>
+        <p class="learn-owned">Owned means you used the word right in your own writing, on 2 different days. Today and Free write both count.</p>
+      </section>
+
+      <!-- Free play: every game on its own, closed so the practice stays the one thing to do. -->
+      <section class="learn-sheet learn-free" id="free-play">
+        <details class="learn-more" id="game-fold">
+          <summary><span>Free play: all 10 games<small>Play any game on its own</small></span></summary>
+          <div class="learn-games" id="game-buttons" role="group" aria-label="Free play: all 10 games"></div>
+        </details>
+      </section>
+    </div>
 
     <!-- Not a live region: it would read a whole game aloud. #learn-announce says the short version. -->
-    <section id="stage" class="learn-stage" hidden></section>
+    <section id="stage" class="learn-sheet learn-stage" hidden></section>
     <p class="sr-only" id="learn-announce" role="status"></p>
-
-    <section id="words-section" aria-labelledby="words-title" hidden>
-      <h2 id="words-title">Your words</h2>
-      <p class="lead">Learned words stay in your Word bank until you use them right in your own writing, and they come back here for a review.</p>
-      <ul class="learn-list" id="learn-list"></ul>
-    </section>
 
     <!-- A quiet vote on the whole page (report-wrong.js); each game has its own on its last screen. -->
     <div class="learn-rate" id="page-rate"></div>

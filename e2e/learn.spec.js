@@ -4,11 +4,26 @@
 // on each other or change the shared test server. The fake uses the real rules (learn-words.js).
 const { test, expect } = require("@playwright/test");
 const path = require("node:path");
-const { gapOf, checkAnswer, GAME_LIST, STAGES, LEVELS } = require("../learn-words");
+const { gapOf, checkAnswer, sameText, GAME_LIST, STAGES, LEVELS } = require("../learn-words");
 const { findWeakWords } = require("../public/upgrade-hints");
 
 const ITEMS = require(path.join(__dirname, "..", "vocab", "upgrades-C1.json")).items;
-const ROUND = ITEMS.slice(0, 5).map((item) => {
+
+// A sentence of mine with the weak word in it, and where the weak word is.
+const OWN = {
+  "up-substantial": "My town has a big problem with traffic in the morning.",
+  "up-beneficial": "Walking to work is good for my health and my budget.",
+  "up-crucial": "It is important to protect old buildings in the centre.",
+};
+function ownOf(item) {
+  const sentence = OWN[item.id];
+  if (!sentence) return { ownSentence: "", ownMark: null };
+  const found = findWeakWords(sentence, [{ weak: item.weak, c1: item.c1 }])[0];
+  return { ownSentence: sentence, ownMark: { start: found.start, end: found.end } };
+}
+
+// One word as GET /api/learn sends it (same shape as learn-routes.js). extra changes any field.
+function view(item, extra = {}) {
   const weak = findWeakWords(item.weakSentence, [{ weak: item.weak, c1: item.c1 }])[0];
   return {
     id: item.id,
@@ -18,14 +33,55 @@ const ROUND = ITEMS.slice(0, 5).map((item) => {
     example: item.example,
     weakSentence: item.weakSentence,
     weakMark: { start: weak.start, end: weak.end },
+    ownSentence: "",
+    ownMark: null,
     underline: true,
     gap: gapOf(item),
     distractors: item.distractors,
     status: "new",
     correctDays: 0,
     kind: "new",
+    exercise: "see",
+    source: "list",
+    sourceLine: "From the C1 word list",
+    ...extra,
   };
-});
+}
+
+// Five words with every game's data; two of them have a sentence of mine ("Upgrade your own writing").
+const ROUND = ITEMS.slice(0, 5).map((item, i) => view(item, i < 2 ? ownOf(item) : {}));
+
+// A word of my Word bank with no weak word and no example (a topic word).
+const BANK = {
+  id: "bank-7",
+  weak: [],
+  c1: "place a financial burden on",
+  meaning: "make it hard for someone to pay for something",
+  example: "",
+  weakSentence: "",
+  weakMark: null,
+  ownSentence: "",
+  ownMark: null,
+  underline: false,
+  gap: null,
+  distractors: ["make a gift to", "take a loan from"],
+  status: "learning",
+  correctDays: 1,
+  kind: "again",
+  exercise: "recall",
+  source: "bank",
+  sourceLine: "From your Word bank",
+};
+
+// Today's practice as the coach would plan it: one exercise for each word, in all three steps.
+const [substantial, , detrimental, crucial, demonstrate] = ITEMS.slice(0, 5);
+const MIXED = [
+  view(substantial, { source: "writing", sourceLine: "From your writing: “big” → substantial", exercise: "see", ...ownOf(substantial) }),
+  BANK,
+  view(crucial, { kind: "review", status: "learned", correctDays: 2, exercise: "mine", source: "writing", sourceLine: "From your writing: “important” → crucial", ...ownOf(crucial) }),
+  view(detrimental, { kind: "again", status: "learning", correctDays: 1, exercise: "gap" }),
+  view(demonstrate, { kind: "review", status: "learned", correctDays: 2, exercise: "own" }),
+];
 
 // The games as GET /api/learn sends them (same shape as learn-routes.js).
 const GAMES = GAME_LIST.map((game, index) => ({
@@ -40,14 +96,15 @@ const GAMES = GAME_LIST.map((game, index) => ({
 }));
 
 // Fakes the three learn routes. learned = the words the underline should know about.
-async function fakeLearn(page, { learned = [], words = [], round = ROUND } = {}) {
+async function fakeLearn(page, { learned = [], words = [], round = ROUND, path: pathCounts } = {}) {
   const sent = [];
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
   await page.route("**/api/learn", (route) =>
     route.fulfill({
       json: {
         learnedDays: 2,
-        reviewAfterDays: 7,
+        reviewAfterDays: 3,
+        reviewSteps: [3, 7, 21],
         ownMinWords: 6,
         ownMaxWords: 60,
         levels: LEVELS,
@@ -55,6 +112,7 @@ async function fakeLearn(page, { learned = [], words = [], round = ROUND } = {})
         games: GAMES,
         round,
         counts: { total: 285, learned: learned.length, learning: words.length, new: 285 - words.length },
+        path: pathCounts || { practising: words.filter((w) => w.status === "learning").length, learned: words.filter((w) => w.status === "learned").length, owned: 0 },
         words,
       },
     })
@@ -63,8 +121,10 @@ async function fakeLearn(page, { learned = [], words = [], round = ROUND } = {})
   await page.route("**/api/learn/answer", async (route) => {
     const body = route.request().postDataJSON();
     sent.push(body);
-    const item = ITEMS.find((i) => i.id === body.wordId);
-    const correct = checkAnswer(item, body.game, body.answer);
+    const served = round.find((w) => w.id === body.wordId);
+    const listed = ITEMS.find((i) => i.id === body.wordId);
+    const item = listed ? { ...listed, ownSentence: served.ownSentence } : { id: served.id, c1: served.c1, meaning: served.meaning, weak: [], example: "" };
+    const correct = listed ? checkAnswer(item, body.game, body.answer) : sameText(body.answer, served.c1);
     await route.fulfill({
       json: {
         correct,
@@ -94,33 +154,108 @@ function tileText(token, index, total) {
   return text;
 }
 
-// One game from the list. On a phone the list is folded, so open it first.
-async function playOne(page, name) {
+// Free play is a closed fold: open it, then pick a game from its list.
+async function openFreePlay(page) {
   const fold = page.locator("#game-fold");
   if (!(await fold.evaluate((node) => node.open))) await fold.locator("summary").click();
+}
+async function playOne(page, name) {
+  await openFreePlay(page);
   await page.locator("#game-buttons .learn-game", { hasText: name }).click();
 }
 
+const next = (page) => page.locator("#stage > .btn");
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const weakTextOf = (word) => word.weakSentence.slice(word.weakMark.start, word.weakMark.end);
+const c1InPrompt = async (page) => (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
+// The sentence of mine with the C1 word instead of the weak word.
+const upgraded = (word) => word.ownSentence.slice(0, word.ownMark.start) + word.c1 + word.ownSentence.slice(word.ownMark.end);
+
+// An element is not under something else (for example the phone tab bar) at its middle.
+async function notCovered(locator) {
+  await locator.scrollIntoViewIfNeeded();
+  return locator.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return top === node || node.contains(top);
+  });
+}
+const noSidewaysScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 test.describe("Learn words page", () => {
-  test("shows today's round, the counts and the nine games in order, each with a level", async ({ page }) => {
-    await fakeLearn(page);
+  test("the home is one daily practice: five words, where each is from, its step, one button", async ({ page }) => {
+    await fakeLearn(page, {
+      round: MIXED,
+      words: [
+        { id: "up-crucial", weak: "important", c1: "crucial", meaning: "extremely important", status: "learned", correctDays: 2, source: "writing" },
+        { id: "up-demonstrate", weak: "show", c1: "demonstrate", meaning: "show clearly that something is true", status: "learned", correctDays: 2, source: "list" },
+        { id: "bank-7", weak: "", c1: "place a financial burden on", meaning: "make it hard for someone to pay for something", status: "learning", correctDays: 1, source: "bank" },
+        { id: "up-detrimental", weak: "bad", c1: "detrimental", meaning: "causing harm", status: "learning", correctDays: 1, source: "list" },
+      ],
+      path: { practising: 2, learned: 2, owned: 1 },
+    });
     await page.goto("/learn.html");
     await expect(page.getByRole("heading", { name: "Learn words", level: 1 })).toBeVisible();
-    await expect(page.locator("#counts")).toHaveText("0 of 285 words learned · 0 in progress · 285 new");
-    await expect(page.locator("#round-words li")).toHaveCount(5);
-    await expect(page.locator("#round-words li").first()).toContainText(ROUND[0].c1);
-    await expect(page.locator("#round-words .learn-kind").first()).toHaveText("New");
-    await expect(page.locator("#round-mix")).toContainText("5 new");
     await expect(page.locator(".nav a.n-learn")).toHaveAttribute("aria-current", "page");
+    // The path in one line.
+    await expect(page.locator(".learn-steps li")).toHaveText([/See it/, /Remember it/, /Use it in your writing/]);
 
-    // The nine games, numbered 1 to 9, in three steps; each shows its level.
+    // Today's practice: 5 words, one button.
+    await expect(page.getByRole("heading", { name: "Today's practice" })).toBeVisible();
+    await expect(page.locator("#practice-sub")).toHaveText("5 words · about 5 minutes");
+    await expect(page.getByRole("button", { name: "Start today's practice" })).toBeVisible();
+    const rows = page.locator("#round-words .round-row");
+    await expect(rows).toHaveCount(5);
+    await expect(rows.locator(".round-c1")).toHaveText(["substantial", "place a financial burden on", "crucial", "detrimental", "demonstrate"]);
+    await expect(rows.locator(".step-tag")).toHaveText([/See it/, /Remember it/, /Use it/, /Remember it/, /Use it/]);
+    // One quiet meta row under the word: where it is from, why it is here, which step.
+    await expect(rows.nth(2).locator(".round-meta")).toHaveText(/From your writing: “important” → crucial\s*Review\s*3\s*Use it/);
+    // My own words are marked: "From your writing".
+    await expect(page.locator(".round-source.writing")).toHaveText(["From your writing: “big” → substantial", "From your writing: “important” → crucial"]);
+    await expect(rows.nth(1).locator(".round-source")).toHaveText("From your Word bank");
+    await expect(rows.nth(1).locator(".round-quiet")).toHaveText("make it hard for someone to pay for something"); // no weak word: the meaning
+    await expect(rows.nth(0).locator(".round-quiet")).toHaveText("instead of “big”");
+    // Why a word is there: only again and review are said.
+    await expect(rows.locator(".learn-kind")).toHaveText(["Again", "Review", "Again", "Review"]);
+
+    // Your words: three plain counts, the words with their day dots, and what Owned means.
+    await expect(page.locator(".learn-stat strong")).toHaveText(["2", "2", "1"]);
+    await expect(page.locator(".learn-stat span")).toHaveText(["Practising", "Learned", "Owned in your writing"]);
+    await expect(page.locator(".learn-owned")).toContainText("2 different days");
+    await expect(page.locator(".learn-row.learned .learn-state").first()).toHaveText("Learned");
+    await expect(page.locator(".learn-row.learning .learn-state").first()).toHaveText("Right on 1 of 2 days");
+
+    // Free play is closed, so the practice stays the one thing to do.
+    await expect(page.locator("#game-fold")).toHaveJSProperty("open", false);
+    await expect(page.getByRole("button", { name: "Rate this page" })).toBeVisible();
+    await expect(page).toHaveScreenshot("learn-home.png", { fullPage: true });
+  });
+
+  test("the start button is on the first screen, also on a phone", async ({ page }) => {
+    await fakeLearn(page, { round: MIXED });
+    await page.goto("/learn.html");
+    await expect(page.locator("#start-practice")).toBeInViewport();
+    if (page.viewportSize().width <= 560) {
+      await expect(page.locator("#start-practice")).toHaveCSS("width", /^(3[0-9]{2}|[2-9][0-9]{2})(\.\d+)?px$/);
+    }
+    // In a practice the intro is gone, so the screen starts near the top; back home it returns.
+    await page.locator("#start-practice").click();
+    await expect(page.locator("#intro")).toBeHidden();
+    await expect(page.locator("#home")).toBeHidden();
+    await page.locator(".learn-leave").click();
+    await expect(page.locator("#intro")).toBeVisible();
+    await expect(page.locator("#home")).toBeVisible();
+  });
+
+  test("free play: ten games in order, each with a level; the games that count say so", async ({ page }) => {
+    await fakeLearn(page);
+    await page.goto("/learn.html");
+    await openFreePlay(page);
+    await expect(page.locator("#game-fold summary")).toContainText("Free play: all 10 games");
     await expect(page.locator(".learn-group h3")).toHaveText(["Get to know the words", "Remember them", "Use them"]);
     const games = page.locator("#game-buttons .learn-game");
-    await expect(games).toHaveCount(9);
-    await expect(games.locator(".learn-num")).toHaveText(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+    await expect(games).toHaveCount(10);
+    await expect(games.locator(".learn-num")).toHaveText(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
     await expect(games.locator("strong")).toHaveText([
       "Meet the words",
       "Pick the stronger word",
@@ -130,167 +265,381 @@ test.describe("Learn words page", () => {
       "Fill the gap",
       "Say it from memory",
       "Rewrite the sentence",
+      "Upgrade your own writing",
       "Write your own sentence",
     ]);
-    await expect(games.locator(".learn-level")).toHaveText(["Easy", "Easy", "Easy", "Medium", "Medium", "Hard", "Hard", "Very hard", "Very hard"]);
+    await expect(games.locator(".learn-level")).toHaveText(["Easy", "Easy", "Easy", "Medium", "Medium", "Hard", "Hard", "Very hard", "Very hard", "Very hard"]);
     // The games that count towards "learned" say so.
-    await expect(games.locator(".learn-tag")).toHaveCount(4);
+    await expect(games.locator(".learn-tag")).toHaveCount(5);
     await expect(games.filter({ hasText: "Fill the gap" }).locator(".learn-tag")).toHaveText("Counts");
-    await expect(games.filter({ hasText: "Write your own sentence" }).locator(".learn-tag")).toHaveText("Counts");
+    await expect(games.filter({ hasText: "Upgrade your own writing" }).locator(".learn-tag")).toHaveText("Counts");
     await expect(games.filter({ hasText: "Pick the stronger word" }).locator(".learn-tag")).toHaveCount(0);
-    await expect(page.locator("#play-hint")).toContainText("All 9 games, easiest first");
-    await expect(page).toHaveScreenshot("learn-home.png", { fullPage: true });
+    await expect(page.getByRole("button", { name: "Play all 10 games in order" })).toBeVisible();
   });
 
-  test("the round and its button come first; the games are folded on a phone and open on a wide screen", async ({ page }) => {
-    await fakeLearn(page);
+  test("today's practice runs stage by stage: See it, Remember it, Use it", async ({ page }) => {
+    const sent = await fakeLearn(page, { round: MIXED });
     await page.goto("/learn.html");
-    const narrow = page.viewportSize().width <= 560;
-    await expect(page.locator("#game-fold")).toHaveJSProperty("open", !narrow);
-    // The play button is visible without scrolling past the games.
-    await expect(page.locator("#play-all")).toBeInViewport();
-    if (narrow) {
-      await expect(page.locator("#play-all")).toHaveCSS("width", /^(3[0-9]{2}|[2-9][0-9]{2})(\.\d+)?px$/);
-      await page.locator("#game-fold summary").click();
-      await expect(page.locator("#game-fold")).toHaveJSProperty("open", true);
-    }
-    // In a game the intro is gone, so the game starts near the top; back home it returns.
-    await page.locator("#play-all").click();
-    await expect(page.locator("#intro")).toBeHidden();
-    await page.locator(".learn-leave").click();
-    await expect(page.locator("#intro")).toBeVisible();
+    await page.locator("#start-practice").click();
+    const kicker = page.locator(".learn-path");
+    const name = page.locator(".learn-name");
+    const count = page.locator(".learn-count");
+    const bar = page.locator(".learn-bar");
+    const typeWord = async (text) => {
+      await page.locator(".learn-gap input").fill(text);
+      await page.locator(".learn-gap button").click();
+    };
+
+    // 1 See it: the card (nothing is sent), then the gap. The bar is for the whole practice: 6 screens.
+    await expect(kicker).toHaveText("See it");
+    await expect(name).toHaveText("Meet the word");
+    await expect(count).toHaveText("1 of 6");
+    await expect(bar).toHaveAttribute("aria-valuenow", "0");
+    await expect(page.locator(".learn-card")).toContainText(substantial.meaning);
+    expect(sent).toHaveLength(0);
+    await expect(next(page)).toHaveText("Now fill the gaps");
+    await next(page).click();
+    await expect(kicker).toHaveText("See it");
+    await expect(name).toHaveText("Fill the gap");
+    await expect(count).toHaveText("2 of 6");
+    await expect(bar).toHaveAttribute("aria-valuenow", "17");
+    await typeWord(substantial.c1);
+    await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+    await expect(bar).toHaveAttribute("aria-valuenow", "33"); // the bar moves when I answer
+    await expect(next(page)).toHaveText("Next: Remember it");
+    await next(page).click();
+
+    // 2 Remember it: a Word bank word from its meaning (no weak word, no example), then a gap.
+    await expect(kicker).toHaveText("Remember it");
+    await expect(name).toHaveText("Say it from memory");
+    await expect(count).toHaveText("3 of 6");
+    await expect(bar).toHaveAttribute("aria-valuenow", "33");
+    await expect(page.locator(".learn-prompt")).toContainText("make it hard for someone to pay for something");
+    await expect(page.locator(".learn-prompt")).not.toContainText("instead of");
+    await typeWord("nonsense");
+    await expect(page.locator(".learn-feedback.wrong")).toContainText("Not this time.");
+    await next(page).click();
+    await expect(name).toHaveText("Fill the gap");
+    await expect(count).toHaveText("4 of 6");
+    await expect(bar).toHaveAttribute("aria-valuenow", "50");
+    await typeWord(detrimental.c1);
+    await expect(page.locator(".learn-feedback.right")).toBeVisible();
+    await expect(next(page)).toHaveText("Next"); // a second chance is still to come
+    await next(page).click();
+    await expect(name).toHaveText("Say it from memory");
+    await expect(count).toHaveText("Second chance 1 of 1");
+    await expect(bar).toHaveAttribute("aria-valuenow", "67");
+    await typeWord(BANK.c1);
+    await expect(page.locator(".learn-feedback.right")).toContainText("Second chance: this answer is not saved");
+    await expect(next(page)).toHaveText("Next: Use it");
+    await next(page).click();
+
+    // 3 Use it: upgrade a sentence I wrote, then write my own.
+    await expect(kicker).toHaveText("Use it");
+    await expect(name).toHaveText("Upgrade your own writing");
+    await expect(count).toHaveText("5 of 6");
+    await expect(page.locator(".learn-slip-label")).toHaveText("You wrote this");
+    await expect(page.locator(".learn-slip mark")).toHaveText("important");
+    await expect(page.locator(".learn-slip .learn-sentence")).toHaveText(OWN["up-crucial"]);
+    await expect(bar).toHaveAttribute("aria-valuenow", "67");
+    await expect(page.locator("#stage")).toHaveScreenshot("learn-mine.png");
+    await page.locator(".learn-write textarea").fill(upgraded(MIXED[2]));
+    await page.locator(".learn-write button").click();
+    await expect(page.locator(".learn-feedback.right")).toContainText("Good.");
+    await next(page).click();
+    await expect(name).toHaveText("Write your own sentence");
+    await expect(count).toHaveText("6 of 6");
+    await expect(bar).toHaveAttribute("aria-valuenow", "83");
+    await page.locator(".learn-write textarea").fill("My teacher will demonstrate the new method to every student tomorrow.");
+    await page.locator(".learn-write button").click();
+    await expect(page.locator(".learn-feedback.right")).toContainText("You use the word well here.");
+    await expect(next(page)).toHaveText("Finish");
+    await next(page).click();
+
+    // The end: what moved, then use the words in Free write.
+    await expect(page.getByRole("heading", { name: "Practice finished" })).toBeVisible();
+    await expect(page.locator(".learn-moved")).toHaveText("4 words moved closer to learned."); // the wrong one and the second chance do not count
+    await expect(page.locator("#stage")).toContainText("You answered 4 of 5 right.");
+    await expect(page.locator(".learn-use")).toContainText("Now use them in Free write");
+    await expect(page.locator(".learn-chips li")).toHaveText(MIXED.map((w) => w.c1));
+    await expect(page.getByRole("link", { name: "Open Free write" })).toHaveAttribute("href", "write.html");
+    await expect(page.getByRole("button", { name: "Rate this practice" })).toBeVisible();
+    expect(sent.map((s) => s.game + (s.practice ? "*" : ""))).toEqual(["gap", "recall", "gap", "recall*", "mine", "own"]);
+    await expect(page.locator("#stage")).toHaveScreenshot("learn-end.png");
+    await page.getByRole("button", { name: "Back to Learn" }).click();
+    await expect(page.locator("#home")).toBeVisible();
+    await expect(page.locator("#stage")).toBeHidden();
   });
 
-  test("the whole round: nine games in order, a second chance for a wrong answer, then a summary", async ({ page }) => {
+  test("a stage with no words is skipped", async ({ page }) => {
+    // Only words that are learned and due: the practice is only "Use it".
+    const round = [MIXED[2], MIXED[4]];
+    const sent = await fakeLearn(page, { round });
+    await page.goto("/learn.html");
+    await expect(page.locator("#practice-sub")).toHaveText("2 words · about 2 minutes");
+    await page.locator("#start-practice").click();
+    await expect(page.locator(".learn-path")).toHaveText("Use it");
+    await expect(page.locator(".learn-name")).toHaveText("Upgrade your own writing");
+    await expect(page.locator(".learn-bar")).toHaveAttribute("aria-valuenow", "0");
+    await page.locator(".learn-write textarea").fill(upgraded(round[0]));
+    await page.locator(".learn-write button").click();
+    await next(page).click();
+    await expect(page.locator(".learn-name")).toHaveText("Write your own sentence");
+    expect(sent.map((s) => s.game)).toEqual(["mine"]);
+  });
+
+  test("on a phone nothing scrolls sideways and no button is under the tab bar", async ({ page }) => {
+    await fakeLearn(page, { round: MIXED });
+    await page.goto("/learn.html");
+    expect(await noSidewaysScroll(page)).toBe(true);
+    expect(await notCovered(page.locator("#start-practice"))).toBe(true);
+    await openFreePlay(page);
+    expect(await noSidewaysScroll(page)).toBe(true);
+    expect(await notCovered(page.locator("#game-buttons .learn-game").last())).toBe(true);
+    await page.locator("#start-practice").evaluate((node) => node.scrollIntoView());
+    await page.locator("#game-fold summary").click();
+    await page.locator("#start-practice").click();
+
+    expect(await notCovered(next(page))).toBe(true); // the meet card
+    await next(page).click();
+    await page.locator(".learn-gap input").fill(substantial.c1);
+    await page.locator(".learn-gap button").click();
+    await expect(page.locator(".learn-feedback")).toBeVisible();
+    expect(await noSidewaysScroll(page)).toBe(true);
+    expect(await notCovered(next(page))).toBe(true);
+    await next(page).click();
+    await page.locator(".learn-gap input").fill("nonsense");
+    await page.locator(".learn-gap button").click();
+    await expect(page.locator(".learn-feedback.wrong")).toBeVisible();
+    expect(await notCovered(next(page))).toBe(true);
+    await next(page).click(); // the second gap
+    await page.locator(".learn-gap input").fill(detrimental.c1);
+    await page.locator(".learn-gap button").click();
+    await next(page).click(); // the second chance
+    await page.locator(".learn-gap input").fill(BANK.c1);
+    await page.locator(".learn-gap button").click();
+    await next(page).click(); // Use it, mine
+    await expect(page.locator(".learn-slip")).toBeVisible();
+    expect(await noSidewaysScroll(page)).toBe(true);
+    await page.locator(".learn-write textarea").fill(upgraded(MIXED[2]));
+    await page.locator(".learn-write button").click();
+    await expect(page.locator(".learn-feedback.right")).toBeVisible();
+    expect(await notCovered(next(page))).toBe(true);
+  });
+
+  test("the whole round of games: ten games in order, a second chance for a wrong answer, then a summary", async ({ page }) => {
     const sent = await fakeLearn(page);
     await page.goto("/learn.html");
+    await openFreePlay(page);
     await page.locator("#play-all").click();
+    const kicker = page.locator(".learn-path");
+    const name = page.locator(".learn-name");
+    const count = page.locator(".learn-count");
 
     // 1. Meet the words: 5 cards, nothing is sent to the server.
-    await expect(page.locator(".learn-path")).toHaveText("Game 1 of 9 · Easy");
+    await expect(kicker).toHaveText("Game 1 of 10 · Easy");
     for (let i = 1; i <= 5; i++) {
-      await expect(page.locator(".learn-step")).toHaveText("Meet the words · " + i + " of 5");
-      await page.locator("#stage > .btn").click();
+      await expect(name).toHaveText("Meet the words");
+      await expect(count).toHaveText(i + " of 5");
+      await next(page).click();
     }
     expect(sent).toHaveLength(0);
 
     // 2. Pick the stronger word: the right option every time.
-    await expect(page.locator(".learn-path")).toHaveText("Game 2 of 9 · Easy");
+    await expect(kicker).toHaveText("Game 2 of 10 · Easy");
     for (let i = 1; i <= 5; i++) {
-      await expect(page.locator(".learn-step")).toHaveText("Pick the stronger word · " + i + " of 5");
-      const weakWord = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1].toLowerCase();
+      await expect(name).toHaveText("Pick the stronger word");
+      await expect(count).toHaveText(i + " of 5");
+      const weakWord = (await c1InPrompt(page)).toLowerCase();
       const word = ROUND.find((w) => w.weak.includes(weakWord));
       await page.locator(".learn-option", { hasText: new RegExp("^" + word.c1 + "$") }).click();
       await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
       await expect(page.locator(".learn-feedback .learn-sentence")).toContainText(word.example.slice(0, 12));
-      await page.locator("#stage > .btn").click();
+      await next(page).click();
     }
     expect(sent.filter((s) => s.game === "pick")).toHaveLength(5);
 
     // 3. Match pairs: tap a word, then its meaning.
-    await expect(page.locator(".learn-step")).toHaveText("Match pairs");
+    await expect(name).toHaveText("Match pairs");
     for (const word of ROUND) {
       await page.locator(".learn-col .learn-option", { hasText: new RegExp("^" + word.c1 + "$") }).click();
       await page.locator(".learn-col .learn-option", { hasText: word.meaning }).click();
     }
     await expect(page.locator(".learn-col .learn-option.right")).toHaveCount(10);
-    await page.locator("#stage > .btn").click();
+    await next(page).click();
 
     // 4. Spot the weak word: tap the word the C1 word can replace.
-    await expect(page.locator(".learn-path")).toHaveText("Game 4 of 9 · Medium");
+    await expect(kicker).toHaveText("Game 4 of 10 · Medium");
     for (let i = 1; i <= 5; i++) {
-      await expect(page.locator(".learn-step")).toHaveText("Spot the weak word · " + i + " of 5");
-      const c1 = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
-      const word = ROUND.find((w) => w.c1 === c1);
-      await page.locator('.learn-token[data-start="' + word.weakMark.start + '"]').click();
+      await expect(name).toHaveText("Spot the weak word");
+      await expect(count).toHaveText(i + " of 5");
+      const c1 = await c1InPrompt(page);
+      const target = ROUND.find((w) => w.c1 === c1);
+      await page.locator('.learn-token[data-start="' + target.weakMark.start + '"]').click();
       await expect(page.locator(".learn-feedback.right")).toContainText("can replace");
-      await page.locator("#stage > .btn").click();
+      await next(page).click();
     }
     expect(sent.filter((s) => s.game === "spot")).toHaveLength(5);
 
     // 5. Build the sentence: tap the words in the order of the example.
-    await expect(page.locator(".learn-path")).toHaveText("Game 5 of 9 · Medium");
+    await expect(kicker).toHaveText("Game 5 of 10 · Medium");
     for (let i = 1; i <= 5; i++) {
-      await expect(page.locator(".learn-step")).toHaveText("Build the sentence · " + i + " of 5");
+      await expect(name).toHaveText("Build the sentence");
+      await expect(count).toHaveText(i + " of 5");
       await expect(page.locator(".learn-built-empty")).toBeVisible();
       await expect(page.getByRole("button", { name: "Check" })).toBeDisabled();
-      const c1 = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
-      const word = ROUND.find((w) => w.c1 === c1);
-      const tokens = word.example.split(/\s+/);
+      const c1 = await c1InPrompt(page);
+      const target = ROUND.find((w) => w.c1 === c1);
+      const tokens = target.example.split(/\s+/);
       for (let t = 0; t < tokens.length; t++) {
         const shown = tileText(tokens[t], t, tokens.length);
         await page.locator(".learn-tiles .learn-tile").filter({ hasText: new RegExp("^" + escapeRegex(shown) + "$") }).first().click();
       }
       await page.getByRole("button", { name: "Check" }).click();
       await expect(page.locator(".learn-built.right")).toBeVisible();
-      await page.locator("#stage > .btn").click();
+      await next(page).click();
     }
 
     // 6. Fill the gap: one wrong, the rest right. The wrong one comes back as a second chance.
-    await expect(page.locator(".learn-path")).toHaveText("Game 6 of 9 · Hard · Counts towards learned");
+    await expect(kicker).toHaveText("Game 6 of 10 · Hard · Counts towards learned");
     let wrongWord = null;
     for (let i = 1; i <= 5; i++) {
-      await expect(page.locator(".learn-step")).toHaveText("Fill the gap · " + i + " of 5");
-      const sentence = await page.locator(".learn-sentence").first().textContent();
+      await expect(name).toHaveText("Fill the gap");
+      await expect(count).toHaveText(i + " of 5");
+      const sentence = await page.locator(".learn-slip .learn-sentence").textContent();
       const word = ROUND.find((w) => w.gap.text === sentence);
       if (i === 2) wrongWord = word;
       await page.locator(".learn-gap input").fill(i === 2 ? "nonsense" : word.c1);
       await page.locator(".learn-gap button").click();
       await expect(page.locator(i === 2 ? ".learn-feedback.wrong" : ".learn-feedback.right")).toBeVisible();
-      await page.locator("#stage > .btn").click();
+      await next(page).click();
     }
-    await expect(page.locator(".learn-step")).toHaveText("Fill the gap · second chance 1 of 1");
-    await expect(page.locator(".learn-sentence").first()).toHaveText(wrongWord.gap.text);
+    await expect(count).toHaveText("Second chance 1 of 1");
+    await expect(page.locator(".learn-slip .learn-sentence")).toHaveText(wrongWord.gap.text);
     await page.locator(".learn-gap input").fill(wrongWord.c1);
     await page.locator(".learn-gap button").click();
     await expect(page.locator(".learn-feedback.right")).toContainText("Second chance: this answer is not saved");
-    await page.locator("#stage > .btn").click();
+    await next(page).click();
     // 5 answers were saved; the second chance was checked by the server but marked as practice.
     expect(sent.filter((s) => s.game === "gap" && !s.practice)).toHaveLength(5);
     expect(sent.filter((s) => s.game === "gap" && s.practice)).toHaveLength(1);
 
     // 7. Say it from memory: only the meaning and the number of letters.
-    await expect(page.locator(".learn-path")).toHaveText("Game 7 of 9 · Hard · Counts towards learned");
+    await expect(kicker).toHaveText("Game 7 of 10 · Hard · Counts towards learned");
     for (let i = 1; i <= 5; i++) {
-      await expect(page.locator(".learn-step")).toHaveText("Say it from memory · " + i + " of 5");
+      await expect(name).toHaveText("Say it from memory");
+      await expect(count).toHaveText(i + " of 5");
       const prompt = await page.locator(".learn-prompt").textContent();
       const word = ROUND.find((w) => prompt.includes("“" + w.meaning + "”"));
       await expect(page.locator(".learn-gap input")).toHaveAttribute("placeholder", /letters/);
       await page.locator(".learn-gap input").fill(word.c1);
       await page.locator(".learn-gap button").click();
       await expect(page.locator(".learn-feedback.right")).toBeVisible();
-      await page.locator("#stage > .btn").click();
+      await next(page).click();
     }
 
     // 8. Rewrite the sentence: write the whole sentence with the C1 word.
-    await expect(page.locator(".learn-path")).toHaveText("Game 8 of 9 · Very hard · Counts towards learned");
+    await expect(kicker).toHaveText("Game 8 of 10 · Very hard · Counts towards learned");
     for (let i = 1; i <= 5; i++) {
-      await expect(page.locator(".learn-step")).toHaveText("Rewrite the sentence · " + i + " of 5");
-      const sentence = await page.locator(".learn-sentence").first().textContent();
+      await expect(name).toHaveText("Rewrite the sentence");
+      await expect(count).toHaveText(i + " of 5");
+      const sentence = await page.locator(".learn-slip .learn-sentence").textContent();
       const word = ROUND.find((w) => w.weakSentence === sentence);
       await page.locator(".learn-write textarea").fill(word.example);
       await page.locator(".learn-write button").click();
       await expect(page.locator(".learn-feedback.right")).toContainText("Good.");
-      await page.locator("#stage > .btn").click();
+      await next(page).click();
     }
 
-    // 9. Write your own sentence: the coach judges it, and it counts.
-    await expect(page.locator(".learn-path")).toHaveText("Game 9 of 9 · Very hard · Counts towards learned");
+    // 9. Upgrade your own writing: only the 2 words that have a sentence of mine.
+    await expect(kicker).toHaveText("Game 9 of 10 · Very hard · Counts towards learned");
+    for (let i = 1; i <= 2; i++) {
+      await expect(name).toHaveText("Upgrade your own writing");
+      await expect(count).toHaveText(i + " of 2");
+      await expect(page.locator(".learn-slip-label")).toHaveText("You wrote this");
+      const sentence = await page.locator(".learn-slip .learn-sentence").textContent();
+      const word = ROUND.find((w) => w.ownSentence === sentence);
+      await page.locator(".learn-write textarea").fill(upgraded(word));
+      await page.locator(".learn-write button").click();
+      await expect(page.locator(".learn-feedback.right")).toContainText("Good.");
+      await next(page).click();
+    }
+    expect(sent.filter((s) => s.game === "mine")).toHaveLength(2);
+
+    // 10. Write your own sentence: the coach judges it, and it counts.
+    await expect(kicker).toHaveText("Game 10 of 10 · Very hard · Counts towards learned");
     for (let i = 1; i <= 5; i++) {
-      await expect(page.locator(".learn-step")).toHaveText("Write your own sentence · " + i + " of 5");
-      const c1 = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
+      await expect(name).toHaveText("Write your own sentence");
+      await expect(count).toHaveText(i + " of 5");
+      const c1 = await c1InPrompt(page);
       await page.locator(".learn-write textarea").fill("Yesterday I met a person who was " + c1 + ".");
       await page.locator(".learn-write button").click();
       await expect(page.locator(".learn-feedback.right")).toContainText("You use the word well here.");
-      await page.locator("#stage > .btn").click();
+      await next(page).click();
     }
 
     await expect(page.getByRole("heading", { name: "Round finished" })).toBeVisible();
-    await expect(page.locator("#stage")).toContainText("You answered 39 of 40 right.");
+    await expect(page.locator("#stage")).toContainText("You answered 41 of 42 right.");
     await expect(page.locator(".learn-use")).toContainText(ROUND[0].c1);
     await expect(page.getByRole("link", { name: "Open Free write" })).toHaveAttribute("href", "write.html");
     expect(sent.filter((s) => s.game === "match")).toHaveLength(5);
     expect(sent.filter((s) => s.game === "own")).toHaveLength(5);
+  });
+
+  test("upgrade your own writing: my sentence with the weak word marked; a rewrite that keeps the weak word is not yet", async ({ page }) => {
+    const sent = await fakeLearn(page);
+    await page.goto("/learn.html");
+    await playOne(page, "Upgrade your own writing");
+    await expect(page.locator(".learn-path")).toHaveText("Very hard · Counts towards learned");
+    await expect(page.locator(".learn-name")).toHaveText("Upgrade your own writing");
+    await expect(page.locator(".learn-count")).toHaveText("1 of 2");
+    await expect(page.locator(".learn-slip-label")).toHaveText("You wrote this");
+    const sentence = await page.locator(".learn-slip .learn-sentence").textContent();
+    const word = ROUND.find((w) => w.ownSentence === sentence);
+    expect(word).toBeTruthy();
+    // The weak word is marked on the slip, like the weak words in the other games.
+    await expect(page.locator(".learn-slip mark")).toHaveText(word.ownSentence.slice(word.ownMark.start, word.ownMark.end));
+    await expect(page.locator(".learn-prompt")).toContainText("“" + word.c1 + "”");
+    // The same sentence again is not an upgrade.
+    await page.locator(".learn-write textarea").fill(word.ownSentence);
+    await page.locator(".learn-write button").click();
+    await expect(page.locator(".learn-feedback.wrong")).toContainText("Not yet.");
+    await expect(page.locator(".learn-feedback.wrong")).toContainText("take out");
+    expect(sent).toEqual([{ wordId: word.id, game: "mine", answer: word.ownSentence, practice: false }]);
+    await next(page).click();
+    // The other one, upgraded, is right.
+    const second = ROUND.find((w) => w.ownSentence && w.id !== word.id);
+    await expect(page.locator(".learn-slip .learn-sentence")).toHaveText(second.ownSentence);
+    await page.locator(".learn-write textarea").fill(upgraded(second));
+    await page.locator(".learn-write button").click();
+    await expect(page.locator(".learn-feedback.right")).toContainText("Good.");
+    await expect(page.locator(".learn-write button")).toBeHidden();
+    await next(page).click();
+    await expect(page.getByRole("heading", { name: "Round finished" })).toBeVisible();
+    await expect(page.locator("#stage")).toContainText("You answered 1 of 2 right.");
+  });
+
+  test("upgrade your own writing: with none of my sentences it says so and goes back", async ({ page }) => {
+    const sent = await fakeLearn(page, { round: ROUND.map((w) => ({ ...w, ownSentence: "", ownMark: null })) });
+    await page.goto("/learn.html");
+    await playOne(page, "Upgrade your own writing");
+    await expect(page.locator(".learn-note")).toHaveText("None of your sentences uses these weak words yet. Write more in Today or Free write.");
+    await expect(page.locator(".learn-write")).toHaveCount(0);
+    await page.getByRole("button", { name: "Back to Learn" }).click();
+    await expect(page.locator("#home")).toBeVisible();
+    expect(sent).toHaveLength(0);
+  });
+
+  test("a Word bank word with no example is left out of the games that need one", async ({ page }) => {
+    await fakeLearn(page, { round: [BANK, ...ROUND.slice(0, 2)] });
+    await page.goto("/learn.html");
+    await playOne(page, "Fill the gap");
+    await expect(page.locator(".learn-count")).toHaveText("1 of 2"); // 3 words in the round, 2 have a gap
+    await page.locator(".learn-leave").click();
+    await playOne(page, "Meet the words"); // the card shows what the word has: no weak word, no example
+    await expect(page.locator(".learn-count")).toHaveText("1 of 3");
+    await expect(page.locator(".learn-word .weak")).toHaveCount(0);
+    await expect(page.locator(".learn-meaning")).toHaveText(BANK.meaning);
   });
 
   test("a wrong pick says so, shows the right word, and comes back once as a second chance", async ({ page }) => {
@@ -300,7 +649,7 @@ test.describe("Learn words page", () => {
     await expect(page.locator(".learn-path")).toHaveText("Easy");
     let missed = null;
     for (let i = 1; i <= 5; i++) {
-      const weakWord = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1].toLowerCase();
+      const weakWord = (await c1InPrompt(page)).toLowerCase();
       const word = ROUND.find((w) => w.weak.includes(weakWord));
       if (i === 1) {
         missed = word;
@@ -311,15 +660,16 @@ test.describe("Learn words page", () => {
       } else {
         await page.locator(".learn-option", { hasText: new RegExp("^" + word.c1 + "$") }).click();
       }
-      await page.locator("#stage > .btn").click();
+      await next(page).click();
     }
     // The missed word comes back, but its answer is not saved.
-    await expect(page.locator(".learn-step")).toHaveText("Pick the stronger word · second chance 1 of 1");
+    await expect(page.locator(".learn-name")).toHaveText("Pick the stronger word");
+    await expect(page.locator(".learn-count")).toHaveText("Second chance 1 of 1");
     await page.locator(".learn-option", { hasText: new RegExp("^" + missed.c1 + "$") }).click();
     await expect(page.locator(".learn-feedback.right")).toContainText("not saved");
     expect(sent.filter((s) => s.practice)).toHaveLength(1);
     expect(sent.filter((s) => !s.practice)).toHaveLength(5);
-    await page.locator("#stage > .btn").click();
+    await next(page).click();
     await expect(page.getByRole("heading", { name: "Round finished" })).toBeVisible();
     await expect(page.locator("#stage")).toContainText("You answered 4 of 5 right.");
   });
@@ -328,7 +678,7 @@ test.describe("Learn words page", () => {
     await fakeLearn(page);
     await page.goto("/learn.html");
     await playOne(page, "Spot the weak word");
-    const c1 = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
+    const c1 = await c1InPrompt(page);
     const word = ROUND.find((w) => w.c1 === c1);
     await page.locator(".learn-token").first().click(); // "The" is never the weak word
     await expect(page.locator(".learn-feedback.wrong")).toContainText("Not this time.");
@@ -340,17 +690,17 @@ test.describe("Learn words page", () => {
     await fakeLearn(page);
     await page.goto("/learn.html");
     await playOne(page, "Build the sentence");
-    const c1 = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
-    const word = ROUND.find((w) => w.c1 === c1);
+    const c1 = await c1InPrompt(page);
+    const target = ROUND.find((w) => w.c1 === c1);
     // The words backwards: wrong, whatever the sentence.
-    const tokens = word.example.split(/\s+/);
+    const tokens = target.example.split(/\s+/);
     for (let t = tokens.length - 1; t >= 0; t--) {
       const shown = tileText(tokens[t], t, tokens.length);
       await page.locator(".learn-tiles .learn-tile").filter({ hasText: new RegExp("^" + escapeRegex(shown) + "$") }).first().click();
     }
     await page.getByRole("button", { name: "Check" }).click();
     await expect(page.locator(".learn-built.wrong")).toBeVisible();
-    await expect(page.locator(".learn-feedback.wrong .learn-sentence")).toContainText(word.example.slice(0, 15));
+    await expect(page.locator(".learn-feedback.wrong .learn-sentence")).toContainText(target.example.slice(0, 15));
   });
 
   test("tapping a word in the sentence puts it back", async ({ page }) => {
@@ -370,12 +720,28 @@ test.describe("Learn words page", () => {
     await fakeLearn(page);
     await page.goto("/learn.html");
     await playOne(page, "Rewrite the sentence");
-    const sentence = await page.locator(".learn-sentence").first().textContent();
+    const sentence = await page.locator(".learn-slip .learn-sentence").textContent();
     await page.locator(".learn-write textarea").fill(sentence);
     await page.locator(".learn-write button").click();
     await expect(page.locator(".learn-feedback.wrong")).toContainText("Not yet.");
     await expect(page.locator(".learn-feedback.wrong")).toContainText("take out");
     await expect(page.locator(".learn-feedback .learn-label")).toHaveText("One way to write it: ");
+  });
+
+  test("a typed answer is sent with Enter, and Enter goes on to the next screen", async ({ page }) => {
+    const sent = await fakeLearn(page);
+    await page.goto("/learn.html");
+    await playOne(page, "Say it from memory");
+    const prompt = await page.locator(".learn-prompt").textContent();
+    const word = ROUND.find((w) => prompt.includes("“" + w.meaning + "”"));
+    await page.locator(".learn-gap input").fill(word.c1);
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".learn-feedback.right")).toBeVisible();
+    await expect(page.locator(".learn-gap button")).toBeHidden(); // Check goes away once the answer is in
+    await expect(next(page)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".learn-count")).toHaveText("2 of 5");
+    expect(sent).toHaveLength(1);
   });
 
   test("own sentence: the coach's reason and what to do are shown when it is not yet right", async ({ page }) => {
@@ -433,7 +799,7 @@ test.describe("Learn words page", () => {
     });
     await page.goto("/learn.html");
     await playOne(page, "Write your own sentence");
-    const c1 = (await page.locator(".learn-prompt").textContent()).match(/“(.+)”/)[1];
+    const c1 = await c1InPrompt(page);
     const sentence = "My uncle has a " + c1 + " collection of old books.";
     await page.locator(".learn-write textarea").fill(sentence);
     await page.locator(".learn-write button").click();
@@ -443,7 +809,7 @@ test.describe("Learn words page", () => {
     await expect(page.locator(".learn-write textarea")).toBeEnabled();
     await page.locator(".learn-write button").click();
     await expect(page.locator(".learn-feedback.right")).toContainText("You use it well.");
-    await expect(page.locator(".learn-step")).toHaveText(/Write your own sentence · 1 of 5/);
+    await expect(page.locator(".learn-count")).toHaveText("1 of 5");
   });
 
   test("a quiet rating: Rate this page on the home, Rate this game on the last screen of a game", async ({ page }) => {
@@ -469,7 +835,7 @@ test.describe("Learn words page", () => {
     await expect(page.locator("#page-rate")).toBeHidden();
     for (let i = 0; i < ROUND.length - 1; i++) {
       await expect(page.locator("#stage .fb-open")).toHaveCount(0);
-      await page.locator("#stage > .btn").click();
+      await next(page).click();
     }
     const gameRate = page.locator("#stage .learn-rate");
     await gameRate.getByRole("button", { name: "Rate this game" }).click();
@@ -481,11 +847,11 @@ test.describe("Learn words page", () => {
     expect(votes[1]).toMatchObject({ where: "learn_game", gameId: "meet", vote: "not_helpful", reason: "too_hard" });
   });
 
-  test("a game can be left; the answers so far are saved", async ({ page }) => {
+  test("a practice or a game can be left; the answers so far are saved", async ({ page }) => {
     const sent = await fakeLearn(page);
     await page.goto("/learn.html");
-    await page.locator("#play-all").click();
-    await page.locator("#stage > .btn").click(); // meet: next word
+    await page.locator("#start-practice").click();
+    await next(page).click(); // meet: next word
     await page.getByRole("button", { name: "Stop and go back" }).click();
     await expect(page.locator("#page-message")).toContainText("You stopped. Your answers so far are saved.");
     await expect(page.locator("#home")).toBeVisible();
@@ -493,37 +859,43 @@ test.describe("Learn words page", () => {
     expect(sent).toHaveLength(0);
   });
 
-  test("the round says why a word is there: new, again or review", async ({ page }) => {
+  test("the round says why a word is there: again or review (new needs no tag)", async ({ page }) => {
     const round = [
-      { ...ROUND[0], kind: "again", status: "learning", correctDays: 1 },
-      { ...ROUND[1], kind: "review", status: "learned", correctDays: 2 },
+      { ...ROUND[0], kind: "again", status: "learning", correctDays: 1, exercise: "gap" },
+      { ...ROUND[1], kind: "review", status: "learned", correctDays: 2, exercise: "rewrite" },
       ROUND[2],
     ];
     await fakeLearn(page, { round });
     await page.goto("/learn.html");
-    await expect(page.locator("#round-words .learn-kind")).toHaveText(["Again", "Review", "New"]);
-    await expect(page.locator("#round-mix")).toContainText("1 new · 1 again · 1 review");
+    await expect(page.locator("#round-words .learn-kind")).toHaveText(["Again", "Review"]);
+    await expect(page.locator("#round-words .step-tag")).toHaveText([/Remember it/, /Use it/, /See it/]);
   });
 
-  test("a word I am learning shows in Your words with its day dots", async ({ page }) => {
+  test("a word I am learning shows in Your words with its day dots, and the three counts", async ({ page }) => {
     await fakeLearn(page, {
       words: [
-        { id: "up-substantial", weak: "big", c1: "substantial", meaning: "large in size, amount or importance", status: "learned", correctDays: 2 },
-        { id: "up-crucial", weak: "important", c1: "crucial", meaning: "extremely important", status: "learning", correctDays: 1 },
+        { id: "up-substantial", weak: "big", c1: "substantial", meaning: "large in size, amount or importance", status: "learned", correctDays: 2, source: "list" },
+        { id: "up-crucial", weak: "important", c1: "crucial", meaning: "extremely important", status: "learning", correctDays: 1, source: "list" },
       ],
+      path: { practising: 1, learned: 1, owned: 0 },
     });
     await page.goto("/learn.html");
     await expect(page.locator("#words-section")).toBeVisible();
+    await expect(page.locator(".learn-stat strong")).toHaveText(["1", "1", "0"]);
     await expect(page.locator(".learn-row.learned .learn-state")).toHaveText("Learned");
     await expect(page.locator(".learn-row.learning .learn-state")).toHaveText("Right on 1 of 2 days");
+    await expect(page.locator(".learn-row.learning .pip.on")).toHaveCount(1);
   });
 
-  test("with no words left to learn the games are hidden", async ({ page }) => {
+  test("with no words left to learn there is a calm note and no free play", async ({ page }) => {
     await fakeLearn(page, { round: [] });
     await page.goto("/learn.html");
     await expect(page.locator("#round-empty")).toBeVisible();
-    await expect(page.locator("#play-all")).toBeHidden();
-    await expect(page.locator("#game-buttons .learn-game")).toHaveCount(0);
+    await expect(page.locator("#round-empty")).toContainText("Every word on your list is learned.");
+    await expect(page.getByRole("link", { name: "Open Free write" })).toHaveAttribute("href", "write.html");
+    await expect(page.locator("#start-practice")).toBeHidden();
+    await expect(page.locator("#round-words")).toBeHidden();
+    await expect(page.locator("#free-play")).toBeHidden();
   });
 });
 

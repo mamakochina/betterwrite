@@ -4330,17 +4330,22 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .revise-hint { margin-left: auto; font-size: var(--fs-small); color: var(--pencil); font-weight: 500; }
 .annotated.can-edit:focus { outline: 2px solid var(--b-strong); outline-offset: 4px; border-radius: 4px; }
 
-/* ---- Learn words (violet: words). Cards, option buttons and small games. ---- */
+/* ---- Learn words (violet: words) ----
+   The home is one daily practice: five words (the C1 word big, where it comes from, its step) and
+   one button. Then my words with three plain counts, then "Free play" as a closed fold with the
+   ten games. A practice or a game replaces the home in the same place, in one frame: a way out,
+   the title and count, and a slim bar. Flat sheets with a hairline border, violet for words;
+   right is green and not yet is pink, always with words too. Motion is 200ms or less. */
 .pg-learn main.page { gap: var(--s-6); }
-.pg-learn main.page > section {
-  background: var(--sheet);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-card);
-  padding: var(--s-5);
-  box-shadow: var(--shadow);
+.pg-learn #intro { display: grid; gap: var(--s-2); }
+.pg-learn #intro > h1 {
+  width: fit-content;
+  margin: var(--s-1) 0 0 -4px;
+  padding-inline: 4px;
+  line-height: 1.25;
+  background: linear-gradient(transparent 56%, var(--c-under) 56%, var(--c-under) 94%, transparent 94%);
 }
-.pg-learn main.page > section[hidden] { display: none; }
-.pg-learn main.page > section > h2 { font-family: var(--display); font-size: var(--fs-h2); margin: 0 0 var(--s-2); }
+.pg-learn #intro > .lead { margin: 0; max-width: 56ch; }
 .pg-learn .page-message {
   background: var(--b-tint);
   color: var(--ink);
@@ -4349,197 +4354,280 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
   margin: 0;
 }
 .pg-learn .page-message[hidden] { display: none; }
-.learn-counts { color: var(--pencil); margin: 0 0 var(--s-4); }
-/* The round: five words as rows, the C1 word big, so the words are the loudest thing on the page. */
-.round-words { list-style: none; padding: 0; margin: 0 0 var(--s-5); border-top: 1px solid var(--rule); }
-.round-words li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
-.round-words strong { font-family: var(--display); font-size: var(--fs-h2); line-height: 1.3; color: var(--v-strong); }
-.round-words .learn-kind { margin-left: 0; }
-.learn-instead { color: var(--pencil); font-size: var(--fs-small); }
-.learn-start { margin-bottom: var(--s-5); }
-.learn-start .btn { min-height: 48px; }
-.learn-mix { color: var(--pencil); font-size: var(--fs-small); margin: var(--s-2) 0 0; }
-.learn-mix:empty { display: none; }
-.learn-hint { color: var(--pencil); font-size: var(--fs-small); margin: var(--s-2) 0 0; }
-.learn-kind { margin-left: var(--s-2); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--pencil); }
+
+/* The path in one line: See it, Remember it, Use it. */
+.learn-steps { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); margin: var(--s-3) 0 0; padding: 0; font-family: var(--display); font-weight: 600; font-size: 14px; }
+.learn-steps li { display: inline-flex; align-items: center; gap: var(--s-2); }
+.learn-steps li:not(:last-child)::after { content: "→"; margin-left: var(--s-1); color: var(--pencil); font-weight: 400; }
+.learn-steps .num, .step-tag .num { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--v-tint); color: var(--v-strong); font-size: 12px; font-weight: 700; line-height: 1; }
+
+.learn-home { display: flex; flex-direction: column; gap: var(--s-5); }
+.pg-learn .learn-sheet {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  padding: var(--s-6);
+  box-shadow: var(--shadow);
+}
+.pg-learn .learn-sheet h2 { margin: 0; }
+.learn-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-3); margin-bottom: var(--s-4); }
+.learn-sub { margin: 0; color: var(--pencil); font-size: 14px; }
+
+/* Today's practice: five rows. The words are the loudest thing on the page. */
+.round-words { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+.round-row { padding: var(--s-4) 0; border-bottom: 1px solid var(--rule); }
+.round-main { display: grid; gap: 2px; min-width: 0; }
+.round-c1 { font-family: var(--display); font-size: 24px; line-height: 1.2; letter-spacing: -0.015em; color: var(--v-strong); overflow-wrap: anywhere; }
+.round-quiet { color: var(--pencil); font-size: 14px; }
+.round-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: var(--s-2) 0 0; font-size: var(--fs-small); color: var(--pencil); }
+/* My own words are the heart of Learn: their source line is a small violet label with a pencil. */
+.round-source.writing { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--r-tag); background: var(--v-tint); color: var(--v-strong); font-weight: 600; }
+.round-source.writing::before { content: ""; width: 13px; height: 13px; flex: none; background: currentColor; -webkit-mask: var(--i-pencil) center / contain no-repeat; mask: var(--i-pencil) center / contain no-repeat; }
+.learn-kind { font-size: 12px; font-weight: 700; color: var(--pencil); }
 .learn-kind.review { color: var(--g-strong); }
 .learn-kind.again { color: var(--v-strong); }
+.step-tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 3px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); font-family: var(--display); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.step-tag .num { width: 18px; height: 18px; font-size: 11px; }
+.learn-start { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); margin-bottom: var(--s-5); }
+.learn-start .btn { min-width: 260px; font-size: 16px; }
+.learn-hint { margin: 0; color: var(--pencil); font-size: var(--fs-small); }
+.learn-empty { display: grid; justify-items: start; gap: var(--s-3); padding: var(--s-5); border-radius: var(--r-btn); background: var(--v-tint); }
+.learn-empty p { margin: 0; }
+.learn-empty[hidden] { display: none; }
 
-/* The games, in the order I play them, in three steps. Each has a number and a level. */
-.learn-more { border-top: 1px solid var(--rule); padding-top: var(--s-2); }
-.learn-more[hidden] { display: none; }
-.learn-more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-family: var(--display); font-weight: 700; font-size: var(--fs-h3); cursor: pointer; list-style: none; }
+/* Your words: three plain counts, then the words with their day dots. */
+.learn-stats { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); margin: var(--s-4) 0 var(--s-5); padding: 0; }
+.learn-stat { display: grid; align-content: start; gap: 2px; padding: var(--s-3) var(--s-4); border-radius: var(--r-btn); background: var(--paper); }
+.learn-stat strong { font-family: var(--display); font-size: var(--fs-title); line-height: 1.1; }
+.learn-stat span { font-size: var(--fs-small); color: var(--pencil); line-height: 1.3; }
+.learn-stat.learned { background: var(--v-tint); }
+.learn-stat.learned strong { color: var(--v-strong); }
+.learn-stat.owned { background: var(--g-tint); }
+.learn-stat.owned strong { color: var(--g-strong); }
+.learn-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+.learn-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+.learn-pair { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); }
+.learn-pair strong { font-family: var(--display); font-size: var(--fs-h3); color: var(--v-strong); }
+.learn-weak { color: var(--pencil); font-size: var(--fs-small); }
+.learn-meaning-small { grid-column: 1; color: var(--pencil); font-size: var(--fs-small); }
+.learn-row .pips { grid-column: 2; grid-row: 1; justify-self: end; }
+.learn-state { grid-column: 2; grid-row: 2; justify-self: end; font-size: var(--fs-small); color: var(--pencil); }
+.learn-row.learned .learn-state { color: var(--g-strong); font-weight: 700; }
+.learn-row.learned .pip { box-shadow: inset 0 0 0 2px var(--g-strong); }
+.learn-row.learned .pip.on { background: var(--g-strong); }
+.learn-owned { margin: var(--s-4) 0 0; color: var(--pencil); font-size: var(--fs-small); max-width: 60ch; }
+
+/* Free play: one closed row, then the games as clean rows in three steps. */
+.pg-learn .learn-free { padding: 0; }
+.learn-more > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 64px; padding: var(--s-3) var(--s-6); font-family: var(--display); font-weight: 700; font-size: var(--fs-h3); cursor: pointer; list-style: none; border-radius: var(--r-card); }
 .learn-more > summary::-webkit-details-marker { display: none; }
-.learn-more > summary::after { content: ""; width: 10px; height: 10px; border-right: 2px solid var(--pencil); border-bottom: 2px solid var(--pencil); transform: rotate(45deg); margin-right: 4px; transition: transform 0.15s; }
+.learn-more > summary small { display: block; font-family: var(--ui); font-weight: 400; font-size: var(--fs-small); color: var(--pencil); }
+.learn-more > summary::after { content: ""; flex: none; width: 10px; height: 10px; border-right: 2px solid var(--pencil); border-bottom: 2px solid var(--pencil); transform: rotate(45deg); margin-right: 4px; transition: transform 0.15s; }
 .learn-more[open] > summary::after { transform: rotate(-135deg); }
-@media (prefers-reduced-motion: reduce) { .learn-more > summary::after { transition: none; } }
-.learn-more > summary:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; border-radius: var(--r-chip); }
-.learn-games { display: flex; flex-direction: column; gap: var(--s-5); padding-top: var(--s-3); }
-.learn-group h3 { font-family: var(--display); font-size: var(--fs-h3); margin: 0 0 2px; }
-.learn-group-about { color: var(--pencil); font-size: var(--fs-small); margin: 0 0 var(--s-3); }
-.learn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s-3); }
+.learn-more > summary:hover { color: var(--v-strong); }
+.learn-more > summary:focus-visible { outline-offset: -2px; }
+.learn-games { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-6); padding: var(--s-5) var(--s-6) var(--s-6); border-top: 1px solid var(--rule); }
+.learn-all { align-self: flex-start; }
+.learn-group h3 { margin: 0; font-size: var(--fs-h3); }
+.learn-group-about { color: var(--pencil); font-size: var(--fs-small); margin: 2px 0 var(--s-3); max-width: 60ch; }
+.learn-rows { border-top: 1px solid var(--rule); }
 .learn-game {
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-1);
-  min-height: 48px;
-  background: var(--sheet);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s-3) var(--s-2);
+  background: none;
   color: var(--ink);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-btn);
-  padding: var(--s-3) var(--s-4);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
   font: inherit;
+  font-weight: 400;
+  text-align: left;
   cursor: pointer;
 }
-.learn-game-head { display: flex; align-items: center; gap: var(--s-3); }
-.learn-game strong { font-family: var(--display); color: var(--v-strong); }
-.learn-num {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--v-tint);
-  color: var(--v-strong);
-  font-size: var(--fs-small);
-  font-weight: 700;
-}
-.learn-game-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.learn-game:hover { background: var(--v-tint); }
+.learn-game-text { display: grid; gap: 1px; min-width: 0; }
+.learn-game strong { font-family: var(--display); font-size: 16px; }
 .learn-about { font-size: var(--fs-small); color: var(--pencil); }
-.learn-game:hover { background: var(--v-tint); border-color: var(--v-hl); }
-
+.learn-num { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--v-tint); color: var(--v-strong); font-size: var(--fs-small); font-weight: 700; }
+.learn-game:hover .learn-num { background: var(--sheet); }
+.learn-game-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s-1) var(--s-3); }
 /* The level of a game: four dots and a word. More dots = harder. */
-.learn-level { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); font-weight: 600; color: var(--ink); }
+.learn-level { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); font-weight: 600; color: var(--ink); white-space: nowrap; }
 .learn-dots { display: inline-flex; gap: 3px; }
 .learn-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rule); }
 .learn-dots .dot.on { background: var(--v-strong); }
-.learn-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--g-strong); background: var(--g-tint); border-radius: var(--r-tag); padding: 1px 6px; }
+.learn-tag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-small); font-weight: 600; color: var(--g-strong); }
+.learn-tag::before { content: ""; width: 12px; height: 12px; background: currentColor; -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
 
-/* Inside a game: where I am, and a way out. */
-.learn-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-2); }
-.learn-path { margin: 0; font-size: var(--fs-small); color: var(--pencil); }
-.learn-top .learn-leave { flex: none; white-space: nowrap; }
-.learn-leave { background: none; border: 0; padding: var(--s-2) 0; font: inherit; font-size: var(--fs-small); font-weight: 400; color: var(--pencil); text-decoration: underline; cursor: pointer; min-height: 32px; box-shadow: none; }
+/* Inside a practice or a game: the frame. A way out, the title and count, a slim bar. */
+.pg-learn .learn-stage { padding: var(--s-5) var(--s-6) var(--s-6); }
+.learn-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4); }
+.learn-path { margin: 0; text-align: right; font-size: var(--fs-small); color: var(--pencil); }
+.learn-leave { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 40px; padding: 0 var(--s-2) 0 0; background: none; border: 0; box-shadow: none; color: var(--pencil); font-size: var(--fs-small); font-weight: 500; white-space: nowrap; }
+.learn-leave::before { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--i-back) center / contain no-repeat; mask: var(--i-back) center / contain no-repeat; }
 .learn-leave:hover { background: none; color: var(--ink); }
-.learn-label { font-weight: 700; font-family: var(--display); font-size: var(--fs-small); color: var(--pencil); }
+.learn-step { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); margin: 0 0 var(--s-3); }
+.learn-name { font-family: var(--display); font-weight: 700; font-size: var(--fs-h3); color: var(--v-strong); }
+.learn-count { font-size: var(--fs-small); color: var(--pencil); white-space: nowrap; }
+.learn-bar { height: 6px; margin-bottom: var(--s-6); border-radius: 3px; background: var(--rule); overflow: hidden; }
+.learn-bar-fill { display: block; height: 100%; border-radius: 3px; background: var(--v-strong); transition: width 0.2s ease-out; }
 
-.learn-step { font-size: var(--fs-small); font-weight: 700; color: var(--v-strong); text-transform: none; margin: 0 0 var(--s-3); }
-.learn-prompt { font-family: var(--display); font-weight: 600; font-size: var(--fs-h3); margin: 0 0 var(--s-3); }
-.learn-sentence { font-family: var(--text); font-size: 19px; line-height: 1.6; margin: 0 0 var(--s-4); }
-.learn-sentence.small { font-size: 16px; color: var(--pencil); }
+.learn-prompt { margin: 0 0 var(--s-4); font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; text-wrap: pretty; }
+.learn-meaning { margin: 0 0 var(--s-3); }
+.learn-stage > p.learn-meaning { margin-bottom: var(--s-4); color: var(--pencil); }
+.learn-label { font-weight: 700; font-family: var(--display); font-size: var(--fs-small); color: var(--pencil); }
+/* A sentence on a paper slip: the one place the learner reads language, so it is in the reading font. */
+.learn-slip { display: grid; gap: var(--s-2); margin: 0 0 var(--s-5); padding: var(--s-4) var(--s-5); border-radius: var(--r-chip); background: var(--paper); }
+.learn-slip-label { font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: var(--pencil); }
+.learn-sentence { margin: 0 0 var(--s-4); font-family: var(--text); font-size: 20px; line-height: 1.6; }
+.learn-slip .learn-sentence { margin: 0; }
+.learn-sentence.small { margin: 0; font-size: 16px; color: var(--pencil); }
 .learn-sentence mark { background: var(--marker-soft); color: inherit; padding: 0 2px; border-radius: 3px; }
-.learn-card { background: var(--v-tint); border-radius: var(--r-card); padding: var(--s-5); margin-bottom: var(--s-4); }
-.learn-word { font-family: var(--display); font-size: var(--fs-title); margin: 0 0 var(--s-2); line-height: 1.2; }
+.learn-card { margin-bottom: var(--s-5); padding: var(--s-6); border-radius: var(--r-btn); background: var(--v-tint); }
+.learn-word { margin: 0 0 var(--s-3); font-size: var(--fs-title); line-height: 1.2; }
 .learn-word .weak { color: var(--pencil); text-decoration: line-through; text-decoration-thickness: 1px; }
 .learn-word .strong { color: var(--v-strong); }
-.learn-meaning { margin: 0 0 var(--s-3); }
 
-.learn-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-3); margin-bottom: var(--s-4); }
-.learn-option {
-  min-height: 48px;
+/* Choices: 48px buttons in a tidy grid. A flat edge at the bottom makes them feel like keys. */
+.learn-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s-3); margin-bottom: var(--s-5); }
+.learn-option, .learn-tile {
   background: var(--sheet);
   color: var(--ink);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-btn);
+  box-shadow: inset 0 0 0 1px var(--rule), inset 0 -2px 0 var(--rule);
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.learn-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 48px;
   padding: var(--s-2) var(--s-4);
-  font: inherit;
+  border-radius: var(--r-btn);
   font-weight: 600;
   text-align: left;
-  cursor: pointer;
 }
 .learn-option.small { font-weight: 400; font-size: 15px; }
-.learn-option:hover:not(:disabled) { background: var(--v-tint); border-color: var(--v-hl); }
-.learn-option.picked { background: var(--v-tint); border-color: var(--v-strong); box-shadow: inset 0 0 0 1px var(--v-strong); }
-.learn-option.right { background: var(--g-tint); border-color: var(--g-hl); color: var(--ink); }
-.learn-option.wrong { background: var(--p-tint); border-color: var(--p-hl); color: var(--ink); }
-.learn-option:disabled { cursor: default; opacity: 1; }
-.learn-feedback { border-radius: var(--r-btn); padding: var(--s-3) var(--s-4); margin-bottom: var(--s-4); }
+.learn-option:hover:not(:disabled), .learn-tile:hover:not(:disabled) { background: var(--v-tint); box-shadow: inset 0 0 0 1px var(--v-hl), inset 0 -2px 0 var(--v-hl); }
+.learn-option.picked { background: var(--v-tint); box-shadow: inset 0 0 0 2px var(--v-strong); }
+.learn-option.right { background: var(--g-tint); box-shadow: inset 0 0 0 1.5px var(--g-hl); }
+.learn-option.wrong { background: var(--p-tint); box-shadow: inset 0 0 0 1.5px var(--p-hl); }
+.learn-option.right::after, .learn-option.wrong::after { content: ""; flex: none; width: 16px; height: 16px; background: var(--g-strong); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+.learn-option.wrong::after { background: var(--p-strong); -webkit-mask-image: var(--i-again); mask-image: var(--i-again); }
+.learn-option:disabled, .learn-tile:disabled { cursor: default; opacity: 1; }
+
+/* After an answer: right or not yet, in words and colour, then the meaning and the example. */
+.learn-feedback { display: grid; gap: var(--s-2); margin: 0 0 var(--s-5); padding: var(--s-4) var(--s-5); border-radius: var(--r-btn); animation: learn-in 0.16s ease-out; }
 .learn-feedback.right { background: var(--g-tint); }
 .learn-feedback.wrong { background: var(--p-tint); }
+.learn-fb-head { margin: 0; }
+.learn-fb-head strong { display: inline-flex; align-items: center; gap: 6px; }
+.learn-fb-head strong::before { content: ""; width: 16px; height: 16px; flex: none; background: currentColor; -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+.learn-feedback.right .learn-fb-head strong { color: var(--g-strong); }
+.learn-feedback.wrong .learn-fb-head strong { color: var(--p-strong); }
+.learn-feedback.wrong .learn-fb-head strong::before { -webkit-mask-image: var(--i-again); mask-image: var(--i-again); }
 .learn-feedback-slot:empty { display: none; }
-.learn-win { background: var(--g-tint); border-radius: var(--r-btn); padding: var(--s-3) var(--s-4); margin: var(--s-3) 0 0; font-weight: 600; }
-.learn-note { color: var(--pencil); margin: var(--s-3) 0; }
-.learn-feedback .learn-win, .learn-feedback .learn-note { background: none; padding: 0; }
-.learn-gap { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-4); }
-.learn-gap input { flex: 1 1 200px; min-height: 48px; border: 1px solid var(--rule); border-radius: var(--r-btn); padding: 0 var(--s-4); font: inherit; background: var(--sheet); color: var(--ink); }
-.learn-gap input.right { background: var(--g-tint); border-color: var(--g-hl); }
-.learn-gap input.wrong { background: var(--p-tint); border-color: var(--p-hl); }
+.learn-win { margin: var(--s-3) 0 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-btn); background: var(--g-tint); font-weight: 600; }
+.learn-note { margin: var(--s-3) 0; color: var(--pencil); }
+.learn-feedback .learn-win, .learn-feedback .learn-note { margin: 0; padding: 0; background: none; }
+@keyframes learn-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Typed answers: large and calm, with a clear Check button. */
+.learn-gap { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-5); }
+.learn-gap input { flex: 1 1 220px; min-height: 56px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-btn); background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--rule); font-family: var(--text); font-size: 20px; }
+.learn-gap input::placeholder, .learn-write textarea::placeholder { color: var(--pencil); opacity: 0.8; font-family: var(--ui); font-size: 16px; }
+.learn-gap input:focus { box-shadow: inset 0 0 0 2px var(--v-strong); }
+.learn-gap input.right { background: var(--g-tint); box-shadow: inset 0 0 0 1.5px var(--g-hl); }
+.learn-gap input.wrong { background: var(--p-tint); box-shadow: inset 0 0 0 1.5px var(--p-hl); }
+.learn-gap .btn { min-height: 56px; }
+.learn-write { display: flex; flex-direction: column; gap: var(--s-3); margin-bottom: var(--s-5); }
+.learn-write textarea { width: 100%; min-height: 112px; padding: var(--s-3) var(--s-4); border: 0; border-radius: var(--r-btn); background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--rule); font-family: var(--text); font-size: 18px; line-height: 1.6; resize: vertical; }
+.learn-write textarea:focus { box-shadow: inset 0 0 0 2px var(--v-strong); }
+.learn-write textarea.right { background: var(--g-tint); box-shadow: inset 0 0 0 1.5px var(--g-hl); }
+.learn-write textarea.wrong { background: var(--p-tint); box-shadow: inset 0 0 0 1.5px var(--p-hl); }
+.learn-write .btn { align-self: flex-start; }
+.learn-write .btn, .learn-stage > .btn { min-width: 160px; }
 
 /* Spot the weak word: every word of the sentence is a button. */
 .learn-token {
-  font: inherit;
-  font-weight: 400;
-  color: inherit;
+  min-height: 0;
+  padding: 3px 2px;
   background: none;
+  color: inherit;
   border: 0;
   border-bottom: 2px dotted var(--v-hl);
   border-radius: 3px;
-  min-height: 0;
-  padding: 0 1px;
   box-shadow: none;
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.9;
   cursor: pointer;
 }
-.learn-token:hover:not(:disabled) { background: var(--v-tint); border-bottom-color: var(--v-hl); }
+.learn-token:hover:not(:disabled) { background: var(--v-tint); border-bottom-color: var(--v-strong); }
 .learn-token.right { background: var(--g-tint); border-bottom: 2px solid var(--g-hl); }
 .learn-token.wrong { background: var(--p-tint); border-bottom: 2px solid var(--p-hl); }
 .learn-token:disabled { cursor: default; color: inherit; opacity: 1; background: none; }
 .learn-token.right:disabled { background: var(--g-tint); }
 .learn-token.wrong:disabled { background: var(--p-tint); }
 
-/* Build the sentence: tap the words in order. */
+/* Build the sentence: tiles you tap in order. A tile in the sentence is violet. */
 .learn-built, .learn-tiles { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.learn-built { min-height: 56px; align-items: center; border: 1px dashed var(--v-hl); border-radius: var(--r-btn); padding: var(--s-2) var(--s-3); margin-bottom: var(--s-3); }
-.learn-built.right { background: var(--g-tint); border: 1px solid var(--g-hl); }
-.learn-built.wrong { background: var(--p-tint); border: 1px solid var(--p-hl); }
+.learn-built { align-items: center; min-height: 64px; margin-bottom: var(--s-3); padding: var(--s-3); border: 1.5px dashed var(--v-hl); border-radius: var(--r-btn); }
+.learn-built.filled { border-style: solid; }
+.learn-built.right { background: var(--g-tint); border: 1.5px solid var(--g-hl); }
+.learn-built.wrong { background: var(--p-tint); border: 1.5px solid var(--p-hl); }
 .learn-built-empty { color: var(--pencil); font-size: var(--fs-small); }
-.learn-tiles { margin-bottom: var(--s-4); }
-.learn-tile {
-  min-height: 44px;
-  background: var(--sheet);
-  color: var(--ink);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-btn);
-  padding: var(--s-1) var(--s-3);
-  font: inherit;
-  font-family: var(--text);
-  font-size: 17px;
-  cursor: pointer;
-}
-.learn-tile:hover:not(:disabled) { background: var(--v-tint); border-color: var(--v-hl); }
-.learn-tile:disabled { cursor: default; opacity: 1; }
+.learn-tiles { margin-bottom: var(--s-5); }
+.learn-tile { min-height: 44px; padding: var(--s-1) var(--s-3); border: 0; border-radius: var(--r-btn); font-family: var(--text); font-size: 17px; font-weight: 400; cursor: pointer; }
+.learn-built .learn-tile { background: var(--v-tint); box-shadow: inset 0 0 0 1.5px var(--v-strong); }
+.learn-built.right .learn-tile, .learn-built.wrong .learn-tile { box-shadow: none; background: var(--sheet); }
 
-/* Write a sentence (rewrite, own sentence). */
-.learn-write { display: flex; flex-direction: column; gap: var(--s-3); margin-bottom: var(--s-4); }
-.learn-write textarea { width: 100%; box-sizing: border-box; min-height: 96px; border: 1px solid var(--rule); border-radius: var(--r-btn); padding: var(--s-3) var(--s-4); font-family: var(--text); font-size: 17px; line-height: 1.5; background: var(--sheet); color: var(--ink); resize: vertical; }
-.learn-write textarea.right { background: var(--g-tint); border-color: var(--g-hl); }
-.learn-write textarea.wrong { background: var(--p-tint); border-color: var(--p-hl); }
-.learn-write .btn { align-self: flex-start; }
-
-/* The end of a round: use the words soon. */
-.learn-use { background: var(--v-tint); border-radius: var(--r-card); padding: var(--s-4) var(--s-5); margin: var(--s-4) 0; }
-.learn-use h3 { font-family: var(--display); font-size: var(--fs-h3); margin: 0 0 var(--s-2); }
-.learn-use p { margin: 0 0 var(--s-3); }
+/* Match pairs: a word, then its meaning. */
 .learn-match { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin-bottom: var(--s-3); }
 .learn-col { display: flex; flex-direction: column; gap: var(--s-2); }
+.learn-match-note { min-height: 1.55em; margin: var(--s-3) 0 var(--s-5); }
+
+/* The end: what moved, then use the words soon. */
+.pg-learn .learn-sheet .learn-end-title { margin: 0 0 var(--s-2); font-size: var(--fs-title); }
+.learn-end-title:focus { outline: none; }
+.learn-result { margin: 0 0 var(--s-3); color: var(--ink); }
+.learn-moved { margin: 0 0 var(--s-2); font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.3; }
+.learn-use { display: grid; justify-items: start; gap: var(--s-3); margin: var(--s-5) 0 var(--s-4); padding: var(--s-5); border-radius: var(--r-btn); background: var(--v-tint); }
+.learn-use h3 { margin: 0; font-size: var(--fs-h3); }
+.learn-use p { margin: 0; }
+.learn-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
+.learn-chips li { padding: 4px 12px; border-radius: var(--r-chip); background: var(--sheet); color: var(--v-strong); font-family: var(--text); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-feedback { animation: none; }
+  .learn-bar-fill, .learn-more > summary::after, .learn-option, .learn-tile { transition: none; }
+}
 @media (max-width: 560px) {
-  .learn-start .btn, .learn-stage .btn, .learn-gap button, .learn-write .btn { width: 100%; }
+  .learn-steps li::after { display: none; }
+  .learn-steps { gap: var(--s-2) var(--s-5); }
+  .pg-learn .learn-sheet, .pg-learn .learn-stage { padding: var(--s-4); }
+  .learn-start .btn, .learn-stage .btn, .learn-empty .btn, .learn-all { width: 100%; }
   .learn-gap input { flex-basis: 100%; }
   .learn-write .btn { align-self: stretch; }
+  .round-c1 { font-size: 22px; }
+  .learn-stats { gap: var(--s-2); }
+  .learn-stat { padding: var(--s-3); }
+  .learn-stat strong { font-size: 24px; }
+  .learn-more > summary { padding: var(--s-3) var(--s-4); }
+  .learn-games { padding: var(--s-4); }
+  .learn-game { grid-template-columns: auto minmax(0, 1fr); }
+  .learn-game-meta { grid-column: 2; justify-content: flex-start; }
+  .learn-leave { min-height: 44px; }
+  .learn-slip { padding: var(--s-3) var(--s-4); }
+  .learn-card { padding: var(--s-5); }
 }
 @media (max-width: 480px) { .learn-match { gap: var(--s-2); } .learn-option { padding: var(--s-2) var(--s-3); } }
-
-.learn-list { list-style: none; padding: 0; margin: 0; }
-.learn-row { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--rule); align-items: center; }
-.learn-row:first-child { border-top: 0; }
-.learn-pair { font-weight: 700; }
-.learn-meaning-small { grid-column: 1; color: var(--pencil); font-size: var(--fs-small); }
-.learn-row .pips { grid-column: 2; grid-row: 1; justify-self: end; }
-.learn-state { grid-column: 2; grid-row: 2; justify-self: end; font-size: var(--fs-small); color: var(--pencil); }
-.learn-row.learned .learn-state { color: var(--g-strong); font-weight: 700; }
-.learn-row.learned .pip.on { background: var(--g-strong); }
 
 /* The blue underline on a weak word I already know a stronger word for (Free write and Today). */
 .upgrade-tip {

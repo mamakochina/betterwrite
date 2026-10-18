@@ -1,13 +1,21 @@
-// The Learn words page: a round of 5 words and nine small games, easiest first.
+// The Learn words page: one daily practice of 5 words, and ten small games for free play.
+//
+// The practice (the main button): the coach has already chosen one exercise for each word
+// (word.exercise, from the server), and the practice runs stage by stage:
+//   1 See it:        meet cards, then fill the gap (new words)
+//   2 Remember it:   fill the gap or say it from memory (words I am learning)
+//   3 Use it:        rewrite a sentence, upgrade my own writing, or write my own sentence
+// Free play (a closed fold): the same games on their own, easiest first.
 //   Get to know the words: meet, pick, match, spot, build (you choose or arrange).
 //   Remember them: fill the gap, say it from memory (you type the word).
-//   Use them: rewrite a sentence, write your own sentence.
+//   Use them: rewrite a sentence, upgrade your own writing, write your own sentence.
+//
 // The server decides if an answer is right and when a word counts as learned (learn-words.js,
-// POST /api/learn/answer); this file only draws the games and sends the answers. The games, their
-// order and their level come from GET /api/learn, so there is one list for the page and the rules.
-// A wrong answer comes back once at the end of its game as a "second chance": it is checked but
-// not saved, because I have just seen the right answer. Everything from the server is added as
-// plain text, never as HTML.
+// POST /api/learn/answer); this file only draws the screens and sends the answers. The games,
+// their order and their level come from GET /api/learn, so there is one list for the page and the
+// rules. A wrong answer comes back once at the end of its stage as a "second chance": it is
+// checked but not saved, because I have just seen the right answer. Everything from the server is
+// added as plain text, never as HTML.
 
 const el = (id) => document.getElementById(id);
 
@@ -39,17 +47,34 @@ function sentenceWithMark(text, span, className) {
   return p;
 }
 
+// A sentence on a paper slip with a small label above it ("You wrote this"). The slip is where
+// the learner reads language, so the sentence is in the reading font.
+function slip(label, text, span) {
+  const box = make("div", "learn-slip");
+  box.append(make("span", "learn-slip-label", label), sentenceWithMark(text, span));
+  return box;
+}
+
 // Where the C1 word is in its example (for the highlight on the cards and in feedback).
 function c1Span(word) {
-  const found = new RegExp("(^|[^A-Za-z])(" + word.c1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+") + ")(?![A-Za-z])", "i").exec(word.example);
+  const found = new RegExp("(^|[^A-Za-z])(" + word.c1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+") + ")(?![A-Za-z])", "i").exec(word.example || "");
   if (!found) return null;
   const start = found.index + found[1].length;
   return { start, end: start + found[2].length };
 }
 
+// The weak words of a round word, as they stand in its weak sentence (or the first weak word).
+function weakOf(word) {
+  if (word.weakMark && word.weakSentence) return word.weakSentence.slice(word.weakMark.start, word.weakMark.end);
+  return word.weak[0] || "";
+}
+
 let learn = null; // the last answer of GET /api/learn
-let results = null; // this play: { right, total, learned: [c1 words], words: [c1 words] }
-let path = { index: 1, total: 1 }; // which game of the play I am in
+let results = null; // this play: { right, total, learned: [c1 words], moved: Set of word ids, words: [c1 words] }
+// What is on screen now. kind "practice" = today's practice; "all" = the ten games in a row;
+// "game" = one game. flow = how many screens are done, for the slim bar at the top.
+let session = { kind: "game", flow: { done: 0, total: 1 }, stageName: "", path: { index: 1, total: 1 } };
+let advanceBar = () => {}; // fills the bar up to the end of the screen that is showing
 
 const gameInfo = (id) => learn.games.find((g) => g.id === id);
 
@@ -71,6 +96,7 @@ async function postAnswer(wordId, game, answer, practice) {
   if (!practice) {
     results.total += 1;
     if (data.correct) results.right += 1;
+    if (data.correct && gameInfo(game).counts) results.moved.add(wordId);
     if (data.justLearned) results.learned.push(data.answer);
   }
   return data;
@@ -81,23 +107,28 @@ async function postAnswer(wordId, game, answer, practice) {
 function feedbackLine(data, word, say = {}) {
   const game = gameInfo(say.game);
   const box = make("div", "learn-feedback " + (data.correct ? "right" : "wrong"));
-  box.append(make("strong", "", (say.lead || (data.correct ? "Correct." : "Not this time.")) + " "));
-  box.append(make("span", "", say.text || "“" + word.c1 + "” means: " + word.meaning + "."));
-  const example = sentenceWithMark(word.example, c1Span(word), "learn-sentence small");
-  example.prepend(make("span", "learn-label", (say.exampleLabel || "Example") + ": "));
-  box.append(example);
+  const head = make("p", "learn-fb-head");
+  head.append(make("strong", "", say.lead || (data.correct ? "Correct." : "Not this time.")), " ", make("span", "", say.text || "“" + word.c1 + "” means: " + word.meaning + "."));
+  box.append(head);
+  const example = data.example || word.example;
+  if (example) {
+    const sentence = sentenceWithMark(example, c1Span({ c1: word.c1, example }), "learn-sentence small");
+    sentence.prepend(make("span", "learn-label", (say.exampleLabel || "Example") + ": "));
+    box.append(sentence);
+  }
   el("learn-announce").textContent = box.textContent;
   if (data.notes && data.notes.length > 0) box.append(make("p", "learn-note", data.notes.join(" ")));
   if (data.practice) {
     box.append(make("p", "learn-note", "Second chance: this answer is not saved. It only helps you remember."));
   } else if (data.justLearned) {
+    const fromList = word.source === "list" || word.source === undefined;
     box.append(
       make(
         "p",
         "learn-win",
-        word.underline
+        fromList && word.underline && word.weak[0]
           ? "You have learned “" + word.c1 + "”. It now gets a blue underline when you write “" + word.weak[0] + "”, and it is in your Word bank."
-          : "You have learned “" + word.c1 + "”. It is in your Word bank: try to use it in your writing."
+          : "You have learned “" + word.c1 + "”. Use it in your own writing to make it Owned in your Word bank."
       )
     );
   } else if (data.correct && data.status === "learning" && game && game.counts) {
@@ -106,89 +137,135 @@ function feedbackLine(data, word, say = {}) {
   return box;
 }
 
-// Clears the stage and puts the leave button, the level line and the step line on it.
-function startStep(gameId, position, total, practice) {
-  const game = gameInfo(gameId);
+// ---- The frame every screen shares ----
+// A way out, where I am, the title of the screen and a slim bar for the whole practice or game.
+// info = { kicker (small line at the right), name (the screen's title), count ("Word 2 of 5" or ""), from, to (0..1) }
+function startFrame(info) {
   const stage = el("stage");
   stage.replaceChildren();
   const top = make("div", "learn-top");
-  const parts = [];
-  if (path.total > 1) parts.push("Game " + path.index + " of " + path.total);
-  parts.push(game.levelName);
-  if (game.counts) parts.push("Counts towards learned");
-  top.append(make("p", "learn-path", parts.join(" · ")));
   const leave = make("button", "learn-leave", "Stop and go back");
   leave.type = "button";
   leave.addEventListener("click", leaveGame);
   top.append(leave);
+  if (info.kicker) top.append(make("p", "learn-path", info.kicker));
   stage.append(top);
-  const where = total ? " · " + (practice ? "second chance " : "") + position + " of " + total : "";
-  stage.append(make("p", "learn-step", game.name + where));
+
+  const title = make("p", "learn-step");
+  title.append(make("span", "learn-name", info.name));
+  if (info.count) title.append(make("span", "learn-count", info.count));
+  stage.append(title);
+
+  const percent = (part) => Math.round(Math.min(1, Math.max(0, part)) * 100);
+  const bar = make("div", "learn-bar");
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-label", session.kind === "practice" ? "Today's practice" : "This game");
+  bar.setAttribute("aria-valuemin", "0");
+  bar.setAttribute("aria-valuemax", "100");
+  bar.setAttribute("aria-valuenow", String(percent(info.from)));
+  const fill = make("span", "learn-bar-fill");
+  fill.style.width = percent(info.from) + "%";
+  bar.append(fill);
+  stage.append(bar);
+  advanceBar = () => {
+    fill.style.width = percent(info.to) + "%";
+    bar.setAttribute("aria-valuenow", String(percent(info.to)));
+  };
   return stage;
 }
 
+// What the frame says for screen `position` of `total` in this stage or game.
+// second = a second chance (its bar does not move).
+function frameInfo(gameId, position, total, second, name) {
+  const game = gameInfo(gameId);
+  const flow = session.flow;
+  const kickers = [];
+  if (session.kind === "practice") kickers.push(session.stageName);
+  else {
+    if (session.path.total > 1) kickers.push("Game " + session.path.index + " of " + session.path.total);
+    kickers.push(game.levelName);
+    if (game.counts) kickers.push("Counts towards learned");
+  }
+  // The count and the bar agree: "4 of 7" is the screen in the whole practice (or in this game).
+  // A second chance is not counted.
+  let count = "";
+  if (total) count = second ? "Second chance " + position + " of " + total : flow.done + 1 + " of " + flow.total;
+  const from = flow.done / flow.total;
+  return { kicker: kickers.join(" · "), name: name || game.name, count, from, to: second ? from : (flow.done + 1) / flow.total };
+}
+
 // A quiet "Rate this game" link under the last screen of a game (report-wrong.js). A vote only
-// goes to the problem log; it never changes a word or a result.
-function addRate(stage, gameId) {
+// goes to the problem log; it never changes a word or a result. context = what is rated.
+function addRate(stage, context, label) {
   if (typeof feedbackButtons !== "function") return;
   const rate = make("div", "learn-rate");
   stage.append(rate);
-  feedbackButtons(rate, { where: "learn_game", gameId, words: learn.round.map((w) => w.c1) }, { folded: "Rate this game" });
+  feedbackButtons(rate, { ...context, words: learn.round.map((w) => w.c1) }, { folded: label || "Rate this game" });
 }
 
-// Waits for a click on a "Next" button that is added to the stage. With a gameId (the last
+// Waits for a click on a "Next" button that is added to the stage. With a rateGame (the last
 // screen of a game) a rating link sits under the button.
-function waitForNext(stage, label, gameId) {
+function waitForNext(stage, label, rateGame) {
   return new Promise((resolve) => {
     const next = make("button", "btn", label);
     next.type = "button";
     next.addEventListener("click", resolve);
     stage.append(next);
-    if (gameId) addRate(stage, gameId);
+    if (rateGame) addRate(stage, { where: "learn_game", gameId: rateGame });
     next.focus();
   });
 }
 
-// Runs a game that asks one question on each screen. draw(word, stage, send) draws the question
-// and gives back the server's answer once it has drawn the feedback. A wrong answer comes back
-// once at the end as a second chance (retry = true), checked but not saved.
-async function runQuestions(gameId, round, draw, retry) {
-  const order = shuffle(round);
+// Runs screens that ask one question each. items = [{ word, game, draw, retry }]. draw(word, stage,
+// send) draws the question and gives back the server's answer once it has drawn the feedback. A
+// wrong answer with retry comes back once at the end as a second chance, checked but not saved.
+// opts = { name (a title for every screen, optional), lastLabel (the last button), rateGame }.
+async function runStage(items, opts = {}) {
   const again = [];
-  for (let i = 0; i < order.length; i++) {
-    const word = order[i];
-    const stage = startStep(gameId, i + 1, order.length, false);
-    const data = await draw(word, stage, (answer) => postAnswer(word.id, gameId, answer, false));
-    if (!data.correct && retry) again.push(word);
-    await waitForNext(stage, i === order.length - 1 && again.length === 0 ? "Done" : "Next", i === order.length - 1 && again.length === 0 ? gameId : null);
+  const lastLabel = opts.lastLabel || "Done";
+  for (let i = 0; i < items.length; i++) {
+    const { word, game, draw, retry } = items[i];
+    const stage = startFrame(frameInfo(game, i + 1, items.length, false, opts.name));
+    const data = await draw(word, stage, (answer) => postAnswer(word.id, game, answer, false));
+    advanceBar();
+    session.flow.done += 1;
+    if (!data.correct && retry) again.push(items[i]);
+    const last = i === items.length - 1 && again.length === 0;
+    await waitForNext(stage, last ? lastLabel : "Next", last ? opts.rateGame : null);
   }
   for (let i = 0; i < again.length; i++) {
-    const word = again[i];
-    const stage = startStep(gameId, i + 1, again.length, true);
-    await draw(word, stage, (answer) => postAnswer(word.id, gameId, answer, true));
-    await waitForNext(stage, i === again.length - 1 ? "Done" : "Next", i === again.length - 1 ? gameId : null);
+    const { word, game, draw } = again[i];
+    const stage = startFrame(frameInfo(game, i + 1, again.length, true, opts.name));
+    await draw(word, stage, (answer) => postAnswer(word.id, game, answer, true));
+    const last = i === again.length - 1;
+    await waitForNext(stage, last ? lastLabel : "Next", last ? opts.rateGame : null);
   }
 }
 
 // ---- Game 1: meet the words (cards, nothing is scored) ----
-async function playMeet(round) {
+// A word of my Word bank may have no weak word and no example: its card shows what it has.
+async function playMeet(round, opts = {}) {
+  const lastLabel = opts.lastLabel || "Done";
   for (let i = 0; i < round.length; i++) {
     const word = round[i];
-    const stage = startStep("meet", i + 1, round.length, false);
+    const stage = startFrame({ ...frameInfo("meet", i + 1, round.length, false, opts.name), to: session.flow.done / session.flow.total });
     const card = make("div", "learn-card");
     const title = make("h3", "learn-word");
-    title.append(make("span", "weak", word.weak[0]), " → ", make("span", "strong", word.c1));
-    card.append(title, make("p", "learn-meaning", word.meaning), sentenceWithMark(word.example, c1Span(word), "learn-sentence"));
+    if (word.weak[0]) title.append(make("span", "weak", word.weak[0]), " → ");
+    title.append(make("span", "strong", word.c1));
+    card.append(title, make("p", "learn-meaning", word.meaning));
+    if (word.example) card.append(sentenceWithMark(word.example, c1Span(word), "learn-sentence"));
     stage.append(card);
-    await waitForNext(stage, i === round.length - 1 ? "Done" : "Next word", i === round.length - 1 ? "meet" : null);
+    session.flow.done += 1;
+    const last = i === round.length - 1;
+    await waitForNext(stage, last ? lastLabel : "Next word", last ? opts.rateGame : null);
   }
 }
 
 // ---- Game 2: pick the stronger word ----
 function drawPick(word, stage, send) {
-  const weakText = word.weakMark ? word.weakSentence.slice(word.weakMark.start, word.weakMark.end) : word.weak[0];
-  stage.append(make("p", "learn-prompt", "Which C1 word can replace “" + weakText + "” here?"));
-  stage.append(sentenceWithMark(word.weakSentence, word.weakMark));
+  stage.append(make("p", "learn-prompt", "Which C1 word can replace “" + weakOf(word) + "” here?"));
+  stage.append(slip("The sentence", word.weakSentence, word.weakMark));
   const options = make("div", "learn-options");
   const feedback = make("div", "learn-feedback-slot");
   const buttons = shuffle([word.c1, ...word.distractors]).map((text) => {
@@ -220,13 +297,13 @@ function drawPick(word, stage, send) {
 // ---- Game 3: match the C1 words to their meanings ----
 // The first try for each word is the one that counts (and is sent to the server); later tries
 // in the same game only let me find the right pair.
-async function playMatch(round) {
-  const stage = startStep("match", 0, 0, false);
+async function playMatch(round, opts = {}) {
+  const stage = startFrame({ ...frameInfo("match", 0, 0, false, opts.name), to: (session.flow.done + 1) / session.flow.total });
   stage.append(make("p", "learn-prompt", "Tap a word, then tap its meaning."));
   const board = make("div", "learn-match");
   const wordsColumn = make("div", "learn-col");
   const meaningsColumn = make("div", "learn-col");
-  const feedback = make("p", "learn-note");
+  const feedback = make("p", "learn-note learn-match-note");
   feedback.setAttribute("role", "status");
   const tried = new Set();
   let chosen = null;
@@ -296,7 +373,9 @@ async function playMatch(round) {
       });
     }
   });
-  await waitForNext(stage, "Done", "match");
+  advanceBar();
+  session.flow.done += 1;
+  await waitForNext(stage, opts.lastLabel || "Done", opts.rateGame);
 }
 
 // ---- Game 4: spot the weak word ----
@@ -304,6 +383,8 @@ async function playMatch(round) {
 function drawSpot(word, stage, send) {
   stage.append(make("p", "learn-prompt", "Tap the word that “" + word.c1 + "” can replace."));
   const sentence = make("p", "learn-sentence");
+  const box = make("div", "learn-slip");
+  box.append(make("span", "learn-slip-label", "Tap one word"), sentence);
   const feedback = make("div", "learn-feedback-slot");
   const tokens = [];
   let last = 0;
@@ -318,7 +399,7 @@ function drawSpot(word, stage, send) {
     last = found.index + found[0].length;
   }
   sentence.append(word.weakSentence.slice(last));
-  stage.append(sentence, feedback);
+  stage.append(box, feedback);
   tokens[0].focus();
   const inWeak = (button) => word.weakMark && Number(button.dataset.start) >= word.weakMark.start && Number(button.dataset.start) < word.weakMark.end;
   return new Promise((resolve, reject) => {
@@ -329,11 +410,10 @@ function drawSpot(word, stage, send) {
           const data = await send(button.dataset.start);
           tokens.filter(inWeak).forEach((b) => b.classList.add("right"));
           if (!data.correct) button.classList.add("wrong");
-          const weakText = word.weakMark ? word.weakSentence.slice(word.weakMark.start, word.weakMark.end) : word.weak[0];
           feedback.replaceChildren(
             feedbackLine(data, word, {
               game: "spot",
-              text: "“" + word.c1 + "” can replace “" + weakText + "”. It means: " + word.meaning + ".",
+              text: "“" + word.c1 + "” can replace “" + weakOf(word) + "”. It means: " + word.meaning + ".",
             })
           );
           resolve(data);
@@ -386,6 +466,7 @@ function drawBuild(word, stage, send) {
   function draw() {
     builtBox.replaceChildren(...built.map((t) => tileButton(t, built, bank)));
     if (built.length === 0) builtBox.append(make("span", "learn-built-empty", "Tap the words in order."));
+    builtBox.classList.toggle("filled", built.length > 0);
     bankBox.replaceChildren(...bank.map((t) => tileButton(t, bank, built)));
     check.disabled = bank.length > 0;
   }
@@ -415,10 +496,10 @@ function drawBuild(word, stage, send) {
 }
 
 // ---- Games 6 and 7: type the word (fill the gap, say it from memory) ----
-// config = { game, prompt, sentence (text or null), hint, label }
+// config = { game, prompt, slip: { label, text } or null, hint, label }
 function drawType(word, stage, send, config) {
   stage.append(make("p", "learn-prompt", config.prompt));
-  if (config.sentence) stage.append(sentenceWithMark(config.sentence, null));
+  if (config.slip) stage.append(slip(config.slip.label, config.slip.text, null));
   const form = make("form", "learn-gap");
   const input = make("input");
   input.type = "text";
@@ -442,6 +523,7 @@ function drawType(word, stage, send, config) {
       try {
         const data = await send(input.value);
         input.classList.add(data.correct ? "right" : "wrong");
+        submit.hidden = true; // the answer is in: Next takes its place below
         feedback.replaceChildren(feedbackLine(data, word, { game: config.game }));
         resolve(data);
       } catch (error) {
@@ -455,7 +537,7 @@ function drawGap(word, stage, send) {
   return drawType(word, stage, send, {
     game: "gap",
     prompt: "Type the C1 word that fits. Clue: " + word.meaning + ".",
-    sentence: word.gap.text,
+    slip: { label: "The sentence", text: word.gap.text },
     hint: "Starts with “" + word.gap.firstLetter + "”",
     label: "The missing word. It starts with " + word.gap.firstLetter + ".",
   });
@@ -468,22 +550,23 @@ function lettersText(c1) {
 }
 
 function drawRecall(word, stage, send) {
+  const weak = word.weak[0];
   return drawType(word, stage, send, {
     game: "recall",
-    prompt: "Which C1 word means “" + word.meaning + "”? It can replace “" + word.weak[0] + "”.",
-    sentence: null,
+    prompt: "Which C1 word means “" + word.meaning + "”?" + (weak ? " It can replace “" + weak + "”." : ""),
+    slip: null,
     hint: lettersText(word.c1),
     label: "The C1 word. It has " + lettersText(word.c1) + ".",
   });
 }
 
-// ---- Games 8 and 9: write a whole sentence (rewrite it, write your own) ----
-// config = { game, prompt, sentence, sentenceMark, hint, label, right(data), wrong(data), exampleLabel, wait }
+// ---- Games 8, 9 and 10: write a whole sentence (rewrite it, upgrade my own, write my own) ----
+// config = { game, prompt, slip: { label, text, mark } or null, hint, label, right(data), wrong(data), exampleLabel, wait }
 // If the check cannot finish (for example the coach is busy), the sentence stays in the box and
 // the form opens again, so nothing I wrote is lost.
 function drawWrite(word, stage, send, config) {
   stage.append(make("p", "learn-prompt", config.prompt));
-  if (config.sentence) stage.append(sentenceWithMark(config.sentence, config.sentenceMark));
+  if (config.slip) stage.append(slip(config.slip.label, config.slip.text, config.slip.mark));
   const form = make("form", "learn-write");
   const box = make("textarea");
   box.rows = 3;
@@ -497,6 +580,13 @@ function drawWrite(word, stage, send, config) {
   feedback.setAttribute("role", "status");
   stage.append(form, feedback);
   box.focus();
+  // Enter sends the sentence; Shift+Enter is a new line.
+  box.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
   return new Promise((resolve) => {
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -507,6 +597,7 @@ function drawWrite(word, stage, send, config) {
       try {
         const data = await send(box.value);
         box.classList.add(data.correct ? "right" : "wrong");
+        submit.hidden = true; // the answer is in: Next takes its place below
         feedback.replaceChildren(
           feedbackLine(data, word, { game: config.game, lead: data.correct ? "Good." : "Not yet.", text: data.correct ? config.right(data) : config.wrong(data), exampleLabel: config.exampleLabel })
         );
@@ -515,7 +606,8 @@ function drawWrite(word, stage, send, config) {
         box.disabled = false;
         submit.disabled = false;
         const info = make("div", "learn-feedback wrong");
-        info.append(make("strong", "", "The check did not finish. "), make("span", "", error.message + " Your sentence is still here."));
+        info.append(make("p", "learn-fb-head", ""));
+        info.firstChild.append(make("strong", "", "The check did not finish. "), make("span", "", error.message + " Your sentence is still here."));
         feedback.replaceChildren(info);
       }
     });
@@ -523,17 +615,32 @@ function drawWrite(word, stage, send, config) {
 }
 
 function drawRewrite(word, stage, send) {
-  const weakText = word.weakMark ? word.weakSentence.slice(word.weakMark.start, word.weakMark.end) : word.weak[0];
+  const weakText = weakOf(word);
   return drawWrite(word, stage, send, {
     game: "rewrite",
     prompt: "Write the whole sentence again. Use “" + word.c1 + "” instead of “" + weakText + "”.",
-    sentence: word.weakSentence,
-    sentenceMark: word.weakMark,
+    slip: { label: "Rewrite this sentence", text: word.weakSentence, mark: word.weakMark },
     hint: "Write the whole sentence here.",
     label: "Your new sentence with " + word.c1,
     right: () => "You used “" + word.c1 + "” in place of “" + weakText + "”. It means: " + word.meaning + ".",
     wrong: () => "Write the whole sentence, use “" + word.c1 + "”, and take out “" + weakText + "”.",
     exampleLabel: "One way to write it",
+  });
+}
+
+// "Upgrade your own writing": a sentence I really wrote, with the weak word marked. The server
+// finds the sentence again by itself, so the page never sends it.
+function drawMine(word, stage, send) {
+  const weakText = word.ownMark && word.ownSentence ? word.ownSentence.slice(word.ownMark.start, word.ownMark.end) : word.weak[0] || "";
+  return drawWrite(word, stage, send, {
+    game: "mine",
+    prompt: "Write your sentence again. Use “" + word.c1 + "”" + (weakText ? " instead of “" + weakText + "”." : "."),
+    slip: { label: "You wrote this", text: word.ownSentence, mark: word.ownMark },
+    hint: "Write the whole sentence here.",
+    label: "Your sentence again, with " + word.c1,
+    right: () => "Your sentence is stronger now. “" + word.c1 + "” means: " + word.meaning + ".",
+    wrong: () => "Write the whole sentence again, use “" + word.c1 + "”" + (weakText ? ", and take out “" + weakText + "”." : "."),
+    exampleLabel: "Example",
   });
 }
 
@@ -548,8 +655,7 @@ function drawOwn(word, stage, send) {
   return drawWrite(word, stage, send, {
     game: "own",
     prompt: "Write your own sentence with “" + word.c1 + "”. Make it about your life, your town or your work.",
-    sentence: null,
-    sentenceMark: null,
+    slip: null,
     hint: "Write a sentence with “" + word.c1 + "” in it.",
     label: "Your own sentence with " + word.c1,
     wait: "The coach is reading your sentence. This takes a few seconds.",
@@ -559,33 +665,116 @@ function drawOwn(word, stage, send) {
   });
 }
 
-// Every game of the page: the same ids as the server's list (learn-words.js).
+// ---- Which words each game can use ----
+// A word of my Word bank may have no example, no weak sentence or no sentence of mine, so a game
+// only takes the words it has what it needs for.
+const CAN_PLAY = {
+  meet: () => true,
+  pick: (w) => Boolean(w.weakSentence && w.weakMark),
+  match: () => true,
+  spot: (w) => Boolean(w.weakSentence && w.weakMark),
+  build: (w) => Boolean(w.example),
+  gap: (w) => Boolean(w.gap && w.gap.text),
+  recall: () => true,
+  rewrite: (w) => Boolean(w.weakSentence && w.weakMark),
+  mine: (w) => Boolean(w.ownSentence),
+  own: () => true,
+};
+const NO_WORDS_NOTE = {
+  mine: "None of your sentences uses these weak words yet. Write more in Today or Free write.",
+};
+const noWordsNote = (gameId) => NO_WORDS_NOTE[gameId] || "None of today's words has what this game needs yet. Try another game.";
+
+// How each question game draws itself, and if a wrong answer comes back once as a second chance.
+const DRAW = { pick: drawPick, spot: drawSpot, build: drawBuild, gap: drawGap, recall: drawRecall, rewrite: drawRewrite, mine: drawMine, own: drawOwn };
+const RETRY = { pick: true, spot: true, build: false, gap: true, recall: true, rewrite: false, mine: false, own: false };
+const asItems = (gameId, words) => words.map((word) => ({ word, game: gameId, draw: DRAW[gameId], retry: RETRY[gameId] }));
+
+// Every game of free play: the same ids as the server's list (learn-words.js).
 const PLAYERS = {
   meet: playMeet,
-  pick: (round) => runQuestions("pick", round, drawPick, true),
   match: playMatch,
-  spot: (round) => runQuestions("spot", round.filter((w) => w.weakMark), drawSpot, true),
-  build: (round) => runQuestions("build", round, drawBuild, false),
-  gap: (round) => runQuestions("gap", round, drawGap, true),
-  recall: (round) => runQuestions("recall", round, drawRecall, true),
-  rewrite: (round) => runQuestions("rewrite", round, drawRewrite, false),
-  own: (round) => runQuestions("own", round, drawOwn, false),
 };
+for (const gameId of Object.keys(DRAW)) PLAYERS[gameId] = (words, opts) => runStage(asItems(gameId, shuffle(words)), opts);
 
-// ---- A play: one game, or the whole round in a row ----
-async function play(ids) {
-  const games = ids.filter((id) => PLAYERS[id]);
-  results = { right: 0, total: 0, learned: [], words: learn.round.map((w) => w.c1) };
+// ---- A play: today's practice, or free play (one game, or all ten in a row) ----
+function openStage() {
   showMessage("");
   el("home").hidden = true;
-  el("words-section").hidden = true;
   el("intro").hidden = true;
   el("page-rate").hidden = true;
   el("stage").hidden = false;
+}
+
+async function play(ids) {
+  results = { right: 0, total: 0, learned: [], moved: new Set(), words: learn.round.map((w) => w.c1) };
+  session = { kind: ids.length > 1 ? "all" : "game", flow: { done: 0, total: 1 }, stageName: "", path: { index: 1, total: ids.length } };
+  openStage();
   try {
-    for (let i = 0; i < games.length; i++) {
-      path = { index: i + 1, total: games.length };
-      await PLAYERS[games[i]](learn.round);
+    for (let i = 0; i < ids.length; i++) {
+      const words = learn.round.filter(CAN_PLAY[ids[i]]);
+      session.path = { index: i + 1, total: ids.length };
+      session.flow = { done: 0, total: ids[i] === "match" ? 1 : words.length || 1 }; // match is one screen
+      if (words.length === 0) {
+        const stage = startFrame({ kicker: gameInfo(ids[i]).levelName, name: gameInfo(ids[i]).name, count: "", from: 0, to: 0 });
+        stage.append(make("p", "learn-note", noWordsNote(ids[i])));
+        await waitForNext(stage, ids.length === 1 ? "Back to Learn" : i === ids.length - 1 ? "Finish" : "Next game");
+        if (ids.length === 1) {
+          await backHome();
+          return;
+        }
+        continue;
+      }
+      await PLAYERS[ids[i]](words, { lastLabel: i === ids.length - 1 ? "Done" : "Next game", rateGame: ids[i] });
+    }
+  } catch (error) {
+    showMessage(error.message + " Your earlier answers are saved.");
+    await backHome();
+    return;
+  }
+  drawSummary();
+}
+
+// Today's practice, stage by stage: See it, then Remember it, then Use it. A stage with no
+// words is skipped. Each word has the exercise the coach chose (word.exercise).
+const STAGE_OF = { see: "See it", gap: "Remember it", recall: "Remember it", rewrite: "Use it", mine: "Use it", own: "Use it" };
+
+// Screens that one word needs in the practice. A "see" word has two: its card and its gap.
+const screensOf = (word) => (word.exercise === "see" ? 2 : 1);
+
+async function playPractice() {
+  const round = learn.round;
+  const see = round.filter((w) => w.exercise === "see");
+  const remember = round.filter((w) => w.exercise === "gap" || w.exercise === "recall");
+  const use = round.filter((w) => w.exercise === "rewrite" || w.exercise === "mine" || w.exercise === "own");
+  const stages = [
+    { name: "See it", words: see },
+    { name: "Remember it", words: remember },
+    { name: "Use it", words: use },
+  ].filter((s) => s.words.length > 0);
+
+  results = { right: 0, total: 0, learned: [], moved: new Set(), words: round.map((w) => w.c1) };
+  session = { kind: "practice", flow: { done: 0, total: round.reduce((sum, w) => sum + screensOf(w), 0) || 1 }, stageName: "", path: { index: 1, total: 1 } };
+  openStage();
+  try {
+    for (let i = 0; i < stages.length; i++) {
+      const { name, words } = stages[i];
+      const next = stages[i + 1];
+      const lastLabel = next ? "Next: " + next.name : "Finish";
+      session.stageName = name;
+      if (name === "See it") {
+        await playMeet(words, { name: "Meet the word", lastLabel: "Now fill the gaps" });
+        await runStage(asItems("gap", words), { lastLabel });
+      } else if (name === "Remember it") {
+        await runStage(words.map((w) => ({ word: w, game: w.exercise, draw: DRAW[w.exercise], retry: true })), { lastLabel });
+      } else {
+        // A word that has no sentence of mine falls back to the next best exercise.
+        const items = words.map((w) => {
+          const game = w.exercise === "mine" && !w.ownSentence ? (w.weakSentence && w.weakMark ? "rewrite" : "own") : w.exercise;
+          return { word: w, game, draw: DRAW[game], retry: false };
+        });
+        await runStage(items, { lastLabel });
+      }
     }
   } catch (error) {
     showMessage(error.message + " Your earlier answers are saved.");
@@ -602,49 +791,64 @@ async function leaveGame() {
 }
 
 function drawSummary() {
+  const practice = session.kind === "practice";
   const stage = el("stage");
   stage.replaceChildren();
-  stage.append(make("h2", "", "Round finished"));
-  stage.firstChild.tabIndex = -1;
-  if (results.total > 0) stage.append(make("p", "learn-prompt", "You answered " + results.right + " of " + results.total + " right."));
+  stage.classList.add("learn-end");
+  const title = make("h2", "learn-end-title", practice ? "Practice finished" : "Round finished");
+  title.tabIndex = -1;
+  stage.append(title);
+  if (practice) {
+    const moved = results.moved.size;
+    stage.append(
+      make(
+        "p",
+        "learn-moved",
+        moved === 0
+          ? "No word moved closer to learned today. Words you missed come back soon."
+          : moved + (moved === 1 ? " word" : " words") + " moved closer to learned."
+      )
+    );
+  }
+  if (results.total > 0) stage.append(make("p", "learn-result", "You answered " + results.right + " of " + results.total + " right."));
   if (results.learned.length > 0) {
-    stage.append(make("p", "learn-win", "Newly learned: " + results.learned.join(", ") + ". Write the weak word on Today or Free write and you will see a blue underline with this word."));
+    stage.append(make("p", "learn-win", "Newly learned: " + results.learned.join(", ") + ". They are in your Word bank now."));
   } else {
-    stage.append(make("p", "learn-note", "A word is learned when you type it right in a game that counts, on 2 different days. Come back tomorrow to finish the words you started."));
+    stage.append(make("p", "learn-note", "A word is learned when you type it right in an exercise that counts, on 2 different days. Come back tomorrow to finish the words you started."));
   }
   const use = make("div", "learn-use");
-  use.append(make("h3", "", "Now use the words"));
-  use.append(
-    make(
-      "p",
-      "",
-      "The best way to remember a word is to use it soon. Write two or three sentences with today's words: " +
-        results.words.join(", ") +
-        ". A word you use right in your own writing becomes Owned in your Word bank."
-    )
-  );
+  use.append(make("h3", "", "Now use them in Free write"));
+  use.append(make("p", "", "The best way to remember a word is to use it soon. Write two or three sentences with today's words. A word you use right in your own writing becomes Owned in your Word bank."));
+  const chips = make("ul", "learn-chips");
+  chips.setAttribute("aria-label", "Today's words");
+  for (const word of results.words) chips.append(make("li", "", word));
+  use.append(chips);
   const link = make("a", "btn", "Open Free write");
   link.href = "write.html";
   use.append(link);
   stage.append(use);
-  const again = make("button", "btn quiet", "Next round");
-  again.type = "button";
-  again.addEventListener("click", backHome);
-  stage.append(again);
-  stage.firstChild.focus();
+  const back = make("button", "btn quiet", "Back to Learn");
+  back.type = "button";
+  back.addEventListener("click", backHome);
+  stage.append(back);
+  if (practice) addRate(stage, { where: "learn_page" }, "Rate this practice");
+  advanceBar = () => {};
+  title.focus();
 }
 
 async function backHome() {
   el("stage").hidden = true;
+  el("stage").classList.remove("learn-end");
   el("intro").hidden = false;
   el("page-rate").hidden = false;
   el("home").hidden = false;
   await load();
 }
 
-// ---- The home part: counts, today's words, the games in order, my words ----
-const fold = { set: false }; // the games fold is opened or closed once, by screen width
+// ---- The home part: today's practice, my words, free play ----
 const KIND_TEXT = { new: "New", again: "Again", review: "Review" };
+const STEP_NUMBER = { see: 1, gap: 2, recall: 2, rewrite: 3, mine: 3, own: 3 };
+const STEP_NAME = { 1: "See it", 2: "Remember it", 3: "Use it" };
 
 function levelTag(game) {
   const tag = make("span", "learn-level lv-" + game.level);
@@ -658,65 +862,79 @@ function levelTag(game) {
 function gameButton(game) {
   const button = make("button", "learn-game");
   button.type = "button";
-  const head = make("span", "learn-game-head");
-  head.append(make("span", "learn-num", String(game.order)), make("strong", "", game.name));
+  const text = make("span", "learn-game-text");
+  text.append(make("strong", "", game.name), make("span", "learn-about", game.about));
   const meta = make("span", "learn-game-meta");
   meta.append(levelTag(game));
   if (game.counts) meta.append(make("span", "learn-tag", "Counts"));
-  button.append(head, meta, make("span", "learn-about", game.about));
+  button.append(make("span", "learn-num", String(game.order)), text, meta);
   button.addEventListener("click", () => play([game.id]));
   return button;
 }
 
-function drawHome() {
-  const counts = learn.counts;
-  el("counts").textContent = counts.learned + " of " + counts.total + " words learned · " + counts.learning + " in progress · " + counts.new + " new";
+function roundRow(word) {
+  const item = make("li", "round-row " + (word.source || "list"));
+  const main = make("div", "round-main");
+  main.append(make("strong", "round-c1", word.c1));
+  main.append(make("span", "round-quiet", word.weak[0] ? "instead of “" + word.weak[0] + "”" : word.meaning));
+  const meta = make("p", "round-meta");
+  meta.append(make("span", "round-source " + (word.source || "list"), word.sourceLine || "From the C1 word list"));
+  if (word.kind && word.kind !== "new") meta.append(make("span", "learn-kind " + word.kind, KIND_TEXT[word.kind]));
+  const step = STEP_NUMBER[word.exercise] || 1;
+  const tag = make("span", "step-tag step-" + step);
+  tag.append(make("span", "num", String(step)), STEP_NAME[step]);
+  meta.append(tag); // one quiet row: where it is from, why it is here, which step
+  main.append(meta);
+  item.append(main);
+  return item;
+}
 
-  const list = el("round-words");
-  list.replaceChildren();
-  const mix = { new: 0, again: 0, review: 0 };
-  for (const word of learn.round) {
-    mix[word.kind] += 1;
-    const item = make("li", "");
-    item.append(make("strong", "", word.c1), make("span", "learn-instead", " instead of “" + word.weak[0] + "”"));
-    item.append(make("span", "learn-kind " + word.kind, KIND_TEXT[word.kind]));
-    list.append(item);
-  }
-  const parts = Object.keys(mix).filter((k) => mix[k] > 0).map((k) => mix[k] + " " + KIND_TEXT[k].toLowerCase());
-  // The meaning of Again and Review is only said when the round has one.
-  const meanings = [];
-  if (mix.again > 0) meanings.push("“Again”: you started it.");
-  if (mix.review > 0) meanings.push("“Review”: you learned it, quick check.");
-  el("round-mix").textContent = parts.length > 0 ? "In this round: " + parts.join(" · ") + ". " + meanings.join(" ") : "";
+function drawHome() {
   const empty = learn.round.length === 0;
-  el("play-all").hidden = empty;
-  el("play-hint").hidden = empty;
-  el("play-hint").textContent = "All " + learn.games.length + " games, easiest first. About 10 minutes. Stop any time: your answers are saved.";
+  const count = learn.round.length;
+  el("practice-sub").textContent = empty ? "" : count + (count === 1 ? " word" : " words") + " · about " + count + (count === 1 ? " minute" : " minutes");
+  const list = el("round-words");
+  list.replaceChildren(...learn.round.map(roundRow));
+  list.hidden = empty;
+  el("start-box").hidden = empty;
   el("round-empty").hidden = !empty;
 
   const games = el("game-buttons");
   games.replaceChildren();
-  el("game-fold").hidden = empty;
-  if (!fold.set) {
-    el("game-fold").open = !window.matchMedia("(max-width: 560px)").matches;
-    fold.set = true;
-  }
+  el("free-play").hidden = empty;
   if (!empty) {
+    const all = make("button", "btn quiet learn-all", "Play all " + learn.games.length + " games in order");
+    all.id = "play-all";
+    all.type = "button";
+    all.addEventListener("click", () => play(learn.games.map((g) => g.id)));
+    games.append(all);
     for (const stage of learn.stages) {
       const group = make("div", "learn-group");
       group.append(make("h3", "", stage.title), make("p", "learn-group-about", stage.about));
-      const grid = make("div", "learn-grid");
-      for (const game of learn.games.filter((g) => g.stage === stage.id)) grid.append(gameButton(game));
-      group.append(grid);
+      const rows = make("div", "learn-rows");
+      for (const game of learn.games.filter((g) => g.stage === stage.id)) rows.append(gameButton(game));
+      group.append(rows);
       games.append(group);
     }
   }
 
+  // Your words: three plain counts (where my words are on the way to my own writing), then the list.
+  const path = learn.path || { practising: 0, learned: 0, owned: 0 };
+  const stats = el("path-stats");
+  stats.replaceChildren();
+  for (const [key, label, number] of [["practising", "Practising", path.practising], ["learned", "Learned", path.learned], ["owned", "Owned in your writing", path.owned]]) {
+    const tile = make("li", "learn-stat " + key);
+    tile.append(make("strong", "", String(number)), make("span", "", label));
+    stats.append(tile);
+  }
   const words = el("learn-list");
   words.replaceChildren();
   for (const word of learn.words) {
     const item = make("li", "learn-row " + word.status);
-    item.append(make("span", "learn-pair", word.weak + " → " + word.c1));
+    const pair = make("span", "learn-pair");
+    pair.append(make("strong", "", word.c1));
+    if (word.weak) pair.append(make("span", "learn-weak", "instead of “" + word.weak + "”"));
+    item.append(pair);
     item.append(make("span", "learn-meaning-small", word.meaning));
     const pips = make("span", "pips");
     pips.setAttribute("aria-hidden", "true");
@@ -725,7 +943,7 @@ function drawHome() {
     item.append(pips, make("span", "learn-state", state));
     words.append(item);
   }
-  el("words-section").hidden = learn.words.length === 0;
+  el("words-section").hidden = learn.words.length === 0 && path.practising + path.learned + path.owned === 0;
 }
 
 // The vote on the whole page, drawn once under "Your words".
@@ -749,5 +967,5 @@ async function load() {
   drawPageRate();
 }
 
-el("play-all").addEventListener("click", () => play(learn.games.map((g) => g.id)));
+el("start-practice").addEventListener("click", playPractice);
 load();

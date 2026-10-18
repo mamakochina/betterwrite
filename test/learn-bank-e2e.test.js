@@ -74,12 +74,13 @@ test("skill chips, templates and owned phrases are never in the round; core and 
   const owned = savePhrase(1, { phrase: "an owned phrase", meaning: "m", source: "core" }).entry;
   savePhraseUses(1, "s1", "task", [{ phraseId: owned.id, sentence: "An owned phrase.", correct: true }], yesterday);
   savePhraseUses(1, "s2", "task", [{ phraseId: owned.id, sentence: "An owned phrase again.", correct: true }]);
-  const core = savePhrase(1, { phrase: "on the grounds that", meaning: "because", example: "He left on the grounds that it was late.", source: "core" }).entry;
+  // the topic word is saved before the core phrase, but comes after it in the round
   const topic = savePhrase(1, { phrase: "foster a sense of belonging", meaning: "help people feel part of a group", source: "topic", topic: "Schools" }).entry;
+  const core = savePhrase(1, { phrase: "on the grounds that", meaning: "because", example: "He left on the grounds that it was late.", source: "core" }).entry;
 
   const page = await get("/api/learn");
   const ids = page.round.map((w) => w.id);
-  assert.deepStrictEqual(ids.slice(0, 3), ["bank-" + upgrade.id, "bank-" + core.id, "bank-" + topic.id], "oldest saved first");
+  assert.deepStrictEqual(ids.slice(0, 3), ["bank-" + upgrade.id, "bank-" + core.id, "bank-" + topic.id], "upgrades first, then core phrases, then topic words");
   for (const word of page.round) assert.ok(!/skill chip|not only|owned phrase/.test(word.c1), word.c1);
   const [, coreWord, topicWord] = page.round;
   assert.deepStrictEqual([coreWord.source, coreWord.sourceLine, coreWord.exercise], ["bank", "From your Word bank", "see"]);

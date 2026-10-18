@@ -301,3 +301,26 @@ test("mine: the sentence of mine is rewritten with the C1 word and without the w
   assert.ok(GAME_LIST.find((g) => g.id === "mine").counts);
   assert.strictEqual(wordStatus([right(1, "mine"), right(2, "mine")]).status, "learned");
 });
+
+test("new words from my Word bank keep 2 places, even when words I am learning fill the round", () => {
+  const mine = [1, 2, 3].map((n) => ({ ...ITEMS[0], id: "bank-" + n, c1: "mine" + n }));
+  const answers = {};
+  ITEMS.forEach((item) => (answers[item.id] = [{ game: "pick", correct: true, date: day(1) }]));
+  const plan = planRound([...mine, ...ITEMS], answers, new Date(2026, 9, 12));
+  assert.deepStrictEqual(
+    plan.map((p) => [p.item.id, p.kind]),
+    [
+      ["w1", "again"],
+      ["w2", "again"],
+      ["w3", "again"],
+      ["bank-1", "new"],
+      ["bank-2", "new"],
+    ]
+  );
+});
+
+test("my Word bank words come before new list words when there is room", () => {
+  const mine = [{ ...ITEMS[0], id: "bank-9", c1: "mine9" }];
+  const plan = planRound([...mine, ...ITEMS], { w2: [right(1)] }, new Date(2026, 9, 12));
+  assert.deepStrictEqual(plan.map((p) => p.item.id), ["w2", "bank-9", "w1", "w3", "w4"]);
+});

@@ -44,15 +44,19 @@ function sourceOf(item) {
   return { source: "writing", sourceLine: from ? "From your writing: “" + from + "” → " + item.c1 : "From your writing" };
 }
 
-// My trainable Word bank phrases as Learn items, oldest saved first. owned: true gives the
-// Owned ones, false the others (an Owned phrase is already mine, so it is not practised).
-// Each item also carries the bank entry's status. Old upgrades without their weak word get it
-// filled in first (once), like on the Word bank page.
+const BANK_ORDER = ["upgrade", "core", "topic"]; // which Word bank words a round takes first
+
+// My trainable Word bank phrases as Learn items: word upgrades from my own checks first (the
+// words my writing needs), then core phrases, then topic words; oldest saved first in each.
+// Each item also says if the phrase is Owned (an Owned phrase is already mine, so it is not
+// practised). Old upgrades without their weak word get it filled in first (once), like on the
+// Word bank page.
 function myBankItems(listItems) {
   const attempts = getAttempts(currentUserId());
   fillUpgradeFrom(currentUserId(), attempts);
   return getBank(currentUserId())
     .filter(isTrainable)
+    .sort((a, b) => BANK_ORDER.indexOf(a.source) - BANK_ORDER.indexOf(b.source))
     .map((row) => ({ item: bankItem(row, attempts, listItems), owned: phraseStatus(row.uses) === "owned" }));
 }
 
