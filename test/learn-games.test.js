@@ -5,7 +5,8 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const {
-  REVIEW_AFTER_DAYS,
+  REVIEW_STEPS,
+  exerciseFor,
   MAX_REVIEWS_PER_ROUND,
   LEVELS,
   STAGES,
@@ -16,6 +17,7 @@ const {
   dueForReview,
   planRound,
   checkAnswer,
+  gapOf,
 } = require("../learn-words");
 
 const day = (n) => new Date(2026, 9, n, 10, 0).toISOString();
@@ -143,11 +145,20 @@ test("own sentence, the free first check: has the C1 word, is one real sentence,
 // ---- coming back: reviews ----
 const LEARNED_ANSWERS = (first, second) => [right(first), right(second, "recall")];
 
-test("a learned word is due for a review a week after its last typed answer", () => {
-  assert.strictEqual(REVIEW_AFTER_DAYS, 7);
-  const answers = LEARNED_ANSWERS(1, 2);
-  assert.strictEqual(dueForReview(answers, new Date(2026, 9, 8)), false, "6 days later");
-  assert.strictEqual(dueForReview(answers, new Date(2026, 9, 9)), true, "7 days later");
+test("the wait for a review grows each time: 3, then 7, then 21 days after the last typed answer", () => {
+  assert.deepStrictEqual(REVIEW_STEPS, [3, 7, 21]);
+  const twoDays = LEARNED_ANSWERS(1, 2); // just learned, last answer on the 2nd
+  assert.strictEqual(dueForReview(twoDays, new Date(2026, 9, 4)), false, "2 days later");
+  assert.strictEqual(dueForReview(twoDays, new Date(2026, 9, 5)), true, "3 days later");
+  const threeDays = [...twoDays, right(5, "rewrite")]; // right on a 3rd day
+  assert.strictEqual(dueForReview(threeDays, new Date(2026, 9, 11)), false, "6 days later");
+  assert.strictEqual(dueForReview(threeDays, new Date(2026, 9, 12)), true, "7 days later");
+  const fourDays = [...threeDays, right(12, "own")];
+  assert.strictEqual(dueForReview(fourDays, new Date(2026, 9, 31)), false, "19 days later");
+  assert.strictEqual(dueForReview(fourDays, new Date(2026, 10, 2)), true, "21 days later");
+  const fiveDays = [...fourDays, right(33, "gap")];
+  assert.strictEqual(dueForReview(fiveDays, new Date(2026, 10, 22)), false, "the last step stays at 21 days: 20 days later");
+  assert.strictEqual(dueForReview(fiveDays, new Date(2026, 10, 23)), true, "21 days later");
 });
 
 test("a learned word I got wrong comes back the next day", () => {
@@ -198,5 +209,75 @@ test("at most 2 due reviews go in a round, so new words keep coming", () => {
 test("a word I only practised by choosing comes back as 'again' until I type it right", () => {
   const answers = { w1: [right(2, "pick"), right(2, "match")] };
   const plan = planRound(ITEMS, answers, new Date(2026, 9, 2));
-  assert.deepStrictEqual(plan[0], { item: ITEMS[0], kind: "again" });
+  assert.deepStrictEqual([plan[0].item, plan[0].kind], [ITEMS[0], "again"]);
+});
+
+// ---- the coach picks the exercise ----
+const WITH_WEAK = ITEMS[0]; // example holds the C1 word, weakSentence holds the weak word
+const NO_TEXT = { id: "bank-1", c1: "adopting", meaning: "starting to use", weak: ["using"], weakSentence: "", example: "", distractors: [] };
+
+test("exerciseFor: a new word with a usable example is met, then filled in; without one it is recalled", () => {
+  assert.strictEqual(exerciseFor({ item: WITH_WEAK, kind: "new" }), "see");
+  assert.strictEqual(exerciseFor({ item: NO_TEXT, kind: "new" }), "recall");
+  // an example that does not hold the C1 word cannot make a gap
+  assert.strictEqual(exerciseFor({ item: { ...WITH_WEAK, example: "Nothing useful here." }, kind: "new" }), "recall");
+});
+
+test("exerciseFor: a word I am learning is a gap until I typed it right once, then recall", () => {
+  assert.strictEqual(exerciseFor({ item: WITH_WEAK, kind: "again", correctDays: 0 }), "gap");
+  assert.strictEqual(exerciseFor({ item: WITH_WEAK, kind: "again", correctDays: 1 }), "recall");
+  assert.strictEqual(exerciseFor({ item: NO_TEXT, kind: "again", correctDays: 0 }), "recall", "no example, no gap");
+});
+
+test("exerciseFor: a review rewrites my sentence when there is one, otherwise I write my own", () => {
+  assert.strictEqual(exerciseFor({ item: WITH_WEAK, kind: "review", correctDays: 2 }), "rewrite");
+  assert.strictEqual(exerciseFor({ item: NO_TEXT, kind: "review", correctDays: 2 }), "own");
+  // a weak sentence without any of the weak words cannot be rewritten
+  assert.strictEqual(exerciseFor({ item: { ...WITH_WEAK, weakSentence: "Nothing to change here." }, kind: "review" }), "own");
+});
+
+test("planRound gives every word its exercise", () => {
+  const answers = { w2: [right(1)], w3: LEARNED_ANSWERS(1, 2), w4: [right(1), wrong(1, "gap")] };
+  const plan = planRound(ITEMS, answers, new Date(2026, 9, 12));
+  assert.deepStrictEqual(
+    plan.map((p) => [p.item.id, p.kind, p.exercise]),
+    [
+      ["w2", "again", "recall"],
+      ["w4", "again", "recall"],
+      ["w3", "review", "rewrite"],
+      ["w1", "new", "see"],
+      ["w5", "new", "see"],
+    ]
+  );
+  const fresh = planRound(ITEMS, { w1: [wrong(2)] }, new Date(2026, 9, 2));
+  assert.deepStrictEqual([fresh[0].kind, fresh[0].exercise], ["again", "gap"], "never typed right: still the easy gap");
+});
+
+test("my own Word bank words come before the list words when both are new; reviews and 'again' still lead", () => {
+  const bank = [1, 2].map((n) => ({ ...NO_TEXT, id: "bank-" + n, c1: "mine" + n }));
+  const answers = { w2: [right(1)], w3: LEARNED_ANSWERS(1, 2) };
+  const plan = planRound([...bank, ...ITEMS], answers, new Date(2026, 9, 12));
+  assert.deepStrictEqual(
+    plan.map((p) => [p.item.id, p.kind]),
+    [
+      ["w2", "again"],
+      ["w3", "review"],
+      ["bank-1", "new"],
+      ["bank-2", "new"],
+      ["w1", "new"],
+    ]
+  );
+});
+
+test("a Word bank word with no example or weak sentence is answered safely", () => {
+  assert.strictEqual(checkAnswer(NO_TEXT, "recall", "Adopting"), true);
+  assert.strictEqual(checkAnswer(NO_TEXT, "gap", "adopting"), true);
+  assert.strictEqual(checkAnswer(NO_TEXT, "rewrite", "We are adopting a new plan today."), false, "no sentence to rewrite");
+  assert.strictEqual(checkAnswer(NO_TEXT, "build", ""), false);
+  assert.strictEqual(checkAnswer(NO_TEXT, "spot", "0"), false);
+  assert.strictEqual(checkAnswer(NO_TEXT, "own", "My city is adopting a new bus plan this year."), true);
+  assert.strictEqual(gapOf(NO_TEXT).text, "");
+  const mine = { ...NO_TEXT, weakSentence: "We are using a new plan for the bus.", example: "We are adopting a new plan for the bus." };
+  assert.strictEqual(checkAnswer(mine, "rewrite", "We are adopting a new plan for the bus."), true);
+  assert.strictEqual(checkAnswer(mine, "rewrite", "We are using a new plan for the bus."), false);
 });

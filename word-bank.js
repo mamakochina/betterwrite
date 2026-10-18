@@ -290,6 +290,7 @@ module.exports = {
   wordsOf,
   findPart,
   findPhrase,
+  sentencesOf,
   phraseSpans,
   findPhraseUses,
   phraseStatus,

@@ -6,7 +6,7 @@ const assert = require("node:assert");
 const {
   LEARNED_DAYS,
   ROUND_SIZE,
-  REVIEW_AFTER_DAYS,
+  REVIEW_STEPS,
   MAX_REVIEWS_PER_ROUND,
   LEVELS,
   STAGES,

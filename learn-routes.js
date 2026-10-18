@@ -1,19 +1,23 @@
 // The web routes for the Learn words games. server.js hands requests to handleLearnRoute().
-//   GET  /api/learn          -> today's round (5 words with everything the games need, and why each
-//                               is there), the games in order with their level, and my words
+//   GET  /api/learn          -> today's round (5 words with everything the games need, why each
+//                               is there, which exercise it gets and where it comes from), the games
+//                               in order with their level, and my words
 //   POST /api/learn/answer   -> one answer { wordId, game, answer, practice }; the server says if it is
 //                               right. practice: true is a second chance, it is checked but not saved
 //   GET  /api/learn/learned  -> the words I have learned, for the blue underline in my writing
 // No AI for the games, except "Write your own sentence": the small model judges if I used the word
-// well (learn-sentence.js, one tiny call, logged in ai_calls). The list is in vocab/upgrades-C1.json. A word I have just learned (right on 2
-// different days) is also saved in my word bank, so the task check and Free write can see
-// whether I use it in my own writing.
+// well (learn-sentence.js, one tiny call, logged in ai_calls). The list is in vocab/upgrades-C1.json.
+// My own Word bank phrases come first in the round (learn-items.js turns them into Learn items,
+// ids "bank-<row id>"). A list word I have just learned (right on 2 different days) is also saved
+// in my word bank, so the task check and Free write can see whether I use it in my own writing.
 const { AnalysisError } = require("./analyze");
-const { wordStatus, planRound, checkAnswer, gapOf, learnedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_AFTER_DAYS, OWN_MIN_WORDS, OWN_MAX_WORDS } = require("./learn-words");
+const { wordStatus, planRound, checkAnswer, gapOf, learnedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_STEPS, OWN_MIN_WORDS, OWN_MAX_WORDS } = require("./learn-words");
+const { isTrainable, bankItem } = require("./learn-items");
 const { findSmallThings } = require("./small-things");
 const { saveAnswer, getAnswers } = require("./learn-store");
-const { savePhrase, getBank } = require("./word-bank-store");
-const { savedUpgradeHints } = require("./word-bank");
+const { savePhrase, getBank, fillUpgradeFrom } = require("./word-bank-store");
+const { getAttempts } = require("./task-store");
+const { savedUpgradeHints, phraseStatus, phraseKey } = require("./word-bank");
 const { findWeakWords } = require("./public/upgrade-hints");
 const { judgeOwnSentence } = require("./learn-sentence");
 const { getProfile } = require("./profile"); // my target level sets the English of the reason
@@ -27,8 +31,33 @@ function sendJson(response, status, data) {
   response.end(JSON.stringify(data));
 }
 
+// A word of my Word bank has an id like "bank-12"; a word of the list has an id like "up-...".
+const isBankItem = (item) => String(item.id).startsWith("bank-");
+
+// Where the word comes from: "writing" (a word upgrade from one of my checks), "bank" (another
+// Word bank phrase) or "list" (the C1 word list), and a plain line that says so.
+function sourceOf(item) {
+  if (!isBankItem(item)) return { source: "list", sourceLine: "From the C1 word list" };
+  if (item.source !== "upgrade") return { source: "bank", sourceLine: "From your Word bank" };
+  const from = item.weak[0];
+  return { source: "writing", sourceLine: from ? "From your writing: “" + from + "” → " + item.c1 : "From your writing" };
+}
+
+// My trainable Word bank phrases as Learn items, oldest saved first. owned: true gives the
+// Owned ones, false the others (an Owned phrase is already mine, so it is not practised).
+// Each item also carries the bank entry's status. Old upgrades without their weak word get it
+// filled in first (once), like on the Word bank page.
+function myBankItems(listItems) {
+  const attempts = getAttempts(currentUserId());
+  fillUpgradeFrom(currentUserId(), attempts);
+  return getBank(currentUserId())
+    .filter(isTrainable)
+    .map((row) => ({ item: bankItem(row, attempts, listItems), owned: phraseStatus(row.uses) === "owned" }));
+}
+
 // One word as the page needs it: the card, the gap sentence, the weak sentence with the weak
-// word marked, and the wrong options for the games.
+// word marked, and the wrong options for the games. A Word bank word may have no example or
+// no weak sentence: then gap and weakMark are null.
 function wordView(item, answers) {
   const weak = findWeakWords(item.weakSentence, [{ weak: item.weak, c1: item.c1 }])[0];
   return {
@@ -40,9 +69,10 @@ function wordView(item, answers) {
     weakSentence: item.weakSentence,
     weakMark: weak ? { start: weak.start, end: weak.end } : null,
     underline: item.underline !== false,
-    gap: gapOf(item),
+    gap: item.example ? gapOf(item) : null,
     distractors: item.distractors,
     ...wordStatus(answers),
+    ...sourceOf(item),
   };
 }
 
@@ -61,24 +91,54 @@ function gamesView() {
 }
 
 // GET /api/learn
+// Round: my Word bank words (not Owned yet) come first, then the list words. A list word that
+// is also a saved phrase of mine and has no answers yet is left out, so it is not there twice.
+// counts = the list only (as before). path = where my words are on the way to my own writing,
+// over Word bank and list words together, each word in one place only:
+//   practising = answered, but not learned yet; learned = typed right on 2 days;
+//   owned = Word bank phrases that are Owned (used right in Today or Free write on 2 days).
 function page(content) {
-  const items = content.upgradeWords.items;
+  const listItems = content.upgradeWords.items;
   const answers = getAnswers(currentUserId());
+  const mine = myBankItems(listItems);
+  const bankItems = mine.filter((m) => !m.owned).map((m) => m.item);
+  const bankKeys = new Set(mine.map((m) => phraseKey(m.item.c1)));
+  const freshList = listItems.filter((item) => !bankKeys.has(phraseKey(item.c1)) || (answers[item.id] || []).length > 0);
   const status = (item) => wordStatus(answers[item.id]);
-  const count = (name) => items.filter((item) => status(item).status === name).length;
+  const count = (name) => listItems.filter((item) => status(item).status === name).length;
+
+  const ownedKeys = new Set(
+    getBank(currentUserId())
+      .filter((e) => (isTrainable(e) || e.source === "learn") && phraseStatus(e.uses) === "owned")
+      .map((e) => phraseKey(e.phrase))
+  );
+  const withAnswers = [...mine.map((m) => m.item), ...listItems].filter((item) => status(item).status !== "new");
+  const notOwned = withAnswers.filter((item) => !ownedKeys.has(phraseKey(item.c1)));
+
   return {
     learnedDays: LEARNED_DAYS,
-    reviewAfterDays: REVIEW_AFTER_DAYS,
+    reviewAfterDays: REVIEW_STEPS[0], // the first wait; the page does not need the others
+    reviewSteps: REVIEW_STEPS,
     ownMinWords: OWN_MIN_WORDS,
     ownMaxWords: OWN_MAX_WORDS,
     levels: LEVELS,
     stages: STAGES,
     games: gamesView(),
-    round: planRound(items, answers).map(({ item, kind }) => ({ ...wordView(item, answers[item.id]), kind })),
-    counts: { total: items.length, learned: count("learned"), learning: count("learning"), new: count("new") },
-    words: items
-      .filter((item) => status(item).status !== "new")
-      .map((item) => ({ id: item.id, weak: item.weak[0], c1: item.c1, meaning: item.meaning, ...status(item) })),
+    round: planRound([...bankItems, ...freshList], answers).map(({ item, kind, exercise }) => ({ ...wordView(item, answers[item.id]), kind, exercise })),
+    counts: { total: listItems.length, learned: count("learned"), learning: count("learning"), new: count("new") },
+    path: {
+      practising: notOwned.filter((item) => status(item).status === "learning").length,
+      learned: notOwned.filter((item) => status(item).status === "learned").length,
+      owned: ownedKeys.size,
+    },
+    words: withAnswers.map((item) => ({
+      id: item.id,
+      weak: item.weak[0] || "",
+      c1: item.c1,
+      meaning: item.meaning,
+      ...status(item),
+      source: sourceOf(item).source,
+    })),
   };
 }
 
@@ -91,7 +151,11 @@ function page(content) {
 // to the small model (judged: true, with reason and howToFix); it is right only when the model says
 // "correct". If the model cannot answer, nothing is saved and the page says to try again.
 async function answer(body, content, ai) {
-  const item = content.upgradeWords.items.find((i) => i.id === body.wordId);
+  const listItems = content.upgradeWords.items;
+  // A word of the list, or one of my own Word bank phrases ("bank-<row id>", only mine).
+  const item = String(body.wordId).startsWith("bank-")
+    ? myBankItems(listItems).map((m) => m.item).find((i) => i.id === body.wordId)
+    : listItems.find((i) => i.id === body.wordId);
   if (!item) throw new AnalysisError("That word is not in the list. Reload the page.", 400);
   if (!GAMES.includes(body.game)) throw new AnalysisError("Unknown game.", 400);
   const practice = body.practice === true;
@@ -107,7 +171,7 @@ async function answer(body, content, ai) {
   if (!practice) saveAnswer(currentUserId(), item.id, body.game, correct);
   const after = wordStatus(getAnswers(currentUserId())[item.id]);
   const justLearned = before.status !== "learned" && after.status === "learned";
-  if (justLearned) {
+  if (justLearned && !isBankItem(item)) { // a Word bank word is already in the bank
     savePhrase(currentUserId(), { phrase: item.c1, meaning: item.meaning, example: item.example, source: "learn", upgradeFrom: item.weak[0] });
   }
   const writesSentence = body.game === "rewrite" || body.game === "own";

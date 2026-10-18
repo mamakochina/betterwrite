@@ -1,0 +1,142 @@
+// End-to-end test of Learn with MY Word bank words: real server, real database (in memory), no AI.
+// My own phrases come first in the round; a word upgrade brings my own sentence from the check.
+process.env.BETTERWRITE_DB = ":memory:";
+
+const test = require("node:test");
+const assert = require("node:assert");
+const { server } = require("../server");
+const { loadCurriculum } = require("../curriculum");
+const { saveAnswer, getAnswers } = require("../learn-store");
+const { getBank, savePhrase, savePhraseUses } = require("../word-bank-store");
+const { saveAttempt } = require("../task-store");
+const db = require("../db");
+
+const { upgradeWords } = loadCurriculum();
+const FIRST_LIST = upgradeWords.items[0];
+const yesterday = new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString();
+
+let baseUrl;
+let upgrade; // "adopting", an upgrade from one of my checks
+
+test.before(async () => {
+  await new Promise((resolve) => server.listen(0, resolve));
+  baseUrl = "http://localhost:" + server.address().port;
+  saveAttempt(1, {
+    taskId: "t1",
+    skillId: "c1-hedging",
+    topic: "Public transport",
+    text: "Many cities are using electric buses. They save money.",
+    passed: false,
+    result: {
+      word_upgrade: [{ from: "using", to: "adopting", meaning: "starting to use" }],
+      c1_version: { text: "Many cities are adopting electric buses, which saves money." },
+    },
+  });
+  upgrade = savePhrase(1, { phrase: "adopting", meaning: "starting to use", source: "upgrade", upgradeFrom: "using" }).entry;
+});
+
+test.after(() => server.close());
+
+const get = (path) => fetch(baseUrl + path).then((r) => r.json());
+const post = (path, body) =>
+  fetch(baseUrl + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+test("a saved upgrade comes first in the round, with my own sentence and where it comes from", async () => {
+  const page = await get("/api/learn");
+  assert.strictEqual(page.round.length, 5);
+  const word = page.round[0];
+  assert.strictEqual(word.id, "bank-" + upgrade.id);
+  assert.strictEqual(word.c1, "adopting");
+  assert.strictEqual(word.kind, "new");
+  assert.strictEqual(word.exercise, "see");
+  assert.strictEqual(word.source, "writing");
+  assert.strictEqual(word.sourceLine, "From your writing: “using” → adopting");
+  assert.strictEqual(word.weakSentence, "Many cities are using electric buses.", "my own sentence from the check");
+  assert.strictEqual(word.example, "Many cities are adopting electric buses, which saves money.");
+  assert.strictEqual(word.weakSentence.slice(word.weakMark.start, word.weakMark.end), "using");
+  assert.strictEqual(word.gap.text, "Many cities are ___ electric buses, which saves money.");
+  assert.strictEqual(word.distractors.length, 2);
+  assert.deepStrictEqual(word.weak, ["using"]);
+  // the list words follow, with their own source line and an exercise
+  assert.strictEqual(page.round[1].id, FIRST_LIST.id);
+  assert.deepStrictEqual([page.round[1].source, page.round[1].sourceLine], ["list", "From the C1 word list"]);
+  assert.ok(page.round.every((w) => ["see", "gap", "recall", "rewrite", "own"].includes(w.exercise)));
+  // the old fields are still sent
+  assert.strictEqual(page.counts.total, upgradeWords.items.length);
+  assert.strictEqual(page.reviewAfterDays, 3);
+  assert.deepStrictEqual(page.reviewSteps, [3, 7, 21]);
+  assert.deepStrictEqual(page.path, { practising: 0, learned: 0, owned: 0 });
+});
+
+test("skill chips, templates and owned phrases are never in the round; core and topic phrases are", async () => {
+  savePhrase(1, { phrase: "a skill chip", meaning: "m", source: "skill", skillId: "c1-hedging" });
+  savePhrase(1, { phrase: "not only ... but also", meaning: "m", source: "core" });
+  const owned = savePhrase(1, { phrase: "an owned phrase", meaning: "m", source: "core" }).entry;
+  savePhraseUses(1, "s1", "task", [{ phraseId: owned.id, sentence: "An owned phrase.", correct: true }], yesterday);
+  savePhraseUses(1, "s2", "task", [{ phraseId: owned.id, sentence: "An owned phrase again.", correct: true }]);
+  const core = savePhrase(1, { phrase: "on the grounds that", meaning: "because", example: "He left on the grounds that it was late.", source: "core" }).entry;
+  const topic = savePhrase(1, { phrase: "foster a sense of belonging", meaning: "help people feel part of a group", source: "topic", topic: "Schools" }).entry;
+
+  const page = await get("/api/learn");
+  const ids = page.round.map((w) => w.id);
+  assert.deepStrictEqual(ids.slice(0, 3), ["bank-" + upgrade.id, "bank-" + core.id, "bank-" + topic.id], "oldest saved first");
+  for (const word of page.round) assert.ok(!/skill chip|not only|owned phrase/.test(word.c1), word.c1);
+  const [, coreWord, topicWord] = page.round;
+  assert.deepStrictEqual([coreWord.source, coreWord.sourceLine, coreWord.exercise], ["bank", "From your Word bank", "see"]);
+  assert.deepStrictEqual([topicWord.exercise, topicWord.example, topicWord.weakSentence, topicWord.gap, topicWord.weakMark], ["recall", "", "", null, null]);
+  assert.deepStrictEqual(page.path, { practising: 0, learned: 0, owned: 1 }, "the owned phrase is on the last step of the path");
+  // an owned phrase is still a valid word (it is mine), it just is not planned
+  assert.strictEqual((await post("/api/learn/answer", { wordId: "bank-" + owned.id, game: "recall", answer: "an owned phrase" })).status, 200);
+});
+
+test("answering a bank word is saved and counts, with the usual checks", async () => {
+  const id = "bank-" + upgrade.id;
+  saveAnswer(1, id, "gap", true, yesterday); // typed right on one earlier day
+  const wrong = await (await post("/api/learn/answer", { wordId: id, game: "recall", answer: "using" })).json();
+  assert.strictEqual(wrong.correct, false);
+  assert.strictEqual(wrong.answer, "adopting");
+  assert.strictEqual(wrong.status, "learning");
+  assert.deepStrictEqual(getAnswers(1)[id].map((a) => [a.game, a.correct]), [["gap", true], ["recall", false]], "the answer is saved");
+  // the other games are checked by the same rules (practice: true = checked, not saved)
+  const check = async (game, answer) => (await (await post("/api/learn/answer", { wordId: id, game, answer, practice: true })).json()).correct;
+  assert.strictEqual(await check("gap", "Adopting"), true);
+  assert.strictEqual(await check("rewrite", "Many cities are adopting electric buses."), true);
+  assert.strictEqual(await check("rewrite", "Many cities are using electric buses."), false);
+  assert.strictEqual(getAnswers(1)[id].length, 2, "nothing more was saved");
+
+  const page = await get("/api/learn");
+  const mine = page.words.find((w) => w.id === id);
+  assert.deepStrictEqual([mine.c1, mine.weak, mine.status, mine.source, mine.correctDays], ["adopting", "using", "learning", "writing", 1]);
+  assert.strictEqual(page.path.practising, 1);
+  const again = page.round.find((w) => w.id === id);
+  assert.ok(again && again.kind === "again", "a word I am learning is in the round again");
+  assert.strictEqual(page.round[0].id, id, "and it comes before the new words");
+  assert.strictEqual(again.exercise, "recall", "it was typed right once, so no more easy gap");
+});
+
+test("an unknown or foreign bank id is refused", async () => {
+  assert.strictEqual((await post("/api/learn/answer", { wordId: "bank-99999", game: "recall", answer: "x" })).status, 400);
+  assert.strictEqual((await post("/api/learn/answer", { wordId: "bank-abc", game: "recall", answer: "x" })).status, 400);
+  const skill = db.prepare("SELECT id FROM word_bank WHERE phrase = 'a skill chip'").get();
+  assert.strictEqual((await post("/api/learn/answer", { wordId: "bank-" + skill.id, game: "recall", answer: "a skill chip" })).status, 400, "not a trainable phrase");
+});
+
+test("a bank word that becomes learned is not saved into the bank a second time", async () => {
+  const id = "bank-" + upgrade.id;
+  const data = await (await post("/api/learn/answer", { wordId: id, game: "recall", answer: "adopting" })).json();
+  assert.strictEqual(data.status, "learned");
+  assert.strictEqual(data.justLearned, true);
+  const rows = getBank(1).filter((e) => e.phrase.toLowerCase() === "adopting");
+  assert.strictEqual(rows.length, 1, "no duplicate row");
+  assert.strictEqual(rows[0].source, "upgrade", "its source is not changed to learn");
+  const page = await get("/api/learn");
+  assert.deepStrictEqual([page.path.practising, page.path.learned], [0, 1]);
+  assert.ok(!page.round.some((w) => w.id === id), "a learned word waits for its review");
+});
+
+test("a list word that is also a saved phrase is not in the round twice", async () => {
+  savePhrase(1, { phrase: upgradeWords.items[1].c1, meaning: "m", source: "core" });
+  const page = await get("/api/learn");
+  const c1s = page.round.map((w) => w.c1.toLowerCase());
+  assert.strictEqual(new Set(c1s).size, c1s.length);
+});

@@ -77,7 +77,7 @@ async function judgeOwnSentence(askModel, { item, text, level, userId, wordId })
   const user =
     "<word>" + item.c1 + "</word>\n" +
     "<meaning>" + item.meaning + "</meaning>\n" +
-    "<example>" + item.example + "</example>\n" +
+    (item.example ? "<example>" + item.example + "</example>\n" : "") + // a Word bank word may have no example
     "<sentence>\n" + String(text).trim() + "\n</sentence>";
   const system = SENTENCE_SYSTEM + "\n\n" + languageRules(level);
   const answer = await askModel({ system, user, schema: SENTENCE_SCHEMA, purpose: "learn_sentence" });

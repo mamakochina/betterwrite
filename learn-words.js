@@ -13,7 +13,8 @@
 // - learning: I have answered, but not typed it right on enough different days.
 // - learned: I answered right in a game that counts (typed, see COUNTING_GAMES) on 2 different
 //   days. One lucky answer never counts.
-// A learned word comes back for a quick review after REVIEW_AFTER_DAYS, so it stays with me.
+// A learned word comes back for a review, after a longer wait each time (REVIEW_STEPS), so it
+// stays with me.
 // Only learned words get the blue underline in my writing and go into my word bank.
 const { dayOf } = require("./ladder");
 const { findPhrase, phraseSpans } = require("./word-bank");
@@ -21,7 +22,9 @@ const { findWeakWords } = require("./public/upgrade-hints");
 
 const LEARNED_DAYS = 2; // right answers (in a game that counts) on this many different days make a word learned
 const ROUND_SIZE = 5; // words in one round
-const REVIEW_AFTER_DAYS = 7; // a learned word is due for a review this many days after its last answer
+// A learned word is due for a review this many days after its last typed answer. The wait grows
+// with the days I typed it right: 2 days (just learned) -> 3, 3 days -> 7, 4 or more -> 21.
+const REVIEW_STEPS = [3, 7, 21];
 const MAX_REVIEWS_PER_ROUND = 2; // so new words keep coming
 const REWRITE_MIN_SHARE = 0.6; // a rewrite has at least this share of the words of the weak sentence
 const OWN_MIN_WORDS = 6; // my own sentence has at least this many words
@@ -83,33 +86,70 @@ function daysBetween(from, to) {
   return toUtc(to) - toUtc(from);
 }
 
+// How many days a learned word waits for its next review: it grows each time I get it right.
+function reviewWait(correctDays) {
+  const step = Math.max(0, Math.min(correctDays - LEARNED_DAYS, REVIEW_STEPS.length - 1));
+  return REVIEW_STEPS[step];
+}
+
 // Is a learned word due for a review? Yes when my last answer in a game that counts was
-// REVIEW_AFTER_DAYS or more days ago, or was wrong on an earlier day (I forgot it, so it comes
+// reviewWait() or more days ago, or was wrong on an earlier day (I forgot it, so it comes
 // back tomorrow). A word that is not learned is never "due": it is still being learned.
 function dueForReview(answers, today = new Date()) {
-  if (wordStatus(answers).status !== "learned") return false;
+  const { status, correctDays } = wordStatus(answers);
+  if (status !== "learned") return false;
   const counting = answers.filter((a) => COUNTING_GAMES.includes(a.game));
   const last = counting.reduce((latest, a) => (!latest || a.date > latest.date ? a : latest), null);
   if (!last) return false;
   const days = daysBetween(last.date, today);
-  return days >= REVIEW_AFTER_DAYS || (!last.correct && days >= 1);
+  return days >= reviewWait(correctDays) || (!last.correct && days >= 1);
 }
 
-// The words for today's round, at most ROUND_SIZE, each with why it is there:
+// Can the example sentence be turned into a gap exercise (it holds the C1 word)?
+function hasGap(item) {
+  return typeof item.example === "string" && item.example.trim() !== "" && gapOf(item).text.includes("___");
+}
+
+// Does the weak sentence hold one of the weak words (so "Rewrite the sentence" makes sense)?
+function hasWeakSentence(item) {
+  return typeof item.weakSentence === "string" && findWeakWords(item.weakSentence, [{ weak: item.weak, c1: item.c1 }]).length > 0;
+}
+
+// Which exercise the coach picks for a word in the round (code, so I do not have to choose).
+// row = { item, kind, correctDays }, kind as in planRound():
+//   "see"     a new word with a usable example: meet the card, then fill the gap,
+//   "gap"     a word I am learning that I have never typed right yet, with a usable example,
+//   "recall"  type the word from its meaning only: a new word with no example, or a word I am
+//             learning (it has been typed right before, or has no example),
+//   "rewrite" a word due for review, when it has a sentence of mine with a weak word in it,
+//   "own"     a word due for review otherwise: write my own sentence (the small model checks it).
+function exerciseFor(row) {
+  const { item, kind } = row;
+  if (kind === "new") return hasGap(item) ? "see" : "recall";
+  if (kind === "again") return (row.correctDays || 0) === 0 && hasGap(item) ? "gap" : "recall";
+  return hasWeakSentence(item) ? "rewrite" : "own";
+}
+
+// The words for today's round, at most ROUND_SIZE, each with why it is there and which
+// exercise it gets ({ item, kind, exercise }):
 //   "again"  a word I am learning (I have not typed it right today),
 //   "review" a learned word that is due (at most MAX_REVIEWS_PER_ROUND), or, when nothing else
 //            is left, a learned word, the least recently answered first,
 //   "new"    a word I have never answered about.
 // Order: again, due reviews, new, again (already typed right today), the other learned words.
+// The order of `items` decides between words of the same kind: put my own Word bank words first
+// and they come before the list words.
 // answersById = { wordId: [{ game, correct, date }] }.
 function planRound(items, answersById, today = new Date()) {
   const todayKey = dayOf(today);
   const rows = items.map((item) => {
     const answers = answersById[item.id] || [];
     const last = answers.reduce((latest, a) => (a.date > latest ? a.date : latest), "");
+    const { status, correctDays } = wordStatus(answers);
     return {
       item,
-      status: wordStatus(answers).status,
+      status,
+      correctDays,
       doneToday: answers.some((a) => a.correct && COUNTING_GAMES.includes(a.game) && dayOf(a.date) === todayKey),
       due: dueForReview(answers, today),
       last,
@@ -122,13 +162,13 @@ function planRound(items, answersById, today = new Date()) {
   const learningDone = rows.filter((r) => r.status === "learning" && r.doneToday);
   const learnedRest = rows.filter((r) => r.status === "learned" && !due.slice(0, MAX_REVIEWS_PER_ROUND).includes(r)).sort(byOldest);
   const plan = [
-    ...learningOpen.map((r) => ({ item: r.item, kind: "again" })),
-    ...due.slice(0, MAX_REVIEWS_PER_ROUND).map((r) => ({ item: r.item, kind: "review" })),
-    ...fresh.map((r) => ({ item: r.item, kind: "new" })),
-    ...learningDone.map((r) => ({ item: r.item, kind: "again" })),
-    ...learnedRest.map((r) => ({ item: r.item, kind: "review" })),
+    ...learningOpen.map((r) => ({ row: r, kind: "again" })),
+    ...due.slice(0, MAX_REVIEWS_PER_ROUND).map((r) => ({ row: r, kind: "review" })),
+    ...fresh.map((r) => ({ row: r, kind: "new" })),
+    ...learningDone.map((r) => ({ row: r, kind: "again" })),
+    ...learnedRest.map((r) => ({ row: r, kind: "review" })),
   ];
-  return plan.slice(0, ROUND_SIZE);
+  return plan.slice(0, ROUND_SIZE).map(({ row, kind }) => ({ item: row.item, kind, exercise: exerciseFor({ item: row.item, kind, correctDays: row.correctDays }) }));
 }
 
 // Only the words of today's round (see planRound for the order).
@@ -143,6 +183,7 @@ function wordCount(text) {
 // "Rewrite the sentence": the whole sentence again, with the C1 word in it (-s, -ed, -ing are
 // fine) and the weak word gone. It must not be much shorter than the weak sentence.
 function rewriteIsRight(item, text) {
+  if (wordCount(item.weakSentence || "") === 0) return false; // no sentence to rewrite
   const needed = Math.ceil(wordCount(item.weakSentence) * REWRITE_MIN_SHARE);
   const weakLeft = findWeakWords(text, [{ weak: item.weak, c1: item.c1 }]).length;
   return wordCount(text) >= needed && findPhrase(item.c1, text) !== null && weakLeft === 0;
@@ -162,6 +203,7 @@ function ownIsRight(item, text) {
 // the example's order, or when the C1 word keeps the same word before it and the same word
 // after it as in the example.
 function buildIsRight(item, answer) {
+  if (!item.example) return false; // a Word bank word may have no example sentence
   if (sameText(answer, item.example)) return true;
   const tokens = (s) => String(s).toLowerCase().replace(/[‘’]/g, "'").match(/[a-z0-9]+(?:['-][a-z0-9]+)*/g) || [];
   const spans = phraseSpans(item.c1, item.example);
@@ -200,7 +242,7 @@ function checkAnswer(item, game, answer) {
 function gapOf(item) {
   const words = item.c1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
   const regex = new RegExp("(^|[^A-Za-z])" + words + "(?![A-Za-z])", "i");
-  const text = item.example.replace(regex, (match, before) => before + "___");
+  const text = String(item.example || "").replace(regex, (match, before) => before + "___");
   return { text, firstLetter: item.c1[0].toLowerCase() };
 }
 
@@ -215,7 +257,7 @@ function learnedUpgrades(items, answersById) {
 module.exports = {
   LEARNED_DAYS,
   ROUND_SIZE,
-  REVIEW_AFTER_DAYS,
+  REVIEW_STEPS,
   MAX_REVIEWS_PER_ROUND,
   OWN_MIN_WORDS,
   OWN_MAX_WORDS,
@@ -227,6 +269,7 @@ module.exports = {
   sameText,
   wordStatus,
   dueForReview,
+  exerciseFor,
   planRound,
   pickRound,
   checkAnswer,

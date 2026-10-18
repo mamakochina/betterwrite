@@ -108,3 +108,10 @@ test("the prompt asks for short lines and never to mention the example", async (
   assert.ok(calls[0].system.includes("never mention it"));
   assert.ok(calls[0].system.includes("no other word to replace"));
 });
+
+test("a Word bank word with no example sends no empty example tag", async () => {
+  const { askModel, calls } = fake({ verdict: "correct", reason: "Good.", how_to_fix: "" });
+  await judgeOwnSentence(askModel, { item: { ...item, example: "" }, text });
+  assert.ok(!calls[0].user.includes("<example>"));
+  assert.ok(calls[0].user.includes("<meaning>"));
+});
