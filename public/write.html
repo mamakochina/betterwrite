@@ -103,7 +103,7 @@
           <p id="word-count">0 words</p>
           <!-- Under 150 words: how long a developed C1 paragraph is (plan-check.js). -->
           <p class="length-note" id="length-note"></p>
-          <p class="wait-note" id="wait-note" role="status"></p>
+          <p class="wait-note sr-only" id="wait-note" role="status"></p>
         </div>
         <div class="btns">
           <!-- A quiet link: a quick look before the real check, so it never competes with it. -->
@@ -112,6 +112,8 @@
         </div>
       </div>
       <p class="budget-reason" id="budget-reason" hidden></p>
+      <!-- While a check runs: the step it is on and a bar that fills (wait-bar.js). -->
+      <div class="wait" id="wait" hidden></div>
       <!-- A hint ("Write something first.") or a failed check, in a soft panel at the foot of the card. -->
       <p id="message" role="status"></p>
     </div>
@@ -260,6 +262,7 @@
   <script src="guided-fix.js"></script>
   <script src="word-chips.js"></script>
   <script src="budget-banner.js"></script>
+  <script src="wait-bar.js"></script>
   <script src="before-write.js"></script>
   <script src="script.js"></script>
   <script src="plan-check.js"></script>

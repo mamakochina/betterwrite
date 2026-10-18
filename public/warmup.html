@@ -50,11 +50,14 @@
     <form id="warmup-form" hidden>
       <div id="items"></div>
       <button type="submit" id="submit">Check my answers</button>
-      <p id="wait-note" class="wait-note" role="status"></p>
+      <p id="wait-note" class="wait-note sr-only" role="status"></p>
+      <!-- While the check runs (wait-bar.js). -->
+      <div class="wait" id="wait" hidden></div>
     </form>
   </main>
 
   <script src="ledger-order.js"></script>
+  <script src="wait-bar.js"></script>
   <script src="warmup.js"></script>
 </body>
 </html>

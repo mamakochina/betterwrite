@@ -374,14 +374,18 @@ test("while the check runs, the button says so and the wait line shows; then the
 
   await expect(page.locator("#submit")).toHaveText("Checking your writing…");
   await expect(page.locator("#submit")).toBeDisabled();
-  await expect(page.locator("#wait-note")).toHaveText("This can take up to a minute.");
+  // A bar with the step it is on, in the writing card; a screen reader hears one line.
+  await expect(page.locator(".composer #wait")).toBeVisible();
+  await expect(page.locator("#wait-step")).toHaveText("Reading your writing");
+  await expect(page.locator("#wait-time")).toHaveText("Usually 30 to 60 seconds");
+  await expect(page.locator("#wait-note")).toHaveText("Checking your writing. This can take up to a minute.");
   await expect(page.locator("#wait-note")).toHaveAttribute("role", "status");
-  await expect(page.locator(".composer-foot #wait-note")).toBeVisible(); // in the card's foot, by the word count
 
   answer();
   await expect(page.locator("#band")).toHaveText("solid B2");
   await expect(page.locator("#submit")).toHaveText("Check my writing");
   await expect(page.locator("#submit")).toBeEnabled();
+  await expect(page.locator("#wait")).toBeHidden();
   await expect(page.locator("#wait-note")).toBeEmpty();
   // Wide screens: the band in the side panel has the keyboard. Stacked layouts: the strip above the paper.
   const stacked = (page.viewportSize()?.width ?? 1280) < 1200;
@@ -414,6 +418,7 @@ test("a failed check: one calm panel that is read out, says what to do and that 
   await expect(page.locator(".composer #message")).toBeVisible(); // a panel at the foot of the writing card
   await expect(page.locator("#essay")).toHaveValue("Working from home has changed how teams talk.");
   await expect(page.locator("#submit")).toHaveText("Check my writing");
+  await expect(page.locator("#wait")).toBeHidden();
   await expect(page.locator("#wait-note")).toBeEmpty();
   expect(errors.join(" ")).toContain("ANTHROPIC_API_KEY"); // the set-up detail is in the console
 

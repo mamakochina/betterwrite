@@ -1386,42 +1386,22 @@ function showWriting() {
   scheduleUpgrades();
 }
 
-// ---- The wait while a check runs ----
-// The AI takes 20 to 30 seconds and we cannot know how far it is, so the bar is honest about it:
-// it fills fast at first, slows down, and never reaches the end until the answer arrives.
-// The steps are what the check really does, in order; they only change the label.
-const WAIT_STEPS = [
-  { from: 0, text: "Reading your " },
-  { from: 6, text: "Comparing it with the skill" },
-  { from: 13, text: "Choosing what to fix" },
-  { from: 21, text: "Writing your C1 version" },
-  { from: 32, text: "Nearly there" },
-];
-let waitTimer = null;
-
-function startWait() {
-  const started = Date.now();
-  const box = el("wait");
-  box.hidden = false;
-  el("announce").textContent = "Checking your " + piece() + ". This usually takes 20 to 30 seconds.";
-  const tick = () => {
-    const seconds = (Date.now() - started) / 1000;
-    const step = WAIT_STEPS.filter((s) => seconds >= s.from).pop();
-    el("wait-step").textContent = step.from === 0 ? step.text + piece() : step.text;
-    // 0% to 92%: quick start, slow end (about 60% at 12 s, 85% at 30 s).
-    el("wait-fill").style.transform = "scaleX(" + (0.92 * (1 - Math.exp(-seconds / 13))).toFixed(3) + ")";
-    el("wait-time").textContent = seconds < 40 ? "About 20 to 30 seconds" : "Taking a little longer than usual";
-  };
-  tick();
-  waitTimer = setInterval(tick, 250);
-}
-
-function stopWait() {
-  clearInterval(waitTimer);
-  waitTimer = null;
-  el("wait").hidden = true;
-  el("wait-fill").style.transform = "scaleX(0)";
-}
+// ---- The wait while a check runs (the bar itself is in wait-bar.js) ----
+const waitBar = makeWaitBar(el("wait"), {
+  steps: () => [
+    { from: 0, text: "Reading your " + piece() },
+    { from: 6, text: "Comparing it with the skill" },
+    { from: 13, text: "Choosing what to fix" },
+    { from: 21, text: "Writing your C1 version" },
+    { from: 32, text: "Nearly there" },
+  ],
+  hint: "About 20 to 30 seconds",
+  speed: 13,
+  announce: el("announce"),
+  announceText: () => "Checking your " + piece() + ". This usually takes 20 to 30 seconds.",
+});
+const startWait = () => waitBar.start();
+const stopWait = () => waitBar.stop();
 
 el("check").addEventListener("click", async () => {
   const checkButton = el("check");

@@ -29,6 +29,21 @@ const submitButton = document.getElementById("submit");
 const SUBMIT_LABEL = submitButton.textContent; // "Check my writing": back on the button after a check
 const messageText = document.getElementById("message");
 const waitNote = document.getElementById("wait-note");
+// While the strong model reads the text: the step it is on and a bar that fills (wait-bar.js).
+const waitBar = makeWaitBar(document.getElementById("wait"), {
+  steps: [
+    { from: 0, text: "Reading your writing" },
+    { from: 8, text: "Judging it against C1" },
+    { from: 20, text: "Finding what to fix" },
+    { from: 35, text: "Writing your notes" },
+    { from: 50, text: "Nearly there" },
+  ],
+  hint: "Usually 30 to 60 seconds",
+  slowAfter: 70,
+  speed: 25,
+  announce: waitNote,
+  announceText: "Checking your writing. This can take up to a minute.",
+});
 let messageIsError = false;
 
 // Shows a message in the soft panel at the foot of the writing card ("" hides it).
@@ -564,13 +579,13 @@ submitButton.addEventListener("click", async function () {
   }
 
   // Turn the button off while we wait, so one click can't cost money twice. The button
-  // itself says what is happening, and the wait line under the word count says how long.
+  // itself says what is happening, and the bar under the writing shows the steps.
   submitButton.disabled = true;
   submitButton.textContent = "Checking your writing…";
   resultBox.hidden = true;
   document.getElementById("band-strip").hidden = true;
   showMessage("");
-  waitNote.textContent = "This can take up to a minute.";
+  waitBar.start();
 
   let response = null;
   let data = {};
@@ -587,7 +602,7 @@ submitButton.addEventListener("click", async function () {
     console.error("Free write check: no answer from the server. Is it running (npm start)?", error);
   }
 
-  waitNote.textContent = "";
+  waitBar.stop();
   submitButton.textContent = SUBMIT_LABEL;
   submitButton.disabled = budgetWatch.paused;
 

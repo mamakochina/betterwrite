@@ -7,6 +7,19 @@ const nothing = document.getElementById("nothing");
 const message = document.getElementById("message");
 const submitButton = document.getElementById("submit");
 const waitNote = document.getElementById("wait-note");
+// The check is quick: a short bar with a few steps (wait-bar.js).
+const waitBar = makeWaitBar(document.getElementById("wait"), {
+  steps: [
+    { from: 0, text: "Reading your answers" },
+    { from: 4, text: "Checking each sentence" },
+    { from: 9, text: "Nearly there" },
+  ],
+  hint: "A few seconds",
+  slowAfter: 15,
+  speed: 4,
+  announce: waitNote,
+  announceText: "Checking your answers. This usually takes a few seconds.",
+});
 
 const SUBMIT_LABEL = submitButton.textContent;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -126,11 +139,12 @@ async function loadWarmup() {
   }
 }
 
-// While the check runs: the button says so, and a line under it says how long it takes.
+// While the check runs: the button says so, and a bar under it shows the steps.
 function setChecking(on) {
   submitButton.disabled = on;
   submitButton.textContent = on ? "Checking…" : SUBMIT_LABEL;
-  waitNote.textContent = on ? "This usually takes a few seconds." : "";
+  if (on) waitBar.start();
+  else waitBar.stop();
 }
 
 form.addEventListener("submit", async (event) => {

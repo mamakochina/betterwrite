@@ -2037,6 +2037,7 @@ input[type="radio"] {
 /* The button, and the wait line under it while the check runs. */
 .pg-warmup .wait-note:empty { display: none; }
 .pg-warmup .wait-note { margin: 10px 0 0; }
+.pg-warmup .wait { margin: 14px 0 0; }
 @media (max-width: 560px) {
   .pg-warmup #submit { width: 100%; }
   .pg-warmup .pattern { padding: var(--s-4); }

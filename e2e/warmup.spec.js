@@ -51,6 +51,34 @@ test("shows the sentences, sends my fixes, shows the verdicts", async ({ page })
   await expectNoSideScroll(page);
 });
 
+test("while the answers are checked, a short bar shows the step, and it goes away after", async ({ page }) => {
+  await page.route("**/api/warmup", (route) => route.fulfill({ json: WARMUP }));
+  let answer;
+  const answered = new Promise((resolve) => (answer = resolve));
+  await page.route("**/api/warmup/answers", async (route) => {
+    await answered; // hold the check until the bar has been seen
+    route.fulfill({
+      json: {
+        results: [
+          { pattern: "discuss_about", correct: true, note: "Good." },
+          { pattern: "missing_article", correct: true, note: "Good." },
+        ],
+        nextDue: "2026-10-14T12:00:00.000Z",
+      },
+    });
+  });
+  await page.goto("/warmup.html");
+  await page.locator("#answer-0").fill("The club will discuss the trip.");
+  await page.locator("#submit").click();
+  await expect(page.locator("#wait")).toBeVisible();
+  await expect(page.locator("#wait-step")).toHaveText("Reading your answers");
+  await expect(page.locator("#wait-note")).toHaveText("Checking your answers. This usually takes a few seconds.");
+  answer();
+  await expect(page.locator("#message")).toContainText("2 of 2 correct");
+  await expect(page.locator("#wait")).toBeHidden();
+  await expect(page.locator("#wait-note")).toBeEmpty();
+});
+
 test("an empty answer is not sent", async ({ page }) => {
   await page.route("**/api/warmup", (route) => route.fulfill({ json: WARMUP }));
   let called = false;
