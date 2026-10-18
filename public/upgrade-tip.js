@@ -1,9 +1,9 @@
-// The blue underline on a weak word (like "big") when I have already learned a stronger C1
-// word for it in Learn words. Used by Free write (script.js) and Today (today.js).
+// The blue underline on a weak word (like "big") when I have started a stronger C1 word for it
+// in Learn words (practising or learned). Used by Free write (script.js) and Today (today.js).
 // The words to look for come from GET /api/learn/learned; the matching is findWeakWords() in
 // upgrade-hints.js (plain rules, no AI). Words are always added as text, never as HTML.
 
-// The learned words: [{ weak: [...], c1, meaning }]. An empty list when it cannot load.
+// The words I started: [{ weak: [...], c1, meaning, status }]. An empty list when it cannot load.
 async function loadLearnedUpgrades() {
   try {
     const response = await fetch("/api/learn/learned");
@@ -23,6 +23,7 @@ function makeUpgradeMark(text, span) {
   mark.dataset.start = String(span.start);
   mark.dataset.end = String(span.end);
   mark.dataset.suggest = span.suggestions.join(" / ");
+  mark.dataset.learning = (span.learning || []).join(" / ");
   return mark;
 }
 
@@ -55,11 +56,20 @@ function setupUpgradeTip(box, layer) {
 
   function show(mark, rect) {
     tip.replaceChildren();
-    const words = mark.dataset.suggest;
-    tip.append(words.includes(" / ") ? "Stronger words you learned: " : "Stronger word you learned: ");
-    const strong = document.createElement("strong");
-    strong.textContent = words;
-    tip.append(strong);
+    // Words I have learned and words I am still learning get their own line.
+    const learning = mark.dataset.learning ? mark.dataset.learning.split(" / ") : [];
+    const learned = mark.dataset.suggest.split(" / ").filter((word) => !learning.includes(word));
+    const lines = [
+      [learned, "you learned"],
+      [learning, "you are learning"],
+    ].filter(([words]) => words.length > 0);
+    lines.forEach(([words, how], index) => {
+      if (index > 0) tip.append(document.createElement("br"));
+      tip.append(words.length > 1 ? "Stronger words " + how + ": " : "Stronger word " + how + ": ");
+      const strong = document.createElement("strong");
+      strong.textContent = words.join(" / ");
+      tip.append(strong);
+    });
     tip.hidden = false;
     const width = tip.offsetWidth;
     const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));

@@ -14,12 +14,14 @@ const {
   GAMES,
   COUNTING_GAMES,
   wordStatus,
+  journeyOf,
+  learnedAt,
   dueForReview,
   planRound,
   pickRound,
   checkAnswer,
   gapOf,
-  learnedUpgrades,
+  startedUpgrades,
   sameText,
 } = require("../learn-words");
 const { findWeakWords } = require("../public/upgrade-hints");
@@ -119,15 +121,20 @@ test("the gap sentence hides the C1 word, also a phrase, also at the start", () 
   assert.strictEqual(gapOf({ c1: "numerous", example: "Numerous studies agree." }).text, "___ studies agree.");
 });
 
-test("only learned words go to the writing boxes", () => {
-  const answers = { w1: [right(1), right(2)], w2: [right(1)] };
-  assert.deepStrictEqual(learnedUpgrades(ITEMS, answers), [{ id: "w1", weak: ["weak1"], c1: "strong1", meaning: "meaning 1" }]);
+test("every word I have started goes to the writing boxes, with its status; a new word does not", () => {
+  const answers = { w1: [right(1), right(2)], w2: [right(1)], w3: [wrong(1)] };
+  assert.deepStrictEqual(
+    startedUpgrades(ITEMS, answers).map((u) => [u.id, u.status]),
+    [["w1", "learned"], ["w2", "practising"], ["w3", "practising"]],
+    "w4 to w7 were never answered: no underline"
+  );
+  assert.deepStrictEqual(startedUpgrades(ITEMS, answers)[0], { id: "w1", weak: ["weak1"], c1: "strong1", meaning: "meaning 1", status: "learned" });
 });
 
-test("a learned word with underline false is learned but not underlined", () => {
+test("a started word with underline false is not underlined", () => {
   const items = [{ ...ITEMS[0], underline: false }, ITEMS[1]];
-  const answers = { w1: [right(1), right(2)], w2: [right(1), right(2)] };
-  assert.deepStrictEqual(learnedUpgrades(items, answers).map((u) => u.id), ["w2"]);
+  const answers = { w1: [right(1), right(2)], w2: [right(1)] };
+  assert.deepStrictEqual(startedUpgrades(items, answers).map((u) => u.id), ["w2"]);
   assert.strictEqual(wordStatus(answers.w1).status, "learned");
 });
 
@@ -169,4 +176,32 @@ test("a weak word inside another word is not found", () => {
 test("nothing learned, or no text, finds nothing", () => {
   assert.deepStrictEqual(findWeakWords("A big plan.", []), []);
   assert.deepStrictEqual(findWeakWords("", LEARNED), []);
+});
+
+test("journeyOf: new, practising, learned, owned in one line", () => {
+  assert.strictEqual(journeyOf("new", false), "new");
+  assert.strictEqual(journeyOf("learning", false), "practising");
+  assert.strictEqual(journeyOf("learned", false), "learned");
+  assert.strictEqual(journeyOf("learned", true), "owned");
+  assert.strictEqual(journeyOf("learning", true), "owned", "used in my writing on 2 days: owned, even if Learn is not done");
+});
+
+test("learnedAt: the date of the right typed answer on the second different day", () => {
+  assert.strictEqual(learnedAt([]), null);
+  assert.strictEqual(learnedAt([right(1), right(1)]), null, "two answers on one day: not learned");
+  assert.strictEqual(learnedAt([right(1, "pick"), right(2, "pick")]), null, "choosing games do not count");
+  assert.strictEqual(learnedAt([right(3), right(1), wrong(2), right(5)]), day(3), "the second day in time order, not list order");
+});
+
+test("findWeakWords: a word I am still practising is listed in `learning`, so the tip can say so", () => {
+  const upgrades = [
+    { weak: ["big"], c1: "substantial", status: "learned" },
+    { weak: ["big"], c1: "considerable", status: "practising" },
+    { weak: ["good"], c1: "beneficial", status: "practising" },
+  ];
+  const [big, good] = findWeakWords("A big plan is good.", upgrades);
+  assert.deepStrictEqual(big.suggestions, ["substantial", "considerable"]);
+  assert.deepStrictEqual(big.learning, ["considerable"]);
+  assert.deepStrictEqual(good.learning, ["beneficial"]);
+  assert.deepStrictEqual(findWeakWords("A big plan.", [{ weak: ["big"], c1: "substantial" }])[0].learning, []);
 });

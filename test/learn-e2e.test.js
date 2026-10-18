@@ -7,7 +7,7 @@ const { server, ai } = require("../server");
 const { loadCurriculum } = require("../curriculum");
 const { saveAnswer, getAnswers } = require("../learn-store");
 const { getBank, savePhrase } = require("../word-bank-store");
-const { pickTryToUse } = require("../word-bank");
+const { pickTryToUse, findPhraseUses } = require("../word-bank");
 const db = require("../db");
 
 const { upgradeWords, coreWords } = loadCurriculum();
@@ -59,14 +59,19 @@ test("a wrong answer is saved and the word is learning, not learned", async () =
   assert.strictEqual(data.answer, FIRST.c1);
   assert.strictEqual(data.status, "learning");
   assert.strictEqual(data.justLearned, false);
-  assert.deepStrictEqual((await get("/api/learn/learned")).upgrades, []);
+  // A started word (right or wrong) is underlined in my writing as one I am still learning.
+  const started = (await get("/api/learn/learned")).upgrades;
+  assert.deepStrictEqual(started.map((u) => [u.c1, u.status]), [[FIRST.c1, "practising"]]);
 });
 
 test("a word upgrade saved from a check is also found for the underline", async () => {
-  savePhrase(1, { phrase: "substantial", meaning: "large in amount", source: "upgrade", upgradeFrom: "a lot of" });
+  // (not "substantial": the wrong answer above has already put that list word in the bank, as a practising one)
+  savePhrase(1, { phrase: "considerable", meaning: "large in amount", source: "upgrade", upgradeFrom: "a lot of" });
   const learned = (await get("/api/learn/learned")).upgrades;
-  assert.deepStrictEqual(learned, [{ weak: ["a lot of"], c1: "substantial", meaning: "large in amount" }]);
-  db.prepare("DELETE FROM word_bank WHERE phrase = ?").run("substantial"); // the other tests share this database
+  // The word from the wrong answer above is there too (practising); the saved upgrade has no Learn status of its own.
+  assert.deepStrictEqual(learned.map((u) => [u.c1, u.status]), [[FIRST.c1, "practising"], ["considerable", "saved"]]);
+  assert.deepStrictEqual(learned[1].weak, ["a lot of"]);
+  db.prepare("DELETE FROM word_bank WHERE phrase = ?").run("considerable"); // the other tests share this database
 });
 
 test("right on 2 different days: learned, saved in the word bank, and found for the underline", async () => {
@@ -78,7 +83,7 @@ test("right on 2 different days: learned, saved in the word bank, and found for 
   assert.strictEqual(data.justLearned, true);
 
   const learned = (await get("/api/learn/learned")).upgrades;
-  assert.deepStrictEqual(learned.map((u) => u.c1), [FIRST.c1]);
+  assert.deepStrictEqual(learned.map((u) => [u.c1, u.status]), [[FIRST.c1, "learned"]]);
   assert.deepStrictEqual(learned[0].weak, FIRST.weak);
 
   const bank = getBank(1);
@@ -242,4 +247,94 @@ test("the round moves on: words answered right today wait behind new words", asy
   assert.ok(!page.round.some((w) => w.id === FIRST.id), "a learned word is not in the round while new words are left");
   assert.strictEqual(page.counts.learned, 2, "the first word and the own-sentence word are learned");
   assert.ok(page.words.some((w) => w.id === FIRST.id && w.status === "learned"));
+});
+
+// ---- A list word goes into the bank on its first saved answer, but is underlined only when learned ----
+const underlinable = upgradeWords.items.filter((i, index) => index >= 10 && i.underline !== false);
+const bankRow = (item) => getBank(1).find((e) => e.phrase === item.c1);
+
+test("a first saved answer puts the list word into the bank once; a second chance does not", async () => {
+  const [item, other] = underlinable;
+  // A second chance (practice: true) is checked but not saved, so it does not put the word in the bank.
+  await post("/api/learn/answer", { wordId: other.id, game: "recall", answer: other.c1, practice: true });
+  assert.strictEqual(bankRow(other), undefined);
+
+  const data = await (await post("/api/learn/answer", { wordId: item.id, game: "pick", answer: "nonsense" })).json();
+  assert.strictEqual(data.journey, "practising", "a wrong choosing answer: practising, not learned");
+  const row = bankRow(item);
+  assert.ok(row, "in the bank after the first answer, right or wrong");
+  assert.strictEqual(row.source, "learn");
+  assert.strictEqual(row.upgradeFrom, item.weak[0]);
+  assert.strictEqual(row.meaning, item.meaning);
+  assert.strictEqual(row.example, item.example);
+
+  await post("/api/learn/answer", { wordId: item.id, game: "pick", answer: item.c1 });
+  assert.strictEqual(getBank(1).filter((e) => e.phrase === item.c1).length, 1, "saved once");
+});
+
+test("a word I am practising is found in my writing, suggested, and gets the blue underline as 'practising'", async () => {
+  const [item] = underlinable;
+  const text = "Yesterday we talked about it and the " + item.c1 + " idea came up again.";
+  assert.ok(findPhraseUses(getBank(1), text).some((u) => u.phrase === item.c1), "Today and Free write detect it");
+  assert.ok(pickTryToUse(getBank(1).filter((e) => e.phrase === item.c1), coreWords, "c1-hedging").some((p) => p.phrase === item.c1), "Try to use suggests it for any skill");
+  const underline = (await get("/api/learn/learned")).upgrades;
+  assert.strictEqual(underline.find((u) => u.c1 === item.c1).status, "practising", "practising: underlined, tip says 'you are learning'");
+  const never = upgradeWords.items.find((i, index) => index >= 10 && !getAnswers(1)[i.id] && i.underline !== false);
+  assert.ok(!underline.some((u) => u.c1 === never.c1), "a word I never answered about is not underlined");
+});
+
+test("once it is learned the same word is underlined as 'learned'", async () => {
+  const [item] = underlinable;
+  const yesterday = new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString();
+  saveAnswer(1, item.id, "recall", true, yesterday); // the first right typed day
+  const data = await (await post("/api/learn/answer", { wordId: item.id, game: "recall", answer: item.c1 })).json();
+  assert.strictEqual(data.justLearned, true);
+  assert.strictEqual(data.journey, "learned");
+  assert.strictEqual((await get("/api/learn/learned")).upgrades.find((u) => u.c1 === item.c1).status, "learned", "learned: underlined, tip says 'you learned'");
+  assert.strictEqual(getBank(1).filter((e) => e.phrase === item.c1).length, 1, "still one row");
+});
+
+test("GET /api/learn tells where each word is: journey, learned date, and the three counts", async () => {
+  const [item] = underlinable;
+  const page = await get("/api/learn");
+  const mine = page.words.find((w) => w.id === item.id);
+  assert.strictEqual(mine.journey, "learned");
+  assert.ok(mine.learnedAt, "the date it became learned");
+  assert.ok(page.words.every((w) => ["practising", "learned", "owned"].includes(w.journey)));
+  assert.ok(page.path.learned >= 1 && page.path.practising >= 1);
+  assert.ok(page.round.every((w) => ["new", "practising", "learned", "owned"].includes(w.journey)));
+});
+
+test("a word whose phrase is Owned in the bank has the journey 'owned'", async () => {
+  const item = underlinable[1];
+  await post("/api/learn/answer", { wordId: item.id, game: "pick", answer: item.c1 }); // saved in the bank
+  const row = bankRow(item);
+  const { savePhraseUses } = require("../word-bank-store");
+  const dayAgo = new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString();
+  savePhraseUses(1, "owned-s1", "task", [{ phraseId: row.id, sentence: "a", correct: true }], dayAgo);
+  savePhraseUses(1, "owned-s2", "write", [{ phraseId: row.id, sentence: "b", correct: true }]);
+  const page = await get("/api/learn");
+  assert.strictEqual(page.words.find((w) => w.id === item.id).journey, "owned");
+  const answer = await (await post("/api/learn/answer", { wordId: item.id, game: "recall", answer: "nonsense" })).json();
+  assert.strictEqual(answer.journey, "owned", "the answer says where the word is: owned");
+});
+
+test("words practised before the bank took them are saved when the Learn page loads", async () => {
+  const item = underlinable[2];
+  saveAnswer(1, item.id, "pick", false); // an old answer: no bank row was made
+  assert.strictEqual(bankRow(item), undefined);
+  await get("/api/learn");
+  assert.ok(bankRow(item), "now in the bank");
+});
+
+test("the Word bank page says 'From Learn' and shows the Learn status of the word", async () => {
+  const [item] = underlinable;
+  const page = await get("/api/words");
+  const entry = page.mine.find((e) => e.phrase === item.c1);
+  assert.strictEqual(entry.from, "From Learn");
+  assert.deepStrictEqual(entry.learn, { journey: "learned", correctDays: 2 });
+  const owned = page.mine.find((e) => e.phrase === underlinable[1].c1);
+  assert.strictEqual(owned.learn.journey, "owned");
+  const never = page.mine.find((e) => e.source !== "learn");
+  if (never) assert.strictEqual(never.learn, null);
 });

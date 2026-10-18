@@ -8,10 +8,11 @@
 // No AI for the games, except "Write your own sentence": the small model judges if I used the word
 // well (learn-sentence.js, one tiny call, logged in ai_calls). The list is in vocab/upgrades-C1.json.
 // My own Word bank phrases come first in the round (learn-items.js turns them into Learn items,
-// ids "bank-<row id>"). A list word I have just learned (right on 2 different days) is also saved
-// in my word bank, so the task check and Free write can see whether I use it in my own writing.
+// ids "bank-<row id>"). A list word goes into my word bank (source "learn") on my first saved
+// answer about it, so Today's task check and Free write find it in my own writing and judge it,
+// and Today suggests it under "Try to use". Only a LEARNED word gets the blue underline.
 const { AnalysisError } = require("./analyze");
-const { wordStatus, planRound, exerciseFor, checkAnswer, gapOf, learnedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_STEPS, OWN_MIN_WORDS, OWN_MAX_WORDS } = require("./learn-words");
+const { wordStatus, journeyOf, learnedAt, planRound, exerciseFor, checkAnswer, gapOf, startedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_STEPS, OWN_MIN_WORDS, OWN_MAX_WORDS } = require("./learn-words");
 const { isTrainable, bankItem, ownSentenceOf } = require("./learn-items");
 const { findSmallThings } = require("./small-things");
 const { saveAnswer, getAnswers } = require("./learn-store");
@@ -71,7 +72,7 @@ function myWritingTexts() {
 // One word as the page needs it: the card, the gap sentence, the weak sentence with the weak
 // word marked, and the wrong options for the games. A Word bank word may have no example or
 // no weak sentence: then gap and weakMark are null.
-function wordView(item, answers) {
+function wordView(item, answers, owned) {
   const weak = findWeakWords(item.weakSentence, [{ weak: item.weak, c1: item.c1 }])[0];
   const own = findWeakWords(item.ownSentence || "", [{ weak: item.weak, c1: item.c1 }])[0];
   return {
@@ -88,8 +89,16 @@ function wordView(item, answers) {
     gap: item.example ? gapOf(item) : null,
     distractors: item.distractors,
     ...wordStatus(answers),
+    journey: journeyOf(wordStatus(answers).status, owned),
     ...sourceOf(item),
   };
+}
+
+// Puts a list word into my word bank (source "learn", its first weak word as upgradeFrom). Saving
+// twice is harmless: a phrase is saved once. Used on my first saved answer about the word, and on
+// the Learn page for words I practised before the bank took a word on its first answer.
+function saveListWord(item) {
+  return savePhrase(currentUserId(), { phrase: item.c1, meaning: item.meaning, example: item.example, source: "learn", upgradeFrom: item.weak[0] });
 }
 
 // The games in the order I play them, with their level, as the page draws them.
@@ -130,6 +139,8 @@ function page(content) {
       .map((e) => phraseKey(e.phrase))
   );
   const withAnswers = [...mine.map((m) => m.item), ...listItems].filter((item) => status(item).status !== "new");
+  for (const item of listItems) if (status(item).status !== "new") saveListWord(item);
+  const isOwned = (item) => ownedKeys.has(phraseKey(item.c1));
   const notOwned = withAnswers.filter((item) => !ownedKeys.has(phraseKey(item.c1)));
 
   return {
@@ -143,7 +154,7 @@ function page(content) {
     games: gamesView(),
     round: planRound([...bankItems, ...freshList], answers).map(({ item, kind }) => {
       const withOwn = { ...item, ownSentence: ownSentenceOf(item, texts) }; // a sentence of mine, for "mine"
-      const view = wordView(withOwn, answers[item.id]);
+      const view = wordView(withOwn, answers[item.id], isOwned(item));
       return { ...view, kind, exercise: exerciseFor({ item: withOwn, kind, correctDays: view.correctDays }) };
     }),
     counts: { total: listItems.length, learned: count("learned"), learning: count("learning"), new: count("new") },
@@ -158,12 +169,14 @@ function page(content) {
       c1: item.c1,
       meaning: item.meaning,
       ...status(item),
+      journey: journeyOf(status(item).status, isOwned(item)),
+      learnedAt: learnedAt(answers[item.id]),
       source: sourceOf(item).source,
     })),
   };
 }
 
-// POST /api/learn/answer -> { correct, answer, meaning, example, status, correctDays, justLearned, notes, practice,
+// POST /api/learn/answer -> { correct, answer, meaning, example, status, journey, correctDays, justLearned, notes, practice,
 //                              judged, reason, howToFix }
 // A second chance (practice: true) is checked like any answer but not saved, because I have
 // already seen the right answer: it only helps me remember, it never counts.
@@ -198,9 +211,8 @@ async function answer(body, content, ai) {
   if (!practice) saveAnswer(currentUserId(), item.id, body.game, correct);
   const after = wordStatus(getAnswers(currentUserId())[item.id]);
   const justLearned = before.status !== "learned" && after.status === "learned";
-  if (justLearned && !isBankItem(item)) { // a Word bank word is already in the bank
-    savePhrase(currentUserId(), { phrase: item.c1, meaning: item.meaning, example: item.example, source: "learn", upgradeFrom: item.weak[0] });
-  }
+  if (!practice && !isBankItem(item)) saveListWord(item); // on the first saved answer; a Word bank word is already there
+  const owned = getBank(currentUserId()).some((e) => phraseKey(e.phrase) === phraseKey(item.c1) && phraseStatus(e.uses) === "owned");
   const writesSentence = body.game === "rewrite" || body.game === "mine" || body.game === "own";
   const notes = writesSentence && typeof body.answer === "string" ? findSmallThings(body.answer).map((t) => t.howToFix) : [];
   return {
@@ -209,6 +221,7 @@ async function answer(body, content, ai) {
     meaning: item.meaning,
     example: item.example,
     status: after.status,
+    journey: journeyOf(after.status, owned),
     correctDays: after.correctDays,
     justLearned,
     notes,
@@ -220,10 +233,17 @@ async function answer(body, content, ai) {
 }
 
 // GET /api/learn/learned
+// Every word I have started in Learn (practising or learned, each with its status), plus the word
+// upgrades I saved from checks (with their Learn status when I have answered about them): all get
+// the blue underline. A word I have never answered about is not underlined.
 function learned(content) {
-  // The words learned in Learn, plus the word upgrades I saved from checks: both get the blue underline.
-  const fromLearn = learnedUpgrades(content.upgradeWords.items, getAnswers(currentUserId()));
-  const fromBank = savedUpgradeHints(getBank(currentUserId()), fromLearn.map((u) => u.c1));
+  const answers = getAnswers(currentUserId());
+  const fromLearn = startedUpgrades(content.upgradeWords.items, answers);
+  const statusOf = (entry) => {
+    const st = wordStatus(answers["bank-" + entry.id]).status;
+    return st === "new" ? "saved" : st === "learned" ? "learned" : "practising";
+  };
+  const fromBank = savedUpgradeHints(getBank(currentUserId()), fromLearn.map((u) => u.c1), statusOf);
   return { upgrades: [...fromLearn, ...fromBank] };
 }
 

@@ -41,6 +41,13 @@ const MINE = [
   },
 ];
 
+// A word saved from Learn: it says where it stands in the Learn games, in the same words as that page.
+const FROM_LEARN = {
+  id: 4, phrase: "substantial", meaning: "large in size, amount or importance", example: "The new park will bring substantial benefits.",
+  from: "From Learn", source: "learn", upgradeFrom: "big", status: "saved", correctDays: 0, uses: [],
+  learn: { journey: "practising", correctDays: 1 },
+};
+
 const BANK = { mine: MINE, counts: { saved: 1, tried: 1, owned: 1 }, core: CORE };
 
 async function setUp(page, bank = BANK) {
@@ -187,3 +194,15 @@ for (const scheme of ["light", "dark"]) {
     });
   });
 }
+
+test("a phrase from Learn says 'From Learn' and shows its Learn status", async ({ page }) => {
+  await setUp(page, { ...BANK, mine: [FROM_LEARN, ...MINE], counts: { saved: 2, tried: 1, owned: 1 } });
+  await page.goto("/words.html");
+  const row = page.locator(".bank-row", { hasText: "substantial" });
+  await row.locator("summary").click();
+  await expect(row.locator(".bank-from")).toHaveText("From Learn");
+  await expect(row.locator(".bank-learn")).toContainText("In Learn:");
+  await expect(row.locator(".bank-learn .jtag.practising")).toHaveText("Practising · right on 1 of 2 days");
+  // A phrase that was never in Learn has no such line.
+  await expect(page.locator(".bank-row", { hasText: "impulse buying" }).locator(".bank-learn")).toHaveCount(0);
+});

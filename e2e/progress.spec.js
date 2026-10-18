@@ -35,7 +35,23 @@ async function fakeToday(page, passed) {
   });
 }
 
-async function withData(page) {
+// What GET /api/learn sends that Progress uses: the three counts and the words I have answered about.
+const FAKE_LEARN = {
+  path: { practising: 3, learned: 2, owned: 1 },
+  words: [
+    { id: "up-substantial", c1: "substantial", meaning: "large in size, amount or importance", status: "learned", journey: "learned", correctDays: 2, learnedAt: "2026-10-16T10:00:00Z" },
+    { id: "up-crucial", c1: "crucial", meaning: "extremely important", status: "learned", journey: "owned", correctDays: 2, learnedAt: "2026-10-12T10:00:00Z" },
+    { id: "up-detrimental", c1: "detrimental", meaning: "causing harm", status: "learning", journey: "practising", correctDays: 1, learnedAt: null },
+    { id: "up-a", c1: "alpha", meaning: "first", status: "learned", journey: "learned", correctDays: 2, learnedAt: "2026-10-17T10:00:00Z" },
+    { id: "up-b", c1: "bravo", meaning: "second", status: "learned", journey: "learned", correctDays: 2, learnedAt: "2026-10-14T10:00:00Z" },
+    { id: "up-c", c1: "charlie", meaning: "third", status: "learned", journey: "learned", correctDays: 2, learnedAt: "2026-10-13T10:00:00Z" },
+    { id: "up-d", c1: "delta", meaning: "fourth", status: "learned", journey: "learned", correctDays: 2, learnedAt: "2026-10-01T10:00:00Z" },
+  ],
+};
+const NO_LEARN = { path: { practising: 0, learned: 0, owned: 0 }, words: [] };
+
+async function withData(page, learn = FAKE_LEARN) {
+  await page.route("**/api/learn", (route) => route.fulfill({ json: learn }));
   await page.route("**/api/progress", (route) => route.fulfill({ json: FAKE_PROGRESS }));
   await page.route("**/api/ledger", (route) => route.fulfill({ json: FAKE_LEDGER }));
   await fakeToday(page, 2);
@@ -44,6 +60,7 @@ async function withData(page) {
 // Nothing passed and no mistakes yet (other test files share the server's database, so the
 // answers are faked rather than trusted to be empty).
 async function withNothing(page) {
+  await page.route("**/api/learn", (route) => route.fulfill({ json: NO_LEARN }));
   await page.route("**/api/progress", (route) => route.fulfill({ json: { bands: [], levels: [], maxLevel: 17, patterns: { learning: 0, improving: 0, retired: 0, retiredPatterns: [] } } }));
   await page.route("**/api/ledger", (route) => route.fulfill({ json: [] }));
   await fakeToday(page, 0);
@@ -88,6 +105,7 @@ test("where you are: the ladder is done, so it says how many skills are passed",
 });
 
 test("where you are: no first pattern when everything is retired, and no counts without mistakes", async ({ page }) => {
+  await page.route("**/api/learn", (route) => route.fulfill({ json: NO_LEARN }));
   await page.route("**/api/progress", (route) => route.fulfill({ json: FAKE_PROGRESS }));
   await page.route("**/api/ledger", (route) => route.fulfill({ json: [] }));
   await fakeToday(page, 1);
@@ -108,6 +126,45 @@ test("where you are: empty state with one friendly line and Go to Today", async 
   await expect(page.locator("#where").getByRole("link", { name: "Go to Today" })).toBeVisible();
 });
 
+test("your words: the three counts, the newest learned words (at most 5), and Go to Learn", async ({ page }) => {
+  await withData(page);
+  await page.goto("/progress.html");
+  const card = page.locator("#your-words");
+  await expect(card).toBeVisible();
+  await expect(card.locator("h2")).toHaveText("Your words");
+  await expect(card.locator(".words-counts li")).toHaveText(["3Practising", "2Learned", "1Owned"]);
+  // Newest first; the practising word has no date and is not there; the oldest of 6 is left out.
+  const words = card.locator(".words-newest li");
+  await expect(words).toHaveCount(5);
+  await expect(words.locator("strong")).toHaveText(["alpha", "substantial", "bravo", "charlie", "crucial"]);
+  await expect(words.first().locator(".jtag.learned")).toHaveText("Learned");
+  await expect(words.last().locator(".jtag.owned")).toHaveText("Owned");
+  await expect(words.first()).toContainText("first");
+  await expect(words.first().locator(".words-date")).toHaveText("17 Oct");
+  await expect(card.getByRole("link", { name: "Go to Learn" })).toHaveAttribute("href", "learn.html");
+  await expect(page.locator("#words-empty")).toBeHidden();
+  await expectNoSideScroll(page);
+});
+
+test("your words: no word started yet is one calm line and Go to Learn", async ({ page }) => {
+  await withNothing(page);
+  await page.goto("/progress.html");
+  const card = page.locator("#your-words");
+  await expect(card).toBeVisible();
+  await expect(page.locator("#words-empty")).toHaveText("No word started yet. Today's practice in Learn takes about 5 minutes.");
+  await expect(page.locator("#words-body")).toBeHidden();
+  await expect(card.getByRole("link", { name: "Go to Learn" })).toBeVisible();
+});
+
+test("your words: if Learn cannot be loaded the card stays hidden and the rest of the page works", async ({ page }) => {
+  await withData(page);
+  await page.route("**/api/learn", (route) => route.fulfill({ status: 500, json: { error: "boom" } }));
+  await page.goto("/progress.html");
+  await expect(page.locator("#where")).toBeVisible();
+  await expect(page.locator("#bands li")).toHaveCount(1);
+  await expect(page.locator("#your-words")).toBeHidden();
+});
+
 test.describe("phone width", () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
@@ -122,6 +179,18 @@ test.describe("phone width", () => {
     const button = await page.locator("#where .btn").boundingBox();
     const card = await page.locator("#where").boundingBox();
     expect(button.width).toBeGreaterThan(card.width * 0.8); // full width under 560px
+    await expectNoSideScroll(page);
+  });
+
+  test("your words fits at 360px: three tiles side by side and a full-width button", async ({ page }) => {
+    await withData(page);
+    await page.goto("/progress.html");
+    await expect(page.locator("#your-words .words-counts li")).toHaveCount(3);
+    const tops = await page.locator("#your-words .words-counts li").evaluateAll((items) => items.map((li) => Math.round(li.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    const button = await page.locator("#your-words .btn").boundingBox();
+    const card = await page.locator("#your-words").boundingBox();
+    expect(button.width).toBeGreaterThan(card.width * 0.8);
     await expectNoSideScroll(page);
   });
 });
@@ -144,6 +213,18 @@ for (const scheme of ["light", "dark"]) {
       await expect(page.locator("#where-first-link")).toHaveText("Articles (a, an, the)");
       await expect(page.locator("#bands li")).toHaveCount(1);
       await snap(page, testInfo, "progress-" + scheme);
+    });
+
+    test("your words card (review pictures at 375 and 1280)", async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== "desktop", "the size is set here");
+      await withData(page);
+      for (const [label, size] of [["phone", { width: 375, height: 812 }], ["desktop", { width: 1280, height: 800 }]]) {
+        await page.setViewportSize(size);
+        await page.goto("/progress.html");
+        await expect(page.locator("#your-words")).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        await page.locator("#your-words").screenshot({ path: "e2e-output/learn-status/7-progress-card-" + scheme + "-" + label + ".png", animations: "disabled" });
+      }
     });
 
     test("progress page, nothing yet", async ({ page }, testInfo) => {

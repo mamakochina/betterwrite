@@ -138,6 +138,51 @@ async function loadWhere(counts) {
   document.getElementById("where").hidden = false;
 }
 
+// ---- Your words: the Learn journey in three counts and the newest learned words ----
+// learn = /api/learn. path = { practising, learned, owned } (each word in one place only);
+// words = every word I have answered about, with its journey and the date it became learned.
+function showYourWords(learn) {
+  const path = learn.path || { practising: 0, learned: 0, owned: 0 };
+  const total = path.practising + path.learned + path.owned;
+  document.getElementById("words-empty").hidden = total > 0;
+  document.getElementById("words-body").hidden = total === 0;
+
+  const counts = document.getElementById("words-counts");
+  counts.textContent = "";
+  for (const [n, label, kind] of [[path.practising, "Practising", "practising"], [path.learned, "Learned", "learned"], [path.owned, "Owned", "owned"]]) {
+    const item = add(counts, "li", "", kind);
+    add(item, "strong", String(n));
+    add(item, "span", label);
+  }
+
+  // The newest learned words (a word that is Owned now was learned first, so it counts too), at most 5.
+  const newest = (learn.words || [])
+    .filter((w) => w.learnedAt)
+    .sort((a, b) => (a.learnedAt < b.learnedAt ? 1 : a.learnedAt > b.learnedAt ? -1 : 0))
+    .slice(0, 5);
+  const list = document.getElementById("words-newest");
+  list.textContent = "";
+  document.getElementById("words-newest-box").hidden = newest.length === 0;
+  for (const word of newest) {
+    const item = add(list, "li", "");
+    const head = add(item, "span", "", "words-head");
+    add(head, "strong", word.c1);
+    head.append(journeyTag(word.journey === "owned" ? "owned" : "learned", word.correctDays, true));
+    add(head, "span", shortDate(word.learnedAt), "words-date");
+    add(item, "span", word.meaning, "words-meaning");
+  }
+  document.getElementById("your-words").hidden = false;
+}
+
+// If /api/learn fails the card stays hidden and the rest of the page works.
+async function loadYourWords() {
+  try {
+    showYourWords(await getJson("/api/learn"));
+  } catch {
+    /* no card */
+  }
+}
+
 async function loadProgress() {
   let progress;
   try {
@@ -149,6 +194,7 @@ async function loadProgress() {
     return;
   }
   loadWhere(progress.patterns);
+  loadYourWords();
 }
 
 loadProgress();

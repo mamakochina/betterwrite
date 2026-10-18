@@ -12,6 +12,8 @@ const { bankPage, phraseKey } = require("./word-bank");
 const { savePhrase, getBank, getOwnTopicWords, fillUpgradeFrom } = require("./word-bank-store");
 const { getAttempts } = require("./task-store");
 const { wordsForTopic, builtInWords } = require("./topic-words");
+const { wordStatus } = require("./learn-words");
+const { getAnswers } = require("./learn-store");
 const { logRouteError } = require("./usage-log");
 const { currentUserId } = require("./people");
 
@@ -68,6 +70,21 @@ function findSavable(body, { curriculum, coreWords, topicWords }) {
   throw new AnalysisError("Unknown source.", 400);
 }
 
+// How a saved phrase stands in the Learn games, for the Word bank page: its list word (same
+// words) or its own "bank-<id>" word, whichever I have answered about more. null = never answered.
+function learnStatusOf(userId, listItems) {
+  const answers = getAnswers(userId);
+  const listIds = new Map(listItems.map((i) => [phraseKey(i.c1), i.id]));
+  return (entry) => {
+    const found = [listIds.get(phraseKey(entry.phrase)), "bank-" + entry.id]
+      .filter(Boolean)
+      .map((id) => wordStatus(answers[id]))
+      .filter((st) => st.status !== "new")
+      .sort((a, b) => b.correctDays - a.correctDays);
+    return found[0] || null;
+  };
+}
+
 // POST /api/words/save -> { phrase, alreadySaved }
 function save(body, content) {
   const { entry, alreadySaved } = savePhrase(currentUserId(), findSavable(body, content));
@@ -101,7 +118,7 @@ function handleWordBankRoute(request, response, urlPath, readBody, content, ai) 
     try {
       if (isGet) {
         fillUpgradeFrom(currentUserId(), getAttempts(currentUserId())); // old upgrades: find the words they replaced, once
-        sendJson(response, 200, bankPage(getBank(currentUserId()), content.curriculum, content.coreWords));
+        sendJson(response, 200, bankPage(getBank(currentUserId()), content.curriculum, content.coreWords, learnStatusOf(currentUserId(), content.upgradeWords.items)));
         return;
       }
       const body = JSON.parse(await readBody(request));

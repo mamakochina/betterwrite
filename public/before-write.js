@@ -202,8 +202,8 @@
     }
   }
 
-  // The words I learned in Learn words and do not own yet (up to 3, oldest first), to try in
-  // this text. They are in my word bank, so a check sees if I use them right.
+  // The words from Learn (practising or learned) that I do not own yet (up to 3, oldest first), to
+  // try in this text. They are in my word bank, so a check sees if I use them right.
   async function loadLearnedWords() {
     try {
       const response = await fetch("/api/words");

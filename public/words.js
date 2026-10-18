@@ -56,7 +56,13 @@ function drawEntry(entry) {
   const body = make("div", "bank-body");
   if (entry.example) body.append(make("p", "bank-example", entry.example));
   body.append(make("p", "bank-progress", statusLine(entry)));
-  body.append(make("p", "bank-from", entry.upgradeFrom ? entry.from : "From: " + entry.from));
+  body.append(make("p", "bank-from", entry.upgradeFrom || entry.source === "learn" ? entry.from : "From: " + entry.from));
+  if (entry.learn) {
+    // Where the word stands in the Learn games, in the same words as on the Learn page.
+    const learnLine = make("p", "bank-learn");
+    learnLine.append("In Learn: ", journeyTag(entry.learn.journey, entry.learn.correctDays));
+    body.append(learnLine);
+  }
 
   if (entry.uses.length > 0) {
     const uses = make("ul", "bank-uses");

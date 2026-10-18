@@ -70,13 +70,25 @@ function weakOf(word) {
 }
 
 let learn = null; // the last answer of GET /api/learn
-let results = null; // this play: { right, total, learned: [c1 words], moved: Set of word ids, words: [c1 words] }
+let results = null; // this play: { right, total, counted, byWord: { wordId: where the word is now }, words: [c1 words] }
 // What is on screen now. kind "practice" = today's practice; "all" = the ten games in a row;
 // "game" = one game. flow = how many screens are done, for the slim bar at the top.
 let session = { kind: "game", flow: { done: 0, total: 1 }, stageName: "", path: { index: 1, total: 1 } };
 let advanceBar = () => {}; // fills the bar up to the end of the screen that is showing
 
 const gameInfo = (id) => learn.games.find((g) => g.id === id);
+
+// A fresh record of this play. byWord keeps, for each word of the round, where it is on the journey
+// (New, Practising, Learned, Owned) and what happened today, so the screens and the end list can
+// say it truthfully. counted = answers in games where typing counts towards learned.
+function newResults(round) {
+  const byWord = {};
+  for (const w of round) byWord[w.id] = { c1: w.c1, journey: w.journey, correctDays: w.correctDays, rightToday: false, wrongToday: false, learnedToday: false };
+  return { right: 0, total: 0, counted: 0, byWord, words: round.map((w) => w.c1) };
+}
+
+// Where a word is now (after the answers of this play), or as the page loaded it.
+const wordNow = (word) => (results && results.byWord[word.id]) || word;
 
 function showMessage(text) {
   const box = el("page-message");
@@ -96,8 +108,17 @@ async function postAnswer(wordId, game, answer, practice) {
   if (!practice) {
     results.total += 1;
     if (data.correct) results.right += 1;
-    if (data.correct && gameInfo(game).counts) results.moved.add(wordId);
-    if (data.justLearned) results.learned.push(data.answer);
+    const now = results.byWord[wordId];
+    if (now) {
+      now.journey = data.journey;
+      now.correctDays = data.correctDays;
+      if (gameInfo(game).counts) {
+        results.counted += 1;
+        if (data.correct) now.rightToday = true;
+        else now.wrongToday = true;
+      }
+      if (data.justLearned) now.learnedToday = true;
+    }
   }
   return data;
 }
@@ -116,30 +137,48 @@ function feedbackLine(data, word, say = {}) {
     sentence.prepend(make("span", "learn-label", (say.exampleLabel || "Example") + ": "));
     box.append(sentence);
   }
-  el("learn-announce").textContent = box.textContent;
   if (data.notes && data.notes.length > 0) box.append(make("p", "learn-note", data.notes.join(" ")));
   if (data.practice) {
     box.append(make("p", "learn-note", "Second chance: this answer is not saved. It only helps you remember."));
-  } else if (data.justLearned) {
-    const fromList = word.source === "list" || word.source === undefined;
-    box.append(
-      make(
-        "p",
-        "learn-win",
-        fromList && word.underline && word.weak[0]
-          ? "You have learned “" + word.c1 + "”. It now gets a blue underline when you write “" + word.weak[0] + "”, and it is in your Word bank."
-          : "You have learned “" + word.c1 + "”. Use it in your own writing to make it Owned in your Word bank."
-      )
-    );
-  } else if (data.correct && data.status === "learning" && game && game.counts) {
-    box.append(make("p", "learn-note", "Right on " + data.correctDays + " of " + learn.learnedDays + " days. Come back on another day to learn it."));
+  } else {
+    box.append(statusBlock(data, word, game));
   }
+  el("learn-announce").textContent = box.textContent;
   return box;
+}
+
+// What the answer did to the word, in the same words as everywhere: a status tag and one line.
+// A word that has just become learned gets a calm highlighted line first (no confetti).
+function journeyNote(data, word, game) {
+  if (data.justLearned) {
+    const underline = (word.source === "list" || word.source === undefined) && word.underline && word.weak[0];
+    return (underline ? "It gets a blue underline when you write “" + word.weak[0] + "”. " : "") + "Use it right in Today or Free write on 2 different days to own it.";
+  }
+  if (data.journey === "owned") return "You used it right in your own writing on 2 different days.";
+  if (data.journey === "learned") return "It comes back for a review in a few days.";
+  if (data.journey === "practising") {
+    if (game && !game.counts) return "This game helps you notice the word. Only typing it counts towards learned.";
+    return data.correct ? "Come back on another day and type it right again to learn it." : "Type it right on " + learn.learnedDays + " different days to learn it.";
+  }
+  return "";
+}
+
+function statusBlock(data, word, game) {
+  const block = make("div", "learn-status");
+  if (data.justLearned) block.append(make("p", "learn-win", "Learned! You remember “" + word.c1 + "” now."));
+  const line = make("p", "learn-status-line");
+  line.append(journeyTag(data.journey, data.correctDays), " ", make("span", "", journeyNote(data, word, game)));
+  block.append(line);
+  // The tag at the top of the screen showed the word before this answer; now this one replaces it.
+  const slot = document.querySelector("#stage .learn-wordstate");
+  if (slot) slot.hidden = true;
+  return block;
 }
 
 // ---- The frame every screen shares ----
 // A way out, where I am, the title of the screen and a slim bar for the whole practice or game.
-// info = { kicker (small line at the right), name (the screen's title), count ("Word 2 of 5" or ""), from, to (0..1) }
+// info = { kicker (small line at the right), name (the screen's title), count ("Word 2 of 5" or ""), from, to (0..1),
+//          word (optional: the word on this screen, its status tag is shown under the title) }
 function startFrame(info) {
   const stage = el("stage");
   stage.replaceChildren();
@@ -155,6 +194,12 @@ function startFrame(info) {
   title.append(make("span", "learn-name", info.name));
   if (info.count) title.append(make("span", "learn-count", info.count));
   stage.append(title);
+  if (info.word) {
+    const now = wordNow(info.word);
+    const state = make("p", "learn-wordstate");
+    state.append(journeyTag(now.journey, now.correctDays));
+    stage.append(state);
+  }
 
   const percent = (part) => Math.round(Math.min(1, Math.max(0, part)) * 100);
   const bar = make("div", "learn-bar");
@@ -176,7 +221,7 @@ function startFrame(info) {
 
 // What the frame says for screen `position` of `total` in this stage or game.
 // second = a second chance (its bar does not move).
-function frameInfo(gameId, position, total, second, name) {
+function frameInfo(gameId, position, total, second, name, word) {
   const game = gameInfo(gameId);
   const flow = session.flow;
   const kickers = [];
@@ -191,7 +236,7 @@ function frameInfo(gameId, position, total, second, name) {
   let count = "";
   if (total) count = second ? "Second chance " + position + " of " + total : flow.done + 1 + " of " + flow.total;
   const from = flow.done / flow.total;
-  return { kicker: kickers.join(" · "), name: name || game.name, count, from, to: second ? from : (flow.done + 1) / flow.total };
+  return { kicker: kickers.join(" · "), name: name || game.name, count, from, to: second ? from : (flow.done + 1) / flow.total, word };
 }
 
 // A quiet "Rate this game" link under the last screen of a game (report-wrong.js). A vote only
@@ -225,7 +270,7 @@ async function runStage(items, opts = {}) {
   const lastLabel = opts.lastLabel || "Done";
   for (let i = 0; i < items.length; i++) {
     const { word, game, draw, retry } = items[i];
-    const stage = startFrame(frameInfo(game, i + 1, items.length, false, opts.name));
+    const stage = startFrame(frameInfo(game, i + 1, items.length, false, opts.name, word));
     const data = await draw(word, stage, (answer) => postAnswer(word.id, game, answer, false));
     advanceBar();
     session.flow.done += 1;
@@ -235,7 +280,7 @@ async function runStage(items, opts = {}) {
   }
   for (let i = 0; i < again.length; i++) {
     const { word, game, draw } = again[i];
-    const stage = startFrame(frameInfo(game, i + 1, again.length, true, opts.name));
+    const stage = startFrame(frameInfo(game, i + 1, again.length, true, opts.name, word));
     await draw(word, stage, (answer) => postAnswer(word.id, game, answer, true));
     const last = i === again.length - 1;
     await waitForNext(stage, last ? lastLabel : "Next", last ? opts.rateGame : null);
@@ -248,7 +293,7 @@ async function playMeet(round, opts = {}) {
   const lastLabel = opts.lastLabel || "Done";
   for (let i = 0; i < round.length; i++) {
     const word = round[i];
-    const stage = startFrame({ ...frameInfo("meet", i + 1, round.length, false, opts.name), to: session.flow.done / session.flow.total });
+    const stage = startFrame({ ...frameInfo("meet", i + 1, round.length, false, opts.name, word), to: session.flow.done / session.flow.total });
     const card = make("div", "learn-card");
     const title = make("h3", "learn-word");
     if (word.weak[0]) title.append(make("span", "weak", word.weak[0]), " → ");
@@ -361,7 +406,8 @@ async function playMatch(round, opts = {}) {
             done.classList.add("right");
             done.disabled = true;
           }
-          feedback.textContent = "Yes. “" + word.c1 + "” means: " + word.meaning + ".";
+          const now = wordNow(word);
+          feedback.replaceChildren("Yes. “" + word.c1 + "” means: " + word.meaning + ". ", journeyTag(now.journey, now.correctDays));
           chosen = null;
           left -= 1;
           if (left === 0) resolve();
@@ -707,7 +753,7 @@ function openStage() {
 }
 
 async function play(ids) {
-  results = { right: 0, total: 0, learned: [], moved: new Set(), words: learn.round.map((w) => w.c1) };
+  results = newResults(learn.round);
   session = { kind: ids.length > 1 ? "all" : "game", flow: { done: 0, total: 1 }, stageName: "", path: { index: 1, total: ids.length } };
   openStage();
   try {
@@ -753,7 +799,7 @@ async function playPractice() {
     { name: "Use it", words: use },
   ].filter((s) => s.words.length > 0);
 
-  results = { right: 0, total: 0, learned: [], moved: new Set(), words: round.map((w) => w.c1) };
+  results = newResults(round);
   session = { kind: "practice", flow: { done: 0, total: round.reduce((sum, w) => sum + screensOf(w), 0) || 1 }, stageName: "", path: { index: 1, total: 1 } };
   openStage();
   try {
@@ -790,6 +836,41 @@ async function leaveGame() {
   await backHome();
 }
 
+// What happened to one word today, as a status tag and a short note, for the end list.
+function summaryRow(now) {
+  const item = make("li", "learn-sum-row " + now.journey);
+  item.append(make("strong", "learn-sum-word", now.c1));
+  let tag = journeyTag(now.journey, now.correctDays, true);
+  let note = "";
+  if (now.learnedToday) {
+    note = "Learned today";
+  } else if (now.journey === "owned") {
+    note = "You use it in your writing";
+  } else if (now.journey === "learned") {
+    note = now.wrongToday && !now.rightToday ? "You missed it today. It comes back tomorrow." : "You remember it";
+  } else if (now.journey === "practising") {
+    tag = journeyTag("practising", now.correctDays);
+    note = now.rightToday ? "One day closer" : now.wrongToday ? "Not yet today: you answered wrong" : "";
+  } else {
+    note = "Not answered today";
+  }
+  item.append(tag);
+  if (note) item.append(make("span", "learn-sum-note" + (now.wrongToday && !now.rightToday && !now.learnedToday ? " miss" : ""), note));
+  return item;
+}
+
+// The headline tells the truth about today: how many words are learned, and what is still open.
+function summaryHeadline(states) {
+  const learned = states.filter((s) => s.learnedToday).length;
+  const practising = states.filter((s) => s.journey === "practising" || s.journey === "new").length;
+  const closer = states.filter((s) => s.rightToday && s.journey === "practising").length; // a word that was learned or owned before does not move
+  const words = (n) => n + (n === 1 ? " word" : " words");
+  if (learned > 0) return words(learned) + " learned today" + (practising > 0 ? ", " + practising + " still practising." : ".");
+  if (results.counted === 0) return "No word moved today. Only games where you type the word count towards learned.";
+  if (closer > 0) return "No word is learned yet, but " + words(closer) + (closer === 1 ? " is" : " are") + " one day closer. Right answers on another day finish " + (closer === 1 ? "it." : "them.");
+  return "No word moved today. Right answers on another day finish them.";
+}
+
 function drawSummary() {
   const practice = session.kind === "practice";
   const stage = el("stage");
@@ -798,34 +879,28 @@ function drawSummary() {
   const title = make("h2", "learn-end-title", practice ? "Practice finished" : "Round finished");
   title.tabIndex = -1;
   stage.append(title);
-  if (practice) {
-    const moved = results.moved.size;
-    stage.append(
-      make(
-        "p",
-        "learn-moved",
-        moved === 0
-          ? "No word moved closer to learned today. Words you missed come back soon."
-          : moved + (moved === 1 ? " word" : " words") + " moved closer to learned."
-      )
-    );
-  }
+  const states = Object.values(results.byWord); // in the order of the round
+  stage.append(make("p", "learn-moved", summaryHeadline(states)));
   if (results.total > 0) stage.append(make("p", "learn-result", "You answered " + results.right + " of " + results.total + " right."));
-  if (results.learned.length > 0) {
-    stage.append(make("p", "learn-win", "Newly learned: " + results.learned.join(", ") + ". They are in your Word bank now."));
-  } else {
-    stage.append(make("p", "learn-note", "A word is learned when you type it right in an exercise that counts, on 2 different days. Come back tomorrow to finish the words you started."));
-  }
+  const list = make("ul", "learn-sum");
+  list.setAttribute("aria-label", "Your words after today");
+  for (const state of states) list.append(summaryRow(state));
+  stage.append(list);
+  stage.append(make("p", "learn-note", "A word is learned when you type it right in a game that counts, on 2 different days. It is Owned when you use it right in your own writing, on 2 different days."));
   const use = make("div", "learn-use");
-  use.append(make("h3", "", "Now use them in Free write"));
-  use.append(make("p", "", "The best way to remember a word is to use it soon. Write two or three sentences with today's words. A word you use right in your own writing becomes Owned in your Word bank."));
+  use.append(make("h3", "", "Now use them in your writing"));
+  use.append(make("p", "", "A word you use right in Today, Free write or any writing the coach checks becomes Owned. Write two or three sentences with today's words."));
   const chips = make("ul", "learn-chips");
   chips.setAttribute("aria-label", "Today's words");
   for (const word of results.words) chips.append(make("li", "", word));
   use.append(chips);
-  const link = make("a", "btn", "Open Free write");
+  const buttons = make("div", "learn-use-buttons");
+  const today = make("a", "btn", "Write in Today");
+  today.href = "index.html";
+  const link = make("a", "btn quiet", "Open Free write");
   link.href = "write.html";
-  use.append(link);
+  buttons.append(today, link);
+  use.append(buttons);
   stage.append(use);
   const back = make("button", "btn quiet", "Back to Learn");
   back.type = "button";
@@ -833,6 +908,7 @@ function drawSummary() {
   stage.append(back);
   if (practice) addRate(stage, { where: "learn_page" }, "Rate this practice");
   advanceBar = () => {};
+  el("learn-announce").textContent = title.textContent + ". " + summaryHeadline(states);
   title.focus();
 }
 
@@ -930,7 +1006,7 @@ function drawHome() {
   const words = el("learn-list");
   words.replaceChildren();
   for (const word of learn.words) {
-    const item = make("li", "learn-row " + word.status);
+    const item = make("li", "learn-row " + word.status + (word.journey === "owned" ? " owned" : ""));
     const pair = make("span", "learn-pair");
     pair.append(make("strong", "", word.c1));
     if (word.weak) pair.append(make("span", "learn-weak", "instead of “" + word.weak + "”"));
@@ -939,8 +1015,9 @@ function drawHome() {
     const pips = make("span", "pips");
     pips.setAttribute("aria-hidden", "true");
     for (let i = 0; i < learn.learnedDays; i++) pips.append(make("span", i < word.correctDays ? "pip on" : "pip"));
-    const state = word.status === "learned" ? "Learned" : "Right on " + word.correctDays + " of " + learn.learnedDays + " days";
-    item.append(pips, make("span", "learn-state", state));
+    const state = make("span", "learn-state");
+    state.append(journeyTag(word.journey, word.correctDays, true));
+    item.append(pips, state);
     words.append(item);
   }
   el("words-section").hidden = learn.words.length === 0 && path.practising + path.learned + path.owned === 0;

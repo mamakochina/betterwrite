@@ -15,7 +15,8 @@
 //   days. One lucky answer never counts.
 // A learned word comes back for a review, after a longer wait each time (REVIEW_STEPS), so it
 // stays with me.
-// Only learned words get the blue underline in my writing and go into my word bank.
+// A list word goes into my word bank on its first saved answer (so Today and Free write find it
+// and suggest it); every word I have started (practising or learned) gets the blue underline.
 const { dayOf } = require("./ladder");
 const { findPhrase, phraseSpans } = require("./word-bank");
 const { findWeakWords } = require("./public/upgrade-hints");
@@ -77,6 +78,31 @@ function wordStatus(answers) {
   if (list.length === 0) return { status: "new", correctDays: 0 };
   const days = new Set(list.filter((a) => a.correct && COUNTING_GAMES.includes(a.game)).map((a) => dayOf(a.date)));
   return { status: days.size >= LEARNED_DAYS ? "learned" : "learning", correctDays: days.size };
+}
+
+// Where a word is on the one journey the pages show, in the same words everywhere:
+//   new -> practising (answered, right on fewer than LEARNED_DAYS days) -> learned (you remember it)
+//   -> owned (you used it right in your own writing on 2 different days: the Word bank rule).
+// status = wordStatus().status; owned = the Word bank says the phrase is Owned.
+function journeyOf(status, owned) {
+  if (owned) return "owned";
+  if (status === "learned") return "learned";
+  if (status === "learning") return "practising";
+  return "new";
+}
+
+// The date of the answer that made a word learned (its right answer on the LEARNED_DAYS-th
+// different day), or null while it is not learned.
+function learnedAt(answers) {
+  const right = (Array.isArray(answers) ? answers : [])
+    .filter((a) => a.correct && COUNTING_GAMES.includes(a.game))
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const days = new Set();
+  for (const a of right) {
+    days.add(dayOf(a.date));
+    if (days.size >= LEARNED_DAYS) return a.date;
+  }
+  return null;
 }
 
 // Whole days between two dates (calendar days, so a late night does not count as a new day).
@@ -261,12 +287,15 @@ function gapOf(item) {
   return { text, firstLetter: item.c1[0].toLowerCase() };
 }
 
-// The words I have learned, as the browser needs them for the blue underline. A word with
-// "underline": false (its weak word is too common to mark) is learned but not underlined.
-function learnedUpgrades(items, answersById) {
+// The words I have started (practising or learned), as the browser needs them for the blue
+// underline, each with its status so the tip can say "you are learning" or "you learned". A word
+// I have never answered about gets no underline, and neither does a word with "underline": false
+// (its weak word is too common to mark).
+function startedUpgrades(items, answersById) {
   return items
-    .filter((item) => item.underline !== false && wordStatus(answersById[item.id]).status === "learned")
-    .map((item) => ({ id: item.id, weak: item.weak, c1: item.c1, meaning: item.meaning }));
+    .map((item) => ({ item, status: wordStatus(answersById[item.id]).status }))
+    .filter(({ item, status }) => item.underline !== false && status !== "new")
+    .map(({ item, status }) => ({ id: item.id, weak: item.weak, c1: item.c1, meaning: item.meaning, status: status === "learned" ? "learned" : "practising" }));
 }
 
 module.exports = {
@@ -283,11 +312,13 @@ module.exports = {
   COUNTING_GAMES,
   sameText,
   wordStatus,
+  journeyOf,
+  learnedAt,
   dueForReview,
   exerciseFor,
   planRound,
   pickRound,
   checkAnswer,
   gapOf,
-  learnedUpgrades,
+  startedUpgrades,
 };

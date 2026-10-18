@@ -172,6 +172,7 @@ function todayWords(bank, coreWords, skillId) {
 
 // Where a saved phrase came from, in plain words.
 function sourceLabel(entry, curriculum, coreWords) {
+  if (entry.source === "learn") return "From Learn";
   if (entry.upgradeFrom) return "Upgrade for “" + entry.upgradeFrom + "”";
   if (entry.source === "core") {
     const group = coreWords.groups.find((g) => g.id === entry.groupId);
@@ -182,7 +183,6 @@ function sourceLabel(entry, curriculum, coreWords) {
     return skill ? skill.title : "A skill card";
   }
   if (entry.source === "topic") return "Words for " + (entry.topic || "a topic");
-  if (entry.source === "learn") return "Learn words";
   return "Word upgrade";
 }
 
@@ -192,7 +192,9 @@ function sourceLabel(entry, curriculum, coreWords) {
 //   rest are newest saved first.
 // - counts: how many are saved, tried and owned.
 // - core: the core list (vocab/C1.json) by group, each phrase marked when I saved it.
-function bankPage(bank, curriculum, coreWords) {
+// - learnOf (optional): learnOf(entry) gives { status, correctDays } of the word in the Learn
+//   games, or null when I have never answered about it. It is sent as `learn` ({ journey, correctDays }).
+function bankPage(bank, curriculum, coreWords, learnOf = () => null) {
   const mine = bank.map((e) => {
     const sentences = [];
     for (const use of [...e.uses].reverse()) {
@@ -200,15 +202,18 @@ function bankPage(bank, curriculum, coreWords) {
         sentences.push({ sentence: use.sentence, correct: use.correct, date: use.date, marks: phraseSpans(e.phrase, use.sentence) });
       }
     }
+    const status = phraseStatus(e.uses);
+    const inLearn = learnOf(e);
     return {
       id: e.id,
       phrase: e.phrase,
       meaning: e.meaning,
       example: e.example,
       from: sourceLabel(e, curriculum, coreWords),
+      learn: inLearn ? { journey: status === "owned" ? "owned" : inLearn.status === "learned" ? "learned" : "practising", correctDays: inLearn.correctDays } : null,
       source: e.source,
       upgradeFrom: e.upgradeFrom || "",
-      status: phraseStatus(e.uses),
+      status,
       correctDays: new Set(e.uses.filter((u) => u.correct).map((u) => dayOf(u.date))).size,
       savedAt: e.savedAt,
       uses: sentences,
@@ -270,7 +275,9 @@ const EVERYDAY_WORDS = new Set(
     "new good bad it this that").split(" ")
 );
 
-function savedUpgradeHints(bank, skipC1 = []) {
+// statusOf(entry) (optional) gives each hint a `status` ("practising", "learned" or "saved") for
+// the tip: "you are learning" for practising, "you learned" for the others.
+function savedUpgradeHints(bank, skipC1 = [], statusOf = null) {
   const skip = new Set(skipC1.map((c1) => phraseKey(c1)));
   const hints = [];
   for (const entry of bank) {
@@ -278,7 +285,7 @@ function savedUpgradeHints(bank, skipC1 = []) {
     const weak = String(entry.upgradeFrom || "").replace(/\s+/g, " ").trim();
     if (weak === "" || weak.length > 40 || weak.split(" ").length > 4 || !/^[A-Za-z' -]+$/.test(weak)) continue;
     if (weak.toLowerCase().split(" ").every((word) => EVERYDAY_WORDS.has(word))) continue;
-    hints.push({ weak: [weak], c1: entry.phrase, meaning: entry.meaning || "" });
+    hints.push({ weak: [weak], c1: entry.phrase, meaning: entry.meaning || "", ...(statusOf ? { status: statusOf(entry) } : {}) });
   }
   return hints;
 }

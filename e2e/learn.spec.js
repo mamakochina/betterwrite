@@ -22,6 +22,9 @@ function ownOf(item) {
   return { ownSentence: sentence, ownMark: { start: found.start, end: found.end } };
 }
 
+// Where a word is on the journey, from its status (the server also knows Owned; here it comes from extra).
+const journeyOf = (status) => (status === "learned" ? "learned" : status === "learning" ? "practising" : "new");
+
 // One word as GET /api/learn sends it (same shape as learn-routes.js). extra changes any field.
 function view(item, extra = {}) {
   const weak = findWeakWords(item.weakSentence, [{ weak: item.weak, c1: item.c1 }])[0];
@@ -39,6 +42,7 @@ function view(item, extra = {}) {
     gap: gapOf(item),
     distractors: item.distractors,
     status: "new",
+    journey: journeyOf(extra.status),
     correctDays: 0,
     kind: "new",
     exercise: "see",
@@ -66,6 +70,7 @@ const BANK = {
   gap: null,
   distractors: ["make a gift to", "take a loan from"],
   status: "learning",
+  journey: "practising",
   correctDays: 1,
   kind: "again",
   exercise: "recall",
@@ -98,6 +103,7 @@ const GAMES = GAME_LIST.map((game, index) => ({
 // Fakes the three learn routes. learned = the words the underline should know about.
 async function fakeLearn(page, { learned = [], words = [], round = ROUND, path: pathCounts } = {}) {
   const sent = [];
+  const counting = Object.fromEntries(GAME_LIST.map((g) => [g.id, g.counts]));
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
   await page.route("**/api/learn", (route) =>
     route.fulfill({
@@ -113,7 +119,7 @@ async function fakeLearn(page, { learned = [], words = [], round = ROUND, path: 
         round,
         counts: { total: 285, learned: learned.length, learning: words.length, new: 285 - words.length },
         path: pathCounts || { practising: words.filter((w) => w.status === "learning").length, learned: words.filter((w) => w.status === "learned").length, owned: 0 },
-        words,
+        words: words.map((w) => ({ journey: journeyOf(w.status), learnedAt: null, ...w })),
       },
     })
   );
@@ -125,15 +131,19 @@ async function fakeLearn(page, { learned = [], words = [], round = ROUND, path: 
     const listed = ITEMS.find((i) => i.id === body.wordId);
     const item = listed ? { ...listed, ownSentence: served.ownSentence } : { id: served.id, c1: served.c1, meaning: served.meaning, weak: [], example: "" };
     const correct = listed ? checkAnswer(item, body.game, body.answer) : sameText(body.answer, served.c1);
+    // A right typed answer is one more day (the fake has no calendar): 2 days = learned, like the server.
+    const days = (served.correctDays || 0) + (correct && counting[body.game] && body.practice !== true ? 1 : 0);
+    const status = days >= 2 ? "learned" : "learning";
     await route.fulfill({
       json: {
         correct,
         answer: item.c1,
         meaning: item.meaning,
         example: item.example,
-        status: "learning",
-        correctDays: correct ? 1 : 0,
-        justLearned: false,
+        status,
+        journey: served.journey === "owned" ? "owned" : journeyOf(status),
+        correctDays: days,
+        justLearned: status === "learned" && served.status !== "learned" && body.practice !== true,
         notes: [],
         practice: body.practice === true,
         // "Write your own sentence": a sentence that passes the free check is judged by the coach (faked here).
@@ -223,7 +233,7 @@ test.describe("Learn words page", () => {
     await expect(page.locator(".learn-stat span")).toHaveText(["Practising", "Learned", "Owned in your writing"]);
     await expect(page.locator(".learn-owned")).toContainText("2 different days");
     await expect(page.locator(".learn-row.learned .learn-state").first()).toHaveText("Learned");
-    await expect(page.locator(".learn-row.learning .learn-state").first()).toHaveText("Right on 1 of 2 days");
+    await expect(page.locator(".learn-row.learning .learn-state").first()).toHaveText("Practising · right on 1 of 2 days");
 
     // Free play is closed, so the practice stays the one thing to do.
     await expect(page.locator("#game-fold")).toHaveJSProperty("open", false);
@@ -303,8 +313,14 @@ test.describe("Learn words page", () => {
     await expect(name).toHaveText("Fill the gap");
     await expect(count).toHaveText("2 of 6");
     await expect(bar).toHaveAttribute("aria-valuenow", "17");
+    await expect(page.locator(".learn-wordstate .jtag.new")).toHaveText("New"); // where the word is before I answer
     await typeWord(substantial.c1);
     await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+    // After the answer: the status tag and one line, in the same words as everywhere.
+    await expect(page.locator(".learn-status .jtag.practising")).toHaveText("Practising · right on 1 of 2 days");
+    await expect(page.locator(".learn-status-line")).toContainText("Come back on another day and type it right again to learn it.");
+    await expect(page.locator(".learn-wordstate")).toBeHidden();
+    await expect(page.locator(".learn-win")).toHaveCount(0);
     await expect(bar).toHaveAttribute("aria-valuenow", "33"); // the bar moves when I answer
     await expect(next(page)).toHaveText("Next: Remember it");
     await next(page).click();
@@ -322,8 +338,12 @@ test.describe("Learn words page", () => {
     await expect(name).toHaveText("Fill the gap");
     await expect(count).toHaveText("4 of 6");
     await expect(bar).toHaveAttribute("aria-valuenow", "50");
+    await expect(page.locator(".learn-wordstate .jtag.practising")).toHaveText("Practising · right on 1 of 2 days");
     await typeWord(detrimental.c1);
     await expect(page.locator(".learn-feedback.right")).toBeVisible();
+    // The second right day: calm "Learned!" line, then the green tag.
+    await expect(page.locator(".learn-win")).toHaveText("Learned! You remember “" + detrimental.c1 + "” now.");
+    await expect(page.locator(".learn-status .jtag.learned")).toHaveText("Learned · you remember it");
     await expect(next(page)).toHaveText("Next"); // a second chance is still to come
     await next(page).click();
     await expect(name).toHaveText("Say it from memory");
@@ -358,10 +378,21 @@ test.describe("Learn words page", () => {
 
     // The end: what moved, then use the words in Free write.
     await expect(page.getByRole("heading", { name: "Practice finished" })).toBeVisible();
-    await expect(page.locator(".learn-moved")).toHaveText("4 words moved closer to learned."); // the wrong one and the second chance do not count
+    await expect(page.locator(".learn-moved")).toHaveText("1 word learned today, 2 still practising."); // the wrong one and the second chance do not count
     await expect(page.locator("#stage")).toContainText("You answered 4 of 5 right.");
-    await expect(page.locator(".learn-use")).toContainText("Now use them in Free write");
+    // Each word of the round with where it stands after today.
+    const rows = page.locator(".learn-sum-row");
+    await expect(rows).toHaveCount(5);
+    await expect(rows.nth(0)).toContainText("Practising · right on 1 of 2 days"); // substantial: one day closer
+    await expect(rows.nth(0)).toContainText("One day closer");
+    await expect(rows.nth(1)).toContainText("Not yet today: you answered wrong"); // the Word bank word
+    await expect(rows.nth(2).locator(".jtag.learned")).toHaveText("Learned"); // crucial was learned already
+    await expect(rows.nth(3)).toContainText("Learned today"); // detrimental: the second right day
+    await expect(rows.nth(3).locator(".jtag.learned")).toHaveText("Learned");
+    await expect(page.locator(".learn-use")).toContainText("Now use them in your writing");
+    await expect(page.locator(".learn-use")).toContainText("Today, Free write or any writing the coach checks becomes Owned");
     await expect(page.locator(".learn-chips li")).toHaveText(MIXED.map((w) => w.c1));
+    await expect(page.getByRole("link", { name: "Write in Today" })).toHaveAttribute("href", "index.html");
     await expect(page.getByRole("link", { name: "Open Free write" })).toHaveAttribute("href", "write.html");
     await expect(page.getByRole("button", { name: "Rate this practice" })).toBeVisible();
     expect(sent.map((s) => s.game + (s.practice ? "*" : ""))).toEqual(["gap", "recall", "gap", "recall*", "mine", "own"]);
@@ -882,9 +913,57 @@ test.describe("Learn words page", () => {
     await page.goto("/learn.html");
     await expect(page.locator("#words-section")).toBeVisible();
     await expect(page.locator(".learn-stat strong")).toHaveText(["1", "1", "0"]);
-    await expect(page.locator(".learn-row.learned .learn-state")).toHaveText("Learned");
-    await expect(page.locator(".learn-row.learning .learn-state")).toHaveText("Right on 1 of 2 days");
+    await expect(page.locator(".learn-row.learned .learn-state .jtag.learned")).toHaveText("Learned");
+    await expect(page.locator(".learn-row.learning .learn-state .jtag.practising")).toHaveText("Practising · right on 1 of 2 days");
     await expect(page.locator(".learn-row.learning .pip.on")).toHaveCount(1);
+  });
+
+  test("a round where nothing moved says so, and a choosing game says only typing counts", async ({ page }) => {
+    // Two new words to type from memory, both answered wrong (and wrong again as a second chance).
+    const round = ITEMS.slice(0, 2).map((item) => view(item, { exercise: "recall" }));
+    await fakeLearn(page, { round });
+    await page.goto("/learn.html");
+    await page.locator("#start-practice").click();
+    for (let i = 0; i < 4; i++) {
+      await page.locator(".learn-gap input").fill("nonsense");
+      await page.locator(".learn-gap button").click();
+      await expect(page.locator(".learn-feedback.wrong")).toBeVisible();
+      if (i === 0) {
+        await expect(page.locator(".learn-status .jtag.practising")).toHaveText("Practising · right on 0 of 2 days");
+        await expect(page.locator(".learn-status-line")).toContainText("Type it right on 2 different days to learn it.");
+      }
+      await next(page).click();
+    }
+    await expect(page.getByRole("heading", { name: "Practice finished" })).toBeVisible();
+    await expect(page.locator(".learn-moved")).toHaveText("No word moved today. Right answers on another day finish them.");
+    await expect(page.locator(".learn-sum-row .learn-sum-note.miss")).toHaveCount(2);
+    await expect(page.locator(".learn-sum-row")).toHaveCount(2);
+
+    // A game where you choose: the tag is there, with the reason it does not move the word.
+    await page.getByRole("button", { name: "Back to Learn" }).click();
+    await playOne(page, "Pick the stronger word");
+    await page.locator(".learn-option").first().click(); // right or wrong, it is not a typing game
+    await expect(page.locator(".learn-status-line")).toContainText("Only typing it counts towards learned.");
+    await expect(page.locator(".learn-status .jtag.practising")).toBeVisible();
+  });
+
+  test("a word I own shows the green Owned tag with a check, in the game frame and in Your words", async ({ page }) => {
+    const owned = view(crucial, { status: "learned", journey: "owned", correctDays: 2, kind: "review", exercise: "own" });
+    await fakeLearn(page, {
+      round: [owned],
+      words: [{ id: "up-crucial", weak: "important", c1: "crucial", meaning: "extremely important", status: "learned", journey: "owned", correctDays: 2, source: "list" }],
+      path: { practising: 0, learned: 0, owned: 1 },
+    });
+    await page.goto("/learn.html");
+    await expect(page.locator(".learn-row .jtag.owned")).toHaveText("Owned");
+    await page.locator("#start-practice").click();
+    await expect(page.locator(".learn-wordstate .jtag.owned")).toHaveText("Owned · you use it in your writing");
+    await page.locator(".learn-write textarea").fill("My teacher says it is " + crucial.c1 + " to read a little every day.");
+    await page.locator(".learn-write button").click();
+    await expect(page.locator(".learn-status .jtag.owned")).toBeVisible();
+    await next(page).click();
+    await expect(page.locator(".learn-moved")).toHaveText("No word moved today. Right answers on another day finish them.");
+    await expect(page.locator(".learn-sum-row .jtag.owned")).toHaveText("Owned");
   });
 
   test("with no words left to learn there is a calm note and no free play", async ({ page }) => {
@@ -898,6 +977,62 @@ test.describe("Learn words page", () => {
     await expect(page.locator("#free-play")).toBeHidden();
   });
 });
+
+// Review pictures of the word journey (a game answer with its status, the "Learned!" moment, the
+// end screen), saved in e2e-output/learn-status/ in both looks at phone (375) and desktop (1280)
+// width. No baseline: they are for looking at.
+for (const scheme of ["light", "dark"]) {
+  test.describe(scheme + " status pictures", () => {
+    test.use({ colorScheme: scheme });
+    for (const [label, size] of [["phone", { width: 375, height: 812 }], ["desktop", { width: 1280, height: 800 }]]) {
+      test("the word journey on " + label, async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== "desktop", "one project is enough: the size is set here");
+        await page.setViewportSize(size);
+        await fakeLearn(page, { round: MIXED, words: [
+          { id: "up-crucial", weak: "important", c1: "crucial", meaning: "extremely important", status: "learned", journey: "owned", correctDays: 2, source: "writing" },
+          { id: "up-demonstrate", weak: "show", c1: "demonstrate", meaning: "show clearly that something is true", status: "learned", correctDays: 2, source: "list" },
+          { id: "bank-7", weak: "", c1: "place a financial burden on", meaning: "make it hard for someone to pay for something", status: "learning", correctDays: 1, source: "bank" },
+          { id: "up-detrimental", weak: "bad", c1: "detrimental", meaning: "causing harm", status: "learning", correctDays: 1, source: "list" },
+        ], path: { practising: 2, learned: 1, owned: 1 } });
+        const shot = async (name) => {
+          await page.evaluate(() => document.fonts.ready);
+          await page.screenshot({ path: "e2e-output/learn-status/" + name + "-" + scheme + "-" + label + ".png", fullPage: true, animations: "disabled" });
+        };
+        const type = async (text) => {
+          await page.locator(".learn-gap input").fill(text);
+          await page.locator(".learn-gap button").click();
+        };
+        await page.goto("/learn.html");
+        await shot("1-home");
+        await page.locator("#start-practice").click();
+        await next(page).click(); // the card
+        await shot("2-before-answer");
+        await type(substantial.c1);
+        await expect(page.locator(".learn-status")).toBeVisible();
+        await shot("3-answer-practising");
+        await next(page).click();
+        await type("nonsense");
+        await expect(page.locator(".learn-feedback.wrong")).toBeVisible();
+        await shot("4-answer-wrong");
+        await next(page).click();
+        await type(detrimental.c1);
+        await expect(page.locator(".learn-win")).toBeVisible();
+        await shot("5-learned-moment");
+        await next(page).click();
+        await type(BANK.c1);
+        await next(page).click();
+        await page.locator(".learn-write textarea").fill(upgraded(MIXED[2]));
+        await page.locator(".learn-write button").click();
+        await next(page).click();
+        await page.locator(".learn-write textarea").fill("My teacher will demonstrate the new method to every student tomorrow.");
+        await page.locator(".learn-write button").click();
+        await next(page).click();
+        await expect(page.locator(".learn-sum-row")).toHaveCount(5);
+        await shot("6-end");
+      });
+    }
+  });
+}
 
 const LEARNED = [{ id: "up-substantial", weak: ["big", "large"], c1: "substantial", meaning: "large in size, amount or importance" }];
 
@@ -914,6 +1049,38 @@ test.describe("The blue underline", () => {
     await expect(page.locator(".upgrade-tip")).toContainText("Stronger word you learned: substantial");
     await page.mouse.move(box.x + 5, box.y - 120); // away from the word
     await expect(page.locator(".upgrade-tip")).toBeHidden();
+  });
+
+  test("a word I am still practising is underlined too, and the tip says 'you are learning'; learned says 'you learned'", async ({ page }) => {
+    await fakeLearn(page, {
+      learned: [
+        { id: "up-substantial", weak: ["big"], c1: "substantial", meaning: "large in size, amount or importance", status: "learned" },
+        { id: "up-crucial", weak: ["important"], c1: "crucial", meaning: "extremely important", status: "practising" },
+        { id: "up-both", weak: ["good"], c1: "beneficial", meaning: "helpful", status: "learned" },
+        { id: "up-both2", weak: ["good"], c1: "advantageous", meaning: "giving an advantage", status: "practising" },
+      ],
+    });
+    await page.goto("/write.html");
+    await page.locator("#essay").fill("The big plan is important and good for us. ");
+    await expect(page.locator("#backdrop mark.up")).toHaveText(["big", "important", "good"]);
+    const hover = async (index) => {
+      const box = await page.locator("#backdrop mark.up").nth(index).boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    };
+    await hover(0);
+    await expect(page.locator(".upgrade-tip")).toHaveText("Stronger word you learned: substantial");
+    await hover(1);
+    await expect(page.locator(".upgrade-tip")).toHaveText("Stronger word you are learning: crucial");
+    await hover(2); // one weak word, two stronger words: one line each
+    await expect(page.locator(".upgrade-tip")).toHaveText("Stronger word you learned: beneficialStronger word you are learning: advantageous");
+  });
+
+  test("a word I have never practised is not underlined", async ({ page }) => {
+    await fakeLearn(page, { learned: [] }); // the server sends only started words
+    await page.goto("/write.html");
+    await page.locator("#essay").fill("The big plan is important. ");
+    await page.waitForTimeout(900);
+    await expect(page.locator("#backdrop mark.up")).toHaveCount(0);
   });
 
   test("the underline shows at once while I type: when the word is finished, not before", async ({ page }) => {
