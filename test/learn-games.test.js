@@ -324,3 +324,19 @@ test("my Word bank words come before new list words when there is room", () => {
   const plan = planRound([...mine, ...ITEMS], { w2: [right(1)] }, new Date(2026, 9, 12));
   assert.deepStrictEqual(plan.map((p) => p.item.id), ["w2", "bank-9", "w1", "w3", "w4"]);
 });
+
+test("every round teaches something new: 2 new list words even when 5 words are still being learned", () => {
+  const answers = {};
+  ITEMS.slice(0, 5).forEach((item) => (answers[item.id] = [{ game: "pick", correct: true, date: day(1) }]));
+  const plan = planRound(ITEMS, answers, new Date(2026, 9, 12));
+  assert.deepStrictEqual(
+    plan.map((p) => [p.item.id, p.kind]),
+    [
+      ["w1", "again"],
+      ["w2", "again"],
+      ["w3", "again"],
+      ["w6", "new"],
+      ["w7", "new"],
+    ]
+  );
+});
