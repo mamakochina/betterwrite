@@ -230,7 +230,7 @@ test.describe("Learn words page", () => {
 
     // Your words: three plain counts, the words with their day dots, and what Owned means.
     await expect(page.locator(".learn-stat strong")).toHaveText(["2", "2", "1"]);
-    await expect(page.locator(".learn-stat span")).toHaveText(["Practising", "Learned", "Owned in your writing"]);
+    await expect(page.locator(".learn-stat span")).toHaveText(["Practising", "Learned", "Owned"]);
     await expect(page.locator(".learn-owned")).toContainText("2 different days");
     await expect(page.locator(".learn-row.learned .learn-state").first()).toHaveText("Learned");
     await expect(page.locator(".learn-row.learning .learn-state").first()).toHaveText("Practising · right on 1 of 2 days");

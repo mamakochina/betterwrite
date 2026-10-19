@@ -998,7 +998,7 @@ function drawHome() {
   const path = learn.path || { practising: 0, learned: 0, owned: 0 };
   const stats = el("path-stats");
   stats.replaceChildren();
-  for (const [key, label, number] of [["practising", "Practising", path.practising], ["learned", "Learned", path.learned], ["owned", "Owned in your writing", path.owned]]) {
+  for (const [key, label, number] of [["practising", "Practising", path.practising], ["learned", "Learned", path.learned], ["owned", "Owned", path.owned]]) {
     const tile = make("li", "learn-stat " + key);
     tile.append(make("strong", "", String(number)), make("span", "", label));
     stats.append(tile);
