@@ -20,6 +20,8 @@ Each `.json` file here is one answer to a task, for checking the task check prom
 
 `phrases` (optional) are word bank phrases sent with the text, as if I had saved them, with how each should be judged: `{ "in many cases": "correct" }` (`"correct"`, `"wrong"` or `"not_used"`). Every result line also says which word upgrade the check gave, if any.
 
+Under the result line of every answer with a "not yet" idea item (an item whose `kind` is `idea` in `curriculum/C1.json`), the summary lists its thinking questions (`questions for comment: "Which player did they see?" ...`), or "none" when the check gave none that survived code's rules (see `tidyQuestions()` in `task-validate.js`). Read them: each should be short (at most 12 words), one thing, an open question, and none should give the answer. `example-comment-2-restates.json` is the answer that started this: a comment that only repeats the point.
+
 Run them all with `npm run test-tasks` from the project folder. Results are saved in `test-results/tasks_<date-time>/`, and `summary.txt` has one line per answer with OK or MISMATCH.
 Each run costs real money (about a cent per answer). Re-run after every prompt or curriculum change: good answers should pass, weak answers should get the right "not yet".
 

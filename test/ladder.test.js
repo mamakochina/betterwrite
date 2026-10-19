@@ -7,6 +7,7 @@ const {
   getLadder,
   isPass,
   isTaskPass,
+  isIdeaItem,
   nextTopic,
   checkOwnTopic,
   fillTask,
@@ -283,4 +284,13 @@ test("a quiet note when the text is too short or too long", () => {
   assert.strictEqual(wordCountNote(STAGE, "Too short here.").count, 3);
   assert.match(wordCountNote(STAGE, "Too short here.").note, /8-50/);
   assert.strictEqual(wordCountNote(STAGE, "word ".repeat(51)).count, 51);
+});
+
+test("an idea item is a checklist item of kind idea; language, the accuracy line, a missing kind or an unknown item are not", () => {
+  const s = { checklist: [{ id: "point", kind: "idea" }, { id: "linker", kind: "language" }, { id: "old" }] };
+  assert.strictEqual(isIdeaItem(s, "point"), true);
+  assert.strictEqual(isIdeaItem(s, "linker"), false);
+  assert.strictEqual(isIdeaItem(s, "old"), false);
+  assert.strictEqual(isIdeaItem(s, "accuracy"), false);
+  assert.strictEqual(isIdeaItem(s, "nothing"), false);
 });

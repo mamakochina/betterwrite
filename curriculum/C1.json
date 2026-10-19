@@ -92,16 +92,19 @@
         {
           "id": "noun-phrase",
           "name": "Start with the idea as a noun",
+          "kind": "language",
           "text": "The subject or object of the sentence is a noun phrase built from a verb or adjective idea (for example 'the rapid growth of', 'the decision to'), not a simple word like 'it' or 'people'."
         },
         {
           "id": "says-something",
           "name": "Say what it causes or changes",
+          "kind": "idea",
           "text": "The sentence then says something clear about that idea: an effect, a judgement or a consequence."
         },
         {
           "id": "readable",
           "name": "Keep it one clear sentence",
+          "kind": "language",
           "text": "It is one complete sentence and still easy to follow (no chain of three or more 'of' phrases)."
         }
       ],
@@ -145,16 +148,19 @@
         {
           "id": "claim",
           "name": "Make one clear claim",
+          "kind": "idea",
           "text": "The sentence makes one clear claim (an opinion or generalisation) about the topic."
         },
         {
           "id": "hedged",
           "name": "Make the claim softer",
+          "kind": "language",
           "text": "The claim is softened with at least one hedge (a modal like may/could, 'tend to', 'arguably', 'to some extent', 'in many cases')."
         },
         {
           "id": "not-overhedged",
           "name": "Do not soften it too much",
+          "kind": "language",
           "text": "It uses no more than two hedges, so the claim still says something."
         }
       ],
@@ -195,16 +201,19 @@
         {
           "id": "concedes",
           "name": "Accept one point from the other side",
+          "kind": "idea",
           "text": "One part of the sentence fairly accepts a point from the other side."
         },
         {
           "id": "counters",
           "name": "Make your own point the main one",
+          "kind": "idea",
           "text": "The other part makes the writer's own point, and it is clearly the main point."
         },
         {
           "id": "linked",
           "name": "Join them with although or while",
+          "kind": "language",
           "text": "The two parts are joined in one sentence with a correct concession word (while, although, admittedly ... but, despite the fact that)."
         }
       ],
@@ -244,16 +253,19 @@
         {
           "id": "participle",
           "name": "Use an -ing or -ed phrase",
+          "kind": "language",
           "text": "The sentence contains a participle clause (-ing, -ed, or having + past participle) that adds background or a reason."
         },
         {
           "id": "subject-match",
           "name": "The right person does the action",
+          "kind": "language",
           "text": "The subject of the main clause is the one who does or receives the action in the participle clause (no dangling participle)."
         },
         {
           "id": "complete",
           "name": "A full sentence with a comma",
+          "kind": "language",
           "text": "It is one complete, correctly punctuated sentence (a comma after an opening participle clause)."
         }
       ],
@@ -295,16 +307,19 @@
         {
           "id": "no-vague",
           "name": "No vague words",
+          "kind": "language",
           "text": "The sentence avoids vague words: good, bad, big, nice, thing(s), stuff, very, a lot (of)."
         },
         {
           "id": "collocation",
           "name": "Use a strong word pair",
+          "kind": "language",
           "text": "It uses at least one strong, natural collocation (a verb + noun or adjective + noun partnership a fluent writer would use)."
         },
         {
           "id": "natural",
           "name": "Every word fits its partner",
+          "kind": "language",
           "text": "Every word choice sounds natural; no word is paired with the wrong partner (for example 'make a crime', 'do a mistake')."
         }
       ],
@@ -347,16 +362,19 @@
         {
           "id": "structure",
           "name": "Use an emphasis pattern",
+          "kind": "language",
           "text": "The sentence uses an emphasis structure: a cleft (What ..., It is ... that ...), inversion (Not only ..., Rarely ..., Never before ...), or 'The reason why ... is that ...'."
         },
         {
           "id": "correct-form",
           "name": "Build the pattern correctly",
+          "kind": "language",
           "text": "The structure is grammatically correct (with inversion the auxiliary comes before the subject; 'Not only' has its 'but (also)')."
         },
         {
           "id": "focus",
           "name": "Put the key idea in focus",
+          "kind": "language",
           "text": "The emphasised part is the most important idea in the sentence, and the emphasis comes from the word order, not from intensifiers such as 'very', 'really' or 'so' (one of these used to make a word stronger, anywhere in the sentence, is not_yet)."
         }
       ],
@@ -397,16 +415,19 @@
         {
           "id": "summary-noun",
           "name": "Link back with this + a noun",
+          "kind": "language",
           "text": "At least one sentence refers back to the previous idea with this / these / such + a summary noun (trend, shift, approach, concern ...)."
         },
         {
           "id": "accurate",
           "name": "Pick a noun that fits the idea",
+          "kind": "language",
           "text": "The summary noun accurately describes the idea it refers to."
         },
         {
           "id": "moves-forward",
           "name": "Move the idea forward",
+          "kind": "idea",
           "text": "The sentences do not just repeat the same key words; each one moves the idea forward."
         }
       ],
@@ -448,16 +469,19 @@
         {
           "id": "chain",
           "name": "Show at least two steps",
+          "kind": "idea",
           "text": "The sentences show at least two linked steps (A leads to B, and B leads to C)."
         },
         {
           "id": "varied",
           "name": "Use different linking words",
+          "kind": "language",
           "text": "They use at least two different cause-and-effect links, not just 'because' and 'so'."
         },
         {
           "id": "logical",
           "name": "Each step leads to the next",
+          "kind": "idea",
           "text": "Each step follows logically from the one before."
         }
       ],
@@ -485,8 +509,8 @@
       "stage": 2,
       "title": "Give an example, then comment on it",
       "canDo": "I can support a point with a specific example and say why the example matters.",
-      "tip": "An example on its own is not enough. After it, add a sentence that says what the example shows, or why it matters for your point. Choose a specific example (a place, a group, a number, a real situation), not 'many things'.",
-      "whenToUse": "Every time you make a point that a reader might doubt. The order is always the same: your point, an example, then what it shows.",
+      "tip": "An example on its own is not enough. After it, say what the example shows for your point, and then why: a good comment often has 'because' in it. A comment that only says your first sentence again in other words adds nothing. Choose an example a reader can picture (a place, a group, a moment, a number), not 'many things'.",
+      "whenToUse": "Every time you make a point that a reader might doubt. The order is always the same: your point, an example, then what it shows and why.",
       "usefulLanguage": [
         "For instance, ...",
         "A case in point is ...",
@@ -499,23 +523,26 @@
         {
           "id": "point",
           "name": "Make a clear point first",
+          "kind": "idea",
           "text": "The first sentence makes a clear point."
         },
         {
           "id": "specific-example",
           "name": "Give a specific example",
-          "text": "There is a specific example (a concrete situation, place, group or figure), not a vague one like 'many things'."
+          "kind": "idea",
+          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where, when or how much (a named group, place, moment or figure). A general one ('many things', 'some people had a problem') is not_yet."
         },
         {
           "id": "comment",
-          "name": "Say what the example shows",
-          "text": "A sentence after the example explains what it shows or why it matters."
+          "name": "Say what it proves, and why",
+          "kind": "idea",
+          "text": "A sentence after the example says what the example proves for the first point AND why or how (a reason the reader did not have before, often with 'because' or 'once'). A sentence that only repeats the first point in other words ('This shows that failures can help') is not_yet."
         }
       ],
       "model": {
         "topic": "Public libraries",
-        "text": "Public libraries have quietly become much more than places to borrow books. In many towns, for example, they now run free coding clubs and help older residents fill in online forms. This shows how a library can fill gaps that no other public service covers.",
-        "highlight": ["for example", "This shows how"]
+        "text": "Public libraries have quietly become much more than places to borrow books. In many towns, for example, they now run free coding clubs and help older residents fill in online forms. This shows how a library can fill gaps that no other public service covers, because it is one of the few places where anyone can walk in and ask for help for free.",
+        "highlight": ["for example", "This shows how", "because"]
       },
       "task": "Write 2-3 sentences about {topic}: make a point, give a specific example, then comment on it.",
       "topics": [
@@ -550,16 +577,19 @@
         {
           "id": "contrast",
           "name": "Show a real contrast",
+          "kind": "idea",
           "text": "The second idea contrasts with or limits the first in a logical way."
         },
         {
           "id": "linker",
           "name": "Pick a linking word that fits",
+          "kind": "language",
           "text": "The contrast is marked with a sentence linker (However, Nevertheless, That said, Even so, In contrast ...) that fits the meaning."
         },
         {
           "id": "punctuation",
           "name": "Full stop before, comma after",
+          "kind": "language",
           "text": "The linker is punctuated correctly (a full stop or semicolon before it, a comma after it), not joined with only a comma."
         }
       ],
@@ -600,16 +630,19 @@
         {
           "id": "topic-sentence",
           "name": "Open with a clear point",
+          "kind": "idea",
           "text": "The first sentence makes a clear point (a controlling idea), not just a topic announcement."
         },
         {
           "id": "unity",
           "name": "Every sentence supports it",
+          "kind": "idea",
           "text": "Every other sentence supports or develops that point; none drifts to a different topic."
         },
         {
           "id": "development",
           "name": "Support it with details",
+          "kind": "idea",
           "text": "The point is developed with at least two supporting details, reasons or examples."
         }
       ],
@@ -651,16 +684,19 @@
         {
           "id": "opposing",
           "name": "Say what the other side thinks",
+          "kind": "idea",
           "text": "The paragraph clearly states an opposing view and attributes it (Some argue ..., Critics claim ...)."
         },
         {
           "id": "fair",
           "name": "Give their reason fairly",
+          "kind": "idea",
           "text": "The opposing view is presented fairly, with a reason someone might hold it."
         },
         {
           "id": "rebuttal",
           "name": "Answer it clearly",
+          "kind": "idea",
           "text": "The writer answers it with a specific reason or example, and their own position is clear by the end."
         }
       ],
@@ -702,21 +738,25 @@
         {
           "id": "problem",
           "name": "Name a specific problem",
+          "kind": "idea",
           "text": "The paragraph clearly states a specific problem."
         },
         {
           "id": "cause",
           "name": "Explain a cause",
+          "kind": "idea",
           "text": "It explains at least one cause of the problem."
         },
         {
           "id": "solution",
           "name": "Suggest a real solution",
+          "kind": "idea",
           "text": "It proposes a concrete solution (not just 'the government should do something')."
         },
         {
           "id": "evaluation",
           "name": "Say how well it would work",
+          "kind": "idea",
           "text": "It briefly evaluates the solution: its limits, cost, or what it would need to succeed."
         }
       ],
@@ -758,26 +798,31 @@
         {
           "id": "position",
           "name": "Take a clear side",
+          "kind": "idea",
           "text": "The topic sentence states a clear position."
         },
         {
           "id": "two-reasons",
           "name": "Give two reasons with support",
+          "kind": "idea",
           "text": "There are two distinct reasons, each supported with an example, explanation or evidence."
         },
         {
           "id": "concession",
           "name": "Answer the other side",
+          "kind": "idea",
           "text": "There is a concession or counterargument, and it is answered."
         },
         {
           "id": "conclusion",
           "name": "End with what follows",
+          "kind": "idea",
           "text": "The last sentence rounds off the argument (an implication or consequence) instead of repeating the first sentence."
         },
         {
           "id": "flow",
           "name": "Make it read as one argument",
+          "kind": "language",
           "text": "Ideas are linked with varied connectors and reference words, so it reads as one argument, not a list."
         }
       ],
@@ -822,21 +867,25 @@
         {
           "id": "no-informal",
           "name": "No informal words",
+          "kind": "language",
           "text": "No contractions, slang or chatty words (kids, stuff, a lot of, get, pretty, really)."
         },
         {
           "id": "impersonal",
           "name": "Use 'It ...' instead of 'I think'",
+          "kind": "language",
           "text": "Opinions are expressed mainly with impersonal structures (It could be argued ..., This suggests ...) rather than repeated 'I think'."
         },
         {
           "id": "consistent",
           "name": "Formal from start to end",
+          "kind": "language",
           "text": "The register stays formal from the first sentence to the last."
         },
         {
           "id": "argument",
           "name": "Still make a point",
+          "kind": "idea",
           "text": "The paragraph still makes and supports a clear point; formal does not mean empty."
         }
       ],
@@ -880,21 +929,25 @@
         {
           "id": "both-views",
           "name": "Explain both views",
+          "kind": "idea",
           "text": "Both views are explained, each with at least one real reason."
         },
         {
           "id": "comparison",
           "name": "Compare them directly",
+          "kind": "idea",
           "text": "The writer directly compares the two views (which reason is stronger and why), not just lists them."
         },
         {
           "id": "judgement",
           "name": "Give a clear decision",
+          "kind": "idea",
           "text": "The paragraph ends with a clear judgement that follows from that comparison."
         },
         {
           "id": "balance",
           "name": "Be fair to both",
+          "kind": "language",
           "text": "The tone is balanced; neither view is mocked or dismissed without a reason."
         }
       ],
@@ -936,21 +989,25 @@
         {
           "id": "context",
           "name": "Open with specific context",
+          "kind": "idea",
           "text": "The introduction opens with specific context for the question, not a general statement like 'Nowadays ... is very important'."
         },
         {
           "id": "thesis",
           "name": "Give your answer in one sentence",
+          "kind": "idea",
           "text": "One clear sentence in the introduction states the writer's position on the question."
         },
         {
           "id": "signpost",
           "name": "Say where the essay goes",
+          "kind": "idea",
           "text": "The introduction signals the main points or direction of the essay."
         },
         {
           "id": "delivers",
           "name": "Do what you promised",
+          "kind": "idea",
           "text": "The body of the essay develops the points the introduction promised, in that order, and the position does not change."
         }
       ],
@@ -993,21 +1050,25 @@
         {
           "id": "one-idea",
           "name": "One main idea per paragraph",
+          "kind": "idea",
           "text": "The essay has 2-3 body paragraphs, each built around one main idea."
         },
         {
           "id": "topic-sentences",
           "name": "Start each paragraph with its point",
+          "kind": "idea",
           "text": "Each body paragraph begins with a topic sentence that connects to the essay's position."
         },
         {
           "id": "transitions",
           "name": "Link back to the paragraph before",
+          "kind": "idea",
           "text": "Later paragraphs link back to earlier ones (for example 'Beyond the cost, ...'), so the essay reads as one argument, not a list."
         },
         {
           "id": "support",
           "name": "Support every idea",
+          "kind": "idea",
           "text": "Each main idea is supported with an explanation, example or evidence."
         }
       ],
@@ -1050,26 +1111,31 @@
         {
           "id": "answers",
           "name": "Answer the question in new words",
+          "kind": "idea",
           "text": "The conclusion clearly answers the question, restating the position in new words (not copied from the introduction)."
         },
         {
           "id": "synthesis",
           "name": "Bring the main points together",
+          "kind": "idea",
           "text": "It briefly draws the main points together."
         },
         {
           "id": "final-thought",
           "name": "End with a final thought",
+          "kind": "idea",
           "text": "It ends with a final thought: an implication, a recommendation or a wider perspective."
         },
         {
           "id": "no-new",
           "name": "No new arguments",
+          "kind": "idea",
           "text": "No new argument or evidence appears for the first time in the conclusion."
         },
         {
           "id": "whole",
           "name": "Show a full essay shape",
+          "kind": "language",
           "text": "The essay as a whole has an introduction, 2-3 body paragraphs and a conclusion, clearly separated into paragraphs."
         }
       ],

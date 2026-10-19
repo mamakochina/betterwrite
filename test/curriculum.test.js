@@ -97,6 +97,26 @@ test('a checklist item with the id "accuracy" is reported (kept for the accuracy
   assertProblem(checkCurriculum(c), "kept for the accuracy line");
 });
 
+test('every checklist item has a kind, "idea" or "language"; a missing or other kind is reported', () => {
+  const kinds = REAL.curriculum.skills.flatMap((s) => s.checklist.map((item) => item.kind));
+  assert.ok(kinds.every((kind) => kind === "idea" || kind === "language"));
+  assert.ok(kinds.includes("idea") && kinds.includes("language"));
+  const c = curriculumCopy();
+  delete c.skills[0].checklist[0].kind;
+  c.skills[0].checklist[1].kind = "grammar";
+  const problems = checkCurriculum(c);
+  assertProblem(problems, `skill ${c.skills[0].id}, checklist item 1: "kind" should be "idea" or "language"`);
+  assertProblem(problems, `skill ${c.skills[0].id}, checklist item 2: "kind" should be "idea" or "language"`);
+});
+
+test("skill 9 (example and comment): the example item is an idea, the comment needs a reason, the model has a because", () => {
+  const skill = REAL.curriculum.skills.find((s) => s.id === "c1-example-comment");
+  const comment = skill.checklist.find((item) => item.id === "comment");
+  assert.strictEqual(comment.kind, "idea");
+  assert.ok(comment.text.includes("because"), "the comment item asks for a reason");
+  assert.ok(skill.model.text.includes("because") && skill.model.highlight.includes("because"));
+});
+
 test("a skill id used twice is reported", () => {
   const c = curriculumCopy();
   c.skills[1].id = c.skills[0].id;

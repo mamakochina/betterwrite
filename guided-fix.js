@@ -127,14 +127,16 @@ function checkRung(rung) {
 
 // Asks for one hint and keeps it only if it passes hintProblems(). Asks once more if not,
 // then gives up. Shared by the free-write guided fix and the Today page (task-hint.js).
-// request = { system, user, sentences, rung, purpose, userId?, skillId? } (userId and skillId are
-// only for the problem log).
-async function askForSafeHint(askModel, { system, user, sentences, rung, purpose, userId = currentUserId(), skillId }) {
+// request = { system, user, sentences, rung, purpose, userId?, skillId?, extraProblems? } (userId and
+// skillId are only for the problem log). extraProblems(hint) = more checks for one kind of hint,
+// returning a list of problems (the thinking question of an idea item uses it).
+async function askForSafeHint(askModel, { system, user, sentences, rung, purpose, userId = currentUserId(), skillId, extraProblems }) {
   checkRung(rung);
   for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
     const answer = await askModel({ system, user, schema: HINT_SCHEMA, purpose });
     const hint = answer && answer.hint;
     const problems = hintProblems(hint, sentences, rung);
+    if (problems.length === 0 && extraProblems) problems.push(...extraProblems(hint.trim()));
     if (problems.length === 0) return { rung, hint: hint.trim(), lastRung: rung === LAST_RUNG };
     console.error("Hint rejected (try " + attempt + "):", problems);
     logUsage(userId, "quality", "hint_rejected", { skillId, purpose, rung, attempt, problems, hint });

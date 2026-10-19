@@ -146,7 +146,7 @@ test("the schema asks for on topic, fixes, examples, titles and the C1 version",
   const schema = buildTaskSchema(skill);
   assert.ok(schema.required.includes("on_topic"));
   assert.ok(schema.required.includes("c1_version"));
-  assert.deepStrictEqual(schema.properties.verdicts.items.required.slice(-2), ["how_to_fix", "example"]);
+  assert.deepStrictEqual(schema.properties.verdicts.items.required.slice(-3), ["how_to_fix", "example", "questions"]);
   assert.ok(schema.properties.other_issues.items.required.includes("title"));
   assert.deepStrictEqual(schema.properties.c1_version.properties.changes.items.required, ["from", "to", "why"]);
 });
@@ -480,6 +480,106 @@ test("tidy: an answer without phrase uses or a word upgrade gets empty lists", (
   assert.deepStrictEqual(answer.word_upgrade, []);
 });
 
+// ---- Thinking questions ("Ask yourself") on idea items ----
+
+// goodAnswer() with a "not yet" on the item `id` that carries `questions`, then tidied for the
+// hedging skill (claim is an idea item; hedged and not-overhedged are language items).
+function tidyQuestions(id, questions, change = (answer) => answer) {
+  const answer = change(goodAnswer());
+  const index = answer.verdicts.findIndex((v) => v.id === id);
+  answer.verdicts[index] = { ...notYet(answer.verdicts[index]), evidence: "make people more anxious", questions };
+  const notes = tidyTaskCheck(answer, text, [], undefined, skill);
+  return { questions: answer.verdicts[index].questions, notes, answer };
+}
+
+test("questions: the schema asks for them and the prompt names the idea items and states the question rule", () => {
+  const schema = buildTaskSchema(skill);
+  assert.ok(schema.properties.verdicts.items.required.includes("questions"));
+  assert.deepStrictEqual(schema.properties.verdicts.items.properties.questions, { type: "array", items: { type: "string" } });
+  const system = buildTaskSystemPrompt(curriculum, skill, stage);
+  assert.ok(system.includes("Idea items (the others are language): claim\n"));
+  assert.ok(system.includes("At most 12 words, ONE thing per question"));
+  assert.ok(system.includes("'Which player did they see?', 'At what moment?'"));
+  assert.ok(system.includes("only repeats an earlier idea in other words is \"not_yet\""));
+  // A skill with no idea item says so, so the AI writes no questions at all.
+  const languageOnly = { ...skill, checklist: skill.checklist.map((item) => ({ ...item, kind: "language" })) };
+  assert.ok(buildTaskSystemPrompt(curriculum, languageOnly, stage).includes("Idea items (the others are language): none"));
+});
+
+test("questions: simple ones on a not-yet idea item are kept, tidied, at most 3", () => {
+  const { questions, notes } = tidyQuestions("claim", [
+    "Which city do you mean?",
+    "  At what   moment? ",
+    "Why does that matter?",
+    "Who feels it most?",
+  ]);
+  assert.deepStrictEqual(questions, ["Which city do you mean?", "At what moment?", "Why does that matter?"]);
+  assert.strictEqual(notes.length, 1, "the fourth is dropped with a note");
+  assert.ok(notes[0].includes("more than 3"));
+});
+
+test("questions: too long, two in one, yes/no and not-a-question are dropped", () => {
+  const { questions, notes } = tidyQuestions("claim", [
+    "When the players rewatched the game, which specific player and moment did they notice?", // 14 words
+    "Which city? At what moment?", // two questions
+    "Is the example specific enough?", // yes/no
+    "Tell me which city you mean.", // no question mark
+    "Which city do you mean?", // fine
+  ]);
+  assert.deepStrictEqual(questions, ["Which city do you mean?"]);
+  assert.strictEqual(notes.length, 4);
+  assert.ok(notes.every((n) => n.startsWith("verdicts[")));
+});
+
+test("questions: a question that uses 4 words in a row from the C1 version is dropped, unless they are my own words", () => {
+  const { questions, notes } = tidyQuestions("claim", [
+    "Why do they tend to realise it?", // 'they tend to realise' is only in the C1 version
+    "What does more anxious mean here?", // 'make people more anxious' is in my writing, so my words are fine
+  ]);
+  assert.deepStrictEqual(questions, ["What does more anxious mean here?"]);
+  assert.strictEqual(notes.length, 1);
+  assert.ok(notes[0].includes("tend to realise"));
+});
+
+test("questions: a met item, a language item and the accuracy line keep none", () => {
+  const met = goodAnswer();
+  met.verdicts[0].questions = ["Which city do you mean?"];
+  const metNotes = tidyTaskCheck(met, text, [], undefined, skill);
+  assert.deepStrictEqual(met.verdicts[0].questions, []);
+  assert.strictEqual(metNotes.length, 1);
+
+  assert.deepStrictEqual(tidyQuestions("hedged", ["Which word could soften it?"]).questions, [], "a language item");
+  assert.deepStrictEqual(tidyQuestions("accuracy", ["Which word is wrong?"]).questions, [], "the accuracy line");
+  // Without a skill nothing is known to be an idea, so nothing is kept.
+  const unknown = goodAnswer();
+  unknown.verdicts[0] = { ...notYet(unknown.verdicts[0]), questions: ["Which city do you mean?"] };
+  tidyTaskCheck(unknown, text);
+  assert.deepStrictEqual(unknown.verdicts[0].questions, []);
+});
+
+test("questions: a missing or broken list is an empty list and never a problem", () => {
+  const answer = goodAnswer();
+  answer.verdicts[0] = notYet(answer.verdicts[0]); // no questions field at all
+  answer.verdicts[1] = { ...notYet(answer.verdicts[1]), questions: "Which city?" }; // not a list
+  assert.deepStrictEqual(validateTaskCheck(answer, skill, text), []);
+  assert.deepStrictEqual(tidyTaskCheck(answer, text, [], undefined, skill), []);
+  assert.ok(answer.verdicts.every((v) => Array.isArray(v.questions) && v.questions.length === 0));
+});
+
+test("questions: a grammar word in a question is swapped for plain words", () => {
+  const { questions, notes } = tidyQuestions("claim", ["Which clause says who feels it?"]);
+  assert.deepStrictEqual(questions, ["Which part of the sentence says who feels it?"]);
+  assert.ok(notes.some((n) => n.includes("grammar words swapped")));
+});
+
+test("questions: checkTask keeps them on the result, and the older saved results simply have none", async () => {
+  const answer = goodAnswer();
+  answer.verdicts[0] = { ...notYet(answer.verdicts[0]), evidence: "make people more anxious", questions: ["Which people feel it?", "Why do they feel it?"] };
+  const { result } = await checkTask(input(), fakeApi(fakeResponse(answer)));
+  assert.deepStrictEqual(result.verdicts[0].questions, ["Which people feel it?", "Why do they feel it?"]);
+  assert.deepStrictEqual(result.verdicts[1].questions, []);
+});
+
 test("shared content words ignore small words and simple endings", () => {
   assert.deepStrictEqual(sharedContentWords("The garden is in the city.", "Cities may cause stress."), ["city"]);
   assert.deepStrictEqual(sharedContentWords("Nobody worked on Sunday.", "Working from home may help."), ["work"]);
@@ -494,7 +594,9 @@ test("every item met: code says passed, and the call is logged with its cost", a
   clearCalls();
   const outcome = await checkTask(input(), fakeApi(fakeResponse(goodAnswer())));
   assert.strictEqual(outcome.passed, true);
-  assert.deepStrictEqual(outcome.result, withSmallThings(goodAnswer()));
+  const expected = goodAnswer();
+  expected.verdicts.forEach((v) => (v.questions = [])); // tidying gives every verdict a list of questions
+  assert.deepStrictEqual(outcome.result, withSmallThings(expected));
 
   const [call] = aiCalls();
   assert.strictEqual(call.user_id, 1);

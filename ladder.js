@@ -54,6 +54,14 @@ function isTaskPass(skill, result, text) {
   return isPass(skill, result.verdicts) && onTopic && !hasBlockingSmallThing(findSmallThings(text));
 }
 
+// True when a checklist item is about an idea (what the writing says), not about language (how it
+// is said). Only an idea item gets thinking questions and thinking hints. The accuracy line is
+// language, and so is an item without a "kind" (an older or test skill).
+function isIdeaItem(skill, itemId) {
+  const item = skill.checklist.find((i) => i.id === itemId);
+  return Boolean(item) && item.kind === "idea";
+}
+
 // The state of every skill, in file order:
 // { id, stage, passDays (how many different days I passed it), passed, secure, lastPassDay }
 function skillStates(skills, attempts) {
@@ -159,6 +167,7 @@ module.exports = {
   skillStates,
   isPass,
   isTaskPass,
+  isIdeaItem,
   nextTopic,
   checkOwnTopic,
   fillTask,

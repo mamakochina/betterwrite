@@ -32,6 +32,8 @@ test("noteKind groups the tidy notes by their known wording", () => {
     ['phrase_uses: dropped {"phrase":"x","use":"maybe"}', "phrase_use_dropped"],
     ['skill_uses: dropped {"id":"x"} (the quote is not in the text)', "skill_use_dropped"],
     ['word_upgrade dropped: {"from":"a lot"}', "upgrade_dropped"],
+    ['verdicts[1].questions: dropped, more than 12 words: "Why?"', "question_dropped"],
+    ['verdicts[0].questions: removed, only a not-yet idea item has questions: ["Why?"]', "question_dropped"],
     ["mistakes[2] removed: not in the writing.", "mistake_removed"],
     ["skill c1-hedging: the quote is not in the writing, so it counts as not shown.", "skill_quote_missing"],
     ["evidence[1] removed: the quote is not in the writing or has no point.", "evidence_removed"],
@@ -45,7 +47,7 @@ test("noteKind falls back to other, and every kind has a plain label", () => {
   assert.strictEqual(noteKind("something nobody wrote yet"), "other");
   assert.strictEqual(noteKind(""), "other");
   assert.strictEqual(noteKind(undefined), "other");
-  for (const kind of ["copied_example", "duplicate_issue", "c1_dropped", "plain_word_swapped", "correct_dropped", "phrase_use_dropped", "skill_use_dropped", "upgrade_dropped", "mistake_removed", "skill_quote_missing", "evidence_removed", "list_cut", "other"]) {
+  for (const kind of ["copied_example", "duplicate_issue", "c1_dropped", "plain_word_swapped", "correct_dropped", "phrase_use_dropped", "skill_use_dropped", "upgrade_dropped", "question_dropped", "mistake_removed", "skill_quote_missing", "evidence_removed", "list_cut", "other"]) {
     assert.ok(SLIP_KINDS[kind], kind);
   }
 });

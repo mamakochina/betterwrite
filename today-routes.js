@@ -19,7 +19,7 @@
 // says whether each one is used correctly; the uses are saved for the phrase status.
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
-const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, ACCURACY_ID } = require("./ladder");
+const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, isIdeaItem, ACCURACY_ID } = require("./ladder");
 const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, MAX_TRIES_PER_TASK } = require("./today");
 const { copyCheck } = require("./coach-copy");
 const { builtInWords } = require("./topic-words");
@@ -227,7 +227,7 @@ function saveFoundPhrases(taskId, found, result) {
   savePhraseUses(currentUserId(), taskId, "task", uses);
 }
 
-// POST /api/today/hint { taskId, rung } -> { rung, hint, lastRung, itemId }
+// POST /api/today/hint { taskId, rung } -> { rung, hint, lastRung, name, itemId } (name = the rung's name)
 // The hint is always about the newest try of the task, and about its first "not yet" item.
 async function hint(body, curriculum, ai) {
   const attempts = getAttempts(currentUserId());
@@ -245,9 +245,15 @@ async function hint(body, curriculum, ai) {
 
   const verdict = last.result.verdicts.find((v) => v.id === itemId);
   const point = itemId === ACCURACY_ID ? curriculum.accuracy : skill.checklist.find((i) => i.id === itemId).text;
-  const item = { skillTitle: skill.title, point, evidence: verdict.evidence, reason: verdict.reason, writing: last.text, topic: last.topic, level: getProfile(currentUserId()), userId: currentUserId(), skillId: skill.id };
-  // The first hint skips "Locate" when the reason already names my words (firstRung()).
-  const rung = body.rung === 1 ? firstRung(verdict.reason, last.text) : body.rung;
+  // An idea item (a missing thought) gets the thinking ladder, and the questions the check
+  // already asked, so the first hint is a new one.
+  const idea = isIdeaItem(skill, itemId);
+  const item = {
+    skillTitle: skill.title, point, evidence: verdict.evidence, reason: verdict.reason, writing: last.text, topic: last.topic,
+    idea, questions: verdict.questions, level: getProfile(currentUserId()), userId: currentUserId(), skillId: skill.id,
+  };
+  // The first hint of a language item skips "Locate" when the reason already names my words (firstRung()).
+  const rung = body.rung === 1 ? firstRung(verdict.reason, last.text, idea) : body.rung;
   const answer = await getTaskHint(ai.askModel, item, rung);
   logUsage(currentUserId(), "action", "hint", { skillId: skill.id, taskId: body.taskId, itemId, rung: answer.rung });
   return { ...answer, itemId };

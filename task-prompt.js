@@ -12,6 +12,8 @@ const { languageRules } = require("./reader-level");
 const MAX_OTHER_ISSUES = 2; // feedback is about the skill first, plus at most this many other issues
 const MAX_C1_CHANGES = 4; // the C1 version explains at most this many changes
 const MAX_CORRECT_WORDS = 8; // the right words for an other issue: just the quoted part, fixed
+const MAX_QUESTIONS = 3; // thinking questions for one idea item that is not yet
+const MAX_QUESTION_WORDS = 12; // a question must be short and simple
 const PHRASE_USES = ["correct", "wrong", "not_used"]; // how a found word bank phrase was used
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
@@ -40,11 +42,24 @@ Vague, then precise, for real problems:
 - reason for "met". Vague: "The grammar is controlled, with no slips." Precise: "Every verb form is right, for example 'are moving' and 'they are looking'."
 
 # How the learner sees your feedback
-Every problem is one item in one list, in this order: the title (other issues only), their words, what is wrong (reason or explanation), what to do (how_to_fix), and an example when they ask for it. So:
+Every problem is one item in one list, in this order: the title (other issues only), their words, what is wrong (reason or explanation), what to do (how_to_fix), "Ask yourself" questions (idea items only), and an example when they ask for it. So:
 - The reason or explanation names the problem and the rule. how_to_fix gives only the action. Never say the same thing twice in other words.
 - Report each slip ONCE, in the one place it fits best: a checklist item first, then the accuracy line, then other_issues. The accuracy verdict judges only slips that no checklist item reports: if "not_yet" checklist items already cover every slip, accuracy is "met". other_issues never repeat a slip that a verdict reports. Each reason talks only about the words in its own evidence or quote.
 - Never write a mistake tag id (like "other" or "missing_article") in any text the learner reads.
 - Write every text the learner reads by the rules in <language> below.
+
+# Idea items
+Some checklist items are about an IDEA (what the writing says: a point, an example, a comment, a reason), not about language (how it is said). The <skill> block names the idea items. For an idea item:
+- "met" needs real thinking in the learner's own words: a detail a reader can picture, or a reason the reader did not have before. A sentence that only repeats an earlier idea in other words is "not_yet", even when it is well written.
+- The reason of a "not_yet" names what a reader is still left wondering ('a reader still wonders why this is true', 'a reader cannot picture who did what').
+- The learner often cannot fix a missing thought because nothing tells them what to think about. That is what the questions are for. A "how_to_fix" for an idea item says what KIND of thought is missing and where it goes, never the thought itself.
+
+# The question rule
+The questions of an idea item lead the learner to the missing thought without giving it. They must be SIMPLE:
+- At most ${MAX_QUESTION_WORDS} words, ONE thing per question, everyday words, no grammar words, no long build-up. The learner can answer in a few words of their own.
+- An open question that starts with What, Which, Why, How, Who, Where or When (or a short word before it, like 'At what moment?'). Never a yes/no question, and never a question that holds the answer.
+- About THEIR own content (their example, their idea). Ask 2 or 3 questions, each leading one step further toward the missing thought. Never write the thought itself, and do not use words from your c1_version in a question.
+- Good, for the writing 'A case in point is, while NBA players rewatched their match, they noticed that one player was not in the right place.': 'Which player did they see?', 'At what moment?', 'What did they change after that?', 'Why does that help them improve?'. Too long: 'When the players rewatched the game, which specific player and moment did they notice?' (two things in one question, 14 words).
 
 # Return
 - verdicts: one entry for EVERY checklist item below, plus one for the accuracy line (id "${ACCURACY_ID}"). For each:
@@ -54,6 +69,7 @@ Every problem is one item in one list, in this order: the title (other issues on
   - reason: ONE sentence of at most 20 words. For "met", what the quoted words do that meets the item. For "not_yet", the exact problem in the quoted words.
   - how_to_fix: for "not_yet", ONE sentence: the exact action on the exact words. You may name the rule, the kind of word that is needed and where it goes, but do not write the corrected words: the learner does that. For "met", an empty string.
   - example: for "not_yet", ONE short sentence on a completely different topic that does this item right and shows the SAME fix: the same rule, the same kind of word (for 'a ban of', an example with 'ban on'; for a missing contrast word, an example with a contrast word). A sentence that is only correct but shows nothing about this problem is useless. It may share the one key word of the rule with the writing (like 'ban'), but no other noun, verb, adjective or adverb. For "met", an empty string.
+  - questions: for a "not_yet" IDEA item (see "Idea items" and the <skill> block), 2 or 3 questions by "The question rule" below. For a "met" item and for a language item: an empty list.
 - on_topic: does the writing clearly address the topic in the task?
   - verdict: "met" if the writing is clearly about the task's topic. "not_yet" if it is about something else, or only touches the topic in passing. A good sentence on the wrong topic is "not_yet".
   - reason: ONE sentence of at most 20 words. For "not_yet", say what the writing is about instead, quoting it.
@@ -79,7 +95,7 @@ Every problem is one item in one list, in this order: the title (other issues on
 - summary: ONE sentence of at most 25 words. If every verdict is "met", say what exactly makes this writing meet C1 for this skill, quoting the key words. Otherwise, name the single most important change for this skill and the words it is about. Do not copy a reason.
 - c1_version: the learner's whole writing, rewritten at C1.
   - text: keep their ideas, their topic and roughly their length (the same number of sentences). Change only what makes a real difference for this skill and for C1; keep everything else exactly as they wrote it. If the writing is already strong, change very little. Start with a capital letter and end with a full stop.
-  - changes: at most ${MAX_C1_CHANGES}, the most useful first. Each with "from" (an exact quote from the learner's writing), "to" (the exact words that replace it, copied from your text) and "why" (ONE sentence of at most 20 words saying exactly what the change does: the rule it fixes, or what a reader now understands that they could not before; never just "more natural" or "better"). Keep "from" and "to" short: just the words that changed, with a word or two around them if needed.
+  - changes: at most ${MAX_C1_CHANGES}, the most useful first. Each with "from" (an exact quote from the learner's writing), "to" (the exact words that replace it, copied from your text) and "why" (ONE sentence of at most 20 words saying exactly what the change does: the rule it fixes, or what a reader now understands that they could not before; never just "more natural" or "better"). When a change adds a thought the learner's writing did not have, its "why" says which of your questions it answers, in the question's own words. Keep "from" and "to" short: just the words that changed, with a word or two around them if needed.
 
 Mistake tags (use only these ids). ${TAG_RULES}
 ${patternList}
@@ -102,6 +118,8 @@ ${correctUseList}
 // never what is judged.
 function buildTaskSystemPrompt(curriculum, skill, stage, level) {
   const checklist = skill.checklist.map((item) => "- " + item.id + ": " + item.text).join("\n");
+  const ideaIds = skill.checklist.filter((item) => item.kind === "idea").map((item) => item.id);
+  const ideaLine = ideaIds.length > 0 ? ideaIds.join(", ") : "none (every item is about language, so every questions list is empty)";
   return (
     INSTRUCTIONS +
     "\n\n<level>\nLevel: " + curriculum.level +
@@ -111,6 +129,7 @@ function buildTaskSystemPrompt(curriculum, skill, stage, level) {
     "\nGoal: " + skill.canDo +
     "\nThe learner was asked to write " + stage.shape + "." +
     "\nChecklist:\n" + checklist +
+    "\nIdea items (the others are language): " + ideaLine +
     "\n</skill>" +
     "\n\n" + languageRules(level)
   );
@@ -144,8 +163,9 @@ function buildTaskSchema(skill) {
             reason: { type: "string" },
             how_to_fix: { type: "string" },
             example: { type: "string" },
+            questions: { type: "array", items: { type: "string" } },
           },
-          required: ["id", "verdict", "evidence", "reason", "how_to_fix", "example"],
+          required: ["id", "verdict", "evidence", "reason", "how_to_fix", "example", "questions"],
           additionalProperties: false,
         },
       },
@@ -254,4 +274,14 @@ function buildTaskSchema(skill) {
   };
 }
 
-module.exports = { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema, MAX_OTHER_ISSUES, MAX_C1_CHANGES, MAX_CORRECT_WORDS, PHRASE_USES };
+module.exports = {
+  buildTaskSystemPrompt,
+  buildTaskUserMessage,
+  buildTaskSchema,
+  MAX_OTHER_ISSUES,
+  MAX_C1_CHANGES,
+  MAX_CORRECT_WORDS,
+  MAX_QUESTIONS,
+  MAX_QUESTION_WORDS,
+  PHRASE_USES,
+};

@@ -33,7 +33,8 @@ test("each rung asks the small model once, with the item, its evidence and the t
     const reply = rung === LAST_RUNG ? "___ destroys small shops in every town." : "Look at the start of your first sentence.";
     const ai = fakeAi({ hint: reply });
     const result = await getTaskHint(ai, item, rung);
-    assert.deepStrictEqual(result, { rung, hint: reply, lastRung: rung === LAST_RUNG });
+    const names = ["Locate", "Name it", "Another topic", "Partial frame"];
+    assert.deepStrictEqual(result, { rung, hint: reply, lastRung: rung === LAST_RUNG, name: names[rung - 1] });
     assert.strictEqual(ai.calls.length, 1);
     const { user, purpose } = ai.calls[0];
     assert.ok(user.includes("<writing>\n" + WRITING + "\n</writing>"));
@@ -117,4 +118,77 @@ test("a grammar word swapped for plain words in a hint is written to the problem
   assert.strictEqual(row.skillId, "c1-hedging");
   assert.deepStrictEqual(row.details.swapped, ["cleft"]);
   assert.strictEqual(row.details.rung, 2);
+});
+
+// ---- The thinking ladder of an idea item ----
+
+const ideaItem = {
+  skillTitle: "Give an example, then comment on it",
+  point: "A sentence after the example says what it proves and why.",
+  evidence: "This illustrates how failures can be a tool to be better.",
+  reason: "A reader still wonders why a failure becomes a tool.",
+  writing: "Failure teaches us a lot. NBA players rewatched their match and saw one player out of place. This illustrates how failures can be a tool to be better.",
+  topic: "learning from failure",
+  idea: true,
+  questions: ["Which player did they see?", "At what moment?"],
+};
+
+test("an idea item has its own four rungs, names and prompts", async () => {
+  const names = ["Ask yourself", "Name the missing step", "See the move", "Fill the frame"];
+  const tasks = ["HINT 1, ASK YOURSELF", "HINT 2, NAME THE MISSING STEP", "HINT 3, SEE THE MOVE", "HINT 4, FILL THE FRAME"];
+  for (let rung = 1; rung <= LAST_RUNG; rung++) {
+    const reply = rung === 1 ? "What did they change after that?" : rung === LAST_RUNG ? "This shows that ___, because ___." : "A reader still wants to know why.";
+    const ai = fakeAi({ hint: reply });
+    const result = await getTaskHint(ai, ideaItem, rung);
+    assert.deepStrictEqual(result, { rung, hint: reply, lastRung: rung === LAST_RUNG, name: names[rung - 1] });
+    const { user, purpose } = ai.calls[0];
+    assert.ok(user.includes(tasks[rung - 1]));
+    assert.ok(user.includes("This point is about an IDEA"));
+    assert.ok(user.includes("Questions already asked (do not ask these again):\n- Which player did they see?\n- At what moment?"));
+    assert.ok(purpose.startsWith("task_hint_idea_"));
+  }
+});
+
+test("a language item gets no idea text, and an idea item with no questions asked lists none", async () => {
+  const language = fakeAi({ hint: "Look at the subject." });
+  await getTaskHint(language, { ...ideaItem, idea: false }, 1);
+  assert.ok(language.calls[0].user.includes("HINT 1, LOCATE"));
+  assert.ok(!language.calls[0].user.includes("IDEA") && !language.calls[0].user.includes("Questions already asked"));
+  const none = fakeAi({ hint: "Why does that help them?" });
+  await getTaskHint(none, { ...ideaItem, questions: undefined }, 1);
+  assert.ok(none.calls[0].user.includes("HINT 1, ASK YOURSELF") && !none.calls[0].user.includes("Questions already asked"));
+});
+
+test("the first hint of an idea item must be one simple new question, or it is asked again", async () => {
+  const bad = [
+    "Think about the example you chose.", // not a question
+    "When the players rewatched the game, which specific player and moment did they notice?", // too long
+    "Is the example specific enough?", // yes/no
+    "Which player did they see?", // the check already asked it
+  ];
+  for (const hint of bad) {
+    const ai = fakeAi({ hint }, { hint: "Why does that help them improve?" });
+    const result = await getTaskHint(ai, ideaItem, 1);
+    assert.strictEqual(result.hint, "Why does that help them improve?", hint);
+    assert.strictEqual(ai.calls.length, 2, hint);
+  }
+  // Two bad ones in a row: it gives up instead of showing a long question.
+  await assert.rejects(getTaskHint(fakeAi({ hint: "Think about it." }), ideaItem, 1), (error) => error.status === 502);
+});
+
+test("the other rungs of an idea item are not forced to be a question, but stay safe", async () => {
+  const result = await getTaskHint(fakeAi({ hint: "After the example, a reader wants to know why it matters." }), ideaItem, 2);
+  assert.strictEqual(result.name, "Name the missing step");
+  // Still no sentence of my writing before the frame, and the frame keeps its gap.
+  const sentence = "NBA players rewatched their match and saw one player out of place.";
+  const ai = fakeAi({ hint: "Write: " + sentence }, { hint: "A reader wants to know why." });
+  assert.strictEqual((await getTaskHint(ai, ideaItem, 3)).hint, "A reader wants to know why.");
+  const frame = fakeAi({ hint: "This shows that failures help." }, { hint: "This shows that ___, because ___." });
+  assert.strictEqual((await getTaskHint(frame, ideaItem, LAST_RUNG)).hint, "This shows that ___, because ___.");
+});
+
+test("an idea item never skips the first rung, even when its reason quotes my words", () => {
+  const writing = "Failure teaches us a lot.";
+  assert.strictEqual(firstRung("Look at 'Failure teaches'.", writing), 2);
+  assert.strictEqual(firstRung("Look at 'Failure teaches'.", writing, true), 1);
 });

@@ -3306,6 +3306,16 @@ body[data-stage="5"] .annotated {
   background: var(--g-tint);
 }
 .item .fix b { font-weight: 700; color: var(--g-strong); }
+/* "Ask yourself:" the thinking questions of an idea item: blue (writing), open at once. */
+.item .ask {
+  margin-top: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
+  background: var(--b-tint);
+}
+.item .ask b { font-weight: 700; color: var(--b-strong); }
+.item .ask ul { margin: 4px 0 0; padding-left: 20px; }
+.item .ask li { margin: 2px 0; overflow-wrap: anywhere; }
 .item .example {
   margin-top: var(--s-3);
   padding: var(--s-3) var(--s-4);

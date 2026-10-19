@@ -28,7 +28,7 @@ const ACCURACY_ID = "accuracy";
 const ACCURACY_NAME = "Correct English";
 const DEFAULT_MAX_TRIES = 5; // only used if the server does not say
 // The hint ladder's rungs, in order. The server makes one hint at a time.
-const HINT_NAMES = ["Locate", "Name it", "Another topic", "Partial frame"];
+const HINT_NAMES = ["Locate", "Name it", "Another topic", "Partial frame"]; // only a fallback: the server sends the name
 // The state of the page. "page" is what GET /api/today sent.
 let page = null;
 let topic = "";
@@ -560,7 +560,7 @@ document.fonts.ready.then(growDraft);
 // Older saved results may lack the newer fields: a missing field is treated as empty.
 
 // The judged points, in the skill's order: each checklist item, the accuracy line, on topic.
-// Each: { key, name, met, quote, why, fix, example }.
+// Each: { key, name, met, quote, why, fix, example, questions }.
 function judgedPoints(result) {
   const verdicts = Array.isArray(result.verdicts) ? result.verdicts : [];
   const order = [...page.skill.checklist, { id: ACCURACY_ID, name: ACCURACY_NAME }];
@@ -570,7 +570,7 @@ function judgedPoints(result) {
     if (!v) continue;
     points.push({
       key: "c-" + item.id, name: item.name, met: v.verdict === "met", quote: v.evidence || "", why: v.reason || "",
-      fix: v.how_to_fix || "", example: v.example || "",
+      fix: v.how_to_fix || "", example: v.example || "", questions: Array.isArray(v.questions) ? v.questions : [],
     });
   }
   if (result.on_topic) {
@@ -690,7 +690,8 @@ function drawHints(body, item) {
       const data = await api("/api/today/hint", { taskId, rung });
       const hint = make("li");
       hint.tabIndex = -1;
-      const rungName = "Hint " + data.rung + " of " + HINT_NAMES.length + ": " + HINT_NAMES[data.rung - 1];
+      // The server names the rung (an idea item has other hints than a language item).
+      const rungName = "Hint " + data.rung + " of " + HINT_NAMES.length + ": " + (data.name || HINT_NAMES[data.rung - 1]);
       hint.append(make("span", "hint-label", rungName), data.hint);
       list.append(hint);
       item.shownHints.push({ label: rungName, text: data.hint });
@@ -748,6 +749,7 @@ function drawItem(list, item) {
   if (item.quote && !item.met) rest.append(yoursLine(item.quote));
   if (item.why) rest.append(make("p", "why", item.why));
   if (item.fix) rest.append(fixLine(item.fix));
+  if (!item.met && item.questions && item.questions.length > 0) rest.append(askLine(item.questions));
   const shows = make("div", "item-shows");
   rest.append(shows);
   if (item.example) drawExample(shows, rest, item.example);
@@ -774,6 +776,16 @@ function fixLine(text) {
   const fix = make("p", "fix");
   fix.append(make("b", "", "What to do:"), " " + text);
   return fix;
+}
+
+// "Ask yourself: ...": short questions about my own text that lead to the missing thought (idea
+// items only). They are open at once: they help me think, they are not the answer.
+function askLine(questions) {
+  const ask = make("div", "ask");
+  const list = make("ul");
+  for (const question of questions) list.append(make("li", "", question));
+  ask.append(make("b", "", "Ask yourself:"), list);
+  return ask;
 }
 
 // A small button that shows one more thing at the end of the item, only when I ask (I try

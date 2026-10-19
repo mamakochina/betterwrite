@@ -33,7 +33,7 @@ function fakeCreateMessage(request) {
   const answer = {
     verdicts: ids.map((id, i) => {
       const met = writing === GOOD || i > 0;
-      return { id, verdict: met ? "met" : "not_yet", evidence: firstWord, reason: "A plain reason.", how_to_fix: met ? "" : "Do this.", example: "" };
+      return { id, verdict: met ? "met" : "not_yet", evidence: firstWord, reason: "A plain reason.", how_to_fix: met ? "" : "Do this.", example: "", questions: met ? [] : ["Which shops do you mean?"] };
     }),
     on_topic: { verdict: "met", reason: "You stay on the topic." },
     other_issues: [],
@@ -290,7 +290,7 @@ test("hints, then 5 tries: the fifth not yet closes the task, a 6th try is refus
   const hintCalls = [];
   ai.askModel = async (request) => {
     hintCalls.push(request);
-    return { hint: "Look at the start of your sentence." };
+    return { hint: "Which part of the shopping do you mean?" };
   };
   const firstItem = SKILL2.checklist[0];
   const body = { skillId: SKILL2.id, topic: SKILL2.topics[0], text: WEAK };
@@ -303,9 +303,18 @@ test("hints, then 5 tries: the fifth not yet closes the task, a 6th try is refus
 
   const hint = await post("/api/today/hint", { taskId: id, rung: 1 });
   assert.strictEqual(hint.status, 200);
-  assert.deepStrictEqual(hint.data, { rung: 1, hint: "Look at the start of your sentence.", lastRung: false, itemId: firstItem.id });
+  // The first item of hedging ("claim") is an idea item: it gets the thinking ladder, and its
+  // first hint is a new question (not the one the check asked).
+  assert.strictEqual(firstItem.kind, "idea");
+  assert.deepStrictEqual(hint.data, { rung: 1, hint: "Which part of the shopping do you mean?", lastRung: false, name: "Ask yourself", itemId: firstItem.id });
   assert.ok(hintCalls[0].user.includes(firstItem.text), "the hint prompt holds the checklist text written for the AI");
   assert.ok(hintCalls[0].user.includes(WEAK));
+  assert.ok(hintCalls[0].user.includes("Questions already asked (do not ask these again):\n- Which shops do you mean?"));
+  assert.ok(hintCalls[0].user.includes("HINT 1, ASK YOURSELF"));
+
+  // The check kept the question on the not-yet idea item, and the page gets it.
+  assert.deepStrictEqual(one.data.result.verdicts[0].questions, ["Which shops do you mean?"]);
+  assert.deepStrictEqual(one.data.result.verdicts[1].questions, []);
 
   assert.strictEqual((await post("/api/today/hint", { taskId: id, rung: 9 })).status, 400);
   assert.strictEqual((await post("/api/today/hint", { taskId: "nope", rung: 1 })).status, 400);

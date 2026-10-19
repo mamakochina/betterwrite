@@ -549,6 +549,58 @@ test("hint ladder: one rung at a time under the first item, and the try counter"
   await expect(item.locator(".hint-label").first()).toHaveText("Hint 1 of 4: Locate");
 });
 
+test("an idea item shows 'Ask yourself:' with its questions, and its hints use the thinking names", async ({ page }) => {
+  // "says-something" is an idea item of the first skill: its not-yet comes with simple questions.
+  const answer = checkAnswer({ passed: false });
+  answer.hintItem = "says-something";
+  answer.result.verdicts[0] = { id: "noun-phrase", verdict: "met", evidence: "Online shopping", reason: "Your subject packs an idea into a few words.", how_to_fix: "", example: "" };
+  answer.result.verdicts[1] = {
+    id: "says-something", verdict: "not_yet", evidence: "destroys small shops",
+    reason: "A reader still wonders what happens to the shops.",
+    how_to_fix: "Say what changes for the shops, and where it goes in the sentence.",
+    example: "Late trains have left many commuters without a plan.",
+    questions: ["Which shops close first?", "What happens to the people who work there?"],
+  };
+  answer.result.other_issues = [];
+  await setUp(page, answer);
+  const names = ["Ask yourself", "Name the missing step", "See the move", "Fill the frame"];
+  await page.route("**/api/today/hint", async (route) => {
+    const body = JSON.parse(route.request().postData());
+    await route.fulfill({ json: { rung: body.rung, hint: HINTS[body.rung - 1], lastRung: body.rung === 4, name: names[body.rung - 1], itemId: "says-something" } });
+  });
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+
+  const item = page.locator('.item[data-k="c-says-something"]');
+  await expect(item.locator(".ask b")).toHaveText("Ask yourself:");
+  await expect(item.locator(".ask li")).toHaveText(["Which shops close first?", "What happens to the people who work there?"]);
+  // Open at once, after "What to do:" and before the example button.
+  await expect(item.locator(".ask")).toBeVisible();
+  const order = await item.locator(".item-rest > *").evaluateAll((nodes) => nodes.map((n) => n.className));
+  expect(order.indexOf("fix")).toBeLessThan(order.indexOf("ask"));
+  expect(order.indexOf("ask")).toBeLessThan(order.indexOf("item-shows"));
+  // Only the not-yet idea item has questions: a met point shows none.
+  await expect(page.locator(".ask")).toHaveCount(1);
+  await expectNoSideScroll(page);
+  await page.screenshot({ path: "e2e-output/today-ask-yourself-" + test.info().project.name + ".png", fullPage: true, animations: "disabled" });
+
+  await item.getByRole("button", { name: "Get a hint" }).click();
+  for (let rung = 2; rung <= 4; rung++) await item.getByRole("button", { name: "Next hint" }).click();
+  await expect(item.locator(".hint-label")).toHaveText([
+    "Hint 1 of 4: Ask yourself", "Hint 2 of 4: Name the missing step", "Hint 3 of 4: See the move", "Hint 4 of 4: Fill the frame",
+  ]);
+});
+
+test("a not-yet item without questions (an older saved result, or a language item) shows no 'Ask yourself:'", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".item").first()).toBeVisible();
+  await expect(page.locator(".ask")).toHaveCount(0);
+});
+
 test("a failed hint shows the server's message and keeps the button", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: false }));
   await page.route("**/api/today/hint", (route) => route.fulfill({ status: 502, json: { error: "Could not make a safe hint. Try again." } }));

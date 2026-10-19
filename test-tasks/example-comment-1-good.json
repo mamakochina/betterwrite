@@ -1,0 +1,7 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "technology helping older people",
+  "expect": "pass",
+  "why": "A clear point, an example a reader can picture (a care home in Leeds, a video call every Sunday), and a comment that says what it proves and why, with 'because'.",
+  "text": "Technology can give older people back a sense of independence that illness or distance had taken away. At a care home in Leeds, for example, residents now video-call their grandchildren every Sunday on a tablet that a volunteer set up for them. This shows how a simple device can end loneliness, because a regular face on the screen replaces weeks of silence with something to look forward to."
+}

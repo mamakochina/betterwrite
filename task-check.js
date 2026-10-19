@@ -132,7 +132,7 @@ async function checkTask(input, createMessage = callTheApi) {
 
   // Smaller problems are fixed instead of rejected: an example that uses my own words is
   // removed, and a broken C1 version is dropped. The rest of the check is still good.
-  const notes = tidyTaskCheck(result, text, phrases, level);
+  const notes = tidyTaskCheck(result, text, phrases, level, skill);
   if (notes.length > 0) {
     console.error("AI answer tidied:", notes);
     slip("tidied", { notes });

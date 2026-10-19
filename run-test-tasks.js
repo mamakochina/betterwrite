@@ -17,6 +17,7 @@ const { loadCurriculum } = require("./curriculum");
 const { checkTask } = require("./task-check");
 const { openRealApiGate } = require("./real-api-gate");
 const { checkTags } = require("./tag-check");
+const { isIdeaItem } = require("./ladder");
 
 const TASK_FOLDER = path.join(__dirname, "test-tasks");
 const RESULTS_FOLDER = path.join(__dirname, "test-results");
@@ -58,6 +59,14 @@ function compare(answer, passed, notYet, c1, phraseUses, mistakes) {
 function upgradeLine(result) {
   const [upgrade] = result.word_upgrade || [];
   return upgrade ? "upgrade: " + upgrade.from + " -> " + upgrade.to : "no upgrade";
+}
+
+// The thinking questions of every not-yet idea item, one line each, so they can be read ("none"
+// means the item is an idea item that came back with no (kept) question).
+function questionLines(skill, result) {
+  return result.verdicts
+    .filter((v) => v.verdict === "not_yet" && isIdeaItem(skill, v.id))
+    .map((v) => "  questions for " + v.id + ": " + (v.questions.length > 0 ? v.questions.map((q) => '"' + q + '"').join(" ") : "none"));
 }
 
 // "C1 version: 2 changes", or why there is none (dropped as broken).
@@ -110,6 +119,7 @@ async function main() {
       const cost = outcome.costUsd === null ? "unknown cost" : "$" + outcome.costUsd.toFixed(4);
       totalCost += outcome.costUsd || 0;
       summary.push(name + " | expected " + expected + " | got " + got + " | " + verdict + " | " + c1Line(c1) + " | " + upgradeLine(outcome.result) + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
+      summary.push(...questionLines(skill, outcome.result));
       console.log(verdict);
     } catch (error) {
       // Save the error too, so a failed answer is visible in the results.

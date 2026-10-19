@@ -15,6 +15,10 @@ const STAGE_COUNT = 5;
 const TOPICS_PER_SKILL = 5;
 const MIN_CHECKLIST_ITEMS = 2;
 const MAX_CHECKLIST_ITEMS = 5;
+// What a checklist item is about: an "idea" (what the writing says: a claim, a reason, an
+// example) or "language" (how it is said: grammar, word choice, punctuation). Only an idea
+// can get thinking questions and thinking hints, because only an idea can be missing a thought.
+const ITEM_KINDS = ["idea", "language"];
 const WORDS_PER_TOPIC = 6;
 const MAX_MODEL_HIGHLIGHTS = 4; // key words marked in a model text on the skill card
 const PLACEMENT_TOPICS = 3; // the placement check: I choose one of 3 topics
@@ -115,6 +119,7 @@ function checkCurriculum(curriculum) {
       skill.checklist.forEach((item, j) => {
         const itemLabel = `${label}, checklist item ${j + 1}`;
         checkTextFields(item, ["id", "name", "text"], itemLabel, problems);
+        if (!ITEM_KINDS.includes(item.kind)) problems.push(`${itemLabel}: "kind" should be "idea" or "language"`);
         if (itemIds.has(item.id)) problems.push(`${itemLabel}: the id "${item.id}" is used twice`);
         // The task check judges the level's accuracy line under this id, so a checklist item can't use it.
         if (item.id === ACCURACY_ID) problems.push(`${itemLabel}: the id "${ACCURACY_ID}" is kept for the accuracy line`);
