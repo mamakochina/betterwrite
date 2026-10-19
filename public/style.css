@@ -4670,7 +4670,25 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 }
 @media (max-width: 560px) {
   .learn-steps li::after { display: none; }
-  .learn-steps { gap: var(--s-2) var(--s-5); }
+  /* The three steps as three equal columns (number above, text under), not a ragged 2 + 1. */
+  .learn-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); align-items: start; font-size: 13px; }
+  .learn-steps li { flex-direction: column; justify-content: flex-start; text-align: center; gap: 6px; }
+  /* Today's practice: the word with its step on the right, then what it replaces, then where
+     it comes from. Each word takes three short lines instead of five. */
+  .round-row { padding: var(--s-3) 0; }
+  .round-main, .round-meta { display: contents; }
+  .round-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--s-3); }
+  .round-c1 { grid-column: 1; grid-row: 1; }
+  .round-row .step-tag { grid-column: 2; grid-row: 1; }
+  .round-quiet { grid-column: 1; grid-row: 2; }
+  .round-source { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: var(--s-2); max-width: 100%; }
+  .round-row .learn-kind { grid-column: 2; grid-row: 2; justify-self: end; }
+  /* Your words: the word and its meaning on top, the day dots and status on one line under. */
+  .learn-row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s-3); }
+  .learn-pair { grid-column: 1 / -1; grid-row: 1; }
+  .learn-meaning-small { grid-column: 1 / -1; grid-row: 2; }
+  .learn-state { grid-column: 1; grid-row: 3; justify-self: start; margin-top: var(--s-1); }
+  .learn-row .pips { grid-column: 2; grid-row: 3; justify-self: end; }
   .pg-learn .learn-sheet, .pg-learn .learn-stage { padding: var(--s-4); }
   .learn-start .btn, .learn-stage .btn, .learn-empty .btn, .learn-all { width: 100%; }
   .learn-gap input { flex-basis: 100%; }
