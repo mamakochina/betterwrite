@@ -2830,6 +2830,24 @@ details.more[open] > summary::before { content: "\2212"; }
   flex-wrap: wrap;
   gap: 8px;
 }
+/* The topic buttons sit on the pale blue task band, so a hairline made them look like labels.
+   A firm coloured outline, bolder text and a taller shape make them read as buttons. */
+.task-tools .linkbtn {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--b-strong);
+}
+.task-tools .linkbtn:hover {
+  background: var(--b-tint);
+}
+.task-tools .linkbtn:focus-visible {
+  outline: 2px solid var(--b-strong);
+  outline-offset: 2px;
+}
+.task-tools #words-open { box-shadow: inset 0 0 0 1.5px var(--v-strong); }
+.task-tools #words-open:hover { background: var(--v-tint); }
 .own {
   display: flex;
   flex-wrap: wrap;
