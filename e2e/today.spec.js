@@ -578,7 +578,10 @@ test("Show me a C1 version: the task closes, then Try it on a new topic", async 
   expect(asked).toEqual([{ taskId: "task-1" }]);
   await expect(page.locator(".c1-version .label")).toHaveText("Learn from a stronger version");
   await expect(page.locator(".c1-change").first()).toContainText("The subject now holds a whole idea");
-  await expect(page.locator(".next")).toContainText("Now write one on a new topic to make it stick.");
+  await expect(page.locator(".closed-note")).toContainText("Write it again on a new topic to make it stick.");
+  // The button is in the writing card's foot (where Check was), green, and in view.
+  await expect(page.locator(".composer-foot").getByRole("button", { name: "Try it on a new topic" })).toBeInViewport();
+  await expect(page.locator("#check")).toBeHidden();
   // The task is closed: no verdict items, no revise, no hints, one main button.
   await expect(page.locator(".item")).toHaveCount(0);
   await expect(page.locator("#revise")).toHaveCount(0);

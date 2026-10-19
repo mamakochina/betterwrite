@@ -642,6 +642,22 @@ button.secondary {
   font-size: 14px;
 }
 
+/* The next step once a task is closed ("Try it on a new topic"): green, because green means
+   progress. It sits in the writing card's foot, where Check was. */
+.btn.go {
+  background: var(--g-strong);
+  color: var(--sheet);
+}
+.btn.go:hover {
+  background: color-mix(in srgb, var(--g-strong) 85%, var(--ink));
+}
+.closed-note {
+  margin: 0;
+  padding: 0 0 var(--s-4);
+  font-size: var(--fs-small);
+  color: var(--pencil);
+}
+
 /* A small pill with an icon: Different topic, My own topic, Words for this topic. */
 .linkbtn {
   display: inline-flex;

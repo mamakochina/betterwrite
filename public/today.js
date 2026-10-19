@@ -1074,6 +1074,33 @@ function drawNext(buttons, line) {
   return next;
 }
 
+// A closed task (last try used, or the C1 version shown): the next step goes in the writing
+// card's foot, where the Check button was, so it is always in view and never below the long
+// C1 version and model. Returns the main button. removeRevise() takes both away again.
+function showClosedButtons() {
+  const main = button("Try it on a new topic", "btn go closed-action", () => load());
+  const row = document.querySelector(".composer-foot .btns");
+  row.append(main);
+  if (practiceId) row.append(button("Back to today's task", "btn quiet closed-action", backToToday));
+  document.querySelector(".composer-foot").after(make("p", "closed-note closed-action", "Write it again on a new topic to make it stick."));
+  return main;
+}
+
+// Brings the closed task's green button into view (and the feedback beside or under it).
+// Returns false when the task is not closed, so the caller scrolls to the verdict instead.
+function viewClosedButton() {
+  const main = document.querySelector(".composer-foot .closed-action.go");
+  if (!main) return false;
+  const behavior = reducedMotion() ? "auto" : "smooth";
+  if (window.matchMedia("(min-width: 1200px)").matches) {
+    el("today-side").scrollTo({ top: 0, behavior });
+    main.scrollIntoView({ block: "nearest", behavior });
+  } else {
+    main.scrollIntoView({ block: "center", behavior });
+  }
+  return true;
+}
+
 // "Show me a C1 version": before my last try, I can ask for it. The task then closes (no more
 // checks, it stays not passed), and the main button starts the skill again on a new topic.
 async function reveal(revealButton, status) {
@@ -1086,15 +1113,9 @@ async function reveal(revealButton, status) {
     feedback.textContent = "";
     removeRevise();
     fillMarked(annotated, mine, []); // the task is over: no more marks to fix
-    const again = button("Try it on a new topic", "btn", () => load());
-    // The button first, so it is in view above the long C1 version.
-    feedback.append(
-      drawNext([again], null),
-      drawC1(data.c1Version, mine, "Learn from a stronger version"),
-    );
-    feedback.querySelector(".next").prepend(make("p", "", "Now write one on a new topic to make it stick."));
-    again.focus({ preventScroll: true });
-    showInPanel(feedback.querySelector(".next"), "start");
+    feedback.append(drawC1(data.c1Version, mine, "Learn from a stronger version"));
+    showClosedButtons().focus({ preventScroll: true });
+    viewClosedButton();
   } catch (error) {
     status.textContent = error.message;
     revealButton.disabled = false;
@@ -1213,6 +1234,7 @@ function makeEditable(word) {
 function removeRevise() {
   const old = document.getElementById("revise");
   if (old) old.remove();
+  document.querySelectorAll(".closed-action").forEach((node) => node.remove());
   annotated.removeAttribute("contenteditable");
   annotated.classList.remove("can-edit");
   for (const name of ["tabindex", "role", "aria-label", "aria-multiline"]) annotated.removeAttribute(name);
@@ -1330,11 +1352,7 @@ function drawFeedback(check, previous = null) {
     drawModel(text, topicLine);
     again.append(make("p", "label", "Compare with the model"), text, topicLine);
     feedback.append(again);
-    // The buttons go right under the verdict, not at the very end: the C1 version and the model
-    // are long, and the button was out of sight below them.
-    const newTopic = button("Try it on a new topic", "btn", () => load());
-    const buttons = practiceId ? [newTopic, button("Back to today's task", "btn quiet", backToToday)] : [newTopic];
-    verdict.after(drawNext(buttons, "Write it again on a new topic to make it stick."));
+    showClosedButtons();
     const offer = drawFixOffer();
     if (offer) feedback.append(offer);
   } else {
@@ -1444,7 +1462,7 @@ el("check").addEventListener("click", async () => {
     // Same text as the last check: the server showed the saved result (no try used).
     if (check.reused) showMessage("Your text has not changed since the last check, so this is the same result. No try was used.");
     const box = feedback.querySelector(".verdict-box");
-    showInPanel(box, "start");
+    if (!viewClosedButton()) showInPanel(box, "start");
   } catch (error) {
     // The writing stays in the box, and a failed check costs no try: say so.
     stopWait();
