@@ -1078,20 +1078,31 @@ function drawNext(buttons, line) {
   return next;
 }
 
-// A closed task (last try used, or the C1 version shown): the next step goes in the writing
-// card's foot, where the Check button was, so it is always in view and never below the long
-// C1 version and model. Returns the main button. removeRevise() takes both away again.
-function showClosedButtons() {
-  const main = button("Try it on a new topic", "btn go closed-action", () => load());
+// What to do next (after a pass, or once a task is closed): the buttons go in the writing card's
+// foot, where the Check button was, so they are always in view and never below the long C1
+// version and model. main = [label, what it does] (the green button), second = the same shape
+// for a quiet button or null, note = a small line under the foot or "". Returns the main button.
+// removeRevise() takes them away again.
+function showNextButtons(main, second, note) {
+  const mainButton = button(main[0], "btn go closed-action", main[1]);
   const row = document.querySelector(".composer-foot .btns");
-  row.append(main);
-  if (practiceId) row.append(button("Back to today's task", "btn quiet closed-action", backToToday));
-  document.querySelector(".composer-foot").after(make("p", "closed-note closed-action", "Write it again on a new topic to make it stick."));
-  return main;
+  row.append(mainButton);
+  if (second) row.append(button(second[0], "btn quiet closed-action", second[1]));
+  if (note) document.querySelector(".composer-foot").after(make("p", "closed-note closed-action", note));
+  return mainButton;
 }
 
-// Brings the closed task's green button into view (and the feedback beside or under it).
-// Returns false when the task is not closed, so the caller scrolls to the verdict instead.
+// A closed task (last try used, or the C1 version shown): the same skill on a new topic.
+function showClosedButtons() {
+  return showNextButtons(
+    ["Try it on a new topic", () => load()],
+    practiceId ? ["Back to today's task", backToToday] : null,
+    "Write it again on a new topic to make it stick.",
+  );
+}
+
+// Brings the green next-step button into view (and the feedback beside or under it).
+// Returns false when there is none (not yet), so the caller scrolls to the verdict instead.
 function viewClosedButton() {
   const main = document.querySelector(".composer-foot .closed-action.go");
   if (!main) return false;
@@ -1331,14 +1342,15 @@ function drawFeedback(check, previous = null) {
   if (points.some((p) => p.met)) feedback.append(drawMetRow(points, shownAbove));
 
   // 5. What comes next.
+  // After a pass the buttons are in the writing card's foot (not down here, below the C1 version).
   if (check.passed && practiceId) {
-    const back = button("Back to today's task", "btn", backToToday);
-    const again = button("Practise it again", "btn quiet", () => load());
-    feedback.append(drawNext([back, again], null));
+    showNextButtons(["Back to today's task", backToToday], ["Practise it again", () => load()], "");
   } else if (check.passed) {
-    const nextSkill = button("Next skill", "btn", () => load());
-    const done = button("Done for today", "btn quiet", () => showRest("Done for today", "Your next task will be here when you come back."));
-    feedback.append(drawNext([nextSkill, done], null));
+    showNextButtons(
+      ["Next skill", () => load()],
+      ["Done for today", () => showRest("Done for today", "Your next task will be here when you come back.")],
+      "",
+    );
     const offer = drawFixOffer();
     if (offer) feedback.append(offer);
   } else if (lastTry) {

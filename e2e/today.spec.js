@@ -413,7 +413,11 @@ test("meets C1: an even stronger version, no try line, then next skill or done f
   await expect(page.locator(".c1-change")).toHaveCount(2);
   await expect(page.locator(".c1-change").first()).toContainText("The subject now holds a whole idea, not just a name.");
   await expect(page.getByRole("button", { name: "Show me a C1 version" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Next skill" })).toBeVisible();
+  // What next is in the writing card's foot, where Check was: in view, not below the C1 version.
+  await expect(page.locator(".composer-foot").getByRole("button", { name: "Next skill" })).toBeInViewport();
+  await expect(page.locator(".composer-foot").getByRole("button", { name: "Done for today" })).toBeVisible();
+  await expect(page.locator("#verdict .next")).toHaveCount(0);
+  await expect(page.locator("#check")).toBeHidden();
   await expectNoSideScroll(page);
 
   // Rewrite it yourself: my text to start from; code ticks each change that is now in it,
@@ -458,6 +462,20 @@ test("meets C1: an even stronger version, no try line, then next skill or done f
   await page.getByRole("button", { name: "Done for today" }).click();
   await expect(page.locator("#rest-title")).toHaveText("Done for today");
   await expect(page.locator("#grid")).toBeHidden();
+});
+
+test("on a phone, after a pass, Next skill is in view and not under the C1 version", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await setUp(page, checkAnswer({ passed: true }));
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".composer-foot").getByRole("button", { name: "Next skill" })).toBeInViewport();
+  await expect(page.locator(".composer-foot").getByRole("button", { name: "Done for today" })).toBeInViewport();
+  await expectNoSideScroll(page);
+  await context.close();
 });
 
 test("a failed check shows the server's message and keeps my text", async ({ page }) => {
@@ -828,7 +846,8 @@ test("practise a passed skill: point at its bar segment, click it, practise it, 
   await page.locator("#check").click();
   await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
   expect(sent[0].practice).toBe(true);
-  await expect(page.locator("#verdict .next button")).toHaveText(["Back to today's task", "Practise it again"]);
+  await expect(page.locator(".composer-foot .closed-action")).toHaveText(["Back to today's task", "Practise it again"]);
+  await expect(page.locator("#verdict .next")).toHaveCount(0);
   await page.getByRole("button", { name: "Back to today's task" }).click();
   await expect(page).toHaveURL(/index\.html$/);
   await expect(page.locator("#kicker")).toHaveText("Today's skill");
