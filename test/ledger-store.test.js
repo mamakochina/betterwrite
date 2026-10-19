@@ -32,9 +32,53 @@ test("each tagged mistake is saved as an error event with user_id", () => {
 test("one analysis is one session; a second analysis is a different session", () => {
   clear();
   saveAnalysisEvents(1, analysis);
-  saveAnalysisEvents(1, analysis);
+  saveAnalysisEvents(1, { band: "solid B1", mistakes: [{ pattern: "tense_error", sentence: "He go home." }] });
   const sessions = db.prepare("SELECT COUNT(DISTINCT session_id) AS n FROM events").get().n;
   assert.strictEqual(sessions, 2);
+});
+
+test("checking the same unfixed sentences again does not count them again", () => {
+  clear();
+  assert.strictEqual(saveAnalysisEvents(1, analysis), 3);
+  assert.strictEqual(saveAnalysisEvents(1, analysis), 0);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM events").get().n, 3);
+  // The check itself is still kept for "Your past writing".
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM analyses").get().n, 2);
+  assert.strictEqual(getLedger(1).find((r) => r.pattern === "discuss_about").errors, 2);
+});
+
+test("a text with one fix and one unfixed slip counts only what is new", () => {
+  clear();
+  saveAnalysisEvents(1, analysis);
+  const edited = {
+    band: "solid B1",
+    mistakes: [
+      { pattern: "missing_article", sentence: "I saw dog." }, // not fixed: already counted
+      { pattern: "tense_error", sentence: "He go home." }, // a new slip
+    ],
+  };
+  assert.strictEqual(saveAnalysisEvents(1, edited), 1);
+  assert.strictEqual(getLedger(1).find((r) => r.pattern === "missing_article").errors, 1);
+});
+
+test("the same slip in a new sentence still counts, and so does another user's", () => {
+  clear();
+  db.prepare("INSERT OR IGNORE INTO users (user_id) VALUES (2)").run();
+  saveAnalysisEvents(1, analysis);
+  assert.strictEqual(saveAnalysisEvents(1, { band: "solid B1", mistakes: [{ pattern: "discuss_about", sentence: "We discuss about the plan." }] }), 1);
+  assert.strictEqual(saveAnalysisEvents(2, analysis), 3);
+});
+
+test("the same right use in a re-checked text is not a new session of correct use", () => {
+  clear();
+  const old = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  db.prepare(
+    "INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (1, 'discuss_about', 'We discuss about it.', 'error', 'old', 'free_writing', ?)"
+  ).run(old);
+  const essay = { band: "solid B2", mistakes: [], correct_uses: [{ pattern: "discuss_about", sentence: "We discussed the plan." }] };
+  assert.strictEqual(saveAnalysisEvents(1, essay), 1);
+  assert.strictEqual(saveAnalysisEvents(1, essay), 0);
+  assert.strictEqual(getLedger(1)[0].correct, 1);
 });
 
 test("an analysis with no mistakes saves nothing", () => {
@@ -264,12 +308,15 @@ test("wrong words survive an export and an import", () => {
   assert.deepStrictEqual(getLedger(1)[0].exampleMarks, [{ start: 3, end: 16, fix: "discuss" }]);
 });
 
-test("one sentence checked in several checks is listed once, and its count says how often it counted", () => {
+test("one sentence is listed once, and its count says how often it counted (a task and Free write count separately)", () => {
   clear();
   const mistake = { pattern: "discuss_about", sentence: "We discuss about it.", words: "discuss about", fix: "discuss" };
+  const result = { mistakes: [mistake], correct_uses: [] };
+  saveTaskEvents(1, "task-1", result);
+  saveTaskEvents(1, "task-2", result);
   for (let i = 0; i < 3; i++) saveAnalysisEvents(1, { band: "solid B1", mistakes: [mistake], correct_uses: [] });
   const row = getLedger(1)[0];
-  assert.strictEqual(row.errors, 3);
+  assert.strictEqual(row.errors, 3); // 2 task tries on different tasks, and Free write once
   assert.deepStrictEqual(row.examples, ["We discuss about it."]);
   assert.deepStrictEqual(row.exampleCounts, [3]);
 });

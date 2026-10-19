@@ -79,8 +79,19 @@ function pickCorrectUses(analysis, earlierErrorPatterns) {
   return kept;
 }
 
+// True when this exact sentence is already saved as free writing with the same pattern and
+// outcome. Checking an unfixed text again (or the same sentence inside a slightly edited text)
+// must not count the same slip or the same right use as a new session, because that would
+// push a pattern towards Improving or Retired, or inflate its errors, without any new writing.
+function alreadySavedInFreeWriting(userId, outcome, pattern, sentence) {
+  return !!db
+    .prepare("SELECT 1 FROM events WHERE user_id = ? AND source = 'free_writing' AND outcome = ? AND pattern = ? AND sentence = ? LIMIT 1")
+    .get(userId, outcome, pattern, sentence);
+}
+
 // Called after each analysis. Every tagged mistake becomes one "error" event, and every
-// kept correct use (see pickCorrectUses) one "correct" event.
+// kept correct use (see pickCorrectUses) one "correct" event, except a sentence that is
+// already saved for the same pattern (see alreadySavedInFreeWriting).
 // The whole essay is one session, and an essay is free writing.
 // The band is saved too (one "analyses" row), so the progress page can show it over time,
 // with the checked text and the whole answer, so the same text gets this result back.
@@ -93,13 +104,18 @@ function saveAnalysisEvents(userId, analysis, text = "", sessionId = crypto.rand
   db.prepare("INSERT INTO analyses (user_id, session_id, band, date, text, result) VALUES (?, ?, ?, ?, ?, ?)").run(
     userId, sessionId, analysis.band, date, text, JSON.stringify(analysis)
   );
+  let saved = 0;
   for (const mistake of analysis.mistakes) {
+    if (alreadySavedInFreeWriting(userId, "error", mistake.pattern, mistake.sentence)) continue;
     insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date, cleanWords(mistake.words, mistake.sentence), cleanFix(mistake.fix, mistake.words, mistake.sentence));
+    saved++;
   }
   for (const use of corrects) {
+    if (alreadySavedInFreeWriting(userId, "correct", use.pattern, use.sentence)) continue;
     insert.run(userId, use.pattern, use.sentence, "correct", sessionId, "free_writing", date, "", "");
+    saved++;
   }
-  return analysis.mistakes.length + corrects.length;
+  return saved;
 }
 
 // Decides which events one task try adds to the ledger. Pure code, so it can be tested.
@@ -152,6 +168,7 @@ function saveFreeWritingMistakes(userId, sessionId, mistakes) {
   const insert = db.prepare(INSERT_EVENT);
   const saved = [];
   for (const mistake of mistakes) {
+    if (alreadySavedInFreeWriting(userId, "error", mistake.pattern, mistake.sentence)) continue;
     if (saved.some((m) => m.pattern === mistake.pattern && m.sentence === mistake.sentence)) continue;
     insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date, cleanWords(mistake.words, mistake.sentence), cleanFix(mistake.fix, mistake.words, mistake.sentence));
     saved.push(mistake);
