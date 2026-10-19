@@ -857,6 +857,27 @@ test("on a practice page the next skill's bar segment says so and opens today's 
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
+test("on a review the next skill says it opens after the review, and does not link back to the same page", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.kind = "review";
+    json.current = { id: json.ladder[0].skills[2].id, title: "The next skill", position: 3, stage: { stage: 1, name: "Sentence" } };
+    await route.fulfill({ response, json });
+  });
+  await page.goto("/");
+  await expect(page.locator("#kicker")).toHaveText("Review first, then skill 3");
+  await expect(page.locator("#kicker")).toHaveAttribute("title", /The next skill/);
+  const next = page.locator("#ladder .bar .tick").nth(2);
+  await expect(next).not.toHaveClass(/can-open/);
+  await next.hover();
+  await expect(page.locator("#tick-tip")).toContainText("It opens after today's review");
+  await expect(page.locator("#tick-tip")).not.toContainText("Click to");
+  await expect(page.locator("#ladder .step-next")).toBeDisabled();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
 test("my correct writing is listed newest first, and the passed skill's bar segment counts it", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await page.route(/\/api\/today(\?.*)?$/, async (route) => {

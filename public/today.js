@@ -280,7 +280,14 @@ function drawLadder() {
 function tickStatus(skill, onScreen) {
   if (skill.id === onScreen) return page.kind === "practice" ? "Practising it now" : page.kind === "review" ? "Review on screen now" : "Today's skill";
   if (skill.passed) return skill.secure ? "Secure: passed on 2 different days" : "Passed once. Pass it on another day to make it secure.";
-  return isNext(skill, onScreen) ? "Next up: today's skill" : "Not passed yet";
+  if (isNext(skill, onScreen)) return reviewFirst() ? "Next up. It opens after today's review." : "Next up: today's skill";
+  return "Not passed yet";
+}
+
+// Today starts with a review of a skill I passed on an earlier day, so the next skill waits
+// until that review is passed. Clicking the next skill would only bring me back to the review.
+function reviewFirst() {
+  return page.kind === "review" && !practiceId && Boolean(page.current);
 }
 
 // The colour of the dot in the tip.
@@ -307,7 +314,9 @@ function stepButton(direction, skill, onScreen) {
     button.addEventListener("click", () => openSkill(skill, onScreen));
   } else {
     button.disabled = true;
-    button.setAttribute("aria-label", skill ? word + " (not passed yet)" : word + " (there is none)");
+    const why = skill && isNext(skill, onScreen) && reviewFirst() ? "opens after today's review" : "not passed yet";
+    button.setAttribute("aria-label", skill ? word + " (" + why + ")" : word + " (there is none)");
+    if (skill && why !== "not passed yet") button.title = skill.title + " opens after today's review";
   }
   return button;
 }
@@ -321,15 +330,8 @@ function isNext(skill, onScreen) {
 // A skill I have passed (and am not already on) opens as a practice task; the next skill
 // opens today's task.
 function canOpen(skill, onScreen) {
-  return skill.id !== onScreen && (skill.passed || isNext(skill, onScreen));
+  return skill.id !== onScreen && (skill.passed || (isNext(skill, onScreen) && !reviewFirst()));
 }
-
-// A tap anywhere else puts the tip away (phones).
-document.addEventListener("click", (e) => {
-  if (!e.target.closest || e.target.closest(".bar .tick")) return;
-  const tip = document.getElementById("tick-tip");
-  if (tip) tip.hidden = true;
-});
 
 // ---- The skill ----
 
@@ -341,8 +343,7 @@ function drawSkill() {
   const history = drawHistory(page.history && page.history[skill.id], true);
   if (history) past.append(history);
   past.hidden = !history;
-  const KICKERS = { review: "Review on a new topic", practice: "Practice: a skill you have passed" };
-  el("kicker").textContent = KICKERS[page.kind] || "Today's skill";
+  drawKicker();
   el("skill-title").textContent = skill.title;
   el("skill-cando").textContent = skill.canDo;
   el("skill-when").textContent = skill.whenToUse || "";
@@ -356,6 +357,23 @@ function drawSkill() {
     const li = make("li");
     li.append(saveChip(phrase, { source: "skill", skillId: skill.id, phrase }, el("phrases-status")));
     phrases.append(li);
+  }
+}
+
+// The small label on the right of the skill band. On a review that comes before the next skill
+// it says what follows, so it is clear why the next skill is not open yet.
+function drawKicker() {
+  const kicker = el("kicker");
+  kicker.title = "";
+  if (page.kind === "review") {
+    if (reviewFirst() && !passed) {
+      kicker.textContent = "Review first, then skill " + page.current.position;
+      kicker.title = "Pass this review and “" + page.current.title + "” opens straight after.";
+    } else {
+      kicker.textContent = "Review on a new topic";
+    }
+  } else {
+    kicker.textContent = page.kind === "practice" ? "Practice: a skill you have passed" : "Today's skill";
   }
 }
 
@@ -1360,6 +1378,7 @@ function drawFeedback(check, previous = null) {
 // Shows the checked state: my text with highlights in the composer, the feedback under it.
 function showChecked(check, previous = null) {
   passed = Boolean(check.passed);
+  drawKicker(); // a passed review no longer waits for anything
   drawFeedback(check, previous);
   draft.hidden = true;
   upgradeLayer.replaceChildren();
