@@ -109,11 +109,11 @@
           <!-- A quiet link: a quick look before the real check, so it never competes with it. -->
           <button id="plan-check" class="linkbtn" type="button" data-needs-ai>Check my plan</button>
           <button id="submit" class="btn" data-needs-ai>Check my writing</button>
+          <!-- While a check runs this capsule takes the buttons' place: the step it is on, filling from left to right (wait-bar.js). -->
+          <div class="wait" id="wait" hidden></div>
         </div>
       </div>
       <p class="budget-reason" id="budget-reason" hidden></p>
-      <!-- While a check runs: the step it is on and a bar that fills (wait-bar.js). -->
-      <div class="wait" id="wait" hidden></div>
       <!-- A hint ("Write something first.") or a failed check, in a soft panel at the foot of the card. -->
       <p id="message" role="status"></p>
     </div>

@@ -178,6 +178,12 @@ test("while the check runs, a bar and the current step show, and they go away af
   await expect(page.locator("#wait")).toBeVisible();
   await expect(page.locator("#wait-step")).toHaveText("Reading your sentence");
   await expect(page.locator("#wait-time")).toHaveText("About 20 to 30 seconds");
+  // The capsule takes the Check button's place: the button hides, and the capsule is as tall as it was.
+  await expect(page.locator("#check")).toBeHidden();
+  const box = await page.locator("#wait").boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(48);
+  expect(box.height).toBeLessThan(60);
+  await page.screenshot({ path: "e2e-output/today-wait-capsule.png", clip: { x: 0, y: Math.max(0, box.y - 200), width: page.viewportSize().width, height: 300 } });
 
   await expect(page.locator("#announce")).toHaveText("Checking your sentence. This usually takes 20 to 30 seconds.");
   // The bar has started to fill, and it never looks finished before the answer.
@@ -185,6 +191,7 @@ test("while the check runs, a bar and the current step show, and they go away af
   answer();
   await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
   await expect(page.locator("#wait")).toBeHidden();
+  await expect(page.locator(".is-waiting")).toHaveCount(0);
   await expect(page.locator("#message")).toHaveText("");
 });
 

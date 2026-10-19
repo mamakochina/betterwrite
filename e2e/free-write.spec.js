@@ -380,9 +380,16 @@ test("while the check runs, the button says so and the wait line shows; then the
   await expect(page.locator("#wait-time")).toHaveText("Usually 30 to 60 seconds");
   await expect(page.locator("#wait-note")).toHaveText("Checking your writing. This can take up to a minute.");
   await expect(page.locator("#wait-note")).toHaveAttribute("role", "status");
+  // The capsule takes the buttons' place (Check my writing and the plan link hide).
+  await expect(page.locator("#plan-check")).toBeHidden();
+  const waitBox = await page.locator("#wait").boundingBox();
+  expect(waitBox.height).toBeGreaterThanOrEqual(48);
+  expect(waitBox.height).toBeLessThan(60);
+  await page.screenshot({ path: "e2e-output/free-write-wait-capsule.png", clip: { x: 0, y: Math.max(0, waitBox.y - 160), width: page.viewportSize().width, height: 260 } });
 
   answer();
   await expect(page.locator("#band")).toHaveText("solid B2");
+  await expect(page.locator("#plan-check")).toBeVisible();
   await expect(page.locator("#submit")).toHaveText("Check my writing");
   await expect(page.locator("#submit")).toBeEnabled();
   await expect(page.locator("#wait")).toBeHidden();

@@ -2056,10 +2056,9 @@ button.ledger-wrong:hover {
 .pg-warmup #message.mixed::before { background: var(--o-strong); }
 .pg-warmup #message:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
 
-/* The button, and the wait line under it while the check runs. */
+/* The button, and the screen-reader line for the wait (the capsule replaces the button, see .wait). */
 .pg-warmup .wait-note:empty { display: none; }
 .pg-warmup .wait-note { margin: 10px 0 0; }
-.pg-warmup .wait { margin: 14px 0 0; }
 @media (max-width: 560px) {
   .pg-warmup #submit { width: 100%; }
   .pg-warmup .pattern { padding: var(--s-4); }
@@ -3081,48 +3080,68 @@ body[data-stage="5"] .annotated {
 .form-message { margin: 0 0 16px; }
 .form-message:empty { display: none; }
 
-/* Today while a check runs: the step it is on, and a bar that fills. Blue, like the writing.
-   The fill is scaled (transform), not resized, so it moves smoothly without layout work. */
+/* While a check runs (Today, Free write, Warm-up): the Check button turns into a capsule of the
+   same height, in the same place, so nothing jumps. Its blue tint fills from left to right and
+   the step is written inside it. wait-bar.js puts the class "is-waiting" on the button row
+   and the button hides. The fill is scaled (transform), not resized, so it moves smoothly. */
 .wait {
-  margin: 0 0 16px;
-  padding: 14px 16px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex: 0 1 380px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 var(--s-4);
   background: var(--b-tint);
-  border-radius: var(--r-card);
+  color: var(--b-strong);
+  border-radius: var(--r-btn);
+  overflow: hidden;
 }
 .wait[hidden] { display: none; }
-.wait-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 12px;
-  margin-bottom: 10px;
+.is-waiting > :not(.wait) { display: none; }
+.wait-step {
+  position: relative;
+  font-weight: 700;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.wait-step { font-weight: 700; color: var(--b-strong); }
-.wait-time { font-size: var(--fs-small); color: var(--b-strong); opacity: 0.8; }
+.wait-time {
+  position: relative;
+  flex-shrink: 0;
+  font-size: var(--fs-small);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+/* On phones the capsule is as wide as the button was; the time would not fit. */
+@media (max-width: 560px) {
+  .wait { flex: 1 1 100%; }
+  .wait-time { display: none; }
+}
 .wait-track {
-  height: 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--b-strong) 18%, transparent);
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
 .wait-fill {
   position: relative;
   height: 100%;
   width: 100%;
-  border-radius: inherit;
-  background: var(--b-strong);
+  background: color-mix(in srgb, var(--b-strong) 20%, transparent);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.3s linear;
   overflow: hidden;
 }
-/* A soft light moving along the bar, so it never looks stuck while the AI is still working. */
+/* A soft light moving along the fill, so it never looks stuck while the AI is still working. */
 .wait-fill::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
   transform: translateX(-100%);
   animation: wait-shine 1.6s ease-in-out infinite;
 }

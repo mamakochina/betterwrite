@@ -124,17 +124,12 @@
             <span class="count" id="count"></span>
             <div class="btns">
               <button type="button" class="btn" id="check" data-needs-ai></button>
+              <!-- While a check runs this capsule takes the button's place: the step it is on, filling
+                   from left to right (wait-bar.js, today.js startWait()). Hidden otherwise. -->
+              <div class="wait" id="wait" hidden></div>
             </div>
           </div>
           <p class="budget-reason" id="budget-reason" hidden></p>
-          <!-- While a check runs: a bar that fills and the step it is on (today.js, startWait()). Hidden otherwise. -->
-          <div class="wait" id="wait" hidden>
-            <div class="wait-top">
-              <span class="wait-step" id="wait-step"></span>
-              <span class="wait-time" id="wait-time"></span>
-            </div>
-            <div class="wait-track" aria-hidden="true"><div class="wait-fill" id="wait-fill"></div></div>
-          </div>
           <p class="form-message" id="message" role="status"></p>
         </section>
       </div>

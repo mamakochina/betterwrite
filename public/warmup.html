@@ -49,10 +49,12 @@
 
     <form id="warmup-form" hidden>
       <div id="items"></div>
-      <button type="submit" id="submit">Check my answers</button>
+      <div class="btns">
+        <button type="submit" id="submit">Check my answers</button>
+        <!-- While the check runs this capsule takes the button's place (wait-bar.js). -->
+        <div class="wait" id="wait" hidden></div>
+      </div>
       <p id="wait-note" class="wait-note sr-only" role="status"></p>
-      <!-- While the check runs (wait-bar.js). -->
-      <div class="wait" id="wait" hidden></div>
     </form>
   </main>
 

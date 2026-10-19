@@ -73,6 +73,12 @@ test("while the answers are checked, a short bar shows the step, and it goes awa
   await expect(page.locator("#wait")).toBeVisible();
   await expect(page.locator("#wait-step")).toHaveText("Reading your answers");
   await expect(page.locator("#wait-note")).toHaveText("Checking your answers. This usually takes a few seconds.");
+  // The capsule takes the button's place.
+  await expect(page.locator("#submit")).toBeHidden();
+  const waitBox = await page.locator("#wait").boundingBox();
+  expect(waitBox.height).toBeGreaterThanOrEqual(48);
+  expect(waitBox.height).toBeLessThan(60);
+  await page.screenshot({ path: "e2e-output/warmup-wait-capsule.png", clip: { x: 0, y: Math.max(0, waitBox.y - 160), width: page.viewportSize().width, height: 260 } });
   answer();
   await expect(page.locator("#message")).toContainText("2 of 2 correct");
   await expect(page.locator("#wait")).toBeHidden();
