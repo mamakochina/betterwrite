@@ -1398,7 +1398,7 @@ function showChecked(check, previous = null) {
   upgradeLayer.replaceChildren();
   annotated.hidden = false;
   el("check").hidden = true;
-  el("skill-more").open = false;
+  // The example and tips stay as they are (open on arrival): I can still close them myself.
   // Step 1 of the skill card: "read this" only while I can still write; after a check the card
   // is what I am practising.
   el("skill-step").textContent = "The skill you are practising";
@@ -1534,8 +1534,8 @@ async function load() {
   document.body.dataset.stage = page.stage.stage;
 
   drawSkill();
-  // Always folded on arrival, on every screen: I try first, then look at the example and tips.
-  el("skill-more").open = false;
+  // Open on arrival, on every screen: the example and tips are part of step 1. I can still close them.
+  el("skill-more").open = true;
   closeTopicWords();
   wordsTopic = null;
   drawTask(page.taskText);

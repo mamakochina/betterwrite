@@ -119,28 +119,26 @@ test("'See the example and tips' starts closed on every screen, the step 1 band 
     const box = await page.locator("#draft").boundingBox();
     expect(box.y).toBeLessThan(page.viewportSize().height - 200);
   }
-  await expect(page.locator("#skill-more")).not.toHaveAttribute("open", "");
-  // The yellow band says to read first, and the fold button names what it opens.
+  // The example and tips are open on arrival; the yellow band says to read first.
+  await expect(page.locator("#skill-more")).toHaveAttribute("open", "");
   await expect(page.locator("#skill-step")).toHaveText("Read this before you write");
-  await expect(page.locator("#skill-more .when-closed")).toBeVisible();
-  await expect(page.locator("#skill-more .when-open")).toBeHidden();
-  await expect(page.locator("#skill-more summary")).toHaveText("See the example and tips", { useInnerText: true });
-
-  // Opened, the card gets taller; it never grows a scrollbar of its own.
-  await page.locator("#skill-more summary").click();
   await expect(page.locator("#skill-more .when-closed")).toBeHidden();
   await expect(page.locator("#skill-more .when-open")).toBeVisible();
   await expect(page.locator("#skill-more summary")).toHaveText("Hide the example and tips", { useInnerText: true });
+
+  // Open, the card never grows a scrollbar of its own.
   const scrolls = await page.locator("#skill").evaluate((card) => card.scrollHeight > card.clientHeight + 1);
   expect(scrolls).toBe(false);
+  // I can still close it myself.
   await page.locator("#skill-more summary").click();
   await expect(page.locator("#skill-more summary")).toHaveText("See the example and tips", { useInnerText: true });
+  await page.locator("#skill-more summary").click();
 
-  // It closes after a check, and the band now says what I am practising.
+  // It stays open after a check, and the band now says what I am practising.
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
   await expect(page.locator(".verdict-word")).toHaveText("Not yet");
-  await expect(page.locator("#skill-more")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#skill-more")).toHaveAttribute("open", "");
   await expect(page.locator("#skill-step")).toHaveText("The skill you are practising");
 });
 
