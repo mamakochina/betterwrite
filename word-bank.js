@@ -271,8 +271,8 @@ function checkTopicWords(answer) {
 // does not fit every "have".
 const EVERYDAY_WORDS = new Set(
   ("a an the to of in on at for from with by and or but is are was were be been being am do does did done have has had " +
-    "make makes made get gets got go goes going went use used using take takes took give gives gave way ways thing things " +
-    "new good bad it this that").split(" ")
+    "make makes made get gets got go goes going went use used using take takes took give gives gave thing things " +
+    "good bad it this that").split(" ")
 );
 
 // statusOf(entry) (optional) gives each hint a `status` ("practising", "learned" or "saved") for

@@ -307,9 +307,11 @@ test("savedUpgradeHints: saved word upgrades become blue-underline hints, Learn 
     { phrase: "pursue", meaning: "work towards", source: "upgrade", upgradeFrom: "have" },
     { phrase: "attend", meaning: "be present at", source: "upgrade", upgradeFrom: "going to" },
     { phrase: "Notable", meaning: "worth noting", source: "upgrade", upgradeFrom: "big" },
+    { phrase: "form", meaning: "a kind of something", source: "upgrade", upgradeFrom: "way" },
   ];
   assert.deepStrictEqual(savedUpgradeHints(bank, ["notable"]), [
     { weak: ["a lot of"], c1: "substantial", meaning: "large in amount" },
     { weak: ["very important"], c1: "pivotal", meaning: "very important" },
+    { weak: ["way"], c1: "form", meaning: "a kind of something" },
   ]);
 });
