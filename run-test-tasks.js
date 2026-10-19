@@ -6,6 +6,10 @@
 // Each .json file in test-tasks is one answer: { skill, topic, expect, why, text, c1MaxChanges? }.
 // expect is "pass", or the list of what should be "not yet": checklist ids, "accuracy",
 // "on_topic", or a small thing that blocks the pass as "small:<id>" (for example "small:capital").
+// followsFrom (optional): the file of the weak answer this one rewrites by answering the questions
+// the check asked about it (a follow-through: it should pass). Only shown in the result line.
+// To run only some answers, name them (part of a file name is enough):
+//   npm run test-tasks -- example-comment-3 noun-phrase-5
 // c1MaxChanges (optional): the most changes the C1 version should make (for strong answers).
 // phrases (optional): word bank phrases to send with the text, and how each should be judged:
 // { "in many cases": "correct" } ("correct", "wrong" or "not_used").
@@ -76,7 +80,11 @@ function c1Line(c1) {
 
 async function main() {
   const { curriculum } = loadCurriculum();
-  const files = fs.readdirSync(TASK_FOLDER).filter((name) => name.endsWith(".json")).sort();
+  const only = process.argv.slice(2); // part of a file name each, or nothing for every answer
+  const files = fs
+    .readdirSync(TASK_FOLDER)
+    .filter((name) => name.endsWith(".json") && (only.length === 0 || only.some((part) => name.includes(part))))
+    .sort();
   if (files.length === 0) {
     console.log("No .json answers found in test-tasks/.");
     return;
@@ -118,7 +126,7 @@ async function main() {
       const expected = answer.expect === "pass" ? "pass" : "not yet (" + answer.expect.join(", ") + ")";
       const cost = outcome.costUsd === null ? "unknown cost" : "$" + outcome.costUsd.toFixed(4);
       totalCost += outcome.costUsd || 0;
-      summary.push(name + " | expected " + expected + " | got " + got + " | " + verdict + " | " + c1Line(c1) + " | " + upgradeLine(outcome.result) + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
+      summary.push(name + (answer.followsFrom ? " (follows " + answer.followsFrom + ")" : "") + " | expected " + expected + " | got " + got + " | " + verdict + " | " + c1Line(c1) + " | " + upgradeLine(outcome.result) + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
       summary.push(...questionLines(skill, outcome.result));
       console.log(verdict);
     } catch (error) {

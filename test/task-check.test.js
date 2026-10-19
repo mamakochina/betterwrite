@@ -500,6 +500,10 @@ test("questions: the schema asks for them and the prompt names the idea items an
   assert.ok(system.includes("Idea items (the others are language): claim\n"));
   assert.ok(system.includes("At most 12 words, ONE thing per question"));
   assert.ok(system.includes("'Which player did they see?', 'At what moment?'"));
+  // The answers together must give what the item needs, in writing order, nothing it does not need.
+  assert.ok(system.includes('if the learner writes their answers into the text, the item becomes "met"'));
+  assert.ok(system.includes("in the order they would be written in the text, and never ask about something the item does not need"));
+  assert.ok(system.includes("each question asks for exactly one of those pieces and no other"));
   assert.ok(system.includes("only repeats an earlier idea in other words is \"not_yet\""));
   // A skill with no idea item says so, so the AI writes no questions at all.
   const languageOnly = { ...skill, checklist: skill.checklist.map((item) => ({ ...item, kind: "language" })) };

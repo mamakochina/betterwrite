@@ -1,0 +1,8 @@
+{
+  "skill": "c1-developed-argument",
+  "topic": "children under 14 should not own smartphones",
+  "expect": "pass",
+  "followsFrom": "developed-argument-1-thin.json",
+  "why": "Follow-through: the thin paragraph rewritten by answering its questions in plain words (what happens when a phone is lost and who pays, what parents want a phone for and why that is not enough, what changes for a child who waits), with varied connectors. No words copied from the C1 version.",
+  "text": "Children under 14 should not own smartphones. The first reason is time. When a child has a phone, he or she uses it all the time, in the evening and also at night, and this takes away hours that should be spent playing outside, reading books or talking to friends and family. A second, different reason is money. Phones are expensive, and a child can easily lose one on the bus or at school. When this happens the parents must pay for a new phone, which is a serious cost for a family with little money, and the child learns nothing about taking care of things. Parents often say that a phone keeps their child safe because they can always reach him or her. However, a simple phone that can only call and send messages does that job just as well, and it costs much less. By the time children reach 14, they will have spent their early years with real friends and real hobbies, so they can handle a smartphone more sensibly."
+}

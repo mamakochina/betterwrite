@@ -1,0 +1,8 @@
+{
+  "skill": "c1-noun-phrase",
+  "topic": "fast fashion",
+  "expect": "pass",
+  "followsFrom": "noun-phrase-2-weak.json",
+  "why": "Follow-through: the weak sentence rewritten the way a B2 learner would after the check: the action turned into a noun idea as the subject ('The growth in buying cheap clothes'), and the answers to the questions (what harm, what happens to the clothes, where it shows) in plain words.",
+  "text": "The growth in buying cheap clothes means that millions of them are thrown away after a few weeks, so rubbish piles up and harms the environment."
+}

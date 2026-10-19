@@ -22,6 +22,10 @@ Each `.json` file here is one answer to a task, for checking the task check prom
 
 Under the result line of every answer with a "not yet" idea item (an item whose `kind` is `idea` in `curriculum/C1.json`), the summary lists its thinking questions (`questions for comment: "Which player did they see?" ...`), or "none" when the check gave none that survived code's rules (see `tidyQuestions()` in `task-validate.js`). Read them: each should be short (at most 12 words), one thing, an open question, and none should give the answer. `example-comment-2-restates.json` is the answer that started this: a comment that only repeats the point.
 
+`followsFrom` (optional) names the weak answer (a file in this folder) that this answer rewrites by answering the questions the check asked about it, in plain words, with the slip fixed and no words copied from the C1 version. It is a **follow-through**: it should pass (`expect: "pass"`). If one does not pass, that is a real finding: either the questions missed a piece the item needs (fix the question rule in `task-prompt.js`), or the checklist asks for something no question asked about (fix the checklist or the prompt). The follow-throughs are `example-comment-3-answered` (from `example-comment-2-restates`), `noun-phrase-5-answered` (from `noun-phrase-2-weak`), `controlling-idea-3-answered` (from `controlling-idea-2-weak`) and `developed-argument-2-answered` (from `developed-argument-1-thin`, a thin stage 4 paragraph added for this). The result line shows `(follows ...)`.
+
+To run only some answers (and pay for only those), name them: `CONFIRM_REAL_API=yes npm run test-tasks -- example-comment-3 noun-phrase-5` (part of a file name is enough).
+
 Run them all with `npm run test-tasks` from the project folder. Results are saved in `test-results/tasks_<date-time>/`, and `summary.txt` has one line per answer with OK or MISMATCH.
 Each run costs real money (about a cent per answer). Re-run after every prompt or curriculum change: good answers should pass, weak answers should get the right "not yet".
 

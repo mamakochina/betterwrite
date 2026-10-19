@@ -1,0 +1,10 @@
+{
+  "skill": "c1-developed-argument",
+  "topic": "children under 14 should not own smartphones",
+  "expect": [
+    "two-reasons",
+    "conclusion"
+  ],
+  "why": "One clear position, but only one real reason (too much time on the phone) with no example, a weak second reason, a counterargument that is never answered, and a last sentence that repeats the first. Used for the follow-through developed-argument-2-answered.json.",
+  "text": "Children under 14 should not own smartphones. Smartphones are bad for children because they spend too much time on them every day. When a child has a phone, he or she uses it all the time, in the evening and also at night, and this is not good. Children need to do other things in their free time. They should play outside, read books and talk to their friends and family. A phone takes away all of this time. Parents often think that a phone is useful, but it is not really useful for a child of this age. Children can borrow the phone of a parent if they need to call someone. Also, phones are expensive and children can easily lose them. In my opinion, children under 14 should not have smartphones because it is not good for them."
+}

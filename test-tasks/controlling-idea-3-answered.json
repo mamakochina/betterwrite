@@ -1,0 +1,8 @@
+{
+  "skill": "c1-controlling-idea",
+  "topic": "why people move to big cities",
+  "expect": "pass",
+  "followsFrom": "controlling-idea-2-weak.json",
+  "why": "Follow-through: the weak paragraph rewritten by answering its questions in plain words: a first sentence with one claim (cities offer more choice in work and daily life), the village sentences cut, and details about who moves and why. No words from the C1 version except the learner's own kept sentence.",
+  "text": "People move to big cities mainly because cities offer more choice in work and in daily life than small towns do. Young adults who finish school in a village often find only a few jobs there, so they go where many companies are looking for staff, and salaries are usually higher too. Big cities also have more museums, cinemas and restaurants, which matter a lot to students who grew up far from any theatre and want to try new things. For them, moving is a way to meet people with the same interests and to build a life that a small place could not give them. This is why every year thousands of young people leave quiet villages and take a train to the nearest big city."
+}

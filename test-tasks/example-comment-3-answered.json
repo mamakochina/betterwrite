@@ -1,0 +1,8 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "learning from failure",
+  "expect": "pass",
+  "followsFrom": "example-comment-2-restates.json",
+  "why": "Follow-through: the restates answer, rewritten by answering its questions in plain words (which team and moment, what they did after, why watching it again helps), the comma slip fixed, no words from the C1 version. If this does not pass, the questions missed a piece the items need.",
+  "text": "Admittedly, learning from failures is the best way to build resilience, but failures need careful analysis afterwards. A case in point is the NBA team that rewatched their lost game and saw that their centre left the basket open in the last two minutes, so they practised that situation all week. This illustrates that a failure only helps when you study it, because without watching it again they would only feel bad and never know which mistake to correct."
+}
