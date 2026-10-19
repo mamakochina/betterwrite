@@ -1087,13 +1087,14 @@ async function reveal(revealButton, status) {
     removeRevise();
     fillMarked(annotated, mine, []); // the task is over: no more marks to fix
     const again = button("Try it on a new topic", "btn", () => load());
+    // The button first, so it is in view above the long C1 version.
     feedback.append(
-      drawC1(data.c1Version, mine, "Learn from a stronger version"),
       drawNext([again], null),
+      drawC1(data.c1Version, mine, "Learn from a stronger version"),
     );
     feedback.querySelector(".next").prepend(make("p", "", "Now write one on a new topic to make it stick."));
     again.focus({ preventScroll: true });
-    showInPanel(feedback.querySelector(".c1-version"), "start");
+    showInPanel(feedback.querySelector(".next"), "start");
   } catch (error) {
     status.textContent = error.message;
     revealButton.disabled = false;
@@ -1328,9 +1329,12 @@ function drawFeedback(check, previous = null) {
     const topicLine = make("p", "small");
     drawModel(text, topicLine);
     again.append(make("p", "label", "Compare with the model"), text, topicLine);
+    feedback.append(again);
+    // The buttons go right under the verdict, not at the very end: the C1 version and the model
+    // are long, and the button was out of sight below them.
     const newTopic = button("Try it on a new topic", "btn", () => load());
-    if (practiceId) feedback.append(again, drawNext([newTopic, button("Back to today's task", "btn quiet", backToToday)], "Write it again on a new topic to make it stick."));
-    else feedback.append(again, drawNext([newTopic], "Write it again on a new topic to make it stick."));
+    const buttons = practiceId ? [newTopic, button("Back to today's task", "btn quiet", backToToday)] : [newTopic];
+    verdict.after(drawNext(buttons, "Write it again on a new topic to make it stick."));
     const offer = drawFixOffer();
     if (offer) feedback.append(offer);
   } else {
