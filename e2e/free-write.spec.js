@@ -1045,3 +1045,95 @@ test("check my plan: a failed call is one calm line and the writing stays", asyn
   await expect(page.locator("#plan-result")).toBeHidden();
   await expect(page.locator("#essay")).toHaveValue(DRAFT);
 });
+
+// ---- "Ask yourself:" under a note, under the target feedback and under a plan step ----
+
+const IDEA_ANALYSIS = {
+  band: "solid B1",
+  band_evidence: "Short, accurate sentences, but one reason repeated.",
+  target_feedback: "To move toward B2, give a reason after 'but this is not always true'.",
+  target_questions: ["Why is it not always true?", "Which lanes are really safe?"],
+  strengths: ["'Some people think' gives the other side."],
+  issues: [
+    {
+      pattern: "other", quote: "but this is not always true", sentence: "Some people think that lanes are dangerous, but this is not always true.",
+      explanation: "A reader still wonders why the danger is not real.", questions: ["What makes a lane safe?", "Who has already tried it?"],
+    },
+    { pattern: "discuss_about", quote: "discuss about it", explanation: "Discuss needs no about.", questions: [], sentence: "We discuss about it every day." },
+  ],
+  mistakes: [],
+};
+const IDEA_TEXT = "Some people think that lanes are dangerous, but this is not always true. We discuss about it every day.";
+
+test("an idea note shows 'Ask yourself:' and no guided fix; a word note does not; the target feedback has its own questions", async ({ page }, info) => {
+  await checkWriting(page, IDEA_ANALYSIS, IDEA_TEXT);
+  const notes = page.locator("#issues > li");
+  await expect(notes).toHaveCount(2);
+  // The idea note (text order: the idea note comes first) has the questions, open at once.
+  await expect(notes.nth(0).locator(".note-title")).toContainText("An idea to develop");
+  await expect(notes.nth(0).locator(".ask b")).toHaveText("Ask yourself:");
+  await expect(notes.nth(0).locator(".ask li")).toHaveText(["What makes a lane safe?", "Who has already tried it?"]);
+  await expect(notes.nth(0).locator(".guided-fix")).toHaveCount(0); // the guided fix is about wrong words
+  // The word note has no questions and keeps its guided fix and its lesson title.
+  await expect(notes.nth(1).locator(".ask")).toHaveCount(0);
+  await expect(notes.nth(1).locator(".guided-fix")).toHaveCount(1);
+  await expect(notes.nth(1)).toContainText('Discuss (no "about")');
+
+  // The target feedback: its questions are under it, and the fold "Why this band" opens by itself.
+  await expect(page.locator("#why-band")).toHaveAttribute("open", "");
+  await expect(page.locator("#target-questions .ask b")).toHaveText("Ask yourself:");
+  await expect(page.locator("#target-questions .ask li")).toHaveText(["Why is it not always true?", "Which lanes are really safe?"]);
+
+  // On the blue band card the panel is a white slip, so it can be read; it also reads in dark mode.
+  const slip = await page.locator("#target-questions .ask").evaluate((el) => getComputedStyle(el).backgroundColor);
+  const band = await page.locator(".band-box").evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(slip).not.toBe(band);
+  await expectNoSideScroll(page);
+  const project = info.project.name;
+  await page.screenshot({ path: "e2e-output/free-write-ask-yourself-light-" + project + ".png", fullPage: true, animations: "disabled" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(notes.nth(0).locator(".ask")).toBeVisible();
+  await page.screenshot({ path: "e2e-output/free-write-ask-yourself-dark-" + project + ".png", fullPage: true, animations: "disabled" });
+});
+
+test("an older saved check without questions shows plain notes and no 'Ask yourself:'", async ({ page }) => {
+  const old = { ...IDEA_ANALYSIS, target_questions: undefined, issues: IDEA_ANALYSIS.issues.map(({ questions, ...rest }) => rest) };
+  await checkWriting(page, old, IDEA_TEXT);
+  await expect(page.locator("#issues > li")).toHaveCount(2);
+  await expect(page.locator(".ask")).toHaveCount(0);
+  await expect(page.locator("#issues > li").first().locator(".note-title")).not.toContainText("An idea to develop");
+  await expect(page.locator("#why-band")).not.toHaveAttribute("open", "");
+});
+
+test("check my plan: a thin or missing step shows 'Ask yourself:'; a done step and an older saved plan check do not", async ({ page }) => {
+  await setUp(page);
+  const withQuestions = {
+    ...PLAN_CHECK,
+    steps: PLAN_CHECK.steps.map((step) => ({
+      ...step,
+      questions: step.status === "done" ? [] : step.id === "example" ? ["Which service or film shows this?", "What number would show it?"] : ["Why does that matter to people?"],
+    })),
+  };
+  let answer = withQuestions;
+  await page.route("**/api/freewrite/plan-check", (route) => route.fulfill({ json: answer }));
+  await page.goto("/write.html");
+  await page.locator("#essay").fill(DRAFT);
+  await page.getByRole("button", { name: "Check my plan" }).click();
+  const rows = page.locator("#plan-steps > li");
+  await expect(rows).toHaveCount(6);
+  await expect(rows.nth(0).locator(".ask")).toHaveCount(0); // done
+  await expect(rows.nth(1).locator(".ask b")).toHaveText("Ask yourself:");
+  await expect(rows.nth(3).locator(".ask li")).toHaveText(["Which service or film shows this?", "What number would show it?"]);
+  await expect(page.locator("#plan-steps .ask")).toHaveCount(5);
+  // The questions come after the note, inside the step.
+  const order = await rows.nth(3).evaluate((li) => [...li.children].map((child) => child.className.split(" ")[0]));
+  expect(order.indexOf("plan-note")).toBeLessThan(order.indexOf("ask"));
+  await expectNoSideScroll(page);
+
+  // A plan check saved before (no questions) still shows.
+  answer = PLAN_CHECK;
+  await page.locator("#essay").fill(DRAFT + " Streaming also costs less than a ticket.");
+  await page.getByRole("button", { name: "Check my plan" }).click();
+  await expect(page.locator("#plan-steps > li")).toHaveCount(6);
+  await expect(page.locator("#plan-steps .ask")).toHaveCount(0);
+});

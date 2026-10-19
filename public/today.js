@@ -749,7 +749,8 @@ function drawItem(list, item) {
   if (item.quote && !item.met) rest.append(yoursLine(item.quote));
   if (item.why) rest.append(make("p", "why", item.why));
   if (item.fix) rest.append(fixLine(item.fix));
-  if (!item.met && item.questions && item.questions.length > 0) rest.append(askLine(item.questions));
+  // "Ask yourself:" (idea items only, ask-yourself.js): open at once, they help me think.
+  if (!item.met && item.questions && item.questions.length > 0) rest.append(askYourself(item.questions));
   const shows = make("div", "item-shows");
   rest.append(shows);
   if (item.example) drawExample(shows, rest, item.example);
@@ -776,16 +777,6 @@ function fixLine(text) {
   const fix = make("p", "fix");
   fix.append(make("b", "", "What to do:"), " " + text);
   return fix;
-}
-
-// "Ask yourself: ...": short questions about my own text that lead to the missing thought (idea
-// items only). They are open at once: they help me think, they are not the answer.
-function askLine(questions) {
-  const ask = make("div", "ask");
-  const list = make("ul");
-  for (const question of questions) list.append(make("li", "", question));
-  ask.append(make("b", "", "Ask yourself:"), list);
-  return ask;
 }
 
 // A small button that shows one more thing at the end of the item, only when I ask (I try

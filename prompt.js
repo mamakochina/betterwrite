@@ -4,6 +4,7 @@ const { BANDS } = require("./config");
 const { TAG_RULES, PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { languageRules } = require("./reader-level");
 const { PHRASE_USES } = require("./task-prompt");
+const { questionRule } = require("./think-questions");
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
 const correctUseList = PATTERNS.filter((p) => p.correctUse).map((p) => "- " + p.id + ": " + p.correctUse).join("\n");
@@ -24,8 +25,10 @@ Return:
 - band: a CEFR-style band for the whole essay (low, solid or high, plus A1 to C2).
 - band_evidence: ONE sentence that justifies the band, quoting the words from the essay that show it.
 - target_feedback: 1 or 2 sentences on how this writing compares to the writer's target level, and the ONE main thing between this writing and the next level on the way to that target, pointing at a place in the essay where it shows. Name the next level (for example "to move from solid B1 toward B2, ..."). Do not repeat the band evidence.
+- target_questions: when the ONE main thing in target_feedback is about ideas or development (for example "develops only one idea"), 2 or 3 questions for it by "Questions" below. When it is about grammar or words, an empty list.
 - strengths: 1 to 3 specific things the writer does well (1 or 2 for a very short text; never invent one). Each quotes the words and says what they do.
-- issues: the 0 to 3 most important problems, most important first. For each: the pattern tag, the exact quote, and an explanation: ONE or two sentences (at most 30 words) naming the quoted words, what exactly is wrong with them and the rule, so the writer knows what to change without being given the answer.
+- issues: the 0 to 3 most important problems, most important first. A problem can be about grammar or words, or about an IDEA: a claim with no reason, a vague example, an objection that is named but never answered, or a close that repeats the start. For each: the pattern tag (an idea problem is tagged "other"), the exact quote (for an idea problem, the thin sentence), the explanation, and the questions. The explanation is ONE or two sentences (at most 30 words) naming the quoted words, what exactly is wrong with them and the rule, so the writer knows what to change without being given the answer (for an idea problem, what a reader is still left wondering).
+  - questions: for an idea problem, 2 or 3 questions by "Questions" below. For a grammar or word problem, an empty list.
 - mistakes: EVERY mistake you can tag, each with its pattern tag, the full sentence it appears in, and "words": the exact wrong words inside that sentence, copied character for character (the smallest span that is wrong, at most 8 words; for a missing word, the words around the gap; empty only if you cannot point to it), and "fix": the right words that replace "words" in that sentence (only those words corrected, at most 8 words, so the sentence reads correctly when "fix" is put in place of "words"; empty when "words" is empty).
 - correct_uses: sentences where the writer got one of the patterns below RIGHT in a spot where a learner could easily get it wrong. Each with its pattern tag and the full sentence. At most 2 per pattern (pick the clearest). This is evidence that the writer has learned the skill, so be strict: only clear, non-trivial cases.
 - phrase_uses: the user message may hold <bank_phrases>: phrases from the writer's word bank that code found in the essay. Give one entry for each of them:
@@ -38,6 +41,10 @@ Return:
   - reason: ONE sentence of at most 20 words saying what the quoted words do that shows the skill (name the technique, not just "good use"). The checklist's parts about length or the number of sentences do not apply; judge the part of the checklist that the quoted words show. A skill about a whole paragraph or essay (introduction, conclusion) counts only if the essay really has that part.
   Leave the list empty when there are no ladder skills.
 
+Questions ("Ask yourself"). The questions of an idea problem lead the writer to the missing thought without giving it. They must be SIMPLE. For target_questions, the "note" below is the one main thing in target_feedback.
+${questionRule({ thing: "note", goal: "if the writer writes their answers into the text, that note is fixed and the text moves toward the next band" })}
+- Ask 2 or 3 questions.
+
 Mistake tags (use only these ids). ${TAG_RULES}
 ${patternList}
 
@@ -49,7 +56,7 @@ Hard rules:
 2. NEVER write a corrected version of any sentence or of the essay, and do not give replacement wording, not even one fixed word. Say exactly what the problem is and the rule; the writer finds the fix.
 3. Do not flag natural English. Informal, spoken-style or stylistic choices that a fluent writer could make are not mistakes. If you are unsure, do not flag it.
 4. Do not invent mistakes to fill the lists. Fewer real issues is better than padded ones. If the essay has no real problems, return empty issues and mistakes lists.
-5. Every issue should also appear in the mistakes list.
+5. Every issue about grammar or words should also appear in the mistakes list. An issue about an idea does not: it is not a mistake to tag.
 6. A sentence that has a mistake of a pattern is never a correct use of that same pattern. If you are unsure whether a use is correct or non-trivial, leave it out. An empty correct_uses list is fine.
 7. Be honest about the band. Do not inflate it to be kind. The band describes the writing as it is. The target never changes the band.`;
 
@@ -77,6 +84,7 @@ const ANALYSIS_SCHEMA = {
     band: { type: "string", enum: BANDS },
     band_evidence: { type: "string" },
     target_feedback: { type: "string" },
+    target_questions: { type: "array", items: { type: "string" } },
     strengths: { type: "array", items: { type: "string" } },
     issues: {
       type: "array",
@@ -86,8 +94,9 @@ const ANALYSIS_SCHEMA = {
           pattern: { type: "string", enum: PATTERN_IDS },
           quote: { type: "string" },
           explanation: { type: "string" },
+          questions: { type: "array", items: { type: "string" } },
         },
-        required: ["pattern", "quote", "explanation"],
+        required: ["pattern", "quote", "explanation", "questions"],
         additionalProperties: false,
       },
     },
@@ -144,7 +153,7 @@ const ANALYSIS_SCHEMA = {
       },
     },
   },
-  required: ["band", "band_evidence", "target_feedback", "strengths", "issues", "mistakes", "correct_uses", "phrase_uses", "skill_uses"],
+  required: ["band", "band_evidence", "target_feedback", "target_questions", "strengths", "issues", "mistakes", "correct_uses", "phrase_uses", "skill_uses"],
   additionalProperties: false,
 };
 

@@ -498,7 +498,7 @@ test("questions: the schema asks for them and the prompt names the idea items an
   assert.deepStrictEqual(schema.properties.verdicts.items.properties.questions, { type: "array", items: { type: "string" } });
   const system = buildTaskSystemPrompt(curriculum, skill, stage);
   assert.ok(system.includes("Idea items (the others are language): claim\n"));
-  assert.ok(system.includes("At most 12 words, ONE thing per question"));
+  assert.ok(system.includes("At most 12 words (aim for 6 to 10"));
   assert.ok(system.includes("'Which player did they see?', 'At what moment?'"));
   // The answers together must give what the item needs, in writing order, nothing it does not need.
   assert.ok(system.includes('if the learner writes their answers into the text, the item becomes "met"'));

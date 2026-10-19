@@ -47,15 +47,89 @@ test("checkPlanAnswer: one verdict per step in plan order; a quote not in my tex
   assert.deepStrictEqual(tidied, ["step point's quote is not in the text."]);
 });
 
-test("checkPlanAnswer: a missing step, an unknown status, an empty or long note reject the answer", () => {
+test("checkPlanAnswer: a missing step, an unknown status or an empty note reject the answer", () => {
   const answer = goodAnswer();
   answer.steps = answer.steps.filter((s) => s.id !== "close");
   answer.steps[0].status = "great";
   answer.steps[1].note = "";
-  answer.steps[2].note = "word ".repeat(31);
   const { problems } = checkPlanAnswer(answer, TEXT, "C1");
-  assert.strictEqual(problems.length, 4, problems.join(" | "));
+  assert.strictEqual(problems.length, 3, problems.join(" | "));
   assert.deepStrictEqual(checkPlanAnswer(null, TEXT).problems.length, PLAN_STEPS.length);
+});
+
+// A note of 38 words in 3 sentences, as the real model wrote them.
+const LONG_NOTE =
+  "You name the objection but do not answer it. Say why your side still wins against it: what is actually true about the cost of the lanes? " +
+  "Think about who pays, who benefits and how long the lanes last before you write the answer.";
+
+test("checkPlanAnswer: a note over 30 words is cut to whole sentences, never rejected, and the cut is noted", () => {
+  const answer = goodAnswer();
+  answer.steps[4].note = LONG_NOTE;
+  const { steps, problems, tidied } = checkPlanAnswer(answer, TEXT, "C1");
+  assert.deepStrictEqual(problems, []);
+  // The first two sentences fit (25 words); the third would make it 38.
+  assert.strictEqual(steps[4].note, "You name the objection but do not answer it. Say why your side still wins against it: what is actually true about the cost of the lanes?");
+  assert.deepStrictEqual(tidied, ["step other_side's note was longer than 30 words and was cut to whole sentences."]);
+});
+
+test("checkPlanAnswer: when the first sentence alone is too long it is kept whole, not cut in the middle", () => {
+  const answer = goodAnswer();
+  answer.steps[2].note = "You give a second reason but it only repeats the first one in other words, so a reader learns nothing new from it and still does not know what else could be said. Add one.";
+  const { steps, problems } = checkPlanAnswer(answer, TEXT, "C1");
+  assert.deepStrictEqual(problems, []);
+  assert.strictEqual(steps[2].note, "You give a second reason but it only repeats the first one in other words, so a reader learns nothing new from it and still does not know what else could be said.");
+});
+
+test("checkPlan: a long note does not fail the check and is written to the problem log", async () => {
+  const { listUsage } = require("../usage-log");
+  db.prepare("DELETE FROM plan_checks").run();
+  db.exec("DELETE FROM usage_log");
+  const answer = goodAnswer();
+  answer.steps[4].note = LONG_NOTE;
+  const result = await checkPlan(TEXT, async () => answer, 1);
+  assert.strictEqual(result.steps[4].note.split(" ").length <= 30, true);
+  const row = listUsage(1, "2000-01-01T00:00:00.000Z").find((r) => r.name === "tidied");
+  assert.strictEqual(row.kind, "quality");
+  assert.strictEqual(row.details.purpose, "plan_check");
+  assert.deepStrictEqual(row.details.notes, ["step other_side's note was longer than 30 words and was cut to whole sentences."]);
+});
+
+test("checkPlanAnswer: only a thin or missing step has questions, 1 or 2, each following the question rule", () => {
+  const answer = goodAnswer();
+  answer.steps[0].questions = ["Which side do you take?"]; // a done step: none
+  answer.steps[1].questions = ["What does that change for people?", "Why does it matter to them?", "Who feels it most?"]; // thin: at most 2
+  answer.steps[2].questions = ["Is there another reason?", "Which other reason could you give?"]; // missing: the yes/no one is dropped
+  answer.steps[3].questions = ["Which service or film shows this at home? And what number?"]; // two in one: dropped
+  const { steps, problems, tidied } = checkPlanAnswer(answer, TEXT, "C1");
+  assert.deepStrictEqual(problems, []);
+  assert.deepStrictEqual(steps.map((s) => s.questions), [
+    [],
+    ["What does that change for people?", "Why does it matter to them?"],
+    ["Which other reason could you give?"],
+    [],
+    [],
+    [],
+  ]);
+  assert.strictEqual(tidied.length, 3, tidied.join(" | "));
+  assert.ok(tidied.every((note) => note.startsWith("steps[")));
+});
+
+test("checkPlanAnswer: a missing or broken questions field is an empty list, and a grammar word is swapped", () => {
+  const answer = goodAnswer(); // no questions field at all
+  answer.steps[1].questions = "Why?"; // not a list
+  answer.steps[4].questions = ["Which clause answers the objection?"];
+  const { steps, problems } = checkPlanAnswer(answer, TEXT, "C1");
+  assert.deepStrictEqual(problems, []);
+  assert.deepStrictEqual(steps[0].questions, []);
+  assert.deepStrictEqual(steps[1].questions, []);
+  assert.deepStrictEqual(steps[4].questions, ["Which part of the sentence answers the objection?"]);
+});
+
+test("the plan check prompt has the question rule for steps, and asks for questions in the schema", () => {
+  const system = planCheckSystem("C1");
+  assert.ok(system.includes("At most 12 words (aim for 6 to 10"));
+  assert.ok(system.includes("the step becomes done"));
+  assert.ok(system.includes("Ask 1 or 2 questions"));
 });
 
 test("checkPlanAnswer: a point quoted from late in the text is not done: code makes it too thin with its own note", () => {

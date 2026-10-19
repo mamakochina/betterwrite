@@ -63,6 +63,8 @@
         li.append(quote);
       }
       li.append(make("p", "plan-note", step.note));
+      // "Ask yourself:" (ask-yourself.js) for a thin or missing step. A plan check saved before has none.
+      if (Array.isArray(step.questions) && step.questions.length > 0) li.append(askYourself(step.questions));
       list.append(li);
     }
     el("plan-reused").hidden = !data.reused;

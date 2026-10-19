@@ -82,7 +82,7 @@ function noteKind(note) {
   if (/^phrase_uses: dropped/.test(text)) return "phrase_use_dropped";
   if (/^skill_uses: dropped/.test(text)) return "skill_use_dropped";
   if (/^word_upgrade dropped/.test(text)) return "upgrade_dropped";
-  if (/^verdicts\[\d+\]\.questions: (dropped|removed)/.test(text)) return "question_dropped";
+  if (/^(verdicts\[\d+\]|issues\[\d+\]|steps\[\w+\])\.questions: (dropped|removed)|^target_questions: (dropped|removed)/.test(text)) return "question_dropped";
   if (/^mistakes\[\d+\] removed/.test(text)) return "mistake_removed";
   if (/^skill .+: the quote is not in the writing/.test(text)) return "skill_quote_missing";
   if (/^evidence\[\d+\] removed/.test(text)) return "evidence_removed";

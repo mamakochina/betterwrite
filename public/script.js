@@ -447,6 +447,12 @@ document.getElementById("skills-line-open").addEventListener("click", () => {
   document.getElementById("skill-uses-part").scrollIntoView({ block: "nearest", behavior: lessMotion() ? "auto" : "smooth" });
 });
 
+// A note about an idea: tagged "other" and it came with questions (the check only gives questions
+// to a thin or missing thought). Saved checks from before have no questions, so they are plain notes.
+function isIdeaIssue(issue) {
+  return issue.pattern === OTHER && Array.isArray(issue.questions) && issue.questions.length > 0;
+}
+
 function drawNotes(notes, fixId, text, mistakes, progress) {
   const list = document.getElementById("issues");
   list.replaceChildren();
@@ -471,8 +477,10 @@ function drawNotes(notes, fixId, text, mistakes, progress) {
     toggle.setAttribute("aria-expanded", "false");
     const title = document.createElement("strong");
     title.className = "note-title";
-    title.textContent = patternLabel(issue.pattern);
-    const tag = noteTag(issue.pattern, progress);
+    // A note about an idea (a thin thought, not a wrong word) is tagged "other" and has questions.
+    const aboutIdea = isIdeaIssue(issue);
+    title.textContent = aboutIdea ? "An idea to develop" : patternLabel(issue.pattern);
+    const tag = aboutIdea ? null : noteTag(issue.pattern, progress);
     if (tag) title.append(" ", tag);
     toggle.append(title);
     toggle.addEventListener("click", () => selectNote(i + 1));
@@ -504,10 +512,13 @@ function drawNotes(notes, fixId, text, mistakes, progress) {
     const why = document.createElement("p");
     why.textContent = issue.explanation;
     body.append(quote, changed, why);
+    // "Ask yourself:" (ask-yourself.js): open at once under the explanation. Older saved checks have none.
+    if (aboutIdea) body.append(askYourself(issue.questions));
     li.append(num, head, body);
     // Only the top 2 issues (most important first, from the AI) get a guided fix, and only if
     // we found the full sentence. It comes before the votes: it is the note's one real action.
-    if (note.index < 2 && issue.sentence) {
+    // The guided fix is about wrong words, so a note about an idea has the questions instead.
+    if (note.index < 2 && issue.sentence && !aboutIdea) {
       body.append(guidedFixFor(issue, fixId, { rightWords: rightWordsFor(issue, mistakes), putInText }));
     }
     // "Helpful" / "Not helpful" (report-wrong.js), last and quiet: the browser sends what it
@@ -540,6 +551,12 @@ function showResult(analysis, text, heading = "") {
   const targetFeedback = document.getElementById("target-feedback");
   targetFeedback.textContent = analysis.target_feedback || "";
   targetFeedback.hidden = !analysis.target_feedback;
+  // Its questions go under it (only when the main thing is about ideas). They are in the fold
+  // "Why this band", so the fold opens when there are some.
+  const targetQuestions = document.getElementById("target-questions");
+  const askedAboutTarget = analysis.target_feedback && Array.isArray(analysis.target_questions) && analysis.target_questions.length > 0;
+  targetQuestions.replaceChildren(...(askedAboutTarget ? [askYourself(analysis.target_questions)] : []));
+  if (askedAboutTarget) document.getElementById("why-band").open = true;
 
   // The server sent the saved result of the same text (no AI call): say so.
   document.getElementById("reused-note").hidden = !analysis.reused;

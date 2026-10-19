@@ -8,7 +8,7 @@
 //
 // "askModel" is the small-model function from hint-ai.js. Tests pass a fake one.
 const { RUNGS, askForSafeHint, splitSentences, findSentence } = require("./guided-fix");
-const { questionProblem } = require("./task-validate");
+const { questionProblem } = require("./think-questions");
 const { plainWords } = require("./plain-words");
 const { languageRules } = require("./reader-level");
 const { logUsage } = require("./usage-log");
@@ -94,7 +94,7 @@ async function getTaskHint(askModel, item, rung) {
   const extraProblems =
     idea && rung === 1
       ? (hint) => {
-          const problem = questionProblem(hint, new Set(), new Set());
+          const problem = questionProblem(hint);
           const again = asked.some((q) => q.trim().toLowerCase() === hint.toLowerCase());
           return [problem && "The question is not simple: " + problem, again && "The question was asked before."].filter(Boolean);
         }

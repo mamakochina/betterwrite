@@ -18,10 +18,12 @@ const { logUsage } = require("./usage-log");
 const { languageRules } = require("./reader-level");
 const { plainWords } = require("./plain-words");
 const { currentUserId } = require("./people");
+const { questionRule, tidyQuestionList } = require("./think-questions");
 
 const STATUSES = ["done", "thin", "missing"];
 const MIN_PLAN_WORDS = 30; // fewer words: too early to check a plan (no call)
-const MAX_NOTE_WORDS = 30;
+const MAX_NOTE_WORDS = 30; // a longer note is cut to whole sentences (cutNote()), never rejected
+const MAX_STEP_QUESTIONS = 2; // a thin or missing step gets 1-2 questions
 
 function planCheckSystem(level) {
   const steps = PLAN_STEPS.map((s) => "- " + s.id + ": " + s.title + " (" + s.size + "). " + s.tip).join("\n");
@@ -43,6 +45,12 @@ For EVERY step, in this order, return:
   - "done": say precisely what works, naming their idea ("Your first sentence takes a clear side: streaming is overtaking cinemas.").
   - "thin": quote their words and say exactly what to add ("You say 'streaming is convenient' but not what that changes: add how it changes the way people choose a film.").
   - "missing": say what this step should do with THEIR topic and ideas ("Add one real example: a named service, film or number that shows people staying at home.").
+- questions: for a "thin" or "missing" step, 1 or 2 questions about THEIR draft that lead the learner to what the step lacks, by "The question rule" below. For a "done" step: an empty list.
+
+The question rule. The questions lead the learner to the missing thought without giving it. They must be SIMPLE:
+${questionRule({ thing: "step", goal: "if the learner writes their answers into the draft, the step becomes done" })}
+- Ask 1 or 2 questions, and keep each note short (at most ${MAX_NOTE_WORDS} words): the questions carry the "what to add".
+- For a missing or thin example step, ask for the named thing and what happened, one short question each, like 'Which city shows this?' and 'What happened there?'.
 
 Rules:
 - Judge the content and the shape, not grammar or spelling.
@@ -66,8 +74,9 @@ const PLAN_CHECK_SCHEMA = {
           status: { type: "string", enum: STATUSES },
           quote: { type: "string" },
           note: { type: "string" },
+          questions: { type: "array", items: { type: "string" } },
         },
-        required: ["id", "status", "quote", "note"],
+        required: ["id", "status", "quote", "note", "questions"],
         additionalProperties: false,
       },
     },
@@ -81,10 +90,26 @@ function squash(text) {
   return text.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
 }
 
+// A note of more than MAX_NOTE_WORDS words, cut to the whole sentences that fit. The first
+// sentence is always kept whole, even when it is longer than the limit (a note is never cut in
+// the middle of a sentence, and a long note never fails the check).
+function cutNote(note) {
+  const sentences = note.split(/(?<=[.!?])\s+/);
+  let kept = sentences[0];
+  for (const sentence of sentences.slice(1)) {
+    if (countWords(kept + " " + sentence) > MAX_NOTE_WORDS) break;
+    kept += " " + sentence;
+  }
+  return kept;
+}
+
 // Checks the small model's answer against my text.
-// Returns { steps: [{ id, title, status, quote, note }] in plan order, problems, tidied }.
-// A missing step, an unknown status or an empty or long note rejects the answer (problems). A
-// quote that is not in my text is only dropped (tidied), so the verdict and note still show.
+// Returns { steps: [{ id, title, status, quote, note, questions }] in plan order, problems, tidied }.
+// A missing step, an unknown status or an empty note rejects the answer (problems). A quote that
+// is not in my text, or a note that is too long (cut to whole sentences), is only tidied, so the
+// verdict and note still show. Questions: only a thin or missing step has any, at most
+// MAX_STEP_QUESTIONS, each following the question rule (think-questions.js); a missing or broken
+// list is an empty one.
 function checkPlanAnswer(answer, text, level) {
   const problems = [];
   const tidied = [];
@@ -98,9 +123,12 @@ function checkPlanAnswer(answer, text, level) {
       continue;
     }
     if (!STATUSES.includes(found.status)) problems.push("step " + step.id + " has an unknown status.");
-    const note = typeof found.note === "string" ? found.note.trim() : "";
+    let note = typeof found.note === "string" ? found.note.trim() : "";
     if (note === "") problems.push("step " + step.id + " has no note.");
-    else if (countWords(note) > MAX_NOTE_WORDS) problems.push("step " + step.id + "'s note is longer than " + MAX_NOTE_WORDS + " words.");
+    else if (countWords(note) > MAX_NOTE_WORDS) {
+      tidied.push("step " + step.id + "'s note was longer than " + MAX_NOTE_WORDS + " words and was cut to whole sentences.");
+      note = cutNote(note);
+    }
     let quote = typeof found.quote === "string" ? found.quote.trim() : "";
     if (found.status === "missing") quote = "";
     else if (quote !== "" && !mine.includes(squash(quote))) {
@@ -116,7 +144,15 @@ function checkPlanAnswer(answer, text, level) {
       status = "thin";
       said = LATE_POINT_NOTE;
     }
-    steps.push({ id: step.id, title: step.title, status, quote, note: said });
+    // A done step has no questions; a thin or missing one gets 1-2 simple ones.
+    const label = "steps[" + step.id + "].questions";
+    const asked = status === "done" ? [] : tidyQuestionList(found.questions, { label, notes: tidied, max: MAX_STEP_QUESTIONS });
+    const questions = asked.map((question, i) => {
+      const plain = plainWords(question, text, level);
+      if (plain.swapped.length > 0) tidied.push(label + "." + i + ": grammar words swapped for plain words: " + plain.swapped.join(", "));
+      return plain.text;
+    });
+    steps.push({ id: step.id, title: step.title, status, quote, note: said, questions });
   }
   return { steps, problems, tidied };
 }
@@ -170,7 +206,7 @@ async function checkPlan(text, askModel, userId = currentUserId()) {
     logUsage(userId, "quality", "rejected", { purpose: "plan_check", problems, raw: JSON.stringify(answer) });
     throw new AnalysisError("The plan check did not work this time. Try again.", 502);
   }
-  if (tidied.length > 0) logUsage(userId, "quality", "tidied", { purpose: "plan_check", problems: tidied });
+  if (tidied.length > 0) logUsage(userId, "quality", "tidied", { purpose: "plan_check", notes: tidied });
   const result = { steps };
   savePlanCheck(userId, text, result);
   logUsage(userId, "action", "plan_checked", {

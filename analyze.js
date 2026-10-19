@@ -4,7 +4,7 @@ const Anthropic = require("@anthropic-ai/sdk");
 const db = require("./db");
 const { MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, CACHE_WRITE_PRICE, CACHE_READ_PRICE, PROVIDER_PRICE_FACTOR } = require("./config");
 const { buildSystemPrompt, ANALYSIS_SCHEMA } = require("./prompt");
-const { validateAnalysis } = require("./validate");
+const { validateAnalysis, tidyAnalysisQuestions } = require("./validate");
 const { tidyPhraseUses } = require("./task-validate");
 const { buildSkillsMessage, tidySkillUses } = require("./skill-uses");
 const { findSentence } = require("./guided-fix");
@@ -172,7 +172,8 @@ async function analyzeEssay(text, userId = currentUserId(), purpose = "essay_ana
   const dropped = [];
   analysis.phrase_uses = tidyPhraseUses(analysis.phrase_uses, phrases, dropped);
   analysis.skill_uses = tidySkillUses(analysis.skill_uses, skills, text, analysis.mistakes, dropped);
-  if (dropped.length > 0) slip("tidied", { problems: dropped });
+  tidyAnalysisQuestions(analysis, text, getProfile(userId), dropped);
+  if (dropped.length > 0) slip("tidied", { notes: dropped });
 
   logCall(true);
   return { analysis, costUsd: cost };

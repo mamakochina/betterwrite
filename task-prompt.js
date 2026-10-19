@@ -8,12 +8,11 @@
 const { TAG_RULES, PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { ACCURACY_ID } = require("./ladder");
 const { languageRules } = require("./reader-level");
+const { questionRule } = require("./think-questions");
 
 const MAX_OTHER_ISSUES = 2; // feedback is about the skill first, plus at most this many other issues
 const MAX_C1_CHANGES = 4; // the C1 version explains at most this many changes
 const MAX_CORRECT_WORDS = 8; // the right words for an other issue: just the quoted part, fixed
-const MAX_QUESTIONS = 3; // thinking questions for one idea item that is not yet
-const MAX_QUESTION_WORDS = 12; // a question must be short and simple
 const PHRASE_USES = ["correct", "wrong", "not_used"]; // how a found word bank phrase was used
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
@@ -56,11 +55,8 @@ Some checklist items are about an IDEA (what the writing says: a point, an examp
 
 # The question rule
 The questions of an idea item lead the learner to the missing thought without giving it. They must be SIMPLE:
-- At most ${MAX_QUESTION_WORDS} words, ONE thing per question, everyday words, no grammar words, no long build-up. The learner can answer in a few words of their own.
-- An open question that starts with What, Which, Why, How, Who, Where or When (or a short word before it, like 'At what moment?'). Never a yes/no question, and never a question that holds the answer.
-- About THEIR own content (their example, their idea). Ask 2 or 3 questions, each leading one step further toward the missing thought. Never write the thought itself, and do not use words from your c1_version in a question.
-- Together, the answers to an item's questions must give exactly what that item needs at C1: if the learner writes their answers into the text, the item becomes "met". Ask for the missing pieces in the order they would be written in the text, and never ask about something the item does not need. Before you write the questions, work out which pieces this item needs that the writing lacks; each question asks for exactly one of those pieces and no other (for a comment item the pieces are what the example proves for the point and why, not more detail about the example).
-- Good, for the writing 'A case in point is, while NBA players rewatched their match, they noticed that one player was not in the right place.': 'Which player did they see?', 'At what moment?', 'What did they change after that?', 'Why does that help them improve?'. Too long: 'When the players rewatched the game, which specific player and moment did they notice?' (two things in one question, 14 words).
+${questionRule({ thing: "item", goal: 'if the learner writes their answers into the text, the item becomes "met"' })}
+- Ask 2 or 3 questions. Do not use words from your c1_version in a question.
 
 # Return
 - verdicts: one entry for EVERY checklist item below, plus one for the accuracy line (id "${ACCURACY_ID}"). For each:
@@ -282,7 +278,5 @@ module.exports = {
   MAX_OTHER_ISSUES,
   MAX_C1_CHANGES,
   MAX_CORRECT_WORDS,
-  MAX_QUESTIONS,
-  MAX_QUESTION_WORDS,
   PHRASE_USES,
 };

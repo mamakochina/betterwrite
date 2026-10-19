@@ -13,16 +13,10 @@ const { squash, isNonEmptyString } = require("./validate");
 const { PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { ACCURACY_ID, isIdeaItem } = require("./ladder");
 const { plainWords } = require("./plain-words");
-const { MAX_OTHER_ISSUES, MAX_C1_CHANGES, MAX_CORRECT_WORDS, MAX_QUESTIONS, MAX_QUESTION_WORDS, PHRASE_USES } = require("./task-prompt");
+const { MAX_OTHER_ISSUES, MAX_C1_CHANGES, MAX_CORRECT_WORDS, PHRASE_USES } = require("./task-prompt");
+const { tidyQuestionList, leakRuns } = require("./think-questions");
 
 const MAX_UPGRADE_WORDS = 4; // the C1 word of a word upgrade is a word or a short phrase, never a sentence
-// A thinking question starts with one of these (an open question, never yes/no), or with a short
-// word before one ("At what moment?", "In which town?").
-const QUESTION_WORDS = ["what", "which", "why", "how", "who", "whom", "whose", "where", "when"];
-const QUESTION_LEAD_WORDS = ["at", "in", "on", "for", "by", "with", "from", "to", "of", "about", "after", "before"];
-// A question that has this many words in a row from the C1 version, and not from my writing,
-// gives the answer away.
-const LEAK_RUN = 4;
 // A "not yet" quote of at most this many words points at one slip, so an other issue on the
 // same words is the same slip again. A longer quote (a whole sentence, when something is
 // missing) points at no slip in particular, so it never hides an other issue.
@@ -259,13 +253,12 @@ function plainTexts(result, text, notes, level) {
 }
 
 // The thinking questions of every verdict. Only a "not yet" idea item keeps any (accuracy and
-// language items never have questions), at most MAX_QUESTIONS, and each must be simple: one
-// question mark at the end, an open question word at the start, at most MAX_QUESTION_WORDS words,
-// and no run of LEAK_RUN words from the C1 version that my writing does not have (that would
-// give the missing thought away). A missing or broken list becomes an empty one, never a rejection.
+// language items never have questions), at most 3 (MAX_QUESTIONS), and each must follow the question
+// rule (think-questions.js), with no run of words from the C1 version that my writing does not
+// have (that would give the missing thought away). A missing or broken list becomes an empty
+// one, never a rejection.
 function tidyQuestions(result, text, skill, notes) {
-  const c1Runs = new Set(result.c1_version ? runs(plainList(result.c1_version.text)) : []);
-  const myRuns = new Set(runs(plainList(text)));
+  const leak = leakRuns(result.c1_version ? result.c1_version.text : "", text);
   result.verdicts.forEach((v, i) => {
     const asked = Array.isArray(v.questions) ? v.questions : [];
     const label = "verdicts[" + i + "].questions";
@@ -275,39 +268,8 @@ function tidyQuestions(result, text, skill, notes) {
       notes.push(label + ": removed, only a not-yet idea item has questions: " + JSON.stringify(asked));
       return;
     }
-    for (const question of asked) {
-      const problem = questionProblem(question, c1Runs, myRuns);
-      if (problem) notes.push(label + ": dropped, " + problem + ": " + JSON.stringify(question));
-      else if (v.questions.length >= MAX_QUESTIONS) notes.push(label + ": dropped, more than " + MAX_QUESTIONS + ": " + JSON.stringify(question));
-      else v.questions.push(question.trim().replace(/\s+/g, " "));
-    }
+    v.questions = tidyQuestionList(asked, { label, notes, leak });
   });
-}
-
-// Why a thinking question is not simple enough, or "" when it is fine.
-function questionProblem(question, c1Runs, myRuns) {
-  if (!isNonEmptyString(question)) return "empty";
-  const words = question.trim().split(/\s+/);
-  if (!question.trim().endsWith("?") || question.split("?").length !== 2) return "not exactly one question";
-  if (words.length > MAX_QUESTION_WORDS) return "more than " + MAX_QUESTION_WORDS + " words";
-  const [first, second] = plainList(question);
-  if (!QUESTION_WORDS.includes(first) && !(QUESTION_LEAD_WORDS.includes(first) && QUESTION_WORDS.includes(second))) {
-    return "not an open question";
-  }
-  const leaked = runs(plainList(question)).find((run) => c1Runs.has(run) && !myRuns.has(run));
-  return leaked ? "it uses the C1 version's words '" + leaked + "'" : "";
-}
-
-// Lower-case words of a text, without punctuation (an apostrophe stays inside a word).
-function plainList(text) {
-  return String(text).toLowerCase().replace(/[’‘]/g, "'").match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) || [];
-}
-
-// Every stretch of LEAK_RUN words in a row, each as one string.
-function runs(words) {
-  const found = [];
-  for (let i = 0; i + LEAK_RUN <= words.length; i++) found.push(words.slice(i, i + LEAK_RUN).join(" "));
-  return found;
 }
 
 // Which words of my text a quote covers: [first, last] word numbers, or null when not found.
@@ -385,4 +347,4 @@ function normal(text) {
   return String(text).trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-module.exports = { validateTaskCheck, validateC1Version, tidyTaskCheck, tidyPhraseUses, questionProblem, sharedContentWords, stem };
+module.exports = { validateTaskCheck, validateC1Version, tidyTaskCheck, tidyPhraseUses, sharedContentWords, stem };

@@ -2,6 +2,8 @@
 // validateAnalysis returns a list of problems. An empty list means the answer is valid.
 const { BANDS } = require("./config");
 const { PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
+const { plainWords } = require("./plain-words");
+const { tidyQuestionList } = require("./think-questions");
 
 // Treat any run of spaces/new lines as one space, so line breaks don't cause false alarms.
 function squash(text) {
@@ -98,4 +100,39 @@ function validateAnalysis(result, essay) {
   return problems;
 }
 
-module.exports = { validateAnalysis, squash, isNonEmptyString };
+// The thinking questions of a Free write analysis, tidied in place. An issue about an idea is
+// tagged "other" (it is not a grammar or word mistake), and only that kind of issue keeps
+// questions; target_questions are kept only when there is a target_feedback they belong to.
+// Each list follows the question rule (think-questions.js), and a grammar word is swapped for
+// plain words like in any other text I read. A missing or broken field becomes an empty list and
+// never rejects the analysis (older saved results have none). Every drop adds a note to `notes`.
+// level = my target level (plain-words.js).
+function tidyAnalysisQuestions(analysis, text, level, notes) {
+  const plain = (questions, label) =>
+    questions.map((question, i) => {
+      const { text: swappedText, swapped } = plainWords(question, text, level);
+      if (swapped.length > 0) notes.push(label + "." + i + ": grammar words swapped for plain words: " + swapped.join(", "));
+      return swappedText;
+    });
+  (Array.isArray(analysis.issues) ? analysis.issues : []).forEach((issue, i) => {
+    const asked = Array.isArray(issue.questions) ? issue.questions : [];
+    const label = "issues[" + i + "].questions";
+    issue.questions = [];
+    if (asked.length === 0) return;
+    if (issue.pattern !== "other") {
+      notes.push(label + ": removed, only an idea issue (tag other) has questions: " + JSON.stringify(asked));
+      return;
+    }
+    issue.questions = plain(tidyQuestionList(asked, { label, notes }), label);
+  });
+  const asked = Array.isArray(analysis.target_questions) ? analysis.target_questions : [];
+  analysis.target_questions = [];
+  if (asked.length === 0) return;
+  if (!isNonEmptyString(analysis.target_feedback)) {
+    notes.push("target_questions: removed, there is no target feedback: " + JSON.stringify(asked));
+    return;
+  }
+  analysis.target_questions = plain(tidyQuestionList(asked, { label: "target_questions", notes }), "target_questions");
+}
+
+module.exports = { validateAnalysis, tidyAnalysisQuestions, squash, isNonEmptyString };
