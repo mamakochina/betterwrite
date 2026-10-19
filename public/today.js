@@ -193,7 +193,7 @@ function drawLadder() {
       stepButton("next", all[at + 1], onScreen)
     );
     line.append(where, steps);
-    box.setAttribute("aria-label", "C1 ladder: stage " + page.stage.stage + " of " + page.ladder.length + ", skill " + page.position + " of " + page.totalSkills + ", " + passedCount + " passed");
+    box.setAttribute("aria-label", "C1 ladder: stage " + page.stage.stage + " of " + page.ladder.length + ", skill " + page.position + " of " + page.totalSkills + ", " + passedCount + " passed" + (reviewFirst() ? ". A review today: skill " + page.current.position + " opens after it" : ""));
   } else {
     where.append(make("b", "", "C1"), " ladder");
     line.append(where, make("span", "", passedCount + " of " + page.totalSkills + " skills passed"));
@@ -250,7 +250,16 @@ function drawLadder() {
       segment.type = "button";
       segment.setAttribute("aria-label", skill.title + ". " + tickStatus(skill, onScreen) + (canOpen(skill, onScreen) ? (isNext(skill, onScreen) ? ". Opens today's task." : ". Opens it as practice.") : ""));
       segment.setAttribute("aria-describedby", "tick-tip");
-      if (skill.id === onScreen) segment.classList.add("now");
+      if (skill.id === onScreen) {
+        segment.classList.add("now");
+        // On a review that comes before the next skill: a small "Review" tag on top of this segment,
+        // so it is clear why the next skill does not open yet. Pointing at it says which skill follows.
+        if (reviewFirst()) {
+          const flag = make("span", "tick-flag", "Review");
+          flag.title = "Pass this review and “" + page.current.title + "” (skill " + page.current.position + ") opens straight after.";
+          segment.append(flag);
+        }
+      }
       else if (skill.passed) segment.classList.add("done");
       if (canOpen(skill, onScreen)) segment.classList.add("can-open");
       // A touch also fires pointerenter just before the click, so a phone is left to the click.
@@ -343,7 +352,8 @@ function drawSkill() {
   const history = drawHistory(page.history && page.history[skill.id], true);
   if (history) past.append(history);
   past.hidden = !history;
-  drawKicker();
+  const KICKERS = { review: "Review on a new topic", practice: "Practice: a skill you have passed" };
+  el("kicker").textContent = KICKERS[page.kind] || "Today's skill";
   el("skill-title").textContent = skill.title;
   el("skill-cando").textContent = skill.canDo;
   el("skill-when").textContent = skill.whenToUse || "";
@@ -357,23 +367,6 @@ function drawSkill() {
     const li = make("li");
     li.append(saveChip(phrase, { source: "skill", skillId: skill.id, phrase }, el("phrases-status")));
     phrases.append(li);
-  }
-}
-
-// The small label on the right of the skill band. On a review that comes before the next skill
-// it says what follows, so it is clear why the next skill is not open yet.
-function drawKicker() {
-  const kicker = el("kicker");
-  kicker.title = "";
-  if (page.kind === "review") {
-    if (reviewFirst() && !passed) {
-      kicker.textContent = "Review first, then skill " + page.current.position;
-      kicker.title = "Pass this review and “" + page.current.title + "” opens straight after.";
-    } else {
-      kicker.textContent = "Review on a new topic";
-    }
-  } else {
-    kicker.textContent = page.kind === "practice" ? "Practice: a skill you have passed" : "Today's skill";
   }
 }
 
@@ -1378,7 +1371,6 @@ function drawFeedback(check, previous = null) {
 // Shows the checked state: my text with highlights in the composer, the feedback under it.
 function showChecked(check, previous = null) {
   passed = Boolean(check.passed);
-  drawKicker(); // a passed review no longer waits for anything
   drawFeedback(check, previous);
   draft.hidden = true;
   upgradeLayer.replaceChildren();

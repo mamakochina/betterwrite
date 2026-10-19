@@ -867,8 +867,9 @@ test("on a review the next skill says it opens after the review, and does not li
     await route.fulfill({ response, json });
   });
   await page.goto("/");
-  await expect(page.locator("#kicker")).toHaveText("Review first, then skill 3");
-  await expect(page.locator("#kicker")).toHaveAttribute("title", /The next skill/);
+  await expect(page.locator("#ladder .tick-flag")).toHaveText("Review");
+  await expect(page.locator("#ladder .tick-flag")).toHaveAttribute("title", /The next skill/);
+  await expect(page.locator("#kicker")).toHaveText("Review on a new topic");
   const next = page.locator("#ladder .bar .tick").nth(2);
   await expect(next).not.toHaveClass(/can-open/);
   await next.hover();
