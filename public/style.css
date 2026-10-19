@@ -2366,20 +2366,37 @@ section.your-words .btns { margin: var(--s-4) 0 0; }
 
 /* The arrows either side of "Skill 3 of 19": the skill before and after this one. */
 .skill-steps { display: inline-flex; align-items: center; gap: var(--s-2); }
-/* "Review" on top of the bar segment of a review that comes before the next skill. */
+/* "Review" on top of the bar segment of a review that comes before the next skill: a small
+   tint-and-amber tag with a little arrow that points down at its segment. */
 .bar .tick .tick-flag {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + 7px);
   transform: translateX(-50%);
-  padding: 1px 6px;
-  border-radius: var(--s-1);
-  background: var(--y-hl);
-  color: var(--ink);
-  font-size: 11px;
+  padding: 2px 7px 1px;
+  border: 1px solid color-mix(in srgb, var(--y-hl) 70%, transparent);
+  border-radius: 6px;
+  background: var(--y-tint);
+  color: var(--y-strong);
+  font-size: 10px;
   font-weight: 700;
-  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
   white-space: nowrap;
+}
+.bar .tick .tick-flag::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  transform: rotate(45deg);
+  background: var(--y-tint);
+  border: solid color-mix(in srgb, var(--y-hl) 70%, transparent);
+  border-width: 0 1px 1px 0;
 }
 /* room for the tag between the stage line and the bar */
 .progress:has(.tick-flag) .bar { margin-top: 18px; }
