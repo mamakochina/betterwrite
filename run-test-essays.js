@@ -6,6 +6,14 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { analyzeEssay } = require("./analyze");
 const { openRealApiGate } = require("./real-api-gate");
+const { loadCurriculum } = require("./curriculum");
+const { skillsToJudge } = require("./skill-uses");
+
+// The samples are checked as if I had passed the first 10 skills of the ladder, so the check is
+// asked which of them each essay shows (skill_uses). Used to see that the model is strict.
+const { curriculum } = loadCurriculum();
+const PASSED = curriculum.skills.slice(0, 10).map((s) => ({ taskId: "t-" + s.id, skillId: s.id, topic: "x", passed: true, date: "2026-01-01T10:00:00Z" }));
+const SKILLS = skillsToJudge(curriculum.skills, PASSED);
 
 const ESSAY_FOLDER = path.join(__dirname, "test-essays");
 const RESULTS_FOLDER = path.join(__dirname, "test-results");
@@ -36,13 +44,13 @@ async function main() {
     process.stdout.write("Analyzing " + name + " ... ");
 
     try {
-      const { analysis, costUsd } = await analyzeEssay(text, 1, "test_run");
+      const { analysis, costUsd } = await analyzeEssay(text, 1, "test_run", [], SKILLS);
       fs.writeFileSync(path.join(runFolder, name + ".json"), JSON.stringify(analysis, null, 2));
 
       const tags = analysis.issues.map((issue) => issue.pattern).join(", ") || "none";
       const cost = costUsd === null ? "unknown cost" : "$" + costUsd.toFixed(3);
       totalCost += costUsd || 0;
-      summary.push(name + " | " + analysis.band + " | issues: " + tags + " | mistakes tagged: " + analysis.mistakes.length + " | correct uses: " + (analysis.correct_uses || []).length + " | " + cost);
+      summary.push(name + " | " + analysis.band + " | issues: " + tags + " | mistakes tagged: " + analysis.mistakes.length + " | correct uses: " + (analysis.correct_uses || []).length + " | skills shown: " + (analysis.skill_uses || []).map((u) => u.id).join(", ") + " | " + cost);
       console.log("done");
     } catch (error) {
       // Save the error too, so a failed essay is visible in the results.
