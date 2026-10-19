@@ -1,7 +1,8 @@
 // "Your mission for this text" on the Free write page: three goals that tie my free writing to
 // the rest of the app, and the report on them after the check. Pure code: no database, no AI.
 // - Show a skill: my newest passed skill on the ladder (today's skill when none is passed yet).
-//   (Whether the text shows it is judged in a later step; this file only picks it.)
+//   (This file only picks it. Which passed skills a text shows is judged in the Free write check
+//   itself: skill-uses.js. The mission report does not use that yet.)
 // - Avoid a habit: the mistake pattern my ledger says to watch (chooseFocus(), as "Watch out for").
 // - Try a phrase: the first "try to use" phrase from my word bank (pickTryToUse()).
 // The page shows the mission and sends it back with the check; code keeps only goals that are

@@ -203,9 +203,9 @@ test("the page: the ladder lists every stage and skill, with passed and secure m
   assert.strictEqual(page.ladder.length, 5);
   assert.deepStrictEqual(page.ladder.map((s) => s.skills.length), [6, 4, 3, 3, 3]);
   assert.deepStrictEqual(page.ladder[0].skills.slice(0, 3), [
-    { id: S1, title: SKILLS[0].title, passed: true, secure: true },
-    { id: S2, title: SKILLS[1].title, passed: true, secure: false },
-    { id: S3, title: SKILLS[2].title, passed: false, secure: false },
+    { id: S1, title: SKILLS[0].title, passed: true, secure: true, freeWriting: 0 },
+    { id: S2, title: SKILLS[1].title, passed: true, secure: false, freeWriting: 0 },
+    { id: S3, title: SKILLS[2].title, passed: false, secure: false, freeWriting: 0 },
   ]);
   assert.strictEqual(page.ladder[0].done, false);
 });
@@ -317,7 +317,7 @@ test("practice tasks do not take over today's task: a revealed practice task doe
 test("a practice pass counts like any pass: on a second day it makes the skill secure", () => {
   const attempts = [attempt(S1, true, at(9)), attempt(S1, true, at(11, 9), { practice: true })];
   const page = todayPage(curriculum, attempts, NOW);
-  assert.deepStrictEqual(page.ladder[0].skills[0], { id: S1, title: SKILLS[0].title, passed: true, secure: true });
+  assert.deepStrictEqual(page.ladder[0].skills[0], { id: S1, title: SKILLS[0].title, passed: true, secure: true, freeWriting: 0 });
 });
 
 test("the page: a practice task sends kind practice and the picked skill's card and topic", () => {

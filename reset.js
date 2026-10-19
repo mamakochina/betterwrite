@@ -17,6 +17,7 @@ const TABLES = [
   "task_practice",
   "word_answers", // the Learn words games
   "phrase_uses",
+  "skill_uses", // ladder skills shown in Free write
   "word_bank",
   "own_topic_words",
   "topic_ideas",

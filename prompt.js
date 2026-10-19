@@ -32,6 +32,11 @@ Return:
   - phrase: the phrase exactly as it is listed.
   - use: "correct" if the writer used it naturally, with the right meaning and grammar; "wrong" if they used it but with the wrong meaning, form or grammar; "not_used" if the words only appear by chance and are not this phrase.
   Leave the list empty when there are no bank phrases.
+- skill_uses: the user message may hold <ladder_skills>: skills the writer has already learned on a C1 skill ladder, each with a goal and a checklist. Give one entry ONLY for each skill that the essay CLEARLY shows used correctly at C1, at least once. Leave out every skill you are not sure of: this is proof that the skill now shows in the writer's own free writing, so it must be earned, and an empty list is fine. For each entry:
+  - id: the skill's id, exactly as listed.
+  - evidence: an exact quote from the essay, the smallest span that shows the skill. The quoted words must be correct English: never quote words that hold a mistake you tagged.
+  - reason: ONE sentence of at most 20 words saying what the quoted words do that shows the skill (name the technique, not just "good use"). The checklist's parts about length or the number of sentences do not apply; judge the part of the checklist that the quoted words show. A skill about a whole paragraph or essay (introduction, conclusion) counts only if the essay really has that part.
+  Leave the list empty when there are no ladder skills.
 
 Mistake tags (use only these ids). ${TAG_RULES}
 ${patternList}
@@ -124,8 +129,22 @@ const ANALYSIS_SCHEMA = {
         additionalProperties: false,
       },
     },
+    // The skill ids are the writer's own (not a fixed list), so code checks them (skill-uses.js).
+    skill_uses: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          evidence: { type: "string" },
+          reason: { type: "string" },
+        },
+        required: ["id", "evidence", "reason"],
+        additionalProperties: false,
+      },
+    },
   },
-  required: ["band", "band_evidence", "target_feedback", "strengths", "issues", "mistakes", "correct_uses", "phrase_uses"],
+  required: ["band", "band_evidence", "target_feedback", "strengths", "issues", "mistakes", "correct_uses", "phrase_uses", "skill_uses"],
   additionalProperties: false,
 };
 

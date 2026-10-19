@@ -6,6 +6,7 @@ const { MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, CACHE_WRITE_PRI
 const { buildSystemPrompt, ANALYSIS_SCHEMA } = require("./prompt");
 const { validateAnalysis } = require("./validate");
 const { tidyPhraseUses } = require("./task-validate");
+const { buildSkillsMessage, tidySkillUses } = require("./skill-uses");
 const { findSentence } = require("./guided-fix");
 const { getProfile } = require("./profile");
 const { checkMonthlyBudget, fakeAiOnly } = require("./cost-guard");
@@ -73,16 +74,18 @@ function getClient() {
 
 // The user message: my essay, and the saved word bank phrases code found in it (none = no
 // <bank_phrases> part). They are here, not in the system prompt, so the cached prompt stays the same.
-function buildEssayMessage(text, phrases = []) {
-  const message = "<essay>\n" + text + "\n</essay>";
-  if (phrases.length === 0) return message;
-  return message + "\n\n<bank_phrases>\n" + phrases.map((p) => "- " + p).join("\n") + "\n</bank_phrases>";
+// skills = the ladder skills the check is asked about (skillsToJudge() in skill-uses.js).
+function buildEssayMessage(text, phrases = [], skills = []) {
+  let message = "<essay>\n" + text + "\n</essay>";
+  if (phrases.length > 0) message += "\n\n<bank_phrases>\n" + phrases.map((p) => "- " + p).join("\n") + "\n</bank_phrases>";
+  return message + buildSkillsMessage(skills);
 }
 
 // Returns { analysis, costUsd }. "purpose" is saved in ai_calls, so test runs
 // can be told apart from real essays. phrases = my word bank phrases code found in the text
 // (findPhraseUses() in word-bank.js); the answer says how each one is used (phrase_uses).
-async function analyzeEssay(text, userId = currentUserId(), purpose = "essay_analysis", phrases = []) {
+// skills = the ladder skills I have passed; the answer says which the text clearly shows (skill_uses).
+async function analyzeEssay(text, userId = currentUserId(), purpose = "essay_analysis", phrases = [], skills = []) {
   const words = countWords(text);
   if (words < MIN_WORDS || words > MAX_WORDS) {
     const why = words < MIN_WORDS ? "Write something first." : "That is too long: " + words + " words. Keep it under " + MAX_WORDS + ".";
@@ -106,7 +109,7 @@ async function analyzeEssay(text, userId = currentUserId(), purpose = "essay_ana
         effort: EFFORT,
         format: { type: "json_schema", schema: ANALYSIS_SCHEMA },
       },
-      messages: [{ role: "user", content: buildEssayMessage(text, phrases) }],
+      messages: [{ role: "user", content: buildEssayMessage(text, phrases, skills) }],
     });
   } catch (error) {
     if (error instanceof Anthropic.AuthenticationError) {
@@ -168,6 +171,7 @@ async function analyzeEssay(text, userId = currentUserId(), purpose = "essay_ana
   // never rejects a check over them (as in the task check).
   const dropped = [];
   analysis.phrase_uses = tidyPhraseUses(analysis.phrase_uses, phrases, dropped);
+  analysis.skill_uses = tidySkillUses(analysis.skill_uses, skills, text, analysis.mistakes, dropped);
   if (dropped.length > 0) slip("tidied", { problems: dropped });
 
   logCall(true);

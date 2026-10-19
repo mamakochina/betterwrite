@@ -144,6 +144,11 @@
           <span class="band-meter" id="band-meter" aria-hidden="true"></span>
           <!-- What to do next, when there are marks to fix (script.js, drawNextStep). -->
           <p id="next-step" class="next-step" hidden></p>
+          <!-- Ladder skills this text showed (script.js, drawSkillUses); the button opens the list. -->
+          <p id="skills-line" class="skills-line" hidden>
+            <span id="skills-line-text"></span>
+            <button type="button" class="linkbtn" id="skills-line-open">See where</button>
+          </p>
           <!-- The reason and the target line are in a quiet fold, so the notes stay near the marks. -->
           <details class="more why-band" id="why-band">
             <summary>Why this band</summary>
@@ -172,6 +177,12 @@
         <div class="worked" id="worked-part" role="tabpanel" aria-labelledby="tab-worked" hidden>
           <h3 class="label">What worked</h3>
           <ul id="strengths" class="worked-list"></ul>
+          <!-- Skills from the Today ladder that this text used correctly (script.js, drawSkillUses). -->
+          <div class="skill-uses" id="skill-uses-part" hidden>
+            <h3 class="label" id="skill-uses-title">Skills from your ladder</h3>
+            <ul id="skill-uses" class="moves-list"></ul>
+            <p class="quiet-note">Using a skill in free writing is the real test. It is saved: the skill gets a dot on the ladder on <a href="index.html">Today</a>.</p>
+          </div>
         </div>
 
         <div class="ledger-part" id="ledger-part" role="tabpanel" aria-labelledby="tab-ledger" hidden>

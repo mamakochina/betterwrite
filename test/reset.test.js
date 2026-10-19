@@ -22,6 +22,7 @@ function fill(userId) {
   db.prepare("INSERT INTO task_practice (user_id, task_id, date) VALUES (?, 't', ?)").run(userId, d);
   const phrase = db.prepare("INSERT INTO word_bank (user_id, phrase, phrase_key, source, saved_at) VALUES (?, 'a', 'a', 'core', ?)").run(userId, d);
   db.prepare("INSERT INTO phrase_uses (user_id, phrase_id, session_id, source, sentence, correct, date) VALUES (?, ?, 't', 'task', 's', 1, ?)").run(userId, phrase.lastInsertRowid, d);
+  db.prepare("INSERT INTO skill_uses (user_id, skill_id, session_id, evidence, date) VALUES (?, 'k', 'x', 'e', ?)").run(userId, d);
   db.prepare("INSERT INTO word_answers (user_id, word_id, game, correct, date) VALUES (?, 'up-x', 'pick', 1, ?)").run(userId, d);
   db.prepare("INSERT INTO own_topic_words (user_id, topic_key, topic, words, date) VALUES (?, 'k', 'k', '[]', ?)").run(userId, d);
   db.prepare("INSERT INTO topic_ideas (user_id, topic_key, topic, ideas, date) VALUES (?, 'k', 'k', '{}', ?)").run(userId, d);

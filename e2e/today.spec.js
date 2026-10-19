@@ -835,6 +835,27 @@ test("practise a passed skill: point at its bar segment, click it, practise it, 
   await expect(page.locator("#practice-back")).toBeHidden();
 });
 
+test("a skill I showed in free writing has a dot on its bar segment and says so in the tip", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  await withPassedSkill(page); // skill 2 is passed
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.ladder[0].skills[1].freeWriting = 2;
+    await route.fulfill({ response, json });
+  });
+  await page.goto("/");
+  const ticks = page.locator("#ladder .bar .tick");
+  await expect(ticks.nth(1)).toHaveClass(/free/);
+  await expect(ticks.nth(1)).toHaveAccessibleName(/Used in free writing in 2 texts/);
+  await expect(ticks.nth(0)).not.toHaveClass(/free/);
+  await ticks.nth(1).hover();
+  await expect(page.locator("#tick-tip")).toContainText("✓ Used in free writing: 2 texts");
+  await ticks.nth(0).hover();
+  await expect(page.locator("#tick-tip")).not.toContainText("free writing");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
 test("on a practice page the next skill's bar segment says so and opens today's task", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await page.route(/\/api\/today(\?.*)?$/, async (route) => {

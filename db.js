@@ -191,6 +191,20 @@ db.exec(`
   )
 `);
 
+// Ladder skills I showed in a Free write text (see skill-uses.js): one row per skill per checked
+// text. session_id is the Free write check, evidence the words the check quoted as proof. It is
+// evidence only: it never changes what is passed or secure on the ladder.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS skill_uses (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(user_id),
+    skill_id   TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    evidence   TEXT NOT NULL,
+    date       TEXT NOT NULL
+  )
+`);
+
 // The Learn words games (see learn-words.js): one row per answer I gave about a word of
 // vocab/upgrades-C1.json. word_id is that file's id. correct is 1 or 0. The server checked it.
 db.exec(`

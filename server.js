@@ -41,6 +41,9 @@ const { summariseFreeWrite } = require("./check-summary");
 const { getBank, savePhraseUses } = require("./word-bank-store");
 const { findPhraseUses } = require("./word-bank");
 const { checkMission, missionReport, TREND_TEXTS } = require("./mission");
+const { getAttempts } = require("./task-store");
+const { skillsToJudge } = require("./skill-uses");
+const { saveSkillUses } = require("./skill-use-store");
 const { currentUserId, userIdFromCookie, runAs } = require("./people");
 const { handleProfilesRoute } = require("./profiles-routes");
 
@@ -135,8 +138,10 @@ async function handleAnalyze(request, response) {
     // My saved word bank phrases in the text: code finds them, the check says how each is used.
     const bank = getBank(currentUserId());
     const found = findPhraseUses(bank, body.text);
+    // The ladder skills I have passed: the check says which of them this text clearly shows.
+    const skills = skillsToJudge(content.curriculum.skills, getAttempts(currentUserId()));
     const started = Date.now();
-    const { analysis } = await ai.analyze(body.text, currentUserId(), "essay_analysis", found.map((f) => f.phrase)); 
+    const { analysis } = await ai.analyze(body.text, currentUserId(), "essay_analysis", found.map((f) => f.phrase), skills);
     logUsage(currentUserId(), "check", "free_write", summariseFreeWrite({ analysis, text: body.text, ms: Date.now() - started }));
     // "progress" = what this text changed in my ledger ("What moved", and "New" / "Again" on
     // each note); "mission" = how the text did on the mission the page showed. Only for a
@@ -146,6 +151,7 @@ async function handleAnalyze(request, response) {
       const sessionId = crypto.randomUUID();
       saveAnalysisEvents(currentUserId(), analysis, body.text, sessionId);
       saveFreeWritePhrases(sessionId, found, analysis);
+      saveSkillUses(currentUserId(), sessionId, analysis.skill_uses || []);
       extra.progress = textProgressOf(currentUserId(), sessionId);
       const mission = checkMission(body.mission, { skills: content.curriculum.skills, bank });
       const trend = mission.pattern ? freeWriteTrend(currentUserId(), mission.pattern, TREND_TEXTS) : [];

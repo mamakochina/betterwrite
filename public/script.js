@@ -406,6 +406,47 @@ function drawMissionReport(report) {
   document.getElementById("mission-report").replaceChildren(...rows);
 }
 
+// ---- Ladder skills this text showed (the answer's "skill_uses"; an older result has none) ----
+// A line in the band box and a list in the "What worked" tab: the skill, the words that show it and why.
+function drawSkillUses(uses) {
+  const list = Array.isArray(uses) ? uses : [];
+  document.getElementById("skill-uses-part").hidden = list.length === 0;
+  const line = document.getElementById("skills-line");
+  line.hidden = list.length === 0;
+  if (list.length === 0) return;
+  document.getElementById("skills-line-text").textContent = list.length === 1
+    ? "You used 1 skill from your ladder correctly in this text."
+    : "You used " + list.length + " skills from your ladder correctly in this text.";
+  document.getElementById("skill-uses").replaceChildren(...list.map((use) => {
+    const li = document.createElement("li");
+    const head = document.createElement("p");
+    head.className = "move-head";
+    const name = document.createElement("strong");
+    name.textContent = use.title;
+    const tag = document.createElement("span");
+    tag.className = "need good";
+    tag.textContent = "Used well";
+    head.append(name, " ", tag);
+    const words = document.createElement("p");
+    words.className = "move-next";
+    words.append("Your words: ");
+    const quote = document.createElement("span");
+    quote.className = "skill-quote";
+    quote.textContent = use.evidence;
+    words.append(quote);
+    const why = document.createElement("p");
+    why.className = "move-next";
+    why.textContent = use.reason;
+    li.append(head, words, why);
+    return li;
+  }));
+}
+
+document.getElementById("skills-line-open").addEventListener("click", () => {
+  showTab("worked");
+  document.getElementById("skill-uses-part").scrollIntoView({ block: "nearest", behavior: lessMotion() ? "auto" : "smooth" });
+});
+
 function drawNotes(notes, fixId, text, mistakes, progress) {
   const list = document.getElementById("issues");
   list.replaceChildren();
@@ -512,6 +553,7 @@ function showResult(analysis, text, heading = "") {
   drawNotes(notes, fixId, text, analysis.mistakes, analysis.progress);
   drawMissionReport(analysis.mission);
   drawMoves(analysis.progress);
+  drawSkillUses(analysis.skill_uses);
   drawBackdrop();
   showFirstMark();
   drawNextStep(notes);
@@ -536,7 +578,7 @@ function showResult(analysis, text, heading = "") {
 
   setUpTabs({
     notes: notes.length > 0,
-    worked: analysis.strengths.length > 0,
+    worked: analysis.strengths.length > 0 || !document.getElementById("skill-uses-part").hidden,
     ledger: !document.getElementById("mission-part").hidden || !document.getElementById("moves-part").hidden,
   });
   selectNote(1, false);

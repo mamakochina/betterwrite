@@ -220,6 +220,9 @@ function drawLadder() {
     tip.append(make("b", "", skill.title), status);
     const writings = page.history && page.history[skill.id];
     if (writings && writings.length > 0) tip.append(make("span", "tick-tip-count", "Your correct writing: " + writings.length));
+    if (skill.freeWriting > 0) {
+      tip.append(make("span", "tick-tip-free", "✓ Used in free writing: " + skill.freeWriting + (skill.freeWriting === 1 ? " text" : " texts")));
+    }
     if (canOpen(skill, onScreen)) {
       const verb = isNext(skill, onScreen) ? "go to it" : "practise it";
       tip.append(make("span", "tick-tip-go", (touch ? "Tap again to " : "Click to ") + verb));
@@ -248,7 +251,8 @@ function drawLadder() {
     for (const skill of stage.skills) {
       const segment = make("button", "tick");
       segment.type = "button";
-      segment.setAttribute("aria-label", skill.title + ". " + tickStatus(skill, onScreen) + (canOpen(skill, onScreen) ? (isNext(skill, onScreen) ? ". Opens today's task." : ". Opens it as practice.") : ""));
+      if (skill.freeWriting > 0) segment.classList.add("free"); // a dot: the check found it in my free writing
+      segment.setAttribute("aria-label", skill.title + ". " + tickStatus(skill, onScreen) + (skill.freeWriting > 0 ? ". Used in free writing in " + skill.freeWriting + (skill.freeWriting === 1 ? " text" : " texts") : "") + (canOpen(skill, onScreen) ? (isNext(skill, onScreen) ? ". Opens today's task." : ". Opens it as practice.") : ""));
       segment.setAttribute("aria-describedby", "tick-tip");
       if (skill.id === onScreen) {
         segment.classList.add("now");

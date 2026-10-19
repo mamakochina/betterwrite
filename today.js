@@ -146,15 +146,23 @@ function skillCard(skill) {
 }
 
 // The ladder in the header: each stage with its skills (title, passed, secure), in file order.
-// The titles name the passed skills I can pick to practise again.
-function ladderView(curriculum, ladder) {
+// The titles name the passed skills I can pick to practise again. freeWriting = in how many of my
+// Free write texts the check found the skill used correctly (0 = never); evidence only, it does
+// not change passed or secure. freeUses = getSkillUseCounts() ({ skillId: { texts, days, last } }).
+function ladderView(curriculum, ladder, freeUses = {}) {
   return curriculum.stages.map((stage) => ({
     stage: stage.stage,
     name: stage.name,
     done: ladder.stages.some((s) => s.stage === stage.stage && s.done),
     skills: ladder.skills
       .filter((s) => s.stage === stage.stage)
-      .map((s) => ({ id: s.id, title: curriculum.skills.find((k) => k.id === s.id).title, passed: s.passed, secure: s.secure })),
+      .map((s) => ({
+        id: s.id,
+        title: curriculum.skills.find((k) => k.id === s.id).title,
+        passed: s.passed,
+        secure: s.secure,
+        freeWriting: freeUses[s.id] ? freeUses[s.id].texts : 0,
+      })),
   }));
 }
 
@@ -189,11 +197,11 @@ function currentView(curriculum, currentId) {
 
 // Everything GET /api/today sends to the browser. practiceId = a passed skill I picked from
 // the ladder (or null for today's task).
-function todayPage(curriculum, attempts, now = new Date(), practiceId = null) {
+function todayPage(curriculum, attempts, now = new Date(), practiceId = null, freeUses = {}) {
   const plan = planToday(curriculum.skills, attempts, now, practiceId);
   const page = {
     kind: plan.kind,
-    ladder: ladderView(curriculum, plan.ladder),
+    ladder: ladderView(curriculum, plan.ladder, freeUses),
     ladderDone: plan.ladder.ladderDone,
     totalSkills: curriculum.skills.length,
     maxTries: MAX_TRIES_PER_TASK,

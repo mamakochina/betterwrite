@@ -52,6 +52,7 @@ const SLIP_KINDS = {
   plain_word_swapped: "Grammar word swapped for plain words",
   correct_dropped: "Right words for an issue were no good (dropped)",
   phrase_use_dropped: "Word bank phrase judgement dropped",
+  skill_use_dropped: "Free write skill use dropped (bad quote, unknown skill or a mistake in the quote)",
   upgrade_dropped: "Word upgrade dropped",
   mistake_removed: "Mistake not found in the writing (removed)",
   skill_quote_missing: "Placement quote not in the writing (skill counted as not shown)",
@@ -78,6 +79,7 @@ function noteKind(note) {
   if (/: grammar words swapped for plain words/.test(text)) return "plain_word_swapped";
   if (/: correct dropped:/.test(text)) return "correct_dropped";
   if (/^phrase_uses: dropped/.test(text)) return "phrase_use_dropped";
+  if (/^skill_uses: dropped/.test(text)) return "skill_use_dropped";
   if (/^word_upgrade dropped/.test(text)) return "upgrade_dropped";
   if (/^mistakes\[\d+\] removed/.test(text)) return "mistake_removed";
   if (/^skill .+: the quote is not in the writing/.test(text)) return "skill_quote_missing";

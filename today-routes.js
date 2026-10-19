@@ -24,6 +24,7 @@ const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSee
 const { copyCheck } = require("./coach-copy");
 const { builtInWords } = require("./topic-words");
 const { saveAttempt, getAttempts, saveReveal, savePractice } = require("./task-store");
+const { getSkillUseCounts } = require("./skill-use-store");
 const { getTaskHint, firstRung } = require("./task-hint");
 const { getRewriteFeedback } = require("./task-rewrite");
 const { getProfile } = require("./profile"); // my target level sets the English of hints and feedback
@@ -333,7 +334,7 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
         const attempts = getAttempts(currentUserId());
         const practiceId = new URL(request.url, "http://localhost").searchParams.get("skill");
         if (practiceId !== null) checkPractice(curriculum, attempts, practiceId);
-        const page = todayPage(curriculum, attempts, new Date(), practiceId);
+        const page = todayPage(curriculum, attempts, new Date(), practiceId, getSkillUseCounts(currentUserId()));
         sendJson(response, 200, {
           ...page,
           words: todayWords(getBank(currentUserId()), coreWords, page.skill ? page.skill.id : null),

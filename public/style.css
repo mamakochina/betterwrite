@@ -4950,3 +4950,44 @@ mark.up,
 
 /* Today "What to fix" item: Helpful / Not helpful sit at the right edge, away from the actions. */
 .item-rest > .fb .fb-row { justify-content: flex-end; }
+
+/* Free write and the ladder: skills this text showed. A line in the band box, a list under
+   "What worked", and a dot on the ladder segment of a skill I have used in free writing. */
+.skills-line { margin: var(--s-2) 0 0; font-weight: 600; color: var(--g-strong); }
+.skills-line .linkbtn {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  margin-left: 4px;
+  background: none;
+  box-shadow: none;
+  color: var(--pen);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.skills-line .linkbtn::before { display: none; }
+.skills-line .linkbtn:hover { background: none; box-shadow: none; color: var(--pen-hover); }
+.skill-uses { margin-top: var(--s-4); }
+.skill-uses .quiet-note { display: block; margin: var(--s-3) 0 0; }
+.skill-uses .quiet-note::before { display: none; }
+.skill-quote {
+  padding-inline: 2px;
+  background: var(--g-under);
+  font-family: var(--text);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.bar .tick.free::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--g-strong);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bar .tick.free::after { background: var(--g-tint); } }
+:root[data-theme="dark"] .bar .tick.free::after { background: var(--g-tint); }
+.bar .tick.free.now::after { background: #4a3d00; }
+.tick-tip-free { color: var(--g-strong); font-weight: 600; }

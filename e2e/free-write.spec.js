@@ -621,6 +621,42 @@ test("what moved in my ledger, and New / Again on each note (fresh check only)",
   await expect(page.locator("#note-3 .note-title .need")).toHaveText("New");
 });
 
+const SKILL_USES = [
+  { id: "c1-noun-phrase", title: "Turn an action into one idea", evidence: "The rapid growth of cities worries planners.", reason: "The noun phrase 'rapid growth of cities' turns the verb into one idea." },
+  { id: "c1-hedging", title: "Make a careful claim (hedging)", evidence: "remote work may well give people more freedom", reason: "May well softens the claim." },
+];
+
+test("skills from my ladder that the text showed: a line in the banner and a list under What worked", async ({ page }) => {
+  await checkWriting(page, { ...MARKED_ANALYSIS, skill_uses: SKILL_USES });
+  await expect(page.locator("#skills-line-text")).toHaveText("You used 2 skills from your ladder correctly in this text.");
+  await expect(page.locator("#skill-uses-part")).toBeHidden(); // in the What worked tab, not the first tab
+  await page.locator("#skills-line-open").click();
+  await expect(page.locator("#tab-worked")).toHaveAttribute("aria-selected", "true");
+  const uses = page.locator("#skill-uses > li");
+  await expect(uses).toHaveCount(2);
+  await expect(uses.nth(0)).toContainText("Turn an action into one idea");
+  await expect(uses.nth(0)).toContainText("Used well");
+  await expect(uses.nth(0)).toContainText("Your words: The rapid growth of cities worries planners.");
+  await expect(uses.nth(0)).toContainText("turns the verb into one idea");
+  await expect(page.locator("#skill-uses-part a")).toHaveAttribute("href", "index.html");
+});
+
+test("one skill use is singular; a result without skill uses (an older one) shows nothing about skills", async ({ page }) => {
+  await checkWriting(page, { ...MARKED_ANALYSIS, skill_uses: SKILL_USES.slice(0, 1) });
+  await expect(page.locator("#skills-line-text")).toHaveText("You used 1 skill from your ladder correctly in this text.");
+  await page.unroute("**/api/analyze");
+  await page.route("**/api/analyze", (route) => route.fulfill({ json: MARKED_ANALYSIS }));
+  await page.locator("#essay").fill(MARKED_TEXT + " More words so this is a new text.");
+  await page.locator("#submit").click();
+  await expect(page.locator("#skills-line")).toBeHidden();
+  await expect(page.locator("#skill-uses-part")).toBeHidden();
+});
+
+test("skill uses and no strengths still give a What worked tab", async ({ page }) => {
+  await checkWriting(page, { ...MARKED_ANALYSIS, strengths: [], skill_uses: SKILL_USES });
+  await expect(page.locator("#tab-worked")).toBeVisible();
+});
+
 test("the page sends no mission with the check, and a result without one has no mission part", async ({ page }) => {
   let sent = null;
   await setUp(page);
