@@ -2863,6 +2863,15 @@ details.more[open] > summary::before { content: "\2212"; }
 @media (max-width: 560px) {
   .pg-today .progress { margin-top: var(--s-3); padding: var(--s-3) var(--s-4); }
   .pg-today .progress-line { margin-bottom: var(--s-2); }
+  /* The ladder as three tidy rows: the stage on one line, the bar, then a pager
+     ("<  Skill 8 of 19  >") instead of squeezing all three side by side. */
+  .pg-today .progress:not([hidden]) { display: flex; flex-direction: column; }
+  .pg-today .progress-line { display: contents; }
+  .pg-today .progress-line > span:first-child { order: 1; margin-bottom: var(--s-3); font-size: 15px; line-height: 1.3; }
+  .pg-today .progress .bar { order: 2; gap: 10px; }
+  .pg-today .progress .bar .tick { height: 12px; }
+  .pg-today .progress-line > span:last-child { order: 3; margin-top: var(--s-3); white-space: nowrap; color: var(--pencil); }
+  .pg-today .progress .skill-steps { justify-content: space-between; width: 100%; }
   .today { gap: var(--s-3); padding-block: var(--s-3) 56px; }
   .skill-band { padding: 8px var(--s-4); gap: 2px 8px; }
   .step-lead { gap: 8px; font-size: 16px; }
