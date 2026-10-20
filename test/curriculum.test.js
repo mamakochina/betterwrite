@@ -408,11 +408,14 @@ test("a think row without a label or ask is rejected", () => {
 
 test("the model needs one thinking note for every row that is not optional", () => {
   const c = curriculumCopy();
-  skillOf(c, "c1-cause-chain").model.thinking.pop();
-  assertProblem(checkCurriculum(c), "should have 3 notes");
+  skillOf(c, "c1-cause-chain").model.thinking.splice(2);
+  assertProblem(checkCurriculum(c), "should have 3 to 4 notes");
+  const ok = curriculumCopy();
+  skillOf(ok, "c1-cause-chain").model.thinking.pop();
+  assert.deepStrictEqual(checkCurriculum(ok), []);
   const d = curriculumCopy();
   delete skillOf(d, "c1-example-comment").model.thinking;
-  assertProblem(checkCurriculum(d), "should have 4 notes");
+  assertProblem(checkCurriculum(d), "should have 4 to 4 notes");
 });
 
 test("model thinking without think rows is rejected", () => {

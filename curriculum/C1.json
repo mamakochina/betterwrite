@@ -491,7 +491,7 @@
         "topic": "Cheap flights",
         "text": "Budget airlines have made weekend trips abroad affordable for millions of people. As a result, popular old towns now receive far more visitors than they were built for, so many owners turn flats into holiday rentals, which in turn pushes up rents and drives local residents out.",
         "highlight": ["As a result", "which in turn"],
-        "thinking": ["Start: cheap flights -> more weekend visitors", "Then: more visitors -> owners earn more from holiday rentals than from long-term tenants (how exactly? a flat rented to tourists earns more per night)", "Then: fewer flats for residents -> rents go up -> residents leave"]
+        "thinking": ["Start: cheap flights, weekend trips for millions", "Then: old towns get far more visitors than they were built for", "Then: owners turn flats into holiday rentals (how exactly? tourists pay more per night than tenants)", "Then (optional): fewer flats for locals, rents rise, locals move out"]
       },
       "think": {
         "rows": [
@@ -555,9 +555,9 @@
       ],
       "model": {
         "topic": "Public libraries",
-        "text": "Public libraries have quietly become much more than places to borrow books. In many towns, for example, they now run free coding clubs and help older residents fill in online forms. This shows how a library can fill gaps that no other public service covers, because it is one of the few places where anyone can walk in and ask for help for free.",
+        "text": "Public libraries have quietly become much more than places to borrow books. In a typical small town, for example, the library now runs a free coding club on Saturday mornings and helps older residents fill in online pension forms. This shows how a library can fill gaps that no other public service covers, because it is one of the few places where anyone can walk in and ask for help for free.",
         "highlight": ["for example", "This shows how", "because"],
-        "thinking": ["Your point: libraries do much more than lend books", "Your example: a town library runs coding clubs and helps older people with online forms (who? older residents; what exactly? filling in forms)", "What it shows: it helps people other services miss (how exactly? it is a free place where anyone can walk in and ask)", "Link back: so a library fills gaps, not just shelves"]
+        "thinking": ["Your point: libraries do much more than lend books", "Your example: a small-town library runs a Saturday coding club and helps older residents with online pension forms (who? older residents; what exactly? filling in forms)", "What it shows: it helps people other services miss (how exactly? it is a free place where anyone can walk in and ask)", "Link back: so a library fills gaps, not just shelves"]
       },
       "think": {
         "rows": [

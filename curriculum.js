@@ -191,7 +191,7 @@ function checkCurriculum(curriculum) {
 }
 
 // Think first (optional): "think" has rows { id, label, ask } (optional: true for a row that may stay
-// empty), and the model then needs "thinking": one short note for every row that is not optional.
+// empty), and the model then needs "thinking": one short note for every row that is not optional (a note for an optional row is allowed).
 function checkThink(skill, label, problems) {
   if (skill.think === undefined) {
     if (skill.model && skill.model.thinking !== undefined) problems.push(`${label}: the model has "thinking" but the skill has no "think" rows`);
@@ -211,8 +211,8 @@ function checkThink(skill, label, problems) {
   });
   const needed = rows.filter((row) => !row.optional).length;
   const notes = skill.model && skill.model.thinking;
-  if (!Array.isArray(notes) || !notes.every(isText) || notes.length !== needed) {
-    problems.push(`${label}: model "thinking" should have ${needed} notes (one for each row that is not optional)`);
+  if (!Array.isArray(notes) || !notes.every(isText) || notes.length < needed || notes.length > rows.length) {
+    problems.push(`${label}: model "thinking" should have ${needed} to ${rows.length} notes (one for each row that is not optional, and optionally one for an optional row)`);
   }
 }
 
