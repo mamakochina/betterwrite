@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prototype: Today, skill and Think first as tabs</title>
+  <!-- Prototype only (reasoning slice 2, "cards" direction). Nothing is wired to the app.
+       It uses the real style.css (tokens, fonts). Skill: c1-cause-chain, topic "people sleeping less".
+       The bar at the top switches the state: a empty, b checked (one jump), c ready.
+       From 1200px: the writing card (step 3, blue) is always on the left. The right panel holds the two other
+       cards as real tabs: "1 The skill" (yellow) and "2 Think first" (orange). The open tab is joined to its card
+       (same colour, no border between); the closed one is quiet. Default open tab: Think first.
+       Under 1200px: one column, the same two tabs sit above the writing card as a compact segmented switch.
+       They start FOLDED on a phone, so the tabs and the top of the writing box fit on the first screen
+       (375x812); a tap opens a card under the tabs, a second tap on the open tab folds it again.
+       Colours: yellow = skill, orange = Think first (orange is only Warm-up, a different page), blue = writing,
+       pink = a fault, green = clear / ready, violet = linking words. -->
+  <link rel="stylesheet" href="../public/style.css">
+  <script src="../public/theme.js"></script>
+  <style>
+    /* ---------- prototype furniture ---------- */
+    .proto-bar { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap;
+      padding: 8px 16px; background: #1f2430; color: #fff; font: 600 14px/1.3 "Schibsted Grotesk", system-ui, sans-serif; }
+    .proto-bar button { font: inherit; padding: 6px 12px; min-height: 0; border-radius: 10px; border: 1px solid #5b6478; background: transparent; color: #fff; cursor: pointer; box-shadow: none; }
+    .proto-bar button[aria-pressed="true"] { background: #ffb478; color: #1f2430; border-color: #ffb478; }
+    .proto-bar span { opacity: .75; font-weight: 500; }
+    button:focus-visible, summary:focus-visible, input:focus-visible, [role="tab"]:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
+
+    /* ---------- page grid ---------- */
+    .pg-today > .col.cards-col { max-width: 1120px; }
+    .pg-today > .col.cards-col > .cards { max-width: none !important; margin-inline: 0 !important; }
+    .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+    .cards > * { min-width: 0; }
+    .c-ladder { order: 1; } .c-panel { order: 2; } .c-write { order: 3; }
+    @media (min-width: 1200px) {
+      .cards { grid-template-columns: minmax(0, 1fr) 440px; column-gap: var(--s-6); row-gap: var(--s-3); grid-template-areas: "ladder panel" "write panel"; grid-template-rows: auto 1fr; align-items: start; }
+      .c-ladder { grid-area: ladder; order: 0; } .c-write { grid-area: write; order: 0; }
+      .c-panel { grid-area: panel; order: 0; position: sticky; top: var(--s-4); }
+    }
+
+    .badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 700 14px/1 var(--ui); }
+    .progress.slim { padding: 8px 16px; margin: 0; }
+    .progress.slim .small { margin: 0 0 6px; }
+    .progress.slim .bar { display: flex; gap: 6px; }
+    .progress.slim .bar span { flex: 1; height: 8px; border-radius: 5px; background: var(--rule); }
+    .progress.slim .bar .g { background: var(--g-hl); }
+    .progress.slim .bar .y { background: var(--y-hl); }
+
+    /* ---------- LEFT: the writing card (step 3, blue) ---------- */
+    .c-write .task-block { padding: var(--s-3) var(--s-4); }
+    .c-write .label { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+    .c-write .label .badge { background: var(--b-strong); color: var(--sheet); }
+    .c-write .task { margin: 0; }
+    .task-block .label::before { display: none; }
+
+    /* ---------- RIGHT: one panel, two tabs ---------- */
+    .panel { --tc: var(--o-hl); --tb: var(--o-tint); }
+    .panel[data-tab="skill"] { --tc: var(--y-hl); --tb: var(--y-tint); }
+    .tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; position: relative; z-index: 1; }
+    .tab2 { --c: var(--y-hl); --t: var(--y-tint); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+      min-height: 64px; padding: 8px 12px 8px; border: 2px solid var(--rule); border-radius: var(--r-card) var(--r-card) 0 0; background: transparent; color: var(--pencil);
+      font: 600 15px/1.25 var(--ui); cursor: pointer; box-shadow: none; }
+    .tab2.think { --c: var(--o-hl); --t: var(--o-tint); }
+    .tab2 .t-top { display: flex; align-items: center; gap: 8px; font: 700 16px/1.2 var(--display); }
+    .tab2 .badge { background: var(--rule); color: var(--pencil); }
+    .tab2.skill .t-top .badge { background: color-mix(in srgb, var(--y-hl) 55%, var(--sheet)); color: #3a2a00; }
+    .tab2.think .t-top .badge { background: color-mix(in srgb, var(--o-hl) 55%, var(--sheet)); color: #3b1d00; }
+    .tab2 .t-status { padding-left: 34px; font: 600 13px/1.3 var(--ui); color: var(--pencil); }
+    .tab2:hover { background: var(--t); color: var(--ink); }
+    /* the open tab: its card's colour, joined to the card (no border between) */
+    .tab2[aria-selected="true"] { background: var(--t); border-color: var(--c); border-bottom-color: var(--t); margin-bottom: -2px; color: var(--ink); padding-bottom: 10px; }
+    .tab2[aria-selected="true"] .t-top .badge { background: #3a2a00; color: var(--y-hl); }
+    .tab2.think[aria-selected="true"] .t-top .badge { background: #3b1d00; color: var(--o-hl); }
+    /* the status of the Think first tab follows the state */
+    .tab2.think .t-status .s-a, .tab2.think .t-status .s-b, .tab2.think .t-status .s-c { display: none; }
+    body[data-s="a"] .tab2.think .s-a, body[data-s="b"] .tab2.think .s-b, body[data-s="c"] .tab2.think .s-c { display: inline; }
+    .s-b { color: var(--p-strong); font-weight: 700; }
+    .s-c { color: var(--g-strong); font-weight: 700; }
+
+    .tpanel { padding: var(--s-4); background: var(--tb); border: 2px solid var(--tc); border-radius: 0 0 var(--r-card) var(--r-card); }
+    .panel[data-tab="skill"] .tpanel { border-top-left-radius: 0; border-top-right-radius: var(--r-card); }
+    .panel[data-tab="think"] .tpanel { border-top-right-radius: 0; border-top-left-radius: var(--r-card); }
+    .panel[data-tab="skill"] .tpanel { --tb: var(--y-tint); }
+    .panel[data-tab="think"] .tpanel { --tb: var(--o-tint); }
+    .tpanel[hidden] { display: none; }
+    .panel[data-tab="none"] .tab2 { border-radius: var(--r-card); }
+
+    /* ---- the skill card ---- */
+    .tp-skill h2 { margin: 0 0 6px; font: 700 21px/1.3 var(--display); }
+    .tp-skill h2 span { padding: 0 4px; background: linear-gradient(transparent 56%, var(--y-under) 56%, var(--y-under) 94%, transparent 94%); }
+    .tp-skill .cando { margin: 0 0 var(--s-3); }
+    .tp-skill > * + * { margin-top: var(--s-3); }
+    .part-label { margin: 0 0 6px; font: 700 12px/1.2 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--y-strong); }
+    .model-notes { margin: 8px 0 0; padding: 10px 12px; list-style: none; background: var(--sheet); border: 1px dashed var(--y-hl); border-radius: var(--r-chip); font-size: 14px; line-height: 1.5; }
+    .model-notes li + li { margin-top: 4px; }
+    .model-notes .how { color: var(--pencil); }
+
+    /* ---- the Think first card ---- */
+    .t-row { display: grid; grid-template-columns: 52px 1fr; gap: 4px 12px; align-items: center; }
+    .t-row label { font: 700 14px/1.2 var(--ui); color: var(--o-strong); }
+    .t-row input { width: 100%; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--rule); border-radius: var(--r-btn); background: var(--sheet); color: var(--ink); font: 500 16px/1.3 var(--ui); }
+    .t-row input::placeholder { color: var(--pencil); opacity: .8; }
+    .t-row.flag input { border-color: var(--p-strong); background: var(--p-tint); }
+    .t-row.ok input { border-color: var(--g-strong); }
+    .t-arrow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0 0 0 64px; min-height: 26px; font-size: 14px; color: var(--pencil); }
+    .a { font: 700 16px/1 var(--ui); color: var(--o-strong); }
+    .tag { display: none; padding: 1px 8px; border-radius: var(--r-tag); font: 700 13px/1.5 var(--ui); }
+    .tag.ok { background: var(--g-tint); color: var(--g-strong); }
+    .tag.bad { background: var(--p-tint); color: var(--p-strong); }
+    .quote { display: none; color: var(--ink); }
+    .ask { display: none; flex-basis: 100%; margin: 2px 0 6px; padding: 8px 12px; background: var(--p-tint); border-radius: var(--r-chip); color: var(--ink); font-size: 15px; line-height: 1.45; }
+    .ask b { color: var(--p-strong); font-weight: 700; }
+    body[data-s="b"] .a1 .tag.ok, body[data-s="b"] .a2 .tag.bad, body[data-s="b"] .a2 .quote { display: inline-block; }
+    body[data-s="b"] .a2 .ask { display: block; }
+    body[data-s="b"] .a1 .how, body[data-s="b"] .a2 .how { display: none; }
+    .add-step { display: inline-block; margin: 0 0 0 64px; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--o-strong); font: 600 14px/1 var(--ui); cursor: pointer; box-shadow: none; }
+    .t-tests { margin-top: var(--s-2); }
+    .t-tests > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font: 600 14px/1.2 var(--ui); color: var(--pencil); }
+    .t-tests > summary::-webkit-details-marker { display: none; }
+    .t-tests > summary::before, .t-tests[open] > summary::before { content: none; display: none; }
+    .t-tests > summary::after { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+    .t-tests[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
+    .tests-list { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+    .tests-list li b { color: var(--o-strong); }
+    .t-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: var(--s-2); }
+    .btn-think { min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--r-btn); background: #3b1d00; color: #ffe2c6; font: 700 16px/1 var(--ui); cursor: pointer; box-shadow: none; }
+    :root[data-theme="dark"] .btn-think { background: var(--o-hl); color: #2a1300; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-think { background: var(--o-hl); color: #2a1300; } }
+    .skip { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--pencil); font: 500 14px/1 var(--ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; box-shadow: none; }
+
+    /* state c: the full plan, linking words on the arrows */
+    .plan { display: none; }
+    .plan-head { display: flex; align-items: center; gap: 10px; margin-bottom: var(--s-2); font: 700 16px/1.2 var(--display); }
+    .plan-head .ok-mark { font: 700 13px/1 var(--ui); color: var(--g-strong); }
+    .plan-head .edit { margin-left: auto; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--o-strong); font: 700 14px/1 var(--ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; box-shadow: none; }
+    .plan-list { margin: 0; padding: 0; list-style: none; }
+    .p-step { display: block; padding: 8px 12px; background: var(--sheet); border: 1.5px solid var(--g-hl); border-radius: var(--r-chip); font: 600 15px/1.35 var(--ui); }
+    .p-arrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 30px; padding-left: 10px; }
+    .lw { padding: 2px 8px; background: var(--v-tint); color: var(--v-strong); border-radius: var(--r-tag); font: 600 13px/1.4 var(--ui); }
+    body[data-s="c"]:not(.editing) .plan { display: block; }
+    body[data-s="c"]:not(.editing) .rows-wrap { display: none; }
+
+    @media (max-width: 1199px) {
+      .tabs2 { gap: 6px; }
+      .tab2 { min-height: 56px; padding: 6px 10px; border-radius: var(--r-btn); }
+      .tab2[aria-selected="true"] { border-radius: var(--r-btn) var(--r-btn) 0 0; }
+      .tab2 .t-top { font-size: 15px; }
+      .tab2 .t-status { padding-left: 34px; font-size: 12px; }
+      .panel[data-tab="skill"] .tpanel, .panel[data-tab="think"] .tpanel { border-radius: 0 0 var(--r-card) var(--r-card); }
+      .panel[data-tab="skill"] .tpanel { border-top-right-radius: var(--r-card); }
+      .panel[data-tab="think"] .tpanel { border-top-left-radius: var(--r-card); }
+    }
+    @media (max-width: 560px) {
+      .t-row { grid-template-columns: 1fr; gap: 2px; }
+      .t-row label { font-size: 13px; }
+      .t-arrow, .add-step { margin-left: 8px; }
+      .btn-think { width: 100%; }
+      .tp-skill h2 { font-size: 19px; }
+    }
+  </style>
+</head>
+<body class="pg-today today-page" data-s="a">
+  <div class="proto-bar">
+    <span>State:</span>
+    <button type="button" data-set="a" aria-pressed="true">a. Empty</button>
+    <button type="button" data-set="b" aria-pressed="false">b. Checked (a jump)</button>
+    <button type="button" data-set="c" aria-pressed="false">c. Ready</button>
+  </div>
+
+  <header class="site-header sidebar">
+    <div class="col">
+      <a class="brand" href="#"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
+      <nav class="nav" aria-label="Main">
+        <span class="nav-group">Practise</span>
+        <a href="#" class="n-today" aria-current="page">Today</a>
+        <a href="#" class="n-warmup">Warm-up</a>
+        <a href="#" class="n-write">Free write</a>
+        <a href="#" class="n-learn">Learn</a>
+        <span class="nav-group">Review</span>
+        <a href="#" class="n-words">Word bank</a>
+        <a href="#" class="n-ledger">My ledger</a>
+        <a href="#" class="n-progress">Progress</a>
+      </nav>
+      <a href="#" class="settings-link" aria-label="Settings"><span>Settings</span></a>
+    </div>
+  </header>
+
+  <div class="col cards-col">
+    <div class="cards">
+      <!-- small ladder bar, as on Today now -->
+      <div class="c-ladder">
+        <div class="progress slim">
+          <p class="small">Skill 8 of 19</p>
+          <div class="bar"><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="y"></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <!-- RIGHT from 1200px / ABOVE the writing card on a phone: one panel, two tabs -->
+      <div class="c-panel">
+        <div class="panel" id="panel" data-tab="think">
+          <div class="tabs2" role="tablist" aria-label="Skill and Think first">
+            <button type="button" role="tab" class="tab2 skill" id="tab-skill" aria-selected="false" aria-controls="tp-skill" tabindex="-1">
+              <span class="t-top"><span class="badge" aria-hidden="true">1</span>The skill</span>
+              <span class="t-status">Read first</span>
+            </button>
+            <button type="button" role="tab" class="tab2 think" id="tab-think" aria-selected="true" aria-controls="tp-think" tabindex="0">
+              <span class="t-top"><span class="badge" aria-hidden="true">2</span>Think first</span>
+              <span class="t-status"><span class="s-a">Not checked yet</span><span class="s-b">1 jump to fix</span><span class="s-c">✓ Ready</span></span>
+            </button>
+          </div>
+
+          <div class="tpanel tp-skill" id="tp-skill" role="tabpanel" aria-labelledby="tab-skill" hidden>
+            <h2><span>Explain a chain of causes and effects</span></h2>
+            <p class="cando">I can explain how one thing leads to another, and then to another, with different linking words.</p>
+            <p class="when"><b>When to use it</b> <span>When you explain why something happens or what will happen next.</span></p>
+            <div>
+              <p class="part-label">Example</p>
+              <p class="model">Budget airlines have made weekend trips abroad affordable for millions of people. As a result, popular old towns now receive far more visitors than they were built for, so many owners turn flats into holiday rentals, which in turn pushes up rents and drives local residents out.</p>
+              <p class="small" style="margin:6px 0 0">Example, on another topic: cheap flights. How the writer thought about it:</p>
+              <ul class="model-notes" aria-label="How the writer thought about it">
+                <li><b>Start:</b> cheap flights, weekend trips for millions</li>
+                <li><b>Then:</b> old towns get far more visitors than they were built for</li>
+                <li><b>Then:</b> owners turn flats into holiday rentals <span class="how">(how exactly? tourists pay more per night than tenants)</span></li>
+                <li><b>Then (optional):</b> fewer flats for locals, rents rise, locals move out</li>
+              </ul>
+            </div>
+            <div><p class="part-label">Tip</p><p class="tip">Show the steps: A causes B, and B then causes C. After each step, ask: 'and then what happens?'</p></div>
+            <div>
+              <p class="part-label">Useful language</p>
+              <ul class="chips" aria-label="Useful language">
+                <li><button type="button" class="chip"><span class="chip-mark">+</span> As a result, ...</button></li>
+                <li><button type="button" class="chip"><span class="chip-mark">+</span> ..., which means that ...</button></li>
+                <li><button type="button" class="chip"><span class="chip-mark">+</span> This, in turn, ...</button></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tpanel tp-think" id="tp-think" role="tabpanel" aria-labelledby="tab-think">
+            <div class="rows-wrap">
+              <div class="t-row r1"><label>Start</label><input class="in1" type="text" placeholder="What changes first? (any words)" autocomplete="off" aria-label="Start"></div>
+              <div class="t-arrow a1"><span class="a" aria-hidden="true">↓</span><span class="how">how exactly?</span><span class="tag ok">✓ Clear</span></div>
+              <div class="t-row r2"><label>Then</label><input class="in2" type="text" placeholder="What does that cause?" autocomplete="off" aria-label="Then"></div>
+              <div class="t-arrow a2">
+                <span class="a" aria-hidden="true">↓</span><span class="how">how exactly?</span>
+                <span class="tag bad">Jump</span><span class="quote">"more mistakes at work" → "companies cut jobs"</span>
+                <span class="ask"><b>Ask yourself:</b> What do the mistakes cost the company?</span>
+              </div>
+              <div class="t-row r3"><label>Then</label><input class="in3" type="text" placeholder="And what does that cause next?" autocomplete="off" aria-label="Then, next"></div>
+              <button type="button" class="add-step">+ add a step</button>
+              <details class="t-tests">
+                <summary>Test your thinking</summary>
+                <ul class="tests-list">
+                  <li><b>Gap test:</b> could someone ask <i>how exactly?</i> between two steps?</li>
+                  <li><b>Repeat test:</b> is each step a new result?</li>
+                  <li><b>Direction test:</b> does A really make B more likely?</li>
+                </ul>
+              </details>
+              <div class="t-actions">
+                <button type="button" class="btn-think" id="check">Check my thinking</button>
+                <button type="button" class="skip">Skip thinking</button>
+              </div>
+            </div>
+
+            <div class="plan" aria-label="Your plan">
+              <div class="plan-head"><span>Your plan</span><span class="ok-mark">✓ ready</span><button type="button" class="edit" id="edit">Edit</button></div>
+              <ol class="plan-list">
+                <li><span class="p-step">people sleep less</span><span class="p-arrow"><span class="a" aria-hidden="true">↓</span><span class="lw">As a result, ...</span><span class="lw">..., which means that ...</span></span></li>
+                <li><span class="p-step">tired brain, more mistakes at work</span><span class="p-arrow"><span class="a" aria-hidden="true">↓</span><span class="lw">This, in turn, ...</span><span class="lw">..., leading to ...</span></span></li>
+                <li><span class="p-step">mistakes cost the company money, so it cuts jobs</span></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEFT: the writing card (step 3, blue), always visible -->
+      <div class="c-write">
+        <div class="write-step">
+          <section class="task-block">
+            <p class="label"><span class="badge" aria-hidden="true">3</span>Your task: 2-3 sentences</p>
+            <p class="task">Write 2-3 sentences explaining a chain of causes and effects about <em>people sleeping less</em>.</p>
+          </section>
+          <section class="composer">
+            <label class="composer-label" for="w">Your writing</label>
+            <div class="writing"><textarea id="w" spellcheck="false" style="min-height:150px" aria-label="Your writing"></textarea></div>
+            <div class="composer-foot"><span class="count">0 words</span><div class="btns"><button type="button" class="btn">Check my writing</button></div></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---- states a / b / c ----
+    var notes = {
+      a: ["", "", ""],
+      b: ["people sleep less", "tired brain, more mistakes at work", "companies cut jobs"],
+      c: ["people sleep less", "tired brain, more mistakes at work", "mistakes cost the company money, so it cuts jobs"]
+    };
+    function show(s) {
+      document.body.dataset.s = s;
+      document.body.classList.remove("editing");
+      document.querySelectorAll(".proto-bar button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.set === s); });
+      ["in1", "in2", "in3"].forEach(function (cls, i) { document.querySelector("." + cls).value = notes[s][i]; });
+      document.querySelectorAll(".r1,.r2").forEach(function (r) { r.classList.toggle("ok", s !== "a"); });
+      var r3 = document.querySelector(".r3"); r3.classList.toggle("flag", s === "b"); r3.classList.toggle("ok", s === "c");
+    }
+    document.querySelectorAll(".proto-bar button").forEach(function (b) { b.onclick = function () { show(b.dataset.set); }; });
+    document.getElementById("edit").onclick = function () { document.body.classList.add("editing"); };
+    document.getElementById("check").onclick = function () { document.body.classList.remove("editing"); };
+
+    // ---- the tabs (real ARIA tabs; arrow keys; a phone starts folded and a second tap folds the open tab) ----
+    var panel = document.getElementById("panel");
+    var tabs = [document.getElementById("tab-skill"), document.getElementById("tab-think")];
+    var bodies = { skill: document.getElementById("tp-skill"), think: document.getElementById("tp-think") };
+    var phone = window.matchMedia("(max-width: 1199px)");
+    function openTab(name) {        // name: "skill", "think" or "none"
+      panel.dataset.tab = name;
+      tabs.forEach(function (t) {
+        var on = t.id === "tab-" + name;
+        t.setAttribute("aria-selected", on);
+        t.tabIndex = on || (name === "none" && t.id === "tab-think") ? 0 : -1;
+      });
+      bodies.skill.hidden = name !== "skill";
+      bodies.think.hidden = name !== "think";
+    }
+    tabs.forEach(function (t, i) {
+      t.onclick = function () {
+        var name = t.id.replace("tab-", "");
+        openTab(phone.matches && panel.dataset.tab === name ? "none" : name);
+      };
+      t.onkeydown = function (e) {
+        var k = e.key, to = null;
+        if (k === "ArrowRight") to = (i + 1) % 2; else if (k === "ArrowLeft") to = (i + 1) % 2;
+        else if (k === "Home") to = 0; else if (k === "End") to = 1;
+        if (to === null) return;
+        e.preventDefault();
+        tabs[to].focus();
+        openTab(tabs[to].id.replace("tab-", ""));
+      };
+    });
+    show("a");
+    openTab(phone.matches ? "none" : "think");
+  </script>
+</body>
+</html>
