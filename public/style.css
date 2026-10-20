@@ -5126,7 +5126,7 @@ mark.up,
 body.think-pilot #task-meta::before { display: none; }
 @media (min-width: 1200px) {
   #today-side.tabs-on { gap: 0; }
-  #today-side.tabs-on > .side-tabs { position: sticky; top: 0; background: var(--paper); padding-top: 2px; z-index: 2; }
+  #today-side.tabs-on > .side-tabs { position: sticky; top: 0; background: var(--paper); z-index: 2; }
   #today-side.tabs-on > #verdict { order: 1; }
 }
 @media (max-width: 1199px) {

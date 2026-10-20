@@ -1283,6 +1283,15 @@ test("a pilot skill has the tabs: The skill and Think first, with their statuses
     const sideLeft = await page.locator("#today-side").evaluate((node) => node.getBoundingClientRect().left);
     const writeLeft = await page.locator("#composer").evaluate((node) => node.getBoundingClientRect().left);
     expect(sideLeft).toBeGreaterThan(writeLeft);
+    // The ladder bar is on top of both columns, full width, and the writing card and the tabs start at the same height.
+    const ladder = await page.locator("#ladder").boundingBox();
+    const write = await page.locator(".write-step").boundingBox();
+    const tabs = await page.locator("#side-tabs").boundingBox();
+    const sideBox = await page.locator("#today-side").boundingBox();
+    expect(ladder.y + ladder.height).toBeLessThanOrEqual(Math.min(write.y, tabs.y));
+    expect(ladder.x).toBeLessThanOrEqual(write.x);
+    expect(ladder.x + ladder.width).toBeGreaterThanOrEqual(sideBox.x + sideBox.width - 1);
+    expect(Math.abs(write.y - tabs.y)).toBeLessThanOrEqual(1);
   } else {
     // A phone starts folded, so the tabs and the top of the writing box are on the first screen.
     await expect(page.locator("#tab-think")).toHaveAttribute("aria-selected", "false");
