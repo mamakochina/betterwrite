@@ -449,3 +449,10 @@ test("model texts are as short as the stage allows: a word cap per stage", () =>
   skill.model.highlight = ["That"];
   assertProblem(checkCurriculum(c), "as short as the stage allows (stage 2: at most 45)");
 });
+
+test("a think row's backToPoint must be true or false", () => {
+  const c = curriculumCopy();
+  skillOf(c, "c1-example-comment").think.rows[3].backToPoint = "yes";
+  assertProblem(checkCurriculum(c), '"backToPoint" should be true or false');
+  assert.strictEqual(skillOf(curriculumCopy(), "c1-example-comment").think.rows[3].backToPoint, true);
+});

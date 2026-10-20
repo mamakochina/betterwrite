@@ -377,7 +377,9 @@ function handleRequest(request, response) {
       return;
     }
     const type = FILE_TYPES[path.extname(filePath)] || "application/octet-stream";
-    response.writeHead(200, { "Content-Type": type });
+    // "no-cache": the browser always asks for the newest copy, so a new version of a page or
+    // script shows at once after a deploy (the files are small).
+    response.writeHead(200, { "Content-Type": type, "Cache-Control": "no-cache" });
     response.end(content);
   });
 }

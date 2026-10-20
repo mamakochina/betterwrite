@@ -43,6 +43,12 @@ const FAULT_MEANINGS = {
   topic_only: "the first note is only a topic, not a point someone could disagree with",
 };
 
+// A row whose job is to say the point again (backToPoint in the curriculum): saying the point
+// again is right there, so the arrow into it is never "repeat" or "repeats your point". If it
+// drifts from the point, the ROW is unclear instead.
+const BACK_TO_POINT_NOTE = " (this note SHOULD say the point of note 1 again in a few words: that is its job, so the arrow into it is never \"repeat\" or \"restates_point\". If it does not come back to the point of note 1 (it says a different or vaguer idea), mark this ROW \"unclear\" and say which idea of note 1 it should come back to)";
+const NOT_ON_BACK_TO_POINT = ["repeat", "restates_point"];
+
 // The notes that are not empty, as { index (row number, 0-based), id, label, note }.
 function filledNotes(skill, notes) {
   const rows = skill.think.rows;
@@ -57,7 +63,7 @@ function filledNotes(skill, notes) {
 function thinkSystem(skill, level) {
   const moves = skillMoves(skill).map(moveById).filter(Boolean);
   const tests = moves.map((m) => "- " + m.name + ": " + m.tests.map((t) => t.name + " (" + t.ask + ")").join("; ")).join("\n");
-  const rows = skill.think.rows.map((r) => "- " + r.label + (r.optional ? " (optional)" : "") + ": " + r.ask).join("\n");
+  const rows = skill.think.rows.map((r) => "- " + r.label + (r.optional ? " (optional)" : "") + ": " + r.ask + (r.backToPoint ? BACK_TO_POINT_NOTE : "")).join("\n");
   const faults = skillFaults(skill).map((f) => "- " + f.id + ": " + FAULT_MEANINGS[f.id]).join("\n");
   return `You help an adult learner who is moving from B2 to C1 in English writing. Before they write, they put the steps of their idea in short planning notes. The skill they practise is "${skill.title}": ${skill.canDo}
 
@@ -176,6 +182,13 @@ function checkThinkAnswer(answer, skill, filled, level) {
     }
     if (!allowed.includes(found.status)) {
       tidied.push("arrows[" + (i + 1) + "->" + (i + 2) + "]: unknown status " + JSON.stringify(found.status));
+      continue;
+    }
+    const backRow = skill.think.rows[filled[i + 1].index];
+    if (backRow && backRow.backToPoint && NOT_ON_BACK_TO_POINT.includes(found.status)) {
+      // Saying the point again is the job of this note, so this fault cannot be right here.
+      tidied.push("arrows[" + (i + 1) + "->" + (i + 2) + "]: " + found.status + " on a back-to-point note, counted as clear");
+      arrows.push({ fromIndex: filled[i].index, toIndex: filled[i + 1].index, from: filled[i].note, to: filled[i + 1].note, status: "clear", questions: [] });
       continue;
     }
     const label = "arrows[" + (i + 1) + "->" + (i + 2) + "].questions";
