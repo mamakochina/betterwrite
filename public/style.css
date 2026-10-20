@@ -5223,10 +5223,14 @@ body.think-pilot #task-meta::before { display: none; }
 .think-panel .t-tag:empty { display: none; }
 .think-panel .t-tag.ok { background: var(--g-tint); color: var(--g-strong); }
 .think-panel .t-tag.bad { background: var(--p-tint); color: var(--p-strong); }
-.think-panel .t-quote { color: var(--ink); }
-.think-panel .t-ask { flex-basis: 100%; }
-.think-panel .t-ask:empty { display: none; }
-.think-panel .t-ask .ask { margin: 2px 0 6px; }
+/* The verdict on one note, right under its box: a green "✓ This step works", or the fault's
+   name, one plain sentence and "Ask yourself". */
+.think-panel .t-result { margin: 6px 0 2px; }
+.think-panel .t-result[hidden] { display: none; }
+.think-panel .t-says { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.think-panel .t-says .t-tag { margin-right: 4px; }
+.think-panel .t-result .ask { margin: 6px 0 4px; }
+.think-panel .t-result .t-reason { margin: 4px 0 0; }
 .think-panel .t-add {
   display: inline-block;
   margin: 0;

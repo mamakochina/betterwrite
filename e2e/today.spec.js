@@ -1348,9 +1348,15 @@ test("Check my thinking: a jump is shown once on its arrow with a question; fixi
   await page.getByRole("button", { name: "Check my thinking" }).click();
   await expect(page.locator("#tab-think")).toContainText("1 to fix");
   await expect(page.locator(".t-tag.bad")).toHaveText("Jump");
-  await expect(page.locator(".t-quote:not(:empty)")).toContainText("more mistakes at work");
-  await expect(page.locator(".t-tag.ok")).toHaveCount(1);
-  await expect(page.locator(".t-ask:not(:empty)")).toContainText("What do the mistakes cost the company?");
+  // The jump is shown under the note that must change (note 3), with one plain sentence and its
+  // question; notes 1 and 2 say "✓ This step works". Nothing is written between two notes.
+  const third = page.locator(".t-row").nth(2).locator("+ .t-result");
+  await expect(third).toContainText("A step is missing");
+  await expect(third.locator(".ask")).toContainText("What do the mistakes cost the company?");
+  await expect(page.locator(".t-row.flag")).toHaveCount(1);
+  await expect(page.locator(".t-row").nth(2)).toHaveClass(/flag/);
+  await expect(page.locator(".t-tag.ok")).toHaveCount(2);
+  await expect(page.locator(".t-arrow .t-tag")).toHaveCount(0);
   expect(sent.thinkSent[0]).toMatchObject({ skillId: PILOT_ID, notes: [...NOTES_JUMP, ""] });
   // Changing the notes makes the old verdicts stale: back to "Not checked yet".
   await page.locator("#think-note-2").fill(NOTES_READY[2]);

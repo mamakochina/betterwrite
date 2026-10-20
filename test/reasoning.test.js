@@ -30,6 +30,14 @@ test("there are 10 faults and each belongs to a real move", () => {
   }
 });
 
+test("every fault has one plain sentence for the learner, and says which note it is about", () => {
+  for (const fault of FAULTS) {
+    assert.ok(typeof fault.plain === "string" && fault.plain.split(/\s+/).length <= 20, fault.id);
+    assert.ok(fault.on === undefined || fault.on === "first", fault.id);
+  }
+  assert.strictEqual(faultById("topic_only").on, "first");
+});
+
 test("the helpers find moves and faults and reject unknown ids", () => {
   assert.strictEqual(moveById("picture").name, "Picture it");
   assert.strictEqual(moveById("nope"), undefined);
@@ -82,5 +90,7 @@ test("thinkView gives the page its rows, notes, self-tests and one linking list 
   assert.strictEqual(view.linking.length, 3);
   assert.deepStrictEqual(view.faults.map((f) => f.id), ["jump", "repeat", "wrong_direction"]);
   assert.strictEqual(view.faults[0].name, "Jump");
+  assert.strictEqual(view.faults[0].on, "second");
+  assert.match(view.faults[0].plain, /step is missing/);
   assert.strictEqual(thinkView(skillOf("c1-hedging")), null);
 });

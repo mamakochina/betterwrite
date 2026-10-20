@@ -170,20 +170,20 @@ const thinkFirst = (() => {
       if (row.example) line.append(h("p", "t-eg", "e.g. " + row.example));
       line.append(input);
       setTimeout(grow, 0);
-      const reason = h("p", "t-reason");
-      reason.hidden = true;
-      rowsWrap.append(line, reason);
-      refs.rows[index] = { line, input, reason };
+      // The verdict on this note, right under its box: what is wrong (or "✓ This step works"),
+      // in one plain sentence, and the questions to ask yourself.
+      const result = h("div", "t-result");
+      result.hidden = true;
+      rowsWrap.append(line, result);
+      refs.rows[index] = { line, input, result };
       const next = shown[n + 1];
       if (next !== undefined) {
         const arrow = h("div", "t-arrow");
         arrow.dataset.from = String(index);
         arrow.dataset.to = String(next);
-        arrow.append(h("span", "t-a", "↓"), h("span", "t-how", think.arrow || ""), h("span", "t-tag"), h("span", "t-quote"));
-        const askBox = h("div", "t-ask");
-        arrow.append(askBox);
+        arrow.append(h("span", "t-a", "↓"), h("span", "t-how", think.arrow || ""));
         rowsWrap.append(arrow);
-        refs.arrows.push({ arrow, from: index, to: next, ask: askBox });
+        refs.arrows.push({ arrow, from: index, to: next });
       }
     });
     const hidden = think.rows.findIndex((row, i) => row.optional && !shown.includes(i));
@@ -248,40 +248,44 @@ const thinkFirst = (() => {
       plan.hidden = !planMode;
       if (planMode) drawPlan(plan);
 
-      // Rows and arrows: a tick, or the fault once, on its arrow.
+      // Each fault belongs to the note that must change (the second note of its arrow, or the
+      // first for "topic only"), so it is shown under that note, never between two notes.
       const unclear = new Map(((result && result.rows) || []).filter((r) => !r.ok).map((r) => [r.index, r.reason]));
-      const flagged = new Set();
+      const faultsOn = new Map(); // row index -> [{ fault, questions }]
       for (const item of refs.arrows) {
         const found = result && result.arrows.find((a) => a.fromIndex === item.from && a.toIndex === item.to);
-        const tag = item.arrow.querySelector(".t-tag");
-        const quote = item.arrow.querySelector(".t-quote");
-        const how = item.arrow.querySelector(".t-how");
-        item.ask.textContent = "";
-        tag.className = "t-tag";
-        tag.textContent = "";
-        quote.textContent = "";
-        how.hidden = Boolean(found) || !think.arrow;
-        if (!found) continue;
-        if (found.status === "clear") {
-          tag.className = "t-tag ok";
-          tag.textContent = "✓ Clear";
-        } else {
-          const fault = (think.faults || []).find((f) => f.id === found.status);
-          tag.className = "t-tag bad";
-          tag.textContent = fault ? fault.name : "To fix";
-          quote.textContent = "“" + found.from + "” → “" + found.to + "”";
-          if (found.questions.length > 0) item.ask.append(askYourself(found.questions));
-          flagged.add(item.to);
-        }
+        item.arrow.querySelector(".t-how").hidden = Boolean(result) || !think.arrow;
+        if (!found || found.status === "clear") continue;
+        const fault = (think.faults || []).find((f) => f.id === found.status) || { name: "To fix", plain: "" };
+        const row = fault.on === "first" ? item.from : item.to;
+        if (!faultsOn.has(row)) faultsOn.set(row, []);
+        faultsOn.get(row).push({ fault, questions: found.questions || [] });
       }
       think.rows.forEach((_, i) => {
         const ref = refs.rows[i];
         if (!ref) return;
-        const bad = flagged.has(i) || unclear.has(i);
-        ref.line.classList.toggle("flag", bad);
-        ref.line.classList.toggle("ok", Boolean(result) && !bad && clean(ref.input.value) !== "");
-        ref.reason.hidden = !unclear.has(i);
-        ref.reason.textContent = unclear.get(i) || "";
+        const faults = faultsOn.get(i) || [];
+        const bad = faults.length > 0 || unclear.has(i);
+        const filled = clean(ref.input.value) !== "";
+        ref.line.classList.toggle("flag", Boolean(result) && bad);
+        ref.line.classList.toggle("ok", Boolean(result) && !bad && filled);
+        ref.result.textContent = "";
+        ref.result.className = "t-result";
+        ref.result.hidden = !result || (!bad && !filled);
+        if (!result) return;
+        if (!bad) {
+          ref.result.classList.add("ok");
+          ref.result.append(h("span", "t-tag ok", "✓ This step works"));
+          return;
+        }
+        ref.result.classList.add("bad");
+        for (const { fault, questions } of faults) {
+          const line = h("p", "t-says");
+          line.append(h("span", "t-tag bad", fault.name), document.createTextNode(" " + (fault.plain || "")));
+          ref.result.append(line);
+          if (questions.length > 0) ref.result.append(askYourself(questions));
+        }
+        if (unclear.has(i)) ref.result.append(h("p", "t-reason", unclear.get(i)));
       });
       checkButton.disabled = state.busy;
       checkButton.textContent = state.busy ? "Checking..." : "Check my thinking";

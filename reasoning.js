@@ -29,17 +29,19 @@ const MOVES = [
   { id: "what_follows", name: "What follows", tests: [{ name: "New ending test", ask: "Is it new, not your first sentence again?" }] },
 ];
 
+// `plain`: one sentence the learner reads under the note that must change (plain B1 words).
+// `on`: which of the two notes the fault is about ("second" unless the first note is the problem).
 const FAULTS = [
-  { id: "jump", name: "Jump", move: "chain" },
-  { id: "repeat", name: "Same idea again", move: "chain" },
-  { id: "wrong_direction", name: "Wrong direction", move: "chain" },
-  { id: "vague_example", name: "Too general", move: "picture" },
-  { id: "restates_point", name: "Repeats your point", move: "so_what" },
-  { id: "no_reason", name: "No reason", move: "because" },
-  { id: "unanswered", name: "Not answered", move: "other_side" },
-  { id: "no_limit", name: "No limit", move: "limit" },
-  { id: "no_comparison", name: "No comparison", move: "weigh" },
-  { id: "topic_only", name: "Topic, not a point", move: "point" },
+  { id: "jump", name: "Jump", move: "chain", plain: "A step is missing: a reader cannot see how the note before leads to this one." },
+  { id: "repeat", name: "Same idea again", move: "chain", plain: "This says the note before again in other words, so nothing new happens." },
+  { id: "wrong_direction", name: "Wrong direction", move: "chain", plain: "The note before does not lead to this one, or it leads to the opposite." },
+  { id: "vague_example", name: "Too general", move: "picture", plain: "A reader cannot picture this yet: say who, where and what exactly happened." },
+  { id: "restates_point", name: "Repeats your point", move: "so_what", plain: "This only says your point again. Say what your example shows, and why." },
+  { id: "no_reason", name: "No reason", move: "because", plain: "This does not say why your point is true." },
+  { id: "unanswered", name: "Not answered", move: "other_side", plain: "You name the other side but never answer it." },
+  { id: "no_limit", name: "No limit", move: "limit", plain: "This does not say when your idea stops being true." },
+  { id: "no_comparison", name: "No comparison", move: "weigh", plain: "This does not say which side matters more, and why." },
+  { id: "topic_only", name: "Topic, not a point", move: "point", on: "first", plain: "This is only a topic. Say what you think about it, so someone could disagree." },
 ];
 
 const moveById = (id) => MOVES.find((move) => move.id === id);
@@ -104,7 +106,7 @@ function thinkView(skill) {
     modelNotes: (skill.model && skill.model.thinking) || [],
     tests: moves.map(moveById).filter(Boolean).map((move) => ({ move: move.id, name: move.name, tests: move.tests })),
     linking: rows.slice(1).map((_, i) => linkingFor(moves, i)),
-    faults: skillFaults(skill).map((fault) => ({ id: fault.id, name: fault.name })),
+    faults: skillFaults(skill).map((fault) => ({ id: fault.id, name: fault.name, plain: fault.plain, on: fault.on || "second" })),
   };
 }
 
