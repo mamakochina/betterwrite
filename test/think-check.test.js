@@ -45,7 +45,7 @@ test("the prompt lists only the faults of the skill's moves and keeps the notes 
   assert.deepStrictEqual(schema.properties.arrows.items.properties.status.enum, ["clear", "jump", "repeat", "wrong_direction"]);
   const ask = fakeModel({ rows: okRows(3), arrows: [clear(1), clear(2)] });
   await checkThinking({ skill: CHAIN, topic: "people sleeping less", notes: NOTES, level }, ask, 1);
-  assert.ok(ask.calls[0].user.includes("<notes>\n1. [Start] people sleep less"));
+  assert.ok(ask.calls[0].user.includes("<notes>\n1. [Where it starts] people sleep less"));
   assert.strictEqual(ask.calls[0].purpose, "think_check");
 });
 

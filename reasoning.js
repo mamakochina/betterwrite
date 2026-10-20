@@ -97,9 +97,10 @@ function linkingFor(moves, index) {
 function thinkView(skill) {
   if (!skill.think || !Array.isArray(skill.think.rows)) return null;
   const moves = skillMoves(skill);
-  const rows = skill.think.rows.map((row) => ({ id: row.id, label: row.label, ask: row.ask, optional: Boolean(row.optional) }));
+  const rows = skill.think.rows.map((row) => ({ id: row.id, label: row.label, ask: row.ask, example: row.example, optional: Boolean(row.optional) }));
   return {
     rows,
+    arrow: skill.think.arrow || "",
     modelNotes: (skill.model && skill.model.thinking) || [],
     tests: moves.map(moveById).filter(Boolean).map((move) => ({ move: move.id, name: move.name, tests: move.tests })),
     linking: rows.slice(1).map((_, i) => linkingFor(moves, i)),

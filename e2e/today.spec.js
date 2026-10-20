@@ -1339,7 +1339,11 @@ test("Check my thinking: a jump is shown once on its arrow with a question; fixi
   await openThinkTab(page);
   // Three needed rows, the optional one behind "+ add a step".
   await expect(page.locator(".t-row")).toHaveCount(3);
-  await expect(page.locator("#think-note-0")).toHaveAttribute("placeholder", "What changes first? (any words)");
+  await expect(page.locator("#think-note-0")).toHaveAttribute("placeholder", "Write a few words");
+  await expect(page.locator(".t-row").first().locator(".t-label")).toHaveText("1. Where it starts");
+  await expect(page.locator(".t-row").first().locator(".t-q")).toHaveText("What changes first?");
+  await expect(page.locator(".t-row").first().locator(".t-eg")).toContainText("e.g. ");
+  await expect(page.locator(".t-how").first()).toHaveText("how exactly?");
   await fillNotes(page, NOTES_JUMP);
   await page.getByRole("button", { name: "Check my thinking" }).click();
   await expect(page.locator("#tab-think")).toContainText("1 to fix");

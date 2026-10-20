@@ -406,6 +406,18 @@ test("a think row without a label or ask is rejected", () => {
   assertProblem(checkCurriculum(c), '"ask" is missing');
 });
 
+test("a think row without an example is rejected; the arrow text is optional but must be text", () => {
+  const c = curriculumCopy();
+  delete skillOf(c, "c1-cause-chain").think.rows[0].example;
+  assertProblem(checkCurriculum(c), '"example" is missing');
+  const d = curriculumCopy();
+  skillOf(d, "c1-cause-chain").think.arrow = 5;
+  assertProblem(checkCurriculum(d), 'think "arrow"');
+  const e = curriculumCopy();
+  delete skillOf(e, "c1-example-comment").think.arrow;
+  assert.deepStrictEqual(checkCurriculum(e), []);
+});
+
 test("the model needs one thinking note for every row that is not optional", () => {
   const c = curriculumCopy();
   skillOf(c, "c1-cause-chain").model.thinking.splice(2);

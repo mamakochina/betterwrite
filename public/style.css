@@ -5134,31 +5134,37 @@ body.think-pilot #task-meta::before { display: none; }
 }
 
 /* ---- The Think first card ---- */
-.think-panel .t-row { display: grid; grid-template-columns: 52px 1fr; gap: 4px 12px; align-items: center; }
-.think-panel .t-row label { font: 700 14px/1.2 var(--ui); color: var(--o-strong); }
-.think-panel .t-row input {
+.think-panel .t-row { display: block; }
+.think-panel .t-row .t-label { display: block; font: 700 14px/1.3 var(--ui); color: var(--o-strong); }
+.think-panel .t-row .t-q { margin: 2px 0 0; font: 500 14px/1.35 var(--ui); color: var(--ink); }
+.think-panel .t-row .t-eg { margin: 2px 0 0; font: 400 13px/1.35 var(--ui); color: var(--pencil); }
+.think-panel .t-row textarea {
+  display: block;
   width: 100%;
   min-height: 44px;
-  padding: 0 12px;
+  margin-top: 6px;
+  padding: 10px 12px;
   border: 1.5px solid var(--rule);
   border-radius: var(--r-btn);
   background: var(--sheet);
   color: var(--ink);
-  font: 500 16px/1.3 var(--ui);
+  font: 500 15px/1.35 var(--ui);
+  resize: none;
+  overflow-y: auto;
 }
-.think-panel .t-row input::placeholder { color: var(--pencil); opacity: 0.8; }
-.think-panel .t-row input:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 1px; }
-.think-panel .t-row.ok input { border-color: var(--g-strong); }
-.think-panel .t-row.flag input { border-color: var(--p-strong); background: var(--p-tint); }
-.think-panel .t-reason { margin: 2px 0 6px 64px; font-size: 14px; color: var(--p-strong); }
+.think-panel .t-row textarea::placeholder { color: var(--pencil); opacity: 0.8; }
+.think-panel .t-row textarea:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 1px; }
+.think-panel .t-row.ok textarea { border-color: var(--g-strong); }
+.think-panel .t-row.flag textarea { border-color: var(--p-strong); background: var(--p-tint); }
+.think-panel .t-reason { margin: 2px 0 6px 0; font-size: 14px; color: var(--p-strong); }
 .think-panel .t-arrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 10px;
-  margin: 0 0 0 64px;
-  min-height: 26px;
-  font-size: 14px;
+  margin: 0;
+  min-height: 24px;
+  font-size: 13px;
   color: var(--pencil);
 }
 .think-panel .t-a { font: 700 16px/1 var(--ui); color: var(--o-strong); }
@@ -5172,7 +5178,7 @@ body.think-pilot #task-meta::before { display: none; }
 .think-panel .t-ask .ask { margin: 2px 0 6px; }
 .think-panel .t-add {
   display: inline-block;
-  margin: 0 0 0 64px;
+  margin: 0;
   min-height: 36px;
   padding: 0 4px;
   border: 0;
@@ -5270,9 +5276,6 @@ body.think-pilot #task-meta::before { display: none; }
   .stab-feedback .stab-status { padding-left: 0; }
 }
 @media (max-width: 560px) {
-  .think-panel .t-row { grid-template-columns: 1fr; gap: 2px; }
-  .think-panel .t-row label { font-size: 13px; }
-  .think-panel .t-reason, .think-panel .t-arrow, .think-panel .t-add { margin-left: 8px; }
   .think-panel .btn-think { width: 100%; }
   .stab-top { font-size: 14px; gap: 6px; }
   .stab-status { padding-left: 32px; }

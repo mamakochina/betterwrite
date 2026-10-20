@@ -196,8 +196,8 @@ function checkCurriculum(curriculum) {
   return problems;
 }
 
-// Think first (optional): "think" has rows { id, label, ask } (optional: true for a row that may stay
-// empty), and the model then needs "thinking": one short note for every row that is not optional (a note for an optional row is allowed).
+// Think first (optional): "think" has rows { id, label, ask, example } (optional: true for a row that may stay
+// empty) and an optional "arrow" (the small text on each arrow between two rows), and the model then needs "thinking": one short note for every row that is not optional (a note for an optional row is allowed).
 function checkThink(skill, label, problems) {
   if (skill.think === undefined) {
     if (skill.model && skill.model.thinking !== undefined) problems.push(`${label}: the model has "thinking" but the skill has no "think" rows`);
@@ -208,10 +208,11 @@ function checkThink(skill, label, problems) {
     problems.push(`${label}: "think" needs a list of "rows"`);
     return;
   }
+  if (skill.think.arrow !== undefined && !isText(skill.think.arrow)) problems.push(`${label}: think "arrow" should be a short text`);
   const ids = new Set();
   rows.forEach((row, k) => {
     const rowLabel = `${label}, think row ${k + 1}`;
-    checkTextFields(row, ["id", "label", "ask"], rowLabel, problems);
+    checkTextFields(row, ["id", "label", "ask", "example"], rowLabel, problems);
     if (ids.has(row.id)) problems.push(`${rowLabel}: the id "${row.id}" is used twice`);
     ids.add(row.id);
   });

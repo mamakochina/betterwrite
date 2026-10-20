@@ -494,11 +494,12 @@
         "thinking": ["Start: cheap flights, weekend trips for millions", "Then: old towns get far more visitors than they were built for", "Then: owners turn flats into holiday rentals (how exactly? tourists pay more per night than tenants)", "Then (optional): fewer flats for residents, rents rise, residents move out"]
       },
       "think": {
+        "arrow": "how exactly?",
         "rows": [
-          { "id": "start", "label": "Start", "ask": "What changes first?" },
-          { "id": "then1", "label": "Then", "ask": "What does that cause?" },
-          { "id": "then2", "label": "Then", "ask": "And what does that cause next?" },
-          { "id": "then3", "label": "Then (if you need it)", "ask": "Is there one more result?", "optional": true }
+          { "id": "start", "label": "Where it starts", "ask": "What changes first?", "example": "The town library closes." },
+          { "id": "then1", "label": "What it causes", "ask": "What does that cause?", "example": "Children have no quiet place to study." },
+          { "id": "then2", "label": "What comes next", "ask": "And what does that cause next?", "example": "Their school marks fall." },
+          { "id": "then3", "label": "One more result", "ask": "One more result? (optional)", "example": "Fewer of them go to university.", "optional": true }
         ]
       },
       "task": "Write 2-3 sentences explaining a chain of causes and effects about {topic}.",
@@ -561,10 +562,10 @@
       },
       "think": {
         "rows": [
-          { "id": "point", "label": "Your point", "ask": "What do you want the reader to believe?" },
-          { "id": "example", "label": "Your example", "ask": "Who, where, when, what exactly happened?" },
-          { "id": "shows", "label": "What it shows", "ask": "How exactly does this prove your point?" },
-          { "id": "link", "label": "Link back", "ask": "Which part of your point does it prove?" }
+          { "id": "point", "label": "Your point", "ask": "What do you want to say?", "example": "Cooking at home teaches patience." },
+          { "id": "example", "label": "Your example", "ask": "One case a reader can picture: who, where, what happened?", "example": "My aunt burnt her first three loaves, then got the fourth right." },
+          { "id": "shows", "label": "Why it proves it", "ask": "Why does this case prove your point?", "example": "She had to slow down and watch the oven." },
+          { "id": "link", "label": "Back to your point", "ask": "Join it back to your point in a few words.", "example": "So good cooking needs patience." }
         ]
       },
       "task": "Write 2-3 sentences about {topic}: make a point, give a specific example, then comment on it.",

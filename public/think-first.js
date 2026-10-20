@@ -150,18 +150,26 @@ const thinkFirst = (() => {
     shown.forEach((index, n) => {
       const row = think.rows[index];
       const line = h("div", "t-row");
-      const label = h("label", "", row.label);
-      const input = h("input");
-      input.type = "text";
+      const label = h("label", "t-label", (index + 1) + ". " + row.label);
+      const input = h("textarea");
+      input.rows = 1;
       input.id = "think-note-" + index;
       input.autocomplete = "off";
       input.maxLength = 200;
-      input.placeholder = (index === 0 ? row.ask + " (any words)" : row.ask);
+      input.placeholder = "Write a few words";
       input.value = state.notes[index] || "";
       label.htmlFor = input.id;
-      input.addEventListener("input", () => { state.notes[index] = input.value; state.error = ""; paint(); });
+      input.setAttribute("aria-describedby", input.id + "-ask");
+      // The box grows with the text (two lines at most before it scrolls), so a note is never cut.
+      const grow = () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight + 2, 84) + "px"; };
+      input.addEventListener("input", () => { state.notes[index] = input.value; state.error = ""; grow(); paint(); });
       input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); checkButton.click(); } });
-      line.append(label, input);
+      const ask = h("p", "t-q", row.ask);
+      ask.id = input.id + "-ask";
+      line.append(label, ask);
+      if (row.example) line.append(h("p", "t-eg", "e.g. " + row.example));
+      line.append(input);
+      setTimeout(grow, 0);
       const reason = h("p", "t-reason");
       reason.hidden = true;
       rowsWrap.append(line, reason);
@@ -171,11 +179,11 @@ const thinkFirst = (() => {
         const arrow = h("div", "t-arrow");
         arrow.dataset.from = String(index);
         arrow.dataset.to = String(next);
-        arrow.append(h("span", "t-a", "↓"), h("span", "t-how", "how exactly?"), h("span", "t-tag"), h("span", "t-quote"));
-        const ask = h("div", "t-ask");
-        arrow.append(ask);
+        arrow.append(h("span", "t-a", "↓"), h("span", "t-how", think.arrow || ""), h("span", "t-tag"), h("span", "t-quote"));
+        const askBox = h("div", "t-ask");
+        arrow.append(askBox);
         rowsWrap.append(arrow);
-        refs.arrows.push({ arrow, from: index, to: next, ask });
+        refs.arrows.push({ arrow, from: index, to: next, ask: askBox });
       }
     });
     const hidden = think.rows.findIndex((row, i) => row.optional && !shown.includes(i));
@@ -252,7 +260,7 @@ const thinkFirst = (() => {
         tag.className = "t-tag";
         tag.textContent = "";
         quote.textContent = "";
-        how.hidden = Boolean(found);
+        how.hidden = Boolean(found) || !think.arrow;
         if (!found) continue;
         if (found.status === "clear") {
           tag.className = "t-tag ok";
@@ -295,7 +303,7 @@ const thinkFirst = (() => {
     edit.addEventListener("click", () => {
       state.editing = true;
       paint();
-      const first = panel.querySelector(".t-row input");
+      const first = panel.querySelector(".t-row textarea");
       if (first) first.focus();
     });
     head.append(edit);

@@ -73,6 +73,9 @@ test("thinkView gives the page its rows, notes, self-tests and one linking list 
   const view = thinkView(skillOf("c1-cause-chain"));
   assert.strictEqual(view.rows.length, 4);
   assert.strictEqual(view.rows[3].optional, true);
+  assert.ok(view.rows.every((r) => r.example));
+  assert.strictEqual(view.arrow, "how exactly?");
+  assert.strictEqual(thinkView(skillOf("c1-example-comment")).arrow, "");
   assert.strictEqual(view.modelNotes.length, 4);
   assert.deepStrictEqual(view.tests.map((t) => t.move), ["chain"]);
   assert.strictEqual(view.tests[0].tests.length, 3);
