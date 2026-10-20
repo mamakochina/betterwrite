@@ -3,39 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prototype: Today, Think first</title>
-  <!-- Prototype only (reasoning slice 2, second version: "one step at a time"). Nothing is wired to the app.
-       It uses the real style.css (tokens, fonts, layout). Skill: c1-cause-chain, topic "people sleeping less".
-       Switch the state with the bar at the top.
-       a/b: only Think first is open. The skill is one folded line, the writing card is one locked line.
-       c:   the thinking is done. Think first folds into one line (the plan), the writing card opens.
-       Colour: Think first is ORANGE (the other highlighters already mean something on Today: yellow skill,
-       blue writing, violet words, pink not yet, green met; orange is only Warm-up, a different page).
-       A fault is pink, a tick is green, the linking words are violet chips. -->
+  <title>Prototype: Today, Think first (layout options)</title>
+  <!-- Prototype only (reasoning slice 2, layout options). Nothing is wired to the app.
+       It uses the real style.css (tokens, fonts). Skill: c1-cause-chain, topic "people sleeping less".
+       The bar at the top switches the layout option (1, 2, 3) and the state (a empty, b checked, c ready).
+       Option 1  One column in the order of the steps. Simplest eye path; the plan and the linking words come above the writing.
+       Option 2  The thinking on the left, a helper column on the right (skill, test, and the full plan with linking words
+                 on its arrows) that STAYS BESIDE the writing. Best while writing; on a phone it stacks (plan above the writing).
+       Option 3  A step bar on top and the task INSIDE the Think card; the ready plan is one wide card with the linking
+                 words on the arrows, then only the writing box. Fewest cards; the skill stays one folded line.
+       Colour: Think first is ORANGE (orange is only Warm-up, a different page); fault pink, tick green, linking words violet. -->
   <link rel="stylesheet" href="../public/style.css">
   <script src="../public/theme.js"></script>
   <style>
     /* ---------- prototype furniture ---------- */
     .proto-bar { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap;
-      padding: 10px 16px; background: #1f2430; color: #fff; font: 600 14px/1.3 "Schibsted Grotesk", system-ui, sans-serif; }
-    .proto-bar button { font: inherit; padding: 8px 14px; min-height: 0; border-radius: 10px; border: 1px solid #5b6478; background: transparent; color: #fff; cursor: pointer; box-shadow: none; }
+      padding: 8px 16px; background: #1f2430; color: #fff; font: 600 14px/1.3 "Schibsted Grotesk", system-ui, sans-serif; }
+    .proto-bar button { font: inherit; padding: 6px 12px; min-height: 0; border-radius: 10px; border: 1px solid #5b6478; background: transparent; color: #fff; cursor: pointer; box-shadow: none; }
     .proto-bar button[aria-pressed="true"] { background: #ffb478; color: #1f2430; border-color: #ffb478; }
     .proto-bar span { opacity: .75; font-weight: 500; }
+    .proto-bar .sep { opacity: .4; }
+    .col.wide { max-width: 1120px; }
+    .pg-today > .col.wide > .opt { max-width: none !important; margin-inline: 0 !important; }
+    .opt { display: none; }
+    body[data-o="1"] .opt1, body[data-o="2"] .opt2, body[data-o="3"] .opt3 { display: block; }
+    button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
 
     /* ---------- shared bits ---------- */
     .badge { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font: 700 15px/1 var(--ui); }
-    .pg-today #task-meta::before { display: none; }   /* the task is no longer numbered */
-    .today-main > .think, .today-main > .write-step { order: 2; }
-    .today-main > .think { margin-top: var(--s-4); }
-    .task-plain { margin: 0; }
-    .task-block.write-step { padding-bottom: var(--s-4); }
-    button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
+    .blk + .blk { margin-top: var(--s-3); }
+    .progress.slim { padding: 8px 16px; margin: 0 0 var(--s-3); }
+    .progress.slim .small { margin: 0 0 6px; }
+    .progress.slim .bar { display: flex; gap: 6px; }
+    .progress.slim .bar span { flex: 1; height: 8px; border-radius: 5px; background: var(--rule); }
+    .progress.slim .bar .g { background: var(--g-hl); }
+    .progress.slim .bar .y { background: var(--y-hl); }
 
-    /* ---------- Step 1: the skill, ONE folded line ---------- */
+    /* The task band (blue = writing, no number) */
+    .taskband { margin: 0; padding: var(--s-3) var(--s-4); }
+    .taskband .label { margin: 0 0 4px; }
+    .task-plain { margin: 0; }
+
+    /* Step 1: the skill, ONE folded line */
     .skill { padding: 0; overflow: hidden; background: color-mix(in srgb, var(--y-hl) 22%, var(--sheet)); border: 2px solid var(--y-hl); border-radius: var(--r-card); }
     :root[data-theme="dark"] .skill { background: var(--y-tint); }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .skill { background: var(--y-tint); } }
-    .skill > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px var(--s-4); cursor: pointer; }
+    .skill > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px var(--s-4); cursor: pointer; }
     .skill > summary::-webkit-details-marker { display: none; }
     .skill > summary::before, .skill[open] > summary::before { content: none; display: none; }
     .skill .badge { background: #3a2a00; color: var(--y-hl); }
@@ -54,14 +67,16 @@
     .model-notes li + li { margin-top: 4px; }
     .model-notes .how { color: var(--pencil); }
 
-    /* ---------- Step 2: Think first (orange) ---------- */
+    /* Step 2: Think first (orange) */
     .think { padding: 0; overflow: hidden; background: color-mix(in srgb, var(--o-hl) 14%, var(--sheet)); border: 2px solid var(--o-hl); border-radius: var(--r-card); }
     :root[data-theme="dark"] .think { background: var(--o-tint); }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .think { background: var(--o-tint); } }
-    .think-band { display: flex; align-items: center; gap: 10px; padding: 8px var(--s-4); background: var(--o-hl); color: #3b1d00; }
+    .think-band { display: flex; align-items: center; gap: 10px; padding: 6px var(--s-4); background: var(--o-hl); color: #3b1d00; }
     .think-band .badge { background: #3b1d00; color: var(--o-hl); }
-    .think-band .step-text { font: 700 17px/1.25 var(--ui); }
-    .think-body { padding: var(--s-4); }
+    .step-text { font: 700 17px/1.25 var(--ui); }
+    .think-body { padding: var(--s-3) var(--s-4) var(--s-4); }
+    .task-in { margin: 0 0 var(--s-3); padding: 0 0 var(--s-3); border-bottom: 1px solid color-mix(in srgb, var(--o-hl) 45%, transparent); font-size: 17px; line-height: 1.45; }
+    .task-in em { background: linear-gradient(transparent 56%, var(--y-under) 56%); font-style: normal; font-weight: 700; padding: 0 2px; }
 
     .t-row { display: grid; grid-template-columns: 52px 1fr; gap: 4px 12px; align-items: center; }
     .t-row label { font: 700 14px/1.2 var(--ui); color: var(--o-strong); }
@@ -69,10 +84,8 @@
     .t-row input::placeholder { color: var(--pencil); opacity: .8; }
     .t-row.flag input { border-color: var(--p-strong); background: var(--p-tint); }
     .t-row.ok input { border-color: var(--g-strong); }
-
-    /* The arrow between two rows: "how exactly?" before the check; after it a small tick, or the fault ONCE, here. */
-    .t-arrow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0 0 0 64px; min-height: 28px; font-size: 14px; color: var(--pencil); }
-    .t-arrow .a { font: 700 16px/1 var(--ui); color: var(--o-strong); }
+    .t-arrow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0 0 0 64px; min-height: 26px; font-size: 14px; color: var(--pencil); }
+    .a { font: 700 16px/1 var(--ui); color: var(--o-strong); }
     .tag { display: none; padding: 1px 8px; border-radius: var(--r-tag); font: 700 13px/1.5 var(--ui); }
     .tag.ok { background: var(--g-tint); color: var(--g-strong); }
     .tag.bad { background: var(--p-tint); color: var(--p-strong); }
@@ -82,39 +95,37 @@
     body[data-s="b"] .a1 .tag.ok, body[data-s="b"] .a2 .tag.bad, body[data-s="b"] .a2 .quote { display: inline-block; }
     body[data-s="b"] .a2 .ask { display: block; }
     body[data-s="b"] .a1 .how, body[data-s="b"] .a2 .how { display: none; }
-
-    .add-step { display: inline-block; margin: 2px 0 0 64px; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--o-strong); font: 600 14px/1 var(--ui); cursor: pointer; box-shadow: none; }
-    .add-step:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-    /* The self-tests: one quiet folded line under the rows. */
-    .t-tests { margin-top: var(--s-3); }
+    .add-step { display: inline-block; margin: 0 0 0 64px; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--o-strong); font: 600 14px/1 var(--ui); cursor: pointer; box-shadow: none; }
+    .t-tests { margin-top: var(--s-2); }
     .t-tests > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font: 600 14px/1.2 var(--ui); color: var(--pencil); }
     .t-tests > summary::-webkit-details-marker { display: none; }
     .t-tests > summary::before, .t-tests[open] > summary::before { content: none; display: none; }
     .t-tests > summary::after { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
     .t-tests[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
-    .t-tests ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
-    .t-tests li b { color: var(--o-strong); }
-
-    .t-actions { margin-top: var(--s-3); }
+    .tests-list { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+    .tests-list li b { color: var(--o-strong); }
+    .t-actions { margin-top: var(--s-2); }
     .btn-think { min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--r-btn); background: #3b1d00; color: #ffe2c6; font: 700 16px/1 var(--ui); cursor: pointer; box-shadow: none; }
     :root[data-theme="dark"] .btn-think { background: var(--o-hl); color: #2a1300; }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-think { background: var(--o-hl); color: #2a1300; } }
 
-    /* State c: Think first folds into ONE line (the plan). */
-    .plan-line { display: none; align-items: center; gap: 10px; padding: 8px var(--s-4); min-height: 52px; }
-    .plan-line .badge { background: #3b1d00; color: var(--o-hl); }
-    .plan-line .p-text { flex: 1; min-width: 0; font: 600 15px/1.35 var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .plan-line .p-text b { color: var(--g-strong); }
-    .plan-line .edit { flex: none; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--o-strong); font: 700 14px/1 var(--ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; box-shadow: none; }
-    body[data-s="c"] .think-band, body[data-s="c"] .think-body { display: none; }
-    body[data-s="c"] .plan-line { display: flex; }
-    body[data-s="c"] .think { background: var(--g-tint); border-color: var(--g-hl); }
+    /* The plan (state c): ALL steps, one under the other; linking words sit on the arrows where asked. */
+    .plan { display: none; padding: var(--s-3) var(--s-4) var(--s-4); background: var(--g-tint); border: 2px solid var(--g-hl); border-radius: var(--r-card); }
+    .plan-head { display: flex; align-items: center; gap: 10px; margin-bottom: var(--s-2); }
+    .plan-head .badge { background: #3b1d00; color: var(--o-hl); }
+    .plan-head .ok-mark { font: 700 13px/1 var(--ui); color: var(--g-strong); }
+    .plan-head .edit { margin-left: auto; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--o-strong); font: 700 14px/1 var(--ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; box-shadow: none; }
+    .plan-list { margin: 0; padding: 0; list-style: none; }
+    .p-step { display: block; padding: 8px 12px; background: var(--sheet); border: 1.5px solid var(--g-hl); border-radius: var(--r-chip); font: 600 15px/1.35 var(--ui); }
+    .p-arrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 28px; padding-left: 10px; }
+    .lw { padding: 2px 8px; background: var(--v-tint); color: var(--v-strong); border-radius: var(--r-tag); font: 600 13px/1.4 var(--ui); }
+    body[data-s="c"] .plan { display: block; }
+    body[data-s="c"] .think-open { display: none; }
 
-    /* ---------- Step 3: the writing card ---------- */
-    .step3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font: 700 15px/1.25 var(--ui); color: var(--b-strong); }
+    /* Step 3 */
+    .step3 { display: flex; align-items: center; gap: 10px; margin: 0 0 var(--s-2); font: 700 15px/1.25 var(--ui); color: var(--b-strong); }
     .step3 .badge { background: var(--b-strong); color: var(--sheet); }
-    .locked { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 52px; padding: 8px var(--s-4); background: var(--sheet); border: 1.5px dashed var(--rule); border-radius: var(--r-card); color: var(--pencil); }
+    .locked { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 48px; padding: 6px var(--s-4); background: var(--sheet); border: 1.5px dashed var(--rule); border-radius: var(--r-card); color: var(--pencil); }
     .locked .badge { background: var(--rule); color: var(--pencil); }
     .locked .l-text { flex: 1; font: 600 15px/1.3 var(--ui); }
     .skip { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--pencil); font: 500 14px/1 var(--ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; box-shadow: none; }
@@ -126,20 +137,62 @@
     .link-words ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
     .link-words li { padding: 4px 10px; min-height: 32px; display: inline-flex; align-items: center; background: var(--v-tint); color: var(--v-strong); border-radius: var(--r-chip); font: 600 14px/1.2 var(--ui); }
 
+    /* ---------- Option 1: one column ---------- */
+    .o1-col { max-width: 720px; margin: 0 auto; }
+
+    /* ---------- Option 2: task on top, thinking left, a helper column right ---------- */
+    .o2-wrap { max-width: 1060px; margin: 0 auto; }
+    .o2-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .o2-grid > div { min-width: 0; margin-bottom: var(--s-3); }
+    .g-skill { order: 1; } .g-task { order: 2; } .g-plan { order: 3; } .g-main { order: 4; } .g-tests { order: 5; }
+    .tests-card { padding: var(--s-3) var(--s-4); border: 1.5px dashed var(--o-hl); border-radius: var(--r-card); background: transparent; }
+    .tests-card .part-label { margin: 0 0 6px; font: 700 12px/1.2 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--o-strong); }
+    .tests-card .tests-list { margin: 0; }
+    body[data-s="c"] .tests-card { display: none; }
+    @media (min-width: 900px) {
+      .o2-grid { grid-template-columns: minmax(0, 1fr) 340px; column-gap: var(--s-6); grid-template-areas: "task skill" "main side"; }
+      .g-skill { grid-area: skill; order: 0; } .g-task { grid-area: task; order: 0; } .g-plan { grid-area: side; order: 0; }
+      .g-main { grid-area: main; order: 0; } .g-tests { grid-area: side; order: 0; }
+      .g-plan, .g-tests { position: static; }
+      .g-main > .think { margin: 0; }
+    }
+
+    /* ---------- Option 3: step bar, task inside the Think card ---------- */
+    .o3-col { max-width: 720px; margin: 0 auto; }
+    .stepper { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--s-3); padding: 8px 12px; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); }
+    .stepper .st { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; font: 600 14px/1.2 var(--ui); color: var(--pencil); }
+    .stepper .badge { width: 24px; height: 24px; font-size: 13px; background: var(--rule); color: var(--pencil); }
+    .stepper .st1 .badge { background: var(--g-hl); color: #0d3b27; }
+    body[data-s="a"] .stepper .st2, body[data-s="b"] .stepper .st2 { color: var(--ink); }
+    body[data-s="a"] .stepper .st2 .badge, body[data-s="b"] .stepper .st2 .badge { background: var(--o-hl); color: #3b1d00; }
+    body[data-s="c"] .stepper .st2 .badge { background: var(--g-hl); color: #0d3b27; }
+    body[data-s="c"] .stepper .st3 { color: var(--ink); }
+    body[data-s="c"] .stepper .st3 .badge { background: var(--b-strong); color: var(--sheet); }
+    .opt3 .taskband { display: none; }
+
     @media (max-width: 560px) {
       .skill .s-title { font-size: 15px; }
-      .t-row { grid-template-columns: 1fr; }
+      .t-row { grid-template-columns: 1fr; gap: 2px; }
+      .t-row label { font-size: 13px; }
+      .t-row input { min-height: 40px; }
       .t-arrow, .add-step { margin-left: 8px; }
       .btn-think { width: 100%; }
-      .plan-line .p-text { font-size: 14px; }
+      .stepper .st { font-size: 13px; }
+      .stepper { padding: 6px 8px; gap: 4px; }
     }
+
   </style>
 </head>
-<body class="pg-today today-page" data-s="a">
+<body class="pg-today today-page" data-o="1" data-s="a">
   <div class="proto-bar">
-    <span>Think first:</span>
+    <span>Layout:</span>
+    <button type="button" data-opt="1" aria-pressed="true">Option 1</button>
+    <button type="button" data-opt="2" aria-pressed="false">Option 2</button>
+    <button type="button" data-opt="3" aria-pressed="false">Option 3</button>
+    <span class="sep">|</span>
+    <span>State:</span>
     <button type="button" data-set="a" aria-pressed="true">a. Empty</button>
-    <button type="button" data-set="b" aria-pressed="false">b. Checked (a jump)</button>
+    <button type="button" data-set="b" aria-pressed="false">b. Checked</button>
     <button type="button" data-set="c" aria-pressed="false">c. Ready</button>
   </div>
 
@@ -161,140 +214,309 @@
     </div>
   </header>
 
-  <div class="col">
-    <div class="progress" style="padding:10px 16px">
-      <p class="small" style="margin:0 0 6px">Skill 8 of 19</p>
-      <div class="bar" style="display:flex;gap:6px">
-        <span style="flex:1;height:8px;border-radius:5px;background:var(--g-hl)"></span><span style="flex:1;height:8px;border-radius:5px;background:var(--g-hl)"></span>
-        <span style="flex:1;height:8px;border-radius:5px;background:var(--g-hl)"></span><span style="flex:1;height:8px;border-radius:5px;background:var(--g-hl)"></span>
-        <span style="flex:1;height:8px;border-radius:5px;background:var(--g-hl)"></span><span style="flex:1;height:8px;border-radius:5px;background:var(--g-hl)"></span>
-        <span style="flex:1;height:8px;border-radius:5px;background:var(--g-hl)"></span><span style="flex:1;height:8px;border-radius:5px;background:var(--y-hl)"></span>
-        <span style="flex:1;height:8px;border-radius:5px;background:var(--rule)"></span><span style="flex:1;height:8px;border-radius:5px;background:var(--rule)"></span>
-      </div>
+  <div class="col wide">
+    
+<div class="opt opt1" data-opt="1">
+  <div class="o1-col">
+    
+<div class="progress slim">
+  <p class="small">Skill 8 of 19</p>
+  <div class="bar"><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="y"></span><span></span><span></span></div>
+</div>
+    <div class="blk">
+<details class="skill">
+  <summary>
+    <span class="badge" aria-hidden="true">1</span>
+    <span class="s-title">Explain a chain of causes and effects</span>
+    <span class="s-open"><span class="c">See the example</span><span class="o">Hide the example</span></span>
+  </summary>
+  <div class="skill-body">
+    <p class="cando">I can explain how one thing leads to another, and then to another, with different linking words.</p>
+    <p class="when"><b>When to use it</b> <span>When you explain why something happens or what will happen next.</span></p>
+    <div>
+      <p class="part-label">Example</p>
+      <p class="model">Budget airlines have made weekend trips abroad affordable for millions of people. As a result, popular old towns now receive far more visitors than they were built for, so many owners turn flats into holiday rentals, which in turn pushes up rents and drives local residents out.</p>
+      <p class="small" style="margin:6px 0 0">Example, on another topic: cheap flights. How the writer thought about it:</p>
+      <ul class="model-notes" aria-label="How the writer thought about it">
+        <li><b>Start:</b> cheap flights, weekend trips for millions</li>
+        <li><b>Then:</b> old towns get far more visitors than they were built for</li>
+        <li><b>Then:</b> owners turn flats into holiday rentals <span class="how">(how exactly? tourists pay more per night than tenants)</span></li>
+        <li><b>Then (optional):</b> fewer flats for locals, rents rise, locals move out</li>
+      </ul>
     </div>
-
-    <main class="today">
-      <!-- Step 1: one folded line (right panel from 1200px, above the task on narrow screens) -->
-      <div class="today-side">
-        <details class="skill">
-          <summary>
-            <span class="badge" aria-hidden="true">1</span>
-            <span class="s-title">Explain a chain of causes and effects</span>
-            <span class="s-open"><span class="c">See the example</span><span class="o">Hide the example</span></span>
-          </summary>
-          <div class="skill-body">
-            <p class="cando">I can explain how one thing leads to another, and then to another, with different linking words.</p>
-            <p class="when"><b>When to use it</b> <span>When you explain why something happens or what will happen next.</span></p>
-            <div>
-              <p class="part-label">Example</p>
-              <p class="model">Budget airlines have made weekend trips abroad affordable for millions of people. As a result, popular old towns now receive far more visitors than they were built for, so many owners turn flats into holiday rentals, which in turn pushes up rents and drives local residents out.</p>
-              <p class="small" style="margin:6px 0 0">Example, on another topic: cheap flights. How the writer thought about it:</p>
-              <ul class="model-notes" aria-label="How the writer thought about it">
-                <li><b>Start:</b> cheap flights, weekend trips for millions</li>
-                <li><b>Then:</b> old towns get far more visitors than they were built for</li>
-                <li><b>Then:</b> owners turn flats into holiday rentals <span class="how">(how exactly? tourists pay more per night than tenants)</span></li>
-                <li><b>Then (optional):</b> fewer flats for locals, rents rise, locals move out</li>
-              </ul>
-            </div>
-            <div>
-              <p class="part-label">Tip</p>
-              <p class="tip">Show the steps: A causes B, and B then causes C. After each step, ask: 'and then what happens?'</p>
-            </div>
-            <div>
-              <p class="part-label">Useful language</p>
-              <ul class="chips" aria-label="Useful language">
-                <li><button type="button" class="chip"><span class="chip-mark">+</span> As a result, ...</button></li>
-                <li><button type="button" class="chip"><span class="chip-mark">+</span> ..., which means that ...</button></li>
-                <li><button type="button" class="chip"><span class="chip-mark">+</span> This, in turn, ...</button></li>
-              </ul>
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <!-- Left column from 1200px: the task, step 2, step 3 -->
-      <div class="today-main">
-        <section class="task-block write-step">
-          <p class="label" id="task-meta">Your task: 2-3 sentences</p>
-          <p class="task task-plain">Write 2-3 sentences explaining a chain of causes and effects about <em>people sleeping less</em>.</p>
-        </section>
-
-        <section class="think" aria-labelledby="think-title">
-          <div class="think-band">
-            <span class="badge" aria-hidden="true">2</span>
-            <span class="step-text" id="think-title">Think first</span>
-          </div>
-          <div class="think-body">
-            <div class="t-row" id="r1"><label for="n1">Start</label><input id="n1" type="text" placeholder="What changes first? (any words)" autocomplete="off"></div>
-            <div class="t-arrow a1"><span class="a" aria-hidden="true">↓</span><span class="how">how exactly?</span><span class="tag ok">✓ Clear</span></div>
-            <div class="t-row" id="r2"><label for="n2">Then</label><input id="n2" type="text" placeholder="What does that cause?" autocomplete="off"></div>
-            <div class="t-arrow a2">
-              <span class="a" aria-hidden="true">↓</span><span class="how">how exactly?</span>
-              <span class="tag bad">Jump</span><span class="quote">"more mistakes at work" → "companies cut jobs"</span>
-              <span class="ask"><b>Ask yourself:</b> What do the mistakes cost the company?</span>
-            </div>
-            <div class="t-row" id="r3"><label for="n3">Then</label><input id="n3" type="text" placeholder="And what does that cause next?" autocomplete="off"></div>
-            <button type="button" class="add-step">+ add a step</button>
-
-            <details class="t-tests">
-              <summary>Test your thinking</summary>
-              <ul>
-                <li><b>Gap test:</b> could someone ask <i>how exactly?</i> between two steps?</li>
-                <li><b>Repeat test:</b> is each step a new result?</li>
-                <li><b>Direction test:</b> does A really make B more likely?</li>
-              </ul>
-            </details>
-
-            <div class="t-actions"><button type="button" class="btn-think">Check my thinking</button></div>
-          </div>
-          <!-- State c: the whole card is this one line -->
-          <div class="plan-line">
-            <span class="badge" aria-hidden="true">2</span>
-            <span class="p-text"><b>✓</b> Your plan: people sleep less → tired, more mistakes → …</span>
-            <button type="button" class="edit" data-set="a">Edit</button>
-          </div>
-        </section>
-
-        <div class="write-step">
-          <!-- States a and b: one quiet locked line -->
-          <div class="locked">
-            <span class="badge" aria-hidden="true">3</span>
-            <span class="l-text">Write it in C1 English</span>
-            <button type="button" class="skip">Skip, I know what to say</button>
-          </div>
-          <!-- State c: the writing card opens, linking words at its top -->
-          <section class="composer composer-wrap">
-            <p class="step3"><span class="badge" aria-hidden="true">3</span>Write it in C1 English</p>
-            <div class="link-words">
-              <h4>Linking words that fit your arrows</h4>
-              <ul><li>As a result, ...</li><li>..., which means that ...</li><li>This, in turn, ...</li><li>..., leading to ...</li></ul>
-            </div>
-            <label class="composer-label" for="w">Your writing</label>
-            <div class="writing"><textarea id="w" spellcheck="false" style="min-height:150px" aria-label="Your writing"></textarea></div>
-            <div class="composer-foot"><span class="count">0 words</span><div class="btns"><button type="button" class="btn">Check my writing</button></div></div>
-          </section>
-        </div>
-      </div>
-    </main>
+    <div><p class="part-label">Tip</p><p class="tip">Show the steps: A causes B, and B then causes C. After each step, ask: 'and then what happens?'</p></div>
+    <div>
+      <p class="part-label">Useful language</p>
+      <ul class="chips" aria-label="Useful language">
+        <li><button type="button" class="chip"><span class="chip-mark">+</span> As a result, ...</button></li>
+        <li><button type="button" class="chip"><span class="chip-mark">+</span> ..., which means that ...</button></li>
+        <li><button type="button" class="chip"><span class="chip-mark">+</span> This, in turn, ...</button></li>
+      </ul>
+    </div>
+  </div>
+</details></div>
+    <div class="blk">
+<section class="task-block taskband">
+  <p class="label">Your task: 2-3 sentences</p>
+  <p class="task task-plain">Write 2-3 sentences explaining a chain of causes and effects about <em>people sleeping less</em>.</p>
+</section></div>
+    <div class="blk think-wrap">
+<section class="think think-open">
+  <div class="think-band"><span class="badge" aria-hidden="true">2</span><span class="step-text">Think first</span></div>
+  <div class="think-body">
+    
+    
+<div class="t-row r1"><label>Start</label><input class="in1" type="text" placeholder="What changes first? (any words)" autocomplete="off" aria-label="Start"></div>
+<div class="t-arrow a1"><span class="a" aria-hidden="true">↓</span><span class="how">how exactly?</span><span class="tag ok">✓ Clear</span></div>
+<div class="t-row r2"><label>Then</label><input class="in2" type="text" placeholder="What does that cause?" autocomplete="off" aria-label="Then"></div>
+<div class="t-arrow a2">
+  <span class="a" aria-hidden="true">↓</span><span class="how">how exactly?</span>
+  <span class="tag bad">Jump</span><span class="quote">"more mistakes at work" → "companies cut jobs"</span>
+  <span class="ask"><b>Ask yourself:</b> What do the mistakes cost the company?</span>
+</div>
+<div class="t-row r3"><label>Then</label><input class="in3" type="text" placeholder="And what does that cause next?" autocomplete="off" aria-label="Then, next"></div>
+<button type="button" class="add-step">+ add a step</button>
+    <details class="t-tests"><summary>Test your thinking</summary>
+<ul class="tests-list">
+  <li><b>Gap test:</b> could someone ask <i>how exactly?</i> between two steps?</li>
+  <li><b>Repeat test:</b> is each step a new result?</li>
+  <li><b>Direction test:</b> does A really make B more likely?</li>
+</ul></details>
+    <div class="t-actions"><button type="button" class="btn-think">Check my thinking</button></div>
+  </div>
+</section>
+<section class="plan " aria-label="Your plan">
+  <div class="plan-head"><span class="badge" aria-hidden="true">2</span><span class="step-text">Your plan</span><span class="ok-mark">✓ ready</span><button type="button" class="edit" data-set="a">Edit</button></div>
+  <ol class="plan-list">
+    <li><span class="p-step">people sleep less</span><span class="p-arrow"><span class="a" aria-hidden="true">↓</span></span></li><li><span class="p-step">tired brain, more mistakes at work</span><span class="p-arrow"><span class="a" aria-hidden="true">↓</span></span></li><li><span class="p-step">mistakes cost the company money, so it cuts jobs</span></li>
+  </ol>
+</section></div>
+    <div class="blk">
+<div class="locked">
+  <span class="badge" aria-hidden="true">3</span>
+  <span class="l-text">Write it in C1 English</span>
+  <button type="button" class="skip">Skip, I know what to say</button>
+</div>
+<section class="composer composer-wrap">
+  <p class="step3"><span class="badge" aria-hidden="true">3</span>Write it in C1 English</p>
+  
+<div class="link-words">
+  <h4>Linking words that fit your arrows</h4>
+  <ul><li>As a result, ...</li><li>..., which means that ...</li><li>This, in turn, ...</li><li>..., leading to ...</li></ul>
+</div>
+  <div class="writing"><textarea spellcheck="false" style="min-height:140px" aria-label="Your writing"></textarea></div>
+  <div class="composer-foot"><span class="count">0 words</span><div class="btns"><button type="button" class="btn">Check my writing</button></div></div>
+</section></div>
+  </div>
+</div>
+    
+<div class="opt opt2" data-opt="2">
+  <div class="o2-wrap">
+    
+<div class="progress slim">
+  <p class="small">Skill 8 of 19</p>
+  <div class="bar"><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span><span class="y"></span><span></span><span></span></div>
+</div>
+    <div class="o2-grid">
+      <div class="g-skill">
+<details class="skill">
+  <summary>
+    <span class="badge" aria-hidden="true">1</span>
+    <span class="s-title">Explain a chain of causes and effects</span>
+    <span class="s-open"><span class="c">See the example</span><span class="o">Hide the example</span></span>
+  </summary>
+  <div class="skill-body">
+    <p class="cando">I can explain how one thing leads to another, and then to another, with different linking words.</p>
+    <p class="when"><b>When to use it</b> <span>When you explain why something happens or what will happen next.</span></p>
+    <div>
+      <p class="part-label">Example</p>
+      <p class="model">Budget airlines have made weekend trips abroad affordable for millions of people. As a result, popular old towns now receive far more visitors than they were built for, so many owners turn flats into holiday rentals, which in turn pushes up rents and drives local residents out.</p>
+      <p class="small" style="margin:6px 0 0">Example, on another topic: cheap flights. How the writer thought about it:</p>
+      <ul class="model-notes" aria-label="How the writer thought about it">
+        <li><b>Start:</b> cheap flights, weekend trips for millions</li>
+        <li><b>Then:</b> old towns get far more visitors than they were built for</li>
+        <li><b>Then:</b> owners turn flats into holiday rentals <span class="how">(how exactly? tourists pay more per night than tenants)</span></li>
+        <li><b>Then (optional):</b> fewer flats for locals, rents rise, locals move out</li>
+      </ul>
+    </div>
+    <div><p class="part-label">Tip</p><p class="tip">Show the steps: A causes B, and B then causes C. After each step, ask: 'and then what happens?'</p></div>
+    <div>
+      <p class="part-label">Useful language</p>
+      <ul class="chips" aria-label="Useful language">
+        <li><button type="button" class="chip"><span class="chip-mark">+</span> As a result, ...</button></li>
+        <li><button type="button" class="chip"><span class="chip-mark">+</span> ..., which means that ...</button></li>
+        <li><button type="button" class="chip"><span class="chip-mark">+</span> This, in turn, ...</button></li>
+      </ul>
+    </div>
+  </div>
+</details></div>
+      <div class="g-task">
+<section class="task-block taskband">
+  <p class="label">Your task: 2-3 sentences</p>
+  <p class="task task-plain">Write 2-3 sentences explaining a chain of causes and effects about <em>people sleeping less</em>.</p>
+</section></div>
+      <div class="g-plan">
+<section class="plan plan-side" aria-label="Your plan">
+  <div class="plan-head"><span class="badge" aria-hidden="true">2</span><span class="step-text">Your plan</span><span class="ok-mark">✓ ready</span><button type="button" class="edit" data-set="a">Edit</button></div>
+  <ol class="plan-list">
+    <li><span class="p-step">people sleep less</span><span class="p-arrow"><span class="a" aria-hidden="true">↓</span><span class="lw">As a result, ...</span><span class="lw">..., which means that ...</span></span></li><li><span class="p-step">tired brain, more mistakes at work</span><span class="p-arrow"><span class="a" aria-hidden="true">↓</span><span class="lw">This, in turn, ...</span><span class="lw">..., leading to ...</span></span></li><li><span class="p-step">mistakes cost the company money, so it cuts jobs</span></li>
+  </ol>
+</section></div>
+      <div class="g-main">
+<section class="think think-open">
+  <div class="think-band"><span class="badge" aria-hidden="true">2</span><span class="step-text">Think first</span></div>
+  <div class="think-body">
+    
+    
+<div class="t-row r1"><label>Start</label><input class="in1" type="text" placeholder="What changes first? (any words)" autocomplete="off" aria-label="Start"></div>
+<div class="t-arrow a1"><span class="a" aria-hidden="true">↓</span><span class="how">how exactly?</span><span class="tag ok">✓ Clear</span></div>
+<div class="t-row r2"><label>Then</label><input class="in2" type="text" placeholder="What does that cause?" autocomplete="off" aria-label="Then"></div>
+<div class="t-arrow a2">
+  <span class="a" aria-hidden="true">↓</span><span class="how">how exactly?</span>
+  <span class="tag bad">Jump</span><span class="quote">"more mistakes at work" → "companies cut jobs"</span>
+  <span class="ask"><b>Ask yourself:</b> What do the mistakes cost the company?</span>
+</div>
+<div class="t-row r3"><label>Then</label><input class="in3" type="text" placeholder="And what does that cause next?" autocomplete="off" aria-label="Then, next"></div>
+<button type="button" class="add-step">+ add a step</button>
+    
+    <div class="t-actions"><button type="button" class="btn-think">Check my thinking</button></div>
+  </div>
+</section>
+<div class="locked">
+  <span class="badge" aria-hidden="true">3</span>
+  <span class="l-text">Write it in C1 English</span>
+  <button type="button" class="skip">Skip, I know what to say</button>
+</div>
+<section class="composer composer-wrap">
+  <p class="step3"><span class="badge" aria-hidden="true">3</span>Write it in C1 English</p>
+  
+  <div class="writing"><textarea spellcheck="false" style="min-height:140px" aria-label="Your writing"></textarea></div>
+  <div class="composer-foot"><span class="count">0 words</span><div class="btns"><button type="button" class="btn">Check my writing</button></div></div>
+</section></div>
+      <div class="g-tests"><section class="tests-card"><p class="part-label">Test your thinking</p>
+<ul class="tests-list">
+  <li><b>Gap test:</b> could someone ask <i>how exactly?</i> between two steps?</li>
+  <li><b>Repeat test:</b> is each step a new result?</li>
+  <li><b>Direction test:</b> does A really make B more likely?</li>
+</ul></section></div>
+    </div>
+  </div>
+</div>
+    
+<div class="opt opt3" data-opt="3">
+  <div class="o3-col">
+    
+<div class="stepper" aria-label="Steps">
+  <span class="st st1"><span class="badge">1</span>Skill</span>
+  <span class="st st2"><span class="badge">2</span>Think</span>
+  <span class="st st3"><span class="badge">3</span>Write</span>
+</div>
+    <div class="blk">
+<details class="skill">
+  <summary>
+    <span class="badge" aria-hidden="true">1</span>
+    <span class="s-title">Explain a chain of causes and effects</span>
+    <span class="s-open"><span class="c">See the example</span><span class="o">Hide the example</span></span>
+  </summary>
+  <div class="skill-body">
+    <p class="cando">I can explain how one thing leads to another, and then to another, with different linking words.</p>
+    <p class="when"><b>When to use it</b> <span>When you explain why something happens or what will happen next.</span></p>
+    <div>
+      <p class="part-label">Example</p>
+      <p class="model">Budget airlines have made weekend trips abroad affordable for millions of people. As a result, popular old towns now receive far more visitors than they were built for, so many owners turn flats into holiday rentals, which in turn pushes up rents and drives local residents out.</p>
+      <p class="small" style="margin:6px 0 0">Example, on another topic: cheap flights. How the writer thought about it:</p>
+      <ul class="model-notes" aria-label="How the writer thought about it">
+        <li><b>Start:</b> cheap flights, weekend trips for millions</li>
+        <li><b>Then:</b> old towns get far more visitors than they were built for</li>
+        <li><b>Then:</b> owners turn flats into holiday rentals <span class="how">(how exactly? tourists pay more per night than tenants)</span></li>
+        <li><b>Then (optional):</b> fewer flats for locals, rents rise, locals move out</li>
+      </ul>
+    </div>
+    <div><p class="part-label">Tip</p><p class="tip">Show the steps: A causes B, and B then causes C. After each step, ask: 'and then what happens?'</p></div>
+    <div>
+      <p class="part-label">Useful language</p>
+      <ul class="chips" aria-label="Useful language">
+        <li><button type="button" class="chip"><span class="chip-mark">+</span> As a result, ...</button></li>
+        <li><button type="button" class="chip"><span class="chip-mark">+</span> ..., which means that ...</button></li>
+        <li><button type="button" class="chip"><span class="chip-mark">+</span> This, in turn, ...</button></li>
+      </ul>
+    </div>
+  </div>
+</details></div>
+    <div class="blk think-wrap">
+<section class="think think-open">
+  <div class="think-band"><span class="badge" aria-hidden="true">2</span><span class="step-text">Think first</span></div>
+  <div class="think-body">
+    <p class="task task-in">Write 2-3 sentences explaining a chain of causes and effects about <em>people sleeping less</em>.</p>
+    
+<div class="t-row r1"><label>Start</label><input class="in1" type="text" placeholder="What changes first? (any words)" autocomplete="off" aria-label="Start"></div>
+<div class="t-arrow a1"><span class="a" aria-hidden="true">↓</span><span class="how">how exactly?</span><span class="tag ok">✓ Clear</span></div>
+<div class="t-row r2"><label>Then</label><input class="in2" type="text" placeholder="What does that cause?" autocomplete="off" aria-label="Then"></div>
+<div class="t-arrow a2">
+  <span class="a" aria-hidden="true">↓</span><span class="how">how exactly?</span>
+  <span class="tag bad">Jump</span><span class="quote">"more mistakes at work" → "companies cut jobs"</span>
+  <span class="ask"><b>Ask yourself:</b> What do the mistakes cost the company?</span>
+</div>
+<div class="t-row r3"><label>Then</label><input class="in3" type="text" placeholder="And what does that cause next?" autocomplete="off" aria-label="Then, next"></div>
+<button type="button" class="add-step">+ add a step</button>
+    <details class="t-tests"><summary>Test your thinking</summary>
+<ul class="tests-list">
+  <li><b>Gap test:</b> could someone ask <i>how exactly?</i> between two steps?</li>
+  <li><b>Repeat test:</b> is each step a new result?</li>
+  <li><b>Direction test:</b> does A really make B more likely?</li>
+</ul></details>
+    <div class="t-actions"><button type="button" class="btn-think">Check my thinking</button></div>
+  </div>
+</section>
+<section class="plan plan-wide" aria-label="Your plan">
+  <div class="plan-head"><span class="badge" aria-hidden="true">2</span><span class="step-text">Your plan</span><span class="ok-mark">✓ ready</span><button type="button" class="edit" data-set="a">Edit</button></div>
+  <ol class="plan-list">
+    <li><span class="p-step">people sleep less</span><span class="p-arrow"><span class="a" aria-hidden="true">↓</span><span class="lw">As a result, ...</span><span class="lw">..., which means that ...</span></span></li><li><span class="p-step">tired brain, more mistakes at work</span><span class="p-arrow"><span class="a" aria-hidden="true">↓</span><span class="lw">This, in turn, ...</span><span class="lw">..., leading to ...</span></span></li><li><span class="p-step">mistakes cost the company money, so it cuts jobs</span></li>
+  </ol>
+</section></div>
+    <div class="blk">
+<div class="locked">
+  <span class="badge" aria-hidden="true">3</span>
+  <span class="l-text">Write it in C1 English</span>
+  <button type="button" class="skip">Skip, I know what to say</button>
+</div>
+<section class="composer composer-wrap">
+  <p class="step3"><span class="badge" aria-hidden="true">3</span>Write it in C1 English</p>
+  
+  <div class="writing"><textarea spellcheck="false" style="min-height:140px" aria-label="Your writing"></textarea></div>
+  <div class="composer-foot"><span class="count">0 words</span><div class="btns"><button type="button" class="btn">Check my writing</button></div></div>
+</section></div>
+  </div>
+</div>
   </div>
 
   <script>
-    // Only switches the three states. The notes of each state are copied into the boxes.
+    // Only switches option and state. The notes of each state are copied into every layout's boxes.
     var notes = {
       a: ["", "", ""],
       b: ["people sleep less", "tired brain, more mistakes at work", "companies cut jobs"],
       c: ["people sleep less", "tired brain, more mistakes at work", "mistakes cost the company money, so it cuts jobs"]
     };
-    var buttons = document.querySelectorAll("[data-set]");
+    function mark(s) {
+      document.querySelectorAll(".proto-bar button").forEach(function (b) {
+        if (b.dataset.set) b.setAttribute("aria-pressed", b.dataset.set === s);
+      });
+    }
     function show(s) {
       document.body.dataset.s = s;
-      document.querySelectorAll(".proto-bar button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.set === s); });
-      ["n1", "n2", "n3"].forEach(function (id, i) { document.getElementById(id).value = notes[s][i]; });
-      document.getElementById("r1").className = "t-row" + (s === "a" ? "" : " ok");
-      document.getElementById("r2").className = "t-row" + (s === "a" ? "" : " ok");
-      document.getElementById("r3").className = "t-row" + (s === "b" ? " flag" : s === "c" ? " ok" : "");
+      mark(s);
+      ["in1", "in2", "in3"].forEach(function (cls, i) {
+        document.querySelectorAll("." + cls).forEach(function (el) { el.value = notes[s][i]; });
+      });
+      document.querySelectorAll(".r1,.r2").forEach(function (r) { r.classList.toggle("ok", s !== "a"); });
+      document.querySelectorAll(".r3").forEach(function (r) { r.classList.toggle("flag", s === "b"); r.classList.toggle("ok", s === "c"); });
     }
-    buttons.forEach(function (b) { b.onclick = function () { show(b.dataset.set); }; });
+    function showOpt(o) {
+      document.body.dataset.o = o;
+      document.querySelectorAll(".proto-bar button[data-opt]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.opt === o); });
+    }
+    document.querySelectorAll("[data-set]").forEach(function (b) { b.onclick = function () { show(b.dataset.set); }; });
+    document.querySelectorAll(".proto-bar button[data-opt]").forEach(function (b) { b.onclick = function () { showOpt(b.dataset.opt); }; });
     show("a");
   </script>
 </body>
