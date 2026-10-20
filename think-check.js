@@ -33,9 +33,9 @@ const MAX_REASON_WORDS = 20;
 
 // What each fault means, in plain words for the prompt.
 const FAULT_MEANINGS = {
-  jump: "a step is missing between the two notes: a reader could ask 'how exactly?' and the first note does not answer it",
-  repeat: "the second note says the first one again in other words, so it is not a new result",
-  wrong_direction: "the first note does not really make the second one more likely (the link is the wrong way round, or only by chance)",
+  jump: "a real step is missing between the two notes: an ordinary reader cannot see how the first leads to the second (example: 'the bridge closes' -> 'the shop owner moves abroad' needs a step in between)",
+  repeat: "the second note only says the first one again in other words, so it adds no new result (example: 'the road is closed' -> 'cars cannot use the road')",
+  wrong_direction: "the first note makes the second LESS likely, or the opposite of it, or has nothing to do with it (example: 'the price of bread falls' -> 'bakers earn more from each loaf')",
   vague_example: "the second note is too general to picture: no one could film it (no who, where, when or what exactly)",
   restates_point: "the second note repeats the point instead of saying what the example shows and how",
   no_reason: "the second note gives no reason why the first is true",
@@ -70,7 +70,9 @@ ${tests}
 
 For EVERY pair of neighbouring notes (note 1 to note 2, note 2 to note 3, and so on, in order), return an arrow with:
 - from, to: the numbers of the two notes.
-- status: "clear" when the second note really follows from the first, or exactly ONE of these faults:
+- new_in_second: a few words: what NEW thing happens in the second note that the first note does not already say. Write "nothing new" if the second note only gives another name for the same change.
+- effect: "more_likely" if the first note really makes the second more likely, "less_likely" if it makes the second less likely or the opposite, "unrelated" if it has nothing to do with it.
+- status: "clear" when the second note really follows from the first, or exactly ONE of these faults. It must agree with the two fields above: new_in_second "nothing new" means "repeat"; effect "less_likely" or "unrelated" means "wrong_direction"; an example that cannot be pictured or a point that is only repeated are "vague_example" and "restates_point" even when the effect is more_likely:
 ${faults}
 - questions: for a fault, 1 or 2 questions that lead the learner to what is missing BETWEEN THESE TWO NOTES, inside their own idea. Never start a new chain or ask about a different idea. For "clear": an empty list.
 
@@ -88,6 +90,10 @@ Rules:
 - Stay with the learner's own chain: every question is about THEIR two notes.
 - A note that is short but logical is fine. Do not ask for more detail than the step needs.
 - Report one fault per arrow: the most important one.
+- Be strict on real gaps only. If an ordinary reader sees at once how the first note leads to the second, the arrow is "clear", even if more detail is possible. Do not demand a perfect chain.
+- Test every arrow in this order, and stop at the first fault that fits. (1) repeat: are the two notes two ways to say the SAME change, so the second is not a new thing that happens? Do not ask "how?" about it; if the second note could replace the first without losing anything, it is a repeat (examples: 'temperatures drop' -> 'it gets colder'; 'workers get a pay rise' -> 'workers are paid more'; 'fewer cars' -> 'less traffic' is only a repeat if nothing new is said). (2) wrong_direction: if the first note happened, would the second become LESS likely, or the opposite? Think about the plain cause: what does the first note normally lead to? If the second note is the opposite of that, it is wrong_direction and never a "jump" (examples: 'workers get a pay rise' -> 'workers can afford less'; 'a town builds a new road' -> 'fewer cars use the town'; 'people take extra jobs' -> 'people have less money to spend'). (3) jump, only when an ordinary reader cannot see how the first leads to the second. When you hesitate between jump and repeat or wrong_direction, choose repeat or wrong_direction.
+- A normal, expected result is "clear" when the note gives its own reason (for example 'a firm cuts staff to save money'). Never ask why a firm, person or group does the normal thing.
+- Questions never ask about alternatives, other options or other ways to reach the result ("what else could they do?"). They only ask what happens inside the learner's own two notes.
 
 ${languageRules(level)}`;
 }
@@ -113,10 +119,12 @@ function thinkSchema(skill) {
           properties: {
             from: { type: "integer" },
             to: { type: "integer" },
+            new_in_second: { type: "string" },
+            effect: { type: "string", enum: ["more_likely", "less_likely", "unrelated"] },
             status: { type: "string", enum: statuses },
             questions: { type: "array", items: { type: "string" } },
           },
-          required: ["from", "to", "status", "questions"],
+          required: ["from", "to", "new_in_second", "effect", "status", "questions"],
           additionalProperties: false,
         },
       },
