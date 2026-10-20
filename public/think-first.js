@@ -371,11 +371,23 @@ const thinkFirst = (() => {
     if (!think.modelNotes || think.modelNotes.length === 0) return;
     const wrap = h("div", "model-thinking");
     wrap.id = "model-notes";
-    wrap.append(h("p", "small", "How the writer thought about it:"));
-    const list = h("ul", "model-notes");
-    for (const note of think.modelNotes) list.append(h("li", "", note));
+    wrap.append(h("p", "model-thinking-label", "How the writer thought about it"));
+    // Each note is "Label: the thought (a question the writer asked)": the label in bold, the
+    // thought, and the question in grey under it, so the steps read as a short list.
+    const list = h("ol", "model-notes");
+    for (const note of think.modelNotes) {
+      const match = note.match(/^([^:]{1,30}):\s*(.*?)\s*(\(([^)]*)\))?$/);
+      const item = h("li");
+      if (match) {
+        item.append(h("b", "", match[1]), h("span", "note-thought", match[2]));
+        if (match[4]) item.append(h("span", "note-ask", match[4]));
+      } else {
+        item.append(h("span", "note-thought", note));
+      }
+      list.append(item);
+    }
     wrap.append(list);
-    byId("model-topic").after(wrap);
+    byId("model").after(wrap);
   }
 
   // ---- What today.js calls ----

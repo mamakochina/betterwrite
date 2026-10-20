@@ -5119,9 +5119,60 @@ mark.up,
 #today-side.tabs-on > #skill details.more > summary { display: none; }
 #today-side.tabs-on > #skill details.more { margin-top: var(--s-3); }
 #today-side.tabs-on > #skill details.more .more-body { padding-top: 0; }
-.model-thinking { margin-top: var(--s-3); }
-.model-notes { margin: 6px 0 0; padding: 10px 12px; list-style: none; background: var(--sheet); border: 1px dashed var(--y-hl); border-radius: var(--r-chip); font-size: 14px; line-height: 1.5; }
-.model-notes li + li { margin-top: 4px; }
+/* "How the writer thought about it": right under the example it explains (order 4, between the
+   example and the Tip), with the same small yellow label as the other parts. Each step is a
+   numbered row: the bold label, the thought, and the writer's question in grey under it. */
+.skill .model-thinking { order: 4; margin-top: calc(-1 * var(--s-2)); }
+.skill .tip { order: 5; }
+.skill .chips { order: 6; }
+.skill .chip-status { order: 7; }
+.model-thinking-label {
+  margin: 0 0 var(--s-2);
+  font-family: var(--ui);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--y-strong);
+}
+.model-notes {
+  counter-reset: note;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.model-notes li {
+  counter-increment: note;
+  position: relative;
+  padding: 0 0 0 30px;
+}
+.model-notes li + li { margin-top: var(--s-3); }
+.model-notes li::before {
+  content: counter(note);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--y-hl);
+  color: var(--ink);
+  font: 700 12px/20px var(--ui);
+  text-align: center;
+}
+/* A line between the steps' circles, so the four read as one path. */
+.model-notes li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 9.5px;
+  top: 22px;
+  bottom: calc(-1 * var(--s-3) + 2px);
+  width: 1px;
+  background: var(--skill-rule, var(--y-hl));
+}
+.model-notes b { display: block; font-family: var(--ui); font-size: 13px; }
+.model-notes .note-thought { display: block; color: var(--ink); }
+.model-notes .note-ask { display: block; margin-top: 2px; font-size: 13px; color: var(--pencil); }
 /* The writing card says "Your task" only: no step number on it. */
 body.think-pilot #task-meta::before { display: none; }
 @media (min-width: 1200px) {
