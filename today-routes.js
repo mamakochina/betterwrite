@@ -38,6 +38,7 @@ const { logUsage, logRouteError } = require("./usage-log");
 const { summariseTaskCheck } = require("./check-summary");
 const { getBank, savePhraseUses, getOwnTopicWords } = require("./word-bank-store");
 const { currentUserId } = require("./people");
+const { handleThink, getLastThinkCheck } = require("./think-check");
 
 
 function sendJson(response, status, data) {
@@ -190,7 +191,7 @@ async function check(body, curriculum, ai, content) {
   const kind = taskKind(curriculum, attempts, skill.id, taskId, body.practice);
   const tryNumber = attempts.filter((a) => a.taskId === taskId).length + 1;
   const started = Date.now();
-  const checked = await ai.checkTask({ curriculum, skill, topic, text: body.text, phrases: found.map((f) => f.phrase), userId: currentUserId() });
+  const checked = await ai.checkTask({ curriculum, skill, topic, text: body.text, phrases: found.map((f) => f.phrase), notes: skill.think ? body.notes : undefined, userId: currentUserId() });
   const ms = Date.now() - started;
   saveAttempt(currentUserId(), { taskId, skillId: skill.id, topic, text: body.text, passed: checked.passed, result: checked.result });
   logUsage(currentUserId(), "check", "task", {
@@ -315,8 +316,15 @@ async function rewrite(body, curriculum, ai) {
   return feedback;
 }
 
+// POST /api/today/think { skillId, topic, taskId?, notes } -> { rows, arrows, ready, toFix, reused, checksLeft }
+// "Think first" (pilot skills): the small model reads my planning notes (think-check.js).
+async function think(body, curriculum, ai) {
+  return handleThink(body, curriculum, ai.askModel, currentUserId());
+}
+
 const POST_ROUTES = {
   "/api/today/topic": changeTopic,
+  "/api/today/think": think,
   "/api/today/check": check,
   "/api/today/hint": hint,
   "/api/today/reveal": reveal,
@@ -345,6 +353,11 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
           ...page,
           words: todayWords(getBank(currentUserId()), coreWords, page.skill ? page.skill.id : null),
           grammarFix: pickGrammarFix(getEvents(currentUserId()), LESSONS),
+          // My last Think first check for this task (pilot skills only): { notes, result } or null.
+          thinkCheck:
+            page.skill && page.skill.think
+              ? getLastThinkCheck(currentUserId(), page.skill.id, page.topic, page.open ? page.open.taskId : null)
+              : null,
         });
         return;
       }

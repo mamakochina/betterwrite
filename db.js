@@ -329,4 +329,17 @@ applyPriceFactorFix(db, PROVIDER_PRICE_FACTOR, inMemory ? null : path.join(path.
 // The tries made before the problem log existed become "check" rows in it, once (usage-backfill.js).
 backfillChecks(db);
 
+// Think first on Today (think-check.js): my planning notes for a task and the small model's check of them.
+// task_id is the task's id once it has a check, otherwise "<skillId>|<topic>". Several rows per task (at most 5).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS think_checks (
+    id      INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(user_id),
+    task_id TEXT NOT NULL,
+    notes   TEXT NOT NULL,
+    result  TEXT NOT NULL,
+    date    TEXT NOT NULL
+  )
+`);
+
 module.exports = db;

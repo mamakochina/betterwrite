@@ -357,3 +357,11 @@ test("historyView sends the C1 version of a passed try, and null when there is n
   assert.strictEqual(history.s1[1].c1, null);
   assert.strictEqual(history.s2[0].c1, null);
 });
+
+test("the skill card sends Think first for the pilot skills only", () => {
+  const pilot = skillCard(SKILLS.find((s) => s.id === "c1-cause-chain"));
+  assert.strictEqual(pilot.think.rows.length, 4);
+  assert.strictEqual(pilot.think.linking.length, 3);
+  assert.deepStrictEqual(pilot.think.tests.map((t) => t.move), ["chain"]);
+  assert.strictEqual(skillCard(SKILLS[0]).think, null);
+});

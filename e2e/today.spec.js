@@ -1191,3 +1191,278 @@ for (const scheme of ["light", "dark"]) {
     });
   });
 }
+
+// ---- Think first and the tabs (pilot skills: c1-cause-chain, c1-example-comment) ----
+// The server's page for the cause chain skill is built from the real code (todayPage), so the rows,
+// notes, tests and linking words are the curriculum's own. The AI calls are faked in the browser.
+const { loadCurriculum } = require("../curriculum");
+const { todayPage } = require("../today");
+const { todayWords } = require("../word-bank");
+
+const CURRICULUM = loadCurriculum();
+const PILOT_ID = "c1-cause-chain";
+const NOTES_JUMP = ["people sleep less", "tired brain, more mistakes at work", "companies cut jobs"];
+const NOTES_READY = ["people sleep less", "tired brain, more mistakes at work", "mistakes cost the company money, so it cuts jobs"];
+
+// Every skill before the pilot is secure (passed on 2 days), so the cause chain is today's skill.
+function pilotTodayPage() {
+  const skills = CURRICULUM.curriculum.skills;
+  const before = skills.slice(0, skills.findIndex((s) => s.id === PILOT_ID));
+  const attempts = [];
+  before.forEach((skill, i) => {
+    for (const day of [1, 2]) attempts.push({ taskId: "t" + i + "-" + day, skillId: skill.id, topic: skill.topics[0], text: "x", result: { summary: "x" }, passed: true, date: new Date(2026, 9, day, 9).toISOString() });
+  });
+  const page = todayPage(CURRICULUM.curriculum, attempts, new Date(2026, 9, 11, 15));
+  return { ...page, words: todayWords([], CURRICULUM.coreWords, PILOT_ID), grammarFix: null, thinkCheck: null };
+}
+
+// What the server says about my notes: every arrow clear, or (jump) a jump after the second note.
+function thinkResult(notes, jump) {
+  const filled = notes.filter((n) => n !== "");
+  const arrows = filled.slice(1).map((note, i) => {
+    const fault = jump && i === 1;
+    return { fromIndex: i, toIndex: i + 1, from: filled[i], to: note, status: fault ? "jump" : "clear", questions: fault ? ["What do the mistakes cost the company?"] : [] };
+  });
+  return { rows: filled.map((n, i) => ({ index: i, id: "r" + i, note: n, ok: true, reason: "" })), arrows, ready: !jump, toFix: jump ? 1 : 0, reused: false, checksLeft: 4 };
+}
+
+// The pilot page with fake think and check routes. thinkSent / checkSent keep what the page sent.
+async function setUpPilot(page, { checkPassed = false } = {}) {
+  const thinkSent = [];
+  const checkSent = [];
+  await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
+  await page.route("**/api/today", (route) => route.fulfill({ json: pilotTodayPage() }));
+  await page.route("**/api/today/think", async (route) => {
+    const body = JSON.parse(route.request().postData());
+    thinkSent.push(body);
+    const filled = body.notes.map((n) => n.trim()).filter((n) => n !== "");
+    await route.fulfill({ json: thinkResult(filled, filled[2] === "companies cut jobs") });
+  });
+  await page.route("**/api/today/check", async (route) => {
+    checkSent.push(JSON.parse(route.request().postData()));
+    const answer = checkAnswer({ passed: checkPassed });
+    answer.result.verdicts = [
+      { id: "chain", verdict: checkPassed ? "met" : "not_yet", evidence: "Online shopping", reason: "Your sentences show one step, not two.", how_to_fix: checkPassed ? "" : "Add the step between the two.", example: "", questions: [] },
+      { id: "varied", verdict: "met", evidence: "destroys small shops", reason: "You use two different links.", how_to_fix: "", example: "" },
+      { id: "logical", verdict: "met", evidence: "every town", reason: "Each step follows.", how_to_fix: "", example: "" },
+      { id: "accuracy", verdict: "met", evidence: "in every town", reason: "No mistakes.", how_to_fix: "", example: "" },
+    ];
+    answer.hintItem = checkPassed ? null : "chain";
+    await route.fulfill({ json: answer });
+  });
+  return { thinkSent, checkSent };
+}
+
+async function fillNotes(page, notes) {
+  for (let i = 0; i < notes.length; i++) await page.locator("#think-note-" + i).fill(notes[i]);
+}
+
+// A phone starts with the tabs folded: open Think first.
+async function openThinkTab(page) {
+  if ((await page.locator("#tab-think").getAttribute("aria-selected")) !== "true") await page.locator("#tab-think").click();
+  await expect(page.locator("#think-panel")).toBeVisible();
+}
+
+test("a pilot skill has the tabs: The skill and Think first, with their statuses, and a task label with no number", async ({ page }, testInfo) => {
+  await setUpPilot(page);
+  await page.goto("/");
+  await expect(page.getByRole("tablist")).toBeVisible();
+  await expect(page.getByRole("tab")).toHaveCount(2);
+  await expect(page.locator("#tab-skill")).toContainText("The skill");
+  await expect(page.locator("#tab-skill")).toContainText("Read first");
+  await expect(page.locator("#tab-think")).toContainText("Think first");
+  await expect(page.locator("#tab-think")).toContainText("Not checked yet");
+  await expect(page.locator("#tab-feedback")).toBeHidden();
+  const badge = await page.locator("#task-meta").evaluate((node) => getComputedStyle(node, "::before").display);
+  expect(badge).toBe("none");
+  if (testInfo.project.name === "desktop") {
+    // A wide screen: Think first is open by default, beside the writing.
+    await expect(page.locator("#tab-think")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#think-panel")).toBeVisible();
+    await expect(page.locator("#skill")).toBeHidden();
+    const sideLeft = await page.locator("#today-side").evaluate((node) => node.getBoundingClientRect().left);
+    const writeLeft = await page.locator("#composer").evaluate((node) => node.getBoundingClientRect().left);
+    expect(sideLeft).toBeGreaterThan(writeLeft);
+  } else {
+    // A phone starts folded, so the tabs and the top of the writing box are on the first screen.
+    await expect(page.locator("#tab-think")).toHaveAttribute("aria-selected", "false");
+    await expect(page.locator("#think-panel")).toBeHidden();
+    const box = await page.locator("#draft").boundingBox();
+    expect(box.y).toBeLessThan(page.viewportSize().height - 80);
+    // A second tap on the open tab folds it again.
+    await page.locator("#tab-think").click();
+    await expect(page.locator("#think-panel")).toBeVisible();
+    await page.locator("#tab-think").click();
+    await expect(page.locator("#think-panel")).toBeHidden();
+  }
+  await expectNoSideScroll(page);
+});
+
+test("the tabs are real ARIA tabs: arrow keys move between them, and the skill tab holds the model's thinking notes", async ({ page }) => {
+  await setUpPilot(page);
+  await page.goto("/");
+  await openThinkTab(page);
+  await page.locator("#tab-think").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("#tab-skill")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#tab-skill")).toBeFocused();
+  await expect(page.locator("#skill")).toBeVisible();
+  await expect(page.locator("#skill")).toHaveAttribute("role", "tabpanel");
+  await expect(page.locator("#think-panel")).toBeHidden();
+  await expect(page.locator("#skill-title")).toHaveText("Explain a chain of causes and effects");
+  await expect(page.locator("#model-notes")).toContainText("How the writer thought about it");
+  await expect(page.locator("#model-notes li")).toHaveCount(4);
+  // The self-tests are in Think first, not in the skill card.
+  await expect(page.locator("#skill")).not.toContainText("Test your thinking");
+  await page.keyboard.press("End");
+  await expect(page.locator("#tab-think")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await expect(page.locator("#tab-skill")).toHaveAttribute("aria-selected", "true");
+  await page.locator("#tab-think").click();
+  await page.getByText("Test your thinking").click();
+  await expect(page.locator(".tests-list li")).toHaveCount(3);
+  await expect(page.locator(".tests-list")).toContainText("Gap test");
+});
+
+test("Check my thinking: a jump is shown once on its arrow with a question; fixing it gives the plan with linking words", async ({ page }) => {
+  const sent = await setUpPilot(page);
+  await page.goto("/");
+  await openThinkTab(page);
+  // Three needed rows, the optional one behind "+ add a step".
+  await expect(page.locator(".t-row")).toHaveCount(3);
+  await expect(page.locator("#think-note-0")).toHaveAttribute("placeholder", "What changes first? (any words)");
+  await fillNotes(page, NOTES_JUMP);
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator("#tab-think")).toContainText("1 to fix");
+  await expect(page.locator(".t-tag.bad")).toHaveText("Jump");
+  await expect(page.locator(".t-quote:not(:empty)")).toContainText("more mistakes at work");
+  await expect(page.locator(".t-tag.ok")).toHaveCount(1);
+  await expect(page.locator(".t-ask:not(:empty)")).toContainText("What do the mistakes cost the company?");
+  expect(sent.thinkSent[0]).toMatchObject({ skillId: PILOT_ID, notes: [...NOTES_JUMP, ""] });
+  // Changing the notes makes the old verdicts stale: back to "Not checked yet".
+  await page.locator("#think-note-2").fill(NOTES_READY[2]);
+  await expect(page.locator("#tab-think")).toContainText("Not checked yet");
+  await expect(page.locator(".t-tag.bad")).toHaveCount(0);
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator("#tab-think")).toContainText("✓ Ready");
+  // The full plan, every step, with the linking words on the arrows, and Edit.
+  await expect(page.locator(".plan-list .p-step")).toHaveCount(3);
+  await expect(page.locator(".plan-list .p-step").nth(2)).toHaveText(NOTES_READY[2]);
+  await expect(page.locator(".plan-list .lw").first()).toHaveText("As a result, ...");
+  await expect(page.locator(".plan-list .lw").nth(2)).toHaveText("This, in turn, ...");
+  await page.getByRole("button", { name: "Edit" }).click();
+  await expect(page.locator("#think-note-0")).toHaveValue("people sleep less");
+  await expect(page.locator(".plan-list")).toBeHidden();
+});
+
+test("an empty check shows a calm line and sends nothing", async ({ page }) => {
+  const sent = await setUpPilot(page);
+  await page.goto("/");
+  await openThinkTab(page);
+  await page.locator("#think-note-0").fill("only one step");
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator(".t-error")).toHaveText("Write at least two steps first, then check your thinking.");
+  expect(sent.thinkSent).toHaveLength(0);
+});
+
+test("Skip thinking: the tab says Skipped, and the writing check is sent without notes", async ({ page }) => {
+  const sent = await setUpPilot(page);
+  await page.goto("/");
+  await openThinkTab(page);
+  await fillNotes(page, NOTES_JUMP);
+  await page.getByRole("button", { name: "Skip thinking" }).click();
+  await expect(page.locator("#tab-think")).toContainText("Skipped");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toBeVisible();
+  expect(sent.checkSent[0].notes).toBeUndefined();
+});
+
+test("after Check my writing the Feedback tab appears, opens by itself and holds the usual feedback; the notes go with the writing", async ({ page }) => {
+  const sent = await setUpPilot(page);
+  await page.goto("/");
+  await openThinkTab(page);
+  await fillNotes(page, NOTES_READY);
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator("#tab-think")).toContainText("✓ Ready");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator("#tab-feedback")).toBeVisible();
+  await expect(page.locator("#tab-feedback")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#tab-feedback")).toContainText("Not yet");
+  await expect(page.getByRole("tab")).toHaveCount(3);
+  await expect(page.locator("#verdict")).toBeVisible();
+  await expect(page.locator("#verdict")).toHaveAttribute("role", "tabpanel");
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(page.locator("#verdict .item").first()).toBeVisible();
+  expect(sent.checkSent[0].notes).toEqual(NOTES_READY.concat([""]));
+  // Back to Think first: the feedback hides, and the plan is still there.
+  await page.locator("#tab-think").click();
+  await expect(page.locator("#verdict")).toBeHidden();
+  await expect(page.locator(".plan-list .p-step")).toHaveCount(3);
+  await page.locator("#tab-feedback").click();
+  await expect(page.locator(".verdict-word")).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
+test("a normal skill keeps the page exactly as it was: no tabs, the skill band and the feedback as before", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  await page.goto("/");
+  await expect(page.locator("#side-tabs")).toBeHidden();
+  await expect(page.getByRole("tab")).toHaveCount(0);
+  await expect(page.locator("#think-panel")).toBeHidden();
+  await expect(page.locator("#skill")).toBeVisible();
+  await expect(page.locator(".skill-band")).toBeVisible();
+  await expect(page.locator("#skill")).toHaveAttribute("aria-labelledby", "skill-title");
+  await expect(page.locator("#today-side")).not.toHaveClass(/tabs-on/);
+  const badge = await page.locator("#task-meta").evaluate((node) => getComputedStyle(node, "::before").display);
+  expect(badge).not.toBe("none");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(page.getByRole("tab")).toHaveCount(0);
+});
+
+for (const scheme of ["light", "dark"]) {
+  test.describe("Think first screenshots, " + scheme, () => {
+    test.use({ colorScheme: scheme });
+
+    test("checked, with a jump", async ({ page }, testInfo) => {
+      await setUpPilot(page);
+      await page.goto("/");
+      await openThinkTab(page);
+      await fillNotes(page, NOTES_JUMP);
+      await page.getByRole("button", { name: "Check my thinking" }).click();
+      await expect(page.locator(".t-tag.bad")).toHaveText("Jump");
+      await page.locator(".btn-think").blur();
+      await expectNoSideScroll(page);
+      await snap(page, testInfo, "today-think-jump-" + scheme);
+    });
+
+    test("ready, with the plan", async ({ page }, testInfo) => {
+      await setUpPilot(page);
+      await page.goto("/");
+      await openThinkTab(page);
+      await fillNotes(page, NOTES_READY);
+      await page.getByRole("button", { name: "Check my thinking" }).click();
+      await expect(page.locator(".plan-list .p-step")).toHaveCount(3);
+      await page.locator("#draft").fill(TEXT);
+      await page.locator("#draft").blur();
+      await expectNoSideScroll(page);
+      await snap(page, testInfo, "today-think-ready-" + scheme);
+    });
+
+    test("the skill tab and the feedback tab", async ({ page }, testInfo) => {
+      await setUpPilot(page);
+      await page.goto("/");
+      await page.locator("#tab-skill").click();
+      await expect(page.locator("#skill")).toBeVisible();
+      await snap(page, testInfo, "today-think-skill-" + scheme);
+      await page.locator("#draft").fill(TEXT);
+      await page.locator("#check").click();
+      await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+      await page.locator("#check").blur();
+      await snap(page, testInfo, "today-think-feedback-" + scheme);
+    });
+  });
+}

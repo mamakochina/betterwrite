@@ -32,7 +32,7 @@ function callTheApi(params) {
 // Everything the API needs for one check. The system prompt is one block marked for
 // caching: the second try of the same skill reads it back from the cache at a tenth of the price.
 // level = my target level (or my profile): the English the feedback is written in.
-function buildRequest(curriculum, skill, taskText, text, phrases = [], level) {
+function buildRequest(curriculum, skill, taskText, text, phrases = [], level, notes = []) {
   const stage = curriculum.stages.find((s) => s.stage === skill.stage);
   return {
     model: TASK_MODEL,
@@ -45,7 +45,7 @@ function buildRequest(curriculum, skill, taskText, text, phrases = [], level) {
       effort: TASK_EFFORT,
       format: { type: "json_schema", schema: buildTaskSchema(skill) },
     },
-    messages: [{ role: "user", content: buildTaskUserMessage(taskText, text, phrases) }],
+    messages: [{ role: "user", content: buildTaskUserMessage(taskText, text, phrases, notes) }],
   };
 }
 
@@ -60,6 +60,8 @@ function buildRequest(curriculum, skill, taskText, text, phrases = [], level) {
 // - wordNote: a quiet note when the length is outside the stage's limits, otherwise null
 async function checkTask(input, createMessage = callTheApi) {
   const { curriculum, skill, topic, text, phrases = [], userId = currentUserId(), purpose = "task_check" } = input;
+  // Think first notes (pilot skills): a short list of short strings, or nothing.
+  const thinkNotes = Array.isArray(input.notes) ? input.notes.filter((n) => typeof n === "string" && n.trim() !== "").map((n) => n.trim().slice(0, 200)).slice(0, 6) : [];
   const level = input.level || getProfile(userId);
 
   // Never call the AI for empty text (cost guard).
@@ -69,7 +71,7 @@ async function checkTask(input, createMessage = callTheApi) {
     throw new AnalysisError("That is too long for a task: " + words + " words. Keep it under " + MAX_TASK_WORDS + ".", 400);
   }
 
-  const request = buildRequest(curriculum, skill, fillTask(skill, topic), text, phrases, level);
+  const request = buildRequest(curriculum, skill, fillTask(skill, topic), text, phrases, level, thinkNotes);
 
   let response;
   try {

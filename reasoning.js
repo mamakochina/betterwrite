@@ -47,4 +47,58 @@ const faultById = (id) => FAULTS.find((fault) => fault.id === id);
 const isMove = (id) => moveById(id) !== undefined;
 const isFault = (id) => faultById(id) !== undefined;
 
-module.exports = { MOVES, FAULTS, moveById, faultById, isMove, isFault };
+// Linking words that fit an arrow between two steps. The thinking decides the arrow first; these only
+// show which words say it. Each move has a list for each arrow (the last list is used for any later
+// arrow). Plain code, no AI.
+const LINKING = {
+  chain: [
+    ["As a result, ...", "..., which means that ..."],
+    ["This, in turn, ...", "..., leading to ..."],
+  ],
+  picture: [["For instance, ...", "A case in point is ..."]],
+  so_what: [["This suggests that ...", "..., which is how ..."]],
+};
+
+// The moves a skill trains: the `move` of its checklist items, each once, in checklist order.
+function skillMoves(skill) {
+  const moves = [];
+  for (const item of skill.checklist || []) if (item.move && !moves.includes(item.move)) moves.push(item.move);
+  return moves;
+}
+
+// The faults a skill's moves can show (the ones the thinking check may name).
+function skillFaults(skill) {
+  const moves = skillMoves(skill);
+  return FAULTS.filter((fault) => moves.includes(fault.move));
+}
+
+// The linking words for arrow number `index` (0 = between the first two steps). One move with
+// several lists (chain): its lists in turn. Several moves with lists (picture, so_what): the arrow
+// uses the next move's list, and the last move's list for any later arrow.
+function linkingFor(moves, index) {
+  const withLists = moves.filter((move) => LINKING[move]);
+  if (withLists.length === 0) return [];
+  if (withLists.length === 1) {
+    const lists = LINKING[withLists[0]];
+    return lists[Math.min(index, lists.length - 1)];
+  }
+  return LINKING[withLists[Math.min(index, withLists.length - 1)]][0];
+}
+
+// What the Today page needs to show Think first for a skill (null when the skill has no `think`):
+// the rows, the model's thinking notes, the self-tests of the skill's moves, and the linking words
+// for each arrow between two rows, and the names of the faults the check may show.
+function thinkView(skill) {
+  if (!skill.think || !Array.isArray(skill.think.rows)) return null;
+  const moves = skillMoves(skill);
+  const rows = skill.think.rows.map((row) => ({ id: row.id, label: row.label, ask: row.ask, optional: Boolean(row.optional) }));
+  return {
+    rows,
+    modelNotes: (skill.model && skill.model.thinking) || [],
+    tests: moves.map(moveById).filter(Boolean).map((move) => ({ move: move.id, name: move.name, tests: move.tests })),
+    linking: rows.slice(1).map((_, i) => linkingFor(moves, i)),
+    faults: skillFaults(skill).map((fault) => ({ id: fault.id, name: fault.name })),
+  };
+}
+
+module.exports = { MOVES, FAULTS, LINKING, moveById, faultById, isMove, isFault, skillMoves, skillFaults, linkingFor, thinkView };

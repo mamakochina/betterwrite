@@ -610,3 +610,39 @@ test("a copy of the C1 version is refused and written as a 'copy_refused' action
   assert.deepStrictEqual(actions("copy_refused").map((r) => r.skillId), [SKILL1.id]);
   assert.strictEqual(usage("check").length, 0);
 });
+
+// ---- Think first (pilot skills) ----
+
+test("GET /api/today sends no Think first for a normal skill, and no think check", async () => {
+  const { data } = await get("/api/today");
+  assert.strictEqual(data.skill.think, null);
+  assert.strictEqual(data.thinkCheck, null);
+});
+
+test("POST /api/today/think checks my notes with the small model, saves them and reuses the same notes", async () => {
+  const chain = curriculum.skills.find((s) => s.id === "c1-cause-chain");
+  const original = ai.askModel;
+  let calls = 0;
+  ai.askModel = async () => {
+    calls++;
+    return { rows: [1, 2, 3].map((n) => ({ n, verdict: "ok", reason: "" })), arrows: [{ from: 1, to: 2, status: "clear", questions: [] }, { from: 2, to: 3, status: "jump", questions: ["What do the mistakes cost the company?"] }] };
+  };
+  try {
+    const notes = ["people sleep less", "tired brain, more mistakes at work", "companies cut jobs", ""];
+    const first = await post("/api/today/think", { skillId: chain.id, topic: "Sleep", notes });
+    assert.strictEqual(first.status, 200);
+    assert.strictEqual(first.data.ready, false);
+    assert.strictEqual(first.data.toFix, 1);
+    assert.deepStrictEqual(first.data.arrows[1].questions, ["What do the mistakes cost the company?"]);
+    const again = await post("/api/today/think", { skillId: chain.id, topic: "Sleep", notes });
+    assert.strictEqual(again.data.reused, true);
+    assert.strictEqual(calls, 1);
+    // A normal skill has no Think first.
+    const normal = await post("/api/today/think", { skillId: curriculum.skills[0].id, topic: "Sleep", notes });
+    assert.strictEqual(normal.status, 400);
+    // The call is logged with its purpose by the real small-model function; here only the route is tested.
+    assert.strictEqual((await post("/api/today/think", { skillId: chain.id, topic: "Sleep", notes: "x" })).status, 400);
+  } finally {
+    ai.askModel = original;
+  }
+});

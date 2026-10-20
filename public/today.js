@@ -424,6 +424,7 @@ async function changeTopic(body) {
     const data = await api("/api/today/topic", { skillId: page.skill.id, ...body });
     topic = data.topic;
     drawTask(data.taskText);
+    thinkFirst.reset(); // a new topic is a new task: the old notes do not belong to it
     closeTopicWords(); // the words were for the old topic
     return true;
   } catch (error) {
@@ -1421,6 +1422,7 @@ function showChecked(check, previous = null) {
   // Step 1 of the skill card: "read this" only while I can still write; after a check the card
   // is what I am practising.
   el("skill-step").textContent = "The skill you are practising";
+  thinkFirst.showFeedback(check); // pilot skills: the Feedback tab opens by itself
   updateCount();
 }
 
@@ -1430,6 +1432,7 @@ function showWriting() {
   feedback.textContent = "";
   el("announce").textContent = "";
   el("skill-step").textContent = "Read this before you write";
+  thinkFirst.hideFeedback();
   annotated.hidden = true;
   draft.hidden = false;
   el("check").hidden = false;
@@ -1455,6 +1458,12 @@ const waitBar = makeWaitBar(el("wait"), {
 const startWait = () => waitBar.start();
 const stopWait = () => waitBar.stop();
 
+// The Think first notes go with the writing (pilot skills only; nothing is sent when there are none).
+function thinkNotes() {
+  const notes = thinkFirst.notes();
+  return notes.some((note) => note !== "") ? { notes } : {};
+}
+
 el("check").addEventListener("click", async () => {
   const checkButton = el("check");
   const text = draft.value;
@@ -1471,7 +1480,7 @@ el("check").addEventListener("click", async () => {
   startWait();
   const previous = lastChecked;
   try {
-    const check = await api("/api/today/check", { skillId: page.skill.id, topic, text, taskId, practice: page.kind === "practice" });
+    const check = await api("/api/today/check", { skillId: page.skill.id, topic, text, taskId, practice: page.kind === "practice", ...thinkNotes() });
     stopWait();
     showMessage("");
     taskId = check.taskId;
@@ -1553,6 +1562,7 @@ async function load() {
   document.body.dataset.stage = page.stage.stage;
 
   drawSkill();
+  thinkFirst.setup(page, () => ({ skillId: page.skill.id, topic, taskId }));
   // Open on arrival, on every screen: the example and tips are part of step 1. I can still close them.
   el("skill-more").open = true;
   closeTopicWords();

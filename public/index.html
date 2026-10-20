@@ -52,6 +52,9 @@
            writing, feedback. From 1200px: my writing on the left, a sticky panel on the right with the
            feedback on top (once there is one) and the skill card under it. -->
       <div class="today-side" id="today-side">
+      <!-- Pilot skills only (a skill with a "think" field; think-first.js): the tabs The skill, Think first and, after a check, Feedback.
+           Every other skill keeps the page as it was: this stays hidden and the sections below show as before. -->
+      <div class="side-tabs" id="side-tabs" role="tablist" aria-label="Skill, Think first and feedback" hidden></div>
       <section class="skill" id="skill" aria-labelledby="skill-title">
         <!-- Step 1: a yellow band on top ("1", what to do, and which kind of skill this is). -->
         <div class="skill-band">
@@ -77,6 +80,9 @@
         </details>
         </div>
       </section>
+
+      <!-- Think first (pilot skills): short notes before I write. Built by think-first.js. -->
+      <section class="think-panel" id="think-panel" hidden></section>
 
       <!-- Not a live region: it would read the whole fix list aloud. #announce says the short version. -->
       <section class="feedback" id="verdict" aria-label="Feedback"></section>
@@ -152,6 +158,7 @@
   <script src="upgrade-tip.js"></script>
   <script src="report-wrong.js"></script>
   <script src="ask-yourself.js"></script>
+  <script src="think-first.js"></script>
   <script src="word-chips.js"></script>
   <script src="budget-banner.js"></script>
   <script src="wait-bar.js"></script>

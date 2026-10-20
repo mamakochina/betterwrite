@@ -842,3 +842,26 @@ test("a failing problem log never breaks a check", async () => {
     db.exec("ALTER TABLE usage_log_away RENAME TO usage_log");
   }
 });
+
+test("Think first notes go in the user message (not the cached system part), with one line about lost steps", () => {
+  const notes = ["people sleep less", "more mistakes at work"];
+  const message = buildTaskUserMessage("Write ONE sentence.", text, [], notes);
+  assert.ok(message.includes("<thinking_notes>\n1. people sleep less\n2. more mistakes at work\n</thinking_notes>"));
+  assert.ok(message.includes("lost a step that is in the notes"));
+  assert.ok(!buildTaskUserMessage("Write ONE sentence.", text, [], []).includes("thinking_notes"));
+  const request = buildRequest(curriculum, skill, "Task", text, [], undefined, notes);
+  assert.ok(request.messages[0].content.includes("people sleep less"));
+  assert.ok(!request.system[0].text.includes("people sleep less"), "the cached system part never holds the notes");
+});
+
+test("checkTask passes the notes on and ignores empty or non-text notes", async () => {
+  let sent = null;
+  const fake = async (request) => {
+    sent = request;
+    return fakeResponse ? fakeResponse(goodAnswer()) : null;
+  };
+  await checkTask({ curriculum, skill, topic, text, notes: ["a step", "", 5, "  another  "] }, fake);
+  assert.ok(sent.messages[0].content.includes("1. a step\n2. another\n"));
+  await checkTask({ curriculum, skill, topic, text }, fake);
+  assert.ok(!sent.messages[0].content.includes("thinking_notes"));
+});

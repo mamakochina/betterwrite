@@ -40,3 +40,44 @@ test("the helpers find moves and faults and reject unknown ids", () => {
   assert.strictEqual(isFault("jump"), true);
   assert.strictEqual(isFault("chain"), false);
 });
+
+// ---- Think first helpers (slice 3) ----
+const { skillMoves, skillFaults, linkingFor, thinkView } = require("../reasoning");
+const { loadCurriculum } = require("../curriculum");
+const { curriculum } = loadCurriculum();
+const skillOf = (id) => curriculum.skills.find((s) => s.id === id);
+
+test("skillMoves lists the moves of a skill once, in checklist order", () => {
+  assert.deepStrictEqual(skillMoves(skillOf("c1-cause-chain")), ["chain"]);
+  assert.deepStrictEqual(skillMoves(skillOf("c1-example-comment")), ["point", "picture", "so_what"]);
+  assert.deepStrictEqual(skillMoves(skillOf("c1-hedging")), []);
+});
+
+test("skillFaults gives only the faults of the skill's moves", () => {
+  assert.deepStrictEqual(skillFaults(skillOf("c1-cause-chain")).map((f) => f.id), ["jump", "repeat", "wrong_direction"]);
+  assert.deepStrictEqual(skillFaults(skillOf("c1-example-comment")).map((f) => f.id), ["vague_example", "restates_point", "topic_only"]);
+});
+
+test("linking words follow the arrow: the chain's lists in turn, the example skill's by move", () => {
+  assert.deepStrictEqual(linkingFor(["chain"], 0), ["As a result, ...", "..., which means that ..."]);
+  assert.deepStrictEqual(linkingFor(["chain"], 1), ["This, in turn, ...", "..., leading to ..."]);
+  assert.deepStrictEqual(linkingFor(["chain"], 5), ["This, in turn, ...", "..., leading to ..."]);
+  const moves = ["point", "picture", "so_what"];
+  assert.deepStrictEqual(linkingFor(moves, 0), ["For instance, ...", "A case in point is ..."]);
+  assert.deepStrictEqual(linkingFor(moves, 1), ["This suggests that ...", "..., which is how ..."]);
+  assert.deepStrictEqual(linkingFor(moves, 2), ["This suggests that ...", "..., which is how ..."]);
+  assert.deepStrictEqual(linkingFor([], 0), []);
+});
+
+test("thinkView gives the page its rows, notes, self-tests and one linking list per arrow", () => {
+  const view = thinkView(skillOf("c1-cause-chain"));
+  assert.strictEqual(view.rows.length, 4);
+  assert.strictEqual(view.rows[3].optional, true);
+  assert.strictEqual(view.modelNotes.length, 4);
+  assert.deepStrictEqual(view.tests.map((t) => t.move), ["chain"]);
+  assert.strictEqual(view.tests[0].tests.length, 3);
+  assert.strictEqual(view.linking.length, 3);
+  assert.deepStrictEqual(view.faults.map((f) => f.id), ["jump", "repeat", "wrong_direction"]);
+  assert.strictEqual(view.faults[0].name, "Jump");
+  assert.strictEqual(thinkView(skillOf("c1-hedging")), null);
+});

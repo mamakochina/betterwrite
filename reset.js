@@ -22,6 +22,7 @@ const TABLES = [
   "own_topic_words",
   "topic_ideas",
   "plan_checks", // my last "Check my plan" on Free write
+  "think_checks", // my planning notes on Today and their checks
   "placement", // no placement = it is offered again after setup
   "level_checks", // C1 level check bands (progress page)
   "profile", // no profile = the setup screen shows again

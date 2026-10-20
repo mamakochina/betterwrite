@@ -20,6 +20,7 @@
 // C1 version and the model, and the same skill comes back at once on a new topic (like
 // "Show me a C1 version").
 const { getLadder, nextTopic, fillTask, dayOf, ACCURACY_ID } = require("./ladder");
+const { thinkView } = require("./reasoning");
 
 const MAX_TRIES_PER_TASK = 5; // checks per task; also a cost guard
 
@@ -142,6 +143,9 @@ function skillCard(skill) {
     usefulLanguage: skill.usefulLanguage,
     model: { topic: skill.model.topic, text: skill.model.text, highlight: skill.model.highlight },
     checklist: skill.checklist.map((item) => ({ id: item.id, name: item.name })),
+    // Think first (pilot skills only): the rows, the model's thinking notes, the self-tests and the
+    // linking words per arrow. null for every other skill, which keeps today's page as it is.
+    think: thinkView(skill),
   };
 }
 

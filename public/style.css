@@ -5024,3 +5024,256 @@ mark.up,
 :root[data-theme="dark"] .bar .tick.free::after { background: var(--g-tint); }
 .bar .tick.free.now::after { background: #4a3d00; }
 .tick-tip-free { color: var(--g-strong); font-weight: 600; }
+
+/* ---- Today: the side panel as tabs, and Think first (pilot skills; think-first.js) ----
+   A skill with a "think" field gets three tabs in the side panel: "1 The skill" (yellow),
+   "2 Think first" (orange: the highlighter of warming up, here warming up the thinking) and, after
+   a check, "Feedback" (green when it meets C1, pink when not yet). The open tab is joined to its
+   card: the same colour, no border between. The closed tabs are quiet. From 1200px the panel is
+   on the right, beside my writing. Under 1200px the tabs sit above the writing card, folded at
+   first, so the tabs and the top of the writing box fit on a phone screen. Every other skill
+   keeps the page as it was (the tabs stay hidden and the old rules apply). */
+#today-side.tabs-on { --tc: var(--o-hl); --tb: var(--o-tint); }
+#today-side.tabs-on[data-tab="skill"] { --tc: var(--y-hl); --tb: var(--y-tint); }
+#today-side.tabs-on[data-tab="feedback"][data-fb="met"] { --tc: var(--g-hl); --tb: var(--g-tint); }
+#today-side.tabs-on[data-tab="feedback"][data-fb="notyet"] { --tc: var(--p-hl); --tb: var(--p-tint); }
+
+.side-tabs { display: flex; gap: 6px; order: 0; position: relative; z-index: 1; }
+.side-tabs[hidden] { display: none; }
+.stab {
+  --c: var(--y-hl); --t: var(--y-tint);
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 64px;
+  padding: 8px 12px;
+  text-align: left;
+  border: 2px solid var(--rule);
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  background: transparent;
+  color: var(--pencil);
+  box-shadow: none;
+  font: 600 15px/1.25 var(--ui);
+  cursor: pointer;
+}
+.stab-think { --c: var(--o-hl); --t: var(--o-tint); }
+#today-side[data-fb="met"] .stab-feedback { --c: var(--g-hl); --t: var(--g-tint); }
+#today-side[data-fb="notyet"] .stab-feedback { --c: var(--p-hl); --t: var(--p-tint); }
+.stab:hover { background: var(--t); color: var(--ink); }
+.stab-top { display: flex; align-items: center; gap: 8px; font: 700 16px/1.2 var(--display); }
+.stab-badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font: 700 14px/1 var(--ui);
+  background: color-mix(in srgb, var(--c) 55%, var(--sheet));
+  color: #3a2a00;
+}
+.stab-think .stab-badge { color: #3b1d00; }
+.stab-status { padding-left: 34px; font: 600 13px/1.3 var(--ui); color: var(--pencil); }
+.stab-feedback .stab-status { padding-left: 0; }
+.stab-status.ok { color: var(--g-strong); font-weight: 700; }
+.stab-status.bad { color: var(--p-strong); font-weight: 700; }
+/* The open tab: its card colour, joined to the card below. */
+.stab[aria-selected="true"] {
+  background: var(--t);
+  border-color: var(--c);
+  border-bottom-color: var(--t);
+  margin-bottom: -2px;
+  padding-bottom: 10px;
+  color: var(--ink);
+}
+.stab[aria-selected="true"] .stab-badge { background: #3a2a00; color: var(--y-hl); }
+.stab-think[aria-selected="true"] .stab-badge { background: #3b1d00; color: var(--o-hl); }
+.stab:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
+/* Nothing open (a phone, folded): the tabs are two quiet buttons. */
+#today-side[data-tab="none"] .stab { border-radius: var(--r-btn); }
+
+/* The three panels share the card look of the open tab. */
+#today-side.tabs-on > #skill,
+#today-side.tabs-on > #think-panel,
+#today-side.tabs-on > #verdict {
+  order: 1;
+  margin: 0;
+  padding: var(--s-4);
+  overflow: visible;
+  background: var(--tb);
+  border: 2px solid var(--tc);
+  border-radius: 0 0 var(--r-card) var(--r-card);
+}
+#today-side.tabs-on > #verdict:empty { display: none; }
+#today-side.tabs-on[data-tab="skill"] > #skill { border-top-right-radius: var(--r-card); }
+#today-side.tabs-on[data-tab="think"] > #think-panel { border-top-left-radius: var(--r-card); }
+#today-side.tabs-on[data-tab="think"][data-tabs="3"] > #think-panel { border-top-right-radius: var(--r-card); }
+#today-side.tabs-on[data-tab="feedback"] > #verdict { border-top-left-radius: var(--r-card); }
+/* The skill card inside its tab: the tab already says "1 The skill", so no band, and the
+   example and tips are always open. */
+#today-side.tabs-on > #skill .skill-band { display: none; }
+#today-side.tabs-on > #skill .skill-body { padding: 0; }
+#today-side.tabs-on > #skill details.more > summary { display: none; }
+#today-side.tabs-on > #skill details.more { margin-top: var(--s-3); }
+#today-side.tabs-on > #skill details.more .more-body { padding-top: 0; }
+.model-thinking { margin-top: var(--s-3); }
+.model-notes { margin: 6px 0 0; padding: 10px 12px; list-style: none; background: var(--sheet); border: 1px dashed var(--y-hl); border-radius: var(--r-chip); font-size: 14px; line-height: 1.5; }
+.model-notes li + li { margin-top: 4px; }
+/* The writing card says "Your task" only: no step number on it. */
+body.think-pilot #task-meta::before { display: none; }
+@media (min-width: 1200px) {
+  #today-side.tabs-on { gap: 0; }
+  #today-side.tabs-on > .side-tabs { position: sticky; top: 0; background: var(--paper); padding-top: 2px; z-index: 2; }
+  #today-side.tabs-on > #verdict { order: 1; }
+}
+@media (max-width: 1199px) {
+  #today-side.tabs-on > .side-tabs { order: 0; }
+}
+
+/* ---- The Think first card ---- */
+.think-panel .t-row { display: grid; grid-template-columns: 52px 1fr; gap: 4px 12px; align-items: center; }
+.think-panel .t-row label { font: 700 14px/1.2 var(--ui); color: var(--o-strong); }
+.think-panel .t-row input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-btn);
+  background: var(--sheet);
+  color: var(--ink);
+  font: 500 16px/1.3 var(--ui);
+}
+.think-panel .t-row input::placeholder { color: var(--pencil); opacity: 0.8; }
+.think-panel .t-row input:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 1px; }
+.think-panel .t-row.ok input { border-color: var(--g-strong); }
+.think-panel .t-row.flag input { border-color: var(--p-strong); background: var(--p-tint); }
+.think-panel .t-reason { margin: 2px 0 6px 64px; font-size: 14px; color: var(--p-strong); }
+.think-panel .t-arrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin: 0 0 0 64px;
+  min-height: 26px;
+  font-size: 14px;
+  color: var(--pencil);
+}
+.think-panel .t-a { font: 700 16px/1 var(--ui); color: var(--o-strong); }
+.think-panel .t-tag { padding: 1px 8px; border-radius: var(--r-tag); font: 700 13px/1.5 var(--ui); }
+.think-panel .t-tag:empty { display: none; }
+.think-panel .t-tag.ok { background: var(--g-tint); color: var(--g-strong); }
+.think-panel .t-tag.bad { background: var(--p-tint); color: var(--p-strong); }
+.think-panel .t-quote { color: var(--ink); }
+.think-panel .t-ask { flex-basis: 100%; }
+.think-panel .t-ask:empty { display: none; }
+.think-panel .t-ask .ask { margin: 2px 0 6px; }
+.think-panel .t-add {
+  display: inline-block;
+  margin: 0 0 0 64px;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--o-strong);
+  font: 600 14px/1 var(--ui);
+  cursor: pointer;
+}
+.think-panel .t-add:hover { text-decoration: underline; text-underline-offset: 3px; }
+.think-panel .t-tests { margin-top: var(--s-2); }
+.think-panel .t-tests > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font: 600 14px/1.2 var(--ui);
+  color: var(--pencil);
+}
+.think-panel .t-tests > summary::-webkit-details-marker { display: none; }
+.think-panel .t-tests > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.think-panel .t-tests[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
+.think-panel .tests-list { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+.think-panel .tests-list li b { color: var(--o-strong); }
+.think-panel .t-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: var(--s-2); }
+.think-panel .btn-think {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-btn);
+  background: #3b1d00;
+  color: #ffe2c6;
+  box-shadow: none;
+  font: 700 16px/1 var(--ui);
+  cursor: pointer;
+}
+.think-panel .btn-think:disabled { opacity: 0.7; cursor: default; }
+:root[data-theme="dark"] .think-panel .btn-think { background: var(--o-hl); color: #2a1300; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .think-panel .btn-think { background: var(--o-hl); color: #2a1300; } }
+.think-panel .t-skip {
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--pencil);
+  font: 500 14px/1 var(--ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.think-panel .t-wait, .think-panel .t-error { margin: 8px 0 0; font-size: 14px; }
+.think-panel .t-wait { color: var(--o-strong); }
+.think-panel .t-wait:empty, .think-panel .t-error:empty { display: none; }
+.think-panel .t-error { color: var(--p-strong); }
+.think-panel .t-skipped p { margin: 0 0 8px; }
+
+/* The plan, once the thinking is ready: every step, with the linking words on the arrows. */
+.think-panel .plan-head { display: flex; align-items: center; gap: 10px; margin-bottom: var(--s-2); }
+.think-panel .plan-title { font: 700 16px/1.2 var(--display); }
+.think-panel .plan-ok { font: 700 13px/1 var(--ui); color: var(--g-strong); }
+.think-panel .t-edit {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--o-strong);
+  font: 700 14px/1 var(--ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.think-panel .plan-list { margin: 0; padding: 0; list-style: none; }
+.think-panel .p-step { display: block; padding: 8px 12px; background: var(--sheet); border: 1.5px solid var(--g-hl); border-radius: var(--r-chip); font: 600 15px/1.35 var(--ui); }
+.think-panel .p-arrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 30px; padding-left: 10px; }
+.think-panel .lw { padding: 2px 8px; background: var(--v-tint); color: var(--v-strong); border-radius: var(--r-tag); font: 600 13px/1.4 var(--ui); }
+
+@media (max-width: 1199px) {
+  .stab { min-height: 56px; padding: 6px 10px; border-radius: var(--r-btn); }
+  .stab[aria-selected="true"] { border-radius: var(--r-btn) var(--r-btn) 0 0; }
+  .stab-top { font-size: 15px; }
+  .stab-status { padding-left: 34px; font-size: 12px; }
+  .stab-feedback .stab-status { padding-left: 0; }
+}
+@media (max-width: 560px) {
+  .think-panel .t-row { grid-template-columns: 1fr; gap: 2px; }
+  .think-panel .t-row label { font-size: 13px; }
+  .think-panel .t-reason, .think-panel .t-arrow, .think-panel .t-add { margin-left: 8px; }
+  .think-panel .btn-think { width: 100%; }
+  .stab-top { font-size: 14px; gap: 6px; }
+  .stab-status { padding-left: 32px; }
+}
