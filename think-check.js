@@ -16,6 +16,7 @@
 // "<skillId>|<topic>"; once the task has an id (after a check) the notes are also kept under it.
 // "askModel" is the small-model function from hint-ai.js (it logs the cost). Tests pass a fake one.
 const db = require("./db");
+const { THINK_MODEL } = require("./config");
 const { AnalysisError } = require("./analyze");
 const { getProfile } = require("./profile");
 const { logUsage } = require("./usage-log");
@@ -205,7 +206,7 @@ async function checkThinking(input, askModel, userId = currentUserId()) {
   if (filled.length < 2) throw new AnalysisError("Write at least two steps first, then check your thinking.", 400);
   const level = input.level || getProfile(userId);
 
-  const request = { system: thinkSystem(skill, level), user: thinkUserMessage(topic || "", filled), schema: thinkSchema(skill), purpose: "think_check" };
+  const request = { system: thinkSystem(skill, level), user: thinkUserMessage(topic || "", filled), schema: thinkSchema(skill), purpose: "think_check", model: THINK_MODEL };
   const answer = await askModel(request, userId);
   const { rows, arrows, ready, toFix, problems, tidied } = checkThinkAnswer(answer, skill, filled, level);
   if (problems.length > 0) {
