@@ -146,7 +146,7 @@ test("the schema asks for on topic, fixes, examples, titles and the C1 version",
   const schema = buildTaskSchema(skill);
   assert.ok(schema.required.includes("on_topic"));
   assert.ok(schema.required.includes("c1_version"));
-  assert.deepStrictEqual(schema.properties.verdicts.items.required.slice(-3), ["how_to_fix", "example", "questions"]);
+  assert.deepStrictEqual(schema.properties.verdicts.items.required.slice(-4), ["how_to_fix", "example", "fault", "questions"]);
   assert.ok(schema.properties.other_issues.items.required.includes("title"));
   assert.deepStrictEqual(schema.properties.c1_version.properties.changes.items.required, ["from", "to", "why"]);
 });

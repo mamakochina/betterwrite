@@ -5,5 +5,10 @@
     "comment"
   ],
   "why": "The example is about NBA players, but the comment only says the first point again ('failures can be a tool'): it never says why a failure becomes a tool. The check should also give simple questions about the comment.",
-  "text": "Admittedly, learning from failures is the best way to build resilience, but failures need careful analysis afterwards. A case in point is, while NBA players rewatched their match, they noticed that one player was not in the right place. This illustrates how failures can be a tool to be better."
+  "text": "Admittedly, learning from failures is the best way to build resilience, but failures need careful analysis afterwards. A case in point is, while NBA players rewatched their match, they noticed that one player was not in the right place. This illustrates how failures can be a tool to be better.",
+  "faults": {
+    "comment": [
+      "restates_point"
+    ]
+  }
 }

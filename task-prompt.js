@@ -9,6 +9,7 @@ const { TAG_RULES, PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("./pattern
 const { ACCURACY_ID } = require("./ladder");
 const { languageRules } = require("./reader-level");
 const { questionRule } = require("./think-questions");
+const { FAULTS, faultsForItem } = require("./reasoning");
 
 const MAX_OTHER_ISSUES = 2; // feedback is about the skill first, plus at most this many other issues
 const MAX_C1_CHANGES = 4; // the C1 version explains at most this many changes
@@ -57,6 +58,7 @@ Some checklist items are about an IDEA (what the writing says: a point, an examp
 The questions of an idea item lead the learner to the missing thought without giving it. They must be SIMPLE:
 ${questionRule({ thing: "item", goal: 'if the learner writes their answers into the text, the item becomes "met"' })}
 - Ask 2 or 3 questions. Do not use words from your c1_version in a question.
+- For a chain item or a comment item, the questions aim INSIDE the learner's own steps, between two things they wrote ("What happens between X and Y?" in their own words). Never start a new chain, and never ask about alternatives, other options or other causes.
 
 # Return
 - verdicts: one entry for EVERY checklist item below, plus one for the accuracy line (id "${ACCURACY_ID}"). For each:
@@ -66,6 +68,7 @@ ${questionRule({ thing: "item", goal: 'if the learner writes their answers into 
   - reason: ONE sentence of at most 20 words. For "met", what the quoted words do that meets the item. For "not_yet", the exact problem in the quoted words.
   - how_to_fix: for "not_yet", ONE sentence: the exact action on the exact words. You may name the rule, the kind of word that is needed and where it goes, but do not write the corrected words: the learner does that. For "met", an empty string.
   - example: for "not_yet", ONE short sentence on a completely different topic that does this item right and shows the SAME fix: the same rule, the same kind of word (for 'a ban of', an example with 'ban on'; for a missing contrast word, an example with a contrast word). A sentence that is only correct but shows nothing about this problem is useless. It may share the one key word of the rule with the writing (like 'ban'), but no other noun, verb, adjective or adverb. For "met", an empty string.
+  - fault: for a "not_yet" IDEA item whose <skill> line names thinking faults, the ONE fault that fits best (the id from "Thinking faults" for that item). For every other item: an empty string.
   - questions: for a "not_yet" IDEA item (see "Idea items" and the <skill> block), 2 or 3 questions by "The question rule" below. For a "met" item and for a language item: an empty list.
 - on_topic: does the writing clearly address the topic in the task?
   - verdict: "met" if the writing is clearly about the task's topic. "not_yet" if it is about something else, or only touches the topic in passing. A good sentence on the wrong topic is "not_yet".
@@ -109,6 +112,15 @@ ${correctUseList}
 6. A sentence with a mistake of a pattern is never a correct use of that same pattern.
 7. Be honest. "met" means a C1 examiner would accept it. Do not pass weak writing to be kind, and do not fail good writing for being simple if it does exactly what the item asks.`;
 
+// "Thinking faults" for the skill block: for each idea item, the faults its thinking move can show
+// (an idea item without a move may use any fault). Nothing for a skill with no idea items.
+function faultLines(skill) {
+  const lines = skill.checklist
+    .filter((item) => item.kind === "idea")
+    .map((item) => "- " + item.id + ": " + faultsForItem(item).map((f) => f.id + " (" + f.name + ")").join(", "));
+  return lines.length > 0 ? "\nThinking faults (for a not_yet idea item, pick the one that fits):\n" + lines.join("\n") : "";
+}
+
 // The system prompt for one skill. Same skill and level = same text, so the provider can cache it.
 // stage is the skill's stage from the curriculum ({ name, shape, words }). level is my target
 // level (or my profile): it sets the English the feedback is written in (reader-level.js),
@@ -127,6 +139,7 @@ function buildTaskSystemPrompt(curriculum, skill, stage, level) {
     "\nThe learner was asked to write " + stage.shape + "." +
     "\nChecklist:\n" + checklist +
     "\nIdea items (the others are language): " + ideaLine +
+    faultLines(skill) +
     "\n</skill>" +
     "\n\n" + languageRules(level)
   );
@@ -167,9 +180,10 @@ function buildTaskSchema(skill) {
             reason: { type: "string" },
             how_to_fix: { type: "string" },
             example: { type: "string" },
+            fault: { type: "string", enum: ["", ...FAULTS.map((f) => f.id)] },
             questions: { type: "array", items: { type: "string" } },
           },
-          required: ["id", "verdict", "evidence", "reason", "how_to_fix", "example", "questions"],
+          required: ["id", "verdict", "evidence", "reason", "how_to_fix", "example", "fault", "questions"],
           additionalProperties: false,
         },
       },

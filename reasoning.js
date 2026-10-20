@@ -72,6 +72,12 @@ function skillFaults(skill) {
   return FAULTS.filter((fault) => moves.includes(fault.move));
 }
 
+// The faults a checklist item may show: those of its `move`; an idea item without a move may show
+// any fault.
+function faultsForItem(item) {
+  return item.move ? FAULTS.filter((fault) => fault.move === item.move) : FAULTS;
+}
+
 // The linking words for arrow number `index` (0 = between the first two steps). One move with
 // several lists (chain): its lists in turn. Several moves with lists (picture, so_what): the arrow
 // uses the next move's list, and the last move's list for any later arrow.
@@ -101,4 +107,4 @@ function thinkView(skill) {
   };
 }
 
-module.exports = { MOVES, FAULTS, LINKING, moveById, faultById, isMove, isFault, skillMoves, skillFaults, linkingFor, thinkView };
+module.exports = { MOVES, FAULTS, LINKING, moveById, faultById, isMove, isFault, skillMoves, skillFaults, faultsForItem, linkingFor, thinkView };

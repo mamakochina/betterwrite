@@ -1,0 +1,14 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "learning from failure",
+  "expect": [
+    "specific-example"
+  ],
+  "faults": {
+    "specific-example": [
+      "vague_example"
+    ]
+  },
+  "why": "The example is general ('some people'): no one, no place, no moment you could film.",
+  "text": "Learning from failure builds resilience. For instance, some people fail at something and then they try again. This shows how failure can help people to grow stronger because they do not give up."
+}

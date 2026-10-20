@@ -29,6 +29,7 @@ const { getTaskHint, firstRung } = require("./task-hint");
 const { getRewriteFeedback } = require("./task-rewrite");
 const { getProfile } = require("./profile"); // my target level sets the English of hints and feedback
 const { saveTaskEvents, getEvents } = require("./ledger-store");
+const { saveTaskFaults } = require("./reasoning-store");
 const { pickGrammarFix } = require("./grammar-fix");
 const { LESSONS } = require("./practice");
 const { checkDailyLimit } = require("./cost-guard");
@@ -205,6 +206,11 @@ async function check(body, curriculum, ai, content) {
   } catch (error) {
     // The check worked and the try is saved, so still show it even if the ledger failed.
     console.error("Could not save ledger events for the task:", error);
+  }
+  try {
+    saveTaskFaults(currentUserId(), taskId, skill, checked.result);
+  } catch (error) {
+    console.error("Could not save the thinking faults for the task:", error);
   }
   try {
     saveFoundPhrases(taskId, found, checked.result);

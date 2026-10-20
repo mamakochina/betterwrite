@@ -1,0 +1,14 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "people sleeping less",
+  "expect": [
+    "logical"
+  ],
+  "faults": {
+    "logical": [
+      "jump"
+    ]
+  },
+  "why": "Two steps and then a leap: tired workers make mistakes, then companies cut jobs, with nothing in between about what the mistakes cost. The real AI put the jump on the logical-chain item.",
+  "text": "When people sleep less, they feel tired and make more mistakes at work. As a result, many companies cut jobs, which in turn makes it harder for families to pay their bills."
+}

@@ -15,6 +15,7 @@ const { ACCURACY_ID, isIdeaItem } = require("./ladder");
 const { plainWords } = require("./plain-words");
 const { MAX_OTHER_ISSUES, MAX_C1_CHANGES, MAX_CORRECT_WORDS, PHRASE_USES } = require("./task-prompt");
 const { tidyQuestionList, leakRuns } = require("./think-questions");
+const { faultsForItem } = require("./reasoning");
 
 const MAX_UPGRADE_WORDS = 4; // the C1 word of a word upgrade is a word or a short phrase, never a sentence
 // A "not yet" quote of at most this many words points at one slip, so an other issue on the
@@ -230,6 +231,7 @@ function tidyTaskCheck(result, text, bankPhrases = [], level, skill) {
   }
 
   tidyQuestions(result, text, skill, notes);
+  tidyFaults(result, skill, notes);
   plainTexts(result, text, notes, level);
   result.phrase_uses = tidyPhraseUses(result.phrase_uses, bankPhrases, notes);
   result.word_upgrade = tidyWordUpgrade(result.word_upgrade, text, notes);
@@ -269,6 +271,20 @@ function tidyQuestions(result, text, skill, notes) {
       return;
     }
     v.questions = tidyQuestionList(asked, { label, notes, leak });
+  });
+}
+
+// The fault tag of every verdict. Only a "not yet" idea item keeps one, and only a fault its thinking
+// move can show (an idea item without a move may show any fault). Anything else becomes "" quietly.
+function tidyFaults(result, skill, notes) {
+  result.verdicts.forEach((v, i) => {
+    const fault = typeof v.fault === "string" ? v.fault : "";
+    if (fault === "") return;
+    v.fault = "";
+    const item = skill && skill.checklist.find((c) => c.id === v.id);
+    const fine = v.verdict === "not_yet" && item && isIdeaItem(skill, v.id) && faultsForItem(item).some((f) => f.id === fault);
+    if (fine) v.fault = fault;
+    else notes.push("verdicts[" + i + "].fault: dropped " + JSON.stringify(fault));
   });
 }
 

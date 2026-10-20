@@ -13,6 +13,8 @@
 // c1MaxChanges (optional): the most changes the C1 version should make (for strong answers).
 // phrases (optional): word bank phrases to send with the text, and how each should be judged:
 // { "in many cases": "correct" } ("correct", "wrong" or "not_used").
+// faults (optional): the thinking fault the check should give a not-yet idea item, as { "item id": "fault" }
+// or { "item id": ["fault", "other fault"] } when several fit (see FAULTS in reasoning.js).
 // tags (optional): how mistakes should be tagged, see tag-check.js, for example
 // [{ "words": "bussiness", "oneOf": ["spelling"] }, { "words": "apply a ban", "not": ["other"] }].
 const fs = require("node:fs");
@@ -36,7 +38,7 @@ function notYetIds(result) {
 }
 
 // Compares the check with what the answer should get. Returns "OK" or "MISMATCH: why".
-function compare(answer, passed, notYet, c1, phraseUses, mistakes) {
+function compare(answer, passed, notYet, c1, phraseUses, mistakes, verdicts = []) {
   const { expect } = answer;
   if (expect === "pass" && !passed) return "MISMATCH: should pass";
   if (expect !== "pass" && passed) return "MISMATCH: should be not yet";
@@ -54,6 +56,11 @@ function compare(answer, passed, notYet, c1, phraseUses, mistakes) {
     const judged = phraseUses.find((u) => u.phrase === phrase);
     if (!judged || judged.use !== expected) return "MISMATCH: \"" + phrase + "\" should be " + expected + ", got " + (judged ? judged.use : "nothing");
   }
+  for (const [itemId, expected] of Object.entries(answer.faults || {})) {
+    const judged = verdicts.find((v) => v.id === itemId);
+    const allowed = [].concat(expected);
+    if (!judged || !allowed.includes(judged.fault)) return "MISMATCH: fault of \"" + itemId + "\" should be " + allowed.join(" or ") + ", got " + (judged && judged.fault ? judged.fault : "none");
+  }
   const tagProblem = checkTags(answer.tags, mistakes);
   if (tagProblem) return "MISMATCH: tag: " + tagProblem;
   return "OK";
@@ -70,7 +77,7 @@ function upgradeLine(result) {
 function questionLines(skill, result) {
   return result.verdicts
     .filter((v) => v.verdict === "not_yet" && isIdeaItem(skill, v.id))
-    .map((v) => "  questions for " + v.id + ": " + (v.questions.length > 0 ? v.questions.map((q) => '"' + q + '"').join(" ") : "none"));
+    .map((v) => "  " + v.id + " fault: " + (v.fault || "none") + "\n  questions for " + v.id + ": " + (v.questions.length > 0 ? v.questions.map((q) => '"' + q + '"').join(" ") : "none"));
 }
 
 // "C1 version: 2 changes", or why there is none (dropped as broken).
@@ -120,7 +127,7 @@ async function main() {
 
       const notYet = notYetIds(outcome.result);
       const c1 = outcome.result.c1_version;
-      const verdict = compare(answer, outcome.passed, notYet, c1, outcome.result.phrase_uses, outcome.result.mistakes);
+      const verdict = compare(answer, outcome.passed, notYet, c1, outcome.result.phrase_uses, outcome.result.mistakes, outcome.result.verdicts);
       if (verdict !== "OK") mismatches++;
       const got = outcome.passed ? "pass" : "not yet (" + notYet.join(", ") + ")";
       const expected = answer.expect === "pass" ? "pass" : "not yet (" + answer.expect.join(", ") + ")";

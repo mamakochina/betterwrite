@@ -342,4 +342,21 @@ db.exec(`
   )
 `);
 
+// The reasoning ledger (reasoning-ledger.js): one row per thinking fault the task check found in a not-yet
+// idea item. One session per task: the same fault on the same item of the same task is saved once.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS reasoning_events (
+    id      INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(user_id),
+    source  TEXT NOT NULL,
+    skill_id TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    move    TEXT NOT NULL,
+    fault   TEXT NOT NULL,
+    quote   TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    date    TEXT NOT NULL
+  )
+`);
+
 module.exports = db;
