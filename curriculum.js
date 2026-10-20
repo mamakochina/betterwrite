@@ -20,6 +20,10 @@ const MAX_CHECKLIST_ITEMS = 5;
 // can get thinking questions and thinking hints, because only an idea can be missing a thought.
 const ITEM_KINDS = ["idea", "language"];
 
+// Model texts are as short as the stage allows and precise: at most this many words per stage
+// (stage limits in the file are 8-50, 25-90, 80-130, 150-220 and 220-300 words).
+const MODEL_WORD_CAPS = { 1: 25, 2: 45, 3: 90, 4: 155, 5: 235 };
+
 // The thinking moves an idea item can train (reasoning.js). Optional for now; if present it must be known.
 const { isMove } = require("./reasoning");
 const WORDS_PER_TOPIC = 6;
@@ -143,6 +147,8 @@ function checkCurriculum(curriculum) {
         const count = countWords(skill.model.text);
         const [min, max] = stage.words;
         if (count < min || count > max) problems.push(`${label}: the model has ${count} words, stage ${stage.stage} needs ${min}-${max}`);
+        const cap = MODEL_WORD_CAPS[stage.stage];
+        if (cap && count > cap) problems.push(`${label}: the model has ${count} words, but model texts are as short as the stage allows (stage ${stage.stage}: at most ${cap})`);
       }
       // Highlight: the model's key words, marked on the skill card. Each is copied exactly from the text.
       const highlight = skill.model.highlight;

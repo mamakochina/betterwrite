@@ -423,3 +423,17 @@ test("model thinking without think rows is rejected", () => {
   delete skillOf(c, "c1-cause-chain").think;
   assertProblem(checkCurriculum(c), 'no "think" rows');
 });
+
+test("model texts are as short as the stage allows: a word cap per stage", () => {
+  const caps = { 1: 25, 2: 45, 3: 90, 4: 155, 5: 235 };
+  for (const skill of REAL.curriculum.skills) {
+    const words = skill.model.text.trim().split(/s+/).length;
+    assert.ok(words <= caps[skill.stage], skill.id + " has " + words + " words, cap " + caps[skill.stage]);
+  }
+  // The loader enforces it: a stage 2 model of 46 words is a problem even though stage 2 allows 90.
+  const c = curriculumCopy();
+  const skill = skillOf(c, "c1-contrast-linkers");
+  skill.model.text = Array(46).fill("word").join(" ").replace(/^word/, "That");
+  skill.model.highlight = ["That"];
+  assertProblem(checkCurriculum(c), "as short as the stage allows (stage 2: at most 45)");
+});
