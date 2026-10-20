@@ -380,3 +380,43 @@ test("upgrade words: weak words are lower case and never the C1 word", () => {
   assertProblem(problems, "weak words should be lower case");
   assertProblem(problems, "the C1 word is also a weak word");
 });
+
+// ---- Thinking moves and Think first frames (reasoning.js) ----
+const skillOf = (curriculum, id) => curriculum.skills.find((s) => s.id === id);
+
+test("the pilot skills have a move on every idea item, think rows and model notes", () => {
+  for (const id of ["c1-cause-chain", "c1-example-comment"]) {
+    const skill = skillOf(REAL.curriculum, id);
+    for (const item of skill.checklist.filter((i) => i.kind === "idea")) assert.ok(item.move, `${id}/${item.id} has a move`);
+    assert.ok(skill.think.rows.length >= 3);
+  }
+  assert.deepStrictEqual(skillOf(REAL.curriculum, "c1-example-comment").checklist.filter((i) => i.move).map((i) => i.move), ["point", "picture", "so_what"]);
+  assert.deepStrictEqual(checkCurriculum(REAL.curriculum), []);
+});
+
+test("an unknown move is rejected", () => {
+  const c = curriculumCopy();
+  skillOf(c, "c1-cause-chain").checklist[0].move = "magic";
+  assertProblem(checkCurriculum(c), 'is not a thinking move');
+});
+
+test("a think row without a label or ask is rejected", () => {
+  const c = curriculumCopy();
+  delete skillOf(c, "c1-cause-chain").think.rows[1].ask;
+  assertProblem(checkCurriculum(c), '"ask" is missing');
+});
+
+test("the model needs one thinking note for every row that is not optional", () => {
+  const c = curriculumCopy();
+  skillOf(c, "c1-cause-chain").model.thinking.pop();
+  assertProblem(checkCurriculum(c), "should have 3 notes");
+  const d = curriculumCopy();
+  delete skillOf(d, "c1-example-comment").model.thinking;
+  assertProblem(checkCurriculum(d), "should have 4 notes");
+});
+
+test("model thinking without think rows is rejected", () => {
+  const c = curriculumCopy();
+  delete skillOf(c, "c1-cause-chain").think;
+  assertProblem(checkCurriculum(c), 'no "think" rows');
+});

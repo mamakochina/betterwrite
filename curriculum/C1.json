@@ -470,6 +470,7 @@
           "id": "chain",
           "name": "Show at least two steps",
           "kind": "idea",
+          "move": "chain",
           "text": "The sentences show at least two linked steps (A leads to B, and B leads to C). Each step is a new result, not the same idea in other words ('prices rose, so things became more expensive' is one step, not two)."
         },
         {
@@ -482,13 +483,23 @@
           "id": "logical",
           "name": "Each step leads to the next",
           "kind": "idea",
-          "text": "Each step follows logically from the one before."
+          "move": "chain",
+          "text": "Each step follows logically from the one before: A really makes B more likely, and nothing important is skipped between two steps. Each step must be something that really happens in life, said in plain words; an invented study, figure, place or date presented as fact is not needed and must not be rewarded."
         }
       ],
       "model": {
         "topic": "Cheap flights",
-        "text": "Budget airlines have made weekend trips abroad affordable for millions of people. As a result, popular old towns now receive far more visitors than they were built for, which in turn pushes up rents and drives local residents out.",
-        "highlight": ["As a result", "which in turn"]
+        "text": "Budget airlines have made weekend trips abroad affordable for millions of people. As a result, popular old towns now receive far more visitors than they were built for, so many owners turn flats into holiday rentals, which in turn pushes up rents and drives local residents out.",
+        "highlight": ["As a result", "which in turn"],
+        "thinking": ["Start: cheap flights -> more weekend visitors", "Then: more visitors -> owners earn more from holiday rentals than from long-term tenants (how exactly? a flat rented to tourists earns more per night)", "Then: fewer flats for residents -> rents go up -> residents leave"]
+      },
+      "think": {
+        "rows": [
+          { "id": "start", "label": "Start", "ask": "What changes first?" },
+          { "id": "then1", "label": "Then", "ask": "What does that cause?" },
+          { "id": "then2", "label": "Then", "ask": "And what does that cause next?" },
+          { "id": "then3", "label": "Then (if you need it)", "ask": "Is there one more result?", "optional": true }
+        ]
       },
       "task": "Write 2-3 sentences explaining a chain of causes and effects about {topic}.",
       "topics": [
@@ -509,7 +520,7 @@
       "stage": 2,
       "title": "Give an example, then comment on it",
       "canDo": "I can support a point with a specific example and say why the example matters.",
-      "tip": "An example on its own is not enough. After it, say what the example shows for your point, and then why: a good comment often has 'because' in it. A comment that only says your first sentence again in other words adds nothing. Choose an example a reader can picture (a place, a group, a moment, a number), not 'many things'.",
+      "tip": "An example on its own is not enough. After it, say what the example shows for your point, and then why: a good comment often has 'because' in it. A comment that only says your first sentence again in other words adds nothing. Choose an example a reader can picture (a typical person, place or moment), not 'many things'. Keep it honest: a typical case is fine, an invented study or number is not.",
       "whenToUse": "Every time you make a point that a reader might doubt. The order is always the same: your point, an example, then what it shows and why.",
       "usefulLanguage": [
         "For instance, ...",
@@ -524,25 +535,37 @@
           "id": "point",
           "name": "Make a clear point first",
           "kind": "idea",
+          "move": "point",
           "text": "The first sentence makes a clear point."
         },
         {
           "id": "specific-example",
           "name": "Give a specific example",
           "kind": "idea",
-          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where, when or how much (a named group, place, moment or figure). A general one ('many things', 'some people had a problem') is not_yet. Questions for this item ask who, what exactly, where, when or how much."
+          "move": "picture",
+          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where, when or how much (a real case, a clearly typical case such as 'a cook at the end of a late shift', or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A general one ('many things', 'some people had a problem') is not_yet. Questions for this item ask who, what exactly, where, when or how much."
         },
         {
           "id": "comment",
           "name": "Say what it proves, and why",
           "kind": "idea",
+          "move": "so_what",
           "text": "A sentence after the example says what the example proves for the first point AND why or how (a reason the reader did not have before, often with 'because' or 'once'). A sentence that only repeats the first point in other words ('This shows that failures can help') is not_yet. Questions for this item ask what the example proves for the point and why, never for more detail about the example."
         }
       ],
       "model": {
         "topic": "Public libraries",
         "text": "Public libraries have quietly become much more than places to borrow books. In many towns, for example, they now run free coding clubs and help older residents fill in online forms. This shows how a library can fill gaps that no other public service covers, because it is one of the few places where anyone can walk in and ask for help for free.",
-        "highlight": ["for example", "This shows how", "because"]
+        "highlight": ["for example", "This shows how", "because"],
+        "thinking": ["Your point: libraries do much more than lend books", "Your example: a town library runs coding clubs and helps older people with online forms (who? older residents; what exactly? filling in forms)", "What it shows: it helps people other services miss (how exactly? it is a free place where anyone can walk in and ask)", "Link back: so a library fills gaps, not just shelves"]
+      },
+      "think": {
+        "rows": [
+          { "id": "point", "label": "Your point", "ask": "What do you want the reader to believe?" },
+          { "id": "example", "label": "Your example", "ask": "Who, where, when, what exactly happened?" },
+          { "id": "shows", "label": "What it shows", "ask": "How exactly does this prove your point?" },
+          { "id": "link", "label": "Link back", "ask": "Which part of your point does it prove?" }
+        ]
       },
       "task": "Write 2-3 sentences about {topic}: make a point, give a specific example, then comment on it.",
       "topics": [
@@ -643,7 +666,7 @@
           "id": "development",
           "name": "Support it with details",
           "kind": "idea",
-          "text": "The point is developed with at least two supporting details, reasons or examples. Each detail adds something new (a reason, a person, a place or a number); a detail that repeats the point, or a general one ('it is good', 'many people'), does not count."
+          "text": "The point is developed with at least two supporting details, reasons or examples. Each detail adds something new (a reason, a typical person or case, or a well-known fact; an invented study, figure or date presented as fact is not needed and must not be rewarded); a detail that repeats the point, or a general one ('it is good', 'many people'), does not count."
         }
       ],
       "model": {
@@ -697,7 +720,7 @@
           "id": "rebuttal",
           "name": "Answer it clearly",
           "kind": "idea",
-          "text": "The writer answers it with a specific reason or example, and their own position is clear by the end. An answer that only says the other side is wrong, with no reason, or one with a general example, is not_yet."
+          "text": "The writer answers it with a specific reason or example (a real or clearly typical case is enough; an invented study, figure, place or date presented as fact is not needed and must not be rewarded), and their own position is clear by the end. An answer that only says the other side is wrong, with no reason, or one with a general example, is not_yet."
         }
       ],
       "model": {
@@ -805,7 +828,7 @@
           "id": "two-reasons",
           "name": "Give two reasons with support",
           "kind": "idea",
-          "text": "There are two distinct reasons, each supported with an example, explanation or evidence. A second reason that only repeats the first in other words is not_yet. Support is concrete (a named group, place, product or number) or explains how and why; 'this is good for everyone' is not support."
+          "text": "There are two distinct reasons, each supported with an example, explanation or evidence. A second reason that only repeats the first in other words is not_yet. Support is concrete (a real or clearly typical case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) or explains how and why; 'this is good for everyone' is not support."
         },
         {
           "id": "concession",
@@ -990,7 +1013,7 @@
           "id": "context",
           "name": "Open with specific context",
           "kind": "idea",
-          "text": "The introduction opens with specific context for the question, not a general statement like 'Nowadays ... is very important'."
+          "text": "The introduction opens with specific context for the question (a real development, a typical situation or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded), not a general statement like 'Nowadays ... is very important'."
         },
         {
           "id": "thesis",
@@ -1069,7 +1092,7 @@
           "id": "support",
           "name": "Support every idea",
           "kind": "idea",
-          "text": "Each main idea is supported with an explanation, example or evidence. Support is concrete or explains how and why; a general statement ('this is important for everyone') is not support."
+          "text": "Each main idea is supported with an explanation, example or evidence. Support is concrete (a real or clearly typical case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) or explains how and why; a general statement ('this is important for everyone') is not support."
         }
       ],
       "model": {

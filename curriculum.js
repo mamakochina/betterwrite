@@ -19,6 +19,9 @@ const MAX_CHECKLIST_ITEMS = 5;
 // example) or "language" (how it is said: grammar, word choice, punctuation). Only an idea
 // can get thinking questions and thinking hints, because only an idea can be missing a thought.
 const ITEM_KINDS = ["idea", "language"];
+
+// The thinking moves an idea item can train (reasoning.js). Optional for now; if present it must be known.
+const { isMove } = require("./reasoning");
 const WORDS_PER_TOPIC = 6;
 const MAX_MODEL_HIGHLIGHTS = 4; // key words marked in a model text on the skill card
 const PLACEMENT_TOPICS = 3; // the placement check: I choose one of 3 topics
@@ -120,6 +123,7 @@ function checkCurriculum(curriculum) {
         const itemLabel = `${label}, checklist item ${j + 1}`;
         checkTextFields(item, ["id", "name", "text"], itemLabel, problems);
         if (!ITEM_KINDS.includes(item.kind)) problems.push(`${itemLabel}: "kind" should be "idea" or "language"`);
+        if (item.move !== undefined && !isMove(item.move)) problems.push(`${itemLabel}: "move" "${item.move}" is not a thinking move in reasoning.js`);
         if (itemIds.has(item.id)) problems.push(`${itemLabel}: the id "${item.id}" is used twice`);
         // The task check judges the level's accuracy line under this id, so a checklist item can't use it.
         if (item.id === ACCURACY_ID) problems.push(`${itemLabel}: the id "${ACCURACY_ID}" is kept for the accuracy line`);
@@ -150,6 +154,8 @@ function checkCurriculum(curriculum) {
         }
       }
     }
+
+    checkThink(skill, label, problems);
 
     if (!isText(skill.task)) problems.push(`${label}: "task" is missing or empty`);
     else if (!skill.task.includes("{topic}")) problems.push(`${label}: the task has no {topic}`);
@@ -182,6 +188,32 @@ function checkCurriculum(curriculum) {
   checkWritingCheck(curriculum.placement, "placement", "topics", PLACEMENT_TOPICS, PLACEMENT_TOPICS, allTopics, problems);
   checkWritingCheck(curriculum.levelCheck, "levelCheck", "questions", MIN_LEVEL_QUESTIONS, Infinity, allTopics, problems);
   return problems;
+}
+
+// Think first (optional): "think" has rows { id, label, ask } (optional: true for a row that may stay
+// empty), and the model then needs "thinking": one short note for every row that is not optional.
+function checkThink(skill, label, problems) {
+  if (skill.think === undefined) {
+    if (skill.model && skill.model.thinking !== undefined) problems.push(`${label}: the model has "thinking" but the skill has no "think" rows`);
+    return;
+  }
+  const rows = skill.think && skill.think.rows;
+  if (!Array.isArray(rows) || rows.length === 0) {
+    problems.push(`${label}: "think" needs a list of "rows"`);
+    return;
+  }
+  const ids = new Set();
+  rows.forEach((row, k) => {
+    const rowLabel = `${label}, think row ${k + 1}`;
+    checkTextFields(row, ["id", "label", "ask"], rowLabel, problems);
+    if (ids.has(row.id)) problems.push(`${rowLabel}: the id "${row.id}" is used twice`);
+    ids.add(row.id);
+  });
+  const needed = rows.filter((row) => !row.optional).length;
+  const notes = skill.model && skill.model.thinking;
+  if (!Array.isArray(notes) || !notes.every(isText) || notes.length !== needed) {
+    problems.push(`${label}: model "thinking" should have ${needed} notes (one for each row that is not optional)`);
+  }
 }
 
 // Checks the placement or level check part: { task with {topic}, words [min, max], and a list of
