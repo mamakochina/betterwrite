@@ -194,6 +194,11 @@ function leadLine(skill, result, count, sayI) {
 // What the page needs to draw the dialogue, or null when coach mode does not take this check.
 // settings = { sayI, frameAfterAnswer, showCount } (today.js); focus = page.focus or null.
 function coachView({ skill, curriculum, result, focus = null, settings = {} }) {
+  // Off topic: no points, ONE coach card (the page builds it): what the check says the text is about,
+  // and the two ways on (my own topic, or write about the task's topic).
+  if (result && Array.isArray(result.verdicts) && result.on_topic && result.on_topic.verdict === "not_yet") {
+    return { offTopic: { reason: String(result.on_topic.reason || "") }, points: [], current: -1, sayI: settings.sayI !== false };
+  }
   if (!canCoach(result)) return null;
   const list = coachPoints(skill, curriculum, result);
   if (list.length === 0) return null;
@@ -477,7 +482,8 @@ async function runCoach(askModel, ctx, body) {
   const points = coachPoints(ctx.skill, ctx.curriculum, ctx.result);
   const store = readStore(ctx.result);
   const at = points.findIndex((p) => stateOf(store, p, ctx.result).stage !== "done");
-  if (!canCoach(ctx.result) || at === -1) throw new GuidedFixError("Every point is done. Check your whole text now.", 409);
+  if (!canCoach(ctx.result)) throw new GuidedFixError("This text is not about the task's topic yet. Change the topic or write about it, then check again.", 409);
+  if (at === -1) throw new GuidedFixError("Every point is done. Check your whole text now.", 409);
   const point = points[at];
   if (body.key !== point.key) throw new GuidedFixError("Finish point " + (at + 1) + " first.", 409);
   const state = JSON.parse(JSON.stringify(stateOf(store, point, ctx.result)));

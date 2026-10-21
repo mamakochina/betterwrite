@@ -85,13 +85,15 @@ const fakeModel = async (request) =>
 
 // The Today page with a faked check (not yet, then a pass) and the real coach steps on the server side.
 // stale: the check also found a verb-form point on "also gave" (the third real try, 21 Oct).
-async function setUpCoach(page, { stale = false } = {}) {
-  const task = { result: notYetResult(), checks: 0 };
+async function setUpCoach(page, { stale = false, offTopic = false } = {}) {
+  const task = { result: notYetResult(), checks: 0, sent: [] };
+  if (offTopic) task.result.on_topic = { verdict: "not_yet", reason: "Your text is about your grandfather's phone calls, not small shops." };
   if (stale) task.result.other_issues = [{ pattern: "tense_error", title: "Verb form after 'has'", quote: "also gave", explanation: "'has not only improved' is present perfect, but 'gave' is past simple." }];
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
   await page.route("**/api/today", (route) => route.fulfill({ json: coachTodayPage() }));
   await page.route("**/api/today/check", async (route) => {
     task.checks++;
+    task.sent.push(JSON.parse(route.request().postData()));
     if (task.checks === 1) {
       await route.fulfill({ json: {
         taskId: "task-1", tries: 1, triesLeft: 4, passed: false, result: task.result, c1Available: true, hintItem: "comment", wordNote: null, passDays: 0, secure: false,
@@ -118,6 +120,11 @@ async function setUpCoach(page, { stale = false } = {}) {
     }
   });
   await page.route("**/api/today/reveal", (route) => route.fulfill({ json: { taskId: "task-1", c1Version: C1_VERSION, closed: true } }));
+  await page.route("**/api/today/topic", async (route) => {
+    const body = JSON.parse(route.request().postData());
+    await route.fulfill({ json: { topic: body.own, taskText: SKILL.task.replace("{topic}", body.own) } });
+  });
+  return task;
 }
 
 async function checkFirstTry(page) {
@@ -288,4 +295,34 @@ test("a point my rewrite already fixed ticks on the way, so it never blocks; eac
   await expect(page.locator(".coach")).toContainText("All 3 points are done.");
   await expect(page.locator("#check")).toBeEnabled();
   await picture(page, testInfo, "coach-fixed-on-the-way");
+});
+
+test("off topic: the coach still talks, in ONE card, and My own topic starts a new task with my text kept", async ({ page }, testInfo) => {
+  const task = await setUpCoach(page, { offTopic: true });
+  await checkFirstTry(page);
+  await expect(page.locator("#tab-feedback")).toContainText(testInfo.project.name === "phone" ? "Fix it" : "Fix it together");
+  await expect(page.locator("#tab-feedback")).toContainText("Not yet · topic");
+  await expect(page.locator(".verdict-lead")).toHaveText("Not yet: the topic does not match.");
+  await expect(page.locator(".coach .turn")).toHaveCount(1);
+  await expect(page.locator(".coach .turn")).toContainText("Your text is about your grandfather's phone calls, not small shops.");
+  await expect(page.locator(".coach .turn")).toContainText("The task is about “" + TOPIC + "”. Either change the topic with ‘My own topic’, or write about “" + TOPIC + "” and check again.");
+  await expect(page.locator(".fix-list, .item, .upgrade, .coach .steps-row")).toHaveCount(0);
+  await expect(page.locator("#check")).toBeEnabled();
+  await expect(page.locator("#annotated")).toHaveText(TEXT);
+  await expect(page.locator("#annotated")).toHaveClass(/can-edit/);
+  await expectNoSideScroll(page);
+  await picture(page, testInfo, "coach-off-topic");
+
+  await page.locator(".coach").getByRole("button", { name: "My own topic" }).click();
+  await expect(page.locator("#own-input")).toBeFocused();
+  await page.locator("#own-input").fill("my grandfather and his phone");
+  await page.locator("#own").getByRole("button", { name: "Use this topic" }).click();
+  await expect(page.locator("#task em")).toHaveText("my grandfather and his phone");
+  await expect(page.locator("#draft")).toHaveValue(TEXT);
+  await expect(page.locator(".coach")).toHaveCount(0);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-box.met")).toBeVisible();
+  // A new task on my own topic: no task id, the new topic.
+  expect(task.sent[1].taskId).toBeNull();
+  expect(task.sent[1].topic).toBe("my grandfather and his phone");
 });

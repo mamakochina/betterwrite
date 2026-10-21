@@ -480,11 +480,23 @@ el("own-open").addEventListener("click", () => {
 
 el("own").addEventListener("submit", async (event) => {
   event.preventDefault();
+  // After an off-topic check (drawOffTopic()) my own topic is a NEW task, with my text kept.
+  const fresh = offTopicNew && taskId !== null;
+  const lockedTask = taskId;
+  if (fresh) taskId = null;
   if (await changeTopic({ own: el("own-input").value })) {
+    offTopicNew = false;
     closeOwnTopic();
     el("own-input").value = "";
+    if (fresh) {
+      tries = 0;
+      lastChecked = null;
+      coaching = false;
+      coachPanel.clear();
+      showWriting();
+    }
     draft.focus();
-  }
+  } else if (fresh) taskId = lockedTask;
 });
 
 // ---- Words for this topic: closed by default, so I try first ----
@@ -1589,12 +1601,59 @@ function coachCheckButton(view) {
 
 const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
+// Off topic in coach mode: ONE coach card, no points. What the check says the text is about, and the
+// two ways on: "Use my own topic" (a new task on my own topic, with my text kept: the topic of a
+// checked task is locked) or write about the task's topic in my text and check again.
+function drawOffTopic(view) {
+  const word = piece();
+  coachPanel.clear(); // no points: the full check is open
+  lastChecked = { text: draft.value, items: [] };
+  const verdict = make("div", "verdict-box notyet");
+  const lead = make("p", "verdict-lead");
+  lead.append(make("b", "", "Not yet: "), "the topic does not match.");
+  verdict.append(lead);
+  const container = make("div", "coach");
+  container.setAttribute("aria-label", "Fix it together");
+  const card = make("div", "turn off-topic");
+  card.append(make("span", "who", "Coach"));
+  if (view.offTopic.reason) card.append(make("p", "", view.offTopic.reason));
+  const task = make("p");
+  task.append("The task is about ", make("b", "", "“" + topic + "”"), ". Either change the topic with ‘My own topic’, or write about “" + topic + "” and check again.");
+  card.append(task);
+  const row = make("div", "coach-row");
+  row.append(button("My own topic", "btn", ownTopicAfterCheck));
+  card.append(row);
+  container.append(card);
+  feedback.append(verdict, container);
+  fillMarked(annotated, draft.value, []); // my text, editable, with no marks (the topic is the problem)
+  makeEditable(word);
+  el("check").hidden = false;
+  el("check").disabled = budgetWatch.paused;
+  el("announce").textContent = "Not yet: the topic does not match. Change the topic with My own topic, or write about " + topic + ".";
+}
+
+// "My own topic" after an off-topic check: the form opens with the field focused. Submitting it starts
+// a new task on my own topic (offTopicNew), with my text kept in the box.
+let offTopicNew = false;
+function ownTopicAfterCheck() {
+  offTopicNew = true;
+  el("own-open").hidden = false;
+  el("own").hidden = false;
+  el("own-open").setAttribute("aria-expanded", "true");
+  el("own").scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+  el("own-input").focus({ preventScroll: true });
+}
+
 function drawCoach(check) {
   const view = check.coach;
   const word = piece();
   const checkedText = draft.value; // the text the check read (the C1 version is about this one)
   feedback.textContent = "";
   removeRevise();
+  if (view.offTopic) {
+    drawOffTopic(view);
+    return;
+  }
   const verdict = make("div", "verdict-box notyet");
   const lead = make("p", "verdict-lead");
   lead.append(make("b", "", "Not yet. "), view.lead);

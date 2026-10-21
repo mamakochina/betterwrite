@@ -92,11 +92,17 @@ test("a language checklist item comes after the idea items (cause chain)", () =>
   assert.deepStrictEqual(coachPoints(CHAIN, curriculum, result).map((p) => p.key), ["c-logical", "c-varied"]);
 });
 
-test("a text that is off topic, or a check with nothing to fix, gets no dialogue", () => {
+test("a text that is off topic gets ONE coach card (no points, the full check open); nothing to fix gets no dialogue", async () => {
   const off = grandfatherResult();
-  off.on_topic = { verdict: "not_yet", reason: "Off topic." };
+  off.on_topic = { verdict: "not_yet", reason: "Your text is about your grandfather's phone calls, not small shops." };
   assert.strictEqual(canCoach(off), false);
-  assert.strictEqual(coachView({ skill: SKILL, curriculum, result: off }), null);
+  const view = coachView({ skill: SKILL, curriculum, result: off });
+  assert.deepStrictEqual(view.offTopic, { reason: "Your text is about your grandfather's phone calls, not small shops." });
+  assert.deepStrictEqual(view.points, []);
+  assert.strictEqual(view.current, -1);
+  // No coach steps on an off-topic try: change the topic or the text, then check again.
+  const s = session(off);
+  await assert.rejects(s.step(fakeModel({}).askModel, { key: "c-comment", action: "dont_know" }), /not about the task's topic/);
   const all = grandfatherResult();
   all.verdicts.forEach((v) => (v.verdict = "met"));
   assert.strictEqual(coachView({ skill: SKILL, curriculum, result: all }), null);

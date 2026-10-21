@@ -474,7 +474,9 @@ const thinkFirst = (() => {
     const title = window.matchMedia("(max-width: 560px)").matches ? "Fix it" : "Fix it together";
     tabs.feedback.querySelector(".stab-top span:last-child").textContent = coach ? title : "Feedback";
     feedbackStatus = coach
-      ? { text: left === 0 ? "Check your text" : "Not yet · " + left + (left === 1 ? " point" : " points"), kind: left === 0 ? "" : "bad" }
+      ? coach.offTopic
+        ? { text: "Not yet · topic", kind: "bad" }
+        : { text: left === 0 ? "Check your text" : "Not yet · " + left + (left === 1 ? " point" : " points"), kind: left === 0 ? "" : "bad" }
       : { text: check.passed ? "Meets C1" : "Not yet", kind: check.passed ? "ok" : "bad" };
     tabs.feedback.hidden = false;
     side.dataset.tabs = "3";
