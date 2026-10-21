@@ -5503,3 +5503,26 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
   .coach .frame { white-space: normal; }
   .coach .frame .gap { min-width: 90px; }
 }
+
+/* The coach card of an idea point (a fixed template: coach.js cardOf()): the item, ✓ / ✗ rows with my
+   own words, "See it done" (two examples, the job in bold, the shape), one coach line, the frame. */
+.coach .turn.card { gap: 10px; }
+.coach .card-title { font: 700 16px/1.35 var(--display) !important; }
+.coach .card-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 400 15px/1.45 var(--ui); }
+.coach .card-parts li { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+.coach .card-parts .mark { width: 20px; flex: none; font-weight: 700; }
+.coach .card-parts li.ok .mark { color: var(--g-strong); }
+.coach .card-parts li.no .mark, .coach .card-parts .missing { color: var(--p-strong); }
+.coach .see-it { border-top: 1px solid var(--rule); padding-top: 8px; display: grid; gap: 6px; }
+.coach .see-it > summary { font: 700 13px/1.3 var(--ui); color: var(--y-strong); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.coach .see-it > p { margin: 0; font: 400 15px/1.5 var(--text); }
+.coach .see-it > p b { background: var(--y-tint); font-weight: 700; padding: 0 2px; }
+.coach .see-it .shape { font: 600 14px/1.4 var(--ui) !important; color: var(--pencil); }
+.coach .card-line { border-top: 1px solid var(--rule); padding-top: 8px; }
+.coach .card-line.yes { color: var(--g-strong); }
+.coach .card-line b { font-family: var(--display); }
+.coach .q-label { font-weight: 700; color: var(--pencil); }
+.coach .coach-habit { margin: 0; font: 500 13px/1.4 var(--ui); color: var(--pencil); }
+/* The card never grows wider than the panel: a long frame chip wraps (the gap stays an underline). */
+.coach, .coach .turn, .coach .see-it, .coach .frames { min-width: 0; }
+.coach .frame { white-space: normal; overflow-wrap: anywhere; }

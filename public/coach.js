@@ -117,21 +117,80 @@ const coachPanel = (() => {
     return p;
   }
 
-  // An idea point while the coach is asking: my words, its line, ONE question, and my answer box.
-  function drawAsk(point) {
+  // Text with **marked** parts: the marked part in bold (the part of an example that does the job).
+  function marked(text) {
+    const p = h("p");
+    String(text).split(/(\*\*[^*]+\*\*)/).forEach((piece) => {
+      if (/^\*\*[^*]+\*\*$/.test(piece)) p.append(h("b", "", piece.slice(2, -2)));
+      else if (piece) p.append(piece);
+    });
+    return p;
+  }
+
+  // A frame chip: the gap "___" is a thick underline, never a word.
+  function frameChip(frame) {
+    const chip = h("span", "frame");
+    chip.setAttribute("aria-label", frame.replace(/___/g, "blank"));
+    const pieces = frame.split("___");
+    pieces.forEach((piece, i) => {
+      chip.append(piece);
+      if (i < pieces.length - 1) chip.append(h("span", "gap"));
+    });
+    return chip;
+  }
+
+  // An idea point: ONE card in a fixed shape that code draws (point.card from coach.js):
+  // 1 the item; 2 one row per part (✓ with my words, ✗ "not said yet"); 3 "See it done" (two examples
+  // of the move, the job in bold, and its shape); 4 the coach's line (none in the first turn: a
+  // question only after "I don't know" or a sentence that is not right yet); 5 the frame.
+  // Then my answer box (only when there is a question), "Check this sentence" and "I don't know".
+  function drawIdea(point, index) {
     const state = point.state;
+    const card = point.card;
+    if (!card) return [h("p", "coach-note", "Reading your sentence…")];
     const parts = [];
-    const coach = turn("Coach");
-    if (state.rung > 1) coach.append(h("span", "rung", view.rungNames[state.rung - 1]));
-    coach.append(quoted(point.quote, state.say));
-    if (state.question) coach.append(h("p", "q", state.question));
+    if (point.habit && ctx.habitName) parts.push(h("p", "coach-habit", "This is your main habit again: " + ctx.habitName + "."));
+    const t = turn("Coach", "card");
+    t.append(h("p", "card-title", card.title));
+    const rows = h("ul", "card-parts");
+    for (const part of card.parts) {
+      const li = h("li", part.ok ? "ok" : "no");
+      li.append(h("span", "mark", part.ok ? "✓" : "✗"), h("b", "", part.name + ": "));
+      if (part.ok) li.append(part.has ? h("q", "", part.has) : "there");
+      else li.append(h("span", "missing", "not said yet"));
+      rows.append(li);
+    }
+    t.append(rows);
+    if (card.examples && card.examples.items.length > 0) {
+      const seen = h("details", "see-it");
+      // Open on the first point; folded on a phone after it (I can open it again).
+      seen.open = index === 0 || wide();
+      seen.append(h("summary", "", "See it done"));
+      for (const example of card.examples.items) seen.append(marked(example));
+      if (card.examples.shape) seen.append(h("p", "shape", "Shape: " + card.examples.shape));
+      t.append(seen);
+    }
+    if (card.line) {
+      const line = h("p", "card-line" + (/^Almost\./.test(card.line) ? " almost" : /^Yes:/.test(card.line) ? " yes" : ""));
+      const question = state.question && card.line.endsWith(state.question) ? state.question : "";
+      const lead = question ? card.line.slice(0, card.line.length - question.length) : card.line;
+      if (lead.startsWith("Question: ")) line.append(h("span", "q-label", "Question: "));
+      else line.append(lead);
+      if (question) line.append(h("b", "", question));
+      t.append(line);
+    }
     if (Array.isArray(state.directions)) {
       const chips = h("div", "coach-chips");
       for (const label of state.directions) chips.append(btn(label, "coach-chip", () => send(point, "direction", { direction: label })));
-      coach.append(chips);
+      t.append(chips);
     }
-    if (point.habit && ctx.habitName) coach.append(h("p", "small", "This is your main habit again: " + ctx.habitName + "."));
-    parts.push(coach);
+    if (card.frames.length > 0 && (view.frameBeforeAnswer || state.stage === "frame")) {
+      const line = h("p", "frames");
+      line.append(h("span", "q-label", "Frame: "));
+      card.frames.forEach((frame) => line.append(frameChip(frame)));
+      t.append(line);
+    }
+    parts.push(t);
 
     if (state.stage === "reveal") {
       const row = h("div", "coach-row");
@@ -140,92 +199,36 @@ const coachPanel = (() => {
       parts.push(row);
       return parts;
     }
-    parts.push(...drawFeedbackTurns(state));
-    if (!state.question) {
-      if (!Array.isArray(state.directions)) {
-        const waiting = h("p", "coach-note", "Thinking of a question…");
-        parts.push(waiting);
-      }
-      return parts;
-    }
-
-    const me = turn("You", "me");
-    const input = h("input", "answer");
-    input.type = "text";
-    input.maxLength = 200;
-    input.placeholder = "A few words, any English. Only the idea counts here.";
-    input.setAttribute("aria-label", "Your answer to: " + state.question);
-    const sendIt = () => send(point, "answer", { answer: input.value });
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        sendIt();
-      }
-    });
-    const row = h("div", "coach-row");
-    row.append(btn("Send", "btn", sendIt), btn("I don't know", "btn quiet", () => send(point, "dont_know")));
-    row.append(h("span", "hint", view.sayI ? "Then I give you a frame, not the words." : "Then you get a frame, not the words."));
-    me.append(input, row);
-    parts.push(me);
-    return parts;
-  }
-
-  // An idea point after a good answer: my answer, the coach's yes, and the frame with its gap.
-  function drawFrame(point) {
-    const state = point.state;
-    const parts = [];
-    const mine = turn("You", "me plain");
-    mine.append(h("p", "", state.answer));
-    parts.push(mine);
-    const good = turn("Coach", "good");
-    good.append(h("p", "", state.confirm));
-    const frames = (view.frames && view.frames[state.frameKind]) || [];
-    // Anchored in my own sentence (anchor from coach.js): "Keep ‘my words’, and replace ‘my words’
-    // with:" and each frame chip starts with my own words that stay ("given him a sense of ___").
-    const anchor = state.anchor;
-    const showFrame = () => {
-      good.append(h("p", "", view.frameLeads[state.frameKind] || "C1 writers often write this with:"));
-      if (anchor) {
-        const where = h("p", "anchor");
-        if (anchor.add) where.append("Keep ", h("span", "mine", "‘" + anchor.keep + "’"), ", and add at the end:");
-        else {
-          if (anchor.keep) where.append("Keep ", h("span", "mine", "‘" + anchor.keep + "’"), ", and replace ");
-          else where.append("Replace ");
-          where.append(h("q", "", anchor.replace), " with:");
+    if (state.question && state.stage === "ask") {
+      const me = turn("You", "me");
+      const input = h("input", "answer");
+      input.type = "text";
+      input.maxLength = 200;
+      input.placeholder = "A few words, any English. Only the idea counts here.";
+      input.setAttribute("aria-label", "Your answer to: " + state.question);
+      const sendIt = () => send(point, "answer", { answer: input.value });
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          sendIt();
         }
-        good.append(where);
-      }
-      const line = h("p", "frames");
-      for (const frame of frames) {
-        const chip = h("span", "frame");
-        const lead = anchor && anchor.lead ? anchor.lead + " " : "";
-        chip.setAttribute("aria-label", (lead + frame).replace(/___/g, "blank"));
-        const pieces = (lead + frame).split("___");
-        pieces.forEach((piece, i) => {
-          chip.append(piece);
-          if (i < pieces.length - 1) chip.append(h("span", "gap"));
-        });
-        line.append(chip);
-      }
-      good.append(line);
-    };
-    if (view.frameAfterAnswer) showFrame();
-    else good.append(btn("Show me a frame", "coach-link", (event) => {
-      event.target.remove();
-      showFrame();
-    }));
-    good.append(h("p", "small", "Now rewrite that sentence in your text " + where() + ". The words in the gap are yours."));
-    parts.push(good);
-    parts.push(...drawFeedbackTurns(state));
-    parts.push(drawCheckRow(point));
+      });
+      const row = h("div", "coach-row");
+      row.append(btn("Send", "btn", sendIt));
+      me.append(input, row);
+      parts.push(me);
+    }
+    const row = drawCheckRow(point);
+    if (state.stage === "ask") row.append(btn("I don't know", "btn quiet", () => send(point, "dont_know")));
+    parts.push(row);
+    parts.push(...drawFeedbackTurns({ explained: state.explained }));
     return parts;
   }
 
   // A language point or a small thing: the place and the rule in one line, then I fix it.
   function drawFix(point) {
     const coach = turn("Coach");
-    const line = point.kind === "small" ? point.line : point.line + " Fix it in your text, then check.";
-    coach.append(quoted(point.quote, line));
+    coach.append(quoted(point.quote, point.card ? point.card.line : point.line));
     // One card per point: the judge's reply goes under the rule in the same card, never a second card.
     if (point.state.feedback) coach.append(judgeLine(point.state.feedback));
     return [coach, ...drawFeedbackTurns({ explained: point.state.explained }), drawCheckRow(point)];
@@ -257,8 +260,7 @@ const coachPanel = (() => {
     }
     if (!point) box.append(...drawDone());
     else if (point.kind !== "idea") box.append(...drawFix(point));
-    else if (point.state.stage === "frame") box.append(...drawFrame(point));
-    else box.append(...drawAsk(point));
+    else box.append(...drawIdea(point, current));
 
     status = h("p", "coach-status");
     status.setAttribute("role", "status");
@@ -274,10 +276,8 @@ const coachPanel = (() => {
       box.append(links);
     }
 
-    // A later idea point the fast check wrote no question for: ask the server for its first one.
-    if (point && point.kind === "idea" && point.state.stage === "ask" && point.state.rung === 1 && !point.state.question) {
-      send(point, "start");
-    }
+    // An idea point not opened yet: the server reads the sentence against the item's parts.
+    if (point && point.kind === "idea" && !point.card) send(point, "start");
   }
 
   // Sends one step to the server and draws the answer.
@@ -315,8 +315,7 @@ const coachPanel = (() => {
     let line = "";
     if (!point) line = "All points are done. Check your whole " + ctx.word + " now.";
     else if (point.kind !== "idea") line = "Point " + (view.current + 1) + ": " + point.line;
-    else if (point.state.stage === "frame") line = "Yes. Now rewrite that sentence in your text.";
-    else line = point.state.question || point.state.say || "";
+    else if (point.card) line = point.card.line || "See it done, then fill the frame in your sentence.";
     ctx.announce(line);
     const answer = ctx.container.querySelector("input.answer");
     if (answer && wide()) answer.focus({ preventScroll: true });

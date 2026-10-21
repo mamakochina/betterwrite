@@ -29,10 +29,11 @@ const MAX_TRIES_PER_TASK = 5; // checks per task; also a cost guard
 // for: the two pilot skills first; "all" puts it on every skill.
 const COACH_MODE_ON = true;
 const COACH_SKILLS = ["c1-cause-chain", "c1-example-comment"];
-// Open choices, with the simple default: the coach says "I" ("I only ask"); the frame shows right
-// after a confirmed answer (false: only when I ask for it); the dialogue says "Point 1 of 3".
+// Open choices, with the simple default: the coach says "I" ("I only ask"); the frame shows on the
+// card from the first turn, with "See it done" (false: only after a good answer); the dialogue says
+// "Point 1 of 3".
 const COACH_SAYS_I = true;
-const FRAME_AFTER_ANSWER = true;
+const FRAME_BEFORE_ANSWER = true;
 const SHOW_POINT_COUNT = true;
 
 // True when "Fix it together" is on for this skill.
@@ -266,6 +267,6 @@ module.exports = {
   COACH_MODE_ON,
   COACH_SKILLS,
   COACH_SAYS_I,
-  FRAME_AFTER_ANSWER,
+  FRAME_BEFORE_ANSWER,
   SHOW_POINT_COUNT,
 };

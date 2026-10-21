@@ -471,7 +471,9 @@
           "name": "Show at least two steps",
           "kind": "idea",
           "move": "chain",
-          "text": "The sentences show at least two linked steps (A leads to B, and B leads to C). Each step is a new result, not the same idea in other words ('prices rose, so things became more expensive' is one step, not two)."
+          "text": "The sentences show at least two linked steps (A leads to B, and B leads to C). Each step is a new result, not the same idea in other words ('prices rose, so things became more expensive' is one step, not two).",
+          "examples": ["Rents in the centre rose, **so young families moved out to the suburbs.**","The factory closed, **which meant the corner cafés lost their lunchtime customers.**"],
+          "exampleShape": "one change, then so / which meant + the next change it causes"
         },
         {
           "id": "varied",
@@ -484,7 +486,9 @@
           "name": "Each step leads to the next",
           "kind": "idea",
           "move": "chain",
-          "text": "Each step follows logically from the one before: A really makes B more likely, and nothing important is skipped between two steps. Each step must be something that really happens in life, said in plain words; an invented study, figure, place or date presented as fact is not needed and must not be rewarded."
+          "text": "Each step follows logically from the one before: A really makes B more likely, and nothing important is skipped between two steps. Each step must be something that really happens in life, said in plain words; an invented study, figure, place or date presented as fact is not needed and must not be rewarded.",
+          "examples": ["Streets got darker after ten, **so fewer people walked home**, and the corner shop lost its evening trade.","The library cut its hours, **so students had nowhere quiet to work**, and their marks slipped."],
+          "exampleShape": "the first change, the middle step a reader needs, then the result"
         }
       ],
       "model": {
@@ -537,21 +541,27 @@
           "name": "Make a clear point first",
           "kind": "idea",
           "move": "point",
-          "text": "The first sentence makes a clear point."
+          "text": "The first sentence makes a clear point.",
+          "examples": ["Night trains **are a better way to cross Europe than short flights.**","Homework **does more harm than good for children under ten.**"],
+          "exampleShape": "the topic + what you think about it, so someone could disagree"
         },
         {
           "id": "specific-example",
           "name": "Give a specific example",
           "kind": "idea",
           "move": "picture",
-          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where, when or how much (a real case, a clearly typical case such as 'a cook at the end of a late shift', or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A general one ('many things', 'some people had a problem') is not_yet. Questions for this item ask who, what exactly, where, when or how much."
+          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where, when or how much (a real case, a clearly typical case such as 'a cook at the end of a late shift', or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A general one ('many things', 'some people had a problem') is not_yet. Questions for this item ask who, what exactly, where, when or how much.",
+          "examples": ["For instance, **a nurse on the night shift now cycles forty minutes** since the last bus was cut.","For example, **a ten-year-old on our street taught herself chess** from free videos."],
+          "exampleShape": "who, where or when + what exactly they did"
         },
         {
           "id": "comment",
           "name": "Say what it proves, and why",
           "kind": "idea",
           "move": "so_what",
-          "text": "A sentence after the example says what the example proves for the first point AND why or how (a reason the reader did not have before, often with 'because' or 'once'). A sentence that only repeats the first point in other words ('This shows that failures can help') is not_yet. Questions for this item ask what the example proves for the point and why, never for more detail about the example."
+          "text": "A sentence after the example says what the example proves for the first point AND why or how (a reason the reader did not have before, often with 'because' or 'once'). A sentence that only repeats the first point in other words ('This shows that failures can help') is not_yet. Questions for this item ask what the example proves for the point and why, never for more detail about the example.",
+          "examples": ["Joining the choir gave him a sense of belonging, **because every week people expected him to be there.**","The night shift left her exhausted, **because her body never learned when to sleep.**"],
+          "exampleShape": "what changed for the person, then because + what the thing really does to them"
         }
       ],
       "model": {

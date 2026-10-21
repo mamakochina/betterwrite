@@ -25,7 +25,7 @@
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, isIdeaItem, ACCURACY_ID } = require("./ladder");
-const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, coachModeFor, MAX_TRIES_PER_TASK, COACH_SAYS_I, FRAME_AFTER_ANSWER, SHOW_POINT_COUNT } = require("./today");
+const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, coachModeFor, MAX_TRIES_PER_TASK, COACH_SAYS_I, FRAME_BEFORE_ANSWER, SHOW_POINT_COUNT } = require("./today");
 const { coachView, runCoach } = require("./coach");
 const { copyCheck } = require("./coach-copy");
 const { builtInWords } = require("./topic-words");
@@ -136,7 +136,7 @@ function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, ex
 
 // The "Fix it together" dialogue of a check (coach.js), or null: coach mode is off for the skill, or
 // the task is over (passed, closed or every try used). task = taskState() of the task.
-const COACH_SETTINGS = { sayI: COACH_SAYS_I, frameAfterAnswer: FRAME_AFTER_ANSWER, showCount: SHOW_POINT_COUNT };
+const COACH_SETTINGS = { sayI: COACH_SAYS_I, frameBeforeAnswer: FRAME_BEFORE_ANSWER, showCount: SHOW_POINT_COUNT };
 function coachFor(curriculum, skill, result, task) {
   if (!coachModeFor(skill.id) || !result || task.triesLeft === 0) return null;
   const userId = currentUserId();

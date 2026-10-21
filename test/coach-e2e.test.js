@@ -74,14 +74,21 @@ test("GET /api/today: a pilot task left open comes back with coachMode and its d
   assert.match(data.open.coach.lead, /^Your point and your example are good\. Two things to fix/);
 });
 
-test("an answer: the small model judges it, the dialogue is saved in the try, and the call is logged", async () => {
+test("open a point, I don't know, then an answer: the small model fills the slots, the dialogue is saved in the try, the calls are logged", async () => {
   db.exec("DELETE FROM usage_log");
-  next = { answer: { marker: "patient English writing tutor", answer: { answered: "yes", line: "That is your real point: \"close to his son\".", frame: "feeling" } } };
+  next = { parts: { marker: "against ONE point a check found not met yet", answer: { parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What changed for him after the calls?", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" } }, answer: { marker: "You asked a learner ONE question", answer: { answered: "yes", says: "", question: "" } } };
+  const opened = await call("POST", "/api/today/coach", { taskId: "open-1", key: "c-comment", action: "start" });
+  assert.strictEqual(opened.status, 200);
+  assert.strictEqual(opened.data.coach.points[0].card.title, "Say what it proves, and why");
+  assert.strictEqual(opened.data.coach.points[0].card.line, "", "no question in the first turn");
+  assert.strictEqual(opened.data.coach.points[0].card.examples.items.length, 2);
+  await call("POST", "/api/today/coach", { taskId: "open-1", key: "c-comment", action: "dont_know" });
   const { status, data } = await call("POST", "/api/today/coach", { taskId: "open-1", key: "c-comment", action: "answer", answer: "He feels close to his son again." });
   assert.strictEqual(status, 200);
   assert.strictEqual(data.answered, "yes");
   assert.strictEqual(data.coach.points[0].state.stage, "frame");
   assert.strictEqual(data.coach.points[0].state.frameKind, "feeling");
+  assert.strictEqual(data.coach.points[0].card.line, "Yes: that is what changed. Put it in the gap.");
   // Saved: the newest try's result now holds the dialogue, and a reload shows the same point.
   const saved = getAttempts(1).find((a) => a.taskId === "open-1").result.coach;
   assert.strictEqual(saved.points["c-comment"].stage, "frame");
@@ -90,7 +97,8 @@ test("an answer: the small model judges it, the dialogue is saved in the try, an
   // ai_calls has the coach purpose; usage_log has the step.
   const purposes = db.prepare("SELECT purpose FROM ai_calls ORDER BY id").all().map((r) => r.purpose);
   assert.ok(purposes.includes("coach_answer"), purposes.join(","));
-  const row = db.prepare("SELECT * FROM usage_log WHERE kind = 'action' AND name = 'coach'").get();
+  assert.ok(purposes.includes("coach_parts"), purposes.join(","));
+  const row = db.prepare("SELECT * FROM usage_log WHERE kind = 'action' AND name = 'coach' ORDER BY id DESC").get();
   assert.strictEqual(row.task_id, "open-1");
   assert.match(row.details, /"step":"answer"/);
   assert.match(row.details, /"outcome":"yes"/);
@@ -99,12 +107,13 @@ test("an answer: the small model judges it, the dialogue is saved in the try, an
 test("\"I don't know\" logs the rung with where: coach", async () => {
   newTask("open-2");
   db.exec("DELETE FROM usage_log");
-  next = { hint: { marker: "ONE hint", answer: { hint: "What were the years without calls like for him?" } } };
+  next = { parts: { marker: "against ONE point a check found not met yet", answer: { parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What changed for him after the calls?", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" } }, hint: { marker: "ONE hint", answer: { hint: "What were the years without calls like for him?" } } };
+  await call("POST", "/api/today/coach", { taskId: "open-2", key: "c-comment", action: "dont_know" }); // opens, then rung 1 (the question)
   const { status, data } = await call("POST", "/api/today/coach", { taskId: "open-2", key: "c-comment", action: "dont_know" });
   assert.strictEqual(status, 200);
   assert.strictEqual(data.coach.points[0].state.rung, 2);
   assert.strictEqual(data.coach.points[0].state.question, "What were the years without calls like for him?");
-  const hint = db.prepare("SELECT * FROM usage_log WHERE name = 'hint'").get();
+  const hint = db.prepare("SELECT * FROM usage_log WHERE name = 'hint' ORDER BY id DESC").get();
   assert.match(hint.details, /"where":"coach"/);
   assert.match(hint.details, /"rung":2/);
   const purposes = db.prepare("SELECT purpose FROM ai_calls").all().map((r) => r.purpose);
@@ -127,10 +136,10 @@ test("check this sentence never decides a pass: the try stays not passed, only t
   assert.strictEqual(tries[0].passed, false);
 });
 
-test("a frame used right after a confirmed answer is saved to the word bank (source coach) and offered under Try to use", async () => {
+test("a frame used right (the card's frame) is saved to the word bank (source coach) and offered under Try to use", async () => {
   newTask("open-4");
-  next = { answer: { marker: "patient English writing tutor", answer: { answered: "yes", line: "That is your real point: \"close to his son\".", frame: "feeling" } } };
-  await call("POST", "/api/today/coach", { taskId: "open-4", key: "c-comment", action: "answer", answer: "close to his son" });
+  next = { parts: { marker: "against ONE point a check found not met yet", answer: { parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What changed for him after the calls?", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" } } };
+  await call("POST", "/api/today/coach", { taskId: "open-4", key: "c-comment", action: "start" });
   next = { judge: { marker: "You judge ONE rewritten sentence", answer: { outcome: "yes", leftover: "", feedback: "That works." } } };
   const fixed = WRITING.replace("gave him reminiscence", "given him a sense of closeness to his son");
   const { data } = await call("POST", "/api/today/coach", { taskId: "open-4", key: "c-comment", action: "check_sentence", text: fixed });

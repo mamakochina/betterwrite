@@ -57,6 +57,31 @@ function sameText(text) {
 }
 
 // Adds a problem for each named field that is not a non-empty string.
+// "See it done" in "Fix it together" (coach.js): an idea item may have two short examples of its move,
+// on topics that are not in the skill's task list, with the part that does the job marked **like this**,
+// and the shape in plain words (exampleShape).
+const ITEM_EXAMPLES = 2;
+const MAX_EXAMPLE_WORDS = 20;
+function checkItemExamples(item, skill, label, problems) {
+  if (item.kind !== "idea") problems.push(`${label}: only an idea item has "examples"`);
+  if (typeof item.exampleShape !== "string" || item.exampleShape.trim() === "") problems.push(`${label}: "examples" need an "exampleShape" in plain words`);
+  if (!Array.isArray(item.examples) || item.examples.length !== ITEM_EXAMPLES) {
+    problems.push(`${label}: "examples" should list ${ITEM_EXAMPLES} short examples`);
+    return;
+  }
+  item.examples.forEach((example, i) => {
+    const where = `${label}, example ${i + 1}`;
+    if (typeof example !== "string" || !/\*\*[^*]+\*\*/.test(example)) {
+      problems.push(`${where}: mark the part that does the job with **...**`);
+      return;
+    }
+    const words = example.replace(/\*\*/g, "").split(/\s+/).filter(Boolean).length;
+    if (words > MAX_EXAMPLE_WORDS) problems.push(`${where}: ${words} words (at most ${MAX_EXAMPLE_WORDS})`);
+    const topic = (skill.topics || []).find((t) => example.toLowerCase().includes(t.toLowerCase()));
+    if (topic) problems.push(`${where}: it is on a task topic ("${topic}")`);
+  });
+}
+
 function checkTextFields(object, fields, label, problems) {
   for (const field of fields) {
     if (!isText(object[field])) problems.push(`${label}: "${field}" is missing or empty`);
@@ -128,6 +153,7 @@ function checkCurriculum(curriculum) {
         checkTextFields(item, ["id", "name", "text"], itemLabel, problems);
         if (!ITEM_KINDS.includes(item.kind)) problems.push(`${itemLabel}: "kind" should be "idea" or "language"`);
         if (item.move !== undefined && !isMove(item.move)) problems.push(`${itemLabel}: "move" "${item.move}" is not a thinking move in reasoning.js`);
+        if (item.examples !== undefined || item.exampleShape !== undefined) checkItemExamples(item, skill, itemLabel, problems);
         if (itemIds.has(item.id)) problems.push(`${itemLabel}: the id "${item.id}" is used twice`);
         // The task check judges the level's accuracy line under this id, so a checklist item can't use it.
         if (item.id === ACCURACY_ID) problems.push(`${itemLabel}: the id "${ACCURACY_ID}" is kept for the accuracy line`);
