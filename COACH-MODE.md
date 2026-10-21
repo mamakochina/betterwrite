@@ -131,9 +131,9 @@ version in its own call (only once the learner may see it), the ledger records i
 on the small model, and "What to do" written when a point is opened (`task-fix.js`, `POST /api/today/fix`).
 979 unit tests and the Today Playwright spec pass (screenshot comparisons skipped). Only left:
 
-- Measure it with the real AI, ONLY after the user says yes: `npm run test-tasks` (about $1-1.50 for
-  the 26 answers; it now runs the fast check, the records and, on a pass, the C1 version, and prints
-  each fast check's seconds and output tokens). Compare with the old run (26 of 26 as expected) and
+- Measure it with the real AI, ONLY after the user says yes: `npm run test-tasks` (about $1.50 for
+  the 28 answers; it now runs the fast check, the records and, on a pass, the C1 version, and prints
+  each fast check's seconds and output tokens). Compare with the last full run (26 of 26 as expected on 19 Oct) and
   put the real wait and cost per try into CLAUDE.md "Current state" (the step 3 bullet says "expected
   about 10 to 15 seconds", not measured). Watch the tags of the records call on the small model
   (`RECORDS_MODEL` in `config.js`; set it to `TASK_MODEL` if the tag answers in test-tasks get worse).
