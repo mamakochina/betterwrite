@@ -79,16 +79,18 @@ test("open a point, I don't know, then an answer: the small model fills the slot
   next = { parts: { marker: "against ONE point a check found not met yet", answer: { parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What changed for him after the calls?", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" } }, answer: { marker: "You asked a learner ONE question", answer: { answered: "yes", says: "", question: "" } } };
   const opened = await call("POST", "/api/today/coach", { taskId: "open-1", key: "c-comment", action: "start" });
   assert.strictEqual(opened.status, 200);
-  assert.strictEqual(opened.data.coach.points[0].card.title, "Say what it proves, and why");
-  assert.strictEqual(opened.data.coach.points[0].card.line, "", "no question in the first turn");
-  assert.strictEqual(opened.data.coach.points[0].card.examples.items.length, 2);
+  const first = opened.data.coach.points[0].turns;
+  assert.strictEqual(first.length, 1, "one coach bubble, no question in the first turn");
+  assert.strictEqual(first[0].text, "Your sentence does not yet say what changed or the why. Start with what changed.");
+  assert.strictEqual(first[0].ending.added, " a sense of ___");
+  assert.strictEqual(opened.data.coach.points[0].state.examples.items.length, 2);
   await call("POST", "/api/today/coach", { taskId: "open-1", key: "c-comment", action: "dont_know" });
   const { status, data } = await call("POST", "/api/today/coach", { taskId: "open-1", key: "c-comment", action: "answer", answer: "He feels close to his son again." });
   assert.strictEqual(status, 200);
   assert.strictEqual(data.answered, "yes");
   assert.strictEqual(data.coach.points[0].state.stage, "frame");
   assert.strictEqual(data.coach.points[0].state.frameKind, "feeling");
-  assert.strictEqual(data.coach.points[0].card.line, "Yes: that is what changed. Put it in the gap.");
+  assert.strictEqual(data.coach.points[0].turns.at(-1).text, "Yes: that is what changed. Put it in the gap.");
   // Saved: the newest try's result now holds the dialogue, and a reload shows the same point.
   const saved = getAttempts(1).find((a) => a.taskId === "open-1").result.coach;
   assert.strictEqual(saved.points["c-comment"].stage, "frame");

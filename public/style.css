@@ -5526,3 +5526,37 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
 /* The card never grows wider than the panel: a long frame chip wraps (the gap stays an underline). */
 .coach, .coach .turn, .coach .see-it, .coach .frames { min-width: 0; }
 .coach .frame { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---- Fix it together as a chat (public/coach.js) ----
+   Coach bubbles on the left (sheet, hairline border, a small pink dot + "Coach"); my side on the right
+   (blue tint, "You"). The newest coach bubble is full strength with a soft pink left edge; older
+   bubbles stay at 70%. The end of my sentence: my words in Literata, the new words in bold, the gap
+   as a thick underline. */
+.coach .coach-head { margin: 0; font: 600 14px/1.4 var(--ui); color: var(--ink); }
+.coach .chat { display: grid; gap: 10px; min-width: 0; }
+.coach .bubble { max-width: 94%; min-width: 0; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; display: grid; gap: 6px; }
+.coach .bubble .who { display: flex; align-items: center; gap: 6px; font: 700 12px/1 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--pencil); }
+.coach .bubble .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--p-strong); font-style: normal; }
+.coach .bubble p { margin: 0; font: 400 16px/1.5 var(--ui); color: var(--ink); overflow-wrap: anywhere; }
+.coach .bubble q { font-style: normal; quotes: "‘" "’"; background: var(--p-tint); padding: 0 3px; border-radius: 3px; }
+.coach .bubble .small { font: 500 13px/1.4 var(--ui); color: var(--pencil); }
+.coach .bubble.coach-says { justify-self: start; background: var(--sheet); border: 1px solid var(--rule); opacity: .7; }
+.coach .bubble.coach-says.newest { opacity: 1; border-left: 4px solid var(--p-hl); }
+.coach .bubble.you-say { justify-self: end; background: var(--b-tint); }
+.coach .bubble.you-say .who { justify-content: flex-end; }
+.coach .bubble.you-act { justify-self: stretch; max-width: 100%; }
+.coach .bubble .act-text { font: 500 14px/1.4 var(--ui); color: var(--ink); }
+.coach .bubble .answer { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--b-strong); border-radius: var(--r-chip); background: var(--sheet); font: 400 16px/1.5 var(--ui); color: var(--ink); }
+.coach .ending-label { font: 600 13px/1.4 var(--ui) !important; color: var(--pencil) !important; }
+.coach .ending { font: 400 17px/1.6 var(--text) !important; padding: 8px 10px; background: var(--y-tint); border-radius: var(--r-chip); }
+.coach .ending .added { font-family: var(--display); font-weight: 700; }
+.coach .ending .gap { display: inline-block; min-width: 90px; height: 1em; border-bottom: 3px solid var(--ink); vertical-align: baseline; margin-left: 2px; }
+.coach .bubble-links { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 18px; }
+.coach .see-example > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 600 14px/1.4 var(--ui); color: var(--b-strong); list-style: none; }
+.coach .see-example > summary::-webkit-details-marker { display: none; }
+.coach .see-example[open] { flex-basis: 100%; display: grid; gap: 6px; }
+.coach .see-example > p { font: 400 15px/1.5 var(--text) !important; }
+.coach .see-example > p b { background: var(--y-tint); padding: 0 2px; }
+.coach .see-example .shape { font: 600 14px/1.4 var(--ui) !important; color: var(--pencil) !important; }
+.coach .bubble .delta { font: 400 15px/1.6 var(--ui); }
+.coach .ending .nobreak { white-space: nowrap; }

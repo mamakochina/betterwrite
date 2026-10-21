@@ -1,16 +1,16 @@
 // "Fix it together" on Today (Coach mode, COACH-MODE.md slice 1; the server side is coach.js).
-// After a "not yet" on a coach-mode skill the Feedback panel is a short dialogue, one point at a time:
-// the coach quotes my words and asks ONE question, I answer in a few words (or press "I don't know"),
-// it gives a frame with a gap (never the words), I fix that sentence in my text and "Check this
-// sentence" judges only that sentence. The server decides every step and keeps the dialogue; this file
-// only draws what it sends (`view` = coachView() in coach.js) and sends my clicks.
-// today.js calls coachPanel.draw() and gives it what it needs from the page (`ctx`).
+// After a "not yet" on a coach-mode skill the Feedback panel is a chat, one point at a time. The
+// coach's bubbles are on the left (one sentence each, written by code from small model slots), my side
+// is on the right (my answer box, or "Edit the sentence on the left, then Check this sentence"). The
+// newest coach bubble is full strength and the panel scrolls to it; older bubbles stay, quieter.
+// When the coach wants new words, it shows the END of MY sentence with the new words in bold and the
+// gap as an underline ("…gave him a sense of belonging, because ___"): never the words for the gap.
+// The server decides every step and keeps the chat (`view` = coachView() in coach.js); this file only
+// draws it and sends my clicks. today.js calls coachPanel.draw() and gives it `ctx`.
 const coachPanel = (() => {
   let view = null;
   let ctx = null;
   let busy = false;
-  let alsoFixed = []; // other points my last edit fixed on the way: [{ name, feedback }] (this page only)
-  let lastDone = null; // the point I just finished: { name, from, to, feedback } (this page only)
   let status = null;
 
   function h(tag, className, text) {
@@ -30,96 +30,9 @@ const coachPanel = (() => {
   const wide = () => window.matchMedia("(min-width: 1200px)").matches;
   const where = () => (wide() ? "on the left" : "below");
 
-  // A coach (or "You") turn: a card with a small label on top.
-  function turn(who, className = "") {
-    const node = h("div", "turn" + (className ? " " + className : ""));
-    node.append(h("span", "who", who));
-    return node;
-  }
-
-  // "‘my words’: the line" — my words on pink, then the coach's line.
-  function quoted(quote, line) {
-    const p = h("p");
-    if (quote) p.append(h("q", "", quote), line ? ": " : "");
-    if (line) p.append(line);
-    return p;
-  }
-
-  // ---- The parts of the dialogue ----
-
-  function drawSteps(points, current) {
-    const steps = h("div", "steps");
-    steps.setAttribute("aria-hidden", "true"); // the count below says the same in words
-    points.forEach((point, i) => {
-      const done = point.state.stage === "done";
-      steps.append(h("i", done ? "ok" : i === current ? "now" : "", done ? "✓" : String(point.n)));
-      if (i === current) steps.append(h("span", "steps-name", point.name));
-    });
-    const count = h("span", "steps-count", current === -1 ? "All points done" : "Point " + (current + 1) + " of " + points.length);
-    const wrap = h("div", "steps-row");
-    wrap.append(steps);
-    if (view.showCount) wrap.append(count);
-    return wrap;
-  }
-
-  // The point I just finished: what I wrote (old words struck, new words marked) and "That works."
-  function drawLastDone() {
-    const parts = [];
-    if (lastDone.from && lastDone.to) {
-      const mine = turn("You wrote", "me plain");
-      mine.append(ctx.delta(lastDone.from, lastDone.to));
-      parts.push(mine);
-    }
-    const good = turn("Coach", "good");
-    const p = h("p");
-    p.append(h("b", "", "That works."));
-    if (lastDone.feedback && lastDone.feedback !== "That works.") p.append(" " + lastDone.feedback);
-    good.append(p);
-    if (lastDone.savedFrame) {
-      const saved = h("p", "small");
-      saved.append("Saved to your word bank: ", h("b", "", lastDone.savedFrame.split("...").join("…")), ". Use it on another day and it becomes yours.");
-      good.append(saved);
-    }
-    parts.push(good);
-    return parts;
-  }
-
-  function drawCheckRow(point) {
-    const row = h("div", "coach-row");
-    row.append(btn("Check this sentence", "btn", () => send(point, "check_sentence", { text: ctx.text() })));
-    row.append(h("span", "coach-note", point.kind === "small" ? "Checked at once, no AI." : "Checks only this sentence, about 3 seconds."));
-    return row;
-  }
-
-  // The judge's line after a sentence that is not right yet, and the coach's other explanations.
-  function drawFeedbackTurns(state) {
-    const parts = [];
-    for (const item of state.explained || []) {
-      const t = turn("Coach");
-      t.append(h("p", "", item.answer));
-      parts.push(t);
-    }
-    if (state.feedback) {
-      const t = turn("Coach");
-      if (/^Almost\./.test(state.feedback)) t.classList.add("almost");
-      t.append(judgeLine(state.feedback));
-      parts.push(t);
-    }
-    return parts;
-  }
-
-  // The judge's reply: "Almost. ..." (the idea is there, a leftover stays) already says where it
-  // stands; anything else starts "Not yet."
-  function judgeLine(feedback) {
-    const p = h("p", "judge-line");
-    if (/^Almost\./.test(feedback)) p.append(h("b", "", "Almost."), feedback.slice("Almost.".length));
-    else p.append(h("b", "", "Not yet. "), feedback);
-    return p;
-  }
-
   // Text with **marked** parts: the marked part in bold (the part of an example that does the job).
-  function marked(text) {
-    const p = h("p");
+  function marked(text, className = "") {
+    const p = h("p", className);
     String(text).split(/(\*\*[^*]+\*\*)/).forEach((piece) => {
       if (/^\*\*[^*]+\*\*$/.test(piece)) p.append(h("b", "", piece.slice(2, -2)));
       else if (piece) p.append(piece);
@@ -127,80 +40,94 @@ const coachPanel = (() => {
     return p;
   }
 
-  // A frame chip: the gap "___" is a thick underline, never a word.
-  function frameChip(frame) {
-    const chip = h("span", "frame");
-    chip.setAttribute("aria-label", frame.replace(/___/g, "blank"));
-    const pieces = frame.split("___");
+  // The end of MY sentence with the new words: my own words in normal text, the new words in bold,
+  // the gap as an underline. "…gave him a sense of belonging, because ___"
+  function endingLine(ending) {
+    const line = h("p", "ending");
+    line.append(h("span", "mine", ending.mine));
+    const added = h("b", "added");
+    const pieces = ending.added.split("___");
     pieces.forEach((piece, i) => {
-      chip.append(piece);
-      if (i < pieces.length - 1) chip.append(h("span", "gap"));
+      if (i === pieces.length - 1) {
+        added.append(piece);
+        return;
+      }
+      // The word before the gap and the gap stay on one line ("of ____", never "of" then a lone gap).
+      const at = piece.replace(/\s+$/, "").lastIndexOf(" ");
+      added.append(piece.slice(0, at + 1));
+      const keep = h("span", "nobreak", piece.slice(at + 1));
+      const gap = h("span", "gap");
+      gap.setAttribute("aria-label", "blank");
+      keep.append(gap);
+      added.append(keep);
     });
-    return chip;
+    line.append(added);
+    return line;
   }
 
-  // An idea point: ONE card in a fixed shape that code draws (point.card from coach.js):
-  // 1 the item; 2 one row per part (✓ with my words, ✗ "not said yet"); 3 "See it done" (two examples
-  // of the move, the job in bold, and its shape); 4 the coach's line (none in the first turn: a
-  // question only after "I don't know" or a sentence that is not right yet); 5 the frame.
-  // Then my answer box (only when there is a question), "Check this sentence" and "I don't know".
-  function drawIdea(point, index) {
+  // One coach bubble. newest = the last coach bubble of the chat: full strength, with its links.
+  function coachBubble(t, point, newest) {
+    const bubble = h("div", "bubble coach-says" + (newest ? " newest" : ""));
+    const who = h("span", "who");
+    who.append(h("i", "dot"), "Coach");
+    bubble.append(who);
+    const p = h("p", "say");
+    if (t.quote) p.append(h("q", "", t.quote), ": ");
+    p.append(t.text);
+    bubble.append(p);
+    if (t.delta) bubble.append(ctx.delta(t.delta.from, t.delta.to));
+    if (t.saved) {
+      const saved = h("p", "small");
+      saved.append("Saved to your word bank: ", h("b", "", t.saved.split("...").join("…")), ". Use it on another day and it becomes yours.");
+      bubble.append(saved);
+    }
+    if (t.ending) {
+      bubble.append(h("p", "ending-label", "Finish your sentence like this, " + (wide() ? "on the left:" : "in your text:")));
+      bubble.append(endingLine(t.ending));
+      if (t.keepNote) bubble.append(h("p", "small", "Keep your words; only the gap is new."));
+    }
+    if (!newest || !point) return bubble;
     const state = point.state;
-    const card = point.card;
-    if (!card) return [h("p", "coach-note", "Reading your sentence…")];
-    const parts = [];
-    if (point.habit && ctx.habitName) parts.push(h("p", "coach-habit", "This is your main habit again: " + ctx.habitName + "."));
-    const t = turn("Coach", "card");
-    t.append(h("p", "card-title", card.title));
-    const rows = h("ul", "card-parts");
-    for (const part of card.parts) {
-      const li = h("li", part.ok ? "ok" : "no");
-      li.append(h("span", "mark", part.ok ? "✓" : "✗"), h("b", "", part.name + ": "));
-      if (part.ok) li.append(part.has ? h("q", "", part.has) : "there");
-      else li.append(h("span", "missing", "not said yet"));
-      rows.append(li);
-    }
-    t.append(rows);
-    if (card.examples && card.examples.items.length > 0) {
-      const seen = h("details", "see-it");
-      // Open on the first point; folded on a phone after it (I can open it again).
-      seen.open = index === 0 || wide();
-      seen.append(h("summary", "", "See it done"));
-      for (const example of card.examples.items) seen.append(marked(example));
-      if (card.examples.shape) seen.append(h("p", "shape", "Shape: " + card.examples.shape));
-      t.append(seen);
-    }
-    if (card.line) {
-      const line = h("p", "card-line" + (/^Almost\./.test(card.line) ? " almost" : /^Yes:/.test(card.line) ? " yes" : ""));
-      const question = state.question && card.line.endsWith(state.question) ? state.question : "";
-      const lead = question ? card.line.slice(0, card.line.length - question.length) : card.line;
-      if (lead.startsWith("Question: ")) line.append(h("span", "q-label", "Question: "));
-      else line.append(lead);
-      if (question) line.append(h("b", "", question));
-      t.append(line);
-    }
     if (Array.isArray(state.directions)) {
       const chips = h("div", "coach-chips");
       for (const label of state.directions) chips.append(btn(label, "coach-chip", () => send(point, "direction", { direction: label })));
-      t.append(chips);
+      bubble.append(chips);
     }
-    if (card.frames.length > 0 && (view.frameBeforeAnswer || state.stage === "frame")) {
-      const line = h("p", "frames");
-      line.append(h("span", "q-label", "Frame: "));
-      card.frames.forEach((frame) => line.append(frameChip(frame)));
-      t.append(line);
-    }
-    parts.push(t);
-
     if (state.stage === "reveal") {
-      const row = h("div", "coach-row");
       const show = btn("Show me a C1 version", "btn", () => ctx.reveal(show, status));
-      row.append(show);
-      parts.push(row);
-      return parts;
+      bubble.append(show);
+      return bubble;
     }
-    if (state.question && state.stage === "ask") {
-      const me = turn("You", "me");
+    if (point.kind === "idea") {
+      const links = h("div", "bubble-links");
+      const examples = state.examples && state.examples.items ? state.examples.items : [];
+      if (examples.length > 0) {
+        const fold = h("details", "see-example");
+        fold.append(h("summary", "", "See an example"));
+        examples.forEach((e) => fold.append(marked(e)));
+        if (state.examples.shape) fold.append(h("p", "shape", "Shape: " + state.examples.shape));
+        links.append(fold);
+      }
+      if (state.stage === "ask") links.append(btn("I don't know", "coach-link", () => send(point, "dont_know")));
+      bubble.append(links);
+    }
+    return bubble;
+  }
+
+  function myBubble(t) {
+    const bubble = h("div", "bubble you-say");
+    bubble.append(h("span", "who", "You"), h("p", "say", t.text));
+    return bubble;
+  }
+
+  // My side under the newest coach bubble: the one-line answer box when the coach asked a question,
+  // and always "Edit the sentence on the left, then [Check this sentence]".
+  function mySide(point) {
+    const state = point.state;
+    const side = h("div", "bubble you-say you-act");
+    side.append(h("span", "who", "You"));
+    const asked = point.kind === "idea" && state.question && state.stage === "ask";
+    if (asked) {
       const input = h("input", "answer");
       input.type = "text";
       input.maxLength = 200;
@@ -215,31 +142,12 @@ const coachPanel = (() => {
       });
       const row = h("div", "coach-row");
       row.append(btn("Send", "btn", sendIt));
-      me.append(input, row);
-      parts.push(me);
+      side.append(input, row);
     }
-    const row = drawCheckRow(point);
-    if (state.stage === "ask") row.append(btn("I don't know", "btn quiet", () => send(point, "dont_know")));
-    parts.push(row);
-    parts.push(...drawFeedbackTurns({ explained: state.explained }));
-    return parts;
-  }
-
-  // A language point or a small thing: the place and the rule in one line, then I fix it.
-  function drawFix(point) {
-    const coach = turn("Coach");
-    coach.append(quoted(point.quote, point.card ? point.card.line : point.line));
-    // One card per point: the judge's reply goes under the rule in the same card, never a second card.
-    if (point.state.feedback) coach.append(judgeLine(point.state.feedback));
-    return [coach, ...drawFeedbackTurns({ explained: point.state.explained }), drawCheckRow(point)];
-  }
-
-  function drawDone() {
-    const good = turn("Coach", "good");
-    const p = h("p");
-    p.append(h("b", "", "All " + view.points.length + " points are done."), " Now check your whole " + ctx.word + ": press “" + ctx.checkLabel() + "” under your writing.");
-    good.append(p);
-    return [good];
+    const act = h("div", "coach-row");
+    act.append(h("span", "act-text", (asked ? "Or edit" : "Edit") + " the sentence " + where() + ", then"), btn("Check this sentence", "btn" + (asked ? " quiet" : ""), () => send(point, "check_sentence", { text: ctx.text() })));
+    side.append(act);
+    return side;
   }
 
   function render() {
@@ -247,20 +155,32 @@ const coachPanel = (() => {
     box.textContent = "";
     const current = view.current;
     const point = current === -1 ? null : view.points[current];
-    box.append(drawSteps(view.points, current));
-    if (lastDone) box.append(...drawLastDone());
-    if (alsoFixed.length > 0) {
-      const t = turn("Coach", "good");
-      for (const item of alsoFixed) {
-        const p = h("p");
-        p.append(h("b", "", item.name + ": "), item.feedback);
-        t.append(p);
-      }
-      box.append(t);
+    // One compact header line under the pink verdict line: "Point 1 of 2 · Say what it proves, and why".
+    const head = h("p", "coach-head");
+    head.textContent = point ? (view.showCount ? "Point " + (current + 1) + " of " + view.points.length + " · " : "") + point.name : "All " + view.points.length + " points done";
+    box.append(head);
+    if (view.points[0] && view.points[0].habit && ctx.habitName) box.append(h("p", "coach-habit", "This is your main habit again: " + ctx.habitName + "."));
+
+    // The chat: every point up to the current one, and later points already fixed on the way, in order.
+    // The current point always comes last, so its newest bubble is the last one.
+    const shown = point ? [...view.points.filter((p) => p !== point && p.state.stage === "done"), point] : view.points;
+    const chat = h("div", "chat");
+    const bubbles = [];
+    shown.forEach((p) => p.turns.forEach((t) => bubbles.push({ t, p })));
+    const lastCoach = point ? bubbles.map((b) => b.t.who).lastIndexOf("coach") : -1;
+    bubbles.forEach(({ t, p }, i) => chat.append(t.who === "coach" ? coachBubble(t, p === point ? p : null, i === lastCoach) : myBubble(t)));
+    if (point && point.kind === "idea" && point.turns.length === 0) chat.append(h("p", "coach-note", "Reading your sentence…"));
+    if (!point) {
+      const done = h("div", "bubble coach-says newest");
+      const who = h("span", "who");
+      who.append(h("i", "dot"), "Coach");
+      const p = h("p", "say");
+      p.append(h("b", "", "All " + view.points.length + " points are done."), " Now check your whole " + ctx.word + ": press “" + ctx.checkLabel() + "” under your writing.");
+      done.append(who, p);
+      chat.append(done);
     }
-    if (!point) box.append(...drawDone());
-    else if (point.kind !== "idea") box.append(...drawFix(point));
-    else box.append(...drawIdea(point, current));
+    box.append(chat);
+    if (point && point.state.stage !== "reveal" && point.turns.length > 0) box.append(mySide(point));
 
     status = h("p", "coach-status");
     status.setAttribute("role", "status");
@@ -276,8 +196,12 @@ const coachPanel = (() => {
       box.append(links);
     }
 
+    // The newest coach bubble in view (in the side panel on a wide screen; the page does not jump).
+    const newest = box.querySelector(".bubble.newest");
+    if (newest && wide()) newest.scrollIntoView({ block: "nearest" });
+
     // An idea point not opened yet: the server reads the sentence against the item's parts.
-    if (point && point.kind === "idea" && !point.card) send(point, "start");
+    if (point && point.kind === "idea" && point.turns.length === 0) send(point, "start");
   }
 
   // Sends one step to the server and draws the answer.
@@ -288,10 +212,6 @@ const coachPanel = (() => {
     status.textContent = action === "check_sentence" ? "Checking this sentence…" : action === "explain" ? "Explaining it another way…" : "…";
     try {
       const data = await ctx.api("/api/today/coach", { taskId: ctx.taskId(), key: point.key, action, ...extra });
-      if (action === "check_sentence" && data.outcome === "correct") {
-        lastDone = { name: point.name, from: data.from, to: data.to, feedback: data.feedback, savedFrame: data.savedFrame || "" };
-      } else if (action !== "start") lastDone = null;
-      if (action !== "start") alsoFixed = Array.isArray(data.alsoFixed) ? data.alsoFixed : [];
       busy = false;
       if (action === "check_sentence" && data.outcome === "same") {
         ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = false));
@@ -309,13 +229,14 @@ const coachPanel = (() => {
     }
   }
 
-  // One short sentence for a screen reader: the new question, or what to do now.
+  // One short sentence for a screen reader: what the coach just said.
   function announce() {
     const point = view.current === -1 ? null : view.points[view.current];
-    let line = "";
-    if (!point) line = "All points are done. Check your whole " + ctx.word + " now.";
-    else if (point.kind !== "idea") line = "Point " + (view.current + 1) + ": " + point.line;
-    else if (point.card) line = point.card.line || "See it done, then fill the frame in your sentence.";
+    let line = "All points are done. Check your whole " + ctx.word + " now.";
+    if (point) {
+      const said = point.turns.filter((t) => t.who === "coach").pop();
+      line = said ? said.text : "";
+    }
     ctx.announce(line);
     const answer = ctx.container.querySelector("input.answer");
     if (answer && wide()) answer.focus({ preventScroll: true });
@@ -327,8 +248,6 @@ const coachPanel = (() => {
     view = newView;
     ctx = context;
     busy = false;
-    lastDone = null;
-    alsoFixed = [];
     render();
   }
 
