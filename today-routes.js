@@ -26,7 +26,7 @@ const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, isIdeaItem, ACCURACY_ID } = require("./ladder");
 const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, coachModeFor, MAX_TRIES_PER_TASK, COACH_SAYS_I, FRAME_BEFORE_ANSWER, SHOW_POINT_COUNT } = require("./today");
-const { coachView, runCoach } = require("./coach");
+const { coachView, runCoach, hasCoachTurn, NO_START } = require("./coach");
 const { copyCheck } = require("./coach-copy");
 const { builtInWords } = require("./topic-words");
 const { saveAttempt, updateAttemptResult, getAttempts, saveReveal, savePractice } = require("./task-store");
@@ -456,6 +456,9 @@ async function coach(body, curriculum, ai) {
     c1Text: hasC1(last.result) ? last.result.c1_version.text : "",
   };
   const { store, reply } = await runCoach(ai.askModel, ctx, body);
+  // A "start" must leave the point with a coach line: never save or answer a start that said nothing
+  // (the page would wait for a line that never comes).
+  if (body.action === "start" && !hasCoachTurn(store.points[body.key])) throw new AnalysisError(NO_START, 500);
   // A frame I used right goes into my word bank (source "coach"): the next tasks offer it under
   // "Try to use", and the usual Saved, Tried, Owned rules apply.
   if (reply.frame) {

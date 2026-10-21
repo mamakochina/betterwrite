@@ -208,8 +208,20 @@ function readStore(result) {
   return { calls: Number(saved.calls) || 0, text: typeof saved.text === "string" ? saved.text : "", keepNoteShown: saved.keepNoteShown === true, points: { ...(saved.points || {}) } };
 }
 
+// An idea point saved before the chat (no `turns`) has an older shape: it starts again fresh, so the
+// page never waits for a turn that cannot come. A point that was already done stays done.
+function isOldState(point, saved) {
+  return point.kind === "idea" && saved.stage !== "done" && !Array.isArray(saved.turns);
+}
+
+// True when the coach has said something on this point (its opening line at least).
+const hasCoachTurn = (state) => Boolean(state) && Array.isArray(state.turns) && state.turns.some((t) => t.who === "coach");
+
+const NO_START = "The coach could not read your sentence. Reload the page to try again.";
+
 function stateOf(store, point, result) {
-  if (store.points[point.key]) return store.points[point.key];
+  const saved = store.points[point.key];
+  if (saved && !isOldState(point, saved)) return saved;
   const verdict = (result.verdicts || []).find((v) => "c-" + v.id === point.key);
   return freshState(point, verdict);
 }
@@ -753,6 +765,9 @@ async function runCoach(askModel, ctx, body) {
   if (at === -1) throw new GuidedFixError("Every point is done. Check your whole text now.", 409);
   const point = points[at];
   if (body.key !== point.key) throw new GuidedFixError("Finish point " + (at + 1) + " first.", 409);
+  if (store.points[point.key] && isOldState(point, store.points[point.key])) {
+    logUsage(ctx.userId, "quality", "coach_state_reset", { skillId: ctx.skill.id, taskId: ctx.taskId, itemId: point.key, stage: store.points[point.key].stage });
+  }
   const state = JSON.parse(JSON.stringify(stateOf(store, point, ctx.result)));
   if (state.stage === "reveal") throw new GuidedFixError("Press “Show me a C1 version” to see it, or fix this point in your text.", 409);
   const idea = point.kind === "idea";
@@ -760,12 +775,16 @@ async function runCoach(askModel, ctx, body) {
   if (usesAi && store.calls >= MAX_COACH_CALLS) throw new GuidedFixError("That is a lot of help for one try. Check your whole text now.", 429);
   let reply = {};
 
-  // An idea point is opened first (its card: parts, question, frame), also when I act before that.
-  if (idea && !Array.isArray(state.parts) && body.action !== "check_sentence" && body.action !== "explain") {
+  // An idea point is opened first (its opening line: parts, frame), also when I act before that.
+  // "start" also opens a point that has no coach line yet, so it never answers with nothing new.
+  const unopened = !Array.isArray(state.parts) || (body.action === "start" && !hasCoachTurn(state));
+  if (idea && unopened && body.action !== "check_sentence" && body.action !== "explain") {
     store.calls++;
     await startPoint(askModel, ctx, point, state);
-    if (!store.keepNoteShown && state.turns.length > 0 && state.turns[0].ending) {
-      state.turns[0].keepNote = true;
+    if (!hasCoachTurn(state)) throw new GuidedFixError(NO_START, 500);
+    const opening = state.turns[state.turns.length - 1];
+    if (!store.keepNoteShown && opening.ending) {
+      opening.keepNote = true;
       store.keepNoteShown = true;
     }
     if (body.action === "start") {
@@ -774,6 +793,8 @@ async function runCoach(askModel, ctx, body) {
     }
   }
   if (body.action === "start") {
+    // Only an idea point is opened by the server (a language point opens with its own line).
+    if (!idea) throw new GuidedFixError("This point has nothing to start.", 409);
     return { store, reply: { started: false } };
   } else if (body.action === "answer") {
     if (!idea || state.stage !== "ask" || state.rung >= LAST_RUNG || state.question === "") throw new GuidedFixError("There is no question to answer right now.", 409);
@@ -1151,4 +1172,6 @@ module.exports = {
   LAST_RUNG,
   MAX_COACH_CALLS,
   EXPLAIN_QUESTION,
+  hasCoachTurn,
+  NO_START,
 };

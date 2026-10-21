@@ -12,6 +12,9 @@ const coachPanel = (() => {
   let ctx = null;
   let busy = false;
   let status = null;
+  // The points I already asked the server to open since the last draw(): "start" goes at most once
+  // per point, so a start that comes back without a line can never be sent again and again.
+  let started = new Set();
 
   function h(tag, className, text) {
     const node = document.createElement(tag);
@@ -169,7 +172,9 @@ const coachPanel = (() => {
     shown.forEach((p) => p.turns.forEach((t) => bubbles.push({ t, p })));
     const lastCoach = point ? bubbles.map((b) => b.t.who).lastIndexOf("coach") : -1;
     bubbles.forEach(({ t, p }, i) => chat.append(t.who === "coach" ? coachBubble(t, p === point ? p : null, i === lastCoach) : myBubble(t)));
-    if (point && point.kind === "idea" && point.turns.length === 0) chat.append(h("p", "coach-note", "Reading your sentence…"));
+    const unopened = Boolean(point) && point.kind === "idea" && point.turns.length === 0;
+    const stuck = unopened && started.has(point.key);
+    if (unopened && !stuck) chat.append(h("p", "coach-note", "Reading your sentence…"));
     if (!point) {
       const done = h("div", "bubble coach-says newest");
       const who = h("span", "who");
@@ -184,6 +189,7 @@ const coachPanel = (() => {
 
     status = h("p", "coach-status");
     status.setAttribute("role", "status");
+    if (stuck) status.textContent = "The coach could not read your sentence. Reload the page to try again.";
     box.append(status);
 
     if (point && point.state.stage !== "reveal") {
@@ -200,8 +206,11 @@ const coachPanel = (() => {
     const newest = box.querySelector(".bubble.newest");
     if (newest && wide()) newest.scrollIntoView({ block: "nearest" });
 
-    // An idea point not opened yet: the server reads the sentence against the item's parts.
-    if (point && point.kind === "idea" && point.turns.length === 0) send(point, "start");
+    // An idea point not opened yet: the server reads the sentence against the item's parts (once).
+    if (unopened && !stuck) {
+      started.add(point.key);
+      send(point, "start");
+    }
   }
 
   // Sends one step to the server and draws the answer.
@@ -248,6 +257,7 @@ const coachPanel = (() => {
     view = newView;
     ctx = context;
     busy = false;
+    started = new Set(); // a new check or a page load: each point may be opened once again
     render();
   }
 

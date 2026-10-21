@@ -153,6 +153,21 @@ async function expectNoSideScroll(page) {
 
 const newest = (page) => page.locator(".coach .bubble.coach-says.newest");
 
+test("the live loop: a start that comes back without a coach line is sent once, then the page says to reload", async ({ page }) => {
+  const task = await setUpCoach(page);
+  let starts = 0;
+  // A server answer with no turn for the point (what the old saved shape caused on 21 Oct).
+  await page.route("**/api/today/coach", async (route) => {
+    starts++;
+    await route.fulfill({ json: { started: false, coach: coachView({ skill: SKILL, curriculum: CURRICULUM, result: task.result, focus: FOCUS }) } });
+  });
+  await checkFirstTry(page);
+  await expect(page.locator(".coach-status")).toHaveText("The coach could not read your sentence. Reload the page to try again.");
+  await expect(page.locator(".coach .coach-note")).toHaveCount(0);
+  await page.waitForTimeout(500);
+  expect(starts).toBe(1);
+});
+
 test("moment A: after a not yet, the coach says ONE sentence and shows the end of my sentence with the new words; no question; the full check waits", async ({ page }, testInfo) => {
   await setUpCoach(page);
   await checkFirstTry(page);

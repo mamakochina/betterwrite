@@ -648,3 +648,62 @@ test("the edited sentence is the one that keeps the most of the old words", () =
   assert.match(editedSentence(FIXED_IDEA, old), /^This suggests/);
   assert.strictEqual(editedSentence("", old), "");
 });
+
+// ---- The live loop (21 Oct, 15:09): a store from before the chat made "start" answer with nothing ----
+
+// The saved store of try 116: an idea point from the older shape, with parts but no turns.
+function oldShapeResult(stage = "frame") {
+  const result = grandfatherResult();
+  result.coach = {
+    calls: 8,
+    keepNoteShown: false,
+    points: {
+      "c-comment": {
+        stage, rung: 2, misses: 0, pool: [], asked: ["What changed for him?"], question: "", say: "You say 'connected him with his son'...", parts: [{ name: "What changed", ok: true, has: "connected him" }, { name: "Why", ok: false, has: "" }],
+        directions: null, direction: "", answer: "he feels loved", confirm: "", frameKind: "feeling", feedback: "Almost. You repeated it—delete these words.", explained: [],
+      },
+    },
+  };
+  return result;
+}
+
+test("a point saved in the old shape (no turns) starts again fresh: start adds the opening line, the reset is logged, the calls are kept", async () => {
+  const db = require("../db");
+  db.exec("DELETE FROM usage_log");
+  const s = session(oldShapeResult());
+  assert.strictEqual(s.state().stage, "ask", "the view already shows it fresh");
+  assert.deepStrictEqual(s.view().points[0].turns, []);
+  const { askModel, calls } = fakeModel({});
+  const reply = await s.step(askModel, { key: "c-comment", action: "start" });
+  assert.strictEqual(reply.started, true);
+  assert.strictEqual(s.view().points[0].turns.length, 1);
+  assert.strictEqual(s.view().points[0].turns[0].who, "coach");
+  assert.strictEqual(s.ctx.result.coach.calls, 9, "the old calls are kept, one more for the opening");
+  assert.ok(calls.some((c) => c.purpose === "coach_parts"));
+  const row = db.prepare("SELECT * FROM usage_log WHERE kind = 'quality' AND name = 'coach_state_reset'").get();
+  assert.ok(row, "the reset is logged");
+  assert.match(row.details, /"itemId":"c-comment"/);
+  // A second start changes nothing and costs nothing: no call, the calls do not grow.
+  const again = await s.step(askModel, { key: "c-comment", action: "start" });
+  assert.strictEqual(again.started, false);
+  assert.strictEqual(s.ctx.result.coach.calls, 9);
+  assert.strictEqual(s.view().points[0].turns.length, 1);
+});
+
+test("an old-shape point that was done stays done", () => {
+  const s = session(oldShapeResult("done"));
+  assert.strictEqual(s.state().stage, "done");
+  assert.strictEqual(s.view().points[s.view().current].key, "c-accuracy");
+});
+
+test("start never answers with nothing: a point with parts but no coach line is opened; a start that says nothing is an error, not saved", async () => {
+  const result = grandfatherResult();
+  result.coach = { calls: 3, keepNoteShown: false, points: { "c-comment": { stage: "ask", rung: 0, misses: 0, pool: [], asked: [], question: "", line: "", parts: [{ name: "What changed", ok: false, has: "" }], turns: [], explained: [] } } };
+  const s = session(result);
+  await s.step(fakeModel({}).askModel, { key: "c-comment", action: "start" });
+  assert.strictEqual(s.view().points[0].turns.filter((t) => t.who === "coach").length, 1);
+  // A language point has nothing to start (it opens with its own line, no call).
+  const t = session(grandfatherResult());
+  t.ctx.result.verdicts[2].verdict = "met";
+  await assert.rejects(t.step(fakeModel({}).askModel, { key: "c-accuracy", action: "start" }), (e) => e.status === 409);
+});

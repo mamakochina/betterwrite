@@ -164,3 +164,29 @@ test("a passed, closed or unknown task, or a skill without coach mode, is refuse
   assert.strictEqual(off.status, 409);
   assert.match(off.data.error, /not on for this skill/);
 });
+
+test("the live loop: a try saved with the old coach shape (no turns) opens on the first start, logs the reset once, and a second start costs nothing", async () => {
+  const result = notYetResult();
+  result.coach = {
+    calls: 8,
+    keepNoteShown: false,
+    points: { "c-comment": { stage: "frame", rung: 2, misses: 0, pool: [], asked: ["What changed for him?"], question: "", say: "You say 'connected him with his son'...", parts: [{ name: "What changed", ok: true, has: "connected him" }], directions: null, direction: "", answer: "he feels loved", confirm: "", frameKind: "feeling", feedback: "Almost.", explained: [] } },
+  };
+  saveAttempt(1, { taskId: "old-shape-1", skillId: SKILL_ID, topic: TOPIC, text: WRITING, passed: false, result });
+  db.exec("DELETE FROM usage_log");
+  db.exec("DELETE FROM ai_calls");
+  next = { parts: { marker: "against ONE point a check found not met yet", answer: { parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What changed for him after the calls?", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" } } };
+  const first = await call("POST", "/api/today/coach", { taskId: "old-shape-1", key: "c-comment", action: "start" });
+  assert.strictEqual(first.status, 200);
+  assert.strictEqual(first.data.coach.points[0].turns.length, 1);
+  const saved = () => getAttempts(1).find((a) => a.taskId === "old-shape-1").result.coach;
+  assert.strictEqual(saved().calls, 9);
+  assert.ok(Array.isArray(saved().points["c-comment"].turns));
+  const aiCalls = db.prepare("SELECT COUNT(*) AS n FROM ai_calls").get().n;
+  const second = await call("POST", "/api/today/coach", { taskId: "old-shape-1", key: "c-comment", action: "start" });
+  assert.strictEqual(second.status, 200);
+  assert.strictEqual(second.data.started, false);
+  assert.strictEqual(saved().calls, 9);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM ai_calls").get().n, aiCalls, "no AI call on a start that has nothing to do");
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM usage_log WHERE name = 'coach_state_reset'").get().n, 1);
+});
