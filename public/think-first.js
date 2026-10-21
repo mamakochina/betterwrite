@@ -144,30 +144,44 @@ const thinkFirst = (() => {
     back.addEventListener("click", () => { state.skipped = false; paint(); });
     skipped.append(back);
 
-    // The rows, with an arrow between two neighbours.
+    // What to do, and the topic: on a phone this card comes before the task, so the topic is here too.
+    const intro = h("div", "t-intro");
+    intro.append(h("p", "t-intro-title", "Plan your idea first"));
+    const topicLine = h("p", "t-intro-topic", "Your topic: ");
+    topicLine.append(h("b", "", context().topic || ""));
+    intro.append(topicLine);
+    intro.append(h("p", "t-intro-note", "Write a few words for each step, in any English: only your idea is checked. The examples are about another topic."));
+
+    // The rows, with an arrow between two neighbours. Each row: its number and question (the
+    // input's label), an example on another topic, and the box.
     const rowsWrap = h("div", "t-rows");
     const shown = visibleRows();
     shown.forEach((index, n) => {
       const row = think.rows[index];
       const line = h("div", "t-row");
-      const label = h("label", "t-label", (index + 1) + ". " + row.label);
+      const label = h("label", "t-label");
+      const number = h("span", "t-num", String(index + 1));
+      number.setAttribute("aria-hidden", "true");
+      label.append(number, h("span", "sr-only", "Step " + (index + 1) + ": "), h("span", "t-q", row.ask));
       const input = h("textarea");
       input.rows = 1;
       input.id = "think-note-" + index;
       input.autocomplete = "off";
       input.maxLength = 200;
-      input.placeholder = "Write a few words";
       input.value = state.notes[index] || "";
       label.htmlFor = input.id;
-      input.setAttribute("aria-describedby", input.id + "-ask");
       // The box grows with the text (two lines at most before it scrolls), so a note is never cut.
       const grow = () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight + 2, 84) + "px"; };
       input.addEventListener("input", () => { state.notes[index] = input.value; state.error = ""; grow(); paint(); });
       input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); checkButton.click(); } });
-      const ask = h("p", "t-q", row.ask);
-      ask.id = input.id + "-ask";
-      line.append(label, ask);
-      if (row.example) line.append(h("p", "t-eg", "e.g. " + row.example));
+      line.append(label);
+      if (row.example) {
+        const example = h("p", "t-eg");
+        example.id = input.id + "-eg";
+        example.append(h("span", "t-eg-k", "Example: "), document.createTextNode(row.example));
+        line.append(example);
+        input.setAttribute("aria-describedby", example.id);
+      }
       line.append(input);
       setTimeout(grow, 0);
       // The verdict on this note, right under its box: what is wrong (or "✓ This step works"),
@@ -202,7 +216,7 @@ const thinkFirst = (() => {
 
     // The self-tests, folded.
     const tests = h("details", "t-tests");
-    tests.append(h("summary", "", "Test your thinking"));
+    tests.append(h("summary", "", "Tips for a strong plan"));
     const list = h("ul", "tests-list");
     for (const group of think.tests) {
       for (const test of group.tests) {
@@ -236,7 +250,7 @@ const thinkFirst = (() => {
     const plan = h("div", "t-plan");
 
     const rowsPart = h("div", "t-rows-part");
-    rowsPart.append(rowsWrap, tests, actions, wait, error);
+    rowsPart.append(intro, rowsWrap, tests, actions, wait, error);
     body.append(skipped, rowsPart, plan);
 
     paint = () => {

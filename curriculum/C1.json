@@ -496,10 +496,10 @@
       "think": {
         "arrow": "how exactly?",
         "rows": [
-          { "id": "start", "label": "Where it starts", "ask": "What changes first?", "example": "The town library closes." },
-          { "id": "then1", "label": "What it causes", "ask": "What does that cause?", "example": "Children have no quiet place to study." },
-          { "id": "then2", "label": "What comes next", "ask": "And what does that cause next?", "example": "Their school marks fall." },
-          { "id": "then3", "label": "One more result", "ask": "One more result? (optional)", "example": "Fewer of them go to university.", "optional": true }
+          { "id": "start", "label": "Where it starts", "ask": "What happens or changes first?", "example": "The town library closes." },
+          { "id": "then1", "label": "What it causes", "ask": "What does that lead to?", "example": "Children have no quiet place to study." },
+          { "id": "then2", "label": "What comes next", "ask": "And what does that lead to next?", "example": "Their school marks fall." },
+          { "id": "then3", "label": "One more result", "ask": "What does that lead to after that? (optional)", "example": "Fewer of them go to university.", "optional": true }
         ]
       },
       "task": "Write 2-3 sentences explaining a chain of causes and effects about {topic}.",
@@ -562,10 +562,10 @@
       },
       "think": {
         "rows": [
-          { "id": "point", "label": "Your point", "ask": "What do you want to say?", "example": "Cooking at home teaches patience." },
-          { "id": "example", "label": "Your example", "ask": "One case a reader can picture: who, where, what happened?", "example": "My aunt burnt her first three loaves, then got the fourth right." },
-          { "id": "shows", "label": "Why it proves it", "ask": "Why does this case prove your point?", "example": "She had to slow down and watch the oven." },
-          { "id": "link", "label": "Back to your point", "ask": "Join it back to your point in a few words.", "example": "So cooking at home taught her patience.", "backToPoint": true }
+          { "id": "point", "label": "Your point", "ask": "What is your point about the topic?", "example": "Cooking at home teaches patience." },
+          { "id": "example", "label": "Your example", "ask": "One moment a reader can picture: who, where, what happened?", "example": "My aunt burnt her first three loaves, then got the fourth right." },
+          { "id": "shows", "label": "Why it proves your point", "ask": "Why does this moment prove your point?", "example": "Rushing burnt the bread, and only waiting and watching worked, so she had to be patient." },
+          { "id": "link", "label": "Your point again", "ask": "What is your point again, in a few words?", "example": "So cooking at home taught her patience.", "backToPoint": true }
         ]
       },
       "task": "Write 2-3 sentences about {topic}: make a point, give a specific example, then comment on it.",

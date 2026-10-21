@@ -1322,13 +1322,13 @@ test("the tabs are real ARIA tabs: arrow keys move between them, and the skill t
   await expect(page.locator("#model-notes")).toContainText("How the writer thought about it");
   await expect(page.locator("#model-notes li")).toHaveCount(4);
   // The self-tests are in Think first, not in the skill card.
-  await expect(page.locator("#skill")).not.toContainText("Test your thinking");
+  await expect(page.locator("#skill")).not.toContainText("Tips for a strong plan");
   await page.keyboard.press("End");
   await expect(page.locator("#tab-think")).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Home");
   await expect(page.locator("#tab-skill")).toHaveAttribute("aria-selected", "true");
   await page.locator("#tab-think").click();
-  await page.getByText("Test your thinking").click();
+  await page.getByText("Tips for a strong plan").click();
   await expect(page.locator(".tests-list li")).toHaveCount(3);
   await expect(page.locator(".tests-list")).toContainText("Gap test");
 });
@@ -1339,10 +1339,14 @@ test("Check my thinking: a jump is shown once on its arrow with a question; fixi
   await openThinkTab(page);
   // Three needed rows, the optional one behind "+ add a step".
   await expect(page.locator(".t-row")).toHaveCount(3);
-  await expect(page.locator("#think-note-0")).toHaveAttribute("placeholder", "Write a few words");
-  await expect(page.locator(".t-row").first().locator(".t-label")).toHaveText("1. Where it starts");
-  await expect(page.locator(".t-row").first().locator(".t-q")).toHaveText("What changes first?");
-  await expect(page.locator(".t-row").first().locator(".t-eg")).toContainText("e.g. ");
+  // The card says what to do and names the topic (on a phone it comes before the task).
+  await expect(page.locator(".t-intro-title")).toHaveText("Plan your idea first");
+  await expect(page.locator(".t-intro-topic")).toHaveText("Your topic: " + pilotTodayPage().topic);
+  // Each step: its number and question as the box's label, then an example on another topic.
+  await expect(page.locator(".t-row").first().locator(".t-num")).toHaveText("1");
+  await expect(page.locator(".t-row").first().locator(".t-q")).toHaveText("What happens or changes first?");
+  await expect(page.getByLabel("Step 1: What happens or changes first?")).toHaveAttribute("id", "think-note-0");
+  await expect(page.locator(".t-row").first().locator(".t-eg")).toHaveText("Example: The town library closes.");
   await expect(page.locator(".t-how").first()).toHaveText("how exactly?");
   await fillNotes(page, NOTES_JUMP);
   await page.getByRole("button", { name: "Check my thinking" }).click();

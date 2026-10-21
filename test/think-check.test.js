@@ -160,14 +160,14 @@ test("a comment that does not prove the point is 'off_point': not ready", () => 
 
 test("the back-to-point note may say the point again: never 'repeats your point'; drifting is a row problem", () => {
   const system = thinkSystem(EXAMPLE, level);
-  assert.ok(system.includes("Back to your point: Join it back to your point in a few words. (this note SHOULD say the point of note 1 again"));
+  assert.ok(system.includes("Your point again: What is your point again, in a few words? (this note SHOULD say the point of note 1 again"));
   const filled = filledNotes(EXAMPLE, ["learning from failure builds perseverance", "a named player watches his lost final", "because he sees what went wrong", "that's why failures are important"]);
   const answer = { rows: okRows(4), arrows: [clear(1), clear(2), { from: 3, to: 4, status: "restates_point", questions: ["How does that link to perseverance?"] }] };
   const out = checkThinkAnswer(answer, EXAMPLE, filled, level);
   assert.strictEqual(out.arrows[2].status, "clear");
   assert.deepStrictEqual(out.arrows[2].questions, []);
   assert.ok(out.tidied.some((t) => t.includes("back-to-point")));
-  // restates_point is still a fault on the arrow into "Why it proves it".
+  // restates_point is still a fault on the arrow into "Why it proves your point".
   const into3 = checkThinkAnswer({ rows: okRows(4), arrows: [clear(1), { from: 2, to: 3, status: "restates_point", questions: [] }, clear(3)] }, EXAMPLE, filled, level);
   assert.strictEqual(into3.arrows[1].status, "restates_point");
 });
