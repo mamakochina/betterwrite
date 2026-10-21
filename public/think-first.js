@@ -465,9 +465,17 @@ const thinkFirst = (() => {
   }
 
   // After a check: the Feedback tab appears and opens by itself.
+  // In coach mode (check.coach) the tab is "Fix it together" and says how many points are left.
   function showFeedback(check) {
     if (!on) return;
-    feedbackStatus = { text: check.passed ? "Meets C1" : "Not yet", kind: check.passed ? "ok" : "bad" };
+    const coach = check.coach && !check.passed && check.triesLeft !== 0 ? check.coach : null;
+    const left = coach ? coach.points.filter((p) => p.state.stage !== "done").length : 0;
+    // A phone has room for "Fix it" only (four tabs share 360px).
+    const title = window.matchMedia("(max-width: 560px)").matches ? "Fix it" : "Fix it together";
+    tabs.feedback.querySelector(".stab-top span:last-child").textContent = coach ? title : "Feedback";
+    feedbackStatus = coach
+      ? { text: left === 0 ? "Check your text" : "Not yet · " + left + (left === 1 ? " point" : " points"), kind: left === 0 ? "" : "bad" }
+      : { text: check.passed ? "Meets C1" : "Not yet", kind: check.passed ? "ok" : "bad" };
     tabs.feedback.hidden = false;
     side.dataset.tabs = "3";
     side.dataset.fb = check.passed ? "met" : "notyet";

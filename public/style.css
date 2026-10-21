@@ -5446,3 +5446,56 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
 .fix-loading,
 .c1-loading { margin: var(--s-2) 0; font-size: var(--fs-small); color: var(--pencil); }
 .c1-waiting .label { margin: 0; }
+
+/* ---- Fix it together (coach mode: public/coach.js, design/coach-mode-sketch.html) ----
+   After a "not yet" the feedback is a short dialogue, one point at a time: numbered dots, then
+   turns. A coach turn is a white card with a small label; my turn is blue (the writing colour);
+   a confirmed answer has a green border; a frame is a yellow chip with an underlined gap. */
+.coach { display: grid; gap: var(--s-3); }
+.coach .steps-row { display: flex; align-items: center; gap: 8px; font: 600 13px/1.3 var(--ui); color: var(--pencil); }
+.coach .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.coach .steps i { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; border: 2px solid var(--rule); flex: none; }
+.coach .steps i.now { background: var(--p-strong); color: #fff; border-color: var(--p-strong); }
+.coach .steps i.ok { background: var(--g-strong); color: #fff; border-color: var(--g-strong); }
+.coach .steps-name { color: var(--ink); }
+.coach .steps-count { margin-left: auto; white-space: nowrap; }
+.coach .turn { padding: var(--s-4); border-radius: var(--r-card); border: 1px solid var(--rule); background: var(--sheet); display: grid; gap: 8px; }
+.coach .turn .who { font: 700 12px/1 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--pencil); }
+.coach .turn p { margin: 0; font: 400 16px/1.55 var(--ui); color: var(--ink); }
+.coach .turn q { font-style: normal; quotes: "‘" "’"; background: var(--p-tint); padding: 0 3px; border-radius: 3px; }
+.coach .turn .q { font: 600 17px/1.45 var(--display); }
+.coach .turn .rung { font: 700 12px/1.2 var(--ui); color: var(--b-strong); }
+.coach .turn .small { font: 500 13px/1.4 var(--ui); color: var(--pencil); }
+.coach .turn.me { background: var(--b-tint); border-color: transparent; }
+.coach .turn.me.plain { background: transparent; border-color: var(--rule); }
+.coach .turn.me .answer { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--b-strong); border-radius: var(--r-chip); background: var(--sheet); font: 400 16px/1.5 var(--ui); color: var(--ink); }
+.coach .turn.me .hint { font: 500 13px/1.4 var(--ui); color: var(--pencil); }
+.coach .turn.good { border-color: var(--g-strong); }
+.coach .turn.good .who { color: var(--g-strong); }
+.coach .frames { display: flex; flex-wrap: wrap; gap: 8px; }
+.coach .frame { font: 700 20px/1.3 var(--display); color: var(--ink); background: var(--y-tint); padding: 10px 14px; border-radius: var(--r-chip); display: inline-block; }
+.coach .frame .gap { display: inline-block; min-width: 92px; border-bottom: 3px solid var(--ink); margin: 0 2px; vertical-align: baseline; height: 1em; }
+.coach .coach-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.coach .coach-row .btn, .coach .coach-chip { min-height: 44px; }
+.coach .coach-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.coach .coach-chip { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--b-strong); background: var(--sheet); color: var(--b-strong); font: 600 15px/1.2 var(--ui); cursor: pointer; box-shadow: none; }
+.coach .coach-chip:hover { background: var(--b-tint); }
+.coach .coach-note, .coach-foot-note { margin: 0; font: 400 14px/1.5 var(--ui); color: var(--pencil); }
+.coach-foot-note { padding: 0 var(--s-4) var(--s-3); }
+.coach .coach-status { margin: 0; font: 500 14px/1.4 var(--ui); color: var(--pencil); }
+.coach .coach-status:empty { display: none; }
+.coach .quiet-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 4px; }
+/* Quiet text links ("I don't understand", "Show me a C1 version"), not buttons: the plain button look is reset. */
+.coach button.coach-link,
+.coach button.coach-link:hover { min-height: 44px; padding: 0; background: none; box-shadow: none; border-radius: 0; color: var(--b-strong); font: 600 14px/1.4 var(--ui); justify-self: start; }
+.coach button.coach-link:hover { text-decoration: underline; }
+.coach button.coach-link.p { color: var(--pencil); }
+.coach .delta { font: 400 16px/1.6 var(--ui); color: var(--ink); }
+.coach .delta s { color: var(--p-strong); text-decoration-color: var(--p-strong); }
+.coach .delta ins { text-decoration: none; background: var(--g-tint); color: var(--g-strong); font-weight: 600; padding: 0 2px; }
+/* After a pass that followed the dialogue: "You got here yourself; the C1 version only changes 6 words." */
+.c1-version .got-here { margin: 0 0 var(--s-3); font: 600 15px/1.5 var(--ui); color: var(--g-strong); }
+@media (max-width: 560px) {
+  .coach .turn { padding: var(--s-3); }
+  .coach .frame { font-size: 18px; }
+}

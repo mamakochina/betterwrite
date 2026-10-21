@@ -39,6 +39,7 @@ let closed = false; // the task on screen is closed (last try used, or I asked f
 // The last check of the task on screen: { text, items } (its "What to fix" list), so the next
 // check can say what I changed since then. Kept on this page only, not after a reload.
 let lastChecked = null;
+let coaching = false; // the feedback on screen is "Fix it together" (coach mode, public/coach.js)
 // A passed skill I picked from the ladder to practise (from the address: ?skill=<id>), or null.
 const practiceId = new URLSearchParams(window.location.search).get("skill");
 
@@ -1199,7 +1200,8 @@ function viewClosedButton() {
 
 // The C1 version after a pass or my last try: written in its own call right after the check (the
 // server starts it at once), so this card asks for it and shows a quiet line until it is there.
-function c1Later(mine, label) {
+// onReady(node, c1) = optional, adds to the card once it is drawn (the coach's "You got here yourself").
+function c1Later(mine, label, onReady = null) {
   const box = make("section", "c1-version c1-waiting");
   box.setAttribute("aria-label", "A C1 version of your writing");
   const line = make("p", "c1-loading", "Writing a C1 version of your text…");
@@ -1208,7 +1210,11 @@ function c1Later(mine, label) {
   const fetchIt = () => {
     line.textContent = "Writing a C1 version of your text…";
     api("/api/today/c1", { taskId })
-      .then((data) => box.replaceWith(drawC1(data.c1Version, mine, label)))
+      .then((data) => {
+        const node = drawC1(data.c1Version, mine, label);
+        if (onReady) onReady(node, data.c1Version);
+        box.replaceWith(node);
+      })
       .catch((error) => {
         line.textContent = error.message + " ";
         line.append(button("Try again", "linkbtn", fetchIt));
@@ -1230,6 +1236,8 @@ async function reveal(revealButton, status) {
     const mine = lastChecked ? lastChecked.text : draft.value;
     draft.value = mine;
     closed = true;
+    coaching = false;
+    coachPanel.clear();
     feedback.textContent = "";
     removeRevise();
     el("check").hidden = true; // an edit may have brought it back; the task is over
@@ -1354,8 +1362,12 @@ function makeEditable(word) {
 
 // Back to a plain, read-only checked text (and the little line in the foot goes away).
 function removeRevise() {
-  const old = document.getElementById("revise");
-  if (old) old.remove();
+  for (const id of ["revise", "coach-note"]) {
+    const old = document.getElementById(id);
+    if (old) old.remove();
+  }
+  el("check").classList.remove("quiet");
+  el("check").disabled = budgetWatch.paused; // "Fix it together" may have held it back
   document.querySelectorAll(".closed-action").forEach((node) => node.remove());
   annotated.removeAttribute("contenteditable");
   annotated.classList.remove("can-edit");
@@ -1374,6 +1386,13 @@ annotated.addEventListener("input", () => {
 // check = { passed, result, wordNote, secure, triesLeft, hintItem, c1Available }.
 // previous = my last check of this task ({ text, items }), to show what I changed, or null.
 function drawFeedback(check, previous = null) {
+  // Coach mode: after a "not yet" with a try left, the feedback is "Fix it together" instead.
+  coaching = Boolean(check.coach) && !check.passed && check.triesLeft > 0;
+  if (coaching) {
+    drawCoach(check);
+    return;
+  }
+  coachPanel.clear();
   const result = check.result || {};
   const points = judgedPoints(result);
   for (const point of points) point.hints = point.key === "c-" + check.hintItem;
@@ -1406,7 +1425,15 @@ function drawFeedback(check, previous = null) {
   feedback.append(verdict);
 
   // After a pass, the C1 version comes right under the verdict (written in its own call: c1Later()).
-  if (check.passed) feedback.append(result.c1_version ? drawC1(result.c1_version, draft.value, "Optional polish") : c1Later(draft.value, "Optional polish"));
+  // In coach mode the pass says how little the C1 version changes (addGotHere()).
+  if (check.passed) {
+    const gotHere = check.coachMode ? addGotHere : null;
+    if (result.c1_version) {
+      const c1 = drawC1(result.c1_version, draft.value, "Optional polish");
+      if (gotHere) gotHere(c1, result.c1_version);
+      feedback.append(c1);
+    } else feedback.append(c1Later(draft.value, "Optional polish", gotHere));
+  }
 
   // 2. What to fix: first the points that stop the pass, in the skill's order (so number 1 is
   // the one the hints are about), then off topic, then the small things code found; after
@@ -1517,6 +1544,108 @@ function drawFeedback(check, previous = null) {
   el("announce").textContent = spoken;
 }
 
+// ---- "Fix it together" (coach mode; the dialogue itself is drawn by public/coach.js) ----
+
+// Old words struck and new words marked, word by word: "gave him reminiscence" → "given him a sense of".
+function drawDelta(from, to) {
+  const a = wordsOf(from);
+  const b = wordsOf(to);
+  const p = make("p", "delta");
+  let at = 0; // where I am in `to`
+  for (const part of changedParts(a, b)) {
+    const start = part.b0 < b.length ? b[part.b0].start : to.length;
+    p.append(to.slice(at, start));
+    at = start;
+    if (part.a1 > part.a0) p.append(make("s", "", from.slice(a[part.a0].start, a[part.a1 - 1].end)), part.b1 > part.b0 ? " " : "");
+    if (part.b1 > part.b0) {
+      p.append(make("ins", "", to.slice(b[part.b0].start, b[part.b1 - 1].end)));
+      at = b[part.b1 - 1].end;
+    }
+  }
+  p.append(to.slice(at));
+  return p;
+}
+
+// The pink marks of the points still to do, numbered like the dialogue.
+function markCoach(view) {
+  const open = view.points.filter((p) => p.state.stage !== "done" && p.quote);
+  drawAnnotated(draft.value, open.map((p) => ({ key: "k-" + p.key, quote: p.quote, n: p.n, kind: "bad" })));
+}
+
+// "Check my sentences" waits until every point is done; a note under it says why.
+function coachCheckButton(view) {
+  const check = el("check");
+  const left = view.points.filter((p) => p.state.stage !== "done").length;
+  check.hidden = false;
+  check.disabled = budgetWatch.paused || left > 0;
+  check.classList.toggle("quiet", left > 0);
+  const note = el("coach-note");
+  if (!note) return;
+  const side = window.matchMedia("(min-width: 1200px)").matches ? "on the right" : "above";
+  note.textContent = left === 0 ? "" : "The full check comes back when " + (left === 1 ? "the last point is" : "the " + left + " points are") + " done. Fix point " + (view.current + 1) + " in the text; the coach is " + side + ".";
+  note.hidden = left === 0;
+}
+
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
+
+function drawCoach(check) {
+  const view = check.coach;
+  const word = piece();
+  const checkedText = draft.value; // the text the check read (the C1 version is about this one)
+  feedback.textContent = "";
+  removeRevise();
+  const verdict = make("div", "verdict-box notyet");
+  const lead = make("p", "verdict-lead");
+  lead.append(make("b", "", "Not yet. "), view.lead);
+  verdict.append(lead);
+  const container = make("div", "coach");
+  container.setAttribute("aria-label", "Fix it together");
+  feedback.append(verdict, container);
+
+  // My edits so far come back after a reload (the server keeps the text of my last sentence check).
+  if (view.text && view.text !== checkedText) draft.value = view.text;
+  lastChecked = { text: checkedText, items: [] };
+  makeEditable(word);
+  const note = make("p", "coach-foot-note");
+  note.id = "coach-note";
+  document.querySelector(".composer-foot").after(note);
+
+  const onChange = (next) => {
+    markCoach(next);
+    coachCheckButton(next);
+    thinkFirst.showFeedback({ passed: false, coach: next });
+  };
+  coachPanel.draw(view, {
+    container,
+    api,
+    taskId: () => taskId,
+    text: () => draft.value,
+    word,
+    checkLabel: () => el("check").textContent,
+    habitName: page.focus && page.focus.habit ? lowerFirst(page.focus.habit.name) : "",
+    c1Available: check.c1Available !== false,
+    reveal,
+    delta: drawDelta,
+    onChange,
+    announce: (text) => {
+      el("announce").textContent = text;
+    },
+  });
+  markCoach(view);
+  coachCheckButton(view);
+  const first = view.points[view.current];
+  el("announce").textContent = "Not yet. " + view.points.length + (view.points.length === 1 ? " point" : " points") + " to fix, one at a time." + (first ? " Point 1: " + (first.state.question || first.line) : "");
+}
+
+// After a pass that followed the dialogue: "You got here yourself; the C1 version only changes N words."
+// N = the words in the changes' new side, counted by code.
+function addGotHere(node, c1) {
+  const n = (Array.isArray(c1.changes) ? c1.changes : []).reduce((sum, c) => sum + String(c.to || "").split(/\s+/).filter(Boolean).length, 0);
+  const line = make("p", "got-here", n === 0 ? "You got here yourself." : "You got here yourself; the C1 version only changes " + n + (n === 1 ? " word." : " words."));
+  const title = node.querySelector("h2");
+  if (title) title.after(line);
+}
+
 // Shows the checked state: my text with highlights in the composer, the feedback under it.
 function showChecked(check, previous = null) {
   passed = Boolean(check.passed);
@@ -1525,7 +1654,7 @@ function showChecked(check, previous = null) {
   draft.hidden = true;
   upgradeLayer.replaceChildren();
   annotated.hidden = false;
-  el("check").hidden = true;
+  el("check").hidden = !coaching; // in "Fix it together" it stays, waiting until every point is done
   // The example and tips stay as they are (open on arrival): I can still close them myself.
   // Step 1 of the skill card: "read this" only while I can still write; after a check the card
   // is what I am practising.
@@ -1575,6 +1704,7 @@ el("check").addEventListener("click", async () => {
   const checkButton = el("check");
   const text = draft.value;
   showMessage("");
+  if (coachPanel.blocksCheck()) return; // "Fix it together": every point first
   if (countWords(text) === 0) {
     showMessage("Write something first.");
     (annotated.classList.contains("can-edit") ? annotated : draft).focus();
@@ -1603,7 +1733,7 @@ el("check").addEventListener("click", async () => {
     stopWait();
     showMessage(error.message + " Your writing is still here.");
   } finally {
-    checkButton.disabled = budgetWatch.paused;
+    checkButton.disabled = budgetWatch.paused || coachPanel.blocksCheck();
     checkButton.textContent = label;
   }
 });
@@ -1628,6 +1758,8 @@ function backToToday() {
 }
 
 async function load() {
+  coachPanel.clear();
+  coaching = false;
   removeRevise();
   showMessage("");
   el("page-message").hidden = true;
@@ -1684,7 +1816,7 @@ async function load() {
   // A task I started today comes back as I left it: checked, with its feedback and hints.
   const open = page.open;
   if (open && open.result) {
-    showChecked({ passed: false, result: open.result, wordNote: null, triesLeft: open.triesLeft, hintItem: open.hintItem, c1Available: open.c1Available });
+    showChecked({ passed: false, result: open.result, wordNote: null, triesLeft: open.triesLeft, hintItem: open.hintItem, c1Available: open.c1Available, coach: open.coach || null, coachMode: page.coachMode });
   } else {
     showWriting();
   }

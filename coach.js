@@ -187,6 +187,7 @@ function coachView({ skill, curriculum, result, focus = null, settings = {} }) {
     lead: leadLine(skill, result, points.length, settings.sayI !== false),
     text: store.text,
     rungNames: RUNG_NAMES,
+    frames: FRAMES,
     frameLeads: FRAME_LEADS,
     sayI: settings.sayI !== false,
     frameAfterAnswer: settings.frameAfterAnswer !== false,
