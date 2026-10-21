@@ -20,6 +20,7 @@ const TOPIC = "technology helping older people";
 const TEXT =
   "Technology has improved the quality of life for older people. For instance, my grandfather now can call his son in USA using a mobile phone, whereas before he used to go years without ever contacting his son. This suggests that technology has not only improved his life but also gave him reminiscence.";
 const FIXED_1 = TEXT.replace("gave him reminiscence", "given him a sense of closeness to his son");
+const BELONGING = TEXT.replace("gave him reminiscence", "given him a sense of belonging");
 const FIXED_2 = FIXED_1.replace("in USA", "in the USA");
 const FOCUS = {
   habit: { kind: "idea", name: "Say the exact change, not a general result", short: "the exact change", plain: "Your idea stays general." },
@@ -68,17 +69,25 @@ const FAKE = {
   coach_answer: (request) =>
     request.user.includes("he got a phone")
       ? { answered: "unclear", line: "\"he got a phone\" is what he has, not a change for him.", frame: "feeling" }
-      : { answered: "yes", line: "That is your real point, and it is stronger than \"improved his life\".", frame: "feeling" },
+      : { answered: "yes", line: "That is your real point, and it is stronger than \"improved his life\".", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" },
   coach_ask_yourself: () => ({ hint: "What were the years without calls like for him?" }),
   coach_direction: () => ({ question: "How does he feel now after a call?" }),
-  coach_check: () => ({ outcome: "correct", feedback: "\"a sense of closeness\" names the exact change." }),
+  coach_check: (request) =>
+    request.user.includes("a sense of belonging")
+      ? { outcome: "almost", leftover: "improved his life", feedback: "Almost. 'improved his life' still repeats your first sentence. Replace those words with what the calls actually did for him." }
+      : { outcome: "yes", leftover: "", feedback: "\"a sense of closeness\" names the exact change." },
   coach_explain: () => ({ answer: "Think of a friend who moved away: the change is how you feel after a call, not the call itself." }),
 };
-const fakeModel = async (request) => FAKE[request.purpose](request);
+const fakeModel = async (request) =>
+  request.purpose === "coach_check" && request.schema.properties.outcome.enum.includes("fixed")
+    ? { outcome: "fixed", feedback: "'the USA' is right now." }
+    : FAKE[request.purpose](request);
 
 // The Today page with a faked check (not yet, then a pass) and the real coach steps on the server side.
-async function setUpCoach(page) {
+// stale: the check also found a verb-form point on "also gave" (the third real try, 21 Oct).
+async function setUpCoach(page, { stale = false } = {}) {
   const task = { result: notYetResult(), checks: 0 };
+  if (stale) task.result.other_issues = [{ pattern: "tense_error", title: "Verb form after 'has'", quote: "also gave", explanation: "'has not only improved' is present perfect, but 'gave' is past simple." }];
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
   await page.route("**/api/today", (route) => route.fulfill({ json: coachTodayPage() }));
   await page.route("**/api/today/check", async (route) => {
@@ -165,9 +174,10 @@ test("moment B: a good answer gets a yes and a frame with a gap, never the words
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.locator(".coach .turn.good")).toContainText("That is your real point");
   await expect(page.locator(".coach .turn.me.plain")).toContainText("He feels close to his son again.");
-  await expect(page.locator(".coach .frame").first()).toHaveAttribute("aria-label", "a sense of blank");
+  await expect(page.locator(".coach .anchor")).toHaveText("Keep ‘This suggests that technology has not only improved his life but also’, and replace gave him reminiscence with:");
+  await expect(page.locator(".coach .frame").first()).toHaveAttribute("aria-label", "gave him a sense of blank");
   await expect(page.locator(".coach .frame .gap")).toHaveCount(2);
-  await expect(page.locator(".coach .turn.good")).toContainText("The word in the gap is yours.");
+  await expect(page.locator(".coach .turn.good")).toContainText("The words in the gap are yours.");
   await expect(page.getByRole("button", { name: "Check this sentence" })).toBeVisible();
   await expectNoSideScroll(page);
   await picture(page, testInfo, "coach-b-frame");
@@ -244,4 +254,38 @@ test("an unclear answer gets one plain line and the next question; I don't under
   await expect(page.locator(".coach .q")).toHaveText("How does he feel after a call?");
   await page.getByRole("button", { name: "I don't understand" }).click();
   await expect(page.locator(".coach")).toContainText("Think of a friend who moved away");
+});
+
+test("almost: the idea is in the sentence, only a leftover stays; the reply names it and the mark moves to it", async ({ page }, testInfo) => {
+  await setUpCoach(page);
+  await checkFirstTry(page);
+  await page.locator(".coach input.answer").fill("He feels close to his son again.");
+  await page.getByRole("button", { name: "Send" }).click();
+  await editText(page, BELONGING);
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.locator(".coach .turn.almost")).toHaveText("CoachAlmost. 'improved his life' still repeats your first sentence. Replace those words with what the calls actually did for him.");
+  await expect(page.locator('#annotated mark[data-k="k-c-comment"]')).toHaveText("improved his life");
+  await expect(page.locator(".coach .steps-count")).toHaveText("Point 1 of 2");
+  await expect(page.locator("#check")).toBeDisabled();
+  await expectNoSideScroll(page);
+  await picture(page, testInfo, "coach-almost");
+});
+
+test("a point my rewrite already fixed ticks on the way, so it never blocks; each point is one card", async ({ page }, testInfo) => {
+  await setUpCoach(page, { stale: true });
+  await checkFirstTry(page);
+  await expect(page.locator(".coach .steps-count")).toHaveText("Point 1 of 3");
+  await page.locator(".coach input.answer").fill("He is not lonely any more.");
+  await page.getByRole("button", { name: "Send" }).click();
+  await editText(page, TEXT.replace("has not only improved his life but also gave him reminiscence", "helped him out of his loneliness but also gave him a sense of closeness to his son"));
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.locator(".coach")).toContainText("Verb form after 'has': Fixed on the way: 'the USA' is right now.");
+  await expect(page.locator(".coach .steps-count")).toHaveText("Point 2 of 3");
+  // The accuracy point: one coach card with its quote and rule, no second card.
+  await expect(page.locator(".coach .turn:not(.good):not(.me)")).toHaveCount(1);
+  await editText(page, TEXT.replace("has not only improved his life but also gave him reminiscence", "helped him out of his loneliness but also gave him a sense of closeness to his son").replace("in USA", "in the USA"));
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.locator(".coach")).toContainText("All 3 points are done.");
+  await expect(page.locator("#check")).toBeEnabled();
+  await picture(page, testInfo, "coach-fixed-on-the-way");
 });

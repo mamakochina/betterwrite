@@ -9,6 +9,7 @@ const coachPanel = (() => {
   let view = null;
   let ctx = null;
   let busy = false;
+  let alsoFixed = []; // other points my last edit fixed on the way: [{ name, feedback }] (this page only)
   let lastDone = null; // the point I just finished: { name, from, to, feedback } (this page only)
   let status = null;
 
@@ -100,12 +101,20 @@ const coachPanel = (() => {
     }
     if (state.feedback) {
       const t = turn("Coach");
-      const p = h("p");
-      p.append(h("b", "", "Not yet. "), state.feedback);
-      t.append(p);
+      if (/^Almost\./.test(state.feedback)) t.classList.add("almost");
+      t.append(judgeLine(state.feedback));
       parts.push(t);
     }
     return parts;
+  }
+
+  // The judge's reply: "Almost. ..." (the idea is there, a leftover stays) already says where it
+  // stands; anything else starts "Not yet."
+  function judgeLine(feedback) {
+    const p = h("p", "judge-line");
+    if (/^Almost\./.test(feedback)) p.append(h("b", "", "Almost."), feedback.slice("Almost.".length));
+    else p.append(h("b", "", "Not yet. "), feedback);
+    return p;
   }
 
   // An idea point while the coach is asking: my words, its line, ONE question, and my answer box.
@@ -171,14 +180,31 @@ const coachPanel = (() => {
     const good = turn("Coach", "good");
     good.append(h("p", "", state.confirm));
     const frames = (view.frames && view.frames[state.frameKind]) || [];
+    // Anchored in my own sentence (anchor from coach.js): "Keep ‘my words’, and replace ‘my words’
+    // with:" and each frame chip starts with my own words that stay ("given him a sense of ___").
+    const anchor = state.anchor;
     const showFrame = () => {
       good.append(h("p", "", view.frameLeads[state.frameKind] || "C1 writers often write this with:"));
+      if (anchor) {
+        const where = h("p", "anchor");
+        if (anchor.add) where.append("Keep ", h("span", "mine", "‘" + anchor.keep + "’"), ", and add at the end:");
+        else {
+          if (anchor.keep) where.append("Keep ", h("span", "mine", "‘" + anchor.keep + "’"), ", and replace ");
+          else where.append("Replace ");
+          where.append(h("q", "", anchor.replace), " with:");
+        }
+        good.append(where);
+      }
       const line = h("p", "frames");
       for (const frame of frames) {
         const chip = h("span", "frame");
-        chip.setAttribute("aria-label", frame.replace("___", "blank"));
-        const [before, after] = frame.split("___");
-        chip.append(before, h("span", "gap"), after || "");
+        const lead = anchor && anchor.lead ? anchor.lead + " " : "";
+        chip.setAttribute("aria-label", (lead + frame).replace(/___/g, "blank"));
+        const pieces = (lead + frame).split("___");
+        pieces.forEach((piece, i) => {
+          chip.append(piece);
+          if (i < pieces.length - 1) chip.append(h("span", "gap"));
+        });
         line.append(chip);
       }
       good.append(line);
@@ -188,7 +214,7 @@ const coachPanel = (() => {
       event.target.remove();
       showFrame();
     }));
-    good.append(h("p", "small", "Now rewrite that sentence in your text " + where() + ". The word in the gap is yours."));
+    good.append(h("p", "small", "Now rewrite that sentence in your text " + where() + ". The words in the gap are yours."));
     parts.push(good);
     parts.push(...drawFeedbackTurns(state));
     parts.push(drawCheckRow(point));
@@ -200,7 +226,9 @@ const coachPanel = (() => {
     const coach = turn("Coach");
     const line = point.kind === "small" ? point.line : point.line + " Fix it in your text, then check.";
     coach.append(quoted(point.quote, line));
-    return [coach, ...drawFeedbackTurns(point.state), drawCheckRow(point)];
+    // One card per point: the judge's reply goes under the rule in the same card, never a second card.
+    if (point.state.feedback) coach.append(judgeLine(point.state.feedback));
+    return [coach, ...drawFeedbackTurns({ explained: point.state.explained }), drawCheckRow(point)];
   }
 
   function drawDone() {
@@ -218,6 +246,15 @@ const coachPanel = (() => {
     const point = current === -1 ? null : view.points[current];
     box.append(drawSteps(view.points, current));
     if (lastDone) box.append(...drawLastDone());
+    if (alsoFixed.length > 0) {
+      const t = turn("Coach", "good");
+      for (const item of alsoFixed) {
+        const p = h("p");
+        p.append(h("b", "", item.name + ": "), item.feedback);
+        t.append(p);
+      }
+      box.append(t);
+    }
     if (!point) box.append(...drawDone());
     else if (point.kind !== "idea") box.append(...drawFix(point));
     else if (point.state.stage === "frame") box.append(...drawFrame(point));
@@ -254,6 +291,7 @@ const coachPanel = (() => {
       if (action === "check_sentence" && data.outcome === "correct") {
         lastDone = { name: point.name, from: data.from, to: data.to, feedback: data.feedback, savedFrame: data.savedFrame || "" };
       } else if (action !== "start") lastDone = null;
+      if (action !== "start") alsoFixed = Array.isArray(data.alsoFixed) ? data.alsoFixed : [];
       busy = false;
       if (action === "check_sentence" && data.outcome === "same") {
         ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = false));
@@ -291,6 +329,7 @@ const coachPanel = (() => {
     ctx = context;
     busy = false;
     lastDone = null;
+    alsoFixed = [];
     render();
   }
 

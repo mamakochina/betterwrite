@@ -1568,8 +1568,9 @@ function drawDelta(from, to) {
 
 // The pink marks of the points still to do, numbered like the dialogue.
 function markCoach(view) {
-  const open = view.points.filter((p) => p.state.stage !== "done" && p.quote);
-  drawAnnotated(draft.value, open.map((p) => ({ key: "k-" + p.key, quote: p.quote, n: p.n, kind: "bad" })));
+  // After an "Almost." the mark sits on the leftover words, not on the old quote.
+  const open = view.points.filter((p) => p.state.stage !== "done" && (p.state.leftover || p.quote));
+  drawAnnotated(draft.value, open.map((p) => ({ key: "k-" + p.key, quote: p.state.leftover || p.quote, n: p.n, kind: "bad" })));
 }
 
 // "Check my sentences" waits until every point is done; a note under it says why.

@@ -113,7 +113,7 @@ test("\"I don't know\" logs the rung with where: coach", async () => {
 
 test("check this sentence never decides a pass: the try stays not passed, only the points move", async () => {
   newTask("open-3");
-  next = { judge: { marker: "You judge one short practice answer", answer: { outcome: "correct", feedback: "'a sense of closeness' names the change." } } };
+  next = { judge: { marker: "You judge ONE rewritten sentence", answer: { outcome: "yes", leftover: "", feedback: "'a sense of closeness' names the change." } } };
   const fixed = WRITING.replace("gave him reminiscence", "given him a sense of closeness to his son");
   const { status, data } = await call("POST", "/api/today/coach", { taskId: "open-3", key: "c-comment", action: "check_sentence", text: fixed });
   assert.strictEqual(status, 200);
@@ -131,7 +131,7 @@ test("a frame used right after a confirmed answer is saved to the word bank (sou
   newTask("open-4");
   next = { answer: { marker: "patient English writing tutor", answer: { answered: "yes", line: "That is your real point: \"close to his son\".", frame: "feeling" } } };
   await call("POST", "/api/today/coach", { taskId: "open-4", key: "c-comment", action: "answer", answer: "close to his son" });
-  next = { judge: { marker: "You judge one short practice answer", answer: { outcome: "correct", feedback: "That works." } } };
+  next = { judge: { marker: "You judge ONE rewritten sentence", answer: { outcome: "yes", leftover: "", feedback: "That works." } } };
   const fixed = WRITING.replace("gave him reminiscence", "given him a sense of closeness to his son");
   const { data } = await call("POST", "/api/today/coach", { taskId: "open-4", key: "c-comment", action: "check_sentence", text: fixed });
   assert.strictEqual(data.savedFrame, "a sense of ...");

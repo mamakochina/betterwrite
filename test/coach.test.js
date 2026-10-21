@@ -7,7 +7,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { loadCurriculum } = require("../curriculum");
 const {
-  coachView, coachPoints, canCoach, runCoach, editedSentence, seeTheMove, isHabit, usedFrame, frameTemplate,
+  coachView, coachPoints, canCoach, runCoach, editedSentence, seeTheMove, isHabit, usedFrame, frameTemplate, frameAnchor, frameAction, cutReply, FRAME_KINDS_BY_MOVE,
   FRAMES, DIRECTIONS, RUNG_NAMES, MAX_COACH_CALLS, LAST_RUNG,
 } = require("../coach");
 const { questionProblem } = require("../think-questions");
@@ -44,7 +44,8 @@ function fakeModel(answers) {
   const calls = [];
   const askModel = async (request) => {
     calls.push(request);
-    const list = answers[request.purpose];
+    const language = request.purpose === "coach_check" && request.schema.properties.outcome.enum.includes("fixed");
+    const list = answers[language ? "coach_language" : request.purpose];
     if (!list) throw new Error("No fake answer for " + request.purpose);
     return list.length > 1 ? list.shift() : list[0];
   };
@@ -139,11 +140,218 @@ test("a yes answer: the coach confirms and gives a frame from the code table, ne
   assert.ok(calls[0].user.includes("Your question: In plain words, what changed for your grandfather?"));
 });
 
-test("a frame kind the model does not know falls back to the item's move", async () => {
+test("a frame kind the model does not know falls back to the first kind the item's move allows", async () => {
   const s = session();
   const { askModel } = fakeModel({ coach_answer: [{ answered: "yes", line: "Good, that is the change.", frame: "poem" }] });
   await s.step(askModel, { key: "c-comment", action: "answer", answer: "he feels close" });
-  assert.strictEqual(s.state().frameKind, "reason");
+  assert.strictEqual(s.state().frameKind, "feeling");
+});
+
+// ---- The first real try (21 Oct): the grandfather comment got "because ___" and then a 5-sentence reply ----
+
+const BROKEN = WRITING.replace("This suggests that technology has not only improved his life but also gave him reminiscence.", "Because he feels lonely but also gave him reminiscence.");
+const LAST = "This suggests that technology has not only improved his life but also gave him reminiscence.";
+const LONG_REPLY = "Not yet. The sentence 'Because he feels lonely but also gave him reminiscence.' has a grammar problem: 'but also gave' does not connect to 'feels lonely'. You need to complete the thought: what does the technology do for him because he feels lonely? Change the words after 'also' to show a complete reason or result. Try again.";
+
+// The grandfather result with a separate verb-form point on "gave him" (so the frame may fix 'gave').
+function withVerbPoint() {
+  const result = grandfatherResult();
+  result.other_issues = [{ pattern: "tense_error", title: "Verb form", quote: "gave him", explanation: "After 'has', use 'given'." }];
+  return result;
+}
+
+test("real case 1: a comment (so_what) never gets 'because ___'; only feeling, result or change, chosen from a code table", async () => {
+  assert.deepStrictEqual(FRAME_KINDS_BY_MOVE.so_what, ["feeling", "result", "change"]);
+  assert.ok(FRAMES.reason.every((f) => f.startsWith(", because")), "because is only ever added after my words");
+  const s = session();
+  const { askModel, calls } = fakeModel({ coach_answer: [{ answered: "yes", line: "That is your real point.", frame: "reason", replace: "gave him reminiscence", lead: "gave him" }] });
+  await s.step(askModel, { key: "c-comment", action: "answer", answer: "He doesn't feel alone anymore. He feels close to his son again." });
+  assert.strictEqual(s.state().frameKind, "feeling");
+  assert.deepStrictEqual(calls[0].schema.properties.frame.enum, ["feeling", "result", "change"]);
+  assert.ok(calls[0].user.includes("Frame kinds allowed for this point: feeling, result, change"));
+});
+
+test("real case 2: the frame is anchored in my own sentence; the lead may fix one word only when it is a listed mistake", () => {
+  const [comment] = coachPoints(SKILL, curriculum, withVerbPoint());
+  const others = coachPoints(SKILL, curriculum, withVerbPoint()).filter((p) => p.kind === "language");
+  const anchor = frameAnchor(LAST, comment, "feeling", { replace: "gave him reminiscence", lead: "given him" }, others);
+  assert.deepStrictEqual(anchor, { keep: "This suggests that technology has not only improved his life but also", replace: "gave him reminiscence", lead: "given him", end: true, add: false });
+  assert.strictEqual(frameAction({ anchor, frameKind: "feeling" }), "Put the frame at the end: ‘…but also given him a sense of ___’.");
+  // 'gave' is not a listed mistake: my own word goes back in.
+  const plain = coachPoints(SKILL, curriculum, grandfatherResult());
+  assert.strictEqual(frameAnchor(LAST, plain[0], "feeling", { replace: "gave him reminiscence", lead: "given him" }, plain.filter((p) => p.kind === "language")).lead, "gave him");
+  // Words the model made up are not my sentence: the check's quote instead; my idea in the lead: no lead.
+  assert.strictEqual(frameAnchor(LAST, comment, "feeling", { replace: "made him happy", lead: "" }, others).replace, "gave him reminiscence");
+  assert.strictEqual(frameAnchor(LAST, comment, "feeling", { replace: "gave him reminiscence", lead: "given him closeness" }, others).lead, "");
+  // A reason is only added at the end of my sentence.
+  assert.deepStrictEqual(frameAnchor(LAST, comment, "reason", {}, others), { keep: LAST.slice(0, -1), replace: "", lead: "", end: true, add: true });
+});
+
+test("real case 3: the broken sentence gets at most 2 plain sentences (35 words) that name the frame, never the long paragraph", async () => {
+  const s = session(withVerbPoint());
+  const { askModel, calls } = fakeModel({
+    coach_answer: [{ answered: "yes", line: "That is your real point.", frame: "feeling", replace: "gave him reminiscence", lead: "given him" }],
+    coach_check: [{ outcome: "not_yet", leftover: "", feedback: LONG_REPLY }],
+    coach_language: [{ outcome: "still_there", feedback: "'gave him' must be 'given him' after 'has'." }],
+  });
+  await s.step(askModel, { key: "c-comment", action: "answer", answer: "He feels close to his son again." });
+  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: BROKEN });
+  assert.strictEqual(reply.outcome, "error");
+  assert.strictEqual(calls.filter((c) => c.purpose === "coach_check" && c.schema.properties.outcome.enum.includes("yes")).length, 2, "a banned phrase is asked once more");
+  assert.ok(!/grammar problem|connect|complete the thought/i.test(reply.feedback), reply.feedback);
+  assert.ok(reply.feedback.split(/(?<=[.!?])\s+/).length <= 2, reply.feedback);
+  assert.ok(reply.feedback.split(/\s+/).length <= 35, reply.feedback);
+  assert.ok(reply.feedback.endsWith("Put the frame at the end: ‘…but also given him a sense of ___’."), reply.feedback);
+  assert.strictEqual(s.state().feedback, reply.feedback);
+});
+
+test("real case 3b: a plain first sentence from the judge is kept, then the frame's action", async () => {
+  const s = session(withVerbPoint());
+  const { askModel } = fakeModel({
+    coach_answer: [{ answered: "yes", line: "That is your real point.", frame: "feeling", replace: "gave him reminiscence", lead: "given him" }],
+    coach_check: [{ outcome: "not_yet", leftover: "", feedback: "Not yet. 'Because he feels lonely' lost your point about technology. Write it again. Then add more." }],
+    coach_language: [{ outcome: "still_there", feedback: "'gave him' must be 'given him' after 'has'." }],
+  });
+  await s.step(askModel, { key: "c-comment", action: "answer", answer: "close to his son" });
+  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: BROKEN });
+  assert.strictEqual(reply.feedback, "'Because he feels lonely' lost your point about technology. Put the frame at the end: ‘…but also given him a sense of ___’.");
+});
+
+// ---- The second real try (21 Oct): "a sense of belonging" was there, and the judge asked for it again ----
+
+const BELONGING = WRITING.replace("gave him reminiscence", "given him a sense of belonging");
+// The check had quoted the words that did not change, so a judge tied to the quote saw nothing fixed.
+function belongingResult() {
+  const result = grandfatherResult();
+  result.verdicts[2].evidence = "technology has not only improved his life";
+  return result;
+}
+
+test("real case 4: the judge reads the WHOLE new sentence against the item and my answer, not the quoted words", async () => {
+  const s = session(belongingResult());
+  const { askModel, calls } = fakeModel({
+    coach_answer: [{ answered: "yes", line: "That is your real point.", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" }],
+    coach_check: [{ outcome: "yes", leftover: "", feedback: "'a sense of belonging' names what the calls gave him." }],
+  });
+  await s.step(askModel, { key: "c-comment", action: "answer", answer: "He feels close to his son again." });
+  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: BELONGING });
+  assert.strictEqual(reply.outcome, "correct");
+  const judge = calls.find((c) => c.purpose === "coach_check");
+  assert.ok(judge.user.includes("This is an IDEA point. What C1 writing does here: " + SKILL.checklist.find((i) => i.id === "comment").text));
+  assert.ok(judge.user.includes('The thought the learner said they would add: "He feels close to his son again."'));
+  assert.ok(!judge.user.includes("The learner's words the point was about"), "an idea point is not judged by its old quote");
+  assert.ok(judge.user.includes("<new>This suggests that technology has not only improved his life but also given him a sense of belonging.</new>"));
+  assert.deepStrictEqual(judge.schema.properties.outcome.enum, ["yes", "almost", "not_yet"]);
+  assert.strictEqual(s.view().current, 1);
+});
+
+test("real case 5: almost = the thought is there, a leftover stays; the reply names only the leftover and the mark moves to it", async () => {
+  const s = session(belongingResult());
+  const { askModel } = fakeModel({
+    coach_answer: [{ answered: "yes", line: "That is your real point.", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" }],
+    coach_check: [{ outcome: "almost", leftover: "improved his life", feedback: "Almost. 'improved his life' still repeats your first sentence. Replace ‘improved his life’ with what the calls actually did for him." }],
+  });
+  await s.step(askModel, { key: "c-comment", action: "answer", answer: "He feels close to his son again." });
+  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: BELONGING });
+  assert.strictEqual(reply.outcome, "almost");
+  assert.strictEqual(reply.leftover, "improved his life");
+  assert.strictEqual(reply.feedback, "Almost. 'improved his life' still repeats your first sentence. Replace ‘improved his life’ with what the calls actually did for him.");
+  assert.ok(reply.feedback.split(/\s+/).length <= 35);
+  const state = s.state();
+  assert.strictEqual(state.stage, "frame", "the point is not done yet");
+  assert.strictEqual(state.leftover, "improved his life");
+});
+
+test("real case 5b: an almost that re-asks for what is there, or names words not in my sentence, gets the code line about the leftover", async () => {
+  const s = session(belongingResult());
+  const { askModel } = fakeModel({
+    coach_answer: [{ answered: "yes", line: "That is your real point.", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" }],
+    coach_check: [{ outcome: "almost", leftover: "‘improved his life’", feedback: "You need to explain why the technology matters to him, for example what feeling it gives him." }],
+  });
+  await s.step(askModel, { key: "c-comment", action: "answer", answer: "close to his son" });
+  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: BELONGING });
+  assert.strictEqual(reply.feedback, "Almost. Your idea is there now; only ‘improved his life’ is left from before. Replace those words with what really changed.");
+  const other = session(belongingResult());
+  const fake2 = fakeModel({
+    coach_answer: [{ answered: "yes", line: "That is your real point.", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" }],
+    coach_check: [{ outcome: "almost", leftover: "made him happy", feedback: "Almost. 'made him happy' is vague." }],
+  });
+  await other.step(fake2.askModel, { key: "c-comment", action: "answer", answer: "close" });
+  const second = await other.step(fake2.askModel, { key: "c-comment", action: "check_sentence", text: BELONGING });
+  assert.strictEqual(second.leftover, "", "a leftover that is not in my sentence is dropped");
+});
+
+test("a language point: an unchanged sentence is caught by code; a changed one always goes to the judge", async () => {
+  const s = session();
+  const { askModel, calls } = fakeModel({
+    coach_check: [{ outcome: "yes", leftover: "", feedback: "That works." }],
+    coach_language: [{ outcome: "still_there", feedback: "'in USA' still needs 'the'." }, { outcome: "fixed", feedback: "'the USA' is right now." }],
+  });
+  await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
+  const same = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: FIXED_IDEA });
+  assert.strictEqual(same.outcome, "same");
+  assert.strictEqual(calls.length, 1);
+  // The sentence changed elsewhere and 'in USA' is still there: the judge decides, not code.
+  const still = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: FIXED_IDEA.replace("mobile phone", "phone") });
+  assert.strictEqual(still.outcome, "error");
+  assert.strictEqual(still.feedback, "'in USA' still needs 'the'.");
+  const language = calls[1];
+  assert.ok(language.user.includes("Is this problem still in the new sentence?"));
+  assert.ok(language.user.includes("<old>For instance, my grandfather now can call his son in USA"));
+  const done = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: FIXED_IDEA.replace("in USA", "in the USA") });
+  assert.strictEqual(done.outcome, "correct");
+  assert.strictEqual(s.view().current, -1);
+  await assert.rejects(s.step(askModel, { key: "c-accuracy", action: "explain" }), /Every point is done/);
+});
+
+// ---- The third real try (21 Oct): a stale verb-form point blocked the dialogue ----
+
+const LONELY = WRITING.replace(
+  "This suggests that technology has not only improved his life but also gave him reminiscence.",
+  "This suggests that technology helped him out of his loneliness but also gave him a sense of belonging.",
+);
+function withStaleVerbPoint() {
+  const result = grandfatherResult();
+  result.other_issues = [{ pattern: "tense_error", title: "Verb form after 'has'", quote: "also gave", explanation: "'has not only improved' is present perfect, but 'gave' is past simple." }];
+  return result;
+}
+
+test("real case 6: a point whose sentence I rewrote is checked again on the way; fixed ones tick, and the dialogue never dead-ends", async () => {
+  const s = session(withStaleVerbPoint());
+  const { askModel, calls } = fakeModel({
+    coach_check: [{ outcome: "yes", leftover: "", feedback: "'a sense of belonging' names the change." }],
+    coach_language: [{ outcome: "fixed", feedback: "'helped … gave' now match." }],
+  });
+  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: LONELY });
+  assert.strictEqual(reply.outcome, "correct");
+  assert.deepStrictEqual(reply.alsoFixed, [{ key: "o-0", name: "Verb form after 'has'", feedback: "Fixed on the way: 'helped … gave' now match." }]);
+  // The 'in USA' sentence did not change, so that point was not checked again (no extra call).
+  assert.strictEqual(calls.length, 2);
+  const view = s.view();
+  assert.strictEqual(view.points.find((p) => p.key === "o-0").state.stage, "done");
+  assert.strictEqual(view.points[view.current].key, "c-accuracy");
+  // The last open point fixed: every point is done, so the full check opens.
+  await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: LONELY.replace("in USA", "in the USA") });
+  assert.strictEqual(s.view().current, -1);
+});
+
+test("real case 6b: the stale point itself, with 'also gave' still there but right now, is judged, never refused by code", async () => {
+  const result = withStaleVerbPoint();
+  result.verdicts[2].verdict = "met";
+  result.verdicts[3].verdict = "met";
+  const s = session(result);
+  const { askModel, calls } = fakeModel({ coach_language: [{ outcome: "fixed", feedback: "'helped … gave' now match." }] });
+  const reply = await s.step(askModel, { key: "o-0", action: "check_sentence", text: LONELY });
+  assert.strictEqual(reply.outcome, "correct");
+  assert.strictEqual(calls.length, 1);
+  assert.ok(calls[0].user.includes("<new>This suggests that technology helped him out of his loneliness but also gave him a sense of belonging.</new>"));
+  assert.strictEqual(s.view().current, -1);
+});
+
+test("cutReply keeps whole sentences: at most 2, at most 35 words, without a leading 'Not yet.'", () => {
+  assert.strictEqual(cutReply("Not yet. One. Two. Three."), "One. Two.");
+  const long = "word ".repeat(33).trim() + ".";
+  assert.strictEqual(cutReply(long + " Another short one here."), long);
 });
 
 test("every frame has a gap, and every direction's own question follows the question rule", () => {
@@ -251,7 +459,7 @@ test("empty or long answers, a wrong point and an unknown action are refused wit
 
 test("check this sentence: unchanged is caught by code; right moves on to the next point", async () => {
   const s = session();
-  const { askModel, calls } = fakeModel({ coach_check: [{ outcome: "correct", feedback: "'a sense of closeness' names the exact change." }] });
+  const { askModel, calls } = fakeModel({ coach_check: [{ outcome: "yes", leftover: "", feedback: "'a sense of closeness' names the exact change." }] });
   const same = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: WRITING });
   assert.strictEqual(same.outcome, "same");
   assert.strictEqual(calls.length, 0);
@@ -261,29 +469,15 @@ test("check this sentence: unchanged is caught by code; right moves on to the ne
   assert.match(right.from, /gave him reminiscence\.$/);
   assert.match(right.to, /a sense of closeness to his son\.$/);
   assert.strictEqual(calls[0].purpose, "coach_check");
-  assert.ok(calls[0].user.includes("<answer>This suggests that technology"));
+  assert.ok(calls[0].user.includes("<new>This suggests that technology"));
   const view = s.view();
   assert.strictEqual(view.current, 1);
   assert.strictEqual(view.text, FIXED_IDEA);
 });
 
-test("a language point: the quoted words still there is caught by code; the small model confirms a fix", async () => {
-  const s = session();
-  const { askModel, calls } = fakeModel({ coach_check: [{ outcome: "correct", feedback: "That works." }] });
-  await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
-  const still = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: FIXED_IDEA.replace("mobile phone", "phone") });
-  assert.strictEqual(still.outcome, "same");
-  assert.match(still.feedback, /“in USA” are still the same/);
-  assert.strictEqual(calls.length, 1);
-  const done = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: FIXED_IDEA.replace("in USA", "in the USA") });
-  assert.strictEqual(done.outcome, "correct");
-  assert.strictEqual(s.view().current, -1);
-  await assert.rejects(s.step(askModel, { key: "c-accuracy", action: "explain" }), /Every point is done/);
-});
-
 test("a wrong sentence stays on the point with the judge's line", async () => {
   const s = session();
-  const { askModel } = fakeModel({ coach_check: [{ outcome: "error", feedback: "'closeness' is good, but say to whom." }] });
+  const { askModel } = fakeModel({ coach_check: [{ outcome: "not_yet", leftover: "", feedback: "'closeness' is good, but say to whom." }] });
   const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
   assert.strictEqual(reply.outcome, "error");
   assert.strictEqual(s.state().stage, "ask");
@@ -343,7 +537,7 @@ test("a frame used right becomes a word bank template; one that was already ther
   const s = session();
   const { askModel } = fakeModel({
     coach_answer: [{ answered: "yes", line: "That is your real point.", frame: "feeling" }],
-    coach_check: [{ outcome: "correct", feedback: "That works." }],
+    coach_check: [{ outcome: "yes", leftover: "", feedback: "That works." }],
   });
   await s.step(askModel, { key: "c-comment", action: "answer", answer: "close to his son" });
   const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
