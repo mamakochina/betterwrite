@@ -268,6 +268,7 @@ test("almost: the idea is in the sentence, only a leftover stays; the reply name
   await checkFirstTry(page);
   await page.locator(".coach input.answer").fill("He feels close to his son again.");
   await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.locator(".coach .frame").first()).toBeVisible();
   await editText(page, BELONGING);
   await page.getByRole("button", { name: "Check this sentence" }).click();
   await expect(page.locator(".coach .turn.almost")).toHaveText("CoachAlmost. 'improved his life' still repeats your first sentence. Replace those words with what the calls actually did for him.");
@@ -284,6 +285,7 @@ test("a point my rewrite already fixed ticks on the way, so it never blocks; eac
   await expect(page.locator(".coach .steps-count")).toHaveText("Point 1 of 3");
   await page.locator(".coach input.answer").fill("He is not lonely any more.");
   await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.locator(".coach .frame").first()).toBeVisible(); // the answer has redrawn my text
   await editText(page, TEXT.replace("has not only improved his life but also gave him reminiscence", "helped him out of his loneliness but also gave him a sense of closeness to his son"));
   await page.getByRole("button", { name: "Check this sentence" }).click();
   await expect(page.locator(".coach")).toContainText("Verb form after 'has': Fixed on the way: 'the USA' is right now.");
