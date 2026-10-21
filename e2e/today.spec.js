@@ -177,7 +177,7 @@ test("while the check runs, a bar and the current step show, and they go away af
   await page.locator("#check").click();
   await expect(page.locator("#wait")).toBeVisible();
   await expect(page.locator("#wait-step")).toHaveText("Reading your sentence");
-  await expect(page.locator("#wait-time")).toHaveText("About 20 to 30 seconds");
+  await expect(page.locator("#wait-time")).toHaveText("About 10 to 15 seconds");
   // The capsule takes the Check button's place: the button hides, and the capsule is as tall as it was.
   await expect(page.locator("#check")).toBeHidden();
   const box = await page.locator("#wait").boundingBox();
@@ -185,7 +185,7 @@ test("while the check runs, a bar and the current step show, and they go away af
   expect(box.height).toBeLessThan(60);
   await page.screenshot({ path: "e2e-output/today-wait-capsule.png", clip: { x: 0, y: Math.max(0, box.y - 200), width: page.viewportSize().width, height: 300 } });
 
-  await expect(page.locator("#announce")).toHaveText("Checking your sentence. This usually takes 20 to 30 seconds.");
+  await expect(page.locator("#announce")).toHaveText("Checking your sentence. This usually takes 10 to 15 seconds.");
   // The bar has started to fill, and it never looks finished before the answer.
   await expect.poll(() => page.locator("#wait-fill").evaluate((n) => n.style.transform)).not.toBe("scaleX(0)");
   answer();
@@ -622,7 +622,7 @@ test("an idea item shows 'Ask yourself:' with its questions, and its hints use t
   await expect(item.locator(".ask li")).toHaveText(["Which shops close first?", "What happens to the people who work there?"]);
   // Open at once, after "What to do:" and before the example button.
   await expect(item.locator(".ask")).toBeVisible();
-  const order = await item.locator(".item-rest > *").evaluateAll((nodes) => nodes.map((n) => n.className));
+  const order = await item.locator(".item-rest .advice > *").evaluateAll((nodes) => nodes.map((n) => n.className));
   expect(order.indexOf("fix")).toBeLessThan(order.indexOf("ask"));
   expect(order.indexOf("ask")).toBeLessThan(order.indexOf("item-shows"));
   // Only the not-yet idea item has questions: a met point shows none.
@@ -635,6 +635,80 @@ test("an idea item shows 'Ask yourself:' with its questions, and its hints use t
   await expect(item.locator(".hint-label")).toHaveText([
     "Hint 1 of 4: Ask yourself", "Hint 2 of 4: Name the missing step", "Hint 3 of 4: See the move", "Hint 4 of 4: Fill the frame",
   ]);
+});
+
+test("the fast check: 'What to do' is written when a point is opened (number 1 at once), once", async ({ page }) => {
+  // The fast check sends what is wrong only; the advice comes from POST /api/today/fix.
+  const answer = checkAnswer({ passed: false });
+  for (const v of answer.result.verdicts) {
+    delete v.how_to_fix;
+    delete v.example;
+  }
+  for (const issue of answer.result.other_issues) {
+    delete issue.how_to_fix;
+    delete issue.example;
+    delete issue.correct;
+  }
+  await setUp(page, answer);
+  const asked = [];
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route("**/api/today/fix", async (route) => {
+    const body = JSON.parse(route.request().postData());
+    asked.push(body.key);
+    if (body.key === "c-noun-phrase") await held; // hold the first one, so the waiting line is seen
+    await route.fulfill({
+      json: body.key === "c-noun-phrase"
+        ? { key: body.key, how_to_fix: "Put a describing word and a change in front of 'Online shopping'.", example: "The steady decline of local cinemas has left many villages without a meeting place.", correct: "", questions: [] }
+        : { key: body.key, how_to_fix: "Make the claim smaller, so it fits what is really true.", example: "", correct: "in many towns", questions: [] },
+    });
+  });
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+
+  const first = page.locator('.item[data-k="c-noun-phrase"]');
+  await expect(first.locator(".fix-loading")).toHaveText("Writing what to do…");
+  release();
+  await expect(first.locator(".fix")).toHaveText("What to do: Put a describing word and a change in front of 'Online shopping'.");
+  await expect(first.locator(".fix-loading")).toHaveCount(0);
+  await first.getByRole("button", { name: "See an example" }).click();
+  await expect(first.locator(".example q")).toHaveText("The steady decline of local cinemas has left many villages without a meeting place.");
+  expect(asked).toEqual(["c-noun-phrase"]); // number 2 is closed: nothing asked yet
+
+  const second = page.locator('.item[data-k="o-0"]');
+  await second.locator(".item-toggle").click();
+  await expect(second.locator(".fix")).toHaveText("What to do: Make the claim smaller, so it fits what is really true.");
+  await second.getByRole("button", { name: "Show the right words" }).click();
+  await expect(second.locator(".right-words q")).toHaveText("in many towns");
+  // Closing and opening again asks nothing new.
+  await second.locator(".item-toggle").click();
+  await second.locator(".item-toggle").click();
+  expect(asked).toEqual(["c-noun-phrase", "o-0"]);
+});
+
+test("the fast check: after a pass the C1 version is asked for in its own call, with a quiet line meanwhile", async ({ page }) => {
+  const answer = checkAnswer({ passed: true });
+  delete answer.result.c1_version; // the fast check never holds one
+  await setUp(page, answer);
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  const asked = [];
+  await page.route("**/api/today/c1", async (route) => {
+    asked.push(JSON.parse(route.request().postData()));
+    await held;
+    await route.fulfill({ json: { taskId: "task-1", c1Version: C1_VERSION } });
+  });
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".c1-loading")).toHaveText("Writing a C1 version of your text…");
+  release();
+  await expect(page.locator(".c1-version h2")).toHaveText("How a C1 writer might write it");
+  await expect(page.locator(".version.c1 ins").first()).toHaveText("The rapid rise of online shopping");
+  await expect(page.locator(".c1-loading")).toHaveCount(0);
+  expect(asked).toEqual([{ taskId: "task-1" }]);
 });
 
 test("a not-yet item without questions (an older saved result, or a language item) shows no 'Ask yourself:'", async ({ page }) => {

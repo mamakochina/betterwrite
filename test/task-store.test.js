@@ -5,7 +5,7 @@ process.env.BETTERWRITE_DB = ":memory:";
 const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
-const { saveAttempt, getAttempts, saveReveal, savePractice } = require("../task-store");
+const { saveAttempt, updateAttemptResult, getAttempts, saveReveal, savePractice } = require("../task-store");
 
 const base = { taskId: "task-1", skillId: "c1-hedging", topic: "online shopping", text: "It could be argued that ...", passed: false };
 
@@ -15,11 +15,33 @@ function clear() {
 
 test("an attempt is saved with user_id and comes back in the shape ladder.js uses", () => {
   clear();
-  saveAttempt(1, { ...base, date: "2026-10-11T10:00:00.000Z", result: { items: [] } });
+  const id = saveAttempt(1, { ...base, date: "2026-10-11T10:00:00.000Z", result: { items: [] } });
   const rows = db.prepare("SELECT * FROM task_attempts").all();
   assert.strictEqual(rows.length, 1);
   assert.strictEqual(rows[0].user_id, 1);
-  assert.deepStrictEqual(getAttempts(1), [{ ...base, result: { items: [] }, date: "2026-10-11T10:00:00.000Z", revealed: false, practice: false }]);
+  assert.strictEqual(id, rows[0].id);
+  assert.deepStrictEqual(getAttempts(1), [{ id, ...base, result: { items: [] }, date: "2026-10-11T10:00:00.000Z", revealed: false, practice: false }]);
+});
+
+test("parts of a check that arrive later are added to the saved result of that try only, and only for its user", () => {
+  clear();
+  const id = saveAttempt(1, { ...base, result: { verdicts: [] } });
+  const other = saveAttempt(1, { ...base, result: { verdicts: [] } });
+  const updated = updateAttemptResult(1, id, (result) => {
+    result.mistakes = [{ pattern: "spelling" }];
+  });
+  assert.deepStrictEqual(updated, { verdicts: [], mistakes: [{ pattern: "spelling" }] });
+  updateAttemptResult(1, id, (result) => {
+    result.c1_version = { text: "C1.", changes: [] };
+  });
+  const [first, second] = getAttempts(1);
+  assert.deepStrictEqual(first.result, { verdicts: [], mistakes: [{ pattern: "spelling" }], c1_version: { text: "C1.", changes: [] } });
+  assert.deepStrictEqual(second.result, { verdicts: [] });
+  assert.strictEqual(other, second.id);
+  // Another user's id, or a try without a result: nothing changes.
+  assert.strictEqual(updateAttemptResult(2, id, () => {}), null);
+  const empty = saveAttempt(1, { ...base });
+  assert.strictEqual(updateAttemptResult(1, empty, () => {}), null);
 });
 
 test("a reveal marks every try of that task, once, and only for that user", () => {

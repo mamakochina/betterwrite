@@ -6,8 +6,13 @@ const MODEL = "claude-opus-5-5";
 // The small, cheap model used for hints and for judging short practice answers.
 const HINT_MODEL = "claude-haiku-4-5";
 
-// The mid model that checks a task (one call per try). Task texts are short.
+// The mid model that checks a task (the fast check, one call per try) and writes its C1 version
+// (only on a pass, the last try or "Show me a C1 version"). Task texts are short.
 const TASK_MODEL = "claude-sonnet-5-5";
+
+// The model that writes the records of a task try for the ledger (mistakes, correct uses, phrase
+// uses) in the background, so the page never waits for it. Tagging is a short judgment: the small model.
+const RECORDS_MODEL = HINT_MODEL;
 
 // The model for "Think first" (judging the logic of my notes). The small model missed repeats, so it starts as the mid model.
 const THINK_MODEL = TASK_MODEL;
@@ -62,4 +67,4 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const STRENGTHS = ["low", "solid", "high"];
 const BANDS = LEVELS.flatMap((level) => STRENGTHS.map((s) => s + " " + level));
 
-module.exports = { THINK_MODEL, HINT_MODEL, TOPIC_MODEL, TASK_MODEL, TASK_EFFORT, MODEL, EFFORT, CACHE_WRITE_PRICE, CACHE_READ_PRICE, PROVIDER_PRICE_FACTOR, MONTHLY_BUDGET_USD, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };
+module.exports = { THINK_MODEL, RECORDS_MODEL, HINT_MODEL, TOPIC_MODEL, TASK_MODEL, TASK_EFFORT, MODEL, EFFORT, CACHE_WRITE_PRICE, CACHE_READ_PRICE, PROVIDER_PRICE_FACTOR, MONTHLY_BUDGET_USD, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };

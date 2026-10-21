@@ -2,9 +2,11 @@
 //   GET  /api/today        -> the skill card, the task and the ladder for today (no AI)
 //   GET  /api/today?skill=<id> -> a practice task for a skill I passed, picked from the ladder
 //   POST /api/today/topic  -> another topic from the list, or my own topic (no AI)
-//   POST /api/today/check  -> checks one try with the AI, saves it, says if it is a pass
+//   POST /api/today/check  -> checks one try with the AI (the fast check), saves it, says if it is a pass
 //   POST /api/today/hint   -> one hint (small model) for the first "not yet" item of a task
-//   POST /api/today/reveal -> "Show me a C1 version": closes the task and sends its C1 version (no AI)
+//   POST /api/today/fix    -> "What to do" and an example for one point, when I open it (small model)
+//   POST /api/today/reveal -> "Show me a C1 version": writes the C1 version (if needed), closes the task
+//   POST /api/today/c1     -> the C1 version after a pass or my last try (usually written ahead)
 //   POST /api/today/rewrite -> two short lines (small model) about my rewrite after the C1 version
 // GET /api/today also sends "words": my saved phrases and up to 2 "try to use" phrases.
 // and "grammarFix": the one recurring mistake to offer a short grammar fix for, or null
@@ -12,19 +14,21 @@
 // thinking habit with my own sentences next to their C1 words, or null (focus.js, code only).
 // Code decides what a check means (pass, secure, tries left, what comes next) and which item
 // gets the hints. The AI only judges and words the hints.
-// The C1 version of my writing comes with each check, but the server keeps it until I may
-// see it: after a pass, after my last try, or after "Show me a C1 version" (golden rule 3).
+// The C1 version of my writing is only written once I may see it: after a pass, after my last try,
+// or after "Show me a C1 version" (golden rule 3). The records for the ledger (mistakes, correct
+// uses, phrase uses) come from a background call the page never waits for (COACH-MODE.md, "Speed").
 // Cost guards: the same text as the task's last check gets the saved result back (no AI
 // call, no try used), and the daily limit of checks is enforced before any AI call.
-// Word bank: code finds my saved phrases in the text and sends only those to the check, which
-// says whether each one is used correctly; the uses are saved for the phrase status.
+// Word bank: code finds my saved phrases in the text and sends only those to the records call,
+// which says whether each one is used correctly; the uses are saved for the phrase status.
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, isIdeaItem, ACCURACY_ID } = require("./ladder");
 const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, MAX_TRIES_PER_TASK } = require("./today");
 const { copyCheck } = require("./coach-copy");
 const { builtInWords } = require("./topic-words");
-const { saveAttempt, getAttempts, saveReveal, savePractice } = require("./task-store");
+const { saveAttempt, updateAttemptResult, getAttempts, saveReveal, savePractice } = require("./task-store");
+const { getPointFix } = require("./task-fix");
 const { getSkillUseCounts } = require("./skill-use-store");
 const { getTaskHint, firstRung } = require("./task-hint");
 const { getRewriteFeedback } = require("./task-rewrite");
@@ -114,7 +118,8 @@ function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, ex
     triesLeft: task.triesLeft,
     passed: lastPassed,
     result: publicResult(lastResult, task),
-    c1Available: hasC1(lastResult),
+    // A C1 version can always be written for a try that is not passed ("Show me a C1 version").
+    c1Available: !lastPassed,
     // Hints only while there is a try left to use them in.
     hintItem: task.triesLeft > 0 ? firstUnmet(skill, lastResult.verdicts) : null,
     wordNote: wordCountNote(curriculum.stages.find((s) => s.stage === skill.stage), text),
@@ -186,54 +191,102 @@ async function check(body, curriculum, ai, content) {
   }
 
   checkDailyLimit(currentUserId());
+  const userId = currentUserId();
 
-  // My saved phrases in the text (code finds them; the check says if each is used correctly).
-  const found = typeof body.text === "string" ? findPhraseUses(getBank(currentUserId()), body.text) : [];
-
-  // The AI judges; checkTask() refuses empty or too long text without calling it.
+  // The AI judges (the fast check); checkTask() refuses empty or too long text without calling it.
   const kind = taskKind(curriculum, attempts, skill.id, taskId, body.practice);
   const tryNumber = attempts.filter((a) => a.taskId === taskId).length + 1;
   const started = Date.now();
-  const checked = await ai.checkTask({ curriculum, skill, topic, text: body.text, phrases: found.map((f) => f.phrase), notes: skill.think ? body.notes : undefined, userId: currentUserId() });
+  const checked = await ai.checkTask({ curriculum, skill, topic, text: body.text, notes: skill.think ? body.notes : undefined, userId });
   const ms = Date.now() - started;
-  saveAttempt(currentUserId(), { taskId, skillId: skill.id, topic, text: body.text, passed: checked.passed, result: checked.result });
-  logUsage(currentUserId(), "check", "task", {
+  const attemptId = saveAttempt(userId, { taskId, skillId: skill.id, topic, text: body.text, passed: checked.passed, result: checked.result });
+  logUsage(userId, "check", "task", {
     skillId: skill.id,
     taskId,
     ...summariseTaskCheck({ result: checked.result, text: body.text, passed: checked.passed, tryNumber, kind, ms }),
+    outputTokens: checked.outputTokens,
   });
-  if (body.practice === true && body.taskId == null) savePractice(currentUserId(), taskId);
+  if (body.practice === true && body.taskId == null) savePractice(userId, taskId);
   try {
-    saveTaskEvents(currentUserId(), taskId, checked.result);
-  } catch (error) {
-    // The check worked and the try is saved, so still show it even if the ledger failed.
-    console.error("Could not save ledger events for the task:", error);
-  }
-  try {
-    saveTaskFaults(currentUserId(), taskId, skill, checked.result);
+    saveTaskFaults(userId, taskId, skill, checked.result);
   } catch (error) {
     console.error("Could not save the thinking faults for the task:", error);
   }
-  try {
-    saveFoundPhrases(taskId, found, checked.result);
-  } catch (error) {
-    console.error("Could not save the word bank uses for the task:", error);
+
+  // After the answer is sent: the records for the ledger, and the C1 version when I may see it now
+  // (a pass or my last try), written ahead so it is ready when the page asks for it.
+  inBackground(saveRecords(curriculum, ai, userId, skill, { id: attemptId, taskId, topic, text: body.text }));
+  if (canSeeC1(taskState(getAttempts(userId), taskId))) {
+    const attempt = getAttempts(userId).find((a) => a.id === attemptId);
+    inBackground(ensureC1(curriculum, ai, userId, skill, attempt));
   }
 
   // What the pass means comes from the ladder, after saving this try.
   return checkAnswer(curriculum, skill, taskId, body.text, checked.result, checked.passed);
 }
 
-// Saves the word bank phrases I used in this try, as the check judged them. A phrase the check
-// says is only there by chance ("not_used"), or did not judge, is not saved.
-function saveFoundPhrases(taskId, found, result) {
-  const judged = Array.isArray(result.phrase_uses) ? result.phrase_uses : [];
+// ---- Work that goes on after the answer was sent ----
+// The records of a try (mistakes, correct uses, phrase uses) and a C1 version written ahead are
+// saved when they arrive. A failure there never fails the check: it is only logged.
+const running = new Set();
+function inBackground(promise) {
+  const job = promise
+    .catch((error) => {
+      console.error("Background work for a task failed:", error.message);
+      logUsage(currentUserId(), "error", "task_background", { message: error.message });
+    })
+    .finally(() => running.delete(job));
+  running.add(job);
+  return job;
+}
+
+// Waits until all background work is done (tests use it before they look at the ledger).
+async function settleBackground() {
+  while (running.size > 0) await Promise.allSettled([...running]);
+}
+
+// The records of one try for the ledger, from the background call: saved into the try's result, as
+// ledger events and as word bank uses. attempt = { id, taskId, topic, text }.
+async function saveRecords(curriculum, ai, userId, skill, attempt) {
+  // My saved phrases in the text (code finds them; the records call says if each is used correctly).
+  const found = findPhraseUses(getBank(userId), attempt.text);
+  const { records } = await ai.checkTaskRecords({ curriculum, skill, topic: attempt.topic, text: attempt.text, phrases: found.map((f) => f.phrase), userId });
+  updateAttemptResult(userId, attempt.id, (result) => Object.assign(result, records));
+  saveTaskEvents(userId, attempt.taskId, records);
+  saveFoundPhrases(userId, attempt.taskId, found, records);
+  logUsage(userId, "check", "task_records", { skillId: skill.id, taskId: attempt.taskId, mistakes: (records.mistakes || []).map((m) => ({ pattern: m.pattern, sentence: m.sentence })) });
+}
+
+// Saves the word bank phrases I used in this try, as the records call judged them. A phrase only
+// there by chance ("not_used"), or not judged, is not saved.
+function saveFoundPhrases(userId, taskId, found, records) {
+  const judged = Array.isArray(records.phrase_uses) ? records.phrase_uses : [];
   const uses = [];
   for (const f of found) {
     const use = judged.find((u) => u.phrase === f.phrase);
     if (use && use.use !== "not_used") uses.push({ phraseId: f.id, sentence: f.sentence, correct: use.use === "correct" });
   }
-  savePhraseUses(currentUserId(), taskId, "task", uses);
+  savePhraseUses(userId, taskId, "task", uses);
+}
+
+// The C1 version of one try: the saved one, the one being written right now, or a new one (the C1
+// call, then saved into the try's result). attempt = a row of getAttempts(). Returns the C1 version.
+const c1Jobs = new Map(); // attempt id -> the promise of its C1 version
+function ensureC1(curriculum, ai, userId, skill, attempt) {
+  if (hasC1(attempt.result)) return Promise.resolve(attempt.result.c1_version);
+  if (!c1Jobs.has(attempt.id)) {
+    const job = ai
+      .writeTaskC1({ curriculum, skill, topic: attempt.topic, text: attempt.text, result: attempt.result, userId })
+      .then(({ c1Version }) => {
+        updateAttemptResult(userId, attempt.id, (result) => {
+          result.c1_version = c1Version;
+        });
+        return c1Version;
+      })
+      .finally(() => c1Jobs.delete(attempt.id));
+    c1Jobs.set(attempt.id, job);
+  }
+  return c1Jobs.get(attempt.id);
 }
 
 // POST /api/today/hint { taskId, rung } -> { rung, hint, lastRung, name, itemId } (name = the rung's name)
@@ -270,28 +323,99 @@ async function hint(body, curriculum, ai) {
 
 // POST /api/today/reveal { taskId } -> { taskId, c1Version, closed }
 // closed = true when this reveal closed the task (false when it was already passed or used up).
-// "Show me a C1 version": sends the C1 version of the newest try. Before a pass or the last
-// try, this closes the task: no more checks or hints, and it stays not passed. The same skill
-// then comes back as a new task on a new topic. No AI call: the version came with the check.
-function reveal(body) {
-  const attempts = getAttempts(currentUserId());
+// "Show me a C1 version": sends the C1 version of the newest try, written now if it is not there
+// yet (the C1 call). Before a pass or the last try, this closes the task: no more checks or hints,
+// and it stays not passed. The same skill then comes back as a new task on a new topic. The task
+// is only closed once the C1 version is written: if that fails, nothing changes and I can ask again.
+async function reveal(body, curriculum, ai) {
+  const userId = currentUserId();
+  const attempts = getAttempts(userId);
   const tries = attempts.filter((a) => a.taskId === body.taskId);
   if (typeof body.taskId !== "string" || tries.length === 0) {
     throw new AnalysisError("Check your writing first. The C1 version comes after you have tried.", 400);
   }
   const last = tries[tries.length - 1];
-  if (!hasC1(last.result)) {
+  if (!last.result || !Array.isArray(last.result.verdicts)) {
     throw new AnalysisError("There is no C1 version for this try. Check your writing again to get one.", 409);
   }
-  const state = taskState(attempts, body.taskId);
-  const closed = !state.passed && !state.usedUp; // a passed or used-up task is already over
-  if (closed) saveReveal(currentUserId(), body.taskId);
-  logUsage(currentUserId(), "action", "reveal", {
+  const c1Version = await ensureC1(curriculum, ai, userId, findSkill(curriculum, last.skillId), last);
+  const state = taskState(getAttempts(userId), body.taskId);
+  const closed = !state.passed && !state.usedUp && !state.revealed; // a passed or used-up task is already over
+  if (closed) saveReveal(userId, body.taskId);
+  logUsage(userId, "action", "reveal", {
     skillId: last.skillId,
     taskId: body.taskId,
     when: state.passed ? "after_pass" : state.usedUp ? "after_last_try" : "open",
   });
-  return { taskId: body.taskId, c1Version: last.result.c1_version, closed };
+  return { taskId: body.taskId, c1Version, closed: closed || state.revealed };
+}
+
+// POST /api/today/c1 { taskId } -> { taskId, c1Version }
+// The C1 version of the newest try, once I may see it (a pass or my last try; after "Show me a C1
+// version" too). Usually written ahead right after the check, so this only waits for it.
+async function c1(body, curriculum, ai) {
+  const userId = currentUserId();
+  const attempts = getAttempts(userId);
+  const tries = attempts.filter((a) => a.taskId === body.taskId);
+  if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
+  if (!canSeeC1(taskState(attempts, body.taskId))) {
+    throw new AnalysisError("The C1 version comes after a pass, after your last try, or when you ask for it.", 409);
+  }
+  const last = tries[tries.length - 1];
+  const c1Version = await ensureC1(curriculum, ai, userId, findSkill(curriculum, last.skillId), last);
+  return { taskId: body.taskId, c1Version };
+}
+
+// POST /api/today/fix { taskId, key } -> { key, how_to_fix, example, correct, questions }
+// "What to do" for one point of the newest try, written when I open it (task-fix.js, small model).
+// key = "c-<item id>" (a checklist item or "c-accuracy") or "o-<n>" (other issue number n).
+// Saved into the try's result, so opening it again (or after a reload) costs nothing.
+async function fix(body, curriculum, ai) {
+  const userId = currentUserId();
+  const attempts = getAttempts(userId);
+  const tries = attempts.filter((a) => a.taskId === body.taskId);
+  if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
+  const last = tries[tries.length - 1];
+  const result = last.result || {};
+  const skill = findSkill(curriculum, last.skillId);
+  const key = typeof body.key === "string" ? body.key : "";
+  const issueAt = /^o-(\d+)$/.exec(key);
+  const entry = key.startsWith("c-")
+    ? (result.verdicts || []).find((v) => "c-" + v.id === key && v.verdict === "not_yet")
+    : issueAt ? (result.other_issues || [])[Number(issueAt[1])] : null;
+  if (!entry) throw new AnalysisError("There is nothing to fix for this point.", 400);
+  const saved = (e) => ({ key, how_to_fix: e.how_to_fix, example: e.example || "", correct: e.correct || "", questions: e.questions || [] });
+  if (typeof entry.how_to_fix === "string" && entry.how_to_fix !== "") return saved(entry);
+
+  const isItem = key.startsWith("c-");
+  const itemId = key.slice(2);
+  const idea = isItem && isIdeaItem(skill, itemId);
+  const answer = await getPointFix(ai.askModel, {
+    kind: isItem ? "item" : "issue",
+    skillTitle: skill.title,
+    point: isItem ? (itemId === ACCURACY_ID ? curriculum.accuracy : skill.checklist.find((i) => i.id === itemId).text) : "",
+    title: isItem ? "" : entry.title,
+    quote: isItem ? entry.evidence : entry.quote,
+    reason: isItem ? entry.reason : entry.explanation,
+    writing: last.text,
+    topic: last.topic,
+    idea,
+    askQuestions: idea && !(Array.isArray(entry.questions) && entry.questions.length > 0),
+    c1Text: hasC1(result) ? result.c1_version.text : "",
+    level: getProfile(userId),
+    userId,
+    skillId: skill.id,
+  });
+  const updated = updateAttemptResult(userId, last.id, (r) => {
+    const target = isItem ? r.verdicts.find((v) => "c-" + v.id === key) : r.other_issues[Number(issueAt[1])];
+    target.how_to_fix = answer.how_to_fix;
+    target.example = answer.example;
+    if (!isItem) target.correct = answer.correct;
+    if (answer.questions.length > 0) target.questions = answer.questions;
+  });
+  logUsage(userId, "action", "fix_opened", { skillId: skill.id, taskId: body.taskId, itemId: key });
+  const now = isItem ? updated.verdicts.find((v) => "c-" + v.id === key) : updated.other_issues[Number(issueAt[1])];
+  return saved(now);
 }
 
 // POST /api/today/rewrite { taskId, text } -> { good, fix }
@@ -336,6 +460,8 @@ const POST_ROUTES = {
   "/api/today/check": check,
   "/api/today/hint": hint,
   "/api/today/reveal": reveal,
+  "/api/today/c1": c1,
+  "/api/today/fix": fix,
   "/api/today/rewrite": rewrite,
 };
 
@@ -389,4 +515,4 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
   return true;
 }
 
-module.exports = { handleTodayRoute };
+module.exports = { handleTodayRoute, settleBackground };

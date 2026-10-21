@@ -21,7 +21,7 @@ const { writeTopic } = require("./blueprint-ai");
 const { makeProgress } = require("./progress");
 const { getProfile, saveProfile } = require("./profile");
 const { loadCurriculum } = require("./curriculum");
-const { checkTask } = require("./task-check");
+const { checkTask, writeTaskC1, checkTaskRecords } = require("./task-check");
 const { handleTodayRoute } = require("./today-routes");
 const { handleWordBankRoute } = require("./word-bank-routes");
 const { handleLearnRoute } = require("./learn-routes");
@@ -50,6 +50,8 @@ const { handleProfilesRoute } = require("./profiles-routes");
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
 const ai = {
   analyze: analyzeEssay,
+  writeTaskC1: (input) => writeTaskC1(input),
+  checkTaskRecords: (input) => checkTaskRecords(input),
   askModel: askSmallModel,
   writeTopic,
   checkTask: (input) => checkTask(input),

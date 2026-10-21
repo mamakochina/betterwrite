@@ -6,7 +6,8 @@ const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
 const { server, ai } = require("../server");
-const { checkTask } = require("../task-check");
+const { checkTask, checkTaskRecords } = require("../task-check");
+const { settleBackground } = require("../today-routes");
 const { TASK_MODEL } = require("../config");
 const { loadCurriculum } = require("../curriculum");
 const { savePhraseUses, getBank } = require("../word-bank-store");
@@ -25,25 +26,27 @@ function bankPhrases(content) {
   return part ? part.split("\n</bank_phrases>")[0].split("\n").map((line) => line.slice(2)) : [];
 }
 
-// The fake API: everything met; each bank phrase is "correct", unless the text says
-// "WRONG" (then "wrong") or "CHANCE" (then "not_used"). One word upgrade when "many" is used.
+// The fake API. The fast check: everything met, one word upgrade when "many" is used. The records
+// (the background call): each bank phrase is "correct", unless the text says "WRONG" (then "wrong")
+// or "CHANCE" (then "not_used").
 function fakeCreateMessage(request) {
-  apiCalls++;
   const content = request.messages[0].content;
   const writing = content.split("<writing>\n")[1].split("\n</writing>")[0];
-  const ids = request.output_config.format.schema.properties.verdicts.items.properties.id.enum;
+  const schema = request.output_config.format.schema;
   const use = writing.includes("WRONG") ? "wrong" : writing.includes("CHANCE") ? "not_used" : "correct";
-  const answer = {
-    verdicts: ids.map((id) => ({ id, verdict: "met", evidence: writing.split(" ")[0], reason: "A plain reason.", how_to_fix: "", example: "" })),
-    on_topic: { verdict: "met", reason: "You stay on the topic." },
-    other_issues: [],
-    mistakes: [],
-    correct_uses: [],
-    phrase_uses: bankPhrases(content).map((phrase) => ({ phrase, use })),
-    word_upgrade: writing.includes("many") ? [{ from: "many", to: "numerous", meaning: "a large number of" }] : [],
-    summary: "One short summary.",
-    c1_version: { text: "In a coach's words: " + writing, changes: [] },
-  };
+  let answer;
+  if (schema.properties.verdicts) {
+    apiCalls++;
+    answer = {
+      verdicts: schema.properties.verdicts.items.properties.id.enum.map((id) => ({ id, verdict: "met", evidence: writing.split(" ")[0], reason: "A plain reason.", fault: "", questions: [] })),
+      on_topic: { verdict: "met", reason: "You stay on the topic." },
+      other_issues: [],
+      word_upgrade: writing.includes("many") ? [{ from: "many", to: "numerous", meaning: "a large number of" }] : [],
+      summary: "One short summary.",
+    };
+  } else {
+    answer = { mistakes: [], correct_uses: [], phrase_uses: bankPhrases(content).map((phrase) => ({ phrase, use })) };
+  }
   return {
     model: TASK_MODEL,
     stop_reason: "end_turn",
@@ -56,6 +59,7 @@ const SIX = ["urban farming", "food miles", "a rooftop garden", "local produce",
 
 test.before(async () => {
   ai.checkTask = (input) => checkTask(input, async (request) => fakeCreateMessage(request));
+  ai.checkTaskRecords = (input) => checkTaskRecords(input, async (request) => fakeCreateMessage(request));
   ai.askModel = async () => {
     smallCalls++;
     return smallAnswer;
@@ -182,7 +186,10 @@ test("a check finds my saved phrases, the AI judges them, and the uses are saved
   const check = await post("/api/today/check", { skillId: SKILL1.id, topic: SKILL1.topics[0], text });
   assert.strictEqual(check.status, 200);
   assert.strictEqual(apiCalls, before + 1);
-  assert.deepStrictEqual(check.data.result.phrase_uses, [
+  // The records call judges the phrases in the background and saves them with the try.
+  await settleBackground();
+  const saved = JSON.parse(db.prepare("SELECT result FROM task_attempts ORDER BY id DESC").get().result);
+  assert.deepStrictEqual(saved.phrase_uses, [
     { phrase: "pose a threat to", use: "correct" },
     { phrase: "the widespread use of", use: "correct" },
   ]);
@@ -220,10 +227,12 @@ test("a phrase that is only there by chance, or used wrongly, is judged as such"
   await post("/api/words/save", { source: "core", id: "v-enhance" });
   const chance = await post("/api/today/check", { skillId: SKILL1.id, topic: SKILL1.topics[0], text: "CHANCE: shops enhance nothing." });
   assert.strictEqual(chance.status, 200);
+  await settleBackground();
   assert.strictEqual((await bankPhrase("enhance")).status, "saved", "not_used is not saved");
 
   db.exec("DELETE FROM task_attempts");
   await post("/api/today/check", { skillId: SKILL1.id, topic: SKILL1.topics[0], text: "WRONG: shops enhance to close." });
+  await settleBackground();
   const entry = await bankPhrase("enhance");
   assert.strictEqual(entry.status, "tried");
   assert.deepStrictEqual(entry.uses.map((u) => u.correct), [false]);

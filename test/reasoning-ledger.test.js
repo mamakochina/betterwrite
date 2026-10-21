@@ -83,7 +83,7 @@ test("tidy: a fault is kept on a not-yet idea item only when its move can show i
       c1_version: null,
     };
     make(answer);
-    const notes = tidyTaskCheck(answer, text, [], undefined, chain);
+    const notes = tidyTaskCheck(answer, text, undefined, chain);
     return { answer, notes };
   };
   const ok = run(() => {});
@@ -109,6 +109,6 @@ test("a skill with no idea item with a move: an idea item without a move may use
     mistakes: [],
     c1_version: null,
   };
-  tidyTaskCheck(answer, "Cities are loud.", [], undefined, hedging);
+  tidyTaskCheck(answer, "Cities are loud.", undefined, hedging);
   assert.strictEqual(answer.verdicts[0].fault, "no_reason");
 });

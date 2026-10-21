@@ -9,9 +9,11 @@ const { TASK_MODEL } = require("../config");
 const { workOutCost } = require("../analyze");
 const { PROVIDER_PRICE_FACTOR } = require("../config");
 const { loadCurriculum } = require("../curriculum");
-const { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema } = require("../task-prompt");
-const { validateTaskCheck, validateC1Version, tidyTaskCheck, sharedContentWords } = require("../task-validate");
-const { checkTask, buildRequest, MAX_TASK_WORDS } = require("../task-check");
+const prompts = require("../task-prompt");
+const { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema } = prompts;
+const { validateTaskCheck, validateC1Version, tidyTaskCheck, tidyRecords, tidyC1, tidyExample, tidyCorrect, sharedContentWords } = require("../task-validate");
+const { checkTask, writeTaskC1, checkTaskRecords, buildRequest, MAX_TASK_WORDS } = require("../task-check");
+const { RECORDS_MODEL } = require("../config");
 const { listUsage } = require("../usage-log");
 
 const { curriculum } = loadCurriculum();
@@ -20,38 +22,33 @@ const stage = curriculum.stages[0];
 const topic = "city life and stress";
 const text = "Living in a large city may, to some extent, make people more anxious than they realise.";
 
-// A fully valid answer where everything is met. Each test copies it and changes one thing.
+// A fully valid fast check where everything is met. Each test copies it and changes one thing.
 function goodAnswer() {
   return {
     verdicts: [
-      { id: "claim", verdict: "met", evidence: "make people more anxious", reason: "It makes one clear general claim.", how_to_fix: "", example: "" },
-      { id: "hedged", verdict: "met", evidence: "may, to some extent,", reason: "The claim is softened.", how_to_fix: "", example: "" },
-      { id: "not-overhedged", verdict: "met", evidence: "may, to some extent,", reason: "Two hedges, and the claim still says something.", how_to_fix: "", example: "" },
-      { id: "accuracy", verdict: "met", evidence: "Living in a large city", reason: "The grammar is controlled.", how_to_fix: "", example: "" },
+      { id: "claim", verdict: "met", evidence: "make people more anxious", reason: "It makes one clear general claim.", fault: "", questions: [] },
+      { id: "hedged", verdict: "met", evidence: "may, to some extent,", reason: "The claim is softened.", fault: "", questions: [] },
+      { id: "not-overhedged", verdict: "met", evidence: "may, to some extent,", reason: "Two hedges, and the claim still says something.", fault: "", questions: [] },
+      { id: "accuracy", verdict: "met", evidence: "Living in a large city", reason: "The grammar is controlled.", fault: "", questions: [] },
     ],
     on_topic: { verdict: "met", reason: "You write about city life and stress." },
     other_issues: [],
-    mistakes: [],
-    correct_uses: [],
-    phrase_uses: [],
     word_upgrade: [],
     summary: "A clear claim, carefully softened, as a C1 writer would make it.",
-    c1_version: {
-      text: "Living in a large city may, to some extent, make people more anxious than they tend to realise.",
-      changes: [{ from: "than they realise", to: "than they tend to realise", why: "This softens the end of the claim a little." }],
-    },
   };
 }
 
-// A "not yet" verdict as the AI should write it: what to do, and an example on another topic.
-function notYet(verdict) {
+// A valid C1 version of the text (its own call, task-check.js writeTaskC1()).
+function goodC1() {
   return {
-    ...verdict,
-    verdict: "not_yet",
-    reason: "Your claim is stated as a fact.",
-    how_to_fix: "Add one word that softens your claim.",
-    example: "Gardening might lower blood pressure.",
+    text: "Living in a large city may, to some extent, make people more anxious than they tend to realise.",
+    changes: [{ from: "than they realise", to: "than they tend to realise", why: "This softens the end of the claim a little." }],
   };
+}
+
+// A "not yet" verdict as the fast check writes it: what is wrong, no advice yet (task-fix.js writes it).
+function notYet(verdict) {
+  return { ...verdict, verdict: "not_yet", reason: "Your claim is stated as a fact." };
 }
 
 // What checkTask() returns as result: the AI's answer plus the small things found by code.
@@ -118,23 +115,26 @@ test("the user message holds the task with its topic and my writing, in tags", (
   assert.ok(message.includes("<writing>\n" + text + "\n</writing>"));
 });
 
-test("the user message lists the word bank phrases found in my writing, only when there are some", () => {
-  const message = buildTaskUserMessage("Write ONE sentence.", text, ["to some extent", "tend to"]);
+test("the records' user message lists the word bank phrases found in my writing, only when there are some", () => {
+  const message = prompts.buildRecordsUserMessage("Write ONE sentence.", text, ["to some extent", "tend to"]);
   assert.ok(message.endsWith("</writing>\n\n<bank_phrases>\n- to some extent\n- tend to\n</bank_phrases>"));
-  assert.ok(!buildTaskUserMessage("Write ONE sentence.", text, []).includes("bank_phrases"));
+  assert.ok(!prompts.buildRecordsUserMessage("Write ONE sentence.", text, []).includes("bank_phrases"));
+  // The fast check never gets them: it does not judge phrase uses.
+  assert.ok(!buildTaskUserMessage("Write ONE sentence.", text).includes("bank_phrases"));
 });
 
-test("the schema and the prompt ask for phrase uses and at most one word upgrade", () => {
+test("the fast schema asks for at most one word upgrade; the records schema for mistakes, correct uses and phrase uses", () => {
   const schema = buildTaskSchema(skill);
-  assert.ok(schema.required.includes("phrase_uses"));
   assert.ok(schema.required.includes("word_upgrade"));
-  assert.deepStrictEqual(schema.properties.phrase_uses.items.properties.use.enum, ["correct", "wrong", "not_used"]);
   assert.deepStrictEqual(schema.properties.word_upgrade.items.required, ["from", "to", "meaning"]);
   const system = buildTaskSystemPrompt(curriculum, skill, stage);
   assert.ok(system.includes("word_upgrade: at most ONE"));
-  assert.ok(system.includes('Outside c1_version, word_upgrade and the "correct" of other_issues, NEVER write the corrected version'));
-  // Other issues also carry their right words (shown only when I ask).
-  assert.ok(schema.properties.other_issues.items.required.includes("correct"));
+  assert.ok(system.includes("Outside word_upgrade, NEVER write the corrected version"));
+  const records = prompts.buildRecordsSchema();
+  assert.deepStrictEqual(records.required, ["mistakes", "correct_uses", "phrase_uses"]);
+  assert.deepStrictEqual(records.properties.phrase_uses.items.properties.use.enum, ["correct", "wrong", "not_used"]);
+  assert.deepStrictEqual(records.properties.mistakes.items.required, ["pattern", "sentence", "words", "fix"]);
+  assert.ok(prompts.buildRecordsSystemPrompt().includes("Nothing you write is shown as feedback"));
 });
 
 test("the schema only allows this skill's checklist ids and accuracy", () => {
@@ -142,13 +142,33 @@ test("the schema only allows this skill's checklist ids and accuracy", () => {
   assert.deepStrictEqual(schema.properties.verdicts.items.properties.id.enum, ["claim", "hedged", "not-overhedged", "accuracy"]);
 });
 
-test("the schema asks for on topic, fixes, examples, titles and the C1 version", () => {
+test("the fast schema asks only for what the page shows at once: no advice, no C1 version, no records", () => {
   const schema = buildTaskSchema(skill);
-  assert.ok(schema.required.includes("on_topic"));
-  assert.ok(schema.required.includes("c1_version"));
-  assert.deepStrictEqual(schema.properties.verdicts.items.required.slice(-4), ["how_to_fix", "example", "fault", "questions"]);
-  assert.ok(schema.properties.other_issues.items.required.includes("title"));
-  assert.deepStrictEqual(schema.properties.c1_version.properties.changes.items.required, ["from", "to", "why"]);
+  assert.deepStrictEqual(schema.required, ["verdicts", "on_topic", "other_issues", "word_upgrade", "summary"]);
+  assert.deepStrictEqual(schema.properties.verdicts.items.required, ["id", "verdict", "evidence", "reason", "fault", "questions"]);
+  assert.deepStrictEqual(schema.properties.other_issues.items.required, ["pattern", "title", "quote", "explanation"]);
+  // The C1 version has its own call and schema.
+  assert.deepStrictEqual(prompts.buildC1Schema().required, ["text", "changes"]);
+  assert.deepStrictEqual(prompts.buildC1Schema().properties.changes.items.required, ["from", "to", "why"]);
+});
+
+test("the fast answer is small: a full not-yet answer is about 500 tokens or less", () => {
+  // A realistic worst case for a stage 2 skill: every item not yet, with a quote, a 20-word reason
+  // and a fault, 3 questions on the first idea item, 2 other issues, a word upgrade and a summary.
+  const chain = curriculum.skills.find((s) => s.id === "c1-example-comment");
+  const reason = "Your words 'improved his life' do not say what changed for him, so a reader cannot picture it.";
+  const answer = {
+    verdicts: [...chain.checklist.map((i) => i.id), "accuracy"].map((id, i) => ({
+      id, verdict: "not_yet", evidence: "the video calls improved his life", reason, fault: i < 3 ? "vague_example" : "",
+      questions: i === 0 ? ["What did he do after the first call?", "Who did he talk to?", "How did he feel then?"] : [],
+    })),
+    on_topic: { verdict: "met", reason: "You write about technology helping older people, with your grandfather as the case." },
+    other_issues: [1, 2].map(() => ({ pattern: "missing_article", title: "Missing 'the'", quote: "in USA", explanation: "'USA' is a country name that takes 'the' before it in English." })),
+    word_upgrade: [{ from: "a lot of", to: "a great deal of", meaning: "a large amount of something" }],
+    summary: "Name exactly what changed for your grandfather after the video calls, in place of 'improved his life'.",
+  };
+  const tokens = JSON.stringify(answer).length / 4; // about 4 characters per token in English JSON
+  assert.ok(tokens < 500, "about " + Math.round(tokens) + " tokens");
 });
 
 test("the prompt asks for plain words and leaves capitals, spacing and the full stop to code", () => {
@@ -156,15 +176,17 @@ test("the prompt asks for plain words and leaves capitals, spacing and the full 
   assert.ok(system.includes("at most 20 words"));
   assert.ok(system.includes('"you"'));
   assert.ok(system.includes("Do NOT report a missing capital letter at the start, spacing, or a missing full stop"));
-  assert.ok(system.includes("completely different topic"));
+  // The example on another topic is written when the point is opened (task-fix.js).
+  assert.ok(prompts.FIX_RULES.includes("completely different topic"));
 });
 
 test("the prompt asks for precise feedback, with vague and precise examples", () => {
   const system = buildTaskSystemPrompt(curriculum, skill, stage);
   assert.ok(system.includes("# Be precise"));
-  assert.ok(system.includes("could they find the words and know what to do, without guessing?"));
+  assert.ok(system.includes("could they find the words and know what is wrong, without guessing?"));
   assert.ok(system.includes("No advice that fits any text"));
-  assert.ok(system.includes('Vague: "Check who is doing the action and make the verb agree with it."'));
+  assert.ok(system.includes('Vague: "The verb does not agree."'));
+  assert.ok(prompts.FIX_RULES.includes('Vague: "Check who is doing the action and make the verb agree with it."'));
 });
 
 test("the prompt adds the language rules for my level, at the end of the cached part", () => {
@@ -281,18 +303,27 @@ test("other issues: at most 2, real quotes, known tags", () => {
   assertProblem(validateTaskCheck(badTag, skill, text), "unknown pattern tag");
 });
 
-test("mistakes and correct uses must be real sentences with allowed tags", () => {
-  const mistake = goodAnswer();
-  mistake.mistakes = [{ pattern: "missing_article", sentence: "Living in large city may make people anxious." }];
-  assertProblem(validateTaskCheck(mistake, skill, text), "sentence is not in the writing");
-
-  const okUse = goodAnswer();
-  okUse.correct_uses = [{ pattern: "subject_verb_agreement", sentence: text }];
-  assert.deepStrictEqual(validateTaskCheck(okUse, skill, text), []);
-
-  const noCorrectUse = goodAnswer();
-  noCorrectUse.correct_uses = [{ pattern: "overused_i_think", sentence: text }]; // has no "correct use"
-  assertProblem(validateTaskCheck(noCorrectUse, skill, text), "pattern is not allowed");
+test("records: only real sentences with allowed tags are kept; the rest of the records stay", () => {
+  const records = {
+    mistakes: [
+      { pattern: "missing_article", sentence: "Living in large city may make people anxious.", words: "large city", fix: "a large city" }, // not in my writing
+      { pattern: "spelling", sentence: text, words: "realise", fix: "realize" },
+    ],
+    correct_uses: [
+      { pattern: "subject_verb_agreement", sentence: text },
+      { pattern: "overused_i_think", sentence: text }, // has no "correct use"
+    ],
+  };
+  const notes = tidyRecords(records, text);
+  assert.deepStrictEqual(records.mistakes.map((m) => m.pattern), ["spelling"]);
+  assert.deepStrictEqual(records.correct_uses.map((m) => m.pattern), ["subject_verb_agreement"]);
+  assert.deepStrictEqual(records.phrase_uses, []);
+  assert.strictEqual(notes.length, 2);
+  assert.ok(notes[0].startsWith("mistakes[0] removed"));
+  // Missing lists become empty lists.
+  const empty = {};
+  assert.deepStrictEqual(tidyRecords(empty, text), []);
+  assert.deepStrictEqual(empty, { mistakes: [], correct_uses: [], phrase_uses: [] });
 });
 
 test("an answer that is not an object is rejected", () => {
@@ -301,11 +332,7 @@ test("an answer that is not an object is rejected", () => {
   }
 });
 
-test("a not-yet verdict must say what to do", () => {
-  const answer = goodAnswer();
-  answer.verdicts[1] = { ...notYet(answer.verdicts[1]), how_to_fix: "" };
-  assertProblem(validateTaskCheck(answer, skill, text), "how_to_fix is missing");
-
+test("a not-yet verdict needs no advice in the fast check (it is written when the point is opened)", () => {
   const ok = goodAnswer();
   ok.verdicts[1] = notYet(ok.verdicts[1]);
   assert.deepStrictEqual(validateTaskCheck(ok, skill, text), []);
@@ -321,25 +348,19 @@ test("on topic must be judged, with a reason", () => {
   assertProblem(validateTaskCheck(noReason, skill, text), "on_topic: reason is missing");
 });
 
-test("other issues need a plain title and a fix", () => {
-  const issue = { pattern: "missing_article", title: "Missing small word", quote: "in a large city", explanation: "Test.", how_to_fix: "Add a word.", example: "" };
+test("other issues need a plain title and an explanation", () => {
+  const issue = { pattern: "missing_article", title: "Missing small word", quote: "in a large city", explanation: "Test." };
   const noTitle = goodAnswer();
   noTitle.other_issues = [{ ...issue, title: " " }];
   assertProblem(validateTaskCheck(noTitle, skill, text), "title is missing");
 
-  const noFix = goodAnswer();
-  noFix.other_issues = [{ ...issue, how_to_fix: "" }];
-  assertProblem(validateTaskCheck(noFix, skill, text), "how_to_fix is missing");
-});
-
-test("a broken C1 version never rejects the whole answer", () => {
-  const answer = goodAnswer();
-  answer.c1_version = { text: "", changes: [] };
-  assert.deepStrictEqual(validateTaskCheck(answer, skill, text), []);
+  const noExplanation = goodAnswer();
+  noExplanation.other_issues = [{ ...issue, explanation: "" }];
+  assertProblem(validateTaskCheck(noExplanation, skill, text), "explanation is missing");
 });
 
 test("the C1 version: from in my writing, to in the C1 text, at most 4 changes, text not empty", () => {
-  const good = goodAnswer().c1_version;
+  const good = goodC1();
   assert.deepStrictEqual(validateC1Version(good, text), []);
 
   const from = { ...good, changes: [{ ...good.changes[0], from: "than you realise" }] };
@@ -356,28 +377,30 @@ test("the C1 version: from in my writing, to in the C1 text, at most 4 changes, 
   assert.deepStrictEqual(validateC1Version(null, text), ["c1_version is not an object."]);
 });
 
-test("tidy: drops a broken C1 version, clears met fixes, removes examples on my topic", () => {
-  const answer = goodAnswer();
-  answer.verdicts[0].how_to_fix = "Leftover text.";
-  answer.verdicts[1] = { ...notYet(answer.verdicts[1]), example: "Some people feel anxious at parties." };
-  answer.verdicts[2] = notYet(answer.verdicts[2]);
-  answer.c1_version.text = "";
-  const notes = tidyTaskCheck(answer, text);
+test("tidy: a broken C1 version is dropped with a note; a good one gets plain words in its why", () => {
+  const broken = { ...goodC1(), text: "" };
+  const dropped = tidyC1(broken, text);
+  assert.strictEqual(dropped.c1, null);
+  assert.ok(dropped.notes[0].startsWith("c1_version dropped"));
 
-  assert.strictEqual(answer.verdicts[0].how_to_fix, "");
-  assert.strictEqual(answer.verdicts[1].example, "", "shares 'people' and 'anxious' with my writing");
-  assert.strictEqual(answer.verdicts[2].example, "Gardening might lower blood pressure.");
-  assert.strictEqual(answer.c1_version, null);
-  assert.strictEqual(notes.length, 2);
+  const hard = goodC1();
+  hard.changes[0].why = "A participle clause would be smoother.";
+  const kept = tidyC1(hard, text);
+  assert.strictEqual(kept.c1.changes[0].why, "An -ing or -ed phrase would be smoother.");
+  assert.strictEqual(kept.c1.text, goodC1().text);
+  assert.strictEqual(kept.notes.length, 1);
+});
+
+test("tidy: an example on my topic is removed, one on another topic is kept", () => {
+  const notes = [];
+  assert.strictEqual(tidyExample("Some people feel anxious at parties.", text, "may", "x", notes), "", "shares 'people' and 'anxious' with my writing");
+  assert.strictEqual(tidyExample(" Gardening might lower blood pressure. ", text, "may", "x", notes), "Gardening might lower blood pressure.");
+  assert.strictEqual(tidyExample("", text, "may", "x", notes), "");
+  assert.strictEqual(notes.length, 1);
 });
 
 test("tidy: an example may keep the one key word of a short slip, nothing more", () => {
-  const withExample = (evidence, example) => {
-    const answer = goodAnswer();
-    answer.verdicts[3] = { ...notYet(answer.verdicts[3]), evidence, example };
-    tidyTaskCheck(answer, text);
-    return answer.verdicts[3].example;
-  };
+  const withExample = (evidence, example) => tidyExample(example, text, evidence, "x", []);
   // "anxious" is the key word of the slip: the example shows it on another topic.
   assert.strictEqual(withExample("more anxious", "She felt anxious before the exam."), "She felt anxious before the exam.");
   // A second shared word ("people") brings my topic back.
@@ -392,7 +415,7 @@ test("tidy: which grammar words are swapped depends on my level", () => {
   const tidyReason = (reason, level) => {
     const answer = goodAnswer();
     answer.verdicts[1] = { ...notYet(answer.verdicts[1]), reason };
-    tidyTaskCheck(answer, text, [], level);
+    tidyTaskCheck(answer, text, level);
     return answer.verdicts[1].reason;
   };
   // Target C2 (a C1 reader): the real terms stay.
@@ -407,28 +430,26 @@ test("tidy: which grammar words are swapped depends on my level", () => {
 test("tidy: grammar words in the texts I read are swapped for plain words", () => {
   const answer = goodAnswer();
   answer.verdicts[1] = { ...notYet(answer.verdicts[1]), reason: "There is no modal verb." };
-  answer.other_issues = [{ pattern: "collocation_error", title: "Wrong collocation", quote: "make people", explanation: "This collocation is odd.", how_to_fix: "Pick another verb.", example: "", correct: "lead people" }];
+  answer.other_issues = [{ pattern: "collocation_error", title: "Wrong collocation", quote: "make people", explanation: "This collocation is odd." }];
   answer.summary = "The inversion works.";
-  answer.c1_version.changes[0].why = "A participle clause would be smoother.";
   const notes = tidyTaskCheck(answer, text);
   assert.strictEqual(answer.verdicts[1].reason, "There is no word like 'may' or 'could'.");
   assert.strictEqual(answer.other_issues[0].title, "Wrong word pair");
   assert.strictEqual(answer.other_issues[0].explanation, "This word pair is odd.");
   assert.strictEqual(answer.summary, "The swapped word order works.");
-  assert.strictEqual(answer.c1_version.changes[0].why, "An -ing or -ed phrase would be smoother.");
-  assert.strictEqual(notes.length, 5);
+  assert.strictEqual(notes.length, 4);
 });
 
-test("tidy: phrase uses are kept only for phrases code sent, once each, with a known use", () => {
-  const answer = goodAnswer();
-  answer.phrase_uses = [
+test("records: phrase uses are kept only for phrases code sent, once each, with a known use", () => {
+  const records = { mistakes: [], correct_uses: [] };
+  records.phrase_uses = [
     { phrase: "To Some Extent", use: "correct" }, // capitals differ: kept, spelled as sent
     { phrase: "to some extent", use: "wrong" }, // the same phrase again: dropped
     { phrase: "make people", use: "correct" }, // not sent by code: dropped
     { phrase: "tend to", use: "maybe" }, // unknown use: dropped
   ];
-  const notes = tidyTaskCheck(answer, text, ["to some extent", "tend to"]);
-  assert.deepStrictEqual(answer.phrase_uses, [{ phrase: "to some extent", use: "correct" }]);
+  const notes = tidyRecords(records, text, ["to some extent", "tend to"]);
+  assert.deepStrictEqual(records.phrase_uses, [{ phrase: "to some extent", use: "correct" }]);
   assert.strictEqual(notes.length, 3);
 });
 
@@ -457,26 +478,23 @@ test("tidy: a broken word upgrade is dropped, the rest of the check is kept", ()
   }
 });
 
-test("tidy: an other issue keeps short right words, and loses long, unchanged or missing ones", () => {
-  const issue = { pattern: "missing_article", title: "Missing small word", quote: "in a large city", explanation: "Test.", how_to_fix: "Add a word.", example: "" };
-  const answer = goodAnswer();
-  answer.other_issues = [
-    { ...issue, correct: "  in one  large city " }, // kept, spaces tidied
-    { ...issue, correct: "in a large city that is full of people who live there" }, // too long
-    { ...issue, correct: "In a large city" }, // the same as the quote
-    { ...issue }, // missing
-  ];
-  const notes = tidyTaskCheck(answer, text);
-  assert.deepStrictEqual(answer.other_issues.map((i) => i.correct), ["in one large city", "", "", ""]);
+test("tidy: the right words of an other issue are kept when short, and lost when long, unchanged or missing", () => {
+  const quote = "in a large city";
+  const notes = [];
+  const kept = [
+    "  in one  large city ", // kept, spaces tidied
+    "in a large city that is full of people who live there", // too long
+    "In a large city", // the same as the quote
+    undefined, // missing
+  ].map((correct) => tidyCorrect({ correct, quote }, notes, "fix"));
+  assert.deepStrictEqual(kept, ["in one large city", "", "", ""]);
   assert.strictEqual(notes.length, 2);
 });
 
-test("tidy: an answer without phrase uses or a word upgrade gets empty lists", () => {
+test("tidy: an answer without a word upgrade gets an empty list", () => {
   const answer = goodAnswer();
-  delete answer.phrase_uses;
   delete answer.word_upgrade;
   assert.deepStrictEqual(tidyTaskCheck(answer, text), []);
-  assert.deepStrictEqual(answer.phrase_uses, []);
   assert.deepStrictEqual(answer.word_upgrade, []);
 });
 
@@ -488,7 +506,7 @@ function tidyQuestions(id, questions, change = (answer) => answer) {
   const answer = change(goodAnswer());
   const index = answer.verdicts.findIndex((v) => v.id === id);
   answer.verdicts[index] = { ...notYet(answer.verdicts[index]), evidence: "make people more anxious", questions };
-  const notes = tidyTaskCheck(answer, text, [], undefined, skill);
+  const notes = tidyTaskCheck(answer, text, undefined, skill);
   return { questions: answer.verdicts[index].questions, notes, answer };
 }
 
@@ -535,20 +553,16 @@ test("questions: too long, two in one, yes/no and not-a-question are dropped", (
   assert.ok(notes.every((n) => n.startsWith("verdicts[")));
 });
 
-test("questions: a question that uses 4 words in a row from the C1 version is dropped, unless they are my own words", () => {
-  const { questions, notes } = tidyQuestions("claim", [
-    "Why do they tend to realise it?", // 'they tend to realise' is only in the C1 version
-    "What does more anxious mean here?", // 'make people more anxious' is in my writing, so my words are fine
-  ]);
-  assert.deepStrictEqual(questions, ["What does more anxious mean here?"]);
-  assert.strictEqual(notes.length, 1);
-  assert.ok(notes[0].includes("tend to realise"));
+test("questions: the fast check is written before any C1 version, so only the form is checked", () => {
+  const { questions, notes } = tidyQuestions("claim", ["Why do they tend to realise it?", "What does more anxious mean here?"]);
+  assert.deepStrictEqual(questions, ["Why do they tend to realise it?", "What does more anxious mean here?"]);
+  assert.strictEqual(notes.length, 0);
 });
 
 test("questions: a met item, a language item and the accuracy line keep none", () => {
   const met = goodAnswer();
   met.verdicts[0].questions = ["Which city do you mean?"];
-  const metNotes = tidyTaskCheck(met, text, [], undefined, skill);
+  const metNotes = tidyTaskCheck(met, text, undefined, skill);
   assert.deepStrictEqual(met.verdicts[0].questions, []);
   assert.strictEqual(metNotes.length, 1);
 
@@ -566,7 +580,7 @@ test("questions: a missing or broken list is an empty list and never a problem",
   answer.verdicts[0] = notYet(answer.verdicts[0]); // no questions field at all
   answer.verdicts[1] = { ...notYet(answer.verdicts[1]), questions: "Which city?" }; // not a list
   assert.deepStrictEqual(validateTaskCheck(answer, skill, text), []);
-  assert.deepStrictEqual(tidyTaskCheck(answer, text, [], undefined, skill), []);
+  assert.deepStrictEqual(tidyTaskCheck(answer, text, undefined, skill), []);
   assert.ok(answer.verdicts.every((v) => Array.isArray(v.questions) && v.questions.length === 0));
 });
 
@@ -598,9 +612,7 @@ test("every item met: code says passed, and the call is logged with its cost", a
   clearCalls();
   const outcome = await checkTask(input(), fakeApi(fakeResponse(goodAnswer())));
   assert.strictEqual(outcome.passed, true);
-  const expected = goodAnswer();
-  expected.verdicts.forEach((v) => (v.questions = [])); // tidying gives every verdict a list of questions
-  assert.deepStrictEqual(outcome.result, withSmallThings(expected));
+  assert.deepStrictEqual(outcome.result, withSmallThings(goodAnswer()));
 
   const [call] = aiCalls();
   assert.strictEqual(call.user_id, 1);
@@ -610,14 +622,46 @@ test("every item met: code says passed, and the call is logged with its cost", a
   assert.strictEqual(call.cost_usd, outcome.costUsd);
 });
 
-test("the word bank phrases go to the AI, and its phrase uses come back tidied", async () => {
-  const answer = goodAnswer();
-  answer.phrase_uses = [{ phrase: "to some extent", use: "correct" }, { phrase: "invented", use: "correct" }];
-  const api = fakeApi(fakeResponse(answer));
-  const outcome = await checkTask(input({ phrases: ["to some extent"] }), api);
+test("records: the word bank phrases go to the small model, and the records come back tidied and logged", async () => {
+  clearCalls();
+  const records = {
+    mistakes: [{ pattern: "spelling", sentence: text, words: "realise", fix: "realize" }, { pattern: "spelling", sentence: "Made up.", words: "x", fix: "y" }],
+    correct_uses: [],
+    phrase_uses: [{ phrase: "to some extent", use: "correct" }, { phrase: "invented", use: "correct" }],
+  };
+  const api = fakeApi({ ...fakeResponse(records), model: RECORDS_MODEL });
+  const outcome = await checkTaskRecords(input({ phrases: ["to some extent"] }), api);
+  assert.strictEqual(api.calls[0].model, RECORDS_MODEL);
   assert.ok(api.calls[0].messages[0].content.includes("<bank_phrases>\n- to some extent\n</bank_phrases>"));
-  assert.deepStrictEqual(outcome.result.phrase_uses, [{ phrase: "to some extent", use: "correct" }]);
-  assert.strictEqual(outcome.passed, true, "phrase uses never change the pass");
+  assert.deepStrictEqual(outcome.records.phrase_uses, [{ phrase: "to some extent", use: "correct" }]);
+  assert.deepStrictEqual(outcome.records.mistakes.map((m) => m.sentence), [text]);
+  const [call] = aiCalls();
+  assert.strictEqual(call.purpose, "task_records");
+  assert.strictEqual(call.success, 1);
+});
+
+test("the C1 version: its own call, with what the fast check said, logged as task_c1", async () => {
+  clearCalls();
+  const fast = goodAnswer();
+  fast.verdicts[1] = { ...notYet(fast.verdicts[1]), evidence: "may, to some extent,", questions: [] };
+  fast.verdicts[0] = { ...notYet(fast.verdicts[0]), questions: ["Which people do you mean?"] };
+  const api = fakeApi(fakeResponse(goodC1()));
+  const { c1Version } = await writeTaskC1(input({ result: fast }), api);
+  assert.deepStrictEqual(c1Version, goodC1());
+  const request = api.calls[0];
+  assert.strictEqual(request.model, TASK_MODEL);
+  assert.deepStrictEqual(request.output_config.format.schema, prompts.buildC1Schema());
+  assert.ok(request.messages[0].content.includes("<check>\n- claim: not_yet"));
+  assert.ok(request.messages[0].content.includes("question asked: Which people do you mean?"));
+  assert.strictEqual(aiCalls()[0].purpose, "task_c1");
+});
+
+test("a broken C1 version is an error (I can ask again), logged as failed", async () => {
+  clearCalls();
+  const broken = goodC1();
+  broken.changes[0].from = "than they think"; // not in my writing
+  await assert.rejects(writeTaskC1(input({ result: goodAnswer() }), fakeApi(fakeResponse(broken))), (error) => error.status === 502);
+  assert.strictEqual(aiCalls()[0].success, 0);
 });
 
 test("one checklist item not yet: not a pass, even if the AI's summary sounds positive", async () => {
@@ -663,28 +707,9 @@ test("the sentence from real use (off topic, lowercase, double space) is not a p
   const writing = "the rise of  the internet has caused a major shift in how companies treat employees";
   const answer = goodAnswer(); // even if the AI wrongly said every item is met
   answer.verdicts.forEach((v) => (v.evidence = "the rise of the internet"));
-  answer.c1_version = null;
   const outcome = await checkTask(input({ text: writing }), fakeApi(fakeResponse(answer)));
   assert.strictEqual(outcome.passed, false);
   assert.deepStrictEqual(outcome.result.small_things.map((t) => t.id), ["capital", "final_punctuation", "double_space"]);
-});
-
-test("a broken C1 version is dropped, and the rest of the check is still shown", async () => {
-  clearCalls();
-  const answer = goodAnswer();
-  answer.c1_version.changes[0].from = "than they think"; // not in my writing
-  const outcome = await checkTask(input(), fakeApi(fakeResponse(answer)));
-  assert.strictEqual(outcome.result.c1_version, null);
-  assert.strictEqual(outcome.passed, true);
-  assert.strictEqual(aiCalls()[0].success, 1);
-});
-
-test("an example that uses words from my writing is removed, the rest is kept", async () => {
-  const answer = goodAnswer();
-  answer.verdicts[1] = { ...notYet(answer.verdicts[1]), example: "Big cities might make people anxious." };
-  const outcome = await checkTask(input(), fakeApi(fakeResponse(answer)));
-  assert.strictEqual(outcome.result.verdicts[1].example, "");
-  assert.strictEqual(outcome.result.verdicts[1].how_to_fix, "Add one word that softens your claim.");
 });
 
 test("empty text never calls the AI", async () => {
@@ -790,14 +815,14 @@ const qualityRows = () => listUsage(1, SINCE).filter((row) => row.kind === "qual
 test("a tidied answer writes a quality row with the notes and the skill", async () => {
   db.exec("DELETE FROM usage_log");
   const answer = goodAnswer();
-  answer.c1_version.changes[0].from = "than they think"; // not in my writing: the C1 version is dropped
+  answer.summary = "The inversion works."; // a grammar word: swapped for plain words
   await checkTask(input(), fakeApi(fakeResponse(answer)));
   const rows = qualityRows();
   assert.strictEqual(rows.length, 1);
   assert.strictEqual(rows[0].name, "tidied");
   assert.strictEqual(rows[0].skillId, skill.id);
   assert.strictEqual(rows[0].details.purpose, "task_check");
-  assert.ok(rows[0].details.notes.some((note) => note.includes("c1_version dropped")));
+  assert.ok(rows[0].details.notes.some((note) => note.includes("grammar words swapped")));
 });
 
 test("a clean answer writes no quality row", async () => {
@@ -832,7 +857,7 @@ test("a failing problem log never breaks a check", async () => {
   db.exec("ALTER TABLE usage_log RENAME TO usage_log_away");
   try {
     const answer = goodAnswer();
-    answer.c1_version.changes[0].from = "than they think"; // would write a "tidied" row
+    answer.summary = "The inversion works."; // would write a "tidied" row
     const outcome = await checkTask(input(), fakeApi(fakeResponse(answer)));
     assert.strictEqual(outcome.passed, true);
     const bad = goodAnswer();
@@ -845,11 +870,11 @@ test("a failing problem log never breaks a check", async () => {
 
 test("Think first notes go in the user message (not the cached system part), with one line about lost steps", () => {
   const notes = ["people sleep less", "more mistakes at work"];
-  const message = buildTaskUserMessage("Write ONE sentence.", text, [], notes);
+  const message = buildTaskUserMessage("Write ONE sentence.", text, notes);
   assert.ok(message.includes("<thinking_notes>\n1. people sleep less\n2. more mistakes at work\n</thinking_notes>"));
   assert.ok(message.includes("lost a step that is in the notes"));
-  assert.ok(!buildTaskUserMessage("Write ONE sentence.", text, [], []).includes("thinking_notes"));
-  const request = buildRequest(curriculum, skill, "Task", text, [], undefined, notes);
+  assert.ok(!buildTaskUserMessage("Write ONE sentence.", text, []).includes("thinking_notes"));
+  const request = buildRequest(curriculum, skill, "Task", text, undefined, notes);
   assert.ok(request.messages[0].content.includes("people sleep less"));
   assert.ok(!request.system[0].text.includes("people sleep less"), "the cached system part never holds the notes");
 });

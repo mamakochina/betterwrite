@@ -52,7 +52,7 @@ test("a task I started today and have not passed stays on screen, with its topic
     triesLeft: 3,
     text: "Second try.",
     result: { summary: "x" },
-    c1Available: false,
+    c1Available: true, // "Show me a C1 version" can write one
     hintItem: null, // this fake result has no verdicts
   });
 });

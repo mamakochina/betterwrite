@@ -5411,3 +5411,9 @@ body.think-pilot #task-meta::before { display: none; }
   .focus-card { padding: var(--s-4); }
   .focus-list li { grid-template-columns: 1fr; }
 }
+
+/* The parts of a check that come a moment later (task-fix.js, the C1 version call): a quiet line
+   in the place they will fill, never a spinner over the page. */
+.fix-loading,
+.c1-loading { margin: var(--s-2) 0; font-size: var(--fs-small); color: var(--pencil); }
+.c1-waiting .label { margin: 0; }

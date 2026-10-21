@@ -78,7 +78,7 @@ function openTask(skills, attempts, last, state) {
     triesLeft: state.triesLeft,
     text: last.text,
     result: publicResult(last.result, state),
-    c1Available: hasC1(last.result),
+    c1Available: !state.passed, // "Show me a C1 version" can always write one
     hintItem: last.result ? firstUnmet(skill, last.result.verdicts) : null,
   };
 }

@@ -782,6 +782,7 @@ function drawItem(list, item) {
     const toggle = button(item.name, "item-toggle", () => {
       rest.hidden = !rest.hidden;
       toggle.setAttribute("aria-expanded", String(!rest.hidden));
+      if (!rest.hidden) node.loadFix(); // "What to do" is written the first time I open it
     });
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-controls", rest.id);
@@ -795,14 +796,12 @@ function drawItem(list, item) {
   body.append(head, rest);
   if (item.quote && !item.met) rest.append(yoursLine(item.quote));
   if (item.why) rest.append(make("p", "why", item.why));
-  if (item.fix) rest.append(fixLine(item.fix));
-  // "Ask yourself:" (idea items only, ask-yourself.js): open at once, they help me think.
-  if (!item.met && item.questions && item.questions.length > 0) rest.append(askYourself(item.questions));
-  const shows = make("div", "item-shows");
-  rest.append(shows);
-  if (item.example) drawExample(shows, rest, item.example);
-  if (item.correct) drawRightWords(shows, rest, item.correct);
-  if (shows.childElementCount === 0) shows.remove();
+  // "What to do", "Ask yourself" and the example: written by the fast check's follow-up when I
+  // first open the item (POST /api/today/fix), so the check itself is quick.
+  const advice = make("div", "advice");
+  rest.append(advice);
+  fillAdvice(advice, item);
+  node.loadFix = () => loadFix(advice, item);
   if (item.hints) drawHints(rest, item);
   // "Helpful" / "Not helpful" (not on the small things: code wrote those, not the AI).
   if (taskId && !item.key.startsWith("s-")) feedbackButtons(rest, { where: "feedback", taskId, itemId: item.key });
@@ -811,6 +810,53 @@ function drawItem(list, item) {
     node.addEventListener(type, () => link(item.key, on));
   }
   list.append(node);
+}
+
+// The advice of one item: "What to do:", "Ask yourself:" (idea items only, ask-yourself.js: open at
+// once, they help me think), then "See an example" and "Show the right words" (only when I ask).
+function fillAdvice(advice, item) {
+  advice.textContent = "";
+  if (item.fix) advice.append(fixLine(item.fix));
+  if (!item.met && item.questions && item.questions.length > 0) advice.append(askYourself(item.questions));
+  const shows = make("div", "item-shows");
+  advice.append(shows);
+  if (item.example) drawExample(shows, advice, item.example);
+  if (item.correct) drawRightWords(shows, advice, item.correct);
+  if (shows.childElementCount === 0) shows.remove();
+}
+
+// True when an item still needs its "What to do" from the server: a not-yet checklist point or an
+// other issue of the newest check (the small things and "on topic" have theirs already).
+function needsFix(item) {
+  return !item.met && !item.fix && (item.key.startsWith("c-") || item.key.startsWith("o-")) && Boolean(taskId);
+}
+
+// Loads "What to do" for one item, once. While it loads, a quiet line says so; a failure shows the
+// message and a button to try again.
+function loadFix(advice, item) {
+  if (!needsFix(item) || item.loadingFix) return;
+  item.loadingFix = true;
+  const waiting = make("p", "fix-loading", "Writing what to do…");
+  waiting.setAttribute("role", "status");
+  advice.prepend(waiting);
+  api("/api/today/fix", { taskId, key: item.key })
+    .then((data) => {
+      item.fix = data.how_to_fix;
+      item.example = data.example;
+      item.correct = data.correct;
+      if (data.questions && data.questions.length > 0) item.questions = data.questions;
+      fillAdvice(advice, item);
+    })
+    .catch((error) => {
+      waiting.textContent = error.message + " ";
+      waiting.append(button("Try again", "linkbtn", () => {
+        waiting.remove();
+        loadFix(advice, item);
+      }));
+    })
+    .finally(() => {
+      item.loadingFix = false;
+    });
 }
 
 // "In your text: ..." and "What to do: ...", the same in "What to fix" and while I revise.
@@ -869,6 +915,9 @@ function drawFixList(items, quietLines = [], closed = false) {
   const list = make("ul", "items");
   items.forEach((item) => drawItem(list, item));
   group.append(list);
+  // Number 1 is open: its "What to do" is loaded at once (after the last try, when the fold opens).
+  const first = list.querySelector(".item");
+  if (first && !closed) first.loadFix();
   for (const line of quietLines) group.append(make("p", "quiet-note", line));
   return group;
 }
@@ -1166,11 +1215,32 @@ function viewClosedButton() {
   return true;
 }
 
+// The C1 version after a pass or my last try: written in its own call right after the check (the
+// server starts it at once), so this card asks for it and shows a quiet line until it is there.
+function c1Later(mine, label) {
+  const box = make("section", "c1-version c1-waiting");
+  box.setAttribute("aria-label", "A C1 version of your writing");
+  const line = make("p", "c1-loading", "Writing a C1 version of your text…");
+  line.setAttribute("role", "status");
+  box.append(make("p", "label", label), line);
+  const fetchIt = () => {
+    line.textContent = "Writing a C1 version of your text…";
+    api("/api/today/c1", { taskId })
+      .then((data) => box.replaceWith(drawC1(data.c1Version, mine, label)))
+      .catch((error) => {
+        line.textContent = error.message + " ";
+        line.append(button("Try again", "linkbtn", fetchIt));
+      });
+  };
+  fetchIt();
+  return box;
+}
+
 // "Show me a C1 version": before my last try, I can ask for it. The task then closes (no more
 // checks, it stays not passed), and the main button starts the skill again on a new topic.
 async function reveal(revealButton, status) {
   revealButton.disabled = true;
-  revealButton.textContent = "Opening...";
+  revealButton.textContent = "Writing a C1 version…";
   status.textContent = "";
   try {
     const data = await api("/api/today/reveal", { taskId });
@@ -1353,8 +1423,8 @@ function drawFeedback(check, previous = null) {
   if (upgrade) verdict.append(drawUpgrade(upgrade));
   feedback.append(verdict);
 
-  // After a pass, the C1 version comes right under the verdict.
-  if (check.passed && result.c1_version) feedback.append(drawC1(result.c1_version, draft.value, "Optional polish"));
+  // After a pass, the C1 version comes right under the verdict (written in its own call: c1Later()).
+  if (check.passed) feedback.append(result.c1_version ? drawC1(result.c1_version, draft.value, "Optional polish") : c1Later(draft.value, "Optional polish"));
 
   // 2. What to fix: first the points that stop the pass, in the skill's order (so number 1 is
   // the one the hints are about), then off topic, then the small things code found; after
@@ -1410,11 +1480,15 @@ function drawFeedback(check, previous = null) {
     if (offer) feedback.append(offer);
   } else if (lastTry) {
     // Every try used: the C1 version and the model, to compare, then move on.
-    if (result.c1_version) feedback.append(drawC1(result.c1_version, draft.value, "Learn from a stronger version"));
+    feedback.append(result.c1_version ? drawC1(result.c1_version, draft.value, "Learn from a stronger version") : c1Later(draft.value, "Learn from a stronger version"));
     // The list of points, folded under the C1 version (the task is closed).
     if (fixList.length > 0) {
       const fold = make("details", "fix-fold");
       fold.append(make("summary", "", "See what to fix next time (" + fixList.length + ")"), drawFixList(fixList, quiet, true));
+      fold.addEventListener("toggle", () => {
+        const first = fold.querySelector(".item");
+        if (fold.open && first) first.loadFix();
+      });
       feedback.append(fold);
     } else quiet.forEach((line) => feedback.append(make("p", "quiet-note", line)));
     const again = make("section", "model-again");
@@ -1497,15 +1571,14 @@ function showWriting() {
 const waitBar = makeWaitBar(el("wait"), {
   steps: () => [
     { from: 0, text: "Reading your " + piece() },
-    { from: 6, text: "Comparing it with the skill" },
-    { from: 13, text: "Choosing what to fix" },
-    { from: 21, text: "Writing your C1 version" },
-    { from: 32, text: "Nearly there" },
+    { from: 4, text: "Comparing it with the skill" },
+    { from: 8, text: "Choosing what to fix" },
+    { from: 14, text: "Nearly there" },
   ],
-  hint: "About 20 to 30 seconds",
-  speed: 13,
+  hint: "About 10 to 15 seconds",
+  speed: 7,
   announce: el("announce"),
-  announceText: () => "Checking your " + piece() + ". This usually takes 20 to 30 seconds.",
+  announceText: () => "Checking your " + piece() + ". This usually takes 10 to 15 seconds.",
 });
 const startWait = () => waitBar.start();
 const stopWait = () => waitBar.stop();

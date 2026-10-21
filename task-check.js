@@ -1,16 +1,23 @@
-// The task check: sends one try of a task to the AI, checks the answer, logs the cost,
-// and lets code (ladder.js) decide whether it is a pass. The AI only judges each item;
-// it never decides whether I move up (golden rule 1).
+// The task check: sends one try of a task to the AI, checks the answer, logs the cost, and lets
+// code (ladder.js) decide whether it is a pass. The AI only judges each item; it never decides
+// whether I move up (golden rule 1).
 //
-// checkTask() takes the function that talks to the AI as its second argument, so the
-// tests can pass a fake one and never call the real API.
+// A try is checked in parts (task-prompt.js), so the page waits only for the first one:
+// - checkTask(): the fast check (verdicts, reasons, on topic, other issues, the first questions).
+//   The pass is decided from it.
+// - writeTaskC1(): the C1 version, only once I may see it (a pass, the last try, "Show me a C1 version").
+// - checkTaskRecords(): the mistakes, correct uses and phrase uses for the ledger, in the background.
+// What to do about one point is written when I open it (task-fix.js, small model).
+//
+// Each function takes the function that talks to the AI as its second argument, so the tests can
+// pass a fake one and never call the real API. Every call is logged in ai_calls with its own purpose.
 const Anthropic = require("@anthropic-ai/sdk");
 const db = require("./db");
-const { TASK_MODEL, TASK_EFFORT, MAX_TOKENS } = require("./config");
-const { AnalysisError, countWords, getClient, workOutCost } = require("./analyze");
+const { TASK_MODEL, TASK_EFFORT, RECORDS_MODEL, MAX_TOKENS } = require("./config");
+const { AnalysisError, countWords, getClient, workOutCost, parseJsonAnswer } = require("./analyze");
 const { isTaskPass, fillTask, wordCountNote } = require("./ladder");
-const { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema } = require("./task-prompt");
-const { validateTaskCheck, tidyTaskCheck } = require("./task-validate");
+const prompts = require("./task-prompt");
+const { validateTaskCheck, tidyTaskCheck, tidyRecords, tidyC1 } = require("./task-validate");
 const { findSmallThings } = require("./small-things");
 const { getProfile } = require("./profile");
 const { logUsage } = require("./usage-log");
@@ -18,6 +25,8 @@ const { currentUserId } = require("./people");
 
 // A safety and cost cap only. The real word limits are per stage and only give a quiet note.
 const MAX_TASK_WORDS = 600;
+// The records and the C1 version are short answers: a smaller cap keeps a runaway answer cheap.
+const MAX_EXTRA_TOKENS = 4000;
 
 const insertCall = db.prepare(`
   INSERT INTO ai_calls (user_id, purpose, model, input_tokens, output_tokens, cost_usd, success)
@@ -29,10 +38,10 @@ function callTheApi(params) {
   return getClient().beta.messages.create(params);
 }
 
-// Everything the API needs for one check. The system prompt is one block marked for
-// caching: the second try of the same skill reads it back from the cache at a tenth of the price.
+// Everything the API needs for the fast check. The system prompt is one block marked for caching:
+// the second try of the same skill can read it back from the cache at a tenth of the price.
 // level = my target level (or my profile): the English the feedback is written in.
-function buildRequest(curriculum, skill, taskText, text, phrases = [], level, notes = []) {
+function buildRequest(curriculum, skill, taskText, text, level, notes = []) {
   const stage = curriculum.stages.find((s) => s.stage === skill.stage);
   return {
     model: TASK_MODEL,
@@ -40,39 +49,48 @@ function buildRequest(curriculum, skill, taskText, text, phrases = [], level, no
     // If the model declines a request, the API retries it on another model.
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    system: [{ type: "text", text: buildTaskSystemPrompt(curriculum, skill, stage, level), cache_control: { type: "ephemeral" } }],
+    system: [{ type: "text", text: prompts.buildTaskSystemPrompt(curriculum, skill, stage, level), cache_control: { type: "ephemeral" } }],
     output_config: {
       effort: TASK_EFFORT,
-      format: { type: "json_schema", schema: buildTaskSchema(skill) },
+      format: { type: "json_schema", schema: prompts.buildTaskSchema(skill) },
     },
-    messages: [{ role: "user", content: buildTaskUserMessage(taskText, text, phrases, notes) }],
+    messages: [{ role: "user", content: prompts.buildTaskUserMessage(taskText, text, notes) }],
   };
 }
 
-// Checks one try. input = { curriculum, skill, topic, text, phrases?, userId?, purpose?, level? }.
-// phrases = my saved word bank phrases that code found in the text (the AI says how each is used).
-// level = my target level; when not given, it comes from my profile (reader-level.js).
-// Returns { result, passed, wordNote, costUsd, cacheReadTokens }:
-// - result: the AI's checked answer (verdicts, on_topic, other_issues, mistakes, correct_uses,
-//   phrase_uses, word_upgrade, summary, c1_version), plus small_things (found by code in small-things.js)
-// - passed: decided by code (isTaskPass): every checklist item, accuracy and on topic are
-//   "met", and no small thing blocks
-// - wordNote: a quiet note when the length is outside the stage's limits, otherwise null
-async function checkTask(input, createMessage = callTheApi) {
-  const { curriculum, skill, topic, text, phrases = [], userId = currentUserId(), purpose = "task_check" } = input;
-  // Think first notes (pilot skills): a short list of short strings, or nothing.
-  const thinkNotes = Array.isArray(input.notes) ? input.notes.filter((n) => typeof n === "string" && n.trim() !== "").map((n) => n.trim().slice(0, 200)).slice(0, 6) : [];
-  const level = input.level || getProfile(userId);
+// The C1 version request: the same mid model, with what the fast check said.
+function buildC1Request(curriculum, skill, taskText, text, level, result) {
+  const stage = curriculum.stages.find((s) => s.stage === skill.stage);
+  return {
+    model: TASK_MODEL,
+    max_tokens: MAX_EXTRA_TOKENS,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system: [{ type: "text", text: prompts.buildC1SystemPrompt(curriculum, skill, stage, level), cache_control: { type: "ephemeral" } }],
+    output_config: { effort: TASK_EFFORT, format: { type: "json_schema", schema: prompts.buildC1Schema() } },
+    messages: [{ role: "user", content: prompts.buildC1UserMessage(taskText, text, result) }],
+  };
+}
 
-  // Never call the AI for empty text (cost guard).
-  const words = typeof text === "string" ? countWords(text) : 0;
-  if (words === 0) throw new AnalysisError("Write something first.", 400);
-  if (words > MAX_TASK_WORDS) {
-    throw new AnalysisError("That is too long for a task: " + words + " words. Keep it under " + MAX_TASK_WORDS + ".", 400);
-  }
+// The records request: the small model, the same system prompt for every task.
+function buildRecordsRequest(taskText, text, phrases) {
+  return {
+    model: RECORDS_MODEL,
+    max_tokens: MAX_EXTRA_TOKENS,
+    system: [{ type: "text", text: prompts.buildRecordsSystemPrompt(), cache_control: { type: "ephemeral" } }],
+    output_config: { format: { type: "json_schema", schema: prompts.buildRecordsSchema() } },
+    messages: [{ role: "user", content: prompts.buildRecordsUserMessage(taskText, text, phrases) }],
+  };
+}
 
-  const request = buildRequest(curriculum, skill, fillTask(skill, topic), text, phrases, level, thinkNotes);
-
+// Sends one request and returns { answer, cost, cacheRead, ms, logCall, slip }: the parsed JSON
+// answer, its cost, how many cached tokens were read, how long it took, a function that logs the
+// call in ai_calls (success true / false), and one that writes an AI slip to the problem log.
+// Throws an AnalysisError with a plain message when the call or its JSON fails (the failed call
+// is logged first: we pay either way).
+async function ask(createMessage, request, { userId, purpose, skillId }) {
+  const slip = (name, details) => logUsage(userId, "quality", name, { skillId, purpose, ...details });
+  const started = Date.now();
   let response;
   try {
     response = await createMessage(request);
@@ -90,8 +108,8 @@ async function checkTask(input, createMessage = callTheApi) {
     }
     throw new AnalysisError("The AI service had a problem. Wait a moment and try again.", 502);
   }
+  const ms = Date.now() - started;
 
-  // Log tokens and cost first, whatever happens next (we pay either way).
   // input_tokens in ai_calls is all input: normal + written to the cache + read from it.
   const usage = response.usage;
   const cacheWrite = usage.cache_creation_input_tokens || 0;
@@ -99,9 +117,6 @@ async function checkTask(input, createMessage = callTheApi) {
   const cost = workOutCost(response.model, usage.input_tokens, usage.output_tokens, cacheWrite, cacheRead);
   const logCall = (success) =>
     insertCall.run(userId, purpose, response.model, usage.input_tokens + cacheWrite + cacheRead, usage.output_tokens, cost, success ? 1 : 0);
-
-  // Every AI slip is also written to the problem log (usage-log.js), with the skill.
-  const slip = (name, details) => logUsage(userId, "quality", name, { skillId: skill.id, purpose, ...details });
 
   if (response.stop_reason === "refusal") {
     logCall(false);
@@ -113,16 +128,43 @@ async function checkTask(input, createMessage = callTheApi) {
     slip("max_tokens");
     throw new AnalysisError("The AI ran out of space before finishing. Try again.", 502);
   }
-
-  let result;
   const rawText = (response.content.find((block) => block.type === "text") || {}).text;
+  let answer;
   try {
-    result = JSON.parse(rawText);
+    // The small model may wrap its JSON in a ```json fence; parseJsonAnswer() reads both.
+    answer = parseJsonAnswer(rawText);
   } catch {
     logCall(false);
     slip("bad_json", { raw: rawText });
     throw new AnalysisError("The AI's answer was not valid JSON. Try again.", 502);
   }
+  return { answer, rawText, cost, cacheRead, ms, outputTokens: usage.output_tokens, logCall, slip };
+}
+
+// Checks one try (the fast check). input = { curriculum, skill, topic, text, notes?, userId?, purpose?, level? }.
+// notes = my Think first notes (pilot skills). level = my target level; when not given, it comes
+// from my profile (reader-level.js).
+// Returns { result, passed, wordNote, costUsd, cacheReadTokens, ms, outputTokens }:
+// - result: the checked answer (verdicts, on_topic, other_issues, word_upgrade, summary), plus
+//   small_things (found by code in small-things.js). No C1 version and no records yet.
+// - passed: decided by code (isTaskPass): every checklist item, accuracy and on topic are
+//   "met", and no small thing blocks
+// - wordNote: a quiet note when the length is outside the stage's limits, otherwise null
+async function checkTask(input, createMessage = callTheApi) {
+  const { curriculum, skill, topic, text, userId = currentUserId(), purpose = "task_check" } = input;
+  // Think first notes (pilot skills): a short list of short strings, or nothing.
+  const thinkNotes = Array.isArray(input.notes) ? input.notes.filter((n) => typeof n === "string" && n.trim() !== "").map((n) => n.trim().slice(0, 200)).slice(0, 6) : [];
+  const level = input.level || getProfile(userId);
+
+  // Never call the AI for empty text (cost guard).
+  const words = typeof text === "string" ? countWords(text) : 0;
+  if (words === 0) throw new AnalysisError("Write something first.", 400);
+  if (words > MAX_TASK_WORDS) {
+    throw new AnalysisError("That is too long for a task: " + words + " words. Keep it under " + MAX_TASK_WORDS + ".", 400);
+  }
+
+  const request = buildRequest(curriculum, skill, fillTask(skill, topic), text, level, thinkNotes);
+  const { answer: result, rawText, cost, cacheRead, ms, outputTokens, logCall, slip } = await ask(createMessage, request, { userId, purpose, skillId: skill.id });
 
   const problems = validateTaskCheck(result, skill, text);
   if (problems.length > 0) {
@@ -132,9 +174,8 @@ async function checkTask(input, createMessage = callTheApi) {
     throw new AnalysisError("The AI's answer did not pass our checks. Try again.", 502);
   }
 
-  // Smaller problems are fixed instead of rejected: an example that uses my own words is
-  // removed, and a broken C1 version is dropped. The rest of the check is still good.
-  const notes = tidyTaskCheck(result, text, phrases, level, skill);
+  // Smaller problems are fixed instead of rejected (a broken question, a hard grammar word).
+  const notes = tidyTaskCheck(result, text, level, skill);
   if (notes.length > 0) {
     console.error("AI answer tidied:", notes);
     slip("tidied", { notes });
@@ -148,7 +189,43 @@ async function checkTask(input, createMessage = callTheApi) {
     wordNote: wordCountNote(curriculum.stages.find((s) => s.stage === skill.stage), text),
     costUsd: cost,
     cacheReadTokens: cacheRead,
+    ms,
+    outputTokens,
   };
 }
 
-module.exports = { checkTask, buildRequest, MAX_TASK_WORDS };
+// Writes the C1 version of one checked try. input = { curriculum, skill, topic, text, result,
+// userId?, level?, purpose? } (result = that try's fast check). Returns { c1Version, costUsd }.
+// A broken C1 version (a "from" not in my text, a "to" not in the C1 text) is an error: the page
+// says so and I can ask again.
+async function writeTaskC1(input, createMessage = callTheApi) {
+  const { curriculum, skill, topic, text, result, userId = currentUserId(), purpose = "task_c1" } = input;
+  const level = input.level || getProfile(userId);
+  const request = buildC1Request(curriculum, skill, fillTask(skill, topic), text, level, result);
+  const { answer, rawText, cost, logCall, slip } = await ask(createMessage, request, { userId, purpose, skillId: skill.id });
+  const { c1, notes } = tidyC1(answer, text, level);
+  if (!c1) {
+    logCall(false);
+    slip("rejected", { problems: notes, raw: rawText });
+    throw new AnalysisError("The C1 version did not come out right. Try again.", 502);
+  }
+  if (notes.length > 0) slip("tidied", { notes });
+  logCall(true);
+  return { c1Version: c1, costUsd: cost };
+}
+
+// The records of one try for the ledger. input = { curriculum, skill, topic, text, phrases?, userId?, purpose? }
+// (phrases = my saved word bank phrases code found in the text). Returns { records, costUsd }:
+// records = { mistakes, correct_uses, phrase_uses }, only entries that are really in my text.
+async function checkTaskRecords(input, createMessage = callTheApi) {
+  const { skill, topic, text, phrases = [], userId = currentUserId(), purpose = "task_records" } = input;
+  const request = buildRecordsRequest(fillTask(skill, topic), text, phrases);
+  const { answer, cost, logCall, slip } = await ask(createMessage, request, { userId, purpose, skillId: skill.id });
+  const records = answer && typeof answer === "object" && !Array.isArray(answer) ? answer : {};
+  const notes = tidyRecords(records, text, phrases);
+  if (notes.length > 0) slip("tidied", { notes });
+  logCall(true);
+  return { records: { mistakes: records.mistakes, correct_uses: records.correct_uses, phrase_uses: records.phrase_uses }, costUsd: cost };
+}
+
+module.exports = { checkTask, writeTaskC1, checkTaskRecords, buildRequest, buildC1Request, buildRecordsRequest, MAX_TASK_WORDS };

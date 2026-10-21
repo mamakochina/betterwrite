@@ -1,14 +1,19 @@
 // Checks the AI's answer to a task check against our rules. Never trusts the AI.
 // The schema in task-prompt.js already fixes the shape; these checks catch what a schema can't.
 //
-// Two kinds of checks:
-// - validateTaskCheck() returns a list of problems. Any problem rejects the whole answer
-//   (it would make the verdict wrong or unreadable). An empty list means the answer is valid.
-// - tidyTaskCheck() fixes smaller problems instead of rejecting: it removes an example that
-//   shares content words with my writing (beyond the one key word of the slip), a broken
-//   "correct" of an other issue, and drops a
-//   broken C1 version. The rest of the
-//   check is still shown. It returns what it removed, so the server can log why.
+// A try is checked in parts (task-prompt.js): the fast check, the records for the ledger, the C1
+// version, and what to do about one point (task-fix.js). For each part:
+// - validateTaskCheck() (the fast check) returns a list of problems. Any problem rejects the whole
+//   answer (it would make the verdict wrong or unreadable). An empty list means the answer is valid.
+// - tidyTaskCheck() fixes smaller problems in the fast check instead of rejecting (a broken
+//   question, a fault that does not fit, a grammar word too hard for me, a broken word upgrade).
+// - tidyRecords() keeps only the records that are really in my text (the background call is never
+//   rejected as a whole: one bad sentence is dropped, the rest is saved).
+// - tidyC1() checks the C1 version: every "from" in my text, every "to" in the C1 text; a broken
+//   one is dropped.
+// - tidyExample() removes an example that shares content words with my writing (beyond the one
+//   key word of the slip), and tidyCorrect() a broken "correct" (both used by task-fix.js).
+// Each tidy function returns or adds notes on what it removed, so the server can log why.
 const { squash, isNonEmptyString } = require("./validate");
 const { PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { ACCURACY_ID, isIdeaItem } = require("./ladder");
@@ -83,17 +88,28 @@ function checkQuote(value, writing, label, problems) {
   else if (!writing.includes(squash(value))) problems.push(label + " is not in the writing: " + JSON.stringify(value));
 }
 
-// Checks a list of { pattern, sentence } (mistakes or correct uses).
-function checkSentences(list, name, allowed, writing, problems) {
-  if (!Array.isArray(list)) {
-    problems.push(name + " must be a list.");
-    return;
-  }
-  list.forEach((entry, i) => {
-    const label = name + "[" + i + "]";
-    if (!entry || !allowed.includes(entry.pattern)) problems.push(label + ": pattern is not allowed here.");
-    checkQuote(entry && entry.sentence, writing, label + ": sentence", problems);
+// Keeps the entries of a list of { pattern, sentence } (mistakes or correct uses) whose pattern is
+// allowed and whose sentence is really in my writing. Each dropped entry gets a note.
+function keepSentences(list, name, allowed, writing, notes) {
+  if (!Array.isArray(list)) return [];
+  return list.filter((entry, i) => {
+    const problems = [];
+    if (!entry || !allowed.includes(entry.pattern)) problems.push("pattern is not allowed here");
+    checkQuote(entry && entry.sentence, writing, "sentence", problems);
+    if (problems.length > 0) notes.push(name + "[" + i + "] removed: " + problems.join("; "));
+    return problems.length === 0;
   });
+}
+
+// The records for the ledger (the background call), in place: mistakes and correct uses really in
+// my writing with allowed tags, and phrase uses only for the phrases code sent. Returns the notes.
+function tidyRecords(result, text, bankPhrases = []) {
+  const notes = [];
+  const writing = squash(text);
+  result.mistakes = keepSentences(result.mistakes, "mistakes", PATTERN_IDS, writing, notes);
+  result.correct_uses = keepSentences(result.correct_uses, "correct_uses", CORRECT_USE_IDS, writing, notes);
+  result.phrase_uses = tidyPhraseUses(result.phrase_uses, bankPhrases, notes);
+  return notes;
 }
 
 function validateTaskCheck(result, skill, text) {
@@ -117,8 +133,6 @@ function validateTaskCheck(result, skill, text) {
       if (!v || (v.verdict !== "met" && v.verdict !== "not_yet")) problems.push(label + ': verdict must be "met" or "not_yet".');
       checkQuote(v && v.evidence, writing, label + ": evidence", problems);
       if (!v || !isNonEmptyString(v.reason)) problems.push(label + ": reason is missing.");
-      // A "not yet" must say what to do. (A missing example is allowed: tidyTaskCheck may drop it anyway.)
-      if (v && v.verdict === "not_yet" && !isNonEmptyString(v.how_to_fix)) problems.push(label + ": how_to_fix is missing.");
     });
     for (const id of neededIds) {
       if (!seen.has(id)) problems.push("verdicts: no verdict for " + id + ".");
@@ -142,12 +156,8 @@ function validateTaskCheck(result, skill, text) {
       if (!issue || !isNonEmptyString(issue.title)) problems.push(label + ": title is missing.");
       checkQuote(issue && issue.quote, writing, label + ": quote", problems);
       if (!issue || !isNonEmptyString(issue.explanation)) problems.push(label + ": explanation is missing.");
-      if (!issue || !isNonEmptyString(issue.how_to_fix)) problems.push(label + ": how_to_fix is missing.");
     });
   }
-
-  checkSentences(result.mistakes, "mistakes", PATTERN_IDS, writing, problems);
-  checkSentences(result.correct_uses, "correct_uses", CORRECT_USE_IDS, writing, problems);
 
   if (!isNonEmptyString(result.summary)) problems.push("summary is missing.");
 
@@ -177,68 +187,59 @@ function validateC1Version(c1, text) {
   return problems;
 }
 
-// Fixes the small things in a valid answer, in place. Returns a list of notes saying what was
+// Fixes the small things in a valid fast check, in place. Returns a list of notes saying what was
 // removed and why (empty when nothing was). Run it after validateTaskCheck().
-// - "met" verdicts keep no how_to_fix or example.
-// - An example that shares content words with my writing is removed (it must be on another topic),
-//   except the one key word of a short quote (sharedTooMuch()).
-// - An other issue's "correct" (the right words, shown when I ask) is kept only when it is short
-//   and really different from the quote; otherwise it becomes "" and the page shows no button.
 // - An other issue about the same words as a short "not yet" quote is dropped: one slip is one
 //   item in "What to fix", never two.
-// - A broken C1 version is dropped (set to null): the check is still shown without it.
-// - A grammar word in any text I read (reasons, what to do, titles, the summary, the C1
-//   version's "why") is swapped for plain words (plain-words.js).
-// - Phrase uses are kept only for the word bank phrases code sent (bankPhrases), and the word
-//   upgrade only when its "from" is in my writing (missing lists become empty).
 // - Thinking questions are kept only on a "not yet" idea item, and only the simple ones
-//   (tidyQuestions()); a missing "questions" is fine.
+//   (tidyQuestions()); a missing "questions" is fine. Faults only where they fit (tidyFaults()).
+// - A grammar word in any text I read (reasons, titles, the summary) is swapped for plain words
+//   (plain-words.js).
+// - The word upgrade is kept only when its "from" is in my writing (a missing list becomes empty).
 // level = my target level: which grammar words are too hard for me (plain-words.js).
 // skill = the skill that was checked: its checklist says which items are ideas.
-function tidyTaskCheck(result, text, bankPhrases = [], level, skill) {
+function tidyTaskCheck(result, text, level, skill) {
   const notes = [];
-  const clearExample = (entry, label, quote) => {
-    if (!isNonEmptyString(entry.example)) return;
-    const shared = sharedTooMuch(entry.example, text, quote);
-    if (shared.length > 0) {
-      notes.push(label + ": example removed, it shares words with the writing: " + shared.join(", "));
-      entry.example = "";
-    }
-  };
-
-  result.verdicts.forEach((v, i) => {
-    if (v.verdict === "met") {
-      v.how_to_fix = "";
-      v.example = "";
-    } else {
-      clearExample(v, "verdicts[" + i + "]", v.evidence);
-    }
-  });
   result.other_issues = result.other_issues.filter((issue, i) => {
     const same = sameSlip(issue.quote, result.verdicts, text);
     if (same) notes.push("other_issues[" + i + "] dropped, the same slip as " + same + ": " + JSON.stringify(issue.quote));
     return !same;
   });
-  result.other_issues.forEach((issue, i) => {
-    clearExample(issue, "other_issues[" + i + "]", issue.quote);
-    issue.correct = tidyCorrect(issue, notes, "other_issues[" + i + "]");
-  });
-
-  const c1Problems = validateC1Version(result.c1_version, text);
-  if (c1Problems.length > 0) {
-    notes.push("c1_version dropped: " + c1Problems.join(" "));
-    result.c1_version = null;
-  }
-
   tidyQuestions(result, text, skill, notes);
   tidyFaults(result, skill, notes);
   plainTexts(result, text, notes, level);
-  result.phrase_uses = tidyPhraseUses(result.phrase_uses, bankPhrases, notes);
   result.word_upgrade = tidyWordUpgrade(result.word_upgrade, text, notes);
   return notes;
 }
 
-// Swaps the grammar words that are too hard for my level, in every text I read, in place.
+// The C1 version, checked: { c1 (null when broken), notes }. Its "why" lines get plain words.
+function tidyC1(c1, text, level) {
+  const notes = [];
+  const problems = validateC1Version(c1, text);
+  if (problems.length > 0) {
+    notes.push("c1_version dropped: " + problems.join(" "));
+    return { c1: null, notes };
+  }
+  const changes = c1.changes.map((change, i) => {
+    const { text: why, swapped } = plainWords(change.why, text, level);
+    if (swapped.length > 0) notes.push("c1_version.changes[" + i + "].why: grammar words swapped for plain words: " + swapped.join(", "));
+    return { from: change.from, to: change.to, why };
+  });
+  return { c1: { text: c1.text, changes }, notes };
+}
+
+// An example of a point that shares content words with my writing is removed (it must be on
+// another topic), except the one key word of a short quote (sharedTooMuch()). Returns the example
+// to keep ("" when removed) and adds a note.
+function tidyExample(example, text, quote, label, notes) {
+  if (!isNonEmptyString(example)) return "";
+  const shared = sharedTooMuch(example, text, quote);
+  if (shared.length === 0) return example.trim();
+  notes.push(label + ": example removed, it shares words with the writing: " + shared.join(", "));
+  return "";
+}
+
+// Swaps the grammar words that are too hard for my level, in every text of the fast check I read, in place.
 function plainTexts(result, text, notes, level) {
   const tidy = (entry, field, label) => {
     const { text: plain, swapped } = plainWords(entry[field], text, level);
@@ -246,19 +247,19 @@ function plainTexts(result, text, notes, level) {
     notes.push(label + "." + field + ": grammar words swapped for plain words: " + swapped.join(", "));
     entry[field] = plain;
   };
-  result.verdicts.forEach((v, i) => ["reason", "how_to_fix"].forEach((f) => tidy(v, f, "verdicts[" + i + "]")));
+  result.verdicts.forEach((v, i) => tidy(v, "reason", "verdicts[" + i + "]"));
   result.verdicts.forEach((v, i) => v.questions.forEach((_, j) => tidy(v.questions, j, "verdicts[" + i + "].questions")));
   tidy(result.on_topic, "reason", "on_topic");
-  result.other_issues.forEach((issue, i) => ["title", "explanation", "how_to_fix"].forEach((f) => tidy(issue, f, "other_issues[" + i + "]")));
+  result.other_issues.forEach((issue, i) => ["title", "explanation"].forEach((f) => tidy(issue, f, "other_issues[" + i + "]")));
   tidy(result, "summary", "result");
-  if (result.c1_version) result.c1_version.changes.forEach((c, i) => tidy(c, "why", "c1_version.changes[" + i + "]"));
 }
 
 // The thinking questions of every verdict. Only a "not yet" idea item keeps any (accuracy and
 // language items never have questions), at most 3 (MAX_QUESTIONS), and each must follow the question
-// rule (think-questions.js), with no run of words from the C1 version that my writing does not
-// have (that would give the missing thought away). A missing or broken list becomes an empty
-// one, never a rejection.
+// rule (think-questions.js). The C1 version is written later (only once I may see it), so the
+// questions are written before it and there is no C1 text to compare them with here (the leak
+// check runs in task-fix.js when a point's questions are written after a C1 version exists). A
+// missing or broken list becomes an empty one, never a rejection.
 function tidyQuestions(result, text, skill, notes) {
   const leak = leakRuns(result.c1_version ? result.c1_version.text : "", text);
   result.verdicts.forEach((v, i) => {
@@ -363,4 +364,15 @@ function normal(text) {
   return String(text).trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-module.exports = { validateTaskCheck, validateC1Version, tidyTaskCheck, tidyPhraseUses, sharedContentWords, stem };
+module.exports = {
+  validateTaskCheck,
+  validateC1Version,
+  tidyTaskCheck,
+  tidyRecords,
+  tidyC1,
+  tidyExample,
+  tidyCorrect,
+  tidyPhraseUses,
+  sharedContentWords,
+  stem,
+};

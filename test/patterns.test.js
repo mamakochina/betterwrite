@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("../patterns");
 const { SYSTEM_PROMPT, ANALYSIS_SCHEMA } = require("../prompt");
-const { buildTaskSystemPrompt, buildTaskSchema } = require("../task-prompt");
+const { buildTaskSystemPrompt, buildTaskSchema, buildRecordsSystemPrompt, buildRecordsSchema } = require("../task-prompt");
 const { loadCurriculum } = require("../curriculum");
 
 // The 7 tags from before step 8. Saved events use them, so they must never disappear.
@@ -38,6 +38,11 @@ test("the task check prompt and schema know every tag", () => {
   const prompt = buildTaskSystemPrompt(curriculum, skill, stage);
   for (const id of PATTERN_IDS) assert.ok(prompt.includes("- " + id + ": "), id);
   assert.ok(prompt.includes("use the most specific one"));
-  const schema = buildTaskSchema(skill);
-  assert.deepStrictEqual(schema.properties.mistakes.items.properties.pattern.enum, PATTERN_IDS);
+  // The fast check tags its other issues; the records call tags every mistake.
+  assert.deepStrictEqual(buildTaskSchema(skill).properties.other_issues.items.properties.pattern.enum, PATTERN_IDS);
+  const records = buildRecordsSystemPrompt();
+  for (const id of PATTERN_IDS) assert.ok(records.includes("- " + id + ": "), id);
+  assert.ok(records.includes("use the most specific one"));
+  assert.deepStrictEqual(buildRecordsSchema().properties.mistakes.items.properties.pattern.enum, PATTERN_IDS);
+  assert.deepStrictEqual(buildRecordsSchema().properties.correct_uses.items.properties.pattern.enum, CORRECT_USE_IDS);
 });

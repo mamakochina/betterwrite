@@ -1,7 +1,10 @@
 // Runs every task answer in the "test-tasks" folder through the task check and saves the results.
 // Run it with: npm run test-tasks
 // Each run makes a new dated folder in "test-results" (tasks_<date-time>), so you can compare runs.
-// This costs real money (about a cent per answer), so it only runs when you ask.
+// This costs real money (a few cents per answer), so it only runs when you ask.
+// Each answer runs the check the way the app does (task-check.js): the fast check (its time and
+// output tokens are printed, because the page waits for it), the records for the ledger (tags and
+// phrase uses), and the C1 version when the answer passes or has c1MaxChanges.
 //
 // Each .json file in test-tasks is one answer: { skill, topic, expect, why, text, c1MaxChanges? }.
 // expect is "pass", or the list of what should be "not yet": checklist ids, "accuracy",
@@ -20,7 +23,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { loadCurriculum } = require("./curriculum");
-const { checkTask } = require("./task-check");
+const { checkTask, writeTaskC1, checkTaskRecords } = require("./task-check");
 const { openRealApiGate } = require("./real-api-gate");
 const { checkTags } = require("./tag-check");
 const { isIdeaItem } = require("./ladder");
@@ -80,8 +83,9 @@ function questionLines(skill, result) {
     .map((v) => "  " + v.id + " fault: " + (v.fault || "none") + "\n  questions for " + v.id + ": " + (v.questions.length > 0 ? v.questions.map((q) => '"' + q + '"').join(" ") : "none"));
 }
 
-// "C1 version: 2 changes", or why there is none (dropped as broken).
+// "C1 version: 2 changes", why there is none (dropped as broken), or that it was not asked for.
 function c1Line(c1) {
+  if (c1 === undefined) return "no C1 version asked (not a pass)";
   return c1 ? "C1 version: " + c1.changes.length + (c1.changes.length === 1 ? " change" : " changes") : "no C1 version (dropped)";
 }
 
@@ -99,7 +103,7 @@ async function main() {
 
   // Real money: one AI call per file. It only runs with CONFIRM_REAL_API=yes, and never when it
   // could pass this month's budget (real-api-gate.js). The most one call may cost: a task check has cost up to about $0.04 at list prices.
-  if (!openRealApiGate({ script: "test-tasks", calls: files.length, listUsdPerCall: 0.04 })) return;
+  if (!openRealApiGate({ script: "test-tasks", calls: files.length, listUsdPerCall: 0.05 })) return;
 
   // Folder name like tasks_2026-10-11_14-30-05 (colons are not allowed in Windows file names).
   const stamp = new Date().toISOString().slice(0, 19).replace("T", "_").replaceAll(":", "-");
@@ -122,7 +126,20 @@ async function main() {
       if (!skill) throw new Error("No skill with the id " + answer.skill);
 
       const phrases = Object.keys(answer.phrases || {});
-      const outcome = await checkTask({ curriculum, skill, topic: answer.topic, text: answer.text, phrases, purpose: "test_run" });
+      const input = { curriculum, skill, topic: answer.topic, text: answer.text, phrases, purpose: "test_run" };
+      const outcome = await checkTask(input);
+      const { records, costUsd: recordsCost } = await checkTaskRecords({ ...input, purpose: "test_run_records" });
+      Object.assign(outcome.result, records);
+      outcome.costUsd = (outcome.costUsd || 0) + (recordsCost || 0);
+      if (outcome.passed || answer.c1MaxChanges !== undefined) {
+        try {
+          const written = await writeTaskC1({ ...input, result: outcome.result, purpose: "test_run_c1" });
+          outcome.result.c1_version = written.c1Version;
+          outcome.costUsd += written.costUsd || 0;
+        } catch (error) {
+          outcome.result.c1_version = null; // "no C1 version (dropped)" in the summary
+        }
+      }
       fs.writeFileSync(path.join(runFolder, name + ".json"), JSON.stringify(outcome, null, 2));
 
       const notYet = notYetIds(outcome.result);
@@ -133,7 +150,8 @@ async function main() {
       const expected = answer.expect === "pass" ? "pass" : "not yet (" + answer.expect.join(", ") + ")";
       const cost = outcome.costUsd === null ? "unknown cost" : "$" + outcome.costUsd.toFixed(4);
       totalCost += outcome.costUsd || 0;
-      summary.push(name + (answer.followsFrom ? " (follows " + answer.followsFrom + ")" : "") + " | expected " + expected + " | got " + got + " | " + verdict + " | " + c1Line(c1) + " | " + upgradeLine(outcome.result) + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
+      const fast = "fast check " + (outcome.ms / 1000).toFixed(1) + " s, " + outcome.outputTokens + " output tokens";
+      summary.push(name + (answer.followsFrom ? " (follows " + answer.followsFrom + ")" : "") + " | expected " + expected + " | got " + got + " | " + verdict + " | " + fast + " | " + c1Line(c1) + " | " + upgradeLine(outcome.result) + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
       summary.push(...questionLines(skill, outcome.result));
       console.log(verdict);
     } catch (error) {
