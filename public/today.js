@@ -35,6 +35,7 @@ let topic = "";
 let taskId = null; // set after the first check: the topic is then locked
 let tries = 0; // checks of this task so far (the server counts; the page only shows it)
 let passed = false; // the task on screen is passed: no try line any more
+let closed = false; // the task on screen is closed (last try used, or I asked for the C1 version): no Check, no try line
 // The last check of the task on screen: { text, items } (its "What to fix" list), so the next
 // check can say what I changed since then. Kept on this page only, not after a reload.
 let lastChecked = null;
@@ -556,7 +557,7 @@ function updateCount() {
   const [min, max] = page.stage.words;
   count.textContent = "";
   count.append(make("b", "", String(n)), (n === 1 ? " word" : " words") + " (aim for " + min + " to " + max + ")");
-  if (taskId !== null && !passed && Number.isInteger(tries)) {
+  if (taskId !== null && !passed && !closed && Number.isInteger(tries)) {
     // Writing a new try: the box is open, or I have started editing my checked text.
     const editing = annotated.classList.contains("can-edit") && lastChecked && draft.value !== lastChecked.text;
     const now = annotated.hidden || editing ? tries + 1 : tries;
@@ -1173,9 +1174,14 @@ async function reveal(revealButton, status) {
   status.textContent = "";
   try {
     const data = await api("/api/today/reveal", { taskId });
-    const mine = draft.value;
+    // The C1 version is about the text I checked, even if I had started to edit it since.
+    const mine = lastChecked ? lastChecked.text : draft.value;
+    draft.value = mine;
+    closed = true;
     feedback.textContent = "";
     removeRevise();
+    el("check").hidden = true; // an edit may have brought it back; the task is over
+    updateCount();
     fillMarked(annotated, mine, []); // the task is over: no more marks to fix
     feedback.append(drawC1(data.c1Version, mine, "Learn from a stronger version"));
     showClosedButtons().focus({ preventScroll: true });
@@ -1458,6 +1464,7 @@ function drawFeedback(check, previous = null) {
 // Shows the checked state: my text with highlights in the composer, the feedback under it.
 function showChecked(check, previous = null) {
   passed = Boolean(check.passed);
+  closed = !passed && check.triesLeft === 0;
   drawFeedback(check, previous);
   draft.hidden = true;
   upgradeLayer.replaceChildren();
@@ -1597,6 +1604,7 @@ async function load() {
   taskId = page.open ? page.open.taskId : null;
   tries = page.open ? page.open.tries : 0;
   passed = false;
+  closed = false;
   lastChecked = null;
 
   const word = piece();

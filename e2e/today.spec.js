@@ -674,7 +674,9 @@ test("the last try: the C1 version and the model, no revise, no hints, then try 
   await expect(page.locator(".model-again .model mark").first()).toHaveText("The sudden arrival of rental e-scooters");
   await expect(page.locator("#revise")).toHaveCount(0);
   await expect(page.locator(".hint-btn")).toHaveCount(0);
-  await expect(page.locator("#count")).toContainText("Try 5 of 5");
+  // The task is closed: no Check button and no try line.
+  await expect(page.locator("#check")).toBeHidden();
+  await expect(page.locator("#count .count-try")).toHaveCount(0);
   await expectNoSideScroll(page);
 
   // "Try it on a new topic" loads today again: the same skill comes back as a new task.
@@ -713,6 +715,29 @@ test("Show me a C1 version: the task closes, then Try it on a new topic", async 
   await page.getByRole("button", { name: "Try it on a new topic" }).click();
   await expect(page.locator("#verdict")).toBeEmpty();
   await expect(page.locator("#draft")).toBeVisible();
+});
+
+test("Show me a C1 version after editing my text: Check and the try line go, and the C1 version is about my checked text", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false, tries: 3 }));
+  await page.route("**/api/today/reveal", (route) => route.fulfill({ json: { taskId: "task-1", c1Version: C1_VERSION, closed: true } }));
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator("#count")).toContainText("Try 3 of 5");
+  // An edit brings the Check button back and counts the next try.
+  await editAtEnd(page);
+  await expect(page.locator("#check")).toBeVisible();
+  await expect(page.locator("#count")).toContainText("Try 4 of 5");
+
+  await page.getByRole("button", { name: "Show me a C1 version" }).click();
+  await expect(page.locator(".c1-version")).toBeVisible();
+  await expect(page.locator("#check")).toBeHidden();
+  await expect(page.locator("#count .count-try")).toHaveCount(0);
+  await expect(page.locator("#count")).not.toContainText("Try");
+  await expect(page.locator(".version.mine .t")).not.toContainText("Really");
+  await expect(page.locator("#annotated")).toHaveText(TEXT);
+  await expect(page.locator("#annotated")).not.toHaveAttribute("contenteditable", /.*/);
+  await expect(page.getByRole("button", { name: "Try it on a new topic" })).toBeVisible();
 });
 
 test("a refused reveal shows the server's message and keeps the button", async ({ page }) => {
