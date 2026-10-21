@@ -11,6 +11,8 @@ const db = require("../db");
 const { server } = require("../server");
 const { getClient } = require("../analyze");
 const { saveAttempt, saveReveal, getAttempts } = require("../task-store");
+const { getBank } = require("../word-bank-store");
+const { todayWords } = require("../word-bank");
 const { loadCurriculum } = require("../curriculum");
 const { HINT_MODEL } = require("../config");
 
@@ -118,9 +120,25 @@ test("check this sentence never decides a pass: the try stays not passed, only t
   assert.strictEqual(data.outcome, "correct");
   assert.strictEqual(data.coach.current, 1);
   assert.strictEqual(data.coach.text, fixed);
+  // No answer was confirmed on this point, so no frame: nothing goes into the word bank.
+  assert.strictEqual(data.savedFrame, undefined);
   const tries = getAttempts(1).filter((a) => a.taskId === "open-3");
   assert.strictEqual(tries.length, 1);
   assert.strictEqual(tries[0].passed, false);
+});
+
+test("a frame used right after a confirmed answer is saved to the word bank (source coach) and offered under Try to use", async () => {
+  newTask("open-4");
+  next = { answer: { marker: "patient English writing tutor", answer: { answered: "yes", line: "That is your real point: \"close to his son\".", frame: "feeling" } } };
+  await call("POST", "/api/today/coach", { taskId: "open-4", key: "c-comment", action: "answer", answer: "close to his son" });
+  next = { judge: { marker: "You judge one short practice answer", answer: { outcome: "correct", feedback: "That works." } } };
+  const fixed = WRITING.replace("gave him reminiscence", "given him a sense of closeness to his son");
+  const { data } = await call("POST", "/api/today/coach", { taskId: "open-4", key: "c-comment", action: "check_sentence", text: fixed });
+  assert.strictEqual(data.savedFrame, "a sense of ...");
+  assert.ok(!("frame" in data));
+  const entry = getBank(1).find((e) => e.phrase === "a sense of ...");
+  assert.strictEqual(entry.source, "coach");
+  assert.ok(todayWords(getBank(1), { groups: [] }, curriculum.skills[0].id).tryToUse.some((t) => t.phrase === "a sense of ..."));
 });
 
 test("a passed, closed or unknown task, or a skill without coach mode, is refused", async () => {

@@ -45,7 +45,7 @@ const { squash } = require("./validate");
 const { findPhraseUses, todayWords } = require("./word-bank");
 const { logUsage, logRouteError } = require("./usage-log");
 const { summariseTaskCheck } = require("./check-summary");
-const { getBank, savePhraseUses, getOwnTopicWords } = require("./word-bank-store");
+const { getBank, savePhraseUses, getOwnTopicWords, savePhrase } = require("./word-bank-store");
 const { currentUserId } = require("./people");
 const { handleThink, getLastThinkCheck } = require("./think-check");
 
@@ -456,6 +456,13 @@ async function coach(body, curriculum, ai) {
     c1Text: hasC1(last.result) ? last.result.c1_version.text : "",
   };
   const { store, reply } = await runCoach(ai.askModel, ctx, body);
+  // A frame I used right goes into my word bank (source "coach"): the next tasks offer it under
+  // "Try to use", and the usual Saved, Tried, Owned rules apply.
+  if (reply.frame) {
+    const saved = savePhrase(userId, { phrase: reply.frame.phrase, meaning: reply.frame.meaning, source: "coach", skillId: skill.id });
+    reply.savedFrame = saved.alreadySaved ? "" : reply.frame.phrase;
+  }
+  delete reply.frame;
   const result = updateAttemptResult(userId, last.id, (r) => {
     r.coach = store;
   });

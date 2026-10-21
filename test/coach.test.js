@@ -7,7 +7,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { loadCurriculum } = require("../curriculum");
 const {
-  coachView, coachPoints, canCoach, runCoach, editedSentence, seeTheMove, isHabit,
+  coachView, coachPoints, canCoach, runCoach, editedSentence, seeTheMove, isHabit, usedFrame, frameTemplate,
   FRAMES, DIRECTIONS, RUNG_NAMES, MAX_COACH_CALLS, LAST_RUNG,
 } = require("../coach");
 const { questionProblem } = require("../think-questions");
@@ -331,6 +331,23 @@ test("too many coach calls for one try are refused", async () => {
   const s = session(result);
   const { askModel } = fakeModel({});
   await assert.rejects(s.step(askModel, { key: "c-comment", action: "dont_know" }), /a lot of help/);
+});
+
+test("a frame used right becomes a word bank template; one that was already there does not count", async () => {
+  assert.strictEqual(frameTemplate("a sense of ___"), "a sense of ...");
+  assert.strictEqual(frameTemplate("now ___ where before ___"), "now ... where before ...");
+  assert.deepStrictEqual(usedFrame("feeling", "but also gave him reminiscence.", "but also given him a sense of closeness."), { phrase: "a sense of ...", meaning: "Names a feeling exactly." });
+  assert.strictEqual(usedFrame("feeling", "a sense of pride.", "a real sense of joy."), null);
+  assert.strictEqual(usedFrame("feeling", "x.", "He is happy."), null);
+  // In the dialogue: a confirmed answer (frame "feeling"), then the sentence with the frame.
+  const s = session();
+  const { askModel } = fakeModel({
+    coach_answer: [{ answered: "yes", line: "That is your real point.", frame: "feeling" }],
+    coach_check: [{ outcome: "correct", feedback: "That works." }],
+  });
+  await s.step(askModel, { key: "c-comment", action: "answer", answer: "close to his son" });
+  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
+  assert.deepStrictEqual(reply.frame, { phrase: "a sense of ...", meaning: "Names a feeling exactly." });
 });
 
 test("the edited sentence is the one that keeps the most of the old words", () => {

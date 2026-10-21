@@ -74,6 +74,11 @@ const coachPanel = (() => {
     p.append(h("b", "", "That works."));
     if (lastDone.feedback && lastDone.feedback !== "That works.") p.append(" " + lastDone.feedback);
     good.append(p);
+    if (lastDone.savedFrame) {
+      const saved = h("p", "small");
+      saved.append("Saved to your word bank: ", h("b", "", lastDone.savedFrame.split("...").join("…")), ". Use it on another day and it becomes yours.");
+      good.append(saved);
+    }
     parts.push(good);
     return parts;
   }
@@ -247,7 +252,7 @@ const coachPanel = (() => {
     try {
       const data = await ctx.api("/api/today/coach", { taskId: ctx.taskId(), key: point.key, action, ...extra });
       if (action === "check_sentence" && data.outcome === "correct") {
-        lastDone = { name: point.name, from: data.from, to: data.to, feedback: data.feedback };
+        lastDone = { name: point.name, from: data.from, to: data.to, feedback: data.feedback, savedFrame: data.savedFrame || "" };
       } else if (action !== "start") lastDone = null;
       busy = false;
       if (action === "check_sentence" && data.outcome === "same") {

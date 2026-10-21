@@ -101,6 +101,8 @@ async function setUpCoach(page) {
     try {
       const { store, reply } = await runCoach(fakeModel, ctx, body);
       task.result.coach = store;
+      if (reply.frame) reply.savedFrame = reply.frame.phrase; // the server saves it to the word bank
+      delete reply.frame;
       await route.fulfill({ json: { ...reply, coach: coachView({ skill: SKILL, curriculum: CURRICULUM, result: task.result, focus: FOCUS }) } });
     } catch (error) {
       await route.fulfill({ status: error.status || 500, json: { error: error.message } });
@@ -187,6 +189,7 @@ test("moment C: the fixed sentence is checked alone, the next point opens, and o
   await expect(page.locator(".coach .delta s").first()).toHaveText("gave");
   await expect(page.locator(".coach .delta ins").first()).toHaveText("given");
   await expect(page.locator(".coach .turn.good")).toContainText("That works.");
+  await expect(page.locator(".coach .turn.good")).toContainText("Saved to your word bank: a sense of …. Use it on another day and it becomes yours.");
   await expect(page.locator(".coach .steps-count")).toHaveText("Point 2 of 2");
   await expect(page.locator(".coach .turn").nth(2)).toContainText("in USA: This country name takes \"the\". Fix it in your text, then check.");
   await expect(page.locator("#tab-feedback")).toContainText("Not yet · 1 point");

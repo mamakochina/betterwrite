@@ -154,7 +154,7 @@ function phraseStatus(uses) {
 function pickTryToUse(bank, coreWords, skillId) {
   const groups = new Set(coreWords.groups.filter((g) => g.skills.includes(skillId)).map((g) => g.id));
   return bank
-    .filter((e) => skillId === null || e.source === "learn" || groups.has(e.groupId) || e.skillId === skillId)
+    .filter((e) => skillId === null || e.source === "learn" || e.source === "coach" || groups.has(e.groupId) || e.skillId === skillId)
     .filter((e) => phraseStatus(e.uses) !== "owned")
     .sort((a, b) => (a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : a.id - b.id))
     .slice(0, MAX_TRY_TO_USE)
@@ -173,6 +173,7 @@ function todayWords(bank, coreWords, skillId) {
 // Where a saved phrase came from, in plain words.
 function sourceLabel(entry, curriculum, coreWords) {
   if (entry.source === "learn") return "From Learn";
+  if (entry.source === "coach") return "A frame from the coach";
   if (entry.upgradeFrom) return "Upgrade for “" + entry.upgradeFrom + "”";
   if (entry.source === "core") {
     const group = coreWords.groups.find((g) => g.id === entry.groupId);

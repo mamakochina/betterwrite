@@ -29,6 +29,7 @@ const { HABITS } = require("./focus");
 const { plainWords } = require("./plain-words");
 const { languageRules } = require("./reader-level");
 const { logUsage } = require("./usage-log");
+const { findPhrase } = require("./word-bank");
 
 const MAX_MISSES = 2; // unclear or wrong answers in a row before the coach goes one rung down
 const LAST_RUNG = 5; // rung 5 = the C1 version (it closes the task)
@@ -59,6 +60,15 @@ const FRAME_LEADS = {
   contrast: "C1 writers often set two sides side by side with:",
   example: "C1 writers often make an example exact with:",
   change: "C1 writers often name a change with:",
+};
+// What each kind of frame does, for the word bank card (slice 3).
+const FRAME_MEANINGS = {
+  feeling: "Names a feeling exactly.",
+  result: "Names a result exactly.",
+  reason: "Gives the reason.",
+  contrast: "Sets two sides side by side.",
+  example: "Makes an example exact.",
+  change: "Names a change: what is true now, and what was true before.",
 };
 // The kind of frame when the model gives none, by the item's thinking move.
 const MOVE_FRAME = { point: "change", picture: "example", so_what: "reason", chain: "result" };
@@ -329,6 +339,21 @@ function seeTheMove(skill, point) {
   return "Look at the same step in the example on another topic (“" + skill.model.topic + "”): " + step + ".";
 }
 
+// ---- A frame I used right goes into my word bank (COACH-MODE.md slice 3) ----
+
+// "a sense of ___" -> "a sense of ...", the template shape the word bank finds in my text.
+const frameTemplate = (frame) => frame.split("___").map((part) => part.trim()).join(" ... ").trim();
+
+// The frame of this kind my new sentence uses and my old sentence did not, as a word bank entry
+// ({ phrase, meaning }), or null. Code only: the word bank's own matching (findPhrase()).
+function usedFrame(kind, oldSentence, newSentence) {
+  for (const frame of FRAMES[kind] || []) {
+    const phrase = frameTemplate(frame);
+    if (findPhrase(phrase, newSentence) && !findPhrase(phrase, oldSentence)) return { phrase, meaning: FRAME_MEANINGS[kind] };
+  }
+  return null;
+}
+
 // ---- The actions ----
 
 // The sentence of the new text that is the old sentence after my edit: the one that keeps the most
@@ -501,6 +526,9 @@ async function checkSentence(askModel, ctx, point, state, text, store) {
   });
   if (judged.outcome === "correct") {
     Object.assign(state, { stage: "done", feedback: judged.feedback, from: old, to: now });
+    const frame = point.kind === "idea" && state.frameKind ? usedFrame(state.frameKind, old, now) : null;
+    if (frame) state.savedFrame = frame.phrase;
+    return { outcome: "correct", feedback: judged.feedback, from: old, to: now, frame };
   } else {
     state.feedback = judged.feedback;
   }
@@ -513,6 +541,8 @@ module.exports = {
   canCoach,
   runCoach,
   editedSentence,
+  usedFrame,
+  frameTemplate,
   seeTheMove,
   isHabit,
   leadLine,

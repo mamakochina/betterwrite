@@ -151,7 +151,8 @@ db.exec(`
 // phrase_key is the phrase in lower case, so the same phrase is never saved twice.
 // source says where I saved it: "core" (vocab/C1.json, with its group_id), "skill" (a skill
 // card's useful language, with skill_id), "topic" (words for a topic, with topic) or
-// "upgrade" (a check's word upgrade).
+// "upgrade" (a check's word upgrade); later also "learn" (Learn words) and "coach" (a frame I used
+// right in "Fix it together", coach.js).
 db.exec(`
   CREATE TABLE IF NOT EXISTS word_bank (
     id         INTEGER PRIMARY KEY,

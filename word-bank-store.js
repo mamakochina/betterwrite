@@ -3,7 +3,7 @@
 const db = require("./db");
 const { phraseKey } = require("./word-bank");
 
-const SOURCES = ["core", "skill", "topic", "upgrade", "learn"];
+const SOURCES = ["core", "skill", "topic", "upgrade", "learn", "coach"]; // coach = a frame I used right in "Fix it together"
 
 // Saves a phrase. entry = { phrase, meaning?, example?, source, groupId?, skillId?, topic?, upgradeFrom? }.
 // The same phrase (any capitals) is only saved once. Returns { entry, alreadySaved }.
