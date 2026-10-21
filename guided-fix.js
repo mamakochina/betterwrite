@@ -350,6 +350,8 @@ module.exports = {
   LAST_RUNG,
   GuidedFixError,
   containsFullSentence,
+  toWords,
+  sharedInOrder,
   splitSentences,
   findSentence,
   askForSafeHint,

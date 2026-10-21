@@ -8,6 +8,7 @@
 //   POST /api/today/reveal -> "Show me a C1 version": writes the C1 version (if needed), closes the task
 //   POST /api/today/c1     -> the C1 version after a pass or my last try (usually written ahead)
 //   POST /api/today/rewrite -> two short lines (small model) about my rewrite after the C1 version
+//   POST /api/today/coach  -> one step of "Fix it together" (coach.js, small model; COACH_MODE_ON skills)
 // GET /api/today also sends "words": my saved phrases and up to 2 "try to use" phrases.
 // and "grammarFix": the one recurring mistake to offer a short grammar fix for, or null
 // (grammar-fix.js; the page shows it once today's task is finished), and "focus": my main
@@ -24,7 +25,8 @@
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, isIdeaItem, ACCURACY_ID } = require("./ladder");
-const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, MAX_TRIES_PER_TASK } = require("./today");
+const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, coachModeFor, MAX_TRIES_PER_TASK, COACH_SAYS_I, FRAME_AFTER_ANSWER, SHOW_POINT_COUNT } = require("./today");
+const { coachView, runCoach } = require("./coach");
 const { copyCheck } = require("./coach-copy");
 const { builtInWords } = require("./topic-words");
 const { saveAttempt, updateAttemptResult, getAttempts, saveReveal, savePractice } = require("./task-store");
@@ -125,8 +127,21 @@ function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, ex
     wordNote: wordCountNote(curriculum.stages.find((s) => s.stage === skill.stage), text),
     passDays: state.passDays,
     secure: state.secure,
+    // "Fix it together" (coach.js): the points one at a time, or null when it does not take this check.
+    coachMode: coachModeFor(skill.id),
+    coach: coachFor(curriculum, skill, lastResult, task),
     ...extra,
   };
+}
+
+// The "Fix it together" dialogue of a check (coach.js), or null: coach mode is off for the skill, or
+// the task is over (passed, closed or every try used). task = taskState() of the task.
+const COACH_SETTINGS = { sayI: COACH_SAYS_I, frameAfterAnswer: FRAME_AFTER_ANSWER, showCount: SHOW_POINT_COUNT };
+function coachFor(curriculum, skill, result, task) {
+  if (!coachModeFor(skill.id) || !result || task.triesLeft === 0) return null;
+  const userId = currentUserId();
+  const focus = focusView(curriculum, getAttempts(userId), getReasoningEvents(userId), getEvents(userId), LESSONS);
+  return coachView({ skill, curriculum, result, focus, settings: COACH_SETTINGS });
 }
 
 // "learn" (a new skill), "review" (a skill I had passed before this task) or "practice" (a passed
@@ -418,6 +433,36 @@ async function fix(body, curriculum, ai) {
   return saved(now);
 }
 
+// POST /api/today/coach { taskId, key, action, answer?, text?, direction? } -> { ...reply, coach }
+// One step of "Fix it together" (coach.js) on the newest try of the task. action = "start" (the
+// opening question of a point that has none), "answer", "dont_know", "direction" (a choice on rung 3),
+// "check_sentence" (text = my whole edited text) or "explain" ("I don't understand"). The dialogue is
+// saved in the try's result (`coach`), so a reload comes back to the same point. It never changes a
+// pass: only the full check and isTaskPass() decide.
+async function coach(body, curriculum, ai) {
+  const userId = currentUserId();
+  const attempts = getAttempts(userId);
+  const tries = attempts.filter((a) => a.taskId === body.taskId);
+  if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
+  const task = taskState(attempts, body.taskId);
+  if (task.passed) throw new AnalysisError("This task is already passed.", 409);
+  if (task.revealed) throw new AnalysisError("You have seen the C1 version of this task, so it is closed.", 409);
+  if (task.usedUp) throw new AnalysisError("Every try of this task is used.", 409);
+  const last = tries[tries.length - 1];
+  const skill = findSkill(curriculum, last.skillId);
+  if (!coachModeFor(skill.id)) throw new AnalysisError("Fix it together is not on for this skill.", 409);
+  const ctx = {
+    skill, curriculum, result: last.result || {}, writing: last.text, topic: last.topic, level: getProfile(userId), userId, taskId: body.taskId,
+    c1Text: hasC1(last.result) ? last.result.c1_version.text : "",
+  };
+  const { store, reply } = await runCoach(ai.askModel, ctx, body);
+  const result = updateAttemptResult(userId, last.id, (r) => {
+    r.coach = store;
+  });
+  logUsage(userId, "action", "coach", { skillId: skill.id, taskId: body.taskId, itemId: body.key, step: body.action, outcome: reply.outcome || reply.answered });
+  return { ...reply, coach: coachFor(curriculum, skill, result, task) };
+}
+
 // POST /api/today/rewrite { taskId, text } -> { good, fix }
 // "Rewrite it yourself": brief feedback on my rewrite, only once I may see the C1 version of the
 // newest try. Practice only: nothing is saved except the cost, and it never changes my progress.
@@ -463,6 +508,7 @@ const POST_ROUTES = {
   "/api/today/c1": c1,
   "/api/today/fix": fix,
   "/api/today/rewrite": rewrite,
+  "/api/today/coach": coach,
 };
 
 // Returns true if the request was for one of our routes (and has been answered).
@@ -483,6 +529,10 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
         const practiceId = new URL(request.url, "http://localhost").searchParams.get("skill");
         if (practiceId !== null) checkPractice(curriculum, attempts, practiceId);
         const page = todayPage(curriculum, attempts, new Date(), practiceId, getSkillUseCounts(currentUserId()));
+        // A task left in the middle of "Fix it together" comes back at the same point.
+        if (page.open && page.coachMode) {
+          page.open.coach = coachFor(curriculum, findSkill(curriculum, page.skill.id), page.open.result, taskState(attempts, page.open.taskId));
+        }
         sendJson(response, 200, {
           ...page,
           words: todayWords(getBank(currentUserId()), coreWords, page.skill ? page.skill.id : null),

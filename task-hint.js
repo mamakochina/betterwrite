@@ -118,4 +118,4 @@ async function getTaskHint(askModel, item, rung) {
   return { ...answer, hint: plain.text, name: (idea ? IDEA_RUNG_NAMES : LANGUAGE_RUNG_NAMES)[rung - 1] };
 }
 
-module.exports = { getTaskHint, firstRung };
+module.exports = { getTaskHint, firstRung, IDEA_RUNG_NAMES };

@@ -24,6 +24,22 @@ const { thinkView } = require("./reasoning");
 
 const MAX_TRIES_PER_TASK = 5; // checks per task; also a cost guard
 
+// Coach mode, "Fix it together" (COACH-MODE.md, slice 1): after a "not yet" the coach goes through
+// the points one at a time instead of showing the whole fix list. A switch, and the skills it is on
+// for: the two pilot skills first; "all" puts it on every skill.
+const COACH_MODE_ON = true;
+const COACH_SKILLS = ["c1-cause-chain", "c1-example-comment"];
+// Open choices, with the simple default: the coach says "I" ("I only ask"); the frame shows right
+// after a confirmed answer (false: only when I ask for it); the dialogue says "Point 1 of 3".
+const COACH_SAYS_I = true;
+const FRAME_AFTER_ANSWER = true;
+const SHOW_POINT_COUNT = true;
+
+// True when "Fix it together" is on for this skill.
+function coachModeFor(skillId) {
+  return COACH_MODE_ON && (COACH_SKILLS === "all" || COACH_SKILLS.includes(skillId));
+}
+
 // One task's state: { tries, passed, revealed, triesLeft, usedUp }.
 // revealed = I asked to see the C1 version: the task is closed and stays not passed.
 // usedUp = every try used and none passed: the task is over, and stays not passed.
@@ -209,6 +225,7 @@ function todayPage(curriculum, attempts, now = new Date(), practiceId = null, fr
     ladderDone: plan.ladder.ladderDone,
     totalSkills: curriculum.skills.length,
     maxTries: MAX_TRIES_PER_TASK,
+    coachMode: Boolean(plan.skillId) && coachModeFor(plan.skillId),
     current: currentView(curriculum, plan.ladder.current),
     history: historyView(attempts),
   };
@@ -244,5 +261,11 @@ module.exports = {
   canSeeC1,
   publicResult,
   hasC1,
+  coachModeFor,
   MAX_TRIES_PER_TASK,
+  COACH_MODE_ON,
+  COACH_SKILLS,
+  COACH_SAYS_I,
+  FRAME_AFTER_ANSWER,
+  SHOW_POINT_COUNT,
 };
