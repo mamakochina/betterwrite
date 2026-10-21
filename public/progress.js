@@ -135,6 +135,10 @@ async function loadWhere(counts) {
     showWhereLadder(today);
     showWherePatterns(counts, rows, lessons);
   }
+  // "Your focus" (focus-card.js): my main thinking habit, with my words next to the C1 words.
+  const focusBox = document.getElementById("where-focus");
+  focusBox.hidden = !today.focus;
+  if (today.focus) drawFocusCard(focusBox, today.focus, { full: true, titleId: "where-focus-title" });
   document.getElementById("where").hidden = false;
 }
 

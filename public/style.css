@@ -2517,7 +2517,7 @@ section.your-words .btns { margin: var(--s-4) 0 0; }
 .today-main > .skill-history { order: 4; }
 @media (min-width: 1200px) {
   .pg-today > .col { max-width: 1120px; }
-  .pg-today > .col > :not(#ladder):not(#focus):not(.practice-back):not(.budget-note):not(.today) { max-width: 688px; margin-inline: auto; }
+  .pg-today > .col > :not(#ladder):not(.practice-back):not(.budget-note):not(.today) { max-width: 688px; margin-inline: auto; }
   .today {
     grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
     column-gap: var(--s-6);
@@ -5034,7 +5034,8 @@ mark.up,
    first, so the tabs and the top of the writing box fit on a phone screen. Every other skill
    keeps the page as it was (the tabs stay hidden and the old rules apply). */
 #today-side.tabs-on { --tc: var(--o-hl); --tb: var(--o-tint); }
-#today-side.tabs-on[data-tab="skill"] { --tc: var(--y-hl); --tb: var(--y-tint); }
+#today-side.tabs-on[data-tab="skill"],
+#today-side.tabs-on[data-tab="focus"] { --tc: var(--y-hl); --tb: var(--y-tint); }
 #today-side.tabs-on[data-tab="feedback"][data-fb="met"] { --tc: var(--g-hl); --tb: var(--g-tint); }
 #today-side.tabs-on[data-tab="feedback"][data-fb="notyet"] { --tc: var(--p-hl); --tb: var(--p-tint); }
 
@@ -5098,6 +5099,7 @@ mark.up,
 /* The three panels share the card look of the open tab. */
 #today-side.tabs-on > #skill,
 #today-side.tabs-on > #think-panel,
+#today-side.tabs-on > #focus-panel,
 #today-side.tabs-on > #verdict {
   order: 1;
   margin: 0;
@@ -5361,10 +5363,48 @@ body.think-pilot #task-meta::before { display: none; }
 }
 
 /* =====================================================================
-   Your focus (Today, top): my main thinking habit from my last tries (focus.js). A white card
-   like the journey card under it, Today's yellow highlighter on the habit's name. My words sit on
-   the paper and the C1 words on green tint, like the two sides of the C1 version.
+   Your focus: my main thinking habit from my last tries (focus.js, focus-card.js). On Today one
+   line at the foot of the journey card (a button) opens it: the "Your focus" tab on a skill with
+   tabs, otherwise a card under the skill card. On Progress it is part of "Where you are". Today's
+   yellow highlighter on the habit sentence.
    ===================================================================== */
+/* The line is one quiet button: a rule above it, the text in ink, a blue arrow. */
+button.focus-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: 40px;
+  margin: var(--s-3) 0 0;
+  padding: var(--s-2) 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: 600 14px/1.3 var(--display);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+button.focus-line:hover { background: none; color: var(--pen); }
+button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
+/* Always one line: a long habit is cut with "…" rather than adding a line on phones. */
+.focus-line-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.focus-arrow { flex: none; color: var(--pen); font-weight: 700; }
+/* On phones the journey card is a column with its own order: the focus line stays last, and it uses
+   the short habit and count ("Focus: the exact change · 16 of 19 tries"), so it fits on one line. */
+.pg-today .progress .focus-line { order: 4; }
+.focus-narrow { display: none; }
+@media (max-width: 560px) {
+  .focus-wide { display: none; }
+  .focus-narrow { display: inline; }
+}
+/* On Progress the focus is part of "Where you are": a rule above it, no card of its own. */
+.where-focus.focus-card { margin-top: var(--s-4); padding: var(--s-4) 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; background: none; }
+/* Without tabs (a skill with no Think first) the focus opens under the skill card. With tabs it is
+   one of the tab panels (the panel rules of #today-side.tabs-on). */
+.today-side > .focus-panel { order: 1; }
 .focus-card {
   margin-top: var(--s-5);
   padding: var(--s-4) var(--s-5);
@@ -5385,32 +5425,21 @@ body.think-pilot #task-meta::before { display: none; }
   box-decoration-break: clone;
 }
 .focus-count { margin: 0 0 var(--s-3); }
-.focus-pairs { margin: 0 0 var(--s-3); }
-.focus-pairs > summary {
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  font-family: var(--display);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--pen);
-}
-.focus-list { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-3); }
-.focus-list li { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
-.focus-mine, .focus-c1 { margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-chip); font-family: var(--text); font-size: 15px; }
-.focus-mine { background: var(--paper); }
-.focus-c1 { background: var(--g-tint); }
-.focus-mine span, .focus-c1 span { display: block; font-family: var(--display); font-size: 12px; font-weight: 700; color: var(--pencil); }
-.focus-c1 span { color: var(--g-strong); }
-.focus-list q { quotes: none; }
-.focus-where { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--pencil); }
+/* "You wrote: improved his life → C1: a sense of closeness": one short row each. My words are
+   struck in pink, the C1 words green, like the two sides of the C1 version. */
+.focus-list { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; gap: var(--s-2); }
+.focus-list li { padding: var(--s-2) var(--s-3); border-radius: var(--r-chip); background: var(--sheet); border: 1px solid var(--rule); line-height: 1.6; }
+.focus-tag { font-family: var(--display); font-size: 12px; font-weight: 700; color: var(--pencil); }
+.focus-list q { quotes: none; font-family: var(--text); font-size: 15px; }
+.focus-mine { text-decoration: line-through; text-decoration-color: var(--p-strong); }
+.focus-c1 { color: var(--g-strong); font-weight: 600; }
 .focus-test { margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-chip); background: var(--y-tint); }
 .focus-grammar { margin: var(--s-3) 0 0; font-size: var(--fs-small); color: var(--pencil); }
 @media (max-width: 560px) {
   .focus-card { padding: var(--s-4); }
-  .focus-list li { grid-template-columns: 1fr; }
 }
+/* In its tab the focus has the tab's yellow card look (#today-side.tabs-on panel rules), not a white card. */
+#today-side.tabs-on > .focus-card { box-shadow: none; }
 
 /* The parts of a check that come a moment later (task-fix.js, the C1 version call): a quiet line
    in the place they will fill, never a spinner over the page. */

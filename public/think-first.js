@@ -1,5 +1,6 @@
 // Think first on Today (pilot skills, REASONING-PLAN.md section 4): the side panel with its tabs
-// "1 The skill", "2 Think first" and, after a check, "Feedback", and the Think first card itself.
+// "1 The skill", "2 Think first", "Your focus" (when there is one, focus-card.js) and, after a
+// check, "Feedback", and the Think first card itself.
 // A skill without `think` keeps today's page exactly as it is: no tabs, the skill card and the
 // feedback as before. today.js calls the few functions at the bottom (thinkFirst.*).
 //
@@ -12,6 +13,7 @@ const thinkFirst = (() => {
   const panel = byId("think-panel");
   const skillCard = byId("skill");
   const feedbackBox = byId("verdict");
+  const focusPanel = byId("focus-panel"); // filled by today.js (drawFocus) before setup()
   const PHONE = window.matchMedia("(max-width: 1199px)");
 
   function h(tag, className, text) {
@@ -43,7 +45,7 @@ const thinkFirst = (() => {
   }
 
   // ---- Tabs ----
-  const TAB_NAMES = ["skill", "think", "feedback"];
+  const TAB_NAMES = ["skill", "think", "focus", "feedback"];
   const tabs = {};
   function buildTabs() {
     tablist.textContent = "";
@@ -72,10 +74,13 @@ const thinkFirst = (() => {
     };
     make("skill", "1", "The skill");
     make("think", "2", "Think first");
+    make("focus", "", "Your focus");
     make("feedback", "", "Feedback");
     tabs.feedback.hidden = true;
+    tabs.focus.hidden = focusPanel.childElementCount === 0; // no focus yet (or a practice task)
     tabs.skill.setAttribute("aria-controls", "skill");
     tabs.think.setAttribute("aria-controls", "think-panel");
+    tabs.focus.setAttribute("aria-controls", "focus-panel");
     tabs.feedback.setAttribute("aria-controls", "verdict");
   }
 
@@ -92,6 +97,7 @@ const thinkFirst = (() => {
     }
     skillCard.hidden = name !== "skill";
     panel.hidden = name !== "think";
+    focusPanel.hidden = name !== "focus";
     // The feedback is a section that is empty until a check: only the tab decides when it shows.
     feedbackBox.hidden = name !== "feedback";
     if (focus && name !== "none") tabs[name].focus();
@@ -426,6 +432,8 @@ const thinkFirst = (() => {
       skillCard.setAttribute("aria-labelledby", "skill-title");
       feedbackBox.removeAttribute("role");
       feedbackBox.removeAttribute("aria-labelledby");
+      focusPanel.removeAttribute("role");
+      focusPanel.setAttribute("aria-labelledby", "focus-title");
       delete side.dataset.tab;
       delete side.dataset.tabs;
       skillCard.hidden = false;
@@ -441,12 +449,13 @@ const thinkFirst = (() => {
       state.checkedNotes = notesKey(page.thinkCheck.notes.map(clean));
     }
     buildTabs();
-    for (const [name, element] of [["skill", skillCard], ["think", panel], ["feedback", feedbackBox]]) {
+    for (const [name, element] of [["skill", skillCard], ["think", panel], ["focus", focusPanel], ["feedback", feedbackBox]]) {
       element.setAttribute("role", "tabpanel");
       element.setAttribute("aria-labelledby", "tab-" + name);
     }
     setStatus("skill", "Read first");
     setStatus("feedback", "");
+    setStatus("focus", "");
     side.dataset.tabs = "2";
     drawModelNotes();
     buildPanel();
@@ -493,5 +502,10 @@ const thinkFirst = (() => {
   // The writing check was refused or failed: nothing to do. Exposed so today.js can ask if a pilot is on.
   const isOn = () => on;
 
-  return { setup, showFeedback, hideFeedback, reset, notes, isOn };
+  // The focus line on the journey card opens the "Your focus" tab.
+  function selectFocus() {
+    if (on && !tabs.focus.hidden) select("focus", true);
+  }
+
+  return { setup, showFeedback, hideFeedback, reset, notes, isOn, selectFocus };
 })();

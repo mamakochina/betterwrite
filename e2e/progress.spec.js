@@ -23,7 +23,7 @@ const FAKE_LEDGER = [
 
 // The real /api/today, with the first two skills passed. current = skill 3 (ladder.js decides
 // this on the server; here it is faked to match).
-async function fakeToday(page, passed) {
+async function fakeToday(page, passed, extra = {}) {
   await page.route("**/api/today", async (route) => {
     const today = await (await route.fetch()).json();
     const skills = today.ladder.flatMap((stage) => stage.skills);
@@ -31,7 +31,7 @@ async function fakeToday(page, passed) {
     const next = skills[passed];
     const stage = today.ladder.find((s) => s.skills.includes(next));
     today.current = { id: next.id, title: next.title, position: passed + 1, stage: { stage: stage.stage, name: stage.name } };
-    await route.fulfill({ json: today });
+    await route.fulfill({ json: { ...today, ...extra } });
   });
 }
 
@@ -50,11 +50,11 @@ const FAKE_LEARN = {
 };
 const NO_LEARN = { path: { practising: 0, learned: 0, owned: 0 }, words: [] };
 
-async function withData(page, learn = FAKE_LEARN) {
+async function withData(page, learn = FAKE_LEARN, today = {}) {
   await page.route("**/api/learn", (route) => route.fulfill({ json: learn }));
   await page.route("**/api/progress", (route) => route.fulfill({ json: FAKE_PROGRESS }));
   await page.route("**/api/ledger", (route) => route.fulfill({ json: FAKE_LEDGER }));
-  await fakeToday(page, 2);
+  await fakeToday(page, 2, today);
 }
 
 // Nothing passed and no mistakes yet (other test files share the server's database, so the
@@ -89,6 +89,36 @@ test("where you are: stage and skill, the ladder bar, the pattern counts and wha
   await expect(page.locator("#where-empty")).toBeHidden();
   await expect(where.getByRole("link", { name: "Go to Today" })).toHaveAttribute("href", "index.html");
   await expectNoSideScroll(page);
+});
+
+test("where you are: Your focus, with my words next to the C1 words (none before 5 tries)", async ({ page }, testInfo) => {
+  const focus = {
+    habit: { kind: "idea", name: "Say the exact change, not a general result", short: "the exact change", plain: "Your idea stays general. At C1 you say exactly what changes, for whom, and why." },
+    stopped: 16,
+    of: 19,
+    pairs: [{ mine: "improved his life", c1: "gave him a sense of being close to his son again", why: "", topic: "technology helping older people", skillTitle: "Give an example and say what it proves" }],
+    grammar: { pattern: "missing_article", title: "articles (a, an, the)", errors: 21 },
+    test: "If the sentence would fit any topic, it is not C1 yet.",
+  };
+  await withData(page, FAKE_LEARN, { focus });
+  await page.goto("/progress.html");
+  const box = page.locator("#where-focus");
+  await expect(box).toBeVisible();
+  await expect(box.getByRole("heading", { name: "Say the exact change, not a general result." })).toBeVisible();
+  await expect(box).toContainText("It stopped 16 of your last 19 tries.");
+  await expect(box.locator(".focus-mine")).toContainText("improved his life");
+  await expect(box.locator(".focus-c1")).toContainText("gave him a sense of being close to his son again");
+  await expect(box).toContainText("The test: If the sentence would fit any topic, it is not C1 yet.");
+  await expect(box).toContainText("Also: articles (a, an, the), 21 slips in your writing.");
+  await expectNoSideScroll(page);
+  await page.screenshot({ path: "e2e-output/progress-focus-" + testInfo.project.name + ".png", fullPage: true });
+});
+
+test("where you are: no focus yet means no focus part", async ({ page }) => {
+  await withData(page, FAKE_LEARN, { focus: null });
+  await page.goto("/progress.html");
+  await expect(page.locator("#where")).toBeVisible();
+  await expect(page.locator("#where-focus")).toBeHidden();
 });
 
 test("where you are: the ladder is done, so it says how many skills are passed", async ({ page }) => {

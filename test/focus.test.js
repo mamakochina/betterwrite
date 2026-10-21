@@ -1,7 +1,7 @@
 // Tests for focus.js: the "Your focus" card on Today. Pure code, no database, no AI.
 const test = require("node:test");
 const assert = require("node:assert");
-const { focusView, leadingFault, IDEA_HABIT, FOCUS_TEST, MIN_TRIES, RECENT_TRIES } = require("../focus");
+const { focusView, leadingFault, HABITS, FOCUS_TEST, MIN_TRIES, RECENT_TRIES } = require("../focus");
 const { loadCurriculum } = require("../curriculum");
 const { LESSONS } = require("../practice");
 
@@ -40,7 +40,8 @@ test("no card when no idea point stopped a try", () => {
 test("without faults the habit is idea points in general, counted over the recent tries", () => {
   const tries = [...many(4, { misses: { comment: true } }), ...many(2, { passed: true })];
   const focus = focusView(curriculum, tries, [], [], LESSONS, NOW);
-  assert.deepStrictEqual(focus.habit, IDEA_HABIT);
+  assert.deepStrictEqual(focus.habit, { kind: "idea", ...HABITS.idea });
+  assert.strictEqual(focus.habit.name, "Say the exact change, not a general result");
   assert.strictEqual(focus.stopped, 4);
   assert.strictEqual(focus.of, 6);
   assert.strictEqual(focus.test, FOCUS_TEST);
@@ -56,7 +57,7 @@ test("only the newest " + RECENT_TRIES + " tries count, and placement passes are
   assert.strictEqual(focus.stopped, 1);
 });
 
-test("a fault leads when it is in 3+ different tasks and more than any other", () => {
+test("a fault leading in 3+ different tasks names the habit in plain words; the count stays every idea stop", () => {
   const tries = [
     attempt({ taskId: "a", misses: { "specific-example": "vague_example" } }),
     attempt({ taskId: "b", misses: { "specific-example": "vague_example" } }),
@@ -73,9 +74,9 @@ test("a fault leads when it is in 3+ different tasks and more than any other", (
   const focus = focusView(curriculum, tries, events, [], LESSONS, NOW);
   assert.strictEqual(focus.habit.kind, "fault");
   assert.strictEqual(focus.habit.fault, "vague_example");
-  assert.strictEqual(focus.habit.name, "Too general");
-  assert.match(focus.habit.plain, /picture/);
-  assert.strictEqual(focus.stopped, 3);
+  assert.strictEqual(focus.habit.name, "Give an example a reader can picture", "never the fault's short name");
+  assert.strictEqual(focus.habit.short, "an example to picture");
+  assert.strictEqual(focus.stopped, 4, "every try an idea point stopped, not only the tagged ones");
   assert.strictEqual(focus.of, 5);
 });
 
@@ -90,13 +91,23 @@ test("a tie, too few tasks, or events of old tasks: no leading fault", () => {
   assert.strictEqual(leadingFault(["a", "b", "c"].map((taskId) => ({ fault: "not_a_fault", taskId })), ids), null);
 });
 
+test("every fault has a plain habit, and chain faults share one", () => {
+  const { FAULTS } = require("../reasoning");
+  for (const fault of FAULTS) {
+    assert.ok(HABITS[fault.id], fault.id);
+    assert.notStrictEqual(HABITS[fault.id].name, fault.name);
+  }
+  assert.strictEqual(HABITS.jump.name, "Say the exact next step, not a general result");
+  assert.strictEqual(HABITS.repeat, HABITS.jump);
+});
+
 test("pairs: my not-yet words next to the C1 words, only from tasks whose C1 version I may see", () => {
-  const c1 = { text: "...", changes: [{ from: "improved his life", to: "gave him a sense of being close to his son", why: "Say what changed." }] };
+  const c1 = { text: "...", changes: [{ from: "improved his life", to: "gave him a sense of closeness", why: "Say what changed." }] };
   const seen = attempt({ misses: { comment: true }, c1, revealed: true });
   const held = attempt({ misses: { comment: true }, quote: "has an impact", c1: { text: "...", changes: [{ from: "has an impact", to: "secret words" }] } });
   const focus = focusView(curriculum, [seen, held, ...many(3, { misses: { comment: true } })], [], [], LESSONS, NOW);
   assert.deepStrictEqual(focus.pairs, [
-    { mine: "improved his life", c1: "gave him a sense of being close to his son", why: "Say what changed.", topic: "technology helping older people", skillTitle: curriculum.skills.find((s) => s.id === SKILL).title },
+    { mine: "improved his life", c1: "gave him a sense of closeness", why: "Say what changed.", topic: "technology helping older people", skillTitle: curriculum.skills.find((s) => s.id === SKILL).title },
   ]);
 });
 
@@ -106,6 +117,18 @@ test("pairs: a change that holds the quote counts, at most 3, newest first, no d
   );
   const focus = focusView(curriculum, tries, [], [], LESSONS, NOW);
   assert.deepStrictEqual(focus.pairs.map((p) => p.c1), ["C1 4", "C1 3", "C1 2"]);
+});
+
+test("pairs: only short, clean ones (my words at most 6, the C1 words at most 8, no whole clause)", () => {
+  const pair = (from, to) => attempt({ misses: { comment: true }, quote: "his life", revealed: true, c1: { text: "...", changes: [{ from, to, why: "" }] } });
+  const tries = [
+    pair("improved his life", ", which left him with a sense of being close to his son again"), // C1 side is a clause
+    pair("the video calls really improved his life a lot", "gave him back his week"), // my side too long
+    pair("improved his life,", "a sense of closeness."),
+    ...many(2, { misses: { comment: true } }),
+  ];
+  const focus = focusView(curriculum, tries, [], [], LESSONS, NOW);
+  assert.deepStrictEqual(focus.pairs.map((p) => [p.mine, p.c1]), [["improved his life", "a sense of closeness"]]);
 });
 
 test("the grammar line: the Learning pattern with the most errors in real writing (3 or more)", () => {

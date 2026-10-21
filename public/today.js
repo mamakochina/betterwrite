@@ -349,47 +349,29 @@ function canOpen(skill, onScreen) {
 
 // ---- Your focus: my main thinking habit (the server picks it from my last tries; code only) ----
 
-// The card at the top of Today: the habit, how many of my last tries it stopped, my own words next
-// to the C1 words for them (folded on phones, so the task stays near the top), the one-line test,
-// and a grammar mistake that keeps coming back. Not on a practice task. page.focus is null when
-// there is nothing to say yet (fewer than 5 tries).
+// One line at the foot of the journey card ("Your focus: say the exact change, not a general
+// result · 16 of your last 19 tries →"), a button. On a pilot skill (with tabs) it opens the "Your
+// focus" tab (think-first.js); on any other skill it opens the same panel under the skill card.
+// Not on a practice task. page.focus is null when there is nothing to say yet (under 5 tries).
+// Called before thinkFirst.setup(), which shows the tab only when the panel has content.
 function drawFocus() {
-  const card = el("focus");
+  const panel = el("focus-panel");
   const focus = page.focus;
-  card.textContent = "";
-  card.hidden = !focus || Boolean(practiceId);
-  if (card.hidden) return;
-  const title = make("h2");
-  title.append(make("span", "", focus.habit.name));
-  title.id = "focus-title";
-  card.append(
-    make("p", "label", "Your focus"),
-    title,
-    make("p", "focus-count", "It stopped " + focus.stopped + " of your last " + focus.of + " tries. " + focus.habit.plain),
-  );
-  if (focus.pairs.length > 0) {
-    const fold = make("details", "focus-pairs");
-    fold.open = window.matchMedia("(min-width: 561px)").matches;
-    fold.append(make("summary", "", "Your words and the C1 words (" + focus.pairs.length + ")"));
-    const list = make("ul", "focus-list");
-    for (const pair of focus.pairs) {
-      const li = make("li");
-      const mine = make("p", "focus-mine");
-      mine.append(make("span", "", "You wrote"), make("q", "", pair.mine));
-      const c1 = make("p", "focus-c1");
-      c1.append(make("span", "", "C1 says"), make("q", "", pair.c1));
-      li.append(mine, c1, make("p", "focus-where", pair.skillTitle + " · " + pair.topic));
-      list.append(li);
+  panel.hidden = true;
+  panel.textContent = "";
+  if (!focus || practiceId || !page.skill) return;
+  drawFocusCard(panel, focus, { titleId: "focus-title" });
+  const line = focusLineButton(focus, () => {
+    if (thinkFirst.isOn()) {
+      thinkFirst.selectFocus();
+    } else {
+      panel.hidden = !panel.hidden;
+      line.setAttribute("aria-expanded", String(!panel.hidden));
     }
-    fold.append(list);
-    card.append(fold);
-  }
-  const test = make("p", "focus-test");
-  test.append(make("b", "", "The test: "), focus.test);
-  card.append(test);
-  if (focus.grammar) {
-    card.append(make("p", "focus-grammar", "Also: " + focus.grammar.title + ", " + focus.grammar.errors + " times in your writing."));
-  }
+    if (!panel.hidden) showInPanel(panel, "nearest");
+  });
+  line.setAttribute("aria-controls", "focus-panel");
+  el("ladder").append(line);
 }
 
 // ---- The skill ----
@@ -1657,8 +1639,8 @@ async function load() {
     el("page-message").hidden = false;
     return;
   }
-  drawFocus();
   drawLadder();
+  drawFocus();
   window.scrollTo(0, 0);
 
   if (page.kind === "done") {

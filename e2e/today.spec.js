@@ -401,49 +401,62 @@ test("an old server without maxTries still shows a real try line", async ({ page
   await expect(page.locator("body")).not.toContainText("undefined");
 });
 
-test("Your focus: the habit, how often it stopped me, my words next to the C1 words, the test and a grammar line", async ({ page }, testInfo) => {
+// The "Your focus" data as GET /api/today sends it (focus.js).
+const FOCUS = {
+  habit: { kind: "idea", name: "Say the exact change, not a general result", short: "the exact change", plain: "Your idea stays general. At C1 you say exactly what changes, for whom, and why." },
+  stopped: 16,
+  of: 19,
+  pairs: [
+    { mine: "improved his life", c1: "a sense of closeness", why: "", topic: "technology helping older people", skillTitle: "Give an example and say what it proves" },
+    { mine: "buyers learn more", c1: "buyers compare the battery life", why: "", topic: "online reviews", skillTitle: "Show how one thing leads to another" },
+  ],
+  grammar: { pattern: "missing_article", title: "articles (a, an, the)", errors: 21 },
+  test: "If the sentence would fit any topic, it is not C1 yet.",
+};
+
+test("Your focus: one line on the journey card opens the focus under the skill card (a skill without tabs)", async ({ page }, testInfo) => {
   await setUp(page, checkAnswer({ passed: false }));
-  const focus = {
-    habit: { kind: "idea", name: "A general idea instead of the exact change", plain: "Your idea stays general. At C1 you say exactly what changes, for whom, and why." },
-    stopped: 16,
-    of: 19,
-    pairs: [
-      { mine: "improved his life", c1: "gave him a sense of being close to his son again", why: "", topic: "technology helping older people", skillTitle: "Give an example and say what it proves" },
-      { mine: "buyers learn more", c1: "buyers can compare the real battery life before they pay", why: "", topic: "online reviews", skillTitle: "Show how one thing leads to another" },
-    ],
-    grammar: { pattern: "missing_article", title: "articles (a, an, the)", errors: 21 },
-    test: "If the sentence would fit any topic, it is not C1 yet.",
-  };
   await page.route("**/api/today", async (route) => {
     const real = await (await route.fetch()).json();
-    await route.fulfill({ json: { ...real, focus } });
+    await route.fulfill({ json: { ...real, focus: FOCUS } });
   });
   await page.goto("/");
-  const card = page.locator("#focus");
-  await expect(card).toBeVisible();
-  await expect(card.getByRole("heading", { name: "A general idea instead of the exact change" })).toBeVisible();
-  await expect(card).toContainText("It stopped 16 of your last 19 tries.");
-  await expect(card).toContainText("If the sentence would fit any topic, it is not C1 yet.");
-  await expect(card).toContainText("Also: articles (a, an, the), 21 times in your writing.");
-  // The card sits above the journey card.
-  const focusBox = await card.boundingBox();
-  const ladderBox = await page.locator("#ladder").boundingBox();
-  expect(focusBox.y).toBeLessThan(ladderBox.y);
-  // The pairs are folded on a phone (so the task stays near the top) and open on a wider screen.
-  const pairs = card.locator("details.focus-pairs");
-  if (testInfo.project.name === "phone") {
-    await expect(pairs).not.toHaveAttribute("open", "");
-    await pairs.locator("summary").click();
-  }
-  await expect(card.locator(".focus-mine").first()).toContainText("improved his life");
-  await expect(card.locator(".focus-c1").first()).toContainText("gave him a sense of being close to his son again");
-  await page.screenshot({ path: "e2e-output/today-focus-" + testInfo.project.name + ".png", fullPage: false });
+  const line = page.locator("#ladder button.focus-line");
+  if (testInfo.project.name === "phone") await expect(line).toContainText("Focus: the exact change · 16 of 19 tries", { useInnerText: true });
+  else await expect(line).toContainText("Your focus: say the exact change, not a general result · 16 of your last 19 tries", { useInnerText: true });
+  // One line, also on a phone.
+  expect((await line.locator(".focus-line-text").boundingBox()).height).toBeLessThan(26);
+  const panel = page.locator("#focus-panel");
+  await expect(panel).toBeHidden();
+  await expect(page.locator("#tab-focus")).toHaveCount(0); // no tabs on this skill
 
-  // No focus yet (fewer than 5 tries): no card.
+  await line.click();
+  await expect(panel).toBeVisible();
+  await expect(line).toHaveAttribute("aria-expanded", "true");
+  await expect(panel.getByRole("heading", { name: "Say the exact change, not a general result." })).toBeVisible();
+  await expect(panel.locator(".focus-count")).toHaveText("It stopped 16 of your last 19 tries.");
+  await expect(panel.locator(".focus-list li")).toHaveText([
+    "You wrote: improved his life → C1: a sense of closeness",
+    "You wrote: buyers learn more → C1: buyers compare the battery life",
+  ]);
+  await expect(panel.locator(".focus-test")).toHaveText("The test: If the sentence would fit any topic, it is not C1 yet.");
+  await expect(panel.locator(".focus-grammar")).toHaveText("Also: articles (a, an, the), 21 slips in your writing.");
+  // Under the skill card: in the side panel from 1200px, before the writing card under it.
+  const top = (selector) => page.locator(selector).evaluate((n) => Math.round(n.getBoundingClientRect().top + window.scrollY));
+  expect(await top("#focus-panel")).toBeGreaterThan(await top("#skill"));
+  if (testInfo.project.name === "phone") expect(await top("#focus-panel")).toBeLessThan(await top(".write-step"));
+  else expect(await panel.evaluate((n) => n.parentElement.id)).toBe("today-side");
+  await page.screenshot({ path: "e2e-output/today-focus-" + testInfo.project.name + ".png", fullPage: false });
+  await expectNoSideScroll(page);
+
+  await line.click();
+  await expect(panel).toBeHidden();
+
+  // No focus yet (fewer than 5 tries): no line.
   await page.unroute("**/api/today");
   await page.goto("/");
   await expect(page.locator("#ladder")).toBeVisible();
-  await expect(page.locator("#focus")).toBeHidden();
+  await expect(page.locator(".focus-line")).toHaveCount(0);
 });
 
 test("meets C1: an even stronger version, no try line, then next skill or done for today", async ({ page }) => {
@@ -1633,3 +1646,23 @@ for (const scheme of ["light", "dark"]) {
     });
   });
 }
+
+test("Your focus on a skill with tabs: its own tab, which the journey line opens", async ({ page }, testInfo) => {
+  await setUpPilot(page);
+  await page.route("**/api/today", (route) => route.fulfill({ json: { ...pilotTodayPage(), focus: FOCUS } }));
+  await page.goto("/");
+  const tab = page.locator("#tab-focus");
+  await expect(tab).toBeVisible();
+  await expect(tab).toContainText("Your focus");
+  await expect(page.locator("#focus-panel")).toBeHidden();
+  await page.locator("#ladder button.focus-line").click();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#focus-panel")).toBeVisible();
+  await expect(page.locator("#focus-panel")).toHaveAttribute("role", "tabpanel");
+  await expect(page.locator("#think-panel")).toBeHidden();
+  await expect(page.locator("#focus-panel h2")).toHaveText("Say the exact change, not a general result.");
+  await page.screenshot({ path: "e2e-output/today-focus-tab-" + testInfo.project.name + ".png", fullPage: false });
+  // The arrow keys move between the tabs as before.
+  await tab.press("ArrowRight");
+  await expect(page.locator("#tab-skill")).toHaveAttribute("aria-selected", "true");
+});

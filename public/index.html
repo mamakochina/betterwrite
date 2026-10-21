@@ -38,10 +38,6 @@
     <!-- Above the ladder, left-aligned like a breadcrumb. Shown while I practise a passed skill I picked from the ladder. -->
     <p class="practice-back" id="practice-back" hidden><a href="index.html">Back to today's task</a></p>
 
-    <!-- "Your focus": my main thinking habit from my last tries, with a few of my own sentences next to
-         their C1 words (focus.js on the server, code only). Filled by today.js; hidden when there is none. -->
-    <section class="focus-card" id="focus" aria-labelledby="focus-title" hidden></section>
-
     <!-- Where I am on the C1 ladder: one segment per skill, grouped by stage. Filled by today.js. -->
     <div class="progress" id="ladder" hidden></div>
 
@@ -87,6 +83,10 @@
 
       <!-- Think first (pilot skills): short notes before I write. Built by think-first.js. -->
       <section class="think-panel" id="think-panel" hidden></section>
+
+      <!-- "Your focus" (focus-card.js): opened by the focus line on the journey card. In the side panel
+           from 1200px, after the writing under 1200px, so the writing never moves. Hidden until asked for. -->
+      <section class="focus-card focus-panel" id="focus-panel" aria-labelledby="focus-title" tabindex="-1" hidden></section>
 
       <!-- Not a live region: it would read the whole fix list aloud. #announce says the short version. -->
       <section class="feedback" id="verdict" aria-label="Feedback"></section>
@@ -166,6 +166,7 @@
   <script src="word-chips.js"></script>
   <script src="budget-banner.js"></script>
   <script src="wait-bar.js"></script>
+  <script src="focus-card.js"></script>
   <script src="today.js"></script>
 </body>
 </html>
