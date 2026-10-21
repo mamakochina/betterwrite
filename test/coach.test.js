@@ -11,6 +11,7 @@ const {
   FRAMES, DIRECTIONS, RUNG_NAMES, MAX_COACH_CALLS, LAST_RUNG,
 } = require("../coach");
 const { questionProblem } = require("../think-questions");
+const { GuidedFixError } = require("../guided-fix");
 
 const { curriculum } = loadCurriculum();
 const SKILL = curriculum.skills.find((s) => s.id === "c1-example-comment");
@@ -354,6 +355,48 @@ test("real case 6b: the stale point itself, with 'also gave' still there but rig
   assert.strictEqual(s.view().current, -1);
 });
 
+// ---- The live log (21 Oct, 14:28): "I don't know" failed 3 times on 13-15-word questions ----
+
+const LONG_QUESTION = "How does regular contact with his son specifically change your grandfather's daily life or feelings?";
+
+test("real case 7: a model that always writes 14-word questions never stops the ladder: one retry asking for under 10 words, then the check's unused question, then the code question", async () => {
+  const db = require("../db");
+  db.exec("DELETE FROM usage_log");
+  const s = session();
+  const { askModel, calls } = fakeModel({ coach_ask_yourself: [{ hint: LONG_QUESTION }] });
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  assert.strictEqual(calls.length, 2, "one retry");
+  assert.ok(calls[1].user.includes("Write it again in UNDER 10 words."));
+  assert.ok(calls[0].user.includes("At most 10 words, like: 'What does he feel now that he could not before?'"));
+  // The check's second question, not yet asked.
+  assert.strictEqual(s.state().rung, 2);
+  assert.strictEqual(s.state().question, "How does he feel after a call?");
+  const row = db.prepare("SELECT * FROM usage_log WHERE kind = 'quality' AND name = 'coach_fallback'").get();
+  assert.match(row.details, /coach_ask_yourself/);
+
+  // No unused question left: the plain question by the item's move (a comment: so_what).
+  const result = grandfatherResult();
+  result.verdicts[2].questions = ["In plain words, what changed for your grandfather?"];
+  const t = session(result);
+  await t.step(askModel, { key: "c-comment", action: "dont_know" });
+  assert.strictEqual(t.state().question, "What changes for the person in your example: what they do, have or feel?");
+});
+
+test("I don't understand and the direction question never end in an error either", async () => {
+  const s = session();
+  const failing = async () => {
+    throw new GuidedFixError("Could not reach the AI service. Check your internet connection and try again.", 502);
+  };
+  const reply = await s.step(failing, { key: "c-comment", action: "explain" });
+  assert.match(reply.answer, /^Here it is another way: /);
+  const t = session();
+  const { askModel } = fakeModel({ coach_ask_yourself: [{ hint: "What were the years without calls like?" }] });
+  await t.step(askModel, { key: "c-comment", action: "dont_know" });
+  await t.step(askModel, { key: "c-comment", action: "dont_know" });
+  await t.step(failing, { key: "c-comment", action: "direction", direction: "what it proves" });
+  assert.strictEqual(t.state().question, "What does this moment prove about your point?");
+});
+
 test("cutReply keeps whole sentences: at most 2, at most 35 words, without a leading 'Not yet.'", () => {
   assert.strictEqual(cutReply("Not yet. One. Two. Three."), "One. Two.");
   const long = "word ".repeat(33).trim() + ".";
@@ -438,11 +481,19 @@ test("a direction question that breaks the question rule twice falls back to the
   assert.strictEqual(s.state().question, "Why does this happen?");
 });
 
-test("a coach line that gives away a sentence of the writing is refused (asked once more, then an error)", async () => {
+test("a coach line that gives away a sentence of the writing is refused: asked once more, then the verdict stays with a plain code line", async () => {
   const s = session();
   const { askModel, calls } = fakeModel({ coach_answer: [{ answered: "yes", line: "Write: This suggests that technology has not only improved his life but also given him closeness.", frame: "feeling" }] });
-  await assert.rejects(s.step(askModel, { key: "c-comment", action: "answer", answer: "close to his son" }), /could not read your answer/);
+  const reply = await s.step(askModel, { key: "c-comment", action: "answer", answer: "close to his son" });
   assert.strictEqual(calls.length, 2);
+  assert.strictEqual(reply.line, "That is the idea your sentence needs.");
+  assert.strictEqual(s.state().stage, "frame");
+});
+
+test("an answer the model cannot judge at all is still an error the page shows (I can send it again)", async () => {
+  const s = session();
+  const { askModel } = fakeModel({ coach_answer: [{ nonsense: true }] });
+  await assert.rejects(s.step(askModel, { key: "c-comment", action: "answer", answer: "close" }), /could not read your answer/);
   assert.strictEqual(s.state().stage, "ask");
 });
 
@@ -450,7 +501,8 @@ test("a coach line with 4 words in a row from the C1 version is refused", async 
   const s = session();
   s.ctx.c1Text = "It has given him a renewed sense of closeness to his son.";
   const { askModel } = fakeModel({ coach_answer: [{ answered: "yes", line: "Yes: a renewed sense of closeness is it.", frame: "feeling" }] });
-  await assert.rejects(s.step(askModel, { key: "c-comment", action: "answer", answer: "close" }), /could not read/);
+  const reply = await s.step(askModel, { key: "c-comment", action: "answer", answer: "close" });
+  assert.strictEqual(reply.line, "That is the idea your sentence needs.");
 });
 
 test("empty or long answers, a wrong point and an unknown action are refused without a call", async () => {

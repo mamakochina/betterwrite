@@ -132,14 +132,18 @@ function checkRung(rung) {
 // returning a list of problems (the thinking question of an idea item uses it).
 async function askForSafeHint(askModel, { system, user, sentences, rung, purpose, userId = currentUserId(), skillId, extraProblems }) {
   checkRung(rung);
+  let retry = "";
   for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
-    const answer = await askModel({ system, user, schema: HINT_SCHEMA, purpose });
+    const answer = await askModel({ system, user: user + retry, schema: HINT_SCHEMA, purpose });
     const hint = answer && answer.hint;
     const problems = hintProblems(hint, sentences, rung);
     if (problems.length === 0 && extraProblems) problems.push(...extraProblems(hint.trim()));
     if (problems.length === 0) return { rung, hint: hint.trim(), lastRung: rung === LAST_RUNG };
     console.error("Hint rejected (try " + attempt + "):", problems);
     logUsage(userId, "quality", "hint_rejected", { skillId, purpose, rung, attempt, problems, hint });
+    // The one retry says what was wrong; a question that was too long is asked again much shorter.
+    const tooLong = problems.some((p) => /more than \d+ words|too long/.test(p));
+    retry = "\n\nYour last answer was rejected: " + problems.join(" ") + (tooLong ? " Write it again in UNDER 10 words." : " Write it again.");
   }
   throw new GuidedFixError("Could not make a safe hint. Try again.", 502);
 }

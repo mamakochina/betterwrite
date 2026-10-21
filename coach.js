@@ -107,6 +107,29 @@ const DIRECTIONS = {
     { label: "who it changes things for", ask: "Who does it change things for?" },
   ],
 };
+// When the model cannot write a question that follows the rule (or cannot be reached), the coach
+// still asks one: these plain questions by the item's move, built by code. Never an error.
+const FALLBACK_QUESTIONS = {
+  so_what: "What changes for the person in your example: what they do, have or feel?",
+  chain: "What changes after that: what people do, what they have, or how they feel?",
+  picture: "Who exactly was there, where, and what exactly happened?",
+  point: "What do you think about the topic, and who does it change things for?",
+};
+const FALLBACK_QUESTION = "What is the one thing your reader still wants to know here?";
+
+// Runs a model step; when it fails with an AI error (a reply that broke the rules twice, or no answer
+// from the service), logs a quality row and returns the code fallback instead, so the dialogue never
+// stops on an error. Other errors (a wrong request) still go to the page.
+async function orFallback(ctx, purpose, step, fallback) {
+  try {
+    return await step();
+  } catch (error) {
+    if (!(error instanceof GuidedFixError) || error.status < 500) throw error;
+    logUsage(ctx.userId, "quality", "coach_fallback", { skillId: ctx.skill.id, purpose, message: error.message });
+    return fallback();
+  }
+}
+
 // Rung 4, "See the move": which line of the model's thinking (skill.model.thinking) shows the move.
 const MODEL_LINE = { point: 0, picture: 1, so_what: 2, chain: 2 };
 // The verdict line names the parts that are already good, by their move.
@@ -348,10 +371,12 @@ async function judgeAnswer(askModel, ctx, point, state, answer) {
     "Frame kinds allowed for this point: " + kinds.join(", ") + "\n" +
     (others.length > 0 ? "Separate mistakes already on the list: " + others.map((o) => "'" + o.quote + "'").join(", ") + "\n" : "No separate mistakes are on the list.\n") +
     "Your question: " + state.question + "\n<answer>" + answer + "</answer>";
+  let verdictOnly = null; // a usable verdict whose line broke the rules: kept, with a code line
   for (let attempt = 1; attempt <= 2; attempt++) {
     const reply = await asCoach(askModel, "answer")({ system: ANSWER_SYSTEM + "\n\n" + languageRules(ctx.level), user, schema: answerSchema(kinds) }, ctx.userId);
     const ok = reply && ["yes", "unclear", "no"].includes(reply.answered);
     const problem = ok ? lineProblem(reply.line, ctx.writing, ctx.c1Text) : "unusable answer";
+    if (ok && problem) verdictOnly = { ...reply, line: CODE_LINES[reply.answered] };
     if (!problem) {
       const frame = kinds.includes(reply.frame) ? reply.frame : kinds[0];
       if (reply.answered === "yes" && reply.frame !== frame) {
@@ -362,8 +387,22 @@ async function judgeAnswer(askModel, ctx, point, state, answer) {
     }
     logUsage(ctx.userId, "quality", "coach_rejected", { skillId: ctx.skill.id, purpose: "coach_answer", attempt, problem, reply });
   }
+  if (verdictOnly) {
+    // The verdict stands; only its line was unsafe, so code says it plainly (never an error here).
+    logUsage(ctx.userId, "quality", "coach_fallback", { skillId: ctx.skill.id, purpose: "coach_answer", answered: verdictOnly.answered });
+    const frame = kinds.includes(verdictOnly.frame) ? verdictOnly.frame : kinds[0];
+    const anchor = verdictOnly.answered === "yes" ? frameAnchor(sentence, point, frame, verdictOnly, others) : null;
+    return { answered: verdictOnly.answered, line: verdictOnly.line, frame, anchor };
+  }
   throw new GuidedFixError("The coach could not read your answer just now. Try again.", 502);
 }
+
+// The coach's line when the model's own line broke the rules twice (the verdict is kept).
+const CODE_LINES = {
+  yes: "That is the idea your sentence needs.",
+  unclear: "That goes the right way, but it is still too general.",
+  no: "That is not the missing thought yet.",
+};
 
 // One narrower question in the direction I picked (rung 3). Falls back to the plain question of the
 // code table when the model's question breaks the rule twice.
@@ -393,8 +432,13 @@ async function askYourself(askModel, ctx, point, state) {
     skillTitle: ctx.skill.title, point: point.itemText, evidence: point.quote, reason: point.line, writing: ctx.writing, topic: ctx.topic,
     idea: true, questions: state.asked, level: ctx.level, userId: ctx.userId, skillId: ctx.skill.id,
   };
-  const answer = await getTaskHint(asCoach(askModel, "ask_yourself"), item, 1);
-  return answer.hint;
+  return orFallback(
+    ctx,
+    "coach_ask_yourself",
+    async () => (await getTaskHint(asCoach(askModel, "ask_yourself"), item, 1)).hint,
+    // First a question the check wrote and I have not had yet, then the plain question by the move.
+    () => state.pool.find((q) => !state.asked.includes(q)) || FALLBACK_QUESTIONS[point.move] || FALLBACK_QUESTION,
+  );
 }
 
 // Rung 4, "See the move": the same step in the model text on its other topic, from the skill's own
@@ -535,7 +579,7 @@ async function runCoach(askModel, ctx, body) {
     const direction = (DIRECTIONS[point.move] || DIRECTIONS.so_what).find((d) => d.label === body.direction);
     if (!idea || state.rung !== 3 || !direction || !labels.includes(direction.label)) throw new GuidedFixError("Pick one of the choices.", 400);
     store.calls++;
-    state.question = await directionQuestion(askModel, ctx, point, state, direction);
+    state.question = await orFallback(ctx, "coach_direction", () => directionQuestion(askModel, ctx, point, state, direction), () => direction.ask);
     state.asked.push(state.question);
     state.direction = direction.label;
     state.directions = null;
@@ -546,7 +590,12 @@ async function runCoach(askModel, ctx, body) {
     store.calls++;
     const sentence = findSentence(ctx.writing, point.quote) || point.quote || ctx.writing;
     const issue = { pattern: point.pattern, quote: point.quote, sentence, explanation: point.line + (point.itemText && point.itemText !== point.line ? " " + point.itemText : ""), level: ctx.level };
-    const answer = await askCoach(asCoach(askModel, "explain"), { issue, question: EXPLAIN_QUESTION, earlier: state.explained }, ctx.userId);
+    const answer = await orFallback(
+      ctx,
+      "coach_explain",
+      () => askCoach(asCoach(askModel, "explain"), { issue, question: EXPLAIN_QUESTION, earlier: state.explained }, ctx.userId),
+      () => ({ answer: "Here it is another way: " + point.line + " The example on the skill card makes the same step on another topic: look at it, then try your own." }),
+    );
     state.explained.push({ question: EXPLAIN_QUESTION, answer: answer.answer });
     reply = { answer: answer.answer };
   } else {

@@ -145,7 +145,7 @@ async function ask(createMessage, request, { userId, purpose, skillId }) {
 // notes = my Think first notes (pilot skills). level = my target level; when not given, it comes
 // from my profile (reader-level.js).
 // Returns { result, passed, wordNote, costUsd, cacheReadTokens, ms, outputTokens }:
-// - result: the checked answer (verdicts, on_topic, other_issues, word_upgrade, summary), plus
+// - result: the checked answer (verdicts, on_topic, other_issues, summary; the word upgrade comes with the records), plus
 //   small_things (found by code in small-things.js). No C1 version and no records yet.
 // - passed: decided by code (isTaskPass): every checklist item, accuracy and on topic are
 //   "met", and no small thing blocks

@@ -123,15 +123,18 @@ test("the records' user message lists the word bank phrases found in my writing,
   assert.ok(!buildTaskUserMessage("Write ONE sentence.", text).includes("bank_phrases"));
 });
 
-test("the fast schema asks for at most one word upgrade; the records schema for mistakes, correct uses and phrase uses", () => {
+test("the word upgrade comes with the records (background), not with the fast check; the fast check keeps met reasons and the summary short", () => {
   const schema = buildTaskSchema(skill);
-  assert.ok(schema.required.includes("word_upgrade"));
-  assert.deepStrictEqual(schema.properties.word_upgrade.items.required, ["from", "to", "meaning"]);
+  assert.ok(!("word_upgrade" in schema.properties));
   const system = buildTaskSystemPrompt(curriculum, skill, stage);
-  assert.ok(system.includes("word_upgrade: at most ONE"));
-  assert.ok(system.includes("Outside word_upgrade, NEVER write the corrected version"));
+  assert.ok(!system.includes("word_upgrade"));
+  assert.ok(system.includes("NEVER write the corrected version"));
+  assert.ok(system.includes('for "met", ONE short clause of at most 12 words'));
+  assert.ok(system.includes("summary: ONE short sentence of at most 15 words"));
   const records = prompts.buildRecordsSchema();
-  assert.deepStrictEqual(records.required, ["mistakes", "correct_uses", "phrase_uses"]);
+  assert.deepStrictEqual(records.required, ["mistakes", "correct_uses", "phrase_uses", "word_upgrade"]);
+  assert.deepStrictEqual(records.properties.word_upgrade.items.required, ["from", "to", "meaning"]);
+  assert.ok(prompts.buildRecordsSystemPrompt().includes("word_upgrade: at most ONE"));
   assert.deepStrictEqual(records.properties.phrase_uses.items.properties.use.enum, ["correct", "wrong", "not_used"]);
   assert.deepStrictEqual(records.properties.mistakes.items.required, ["pattern", "sentence", "words", "fix"]);
   assert.ok(prompts.buildRecordsSystemPrompt().includes("Nothing you write is shown as feedback"));
@@ -144,7 +147,7 @@ test("the schema only allows this skill's checklist ids and accuracy", () => {
 
 test("the fast schema asks only for what the page shows at once: no advice, no C1 version, no records", () => {
   const schema = buildTaskSchema(skill);
-  assert.deepStrictEqual(schema.required, ["verdicts", "on_topic", "other_issues", "word_upgrade", "summary"]);
+  assert.deepStrictEqual(schema.required, ["verdicts", "on_topic", "other_issues", "summary"]);
   assert.deepStrictEqual(schema.properties.verdicts.items.required, ["id", "verdict", "evidence", "reason", "fault", "questions"]);
   assert.deepStrictEqual(schema.properties.other_issues.items.required, ["pattern", "title", "quote", "explanation"]);
   // The C1 version has its own call and schema.
@@ -323,7 +326,7 @@ test("records: only real sentences with allowed tags are kept; the rest of the r
   // Missing lists become empty lists.
   const empty = {};
   assert.deepStrictEqual(tidyRecords(empty, text), []);
-  assert.deepStrictEqual(empty, { mistakes: [], correct_uses: [], phrase_uses: [] });
+  assert.deepStrictEqual(empty, { mistakes: [], correct_uses: [], phrase_uses: [], word_upgrade: [] });
 });
 
 test("an answer that is not an object is rejected", () => {
@@ -453,15 +456,14 @@ test("records: phrase uses are kept only for phrases code sent, once each, with 
   assert.strictEqual(notes.length, 3);
 });
 
-test("tidy: the word upgrade is kept when its word is in my writing, one at most", () => {
+test("records: the word upgrade is kept when its word is in my writing, one at most", () => {
   const upgrade = { from: "large", to: "sprawling", meaning: "spread out over a wide area" };
-  const answer = goodAnswer();
-  answer.word_upgrade = [upgrade, { from: "make", to: "render", meaning: "cause to become" }];
-  tidyTaskCheck(answer, text);
-  assert.deepStrictEqual(answer.word_upgrade, [upgrade]);
+  const records = { word_upgrade: [upgrade, { from: "make", to: "render", meaning: "cause to become" }] };
+  tidyRecords(records, text);
+  assert.deepStrictEqual(records.word_upgrade, [upgrade]);
 });
 
-test("tidy: a broken word upgrade is dropped, the rest of the check is kept", () => {
+test("records: a broken word upgrade is dropped, the rest of the records are kept", () => {
   const broken = [
     { from: "huge", to: "vast", meaning: "very big" }, // not in my writing
     { from: "large", to: "a city of a really very great size", meaning: "big" }, // a whole phrase, not a word
@@ -469,12 +471,10 @@ test("tidy: a broken word upgrade is dropped, the rest of the check is kept", ()
     { from: "large", to: "Large", meaning: "big" }, // no change
   ];
   for (const upgrade of broken) {
-    const answer = goodAnswer();
-    answer.word_upgrade = [upgrade];
-    const notes = tidyTaskCheck(answer, text);
-    assert.deepStrictEqual(answer.word_upgrade, [], JSON.stringify(upgrade));
+    const records = { mistakes: [], correct_uses: [], phrase_uses: [], word_upgrade: [upgrade] };
+    const notes = tidyRecords(records, text);
+    assert.deepStrictEqual(records.word_upgrade, [], JSON.stringify(upgrade));
     assert.strictEqual(notes.length, 1);
-    assert.strictEqual(answer.verdicts.length, 4);
   }
 });
 
@@ -491,11 +491,11 @@ test("tidy: the right words of an other issue are kept when short, and lost when
   assert.strictEqual(notes.length, 2);
 });
 
-test("tidy: an answer without a word upgrade gets an empty list", () => {
+test("tidy: the fast check has no word upgrade any more (the records call writes it)", () => {
   const answer = goodAnswer();
   delete answer.word_upgrade;
   assert.deepStrictEqual(tidyTaskCheck(answer, text), []);
-  assert.deepStrictEqual(answer.word_upgrade, []);
+  assert.ok(!("word_upgrade" in answer));
 });
 
 // ---- Thinking questions ("Ask yourself") on idea items ----

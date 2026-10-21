@@ -66,7 +66,7 @@ ${questionRule({ thing: "item", goal: 'if the learner writes their answers into 
   - id: the item's id.
   - verdict: "met" only if the writing clearly does what the item describes at C1, otherwise "not_yet". When in doubt, "not_yet": a C1 pass must be earned.
   - evidence: an exact quote from the writing, the smallest span that shows the point. For "met", the words that meet the item. For "not_yet", the words that fall short; if something is missing, the part of the sentence where it belongs.
-  - reason: ONE sentence of at most 20 words. For "met", what the quoted words do that meets the item. For "not_yet", the exact problem in the quoted words.
+  - reason: for "met", ONE short clause of at most 12 words: what the quoted words do that meets the item. For "not_yet", ONE sentence of at most 20 words: the exact problem in the quoted words.
   - fault: for a "not_yet" IDEA item whose <skill> line names thinking faults, the ONE fault that fits best (the id from "Thinking faults" for that item). For every other item: an empty string.
   - questions: ONLY for the FIRST "not_yet" IDEA item in checklist order: 2 or 3 questions by "The question rule". For every other item (met items, language items, later idea items): an empty list.
 - on_topic: does the writing clearly address the topic in the task?
@@ -78,18 +78,14 @@ ${questionRule({ thing: "item", goal: 'if the learner writes their answers into 
   - quote: the exact quote: just the words with the problem (for a spelling slip, the misspelled word; for a wrong word pairing, the pairing).
   - explanation: ONE sentence of at most 20 words: what exactly is wrong with the quoted words, naming them, and the rule (like "'bussiness' has one 's' too many in the middle." or "In English we 'face' a dilemma; we do not 'fall into' one.").
   Leave the list empty when there is nothing important. Do NOT report a missing capital letter at the start, spacing, or a missing full stop at the end: code checks those.
-- word_upgrade: at most ONE plain or general word in the writing (like "good", "big", "a lot of", "thing", "get") that a C1 writer would replace with a more precise word. Only when it really helps; leave the list empty otherwise. Do not pick words that a "not_yet" verdict or an other issue is already about.
-  - from: an exact quote of the plain word (1 to 3 words).
-  - to: the C1 word or phrase that could replace it (1 to 4 words, never a whole sentence).
-  - meaning: what the C1 word means, at most 10 words, by the rules in <language>.
-- summary: ONE sentence of at most 25 words. If every verdict is "met", say what exactly makes this writing meet C1 for this skill, quoting the key words. Otherwise, name the single most important change for this skill and the words it is about. Do not copy a reason.
+- summary: ONE short sentence of at most 15 words. If every verdict is "met", say what exactly makes this writing meet C1 for this skill, quoting the key words. Otherwise, name the single most important change for this skill and the words it is about. Do not copy a reason.
 
 Mistake tags for other_issues (use only these ids). ${TAG_RULES}
 ${patternList}
 
 # Hard rules
 1. Quotes must be copied from the writing exactly, character for character. Never change, shorten or fix them. "evidence" and "quote" are the smallest span that shows the point.
-2. Outside word_upgrade, NEVER write the corrected version of the learner's words, not even one fixed word in their place. Name the rule and what is missing; the learner writes it.
+2. NEVER write the corrected version of the learner's words, not even one fixed word in their place. Name the rule and what is missing; the learner writes it.
 3. Judge only what each item describes. Do not fail a checklist item because of a problem that belongs to another item, to the accuracy line or to on_topic.
 4. Do not judge the length. Code checks the word count.
 5. Do not flag natural English. Choices a fluent writer could make are not mistakes. Do not invent mistakes to fill the lists.
@@ -107,6 +103,10 @@ The task is inside <task> tags and the learner's writing is inside <writing> tag
   - phrase: the phrase exactly as it is listed.
   - use: "correct" if the learner used it naturally, with the right meaning and grammar; "wrong" if they used it but with the wrong meaning, form or grammar; "not_used" if the words only appear by chance and are not this phrase.
   Leave the list empty when there are no bank phrases.
+- word_upgrade: at most ONE plain or general word in the writing (like "good", "big", "a lot of", "thing", "get") that a C1 writer would replace with a more precise word. Only when it really helps; leave the list empty otherwise. Never a word that is already a mistake in your list.
+  - from: an exact quote of the plain word (1 to 3 words).
+  - to: the C1 word or phrase that could replace it (1 to 4 words, never a whole sentence).
+  - meaning: what the C1 word means, at most 10 everyday words.
 
 Mistake tags (use only these ids). ${TAG_RULES}
 ${patternList}
@@ -227,10 +227,9 @@ function buildTaskSchema(skill) {
         additionalProperties: false,
       },
       other_issues: listOf(["pattern", "title", "quote", "explanation"], { pattern: PATTERN_IDS }),
-      word_upgrade: listOf(["from", "to", "meaning"]),
       summary: { type: "string" },
     },
-    required: ["verdicts", "on_topic", "other_issues", "word_upgrade", "summary"],
+    required: ["verdicts", "on_topic", "other_issues", "summary"],
     additionalProperties: false,
   };
 }
@@ -247,8 +246,9 @@ function buildRecordsSchema() {
       mistakes: listOf(["pattern", "sentence", "words", "fix"], { pattern: PATTERN_IDS }),
       correct_uses: listOf(["pattern", "sentence"], { pattern: CORRECT_USE_IDS }),
       phrase_uses: listOf(["phrase", "use"], { use: PHRASE_USES }),
+      word_upgrade: listOf(["from", "to", "meaning"]),
     },
-    required: ["mistakes", "correct_uses", "phrase_uses"],
+    required: ["mistakes", "correct_uses", "phrase_uses", "word_upgrade"],
     additionalProperties: false,
   };
 }

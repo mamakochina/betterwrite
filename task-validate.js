@@ -109,6 +109,8 @@ function tidyRecords(result, text, bankPhrases = []) {
   result.mistakes = keepSentences(result.mistakes, "mistakes", PATTERN_IDS, writing, notes);
   result.correct_uses = keepSentences(result.correct_uses, "correct_uses", CORRECT_USE_IDS, writing, notes);
   result.phrase_uses = tidyPhraseUses(result.phrase_uses, bankPhrases, notes);
+  // The word upgrade comes with the records (background), not with the fast check.
+  result.word_upgrade = tidyWordUpgrade(result.word_upgrade, text, notes);
   return notes;
 }
 
@@ -208,7 +210,6 @@ function tidyTaskCheck(result, text, level, skill) {
   tidyQuestions(result, text, skill, notes);
   tidyFaults(result, skill, notes);
   plainTexts(result, text, notes, level);
-  result.word_upgrade = tidyWordUpgrade(result.word_upgrade, text, notes);
   return notes;
 }
 
