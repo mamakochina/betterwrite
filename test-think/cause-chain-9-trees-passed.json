@@ -1,0 +1,12 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "a city planting more trees",
+  "notes": [
+    "the city plants more trees, which give shade",
+    "pedestrian areas get cooler",
+    "less strain on people working outside",
+    ""
+  ],
+  "expect": "ready",
+  "why": "The steps of my passed writing of 20 Oct."
+}

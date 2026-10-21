@@ -1,0 +1,16 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "learning from failure",
+  "notes": [
+    "Learning from failure is the best way to learn perseverance",
+    "NBA players watch their lost games",
+    "because it teaches them what went wrong",
+    "thats why failures are important"
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2,
+    3
+  ],
+  "why": "My real plan of 20 Oct: the example is too general, and seeing what went wrong is about learning, not perseverance (the task check failed that comment in my writing)."
+}

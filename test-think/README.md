@@ -1,0 +1,22 @@
+# Test plans for Think first
+
+Each `.json` file here is one plan in the Think first notes of a pilot skill, for checking the think check prompt (`think-check.js`):
+
+```json
+{
+  "skill": "c1-cause-chain",
+  "topic": "online reviews",
+  "notes": ["online reviews as a good metrics", "buyers learn more about the product in real life", "buyers buy the product", ""],
+  "expect": "not_ready",
+  "flag": [3],
+  "why": "What makes this plan ready or not, for the person reading the results."
+}
+```
+
+`notes` has one string per row of the skill's `think` field in `curriculum/C1.json` (`""` for an empty row). `expect` is `"ready"` or `"not_ready"`.
+
+"Ready" must mean that the plan would pass the skill's idea points at C1. So the plans come from real use: a plan whose writing the task check failed must be `"not_ready"`, and the steps of writing that passed (and the skill card's own model and examples) must be `"ready"`.
+
+`flag` (optional) lists the notes (1 = the first row) that must each be marked: a fault under the note, or the note marked unclear. A result line shows every mark with its questions, so you can read whether they lead to the missing step.
+
+Run them with `CONFIRM_REAL_API=yes npm run test-think` (in PowerShell: `$env:CONFIRM_REAL_API="yes"; npm run test-think`). To run only some, name them: `npm run test-think -- cause-chain-1 example-comment`. Results are saved in `test-results/think_<date-time>/`, and `summary.txt` has one line per plan with OK or MISMATCH. A run of all 18 costs about $0.35 (the mid model). Re-run after every change to the think check prompt, the faults in `reasoning.js` or a skill's checklist or `think` rows.

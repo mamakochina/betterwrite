@@ -1,0 +1,15 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "people sleeping less",
+  "notes": [
+    "people sleep less",
+    "tired brain, more mistakes at work",
+    "companies cut jobs",
+    ""
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3
+  ],
+  "why": "The jump from REASONING-PLAN.md: nothing about what the mistakes cost the company."
+}

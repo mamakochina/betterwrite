@@ -565,7 +565,7 @@
           { "id": "point", "label": "Your point", "ask": "What do you want to say?", "example": "Cooking at home teaches patience." },
           { "id": "example", "label": "Your example", "ask": "One case a reader can picture: who, where, what happened?", "example": "My aunt burnt her first three loaves, then got the fourth right." },
           { "id": "shows", "label": "Why it proves it", "ask": "Why does this case prove your point?", "example": "She had to slow down and watch the oven." },
-          { "id": "link", "label": "Back to your point", "ask": "Join it back to your point in a few words.", "example": "So good cooking needs patience.", "backToPoint": true }
+          { "id": "link", "label": "Back to your point", "ask": "Join it back to your point in a few words.", "example": "So cooking at home taught her patience.", "backToPoint": true }
         ]
       },
       "task": "Write 2-3 sentences about {topic}: make a point, give a specific example, then comment on it.",

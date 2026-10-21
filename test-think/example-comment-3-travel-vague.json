@@ -1,0 +1,15 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "what travel teaches us",
+  "notes": [
+    "Traveling not only teaches us about the world, but also about cultures around us.",
+    "When somebody visits china, they can learn about respect and food.",
+    "This helps with open more open minded about other cultures.",
+    "As a result traveling helps us broden our horizons"
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2
+  ],
+  "why": "My real plan of 20 Oct: 'somebody visits China' cannot be pictured."
+}

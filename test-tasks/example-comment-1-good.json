@@ -2,6 +2,6 @@
   "skill": "c1-example-comment",
   "topic": "technology helping older people",
   "expect": "pass",
-  "why": "A clear point, an example a reader can picture (a care home in Leeds, a video call every Sunday), and a comment that says what it proves and why, with 'because'.",
-  "text": "Technology can give older people back a sense of independence that illness or distance had taken away. At a care home in Leeds, for example, residents now video-call their grandchildren every Sunday on a tablet that a volunteer set up for them. This shows how a simple device can end loneliness, because a regular face on the screen replaces weeks of silence with something to look forward to."
+  "why": "A clear point, an example a reader can picture (a care home in Leeds, a video call every Sunday), and a comment that says what it proves for THAT point and why, with 'because'. (Until 2026-10-21 the point was about independence while the comment proved loneliness ends; the check rightly called that 'not tied to your point', so the point now names loneliness.)",
+  "text": "Technology can ease the loneliness that illness or distance brings to many older people. At a care home in Leeds, for example, residents now video-call their grandchildren every Sunday on a tablet that a volunteer set up for them. This shows how a simple device can end that loneliness, because a regular face on the screen replaces weeks of silence with something to look forward to."
 }

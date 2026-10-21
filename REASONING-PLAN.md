@@ -76,7 +76,7 @@ outside the app.
 |---|---|---|---|
 | 1 | **Point** | Say something a person could disagree with | "Could someone say: no, that is wrong?" |
 | 2 | **Because** | Give the reason | "Does it answer *why?*" |
-| 3 | **Chain** | One step leads to the next | **Gap test:** "Could someone ask *how exactly?* between two steps?" **Repeat test:** "Is each step a NEW result?" **Direction test:** "Does A really make B more likely?" |
+| 3 | **Chain** | One step leads to the next | **Gap test:** "Could someone ask *how exactly?* between two steps?" **Repeat test:** "Is each step a NEW result?" **Direction test:** "Does A really make B more likely, or would B happen anyway?" |
 | 4 | **Picture it** | A specific example | "Could you film it? Who, where, when, what exactly?" |
 | 5 | **So what** | Say what the example or fact proves, and how | "Does it tell the reader something your point did not already say?" |
 | 6 | **Other side** | The best point of the other side, said fairly, then answered with a reason | "Would they agree you said it fairly? Did you answer with a reason, not just *no*?" |
@@ -176,7 +176,7 @@ Then:   companies cut jobs
 ## 6. After writing: a reasoning ledger
 
 - Every "not yet" idea point also gets a **fault** tag from a short list: `jump`, `repeat`,
-  `wrong_direction`, `vague_example`, `restates_point`, `no_reason`, `unanswered`, `no_limit`,
+  `wrong_direction`, `vague_example`, `restates_point`, `off_point` (added 21 Oct: the comment is true but does not prove the point), `no_reason`, `unanswered`, `no_limit`,
   `no_comparison`, `topic_only`. It comes from the same call, at no extra cost.
 - Code saves them (new table `reasoning_events`, with `user_id`) and counts them per move. The AI
   tags; code counts and decides (golden rule 1).

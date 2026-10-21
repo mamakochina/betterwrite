@@ -1,0 +1,15 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "a city planting more trees",
+  "notes": [
+    "planting more trees helps the environment",
+    "streets are cooler",
+    "the urban environment is better",
+    ""
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3
+  ],
+  "why": "From my writing of 20 Oct (chain and logical not yet): the start and the end are too general to be steps."
+}

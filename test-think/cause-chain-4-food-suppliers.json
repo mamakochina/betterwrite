@@ -1,0 +1,12 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "rising food prices",
+  "notes": [
+    "households cut back on groceries",
+    "suppliers open fewer shops",
+    "rural areas are hit hardest",
+    ""
+  ],
+  "expect": "not_ready",
+  "why": "From my writing of 20 Oct (logical not yet three times): how a smaller grocery bill makes suppliers open fewer shops, and why rural areas suffer most, is skipped."
+}

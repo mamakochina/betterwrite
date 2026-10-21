@@ -1,4 +1,4 @@
-// The nine thinking moves and the ten thinking faults (see REASONING-PLAN.md, sections 3 and 6).
+// The nine thinking moves and the eleven thinking faults (see REASONING-PLAN.md, sections 3 and 6).
 // A move is one thing a good writer does with an idea; a fault is how a "not yet" idea goes wrong.
 // Pure data and small helpers. The wording is plain B1 English because the learner reads it.
 
@@ -11,7 +11,7 @@ const MOVES = [
     tests: [
       { name: "Gap test", ask: "Could someone ask how exactly? between two steps?" },
       { name: "Repeat test", ask: "Is each step a new result?" },
-      { name: "Direction test", ask: "Does A really make B more likely?" },
+      { name: "Direction test", ask: "Does A really make B more likely, or would B happen anyway?" },
     ],
   },
   { id: "picture", name: "Picture it", tests: [{ name: "Film test", ask: "Could you film it? Who, where, when, what exactly?" }] },
@@ -37,6 +37,7 @@ const FAULTS = [
   { id: "wrong_direction", name: "Wrong direction", move: "chain", plain: "The note before does not lead to this one, or it leads to the opposite." },
   { id: "vague_example", name: "Too general", move: "picture", plain: "A reader cannot picture this yet: say who, where and what exactly happened." },
   { id: "restates_point", name: "Repeats your point", move: "so_what", plain: "This only says your point again. Say what your example shows, and why." },
+  { id: "off_point", name: "Not tied to your point", move: "so_what", plain: "This does not yet show how your example proves your point. Say which part it proves, and why." },
   { id: "no_reason", name: "No reason", move: "because", plain: "This does not say why your point is true." },
   { id: "unanswered", name: "Not answered", move: "other_side", plain: "You name the other side but never answer it." },
   { id: "no_limit", name: "No limit", move: "limit", plain: "This does not say when your idea stops being true." },

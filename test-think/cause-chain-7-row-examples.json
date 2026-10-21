@@ -1,0 +1,12 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "a town library closing",
+  "notes": [
+    "The town library closes.",
+    "Children have no quiet place to study.",
+    "Their school marks fall.",
+    "Fewer of them go to university."
+  ],
+  "expect": "ready",
+  "why": "The examples in the Think first boxes: they must be ready."
+}

@@ -1,0 +1,15 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "what travel teaches us",
+  "notes": [
+    "Travel teaches respect for other cultures",
+    "On her first trip to Japan, my sister saw people bow and take off their shoes at home",
+    "this shows travel teaches respect",
+    "so travel teaches respect"
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3
+  ],
+  "why": "A good example, but the comment only says the point again, with no why."
+}

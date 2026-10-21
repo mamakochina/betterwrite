@@ -1,0 +1,15 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "learning from failure",
+  "notes": [
+    "Learning from failure builds perseverance",
+    "a high-school player who missed the last shot of a final rewatches the video that night",
+    "because he sees exactly what went wrong",
+    "so failure builds perseverance"
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3
+  ],
+  "why": "A clear example, but the comment explains learning, not perseverance (keeping going)."
+}

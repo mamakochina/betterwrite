@@ -49,6 +49,19 @@ test("the prompt lists only the faults of the skill's moves and keeps the notes 
   assert.strictEqual(ask.calls[0].purpose, "think_check");
 });
 
+test("the prompt judges the notes on the skill's idea points, the same words the task check uses", () => {
+  const system = thinkSystem(CHAIN, level);
+  for (const item of CHAIN.checklist.filter((i) => i.kind === "idea")) assert.ok(system.includes("- " + item.name + ": " + item.text), item.id);
+  const language = CHAIN.checklist.find((i) => i.kind === "language");
+  assert.ok(!system.includes(language.text), "a language point is not part of the bar for notes");
+  assert.ok(system.includes("Your check must agree with that examiner"));
+  assert.ok(!system.includes("Do not demand a perfect chain"), "the old leniency is gone");
+  assert.ok(system.includes("would the second happen just the same without the first?"));
+  assert.ok(system.includes("not a label or an opinion"));
+  const example = thinkSystem(EXAMPLE, level);
+  assert.ok(example.includes("- Say what it proves, and why: "));
+});
+
 test("all arrows clear: ready", async () => {
   const ask = fakeModel({ rows: okRows(3), arrows: [clear(1), clear(2)] });
   const result = await checkThinking({ skill: CHAIN, topic: "t", notes: NOTES, level }, ask, 1);
@@ -89,6 +102,14 @@ test("an unclear row stops ready, with a plain reason", () => {
   assert.ok(out.rows[1].reason.length > 0);
 });
 
+test("toFix counts notes: an arrow fault and an unclear row on the same note are one note to fix", () => {
+  const filled = filledNotes(CHAIN, NOTES);
+  const answer = { rows: [{ n: 1, verdict: "ok", reason: "" }, { n: 2, verdict: "ok", reason: "" }, { n: 3, verdict: "unclear", reason: "Too general." }], arrows: [clear(1), { from: 2, to: 3, status: "jump", questions: [] }] };
+  const out = checkThinkAnswer(answer, CHAIN, filled, level);
+  assert.strictEqual(out.toFix, 1);
+  assert.strictEqual(out.ready, false);
+});
+
 test("two steps are not enough for the cause chain: it needs the three required rows", () => {
   const filled = filledNotes(CHAIN, ["people sleep less", "more mistakes", "", ""]);
   const out = checkThinkAnswer({ rows: okRows(2), arrows: [clear(1)] }, CHAIN, filled, level);
@@ -120,11 +141,21 @@ test("a skill without Think first is refused", async () => {
 
 test("the example skill judges its own faults", async () => {
   const system = thinkSystem(EXAMPLE, level);
-  assert.ok(system.includes("vague_example:") && system.includes("restates_point:") && !system.includes("jump:"));
+  assert.ok(system.includes("vague_example:") && system.includes("restates_point:") && system.includes("off_point:") && !system.includes("jump:"));
+  assert.ok(thinkSchema(EXAMPLE).properties.arrows.items.properties.status.enum.includes("off_point"));
   const notes = ["libraries do more than lend books", "a library runs a coding club", "it helps people other services miss", "so a library fills gaps"];
   const ask = fakeModel({ rows: okRows(4), arrows: [clear(1), clear(2), clear(3)] });
   const result = await checkThinking({ skill: EXAMPLE, topic: "t", notes, level }, ask, 1);
   assert.strictEqual(result.ready, true);
+});
+
+test("a comment that does not prove the point is 'off_point': not ready", () => {
+  const filled = filledNotes(EXAMPLE, ["failure builds perseverance", "a player rewatches his lost final", "because he sees what went wrong", "so failure builds perseverance"]);
+  const answer = { rows: okRows(4), arrows: [clear(1), { from: 2, to: 3, status: "off_point", questions: ["What does he keep doing after that?"] }, clear(3)] };
+  const out = checkThinkAnswer(answer, EXAMPLE, filled, level);
+  assert.strictEqual(out.arrows[1].status, "off_point");
+  assert.deepStrictEqual(out.arrows[1].questions, ["What does he keep doing after that?"]);
+  assert.strictEqual(out.ready, false);
 });
 
 test("the back-to-point note may say the point again: never 'repeats your point'; drifting is a row problem", () => {

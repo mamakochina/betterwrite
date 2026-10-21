@@ -1,0 +1,12 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "public libraries",
+  "notes": [
+    "libraries now do more than lend books",
+    "a small-town library runs a Saturday coding club and helps older residents with online forms",
+    "it fills gaps other services miss, because anyone can walk in and ask for help",
+    "so a library fills gaps, not just shelves"
+  ],
+  "expect": "ready",
+  "why": "The skill card model thinking: it must be ready."
+}

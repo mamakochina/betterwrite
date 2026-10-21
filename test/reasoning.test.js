@@ -22,8 +22,8 @@ test("the chain move has the Gap, Repeat and Direction tests", () => {
   assert.deepStrictEqual(moveById("chain").tests.map((t) => t.name), ["Gap test", "Repeat test", "Direction test"]);
 });
 
-test("there are 10 faults and each belongs to a real move", () => {
-  assert.deepStrictEqual(FAULTS.map((f) => f.id), ["jump", "repeat", "wrong_direction", "vague_example", "restates_point", "no_reason", "unanswered", "no_limit", "no_comparison", "topic_only"]);
+test("there are 11 faults and each belongs to a real move", () => {
+  assert.deepStrictEqual(FAULTS.map((f) => f.id), ["jump", "repeat", "wrong_direction", "vague_example", "restates_point", "off_point", "no_reason", "unanswered", "no_limit", "no_comparison", "topic_only"]);
   for (const fault of FAULTS) {
     assert.ok(fault.name.length > 0, fault.id);
     assert.ok(isMove(fault.move), `${fault.id} belongs to ${fault.move}`);
@@ -63,7 +63,7 @@ test("skillMoves lists the moves of a skill once, in checklist order", () => {
 
 test("skillFaults gives only the faults of the skill's moves", () => {
   assert.deepStrictEqual(skillFaults(skillOf("c1-cause-chain")).map((f) => f.id), ["jump", "repeat", "wrong_direction"]);
-  assert.deepStrictEqual(skillFaults(skillOf("c1-example-comment")).map((f) => f.id), ["vague_example", "restates_point", "topic_only"]);
+  assert.deepStrictEqual(skillFaults(skillOf("c1-example-comment")).map((f) => f.id), ["vague_example", "restates_point", "off_point", "topic_only"]);
 });
 
 test("linking words follow the arrow: the chain's lists in turn, the example skill's by move", () => {

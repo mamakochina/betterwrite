@@ -1,0 +1,12 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "cooking at home",
+  "notes": [
+    "Cooking at home teaches patience.",
+    "My aunt burnt her first three loaves, then got the fourth right.",
+    "She had to slow down and watch the oven.",
+    "So cooking at home taught her patience."
+  ],
+  "expect": "ready",
+  "why": "The examples in the Think first boxes: they must be ready."
+}
