@@ -2517,7 +2517,7 @@ section.your-words .btns { margin: var(--s-4) 0 0; }
 .today-main > .skill-history { order: 4; }
 @media (min-width: 1200px) {
   .pg-today > .col { max-width: 1120px; }
-  .pg-today > .col > :not(#ladder):not(.practice-back):not(.budget-note):not(.today) { max-width: 688px; margin-inline: auto; }
+  .pg-today > .col > :not(#ladder):not(#focus):not(.practice-back):not(.budget-note):not(.today) { max-width: 688px; margin-inline: auto; }
   .today {
     grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
     column-gap: var(--s-6);
@@ -5358,4 +5358,56 @@ body.think-pilot #task-meta::before { display: none; }
   .think-panel .btn-think { width: 100%; }
   .stab-top { font-size: 14px; gap: 6px; }
   .stab-status { padding-left: 32px; }
+}
+
+/* =====================================================================
+   Your focus (Today, top): my main thinking habit from my last tries (focus.js). A white card
+   like the journey card under it, Today's yellow highlighter on the habit's name. My words sit on
+   the paper and the C1 words on green tint, like the two sides of the C1 version.
+   ===================================================================== */
+.focus-card {
+  margin-top: var(--s-5);
+  padding: var(--s-4) var(--s-5);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  --mark: var(--y-under);
+}
+.focus-card .label { margin: 0; font-family: var(--display); font-size: var(--fs-small); font-weight: 700; color: var(--y-strong); }
+.focus-card > h2 { margin: var(--s-1) 0 var(--s-2); font-family: var(--display); font-size: var(--fs-h3); line-height: 1.35; }
+/* The highlighter stroke on an inline span, so a name that wraps gets a stroke on each line. */
+.focus-card > h2 span {
+  padding-inline: 4px;
+  margin-left: -4px;
+  background: linear-gradient(transparent 56%, var(--y-under) 56%, var(--y-under) 94%, transparent 94%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.focus-count { margin: 0 0 var(--s-3); }
+.focus-pairs { margin: 0 0 var(--s-3); }
+.focus-pairs > summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pen);
+}
+.focus-list { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-3); }
+.focus-list li { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.focus-mine, .focus-c1 { margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-chip); font-family: var(--text); font-size: 15px; }
+.focus-mine { background: var(--paper); }
+.focus-c1 { background: var(--g-tint); }
+.focus-mine span, .focus-c1 span { display: block; font-family: var(--display); font-size: 12px; font-weight: 700; color: var(--pencil); }
+.focus-c1 span { color: var(--g-strong); }
+.focus-list q { quotes: none; }
+.focus-where { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--pencil); }
+.focus-test { margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-chip); background: var(--y-tint); }
+.focus-grammar { margin: var(--s-3) 0 0; font-size: var(--fs-small); color: var(--pencil); }
+@media (max-width: 560px) {
+  .focus-card { padding: var(--s-4); }
+  .focus-list li { grid-template-columns: 1fr; }
 }

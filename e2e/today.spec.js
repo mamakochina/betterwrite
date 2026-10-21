@@ -401,6 +401,51 @@ test("an old server without maxTries still shows a real try line", async ({ page
   await expect(page.locator("body")).not.toContainText("undefined");
 });
 
+test("Your focus: the habit, how often it stopped me, my words next to the C1 words, the test and a grammar line", async ({ page }, testInfo) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  const focus = {
+    habit: { kind: "idea", name: "A general idea instead of the exact change", plain: "Your idea stays general. At C1 you say exactly what changes, for whom, and why." },
+    stopped: 16,
+    of: 19,
+    pairs: [
+      { mine: "improved his life", c1: "gave him a sense of being close to his son again", why: "", topic: "technology helping older people", skillTitle: "Give an example and say what it proves" },
+      { mine: "buyers learn more", c1: "buyers can compare the real battery life before they pay", why: "", topic: "online reviews", skillTitle: "Show how one thing leads to another" },
+    ],
+    grammar: { pattern: "missing_article", title: "articles (a, an, the)", errors: 21 },
+    test: "If the sentence would fit any topic, it is not C1 yet.",
+  };
+  await page.route("**/api/today", async (route) => {
+    const real = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...real, focus } });
+  });
+  await page.goto("/");
+  const card = page.locator("#focus");
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("heading", { name: "A general idea instead of the exact change" })).toBeVisible();
+  await expect(card).toContainText("It stopped 16 of your last 19 tries.");
+  await expect(card).toContainText("If the sentence would fit any topic, it is not C1 yet.");
+  await expect(card).toContainText("Also: articles (a, an, the), 21 times in your writing.");
+  // The card sits above the journey card.
+  const focusBox = await card.boundingBox();
+  const ladderBox = await page.locator("#ladder").boundingBox();
+  expect(focusBox.y).toBeLessThan(ladderBox.y);
+  // The pairs are folded on a phone (so the task stays near the top) and open on a wider screen.
+  const pairs = card.locator("details.focus-pairs");
+  if (testInfo.project.name === "phone") {
+    await expect(pairs).not.toHaveAttribute("open", "");
+    await pairs.locator("summary").click();
+  }
+  await expect(card.locator(".focus-mine").first()).toContainText("improved his life");
+  await expect(card.locator(".focus-c1").first()).toContainText("gave him a sense of being close to his son again");
+  await page.screenshot({ path: "e2e-output/today-focus-" + testInfo.project.name + ".png", fullPage: false });
+
+  // No focus yet (fewer than 5 tries): no card.
+  await page.unroute("**/api/today");
+  await page.goto("/");
+  await expect(page.locator("#ladder")).toBeVisible();
+  await expect(page.locator("#focus")).toBeHidden();
+});
+
 test("meets C1: an even stronger version, no try line, then next skill or done for today", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await page.goto("/");

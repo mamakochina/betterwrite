@@ -88,6 +88,9 @@ test("first day: skill 1 with its first topic, no AI call", async () => {
   assert.strictEqual(data.skill.id, SKILL1.id);
   assert.strictEqual(data.topic, SKILL1.topics[0]);
   assert.strictEqual(data.open, null);
+  // "Your focus" needs 5 tries first (focus.js), so there is none yet.
+  assert.ok("focus" in data);
+  assert.strictEqual(data.focus, null);
   assert.strictEqual(apiCalls, 0);
 });
 

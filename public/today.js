@@ -346,6 +346,51 @@ function canOpen(skill, onScreen) {
   return skill.id !== onScreen && (skill.passed || (isNext(skill, onScreen) && !reviewFirst()));
 }
 
+// ---- Your focus: my main thinking habit (the server picks it from my last tries; code only) ----
+
+// The card at the top of Today: the habit, how many of my last tries it stopped, my own words next
+// to the C1 words for them (folded on phones, so the task stays near the top), the one-line test,
+// and a grammar mistake that keeps coming back. Not on a practice task. page.focus is null when
+// there is nothing to say yet (fewer than 5 tries).
+function drawFocus() {
+  const card = el("focus");
+  const focus = page.focus;
+  card.textContent = "";
+  card.hidden = !focus || Boolean(practiceId);
+  if (card.hidden) return;
+  const title = make("h2");
+  title.append(make("span", "", focus.habit.name));
+  title.id = "focus-title";
+  card.append(
+    make("p", "label", "Your focus"),
+    title,
+    make("p", "focus-count", "It stopped " + focus.stopped + " of your last " + focus.of + " tries. " + focus.habit.plain),
+  );
+  if (focus.pairs.length > 0) {
+    const fold = make("details", "focus-pairs");
+    fold.open = window.matchMedia("(min-width: 561px)").matches;
+    fold.append(make("summary", "", "Your words and the C1 words (" + focus.pairs.length + ")"));
+    const list = make("ul", "focus-list");
+    for (const pair of focus.pairs) {
+      const li = make("li");
+      const mine = make("p", "focus-mine");
+      mine.append(make("span", "", "You wrote"), make("q", "", pair.mine));
+      const c1 = make("p", "focus-c1");
+      c1.append(make("span", "", "C1 says"), make("q", "", pair.c1));
+      li.append(mine, c1, make("p", "focus-where", pair.skillTitle + " · " + pair.topic));
+      list.append(li);
+    }
+    fold.append(list);
+    card.append(fold);
+  }
+  const test = make("p", "focus-test");
+  test.append(make("b", "", "The test: "), focus.test);
+  card.append(test);
+  if (focus.grammar) {
+    card.append(make("p", "focus-grammar", "Also: " + focus.grammar.title + ", " + focus.grammar.errors + " times in your writing."));
+  }
+}
+
 // ---- The skill ----
 
 function drawSkill() {
@@ -1532,6 +1577,7 @@ async function load() {
     el("page-message").hidden = false;
     return;
   }
+  drawFocus();
   drawLadder();
   window.scrollTo(0, 0);
 
