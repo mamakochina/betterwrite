@@ -1,8 +1,8 @@
 {
   "skill": "c1-concession",
   "topic": "banning cars from city centres",
-  "expect": ["accuracy"],
-  "why": "From a real 'other' case (2026-10-13). The concession is fine, but 'nusiness' is a spelling slip. It should be tagged 'spelling' with only that word as the wrong words, and 'city centers' is only a US spelling (not a mistake).",
+  "expect": "pass",
+  "why": "From a real 'other' case (2026-10-13). The concession is fine, and 'nusiness' is ONE isolated spelling slip. Since the kinder accuracy line of 2026-10-22 (one slip in a one-sentence task is allowed) the answer must pass, and the slip must still be shown as an other issue ('Good to fix') and tagged 'spelling' with only that word as the wrong words. 'the city centres' became 'city centres' on 2026-10-22: the check sometimes called that 'the' a second slip (2 of 4 runs), which hid what this answer tests.",
   "tags": [{ "words": "nusiness", "oneOf": ["spelling"] }],
-  "text": "Admittedly, a ban on cars in the city centres has lowered traffic congestion, but business owners find it difficult to reach their local nusiness."
+  "text": "Admittedly, a ban on cars in city centres has lowered traffic congestion, but business owners find it difficult to reach their local nusiness."
 }
