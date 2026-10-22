@@ -5,7 +5,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, checkUpgradeWords, CurriculumError } = require("../curriculum");
+const { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, checkUpgradeWords, CurriculumError, CURRICULUM_LEVELS } = require("../curriculum");
 
 const ROOT = path.join(__dirname, "..");
 const readReal = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
@@ -475,4 +475,144 @@ test("no checklist item tells the question writer to ask for a number, a date or
   }
   const example = skillOf(curriculumCopy(), "c1-example-comment").checklist.find((i) => i.id === "specific-example");
   assert.ok(example.text.includes("Never ask for a real name, number or date they would have to know or look up."));
+});
+
+// ---- Every level that has files (C1 and B2), read from the real files (22 Oct) ----
+
+const REAL_LEVELS = CURRICULUM_LEVELS.filter((level) => fs.existsSync(path.join(ROOT, "curriculum", `${level}.json`)));
+const realOf = (level) => ({
+  curriculum: readReal(`curriculum/${level}.json`),
+  coreWords: readReal(`vocab/${level}.json`),
+  topicWords: readReal(`vocab/topics-${level}.json`),
+  upgradeWords: readReal(`vocab/upgrades-${level}.json`),
+});
+// A phrase as plain lower-case words: "..." and "/" and brackets become spaces.
+const wordsOf = (text) => text.toLowerCase().replace(/\.\.\.|[/()+]/g, " ").replace(/[^a-z' ]+/g, " ").split(/\s+/).filter(Boolean);
+// Are the words of `part` one after the other, as whole words, somewhere in the words of `whole`?
+function containsWords(whole, part) {
+  if (part.length === 0) return false;
+  for (let i = 0; i + part.length <= whole.length; i++) {
+    if (part.every((word, j) => whole[i + j] === word)) return true;
+  }
+  return false;
+}
+
+test("both levels are on: C1 and B2 each have all four files", () => {
+  assert.deepStrictEqual(REAL_LEVELS, ["B2", "C1"]);
+});
+
+for (const level of REAL_LEVELS) {
+  test(`${level}: the real files load with no problems`, () => {
+    const loaded = loadCurriculum(ROOT, level);
+    assert.strictEqual(loaded.curriculum.level, level);
+  });
+
+  test(`${level}: 19 skills, 6, 4, 3, 3, 3 per stage, and 95 task topics with 6 words each`, () => {
+    const { curriculum, topicWords } = realOf(level);
+    assert.strictEqual(curriculum.skills.length, 19);
+    const perStage = [1, 2, 3, 4, 5].map((n) => curriculum.skills.filter((s) => s.stage === n).length);
+    assert.deepStrictEqual(perStage, [6, 4, 3, 3, 3]);
+    const topics = curriculum.skills.flatMap((s) => s.topics);
+    assert.strictEqual(topics.length, 95);
+    assert.strictEqual(new Set(topics).size, 95, "no task topic is used twice");
+    assert.strictEqual(Object.keys(topicWords.topics).length, 95);
+    for (const topic of topics) assert.strictEqual(topicWords.topics[topic]?.length, 6, topic);
+  });
+
+  test(`${level}: placement has 3 topics, the level check at least 6 questions, none a task topic`, () => {
+    const { curriculum } = realOf(level);
+    const taskTopicsOfLevel = new Set(curriculum.skills.flatMap((s) => s.topics));
+    assert.strictEqual(curriculum.placement.topics.length, 3);
+    assert.ok(curriculum.levelCheck.questions.length >= 6);
+    for (const topic of [...curriculum.placement.topics, ...curriculum.levelCheck.questions]) {
+      assert.ok(!taskTopicsOfLevel.has(topic), `"${topic}" is also a task topic`);
+    }
+    assert.ok(curriculum.placement.task.includes("{topic}") && curriculum.levelCheck.task.includes("{topic}"));
+  });
+
+  test(`${level}: topic words have no placeholder or personal word inside a phrase`, () => {
+    // These could never be found in my text (one's, someone) or sound odd for every learner (you, my).
+    // "its" is checked for B2 only: two C1 phrases use it ("lose its authentic charm"), and C1 content is not changed.
+    const shared = ["one's", "oneself", "someone", "someone's", "something", "you", "your", "yours", "yourself", "my", "their", "his", "her"];
+    const banned = level === "B2" ? [...shared, "its"] : shared;
+    for (const [topic, words] of Object.entries(realOf(level).topicWords.topics)) {
+      for (const w of words) {
+        const found = wordsOf(w.phrase).filter((word) => banned.includes(word));
+        assert.deepStrictEqual(found, [], `"${w.phrase}" (${topic})`);
+      }
+    }
+  });
+
+  test(`${level}: no checklist item asks the learner for how much, how many, which city or what year`, () => {
+    const ask = /how much|how many|which city|what year/i;
+    for (const skill of realOf(level).curriculum.skills) {
+      for (const item of skill.checklist) {
+        const sentence = (item.text.match(/Questions for this item[^.]*\./) || [""])[0];
+        assert.ok(!ask.test(sentence), `${skill.id} / ${item.id}: ${sentence}`);
+        // B2 texts never mention it at all; one C1 item names it only to forbid it.
+        if (level === "B2") assert.ok(!ask.test(item.text), `${skill.id} / ${item.id}`);
+      }
+    }
+  });
+}
+
+test("B2: at least 150 Learn words", () => {
+  assert.ok(realOf("B2").upgradeWords.items.length >= 150);
+});
+
+test("B2: skills have no Think first or Fix it together fields", () => {
+  for (const skill of realOf("B2").curriculum.skills) {
+    assert.strictEqual(skill.think, undefined, `${skill.id}: think`);
+    assert.strictEqual(skill.model.thinking, undefined, `${skill.id}: model.thinking`);
+    for (const key of ["examples", "exampleShape"]) {
+      assert.strictEqual(skill[key], undefined, `${skill.id}: ${key}`);
+      for (const item of skill.checklist) assert.strictEqual(item[key], undefined, `${skill.id} / ${item.id}: ${key}`);
+    }
+  }
+});
+
+test("B2: no B2 stronger word is also a stronger word of the C1 Learn list", () => {
+  const c1Words = new Set(realOf("C1").upgradeWords.items.map((i) => i.c1.trim().toLowerCase()));
+  for (const item of realOf("B2").upgradeWords.items) {
+    assert.ok(!c1Words.has(item.c1.trim().toLowerCase()), `"${item.c1}" is a C1 word`);
+  }
+});
+
+test("B2: a Learn word that is underlined has no weak form inside a core phrase or useful language of the ladder", () => {
+  // The blue underline marks a weak word while I write. A weak form that sits inside a phrase the
+  // course teaches would mark words the course itself asks me to write.
+  const { curriculum, coreWords, upgradeWords } = realOf("B2");
+  const taught = [...coreWords.items.map((i) => i.phrase), ...curriculum.skills.flatMap((s) => s.usefulLanguage)].map(wordsOf);
+  for (const item of upgradeWords.items) {
+    if (item.underline === false) continue;
+    for (const weak of item.weak) {
+      const part = wordsOf(weak);
+      const hit = taught.find((whole) => containsWords(whole, part));
+      assert.ok(!hit, `${item.id}: the weak form "${weak}" is inside "${hit && hit.join(" ")}"`);
+    }
+  }
+});
+
+test("B2: every value of the skeleton in B2-PLAN.md is still in curriculum/B2.json", () => {
+  const plan = fs.readFileSync(path.join(ROOT, "B2-PLAN.md"), "utf8");
+  const block = plan.match(/```json\r?\n([\s\S]*?)\r?\n```/);
+  assert.ok(block, "B2-PLAN.md has no json block");
+  const skeleton = JSON.parse(block[1]);
+  const { curriculum } = realOf("B2");
+  assert.strictEqual(curriculum.level, skeleton.level);
+  assert.deepStrictEqual(curriculum.stages, skeleton.stages);
+  assert.deepStrictEqual(curriculum.placement.topics, skeleton.placement.topics);
+  assert.deepStrictEqual(curriculum.placement.words, skeleton.placement.words);
+  assert.deepStrictEqual(curriculum.levelCheck.questions, skeleton.levelCheck.questions);
+  assert.deepStrictEqual(curriculum.levelCheck.words, skeleton.levelCheck.words);
+  assert.deepStrictEqual(curriculum.skills.map((s) => s.id), skeleton.skills.map((s) => s.id), "same skills in the same order");
+  for (const planned of skeleton.skills) {
+    const real = curriculum.skills.find((s) => s.id === planned.id);
+    for (const key of ["stage", "title", "canDo", "topics", "patterns"]) assert.deepStrictEqual(real[key], planned[key], `${planned.id}: ${key}`);
+    assert.deepStrictEqual(
+      real.checklist.map(({ id, name, kind, move }) => ({ id, name, kind, move })),
+      planned.checklist.map(({ id, name, kind, move }) => ({ id, name, kind, move })),
+      `${planned.id}: checklist`
+    );
+  }
 });
