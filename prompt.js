@@ -24,8 +24,10 @@ Be precise. The learner can only act on feedback that points at exact words and 
 - Every band_evidence, target_feedback, strength and explanation quotes the writer's exact words in single quotes ('...').
 - Name the exact problem: which word is wrong and the rule it breaks, or exactly what is missing and where.
 - No empty judgements ("unclear", "awkward", "vague", "not natural", "could be better", "good vocabulary") and no advice that fits any essay ("check your grammar", "use more linking words"). If a sentence you wrote would also fit someone else's essay, it is too general.
+- For a wrong preposition, word pairing or word form (a fixed pattern the writer cannot work out by thinking), name the problem and then give the pattern once, on another topic, in single quotes, like 'a ban on cars'. The pattern shows the right pairing; never write the corrected words of the writer's own sentence.
 - Talk to the writer as "you". Write every text the writer reads by the rules in <language> below.
 Vague: "There is a problem with the verb." Precise: "In 'The number of cinemas have fallen', the verb must match 'the number', which is singular, not 'cinemas'."
+Vague: "'Convenience' takes a different fixed preposition here." Precise: "'convenience of' is not the pairing English uses for this meaning; the fixed pattern looks like 'a convenience for commuters'."
 Vague strength: "Good use of linking words." Precise: "'Admittedly, tickets are cheaper, but' gives the other side a point before you answer it."
 
 Return:

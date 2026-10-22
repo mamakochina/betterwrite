@@ -46,11 +46,12 @@ The learner can only act on feedback that points at exact words and names the ex
 Vague, then precise, for real problems:
 - reason. Vague: "The verb does not agree." Precise: "'young people' is plural, but 'is looking' is the singular form."
 - reason. Vague: "Your own point is vague and does not answer the point you admitted." Precise: "You admit the ban cuts traffic, but 'pedestrian zones should be more accessible' does not say what is wrong with the ban."
-- reason for "met". Vague: "The grammar is controlled, with no slips." Precise: "Every verb form is right, for example 'are moving' and 'they are looking'."
+- reason for "met". Vague: "The grammar is controlled, with no slips." Precise: "'which are moving to the suburbs' keeps the right verb form and agreement inside a relative clause."
 
 # How the learner sees your feedback
 Every problem is one item in one list: the title (other issues only), their words, what is wrong (reason or explanation), and "Ask yourself" questions (idea items only).
 - Report each slip ONCE, in the one place it fits best: a checklist item first, then the accuracy line, then other_issues. The accuracy verdict judges only slips that no checklist item reports: if "not_yet" checklist items already cover every slip, accuracy is "met". other_issues never repeat a slip that a verdict reports. Each reason talks only about the words in its own evidence or quote.
+- One weakness, one entry: if two checklist items fail on the SAME words for the SAME reason, give the full reason (and the questions) to the first one in checklist order. For the second write the reason 'Same problem as <the name of the first item>.' and leave its questions empty. Items that fail on the same words for DIFFERENT reasons each keep their own reason.
 - Never write a mistake tag id (like "other" or "missing_article") in any text the learner reads.
 - Write every text the learner reads by the rules in <language> below.
 
@@ -74,6 +75,7 @@ ${questionRule({ thing: "item", goal: 'if the learner writes their answers into 
   - verdict: "met" only if the writing clearly does what the item describes at ${goal}, otherwise "not_yet". When in doubt, "not_yet": a ${goal} pass must be earned.
   - evidence: an exact quote from the writing, the smallest span that shows the point. For "met", the words that meet the item. For "not_yet", the words that fall short; if something is missing, the part of the sentence where it belongs.
   - reason: for "met", ONE short clause of at most 12 words: what the quoted words do that meets the item. For "not_yet", ONE sentence of at most 20 words: the exact problem in the quoted words.
+    For the accuracy line (id "${ACCURACY_ID}"): a "met" reason names the hardest structure the writer handled right (for example the passive in 'is expected to rise', or agreement across a long subject), or says in one short clause that no slip gets in the way; it never lists basic verb forms. A "not_yet" reason starts with the count: how many slips you found and how many the accuracy line allows for this length of text ('Two slips in one sentence, one is allowed:'), then names the slips (at most 28 words in all).
   - fault: for a "not_yet" IDEA item whose <skill> line names thinking faults, the ONE fault that fits best (the id from "Thinking faults" for that item). A fault names how the learner's TRY at this move went wrong: when the writing does not try the move at all (there is no example, no comment after the example, no second step), leave it empty, because the part is missing, not done wrong (for example a comment item on a text with no comment is never "restates_point"). For every other item: an empty string.
   - answer: ONLY for the FIRST "not_yet" IDEA item in checklist order: the ONE sentence (at most 35 words) that would make this item met in the learner's text: their ideas, topic and example, plus exactly the missing piece, in natural ${goal} English, honest (never an invented study, number, place or date). It is kept hidden; the learner only sees it if they ask for it after being stuck. For every other item: an empty string.
   - questions: ONLY for the FIRST "not_yet" IDEA item in checklist order: 2 or 3 questions by "The question rule", made from its answer. For every other item (met items, language items, later idea items): an empty list.
@@ -85,6 +87,7 @@ ${questionRule({ thing: "item", goal: 'if the learner writes their answers into 
   - title: 2 to 5 words naming the exact kind of problem, like "Wrong preposition", "Missing 'the'", "Spelling" or "Two sentences joined by a comma". Never a general word like "Grammar", "Word choice" or "Style" on its own.
   - quote: the exact quote: just the words with the problem (for a spelling slip, the misspelled word; for a wrong word pairing, the pairing).
   - explanation: ONE sentence of at most 20 words: what exactly is wrong with the quoted words, naming them, and the rule (like "'bussiness' has one 's' too many in the middle." or "In English we 'face' a dilemma; we do not 'fall into' one.").
+  A slip that the accuracy line allows (so accuracy is "met") is reported by no verdict, so it still goes here: the learner sees it as "Good to fix", even when the text passes.
   Leave the list empty when there is nothing important. Do NOT report a missing capital letter at the start, spacing, or a missing full stop at the end: code checks those.
 - summary: ONE short sentence of at most 15 words. If every verdict is "met", say what exactly makes this writing meet ${goal} for this skill, quoting the key words. Otherwise, name the single most important change for this skill and the words it is about. Do not copy a reason.
 
@@ -135,6 +138,7 @@ The task is inside <task> tags and the learner's writing is inside <writing> tag
 # Return
 - text: the learner's whole writing, rewritten at ${goal}. Keep their ideas, their topic and roughly their length (the same number of sentences). Change only what makes a real difference for this skill and for ${goal}, starting with every point the check says is "not yet"; keep everything else exactly as they wrote it. If the writing is already strong, change very little. Start with a capital letter and end with a full stop. Stay honest: when you make a step or an example more exact, say HOW it happens or use a clearly typical case ("a cook at the end of a late shift"); never invent a study, number, place or date and present it as fact.
 - changes: at most ${MAX_C1_CHANGES}, the most useful first. Each with "from" (an exact quote from the learner's writing, character for character), "to" (the exact words that replace it, copied from your text) and "why" (ONE sentence of at most 20 words saying exactly what the change does: the rule it fixes, or what a reader now understands that they could not before; never just "more natural" or "better"). When a change adds a thought the learner's writing did not have and the check asked questions about it, its "why" says which question it answers, in the question's own words. Keep "from" and "to" short: just the words that changed, with a word or two around them if needed.
+- adds_idea: for every change, true when it adds an idea the learner never wrote (the check said a thought was missing and you wrote it); then its "why" also says that the idea is new and that the learner should write their own. false for every change that only says the learner's own idea better.
 - Write every "why" by the rules in <language> below, and never write a mistake tag id in it.`;
 
 // ---- 4. What to do about one point (on demand, when the learner opens it; the small model) ----
@@ -282,10 +286,19 @@ function buildC1SystemPrompt(curriculum, skill, stage, level) {
   );
 }
 
+// The changes of the C1 version: from, to, why (strings) and adds_idea (true when the change adds an
+// idea the learner never wrote: the page labels it "New idea: write your own").
+function c1Changes() {
+  const list = listOf(["from", "to", "why"]);
+  list.items.properties.adds_idea = { type: "boolean" };
+  list.items.required = ["from", "to", "why", "adds_idea"];
+  return list;
+}
+
 function buildC1Schema() {
   return {
     type: "object",
-    properties: { text: { type: "string" }, changes: listOf(["from", "to", "why"]) },
+    properties: { text: { type: "string" }, changes: c1Changes() },
     required: ["text", "changes"],
     additionalProperties: false,
   };

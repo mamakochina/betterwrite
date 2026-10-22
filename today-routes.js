@@ -20,16 +20,21 @@
 // or after "Show me a C1 version" (golden rule 3). The records for the ledger (mistakes, correct
 // uses, phrase uses) come from a background call the page never waits for (COACH-MODE.md, "Speed").
 // Cost guards: the same text as the task's last check gets the saved result back (no AI
-// call, no try used), and the daily limit of checks is enforced before any AI call.
+// call, no try used), and the daily limit of checks is enforced before any AI call. The text is
+// tidied first (spaces: normaliseSpacing()), so two texts that differ only in spacing are the same
+// text. From the second try, an item whose quoted sentence and the sentence before it are the same
+// keeps its earlier verdict, and every flip on an unchanged sentence is logged (verdict-keep.js).
 // Word bank: code finds my saved phrases in the text and sends only those to the records call,
 // which says whether each one is used correctly; the uses are saved for the phrase status.
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
-const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, isIdeaItem, ACCURACY_ID } = require("./ladder");
+const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, isIdeaItem, isTaskPass, ACCURACY_ID } = require("./ladder");
 const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, coachModeFor, MAX_TRIES_PER_TASK, FREE_ANSWERS_PER_TASK, COACH_SAYS_I, FRAME_BEFORE_ANSWER, SHOW_POINT_COUNT } = require("./today");
 const { coachView, runCoach, hasCoachTurn, sameFullCheck, NO_START } = require("./coach");
 const { thinkNotesOf } = require("./task-check");
 const { copyCheck } = require("./coach-copy");
+const { normaliseSpacing } = require("./small-things");
+const { keepEarlierVerdicts } = require("./verdict-keep");
 const { builtInWords } = require("./topic-words");
 const { saveAttempt, updateAttemptResult, getAttempts, saveReveal, savePractice } = require("./task-store");
 const { getPointFix } = require("./task-fix");
@@ -162,7 +167,11 @@ function taskKind(curriculum, attempts, skillId, taskId, practice) {
 // No taskId = the first try of a new task. With a taskId = another try of that task,
 // which must keep the same skill and topic (the topic is locked once I check).
 // practice: true = a new task for a passed skill I picked from the ladder.
-async function check(body, curriculum, ai, content) {
+async function check(sent, curriculum, ai, content) {
+  // The text with its spacing tidied (COACHING-CHECK F5): this is the text that is checked and saved.
+  // The page puts it back in the box when it differs from what I typed (check.text).
+  const body = { ...sent, text: normaliseSpacing(sent.text) };
+  const typed = typeof sent.text === "string" ? sent.text : "";
   const skill = findSkill(curriculum, body.skillId);
   const attempts = getAttempts(currentUserId());
   let taskId = body.taskId;
@@ -197,7 +206,7 @@ async function check(body, curriculum, ai, content) {
     // Same text as the last check (spaces and line breaks aside): show the saved result
     // again. No AI call, and no try is used.
     const last = tries[tries.length - 1];
-    if (typeof body.text === "string" && last.result && squash(body.text) === squash(last.text)) {
+    if (typeof body.text === "string" && last.result && squash(normaliseSpacing(body.text)) === squash(normaliseSpacing(last.text))) {
       logUsage(currentUserId(), "action", "reused", { skillId: skill.id, taskId, where: "task" });
       return checkAnswer(curriculum, skill, taskId, last.text, last.result, last.passed, { reused: true });
     }
@@ -222,8 +231,22 @@ async function check(body, curriculum, ai, content) {
   const started = Date.now();
   const coached = coachChecked(attempts, taskId, body.text, notes);
   if (coached) logUsage(userId, "action", "coach_check_reused", { skillId: skill.id, taskId });
-  const checked = coached || (await ai.checkTask({ curriculum, skill, topic, text: body.text, notes, userId }));
+  const checked = coached || (await ai.checkTask({ curriculum, skill, topic, text: body.text, rawText: typed, notes, userId }));
   const ms = Date.now() - started;
+  // Tries 2 and 3...: an item whose quoted sentence and the sentence before it did not change keeps its
+  // earlier verdict; every flip on an unchanged sentence is a problem-log row. The pass is worked out
+  // again from the verdicts (isTaskPass(): the AI judges, code decides).
+  const earlier = attempts.filter((a) => a.taskId === taskId);
+  const previous = earlier[earlier.length - 1];
+  let sinceLastMs;
+  if (previous && previous.result && Array.isArray(previous.result.verdicts) && checked.result && Array.isArray(checked.result.verdicts)) {
+    sinceLastMs = Math.max(0, Date.now() - new Date(previous.date).getTime());
+    const flips = keepEarlierVerdicts(skill, previous.result, previous.text, checked.result, body.text);
+    for (const flip of flips) {
+      logUsage(userId, "quality", "verdict_flip", { skillId: skill.id, taskId, itemId: flip.id, from: flip.from, to: flip.to, kept: flip.kept, tryNumber: earlier.length + 1, sentence: flip.sentence });
+    }
+    if (flips.some((flip) => flip.kept)) checked.passed = isTaskPass(skill, checked.result, body.text);
+  }
   // A pass after the coach gave answers for more than FREE_ANSWERS_PER_TASK points ("Show me the
   // answer", coach.js) closes the task but does not count toward moving up (my rule, 2026-10-22): it
   // is saved as not passed, marked helped_pass, and the task is closed like a revealed one, so the
@@ -236,7 +259,7 @@ async function check(body, curriculum, ai, content) {
   logUsage(userId, "check", "task", {
     skillId: skill.id,
     taskId,
-    ...summariseTaskCheck({ result, text: body.text, passed, tryNumber, kind, ms }),
+    ...summariseTaskCheck({ result, text: body.text, passed, tryNumber, kind, ms, sinceLastMs }),
     ...(helpedPass ? { helpedPass: true } : {}),
     outputTokens: checked.outputTokens,
   });
@@ -256,7 +279,11 @@ async function check(body, curriculum, ai, content) {
   }
 
   // What the pass means comes from the ladder, after saving this try.
-  return checkAnswer(curriculum, skill, taskId, body.text, result, passed, helpedPass ? { helpedPass: true } : {});
+  return checkAnswer(curriculum, skill, taskId, body.text, result, passed, {
+    ...(helpedPass ? { helpedPass: true } : {}),
+    // The text as it was checked, when tidying its spacing changed it: the page shows this one.
+    ...(body.text !== typed ? { text: body.text } : {}),
+  });
 }
 
 // How many answers the coach showed on all tries of this task (coach.js, store.answers; a store

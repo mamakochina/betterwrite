@@ -193,6 +193,9 @@ function validateC1Version(c1, text) {
 // removed and why (empty when nothing was). Run it after validateTaskCheck().
 // - An other issue about the same words as a short "not yet" quote of a language item or accuracy
 //   is dropped: one slip is one item in "What to fix", never two (an idea item's quote is no slip).
+// - Two not-yet items of the same kind that fail on the SAME words are one weakness: the later one
+//   gets `same_as` (the id of the first), so the Today list and the coach show ONE entry that names
+//   both items (markSameWords()). Both verdicts stay, because both still count for the pass.
 // - Thinking questions are kept only on a "not yet" idea item, and only the simple ones
 //   (tidyQuestions()); a missing "questions" is fine. Faults only where they fit (tidyFaults()).
 // - A grammar word in any text I read (reasons, titles, the summary) is swapped for plain words
@@ -210,7 +213,57 @@ function tidyTaskCheck(result, text, level, skill) {
   tidyQuestions(result, text, skill, notes);
   tidyFaults(result, skill, notes);
   plainTexts(result, text, notes, level);
+  markSameWords(result, skill);
   return notes;
+}
+
+// ---- One weakness, one entry (COACHING-CHECK S2) ----
+
+// A quote as a list of lowercase words.
+const quoteWords = (quote) => String(quote || "").toLowerCase().match(/[a-z0-9]+(?:['’-][a-z0-9]+)*/g) || [];
+
+// The longest run of words two lists share.
+function longestSharedRun(a, b) {
+  let best = 0;
+  let previous = new Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [0];
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = a[i - 1] === b[j - 1] ? previous[j - 1] + 1 : 0;
+      best = Math.max(best, current[j]);
+    }
+    previous = current;
+  }
+  return best;
+}
+
+// True when two quotes point at the same words: one is inside the other, or they share a run of
+// at least 3 words, and that run is at least 60% of the shorter quote. A one-word quote never counts.
+function sameWords(quoteA, quoteB) {
+  const a = quoteWords(quoteA);
+  const b = quoteWords(quoteB);
+  const shorter = Math.min(a.length, b.length);
+  if (shorter < 2) return false;
+  const run = longestSharedRun(a, b);
+  return run >= Math.min(3, shorter) && run >= 0.6 * shorter;
+}
+
+// Marks the later of two not-yet items that fail on the same words with `same_as` (the first one's
+// id), in place. Only checklist items, and only items of the same kind (an idea with an idea, a
+// language item with a language item): a grammar slip inside an idea item's quote is a second, real
+// problem, and the accuracy line counts slips, which no checklist item reports. The first one is the
+// first in the skill's checklist order. Without a skill every item counts as language.
+function markSameWords(result, skill) {
+  const order = skill ? skill.checklist.map((item) => item.id) : result.verdicts.map((v) => v.id);
+  const kindOf = (v) => (skill && isIdeaItem(skill, v.id) ? "idea" : "language");
+  const firsts = [];
+  for (const v of result.verdicts) delete v.same_as;
+  const notYet = order.map((id) => result.verdicts.find((v) => v.id === id && v.verdict === "not_yet")).filter(Boolean);
+  for (const v of notYet) {
+    const first = firsts.find((f) => kindOf(f) === kindOf(v) && sameWords(f.evidence, v.evidence));
+    if (first) v.same_as = first.id;
+    else firsts.push(v);
+  }
 }
 
 // The C1 version, checked: { c1 (null when broken), notes }. Its "why" lines get plain words.
@@ -224,7 +277,8 @@ function tidyC1(c1, text, level) {
   const changes = c1.changes.map((change, i) => {
     const { text: why, swapped } = plainWords(change.why, text, level);
     if (swapped.length > 0) notes.push("c1_version.changes[" + i + "].why: grammar words swapped for plain words: " + swapped.join(", "));
-    return { from: change.from, to: change.to, why };
+    // adds_idea: the change adds an idea I never wrote (the page says "New idea: write your own").
+    return { from: change.from, to: change.to, why, ...(change.adds_idea === true ? { adds_idea: true } : {}) };
   });
   return { c1: { text: c1.text, changes }, notes };
 }
@@ -400,5 +454,7 @@ module.exports = {
   tidyCorrect,
   tidyPhraseUses,
   sharedContentWords,
+  sameWords,
+  markSameWords,
   stem,
 };

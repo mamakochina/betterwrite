@@ -213,6 +213,20 @@ test("section 4: slips are counted by kind, a tidied row counts once per note, w
   assert.strictEqual(get("copied_example").label, SLIP_KINDS.copied_example);
 });
 
+test("section 4: a verdict flip on a sentence I did not change is its own kind (COACHING-CHECK M2)", () => {
+  const rows = [
+    row("quality", "verdict_flip", { itemId: "chain", from: "met", to: "not_yet", kept: true, tryNumber: 2, sentence: "Shopswantgoodreviews." }, { skillId: "c1-cause-chain" }),
+    row("quality", "verdict_flip", { itemId: "logical", from: "not_yet", to: "met", kept: false, tryNumber: 3, sentence: "Buyersbuy." }, { skillId: "c1-cause-chain" }),
+  ];
+  const { slips } = buildReport(rows);
+  assert.strictEqual(slips.length, 1);
+  assert.strictEqual(slips[0].kind, "verdict_flip");
+  assert.strictEqual(slips[0].count, 2);
+  assert.strictEqual(slips[0].label, SLIP_KINDS.verdict_flip);
+  assert.ok(slips[0].examples.includes("chain: met → not_yet (kept): Shopswantgoodreviews."));
+  assert.ok(slips[0].examples.includes("logical: not_yet → met: Buyersbuy."));
+});
+
 test("section 4: at most 3 examples per kind, and an example is cut", () => {
   const rows = [];
   for (let i = 0; i < 6; i++) rows.push(row("quality", "rejected", { purpose: "task_check", problems: ["problem " + i + " " + "x".repeat(400)] }));

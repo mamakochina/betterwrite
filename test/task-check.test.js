@@ -153,7 +153,9 @@ test("the fast schema asks only for what the page shows at once: no advice, no C
   assert.deepStrictEqual(schema.properties.other_issues.items.required, ["pattern", "title", "quote", "explanation"]);
   // The C1 version has its own call and schema.
   assert.deepStrictEqual(prompts.buildC1Schema().required, ["text", "changes"]);
-  assert.deepStrictEqual(prompts.buildC1Schema().properties.changes.items.required, ["from", "to", "why"]);
+  // adds_idea (COACHING-CHECK S12): true when a change adds an idea the learner never wrote.
+  assert.deepStrictEqual(prompts.buildC1Schema().properties.changes.items.required, ["from", "to", "why", "adds_idea"]);
+  assert.deepStrictEqual(prompts.buildC1Schema().properties.changes.items.properties.adds_idea, { type: "boolean" });
 });
 
 test("the fast answer is small: a full not-yet answer is about 500 tokens or less", () => {

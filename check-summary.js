@@ -18,10 +18,12 @@ function mistakeList(mistakes) {
 //   text, passed, tryNumber (1, 2, 3)
 //   kind    "learn" (a new skill), "review" (a skill I passed before) or "practice"
 //   ms      how long the AI took (left out when not known)
+//   sinceLastMs  from the second try: how long after my last try this one came (S16: the time I
+//           needed to fix a "not yet"; left out on a first try)
 // Output: { try, kind, passed, notYet: [item ids, accuracy included], onTopic (true / false, or
 //   null when the answer has no on_topic), blocking: [small things that block the pass],
 //   otherIssues: [{ title, pattern }], mistakes: [{ pattern, sentence }], words, ms? }
-function summariseTaskCheck({ result, text, passed, tryNumber, kind, ms }) {
+function summariseTaskCheck({ result, text, passed, tryNumber, kind, ms, sinceLastMs }) {
   const verdicts = Array.isArray(result.verdicts) ? result.verdicts : [];
   const issues = Array.isArray(result.other_issues) ? result.other_issues : [];
   const things = Array.isArray(result.small_things) ? result.small_things : [];
@@ -37,6 +39,7 @@ function summariseTaskCheck({ result, text, passed, tryNumber, kind, ms }) {
     words: countWords(text),
   };
   if (typeof ms === "number") summary.ms = ms;
+  if (typeof sinceLastMs === "number") summary.sinceLastMs = sinceLastMs;
   return summary;
 }
 

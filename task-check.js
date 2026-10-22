@@ -18,7 +18,7 @@ const { AnalysisError, countWords, getClient, workOutCost, parseJsonAnswer } = r
 const { isTaskPass, fillTask, wordCountNote } = require("./ladder");
 const prompts = require("./task-prompt");
 const { validateTaskCheck, tidyTaskCheck, tidyRecords, tidyC1 } = require("./task-validate");
-const { findSmallThings } = require("./small-things");
+const { findSmallThings, normaliseSpacing } = require("./small-things");
 const { getProfile } = require("./profile");
 const { contentLevel } = require("./reader-level");
 const { logUsage } = require("./usage-log");
@@ -148,9 +148,11 @@ function thinkNotesOf(notes) {
   return Array.isArray(notes) ? notes.filter((n) => typeof n === "string" && n.trim() !== "").map((n) => n.trim().slice(0, 200)).slice(0, 6) : [];
 }
 
-// Checks one try (the fast check). input = { curriculum, skill, topic, text, notes?, userId?, purpose?, level? }.
+// Checks one try (the fast check). input = { curriculum, skill, topic, text, notes?, rawText?, userId?, purpose?, level? }.
 // notes = my Think first notes (pilot skills). level = my target level; when not given, it comes
-// from my profile (reader-level.js).
+// from my profile (reader-level.js). The AI reads the text with its spacing tidied (normaliseSpacing(),
+// COACHING-CHECK F5): two texts that differ only in spaces are one text. rawText = the text as I typed
+// it (default: text), which the small things are found in, so a double space is still a quiet note.
 // Returns { result, passed, wordNote, costUsd, cacheReadTokens, ms, outputTokens }:
 // - result: the checked answer (verdicts, on_topic, other_issues, summary; the word upgrade comes with the records), plus
 //   small_things (found by code in small-things.js). No C1 version and no records yet.
@@ -158,7 +160,9 @@ function thinkNotesOf(notes) {
 //   "met", and no small thing blocks
 // - wordNote: a quiet note when the length is outside the stage's limits, otherwise null
 async function checkTask(input, createMessage = callTheApi) {
-  const { curriculum, skill, topic, text, userId = currentUserId(), purpose = "task_check" } = input;
+  const { curriculum, skill, topic, userId = currentUserId(), purpose = "task_check" } = input;
+  const typed = typeof input.rawText === "string" ? input.rawText : input.text;
+  const text = normaliseSpacing(input.text);
   const thinkNotes = thinkNotesOf(input.notes);
   const level = input.level || getProfile(userId);
 
@@ -186,7 +190,7 @@ async function checkTask(input, createMessage = callTheApi) {
     console.error("AI answer tidied:", notes);
     slip("tidied", { notes });
   }
-  result.small_things = findSmallThings(text);
+  result.small_things = findSmallThings(typed);
 
   logCall(true);
   return {

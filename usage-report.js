@@ -66,6 +66,7 @@ const SLIP_KINDS = {
   hint_rejected: "Hint rejected",
   plain_words: "Grammar words swapped in a hint",
   unusable: "Small-model answer unusable",
+  verdict_flip: "A checklist verdict changed on a sentence I did not change (kept when the sentence before it was the same too)",
   other: "Other",
 };
 
@@ -307,6 +308,7 @@ function slipExamples(row) {
   if (row.name === "rejected" || row.name === "hint_rejected") text = (d.problems || []).join(" ");
   else if (row.name === "plain_words") text = "swapped: " + (d.swapped || []).join(", ");
   else if (row.name === "bad_json" || row.name === "unusable") text = d.raw || "";
+  else if (row.name === "verdict_flip") text = [d.itemId, d.from + " → " + d.to + (d.kept ? " (kept)" : ""), d.sentence].filter(Boolean).join(": ");
   const kind = SLIP_KINDS[row.name] ? row.name : "other";
   return [{ kind, text: tag + cut(text) }];
 }
