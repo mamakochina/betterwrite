@@ -102,6 +102,81 @@ test("F4: grammar words that are too hard for the learner's level are swapped fo
   assert.match(out.answer, /What \.\.\. is/);
 });
 
+// ---- 22 Oct smoke test: no replacement words, and no "Yes" at the start ----
+
+const { replacementPhrases, replacementProblem, tidyExplain } = require("../task-explain");
+const PREP = point({ point: "A word that goes with 'ban' is the right small word.", quote: "a ban of cars", reason: "'ban' takes another small word." });
+
+test("golden rule 3: a quoted phrase that is not the learner's and not inside the one example sentence is found", () => {
+  const found = (reply) => replacementPhrases(reply, WRITING);
+  // The learner's own words, and a phrase that is part of the quoted example sentence, are fine.
+  assert.deepStrictEqual(found("Look at 'a ban of cars'. Compare 'ban on' in 'The ban on smoking helps.'"), []);
+  assert.deepStrictEqual(found("Look at 'People who shop online'. Example: 'Rain hurts crops in spring.'"), []);
+  assert.deepStrictEqual(found("Your 'ban of cars' is odd. Example: 'Don't leave early.' shows the habit."), [], "an apostrophe stays inside a quote");
+  // The words that would replace the learner's words are found, in single or double quotes, one to four words.
+  assert.deepStrictEqual(found("Use 'ban on' or 'ban against' here."), ["ban on", "ban against"]);
+  assert.deepStrictEqual(found('Say "a ban on cars" instead.'), ["a ban on cars"]);
+  assert.deepStrictEqual(found("The small word you want is 'on'."), ["on"]);
+  assert.deepStrictEqual(found("The pair 'ban on' fits, as in 'Rain hurts crops in spring.'"), ["ban on"]);
+  assert.deepStrictEqual(found("No quotes here, only the rule."), []);
+  assert.strictEqual(replacementProblem("Use 'ban on'.", WRITING).length, 1);
+  assert.match(replacementProblem("Use 'ban on'.", WRITING)[0], /'ban on'/);
+  assert.deepStrictEqual(replacementProblem("Look at 'a ban of cars'.", WRITING), []);
+});
+
+test("golden rule 3: a reply that quotes replacement words is asked again, told why; the second reply is shown", async () => {
+  const leaking = { answer: "Your 'a ban of cars' uses the wrong small word. Say 'a ban on' instead." };
+  const clean = { answer: "Your 'a ban of cars' pairs 'ban' with the wrong small word. Some nouns need one fixed small word; look the pair up in a learner's dictionary. Example: 'The rule against hunting starts in May.'" };
+  const ask = fakeModel(leaking, clean);
+  const out = await explainPoint(ask, PREP);
+  assert.deepStrictEqual(out, { answer: clean.answer, fallback: false });
+  assert.strictEqual(ask.calls.length, 2);
+  assert.match(ask.calls[1].user, /Your last answer was rejected: .*'a ban on'.*Write it again./);
+  assert.ok(!ask.calls[0].user.includes("Your last answer was rejected"));
+});
+
+test("golden rule 3: two replies that quote replacement words give the code text, never the leak", async () => {
+  const ask = fakeModel({ answer: "Your 'a ban of cars' needs 'a ban on cars'." }, { answer: "Change 'of' to 'on' in 'a ban of cars'." });
+  const out = await explainPoint(ask, PREP);
+  assert.strictEqual(out.fallback, true);
+  assert.strictEqual(out.answer, fallbackText(PREP));
+  assert.doesNotMatch(out.answer, /ban on/);
+  assert.ok(listUsage(1, "2000-01-01").some((r) => r.kind === "quality" && r.name === "explain_fallback"));
+});
+
+test("golden rule 3: the prompt tells the coach not to give replacement words and to use one example sentence", async () => {
+  const ask = fakeModel(GOOD);
+  await explainPoint(ask, point());
+  const { system } = ask.calls[0];
+  assert.match(system, /Never give the words that would replace the learner's words/);
+  assert.match(system, /pairing is the problem/);
+  assert.match(system, /ONE example: a full sentence/);
+  assert.match(system, /Single quotes are only for the learner's own words/);
+});
+
+test("no 'Yes' at the start: the word is taken away, the next letter gets a capital, and nothing else is touched", async () => {
+  assert.strictEqual(tidyExplain("Yes, 'People who shop online' is a plain subject."), "'People who shop online' is a plain subject.");
+  assert.strictEqual(tidyExplain("Yes. look at 'People who shop online'."), "Look at 'People who shop online'.");
+  assert.strictEqual(tidyExplain("  yes - the subject is plain."), "The subject is plain.");
+  assert.strictEqual(tidyExplain("Yes-no questions are easy."), "Yes-no questions are easy.");
+  assert.strictEqual(tidyExplain("Yesterday the subject was plain."), "Yesterday the subject was plain.");
+  assert.strictEqual(tidyExplain("A reader says yes, then wonders."), "A reader says yes, then wonders.");
+  const ask = fakeModel({ answer: "Yes, a reader sees only a group of people in 'People who shop online'. Build one idea out of it. Example: 'The rise of home delivery hurts small streets.'" });
+  const out = await explainPoint(ask, point());
+  assert.strictEqual(out.fallback, false);
+  assert.match(out.answer, /^A reader sees only a group of people/);
+  assert.doesNotMatch(out.answer, /^yes/i);
+  assert.strictEqual(ask.calls.length, 1, "a reply that only had a leading Yes is fine once it is taken away");
+  assert.match(EXPLAIN_RULES, /Never start with "Yes" or "No"/);
+});
+
+test("no 'Yes' at the start: a reply that is only 'Yes.' is empty after the tidy, so it is asked again", async () => {
+  const ask = fakeModel({ answer: "Yes." }, GOOD);
+  const out = await explainPoint(ask, point());
+  assert.strictEqual(out.answer, GOOD.answer);
+  assert.strictEqual(ask.calls.length, 2);
+});
+
 test("fallbackText: the reason in code, the learner's words, where the example is; no words when there is no quote", () => {
   assert.match(fallbackText(point()), /^Here it is another way\. Look at ‘People who shop online’ in your text\. The check found this: /);
   const noQuote = fallbackText(point({ quote: "" }));

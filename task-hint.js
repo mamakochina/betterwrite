@@ -7,7 +7,7 @@
 // must keep its gap. Which item gets the hints is decided by code (firstUnmet() in today.js).
 //
 // "askModel" is the small-model function from hint-ai.js. Tests pass a fake one.
-const { RUNGS, askForSafeHint, splitSentences, findSentence } = require("./guided-fix");
+const { RUNGS, askForSafeHint, splitSentences, findSentence, GuidedFixError } = require("./guided-fix");
 const { questionProblem } = require("./think-questions");
 const { plainWords } = require("./plain-words");
 const { languageRules, contentLevel } = require("./reader-level");
@@ -44,6 +44,30 @@ const IDEA_RUNG_TASKS = [
   "HINT 4, FILL THE FRAME: Give a thinking frame the learner can fill with their own ideas, like 'This shows that ___, because ___.' Use ___ (three underscores) for every idea of theirs and keep only the connecting words. Never fill a gap, and put no idea about their topic in the frame.",
 ];
 
+// When the small model cannot write a first question that follows the question rule (two tries), the
+// learner still gets one: first a question the check wrote for this item (it passed the same rule), else a
+// plain question by the item's thinking move, built by code. A small copy of the table in coach.js (which
+// keeps its own). Every question here follows the rule (test/task-hint.test.js checks it).
+const MOVE_QUESTIONS = {
+  point: "What do you think about the topic?",
+  because: "Why do you think that is true?",
+  chain: "What changes after that: what people do, have, or feel?",
+  picture: "Who is one person this happens to, and what do they do?",
+  so_what: "What changes for the person in your example?",
+  other_side: "What would someone who disagrees say?",
+  limit: "When would this not be true?",
+  weigh: "Which side matters more here?",
+  what_follows: "What new thing does your ending tell the reader?",
+};
+const DEFAULT_QUESTION = "What is the one thing your reader still wants to know here?";
+
+// The question shown when the model failed: { question, source } (source: "check" or "move").
+function fallbackQuestion(item) {
+  const own = (Array.isArray(item.questions) ? item.questions : []).find((q) => questionProblem(q) === "");
+  if (own) return { question: own.trim().replace(/\s+/g, " "), source: "check" };
+  return { question: MOVE_QUESTIONS[item.move] || DEFAULT_QUESTION, source: "move" };
+}
+
 // The names shown above each hint (the page shows "Hint 2 of 4: Name it").
 const LANGUAGE_RUNG_NAMES = ["Locate", "Name it", "Another topic", "Partial frame"];
 const IDEA_RUNG_NAMES = ["Ask yourself", "Name the missing step", "See the move", "Fill the frame"];
@@ -65,12 +89,16 @@ function firstRung(reason, writing, idea = false) {
   return 1;
 }
 
-// item = { skillTitle, point, evidence, reason, writing, topic, idea?, questions?, level?, goal?, userId?, skillId? }
+// item = { skillTitle, point, evidence, reason, writing, topic, idea?, questions?, move?, questionFallback?, level?, goal?, userId?, skillId? }
 // (goal = the curriculum's level, "C1" or "B2"; nothing = C1):
 // point is what the checklist item (or the accuracy line) asks for, evidence and reason
 // come from the task check, idea says the item is about an idea (isIdeaItem()) so the thinking
 // ladder is used, questions are the ones the check already asked, level is my target level
 // (the English the hint is written in). userId and skillId are only for the problem log.
+// questionFallback (the Today hint button sets it): when the first hint of an idea item cannot be made,
+// show fallbackQuestion() instead of an error (a "quality" row hint_fallback is logged); move is the
+// checklist item's thinking move, for the plain question. The Fix it together chat (coach.js) leaves it
+// off, because it has its own fallback that never repeats a question.
 // rung = 1 to 4. Returns { rung, hint, lastRung, name } (name = the rung's name for the page).
 async function getTaskHint(askModel, item, rung) {
   const goal = contentLevel(item.goal);
@@ -103,16 +131,26 @@ async function getTaskHint(askModel, item, rung) {
         }
       : undefined;
 
-  const answer = await askForSafeHint(askModel, {
-    system: taskHintSystem(goal) + "\n\n" + languageRules(item.level, goal),
-    user,
-    sentences,
-    rung,
-    purpose: "task_hint_" + (idea ? "idea_" : "") + (RUNGS[rung - 1] || "bad_rung"),
-    userId: item.userId,
-    skillId: item.skillId,
-    extraProblems,
-  });
+  const purpose = "task_hint_" + (idea ? "idea_" : "") + (RUNGS[rung - 1] || "bad_rung");
+  let answer;
+  try {
+    answer = await askForSafeHint(askModel, {
+      system: taskHintSystem(goal) + "\n\n" + languageRules(item.level, goal),
+      user,
+      sentences,
+      rung,
+      purpose,
+      userId: item.userId,
+      skillId: item.skillId,
+      extraProblems,
+    });
+  } catch (error) {
+    // A first question that broke the rule twice (or no answer from the service): a question from code.
+    if (!(idea && rung === 1 && item.questionFallback === true) || !(error instanceof GuidedFixError) || error.status < 500) throw error;
+    const { question, source } = fallbackQuestion(item);
+    logUsage(item.userId || 1, "quality", "hint_fallback", { skillId: item.skillId, purpose, rung, source, message: error.message, question });
+    return { rung, hint: question, lastRung: false, name: IDEA_RUNG_NAMES[0], fallback: true };
+  }
   const plain = plainWords(answer.hint, item.writing, item.level);
   // A grammar word swapped for plain words is an AI slip worth knowing about.
   if (plain.swapped.length > 0) {
@@ -121,4 +159,4 @@ async function getTaskHint(askModel, item, rung) {
   return { ...answer, hint: plain.text, name: (idea ? IDEA_RUNG_NAMES : LANGUAGE_RUNG_NAMES)[rung - 1] };
 }
 
-module.exports = { getTaskHint, firstRung, IDEA_RUNG_NAMES };
+module.exports = { getTaskHint, firstRung, fallbackQuestion, MOVE_QUESTIONS, DEFAULT_QUESTION, IDEA_RUNG_NAMES };

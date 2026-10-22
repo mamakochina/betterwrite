@@ -396,6 +396,8 @@ async function hint(body, curriculum, ai) {
   const item = {
     skillTitle: skill.title, point, evidence: verdict.evidence, reason: verdict.reason, writing: last.text, topic: last.topic,
     idea, questions: verdict.questions, level: getProfile(currentUserId()), goal: curriculum.level, userId: currentUserId(), skillId: skill.id,
+    // The first question of an idea item never ends in an error: the check's own question or a plain one by the move.
+    move: (skill.checklist.find((i) => i.id === itemId) || {}).move, questionFallback: true,
   };
   // The first hint of a language item skips "Locate" when the reason already names my words (firstRung()).
   const rung = body.rung === 1 ? firstRung(verdict.reason, last.text, idea) : body.rung;

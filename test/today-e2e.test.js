@@ -339,6 +339,15 @@ test("hints, then 5 tries: the fifth not yet closes the task, a 6th try is refus
   assert.deepStrictEqual(one.data.result.verdicts[0].questions, ["Which shops do you mean?"]);
   assert.deepStrictEqual(one.data.result.verdicts[1].questions, []);
 
+  // The first question never ends in an error: when the small model only writes questions that are too
+  // long, the check's own question comes instead (and the plain move question if the check had none).
+  const normalAsk = ai.askModel;
+  ai.askModel = async () => ({ hint: "When the shops close because of online shopping, which kind of shop and which street do you mean exactly?" });
+  const fallback = await post("/api/today/hint", { taskId: id, rung: 1 });
+  assert.strictEqual(fallback.status, 200);
+  assert.deepStrictEqual(fallback.data, { rung: 1, hint: "Which shops do you mean?", lastRung: false, name: "Ask yourself", fallback: true, itemId: firstItem.id });
+  ai.askModel = normalAsk;
+
   assert.strictEqual((await post("/api/today/hint", { taskId: id, rung: 9 })).status, 400);
   assert.strictEqual((await post("/api/today/hint", { taskId: "nope", rung: 1 })).status, 400);
 

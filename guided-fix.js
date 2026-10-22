@@ -337,7 +337,11 @@ const COACH_SCHEMA = {
 //               sentence); a reply that does not is asked again once, then it is an error
 //   holdBack    the text to answer when the coach keeps writing the sentence; null = throw instead
 //               (the Free write text points at a button that Today does not have)
-async function askCoach(askModel, { issue, question, earlier = [], revealed = false, extraRules = "", mustQuote = false, holdBack = COACH_HOLD_BACK }, userId = currentUserId()) {
+//   tidy        tidy(answer) -> answer: code that cleans the reply before it is checked (for example it
+//               takes a leading "Yes," away)
+//   extraProblems  extraProblems(answer, issue) -> a list of problems with the reply (empty = fine); a
+//               reply with a problem is asked again once, and the second ask is told what was wrong
+async function askCoach(askModel, { issue, question, earlier = [], revealed = false, extraRules = "", mustQuote = false, holdBack = COACH_HOLD_BACK, tidy, extraProblems }, userId = currentUserId()) {
   if (typeof question !== "string" || question.trim() === "") throw new GuidedFixError("Write your question first.", 400);
   if (question.length > MAX_QUESTION_CHARS) {
     throw new GuidedFixError("Keep your question under " + MAX_QUESTION_CHARS + " characters.", 400);
@@ -356,18 +360,23 @@ async function askCoach(askModel, { issue, question, earlier = [], revealed = fa
     "<question>" + question.trim() + "</question>";
   const system = COACH_SYSTEM + (extraRules ? "\n" + extraRules : "") + "\n\n" + languageRules(issue.level);
   let gaveAway = false;
+  let retry = "";
   for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
-    const reply = await askModel({ system, user, schema: COACH_SCHEMA, purpose: "coach_question" });
-    const answer = reply && typeof reply.answer === "string" ? reply.answer.trim() : "";
+    const reply = await askModel({ system, user: user + retry, schema: COACH_SCHEMA, purpose: "coach_question" });
+    let answer = reply && typeof reply.answer === "string" ? reply.answer.trim() : "";
+    if (tidy) answer = tidy(answer).trim();
     const problems = [];
     if (answer === "") problems.push("The answer is empty.");
     if (answer.length > MAX_COACH_CHARS) problems.push("The answer is too long.");
     gaveAway = !revealed && containsFullSentence(answer, issue.sentence);
     if (gaveAway) problems.push("The answer gives the sentence away.");
     if (mustQuote && answer !== "" && !quotesLearnerWords(answer, issue.writing || issue.sentence)) problems.push("The answer quotes none of the learner's words.");
+    if (extraProblems && answer !== "") problems.push(...extraProblems(answer, issue));
     if (problems.length === 0) return { answer: plainWords(answer, issue.sentence, issue.level).text };
     console.error("Coach answer rejected (try " + attempt + "):", problems);
     logUsage(userId, "quality", "coach_rejected", { purpose: "coach_question", attempt, problems, answer });
+    // Today's explain (task-explain.js) tells the second ask what was wrong; Free write asks the same again.
+    if (mustQuote || extraProblems) retry = "\n\nYour last answer was rejected: " + problems.join(" ") + " Write it again.";
   }
   // The coach kept writing the sentence: say where to find it instead of failing.
   if (gaveAway && holdBack !== null) return { answer: holdBack };
