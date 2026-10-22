@@ -98,8 +98,8 @@ test("shows today's skill, the task with its topic, and the progress bar", async
   await expect(page.locator("#model-topic")).toHaveText("Example on another topic: Electric scooters in cities");
   await expect(page.locator("#task em")).toHaveText("online shopping");
   await expect(page.locator("#task-meta")).toHaveText("Your task: one sentence, 8 to 50 words");
-  await expect(page.locator("#ladder .progress-line")).toHaveText("C1 Stage 1 of 5: SentenceSkill 1 of 19");
-  await expect(page.locator(".bar .tick")).toHaveCount(19);
+  await expect(page.locator("#ladder .progress-line")).toHaveText("C1 Stage 1 of 5: SentenceSkill 1 of 21");
+  await expect(page.locator(".bar .tick")).toHaveCount(21);
   await expect(page.locator(".bar .tick.now")).toHaveCount(1);
   await expect(page.locator("#draft-label")).toHaveText("Your sentence");
   await expect(page.locator("#draft")).toHaveAttribute("placeholder", "Write your sentence here.");
@@ -1018,14 +1018,14 @@ async function withPassedSkill(page) {
   });
 }
 
-test("the arrows by \"Skill N of 19\" step to the skill before and after, where it can open", async ({ page }) => {
+test("the arrows by \"Skill N of 21\" step to the skill before and after, where it can open", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await withPassedSkill(page);
   await page.goto("/");
   const before = page.locator("#ladder .step-prev");
   const after = page.locator("#ladder .step-next");
   // Skill 1 on screen: nothing before it; skill 2 is passed, so the arrow after opens it as practice.
-  await expect(page.locator("#ladder .progress-line")).toHaveText("C1 Stage 1 of 5: SentenceSkill 1 of 19");
+  await expect(page.locator("#ladder .progress-line")).toHaveText("C1 Stage 1 of 5: SentenceSkill 1 of 21");
   await expect(before).toBeDisabled();
   await expect(after).toBeEnabled();
   await expect(after).toHaveAccessibleName(/Skill after this one: Make a careful claim/);

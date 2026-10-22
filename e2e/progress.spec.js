@@ -77,8 +77,8 @@ test("where you are: stage and skill, the ladder bar, the pattern counts and wha
   const where = page.locator("#where");
   await expect(where).toBeVisible();
   await expect(page.locator("main h2").first()).toHaveText("Where you are");
-  await expect(where.locator(".progress-line")).toHaveText("C1 Stage 1 of 5: SentenceSkill 3 of 19");
-  await expect(where.locator(".bar .tick")).toHaveCount(19);
+  await expect(where.locator(".progress-line")).toHaveText("C1 Stage 1 of 5: SentenceSkill 3 of 21");
+  await expect(where.locator(".bar .tick")).toHaveCount(21);
   await expect(where.locator(".bar .tick.done")).toHaveCount(2);
   await expect(where.locator(".bar .tick.now")).toHaveCount(1);
   await expect(where.locator(".where-counts li")).toHaveText(["2Still learning", "1Improving", "1Retired"]);
@@ -130,8 +130,8 @@ test("where you are: the ladder is done, so it says how many skills are passed",
     await route.fulfill({ json: today });
   });
   await page.goto("/progress.html");
-  await expect(page.locator("#where .progress-line")).toHaveText("C1 ladder19 of 19 skills passed");
-  await expect(page.locator("#where .bar .tick.done")).toHaveCount(19);
+  await expect(page.locator("#where .progress-line")).toHaveText("C1 ladder21 of 21 skills passed");
+  await expect(page.locator("#where .bar .tick.done")).toHaveCount(21);
 });
 
 test("where you are: no first pattern when everything is retired, and no counts without mistakes", async ({ page }) => {

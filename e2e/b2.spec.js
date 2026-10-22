@@ -186,7 +186,7 @@ test("Settings: choosing C1 again brings back the C1 skill card, and B2 comes ba
   await expect(page.locator("#message")).not.toBeEmpty();
   await page.goto("/");
   await expect(page.locator("#skill-title")).toHaveText("Turn an action into one idea");
-  await expect(page.locator("#ladder .progress-line")).toHaveText("C1 Stage 1 of 5: SentenceSkill 1 of 19");
+  await expect(page.locator("#ladder .progress-line")).toHaveText("C1 Stage 1 of 5: SentenceSkill 1 of 21");
   await expect(page.locator("#task-meta")).toHaveText("Your task: one sentence, 8 to 50 words");
   await expect(page.locator("body")).not.toContainText("Join two ideas in one sentence");
   await page.goto("/words.html");
