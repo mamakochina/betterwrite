@@ -30,6 +30,7 @@ const thinkFirst = (() => {
   let state = null;
   let feedbackStatus = null; // { text, kind } once there is feedback, else null
   let paint = () => {};
+  let votedFor = null; // the check result the vote on screen belongs to (a new result gets a new vote)
 
   function freshState() {
     return { notes: [], result: null, checkedNotes: null, skipped: false, editing: false, showOptional: false, busy: false, error: "" };
@@ -257,7 +258,12 @@ const thinkFirst = (() => {
 
     const rowsPart = h("div", "t-rows-part");
     rowsPart.append(intro, rowsWrap, tests, actions, wait, error);
-    body.append(skipped, rowsPart, plan);
+    // "Rate this check" (COACHING-CHECK F6): a folded Helpful / Not helpful under the result. The server
+    // reads the notes and what the check said from the saved check, so only the ids go with the vote.
+    const voteBox = h("div", "t-vote");
+    voteBox.hidden = true;
+    votedFor = null;
+    body.append(skipped, rowsPart, plan, voteBox);
 
     paint = () => {
       const isFresh = fresh();
@@ -307,6 +313,13 @@ const thinkFirst = (() => {
         }
         if (unclear.has(i)) ref.result.append(h("p", "t-reason", unclear.get(i)));
       });
+      voteBox.hidden = !result;
+      if (result && votedFor !== state.result) {
+        votedFor = state.result;
+        voteBox.textContent = "";
+        const where = context();
+        feedbackButtons(voteBox, { where: "think", skillId: where.skillId, topic: where.topic, taskId: where.taskId || null }, { folded: "Rate this check" });
+      }
       checkButton.disabled = state.busy;
       checkButton.textContent = state.busy ? "Checking..." : "Check my thinking";
       wait.textContent = state.busy ? "Reading your notes. This takes a few seconds." : "";

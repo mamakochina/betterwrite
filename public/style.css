@@ -5567,3 +5567,104 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
 .coach .slip-list li::marker { color: var(--p-strong); }
 /* "Show me the answer": the sentence, in the writing font, on the yellow of a model. */
 .coach .bubble .answer-text { font: 400 17px/1.6 var(--text); padding: 8px 10px; background: var(--y-tint); border-radius: var(--r-chip); }
+
+/* ---- Coaching check, 2026-10-22 (COACHING-CHECK.md) ---- */
+
+/* "What the check looks at" (M1): the fourth part of the opened skill card, after the Tip and before the
+   Useful language, with the same small yellow label and hairline rule as the other parts. A folded
+   details element: closed on phones (today.js drawCheckLooks()), open from 560px. */
+.skill .more-body > .check-looks {
+  order: 6;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--skill-rule);
+  font-size: 15px;
+}
+.skill .chips { order: 7; }
+.skill .chip-status { order: 8; }
+.skill .check-looks > .check-looks-toggle {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 28px;
+  cursor: pointer;
+  font-family: var(--ui);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--y-strong);
+}
+.skill .check-looks > .check-looks-toggle:hover { background: none; box-shadow: none; text-decoration: underline; }
+.skill .check-looks > .check-looks-toggle::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.15s;
+}
+.skill .check-looks > .check-looks-toggle[aria-expanded="true"]::after { transform: rotate(-135deg); }
+.skill .check-looks ul { margin: var(--s-2) 0 0; padding-left: 18px; }
+.skill .check-looks ul[hidden] { display: none; }
+.skill .check-looks li { margin: 2px 0; }
+.skill .check-looks li::marker { color: var(--y-strong); }
+@media (pointer: coarse) { .skill .check-looks > .check-looks-toggle { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .skill .check-looks > .check-looks-toggle::after { transition: none; } }
+
+/* "I don't understand" replies (M3): a slip like the example, with the label "Another way" and the
+   folded Helpful / Not helpful vote under it. */
+.item .explain-replies { display: grid; gap: var(--s-2); }
+.item .explain-replies:empty { display: none; }
+.item .explain-reply {
+  margin: var(--s-3) 0 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  overflow-wrap: anywhere;
+}
+.item .explain-reply > span { display: block; font-size: 12px; font-weight: 600; color: var(--pencil); }
+.item .explain-reply:focus { outline: 2px solid var(--pen); outline-offset: 2px; }
+.item .explain-status { margin: var(--s-2) 0 0; font-size: var(--fs-small); color: var(--pencil); }
+.item .explain-status:empty { display: none; }
+
+/* "Words that could do this job" (S4): up to 3 violet chips under a vocabulary point. */
+.item .item-words { margin-top: var(--s-3); }
+.item .item-words[hidden] { display: none; }
+.item .item-words > .label { margin: 0 0 var(--s-1); color: var(--v-strong); }
+
+/* A change in the C1 version that adds an idea I never wrote (S12): a small tag under the words. */
+.changes .new-idea {
+  grid-column: 2;
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: var(--r-tag);
+  background: var(--b-tint);
+  color: var(--b-strong);
+  font: 600 12px/1.5 var(--ui);
+}
+
+/* The extras that never stop a pass, in "Fix it together" (M5): a quiet list under the chat. */
+.coach .coach-optional {
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--rule);
+  font: 400 14px/1.5 var(--ui);
+  color: var(--pencil);
+}
+.coach .coach-optional-title { margin: 0 0 var(--s-1); font-weight: 700; color: var(--b-strong); }
+.coach .coach-optional ul { margin: 0; padding-left: 18px; }
+.coach .coach-optional li { margin: 2px 0; overflow-wrap: anywhere; }
+.coach .coach-optional q { quotes: none; font-family: var(--text); color: var(--ink); background: var(--marker-soft); border-radius: 3px; padding: 0 3px; }
+
+/* The folded vote on a coach line and on a Think first result (M4, F6): quiet, after the text. */
+.coach .bubble .fb { margin-top: var(--s-2); }
+.think-panel .t-vote { margin-top: var(--s-3); }
+.think-panel .t-vote[hidden] { display: none; }

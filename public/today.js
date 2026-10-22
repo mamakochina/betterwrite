@@ -27,6 +27,8 @@ const PIECE = { 1: "sentence", 2: "sentences", 3: "paragraph", 4: "paragraph", 5
 const ACCURACY_ID = "accuracy";
 const ACCURACY_NAME = "Correct English";
 const DEFAULT_MAX_TRIES = 5; // only used if the server does not say
+const MAX_EXPLAINS = 3; // "I don't understand" replies per point (the server counts too)
+const MAX_VOCAB_CHIPS = 3; // "Words that could do this job" under a vocabulary point
 // The hint ladder's rungs, in order. The server makes one hint at a time.
 const HINT_NAMES = ["Locate", "Name it", "Another topic", "Partial frame"]; // only a fallback: the server sends the name
 // The state of the page. "page" is what GET /api/today sent.
@@ -397,6 +399,7 @@ function drawSkill() {
   el("skill-when").textContent = skill.whenToUse || "";
   drawModel(el("model"), el("model-topic"));
   el("tip").textContent = skill.tip;
+  drawCheckLooks(skill);
 
   // Useful language: each chip saves its phrase to my word bank.
   const phrases = el("phrases");
@@ -407,6 +410,26 @@ function drawSkill() {
     phrases.append(li);
   }
 }
+
+// "What the check looks at" (COACHING-CHECK M1): the short names of the skill's checklist points and the
+// two things every check judges, so I can read my own text against them before I press Check. No AI.
+// Folded on phones, open from 560px. (A button and a list, not a second details element inside the
+// skill card's own fold.)
+function drawCheckLooks(skill) {
+  const list = el("check-looks-list");
+  list.textContent = "";
+  for (const item of skill.checklist) list.append(make("li", "", item.name));
+  list.append(make("li", "", "Few slips, none that blocks meaning"), make("li", "", "On the topic"));
+  const open = !window.matchMedia("(max-width: 559px)").matches;
+  list.hidden = !open;
+  el("check-looks-toggle").setAttribute("aria-expanded", String(open));
+}
+
+el("check-looks-toggle").addEventListener("click", () => {
+  const list = el("check-looks-list");
+  list.hidden = !list.hidden;
+  el("check-looks-toggle").setAttribute("aria-expanded", String(!list.hidden));
+});
 
 // "Try to use": up to 2 phrases from my bank that help with this skill (the server picks them).
 function drawTryToUse() {
@@ -618,6 +641,7 @@ function judgedPoints(result) {
     points.push({
       key: "c-" + item.id, name: item.name, met: v.verdict === "met", quote: v.evidence || "", why: v.reason || "",
       fix: v.how_to_fix || "", example: v.example || "", questions: Array.isArray(v.questions) ? v.questions : [],
+      sameAs: v.same_as || "", vocab: Boolean(item.vocab), explained: explainedOf(result, "c-" + item.id),
     });
   }
   if (result.on_topic) {
@@ -635,8 +659,35 @@ function judgedPoints(result) {
 function otherItems(result) {
   return (Array.isArray(result.other_issues) ? result.other_issues : []).map((issue, i) => ({
     key: "o-" + i, name: issue.title || "Worth a second look", met: false, quote: issue.quote || "", why: issue.explanation || "",
-    fix: issue.how_to_fix || "", example: issue.example || "", correct: issue.correct || "",
+    fix: issue.how_to_fix || "", example: issue.example || "", correct: issue.correct || "", explained: explainedOf(result, "o-" + i),
   }));
+}
+
+// The "I don't understand" replies already given for a point of the newest try (saved in its result).
+function explainedOf(result, key) {
+  const list = result.explained && result.explained[key];
+  return Array.isArray(list) ? list.filter((e) => e && typeof e.answer === "string").map((e) => ({ answer: e.answer })) : [];
+}
+
+// One weakness, one entry (COACHING-CHECK S2): a not-yet item that failed on the same words as an earlier
+// one (the check marks it same_as) is not a second entry. The first one names both, and shows the second's
+// reason too when it is not just "Same problem as ...". Both verdicts stay: the pass needs both.
+function entryTitle(item) {
+  return [item.name, ...(item.also || [])].join(" + ");
+}
+
+function mergeSameWords(list) {
+  const out = [];
+  for (const point of list) {
+    const first = !point.met && point.sameAs ? out.find((p) => p.key === "c-" + point.sameAs) : null;
+    if (!first) {
+      out.push({ ...point });
+      continue;
+    }
+    first.also = [...(first.also || []), point.name];
+    if (point.why && !/^same problem as/i.test(point.why) && point.why !== first.why) first.why = [first.why, point.why].filter(Boolean).join(" ");
+  }
+  return out;
 }
 
 function smallThings(result) {
@@ -766,6 +817,7 @@ function drawHints(body, item) {
 // fix one thing at a time. The numbers in my text still show where each one is.
 function drawItem(list, item) {
   const kind = item.needed ? "bad" : "flag";
+  const title = entryTitle(item); // two items on the same words are one entry
   const node = make("li", "item item-" + kind);
   node.dataset.k = item.key;
   node.tabIndex = 0;
@@ -773,25 +825,25 @@ function drawItem(list, item) {
   mark.setAttribute("aria-hidden", "true");
   const body = make("div");
   const head = make("div", "item-head");
-  const title = make("h3");
+  const heading = make("h3");
   const rest = make("div", "item-rest"); // everything under the title
   const needTag = make("span", "need " + kind, item.needed ? "Needed to pass" : "Good to fix");
   if (item.n > 1) {
     rest.hidden = true;
     rest.id = "item-rest-" + item.key;
-    const toggle = button(item.name, "item-toggle", () => {
+    const toggle = button(title, "item-toggle", () => {
       rest.hidden = !rest.hidden;
       toggle.setAttribute("aria-expanded", String(!rest.hidden));
       if (!rest.hidden) node.loadFix(); // "What to do" is written the first time I open it
     });
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-controls", rest.id);
-    title.append(toggle);
+    heading.append(toggle);
     toggle.append(needTag); // the tag sits inside the button, so the chevron can stay at the far right
   } else {
-    title.textContent = item.name;
+    heading.textContent = title;
   }
-  head.append(title);
+  head.append(heading);
   if (!(item.n > 1)) head.append(needTag);
   body.append(head, rest);
   if (item.quote && !item.met) rest.append(yoursLine(item.quote));
@@ -804,7 +856,11 @@ function drawItem(list, item) {
   node.loadFix = () => loadFix(advice, item);
   if (item.hints) drawHints(rest, item);
   // "Helpful" / "Not helpful" (not on the small things: code wrote those, not the AI).
-  if (taskId && !item.key.startsWith("s-")) feedbackButtons(rest, { where: "feedback", taskId, itemId: item.key });
+  // After a "Not helpful" the example opens at once (COACHING-CHECK S6): three Not helpful votes in a
+  // row were followed by a Helpful vote on an example.
+  if (taskId && !item.key.startsWith("s-")) {
+    feedbackButtons(rest, { where: "feedback", taskId, itemId: item.key }, { onVote: (vote) => { if (vote === "not_helpful" && item.revealExample) item.revealExample(false); } });
+  }
   node.append(mark, body);
   for (const [type, on] of [["mouseenter", true], ["mouseleave", false], ["focusin", true], ["focusout", false]]) {
     node.addEventListener(type, () => link(item.key, on));
@@ -816,13 +872,106 @@ function drawItem(list, item) {
 // once, they help me think), then "See an example" and "Show the right words" (only when I ask).
 function fillAdvice(advice, item) {
   advice.textContent = "";
+  item.revealExample = null;
   if (item.fix) advice.append(fixLine(item.fix));
-  if (!item.met && item.questions && item.questions.length > 0) advice.append(askYourself(item.questions));
+  if (!item.met && item.questions && item.questions.length > 0) {
+    advice.append(askYourself(item.questions));
+    // They are open at once with the point (not when it is folded): that counts as opened.
+    if (!advice.closest("[hidden]")) logHelp(item, "ask_yourself");
+  }
   const shows = make("div", "item-shows");
   advice.append(shows);
-  if (item.example) drawExample(shows, advice, item.example);
-  if (item.correct) drawRightWords(shows, advice, item.correct);
+  // From try 2 the example is open at once (S6); on try 1 it waits until I ask.
+  if (item.example) item.revealExample = drawExample(shows, advice, item.example, { open: tries >= 2, onOpen: () => logHelp(item, "example") });
+  if (item.correct) drawRightWords(shows, advice, item.correct, () => logHelp(item, "right_words"));
+  drawExplain(shows, advice, item);
   if (shows.childElementCount === 0) shows.remove();
+  if (item.vocab && !item.met) drawVocabWords(advice);
+}
+
+// Which help I opened on a point, for the problem log (COACHING-CHECK S6 and S16): once per point and
+// kind on this page. A log that fails is never shown.
+const loggedHelp = new Set();
+function logHelp(item, what) {
+  if (!taskId) return;
+  const key = [taskId, tries, item.key, what].join("|");
+  if (loggedHelp.has(key)) return;
+  loggedHelp.add(key);
+  fetch("/api/log/help", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ taskId, itemId: item.key, what }) }).catch(() => {});
+}
+
+// "I don't understand" (COACHING-CHECK M3): the coach explains this point another way, quoting my own
+// words, with an example on another topic. At most MAX_EXPLAINS per point. The replies stay with the
+// point (item.explained), so folding and unfolding it, or a reload, brings them back.
+function drawExplain(buttons, body, item) {
+  if (item.met || !taskId || !(item.key.startsWith("c-") || item.key.startsWith("o-"))) return;
+  item.explained = item.explained || [];
+  const replies = make("div", "explain-replies");
+  const status = make("p", "explain-status");
+  status.setAttribute("role", "status");
+  const ask = button("I don't understand", "words-btn");
+  const showReply = (reply, index) => {
+    const p = make("p", "explain-reply");
+    p.tabIndex = -1;
+    p.append(make("span", "", "Another way"), document.createTextNode(reply.answer));
+    replies.append(p);
+    feedbackButtons(p, { where: "explain", taskId, itemId: item.key, explainIndex: index }, { folded: "Rate this" });
+    return p;
+  };
+  item.explained.forEach(showReply);
+  ask.hidden = item.explained.length >= MAX_EXPLAINS;
+  ask.addEventListener("click", async () => {
+    ask.disabled = true;
+    ask.textContent = "Explaining…";
+    status.textContent = "";
+    try {
+      const data = await api("/api/today/explain", { taskId, key: item.key });
+      item.explained.push({ answer: data.answer });
+      showReply({ answer: data.answer }, data.index).focus();
+      ask.hidden = data.left <= 0;
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      ask.disabled = false;
+      ask.textContent = "I don't understand";
+    }
+  });
+  buttons.append(ask);
+  body.append(replies, status);
+}
+
+// "Words that could do this job" (COACHING-CHECK S4): up to MAX_VOCAB_CHIPS words for this task's topic under a
+// vocabulary point (a precise-word or word-partner item that is not yet), each saved to my word bank on
+// a tap. The words come from the topic list (no AI; an own topic only when its words were saved before).
+const topicWordLists = new Map();
+function topicWordsFree() {
+  if (!topicWordLists.has(topic)) {
+    topicWordLists.set(topic, api("/api/words/topic", { topic, free: true }).catch(() => ({ topic, words: [] })));
+  }
+  return topicWordLists.get(topic);
+}
+
+function drawVocabWords(advice) {
+  const box = make("div", "item-words");
+  box.hidden = true;
+  box.append(make("p", "label", "Words that could do this job"));
+  const list = make("ul", "chips");
+  const status = make("p", "chip-status");
+  status.setAttribute("role", "status");
+  box.append(list, status);
+  advice.append(box);
+  topicWordsFree().then((data) => {
+    const words = (data.words || []).slice().sort((a, b) => Number(a.saved) - Number(b.saved)).slice(0, MAX_VOCAB_CHIPS);
+    if (words.length === 0 || !box.isConnected) return;
+    for (const word of words) {
+      if (word.saved) savedPhrases.add(phraseKey(word.phrase));
+      const li = make("li");
+      li.title = word.meaning || "";
+      li.append(saveChip(word.phrase, { source: "topic", topic: data.topic, phrase: word.phrase }, status));
+      list.append(li);
+    }
+    box.hidden = false;
+  });
 }
 
 // True when an item still needs its "What to do" from the server: a not-yet checklist point or an
@@ -874,31 +1023,39 @@ function fixLine(text) {
 
 // A small button that shows one more thing at the end of the item, only when I ask (I try
 // first). The button goes in the item's row of buttons.
-function drawShow(buttons, body, label, shown) {
+// options.open = it is open at once (from try 2); options.onOpen runs when I open it myself.
+// Returns reveal(focus), which opens it without a click (a "Not helpful" vote opens the example).
+function drawShow(buttons, body, label, shown, options = {}) {
   const show = button(label, "words-btn");
   shown.hidden = true;
   shown.tabIndex = -1;
-  show.addEventListener("click", () => {
+  const reveal = (focus) => {
     show.hidden = true;
     shown.hidden = false;
-    shown.focus(); // the button is gone, so keep the keyboard on what it showed
+    if (focus) shown.focus(); // the button is gone, so keep the keyboard on what it showed
+  };
+  show.addEventListener("click", () => {
+    reveal(true);
+    if (options.onOpen) options.onOpen();
   });
   buttons.append(show);
   body.append(shown);
+  if (options.open) reveal(false);
+  return reveal;
 }
 
 // "See an example": one sentence on another topic that does it right.
-function drawExample(buttons, body, sentence) {
+function drawExample(buttons, body, sentence, options = {}) {
   const example = make("p", "example");
   example.append(make("span", "", "Example on another topic"), make("q", "", sentence));
-  drawShow(buttons, body, "See an example", example);
+  return drawShow(buttons, body, "See an example", example, options);
 }
 
 // "Show the right words": the right form of my words.
-function drawRightWords(buttons, body, correct) {
+function drawRightWords(buttons, body, correct, onOpen) {
   const words = make("p", "right-words");
   words.append(make("span", "", "Right words: "), make("q", "", correct));
-  drawShow(buttons, body, "Show the right words", words);
+  return drawShow(buttons, body, "Show the right words", words, { onOpen });
 }
 
 // "What to fix": one numbered list. The points that stop the pass come first ("Needed to
@@ -1024,7 +1181,10 @@ function drawC1(c1, mine, label, withRewrite = true) {
       li.append(make("span", "num", String(change.n)));
       const words = make("span", "ft");
       words.append(make("s", "", change.from), " → ", make("ins", "", change.to));
-      li.append(words, make("p", "", change.why || ""));
+      li.append(words);
+      // The change adds an idea I never wrote (COACHING-CHECK S12): it is a hint of what to think, not wording to copy.
+      if (change.adds_idea === true) li.append(make("span", "new-idea", "New idea: write your own"));
+      li.append(make("p", "", change.why || ""));
       // "Helpful" / "Not helpful" only for the task on screen (the server finds the change in its
       // newest try); an old try in the history has no task to point at.
       if (withRewrite && taskId) feedbackButtons(li, { where: "c1_change", taskId, changeIndex: change.index });
@@ -1463,7 +1623,7 @@ function drawFeedback(check, previous = null) {
   // the one the hints are about), then off topic, then the small things code found; after
   // them the other issues, which do not stop the pass.
   const toFix = [
-    ...points.filter((p) => !p.met && p.key !== "topic"),
+    ...mergeSameWords(points.filter((p) => !p.met && p.key !== "topic")),
     ...points.filter((p) => !p.met && p.key === "topic"),
     ...blocking.map((t) => ({ key: "s-" + t.id, name: t.title, met: false, quote: "", why: "", fix: t.howToFix, example: "" })),
   ].map((item) => ({ ...item, needed: true }));
@@ -1485,7 +1645,7 @@ function drawFeedback(check, previous = null) {
     // One clear sentence: how much is right, and the one thing to start with.
     const metCount = points.filter((p) => p.met).length;
     const rest = fixList.length === 1 ? "One to fix: " : fixList.length + " to fix. Start with: ";
-    const line = make("p", "verdict-lead", metCount + " of " + points.length + " points are right. " + rest + fixList[0].name + ".");
+    const line = make("p", "verdict-lead", metCount + " of " + points.length + " points are right. " + rest + entryTitle(fixList[0]) + ".");
     verdict.insertBefore(line, verdict.querySelector(".upgrade")); // before the word upgrade, if any
   }
 
@@ -1565,7 +1725,7 @@ function drawFeedback(check, previous = null) {
   let spoken = check.passed ? lv("Meets C1.") : helped ? lv("Meets C1") + ", with help. This pass does not count: try the skill again on a new topic." : "Not yet.";
   if (fixList.length > 0) {
     spoken += " " + fixList.length + (fixList.length === 1 ? " point" : " points") + " to fix.";
-    spoken += lastTry ? " This task is closed." : " Start with number 1: " + fixList[0].name + ".";
+    spoken += lastTry ? " This task is closed." : " Start with number 1: " + entryTitle(fixList[0]) + ".";
   }
   el("announce").textContent = spoken;
 }
@@ -1680,6 +1840,9 @@ function drawCoach(check) {
   const container = make("div", "coach");
   container.setAttribute("aria-label", "Fix it together");
   feedback.append(verdict, container);
+  // The points that are right stay in one folded row, as on the normal page (S10).
+  const judged = judgedPoints(check.result || {});
+  if (judged.some((p) => p.met)) feedback.append(drawMetRow(judged));
 
   // My edits so far come back after a reload (the server keeps the text of my last sentence check).
   if (view.text && view.text !== checkedText) draft.value = view.text;
@@ -1800,6 +1963,13 @@ el("check").addEventListener("click", async () => {
     const check = await api("/api/today/check", { skillId: page.skill.id, topic, text, taskId, practice: page.kind === "practice", ...thinkNotes() });
     stopWait();
     showMessage("");
+    // The server tidied the spacing of my text before it checked it (COACHING-CHECK F5): the marks
+    // belong to that text, so it is the one in the box now.
+    if (typeof check.text === "string" && check.text !== draft.value) {
+      draft.value = check.text;
+      updateCount();
+      growDraft();
+    }
     taskId = check.taskId;
     tries = check.tries;
     drawTask(el("task").textContent);

@@ -101,8 +101,13 @@ const fakeFullCheck = async (text, staleIssue = null) => {
 
 // The Today page with a faked check (not yet, then a pass) and the real coach steps on the server side.
 // stale: the check also found a verb-form point on "also gave" (the third real try, 21 Oct).
-async function setUpCoach(page, { stale = false, offTopic = false } = {}) {
+async function setUpCoach(page, { stale = false, offTopic = false, optionalOnly = false } = {}) {
   const task = { result: notYetResult(), checks: 0, sent: [] };
+  // optionalOnly: accuracy is met and the only extra is an other issue, which never stops a pass (M5).
+  if (optionalOnly) {
+    task.result.verdicts[3] = { id: "accuracy", verdict: "met", evidence: "Technology has", reason: "No slip gets in the way.", fault: "", questions: [] };
+    task.result.other_issues = [{ pattern: "collocation_error", title: "Word partner", quote: "call his son", explanation: "'call' goes with a person, so 'call his son' is fine; 'phone his son' is a little more formal." }];
+  }
   if (offTopic) task.result.on_topic = { verdict: "not_yet", reason: "Your text is about your grandfather's phone calls, not small shops." };
   if (stale) task.result.other_issues = [{ pattern: "tense_error", title: "Verb form after 'has'", quote: "also gave", explanation: "'has not only improved' is present perfect, but 'gave' is past simple." }];
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
@@ -216,6 +221,65 @@ test("moment A: after a not yet, the coach says ONE sentence and shows the end o
   await picture(page, testInfo, "coach-a-chat");
 });
 
+test("M4: every coach line has a folded 'Rate this'; a vote names the point and the line, and goes to /api/report", async ({ page }) => {
+  await setUpCoach(page);
+  const reports = [];
+  await page.route("**/api/report", async (route) => {
+    reports.push(JSON.parse(route.request().postData()));
+    await route.fulfill({ json: { saved: true } });
+  });
+  await checkFirstTry(page);
+  const bubble = newest(page);
+  await expect(bubble.getByRole("button", { name: "Rate this" })).toBeVisible();
+  await expect(bubble.getByRole("button", { name: "Helpful", exact: true })).toBeHidden();
+  await bubble.getByRole("button", { name: "Rate this" }).click();
+  await bubble.getByRole("button", { name: "Not helpful" }).click();
+  await bubble.getByLabel("I don't understand it").check();
+  await bubble.getByRole("button", { name: "Send" }).click();
+  await expect.poll(() => reports.length).toBe(1);
+  expect(reports[0]).toMatchObject({ where: "coach", vote: "not_helpful", reason: "dont_understand", taskId: "task-1", itemId: "c-comment", turn: 0 });
+  // The next line of the chat can be rated too, with its own turn number.
+  await newest(page).getByRole("button", { name: "I don't know" }).click();
+  await expect(newest(page).locator(".say")).toHaveText("In plain words, what changed for your grandfather?");
+  await newest(page).getByRole("button", { name: "Rate this" }).click();
+  await newest(page).getByRole("button", { name: "Helpful", exact: true }).click();
+  await expect.poll(() => reports.length).toBe(2);
+  expect(reports[1]).toMatchObject({ where: "coach", vote: "helpful", itemId: "c-comment", turn: 2 });
+});
+
+test("M5: other issues alone are a quiet 'Good to fix' list, not a point; once the idea is fixed, Check is open", async ({ page }, testInfo) => {
+  await setUpCoach(page, { optionalOnly: true });
+  await checkFirstTry(page);
+  await expect(page.locator("#tab-feedback")).toContainText("Not yet · 1 point");
+  await expect(page.locator(".verdict-lead")).toHaveText("Not yet. Your point and your example are good. One idea to add. You write every word; I only ask.");
+  await expect(page.locator(".coach .coach-head")).toHaveText("Point 1 of 1 · Say what it proves, and why");
+  await expect(page.locator(".coach .coach-optional-title")).toHaveText("Good to fix (not needed to pass)");
+  await expect(page.locator(".coach .coach-optional li")).toHaveCount(1);
+  await expect(page.locator(".coach .coach-optional li q")).toHaveText("call his son");
+  // Only the idea is marked as a point in my text.
+  await expect(page.locator("#annotated mark")).toHaveCount(1);
+  await expect(page.locator("#check")).toBeDisabled();
+  await editText(page, FIXED_2);
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.locator(".coach .coach-head")).toHaveText("All 1 points done");
+  await expect(page.locator("#check")).toBeEnabled();
+  // The optional note stays, quietly: it never kept the check waiting.
+  await expect(page.locator(".coach .coach-optional li")).toHaveCount(1);
+  await expectNoSideScroll(page);
+  await picture(page, testInfo, "coach-optional-list");
+});
+
+test("S10: the folded row of the points that are right stays in coach mode", async ({ page }) => {
+  await setUpCoach(page);
+  await checkFirstTry(page);
+  const row = page.locator("#verdict .met-row");
+  await expect(row).toBeVisible();
+  await expect(row.locator("summary")).toContainText("3 of 5 points met");
+  await row.locator("summary").click();
+  await expect(row.locator(".met-list li")).toHaveCount(3);
+  await expect(row.locator(".met-list")).toContainText("A reader can picture it.");
+});
+
 test("the coach card at 1280 and 375 (light), with See an example opened", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one run makes both pictures");
   for (const [width, height, name] of [[1280, 800, "coach-card-1280"], [375, 812, "coach-card-375"]]) {
@@ -240,7 +304,7 @@ test("moment B: I don't know brings ONE question in a new bubble; a good answer 
   await expect(page.locator(".coach input.answer")).toHaveAttribute("placeholder", "A few words, any English. Only the idea counts here.");
   await page.locator(".coach input.answer").fill("He doesn't feel alone anymore. He feels close to his son again.");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(newest(page).locator(".say")).toHaveText("Yes: that is what changed. Put it in the gap.");
+  await expect(newest(page).locator(".say")).toHaveText("Good idea. Now write it in your sentence, in the gap.");
   await expect(newest(page).locator(".ending .added")).toHaveText(" a sense of ");
   await expect(page.locator(".coach input.answer")).toHaveCount(0);
   await expect(page.locator(".coach .bubble.coach-says:not(.newest)")).toHaveCount(2);
@@ -311,7 +375,7 @@ test("a wrong answer gets one fixed line with one slot and the next question; I 
   await newest(page).getByRole("button", { name: "I don't know" }).click();
   await page.locator(".coach input.answer").fill("he got a phone");
   await page.locator(".coach input.answer").press("Enter");
-  await expect(newest(page).locator(".say")).toHaveText("Not yet: that says ‘he got a phone’ again. How does he feel after a call?");
+  await expect(newest(page).locator(".say")).toHaveText("Not yet: ‘he got a phone’ is not what changed yet. How does he feel after a call?");
   await page.getByRole("button", { name: "I don't understand" }).click();
   await expect(newest(page)).toContainText("Think of a friend who moved away");
 });

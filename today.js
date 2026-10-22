@@ -164,8 +164,12 @@ function planToday(skills, allAttempts, now = new Date(), practiceId = null) {
   return { kind: "done", skillId: null, open: null, resting: resting ? ladder.current : null, ladder };
 }
 
+// The checklist items that are about WORDS the learner may not know (COACHING-CHECK S4): when one is not
+// yet, the page offers up to 3 words for the topic ("Words that could do this job"). No AI.
+const VOCAB_ITEM_IDS = ["precise-words", "less-common-words", "no-vague", "exact-words", "precise", "collocation", "natural", "partner"];
+
 // The skill card: everything the browser shows about a skill. The checklist texts are
-// written for the AI, so only the short names go to the page.
+// written for the AI, so only the short names go to the page (and, for a vocabulary item, vocab: true).
 function skillCard(skill) {
   return {
     id: skill.id,
@@ -176,7 +180,7 @@ function skillCard(skill) {
     whenToUse: skill.whenToUse,
     usefulLanguage: skill.usefulLanguage,
     model: { topic: skill.model.topic, text: skill.model.text, highlight: skill.model.highlight },
-    checklist: skill.checklist.map((item) => ({ id: item.id, name: item.name })),
+    checklist: skill.checklist.map((item) => ({ id: item.id, name: item.name, ...(VOCAB_ITEM_IDS.includes(item.id) ? { vocab: true } : {}) })),
     // Think first (pilot skills only): the rows, the model's thinking notes, the self-tests and the
     // linking words per arrow. null for every other skill, which keeps today's page as it is.
     think: thinkView(skill),
@@ -282,6 +286,7 @@ module.exports = {
   publicResult,
   hasC1,
   coachModeFor,
+  VOCAB_ITEM_IDS,
   MAX_TRIES_PER_TASK,
   FREE_ANSWERS_PER_TASK,
   COACH_MODE_ON,

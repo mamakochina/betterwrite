@@ -76,8 +76,14 @@ const coachPanel = (() => {
   }
 
   // One coach bubble. newest = the last coach bubble of the chat: full strength, with its links.
-  function coachBubble(t, point, newest) {
+  // key / turn = the point it belongs to and its place in that point's lines: the folded "Rate this"
+  // vote at the end of the bubble tells the problem log which line helped (COACHING-CHECK M4).
+  function coachBubble(t, point, newest, key, turn) {
     const bubble = h("div", "bubble coach-says" + (newest ? " newest" : ""));
+    const rate = () => {
+      if (ctx.taskId()) feedbackButtons(bubble, { where: "coach", taskId: ctx.taskId(), itemId: key, turn }, { folded: "Rate this" });
+      return bubble;
+    };
     const who = h("span", "who");
     who.append(h("i", "dot"), "Coach");
     bubble.append(who);
@@ -119,7 +125,7 @@ const coachPanel = (() => {
       bubble.append(endingLine(t.ending));
       if (t.keepNote) bubble.append(h("p", "small", t.ending.replaced ? "Take out the crossed-out words; keep all your other words." : "Keep your words; only the gap is new."));
     }
-    if (!newest || !point) return bubble;
+    if (!newest || !point) return rate();
     const state = point.state;
     if (Array.isArray(state.directions)) {
       const chips = h("div", "coach-chips");
@@ -132,7 +138,7 @@ const coachPanel = (() => {
       const show = btn("Show me a C1 version", "btn", () => ctx.reveal(show, status));
       bubble.append(show);
       if (answerLink) bubble.append(answerLink);
-      return bubble;
+      return rate();
     }
     if (point.kind === "idea") {
       const links = h("div", "bubble-links");
@@ -148,7 +154,23 @@ const coachPanel = (() => {
       if (answerLink) links.append(answerLink);
       bubble.append(links);
     }
-    return bubble;
+    return rate();
+  }
+
+  // The extras that never stop a pass: a quiet list under the chat, not points, so "Check my sentences"
+  // never waits for them (COACHING-CHECK M5).
+  function optionalList(items) {
+    const wrap = h("div", "coach-optional");
+    wrap.append(h("p", "coach-optional-title", "Good to fix (not needed to pass)"));
+    const list = h("ul");
+    for (const slip of items) {
+      const li = h("li");
+      if (slip.quote) li.append(h("q", "", slip.quote), " ");
+      li.append(slip.line);
+      list.append(li);
+    }
+    wrap.append(list);
+    return wrap;
   }
 
   function myBubble(t) {
@@ -206,9 +228,9 @@ const coachPanel = (() => {
     const shown = point ? [...view.points.filter((p) => p !== point && p.state.stage === "done"), point] : view.points;
     const chat = h("div", "chat");
     const bubbles = [];
-    shown.forEach((p) => p.turns.forEach((t) => bubbles.push({ t, p })));
+    shown.forEach((p) => p.turns.forEach((t, turn) => bubbles.push({ t, p, turn })));
     const lastCoach = point ? bubbles.map((b) => b.t.who).lastIndexOf("coach") : -1;
-    bubbles.forEach(({ t, p }, i) => chat.append(t.who === "coach" ? coachBubble(t, p === point ? p : null, i === lastCoach) : myBubble(t)));
+    bubbles.forEach(({ t, p, turn }, i) => chat.append(t.who === "coach" ? coachBubble(t, p === point ? p : null, i === lastCoach, p.key, turn) : myBubble(t)));
     const unopened = Boolean(point) && point.kind === "idea" && point.turns.length === 0;
     const stuck = unopened && started.has(point.key);
     if (unopened && !stuck) chat.append(h("p", "coach-note", "Reading your sentence…"));
@@ -241,6 +263,8 @@ const coachPanel = (() => {
       }
       box.append(links);
     }
+
+    if (Array.isArray(view.optional) && view.optional.length > 0) box.append(optionalList(view.optional));
 
     // The newest coach bubble in view (in the side panel on a wide screen; the page does not jump).
     const newest = box.querySelector(".bubble.newest");

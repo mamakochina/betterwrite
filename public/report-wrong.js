@@ -9,12 +9,17 @@
 //   Today:      { where: "feedback", taskId, itemId }          a "What to fix" item or a met point
 //               { where: "c1_change", taskId, changeIndex }    a numbered change in the C1 version
 //               { where: "hint", taskId, itemId, rung, hintText }
+//               { where: "explain", taskId, itemId, explainIndex }   an "I don't understand" reply
+//               { where: "coach", taskId, itemId (the point's key), turn }   a line of the coach in Fix it together
+//               { where: "think", skillId, topic, taskId? }          a Think first result
 //   Free write: { where: "free_write_issue", issue, text }     issue = { pattern, quote, explanation, sentence }
 //               { where: "free_write_hint", issue, rung, hintText }
 //   Learn:      { where: "learn_game", gameId, words }          a whole game (rated on its last screen)
 //               { where: "learn_page", words }                   the Learn page
 // options.folded = a label ("Rate this note"): the two buttons start hidden behind one quiet link
 // with that label, so a note shows one real action (Free write notes). Returns the buttons' element.
+// options.onVote(vote) runs after a vote is saved ("helpful" or "not_helpful"): Today opens the example
+// of a point after a "Not helpful".
 //
 // "Helpful" saves at once. "Not helpful" opens a small box in the page (no pop-up): why, an
 // optional note, "Send" and "Cancel". One vote per point: the other button changes it, and the
@@ -156,6 +161,7 @@ function feedbackButtons(target, context, options = {}) {
     setBox(false);
     showVote();
     status.textContent = FEEDBACK_THANKS;
+    if (options.onVote) options.onVote(vote);
   });
 
   notHelpful.addEventListener("click", () => {
@@ -189,6 +195,7 @@ function feedbackButtons(target, context, options = {}) {
     showVote();
     status.textContent = FEEDBACK_THANKS;
     notHelpful.focus();
+    if (options.onVote) options.onVote(vote);
   });
 
   target.append(root);

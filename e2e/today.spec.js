@@ -1535,6 +1535,33 @@ test("Check my thinking: a jump is shown once on its arrow with a question; fixi
   await expect(page.locator(".plan-list")).toBeHidden();
 });
 
+test("F6: a Think first result has a folded 'Rate this check' vote that names the skill and topic; a new result gets a new vote", async ({ page }) => {
+  await setUpPilot(page);
+  const reports = [];
+  await page.route("**/api/report", async (route) => {
+    reports.push(JSON.parse(route.request().postData()));
+    await route.fulfill({ json: { saved: true } });
+  });
+  await page.goto("/");
+  await openThinkTab(page);
+  // No result yet, no vote.
+  await expect(page.locator(".t-vote")).toBeHidden();
+  await fillNotes(page, NOTES_JUMP);
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator(".t-vote")).toBeVisible();
+  await expect(page.locator(".t-vote").getByRole("button", { name: "Helpful", exact: true })).toBeHidden(); // folded
+  await page.locator(".t-vote").getByRole("button", { name: "Rate this check" }).click();
+  await page.locator(".t-vote").getByRole("button", { name: "Helpful", exact: true }).click();
+  await expect.poll(() => reports.length).toBe(1);
+  expect(reports[0]).toMatchObject({ where: "think", vote: "helpful", skillId: PILOT_ID, topic: pilotTodayPage().topic });
+  // Fixing the notes and checking again brings a fresh, folded vote.
+  await page.locator("#think-note-2").fill(NOTES_READY[2]);
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator("#tab-think")).toContainText("✓ Ready");
+  await expect(page.locator(".t-vote").getByRole("button", { name: "Rate this check" })).toBeVisible();
+  await expect(page.locator(".t-vote").getByText("✓ Helpful")).toHaveCount(0);
+});
+
 test("an empty check shows a calm line and sends nothing", async ({ page }) => {
   const sent = await setUpPilot(page);
   await page.goto("/");

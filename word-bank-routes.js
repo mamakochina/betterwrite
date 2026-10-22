@@ -91,7 +91,10 @@ function save(body, content) {
   return { phrase: entry.phrase, alreadySaved };
 }
 
-// POST /api/words/topic { topic } -> { topic, words: [{ phrase, meaning, saved }] }
+// POST /api/words/topic { topic, free? } -> { topic, words: [{ phrase, meaning, saved }] }
+// free: true never calls the model (the "Words that could do this job" chips under a vocabulary point,
+// COACHING-CHECK S4): a curriculum topic gives its words, my own topic gives them only when they were
+// written and saved before, else an empty list.
 async function topic(body, { curriculum, topicWords }, ai) {
   if (typeof body.topic !== "string") throw new AnalysisError("Send a topic.", 400);
   let name = body.topic;
@@ -100,7 +103,7 @@ async function topic(body, { curriculum, topicWords }, ai) {
     if (own.error) throw new AnalysisError(own.error, 400);
     name = own.topic;
   }
-  const words = await wordsForTopic(topicWords, name, ai.askModel, currentUserId(), curriculum);
+  const words = body.free === true && !builtInWords(topicWords, name) ? getOwnTopicWords(currentUserId(), name) || [] : await wordsForTopic(topicWords, name, ai.askModel, currentUserId(), curriculum);
   const saved = new Set(getBank(currentUserId()).map((e) => phraseKey(e.phrase)));
   return { topic: name, words: words.map((w) => ({ ...w, saved: saved.has(phraseKey(w.phrase)) })) };
 }
