@@ -29,7 +29,7 @@ const MAX_CHECKLIST_ITEMS = 5;
 const ITEM_KINDS = ["idea", "language"];
 
 // Model texts are as short as the stage allows and precise: at most this many words per stage
-// of each level (C1 stage limits in the file are 8-50, 25-90, 80-130, 150-220 and 220-300 words).
+// of each level (C1 stage limits in the file are 8-50, 25-90, 80-130, 150-220 and 220-280 words).
 const MODEL_WORD_CAPS = {
   C1: { 1: 25, 2: 45, 3: 90, 4: 155, 5: 235 },
   B2: { 1: 25, 2: 40, 3: 80, 4: 130, 5: 200 },
