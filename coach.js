@@ -206,7 +206,7 @@ function freshState(point, verdict) {
   if (point.kind !== "idea") return { stage: "fix", feedback: "", explained: [] };
   const pool = verdict && Array.isArray(verdict.questions) ? verdict.questions.filter((q) => typeof q === "string" && q.trim() !== "") : [];
   // parts: null until the point is opened (startPoint() reads the sentence against the item's parts).
-  return { stage: "ask", rung: 1, misses: 0, pool, asked: [], question: "", line: "", parts: null, missing: 0, directions: null, direction: "", answer: "", frameKind: "", anchor: null, feedback: "", explained: [] };
+  return { stage: "ask", rung: 1, misses: 0, pool, asked: [], question: "", line: "", parts: null, missing: 0, directions: null, direction: "", answer: "", frameKind: "", anchor: null, feedback: "", explained: [], rules: COACH_RULES };
 }
 
 // The saved dialogue of one try (result.coach), always in the same shape.
@@ -215,10 +215,18 @@ function readStore(result) {
   return { calls: Number(saved.calls) || 0, text: typeof saved.text === "string" ? saved.text : "", keepNoteShown: saved.keepNoteShown === true, points: { ...(saved.points || {}) } };
 }
 
-// An idea point saved before the chat (no `turns`) has an older shape: it starts again fresh, so the
-// page never waits for a turn that cannot come. A point that was already done stays done.
+// The rules a point's chat was written under. The chat is saved line by line, so a reload replays
+// the old lines: a point opened before the rules of 2026-10-22 (only my real words, no fact
+// questions, true lines) still showed "…trees in the city which leaves them ___" after the fix.
+const COACH_RULES = 2;
+
+// An idea point saved before the chat (no `turns`), or opened under older rules, starts again fresh
+// (its opening line written again under the current rules), so the page never waits for a turn that
+// cannot come and never replays a line the coach no longer says. A point that was already done stays
+// done, and one at the C1 version (reveal) stays there.
 function isOldState(point, saved) {
-  return point.kind === "idea" && saved.stage !== "done" && !Array.isArray(saved.turns);
+  if (point.kind !== "idea" || saved.stage === "done" || saved.stage === "reveal") return false;
+  return !Array.isArray(saved.turns) || (Number(saved.rules) || 1) < COACH_RULES;
 }
 
 // True when the coach has said something on this point (its opening line at least).
@@ -616,6 +624,7 @@ async function startPoint(askModel, ctx, point, state) {
   state.line = "";
   state.examples = await examplesFor(askModel, ctx, point);
   state.sentence = sentence || "";
+  state.rules = COACH_RULES;
   say(state, "coach", openingLine(state, point.quote), { ending: endingFor(sentence, state) });
 }
 

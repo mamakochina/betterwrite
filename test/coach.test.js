@@ -905,3 +905,45 @@ test("the verdict line says 'your steps ARE good' (22 Oct: 'Your steps is good.'
   assert.strictEqual(leadLine(CHAIN, { verdicts: [{ id: "chain", verdict: "met" }, { id: "logical", verdict: "not_yet" }] }, 4, true), "Your steps are good. Four things to fix, one at a time. You write every word; I only ask.");
   assert.strictEqual(leadLine(SKILL, { verdicts: [{ id: "point", verdict: "met" }] }, 1, true), "Your point is good. One thing to fix. You write every word; I only ask.");
 });
+
+test("a chat saved under the old rules is not replayed: the live trees chat of 22 Oct starts again with my real words", async () => {
+  const result = {
+    verdicts: [
+      { id: "chain", verdict: "met", evidence: "better air quality, leading to less respiratory ilnesses", reason: "ok" },
+      { id: "varied", verdict: "met", evidence: "leading to", reason: "ok" },
+      { id: "logical", verdict: "not_yet", evidence: "enhances the urban environment", reason: "'enhances the urban environment' does not say what trees change.", fault: "jump", questions: ["What do the trees do to the air?", "How does that air affect people's bodies?"] },
+      { id: "accuracy", verdict: "not_yet", evidence: "As result", reason: "'As result' needs 'a'." },
+    ],
+    on_topic: { verdict: "met", reason: "ok" },
+  };
+  // The point as the live app saved it this morning (try 117), before the rules of 22 Oct.
+  result.coach = {
+    calls: 2, text: "", keepNoteShown: true,
+    points: {
+      "c-logical": {
+        stage: "ask", rung: 1, misses: 0, pool: ["What do the trees do to the air?", "How does that air affect people's bodies?"], asked: ["What exactly do trees change in the air?"],
+        question: "What exactly do trees change in the air?", line: "", missing: 0, directions: null, direction: "", answer: "", frameKind: "result",
+        parts: [{ name: "Each step follows", called: "the link between steps", ok: false, has: "" }, { name: "Nothing skipped", called: "the missing step", ok: false, has: "" }],
+        anchor: { keep: "Planting trees in the city", replace: "enhances the urban environment", lead: "", end: true, add: false }, feedback: "", explained: [],
+        firstQuestion: "What exactly do trees change in the air?", sentence: "Planting trees in the city enhances the urban environment.",
+        turns: [
+          { who: "coach", text: "Your sentence does not yet say the link between steps or the missing step. Start with the link between steps.", ending: { mine: "…trees in the city", added: " which leaves them ___" }, keepNote: true },
+          { who: "you", text: "I don't know." },
+          { who: "coach", text: "What exactly do trees change in the air?" },
+        ],
+      },
+    },
+  };
+  const s = session(result, CHAIN, TREES);
+  // On a reload, the old lines are not shown: the page asks the server to open the point again.
+  assert.deepStrictEqual(s.view().points[0].turns, []);
+  const { askModel } = fakeModel({ coach_parts: [{ parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What do the trees do to the air?", frame: "result", replace: "enhances the urban environment", lead: "" }] });
+  await s.step(askModel, { key: "c-logical", action: "start" });
+  assert.deepStrictEqual(chat(s, "c-logical"), ["coach: ‘enhances the urban environment’ does not say what exactly changes yet. […the city enhances the urban environment, which means ___]"]);
+  assert.strictEqual(s.ctx.result.coach.calls, 3, "the old calls are kept");
+  assert.strictEqual(s.state("c-logical").rules, 2);
+  // A point that was done under the old rules stays done.
+  const done = JSON.parse(JSON.stringify(result));
+  done.coach.points["c-logical"].stage = "done";
+  assert.strictEqual(session(done, CHAIN, TREES).state("c-logical").stage, "done");
+});
