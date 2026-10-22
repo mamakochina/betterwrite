@@ -121,7 +121,7 @@ async function setUpCoach(page, { stale = false, offTopic = false } = {}) {
     passed.verdicts.forEach((v) => (v.verdict = "met"));
     passed.c1_version = C1_VERSION;
     // After the coach's answer the server saves the pass as not passed and closes the task (helpedPass).
-    const helped = Boolean(task.result.coach && task.result.coach.answered);
+    const helped = Boolean(task.result.coach && task.result.coach.answers > 2);
     await route.fulfill({ json: { taskId: "task-1", tries: 2, triesLeft: 0, passed: !helped, helpedPass: helped || undefined, result: passed, c1Available: false, hintItem: null, wordNote: null, passDays: helped ? 0 : 1, secure: false, coachMode: true, coach: null } });
   });
   await page.route("**/api/today/coach", async (route) => {
@@ -383,7 +383,7 @@ test("off topic: the coach still talks, in ONE card, and My own topic starts a n
   expect(task.sent[1].topic).toBe("my grandfather and his phone");
 });
 
-test("stuck: after two not-yet checks the coach offers the answer; a pass after it says 'with help' and does not count", async ({ page }, testInfo) => {
+test("stuck: after two not-yet checks the coach offers the answer; with one answer used, the pass still counts", async ({ page }, testInfo) => {
   await setUpCoach(page);
   await checkFirstTry(page);
   await expect(newest(page)).toBeVisible();
@@ -396,12 +396,30 @@ test("stuck: after two not-yet checks the coach offers the answer; a pass after 
   await expect(page.getByRole("button", { name: "Show me the answer" })).toBeVisible();
   await page.getByRole("button", { name: "Show me the answer" }).click();
   await expect(newest(page).locator(".answer-text")).toHaveText("“This suggests that technology has not only improved his life but also given him a sense of closeness to his son.”");
-  await expect(newest(page)).toContainText("A pass now will not count toward moving up");
+  await expect(newest(page)).toContainText("Answers used on this task: 1 of 2. A pass still counts.");
   await expectNoSideScroll(page);
   await picture(page, testInfo, "coach-answer");
   await editText(page, FIXED_2);
   await page.getByRole("button", { name: "Check this sentence" }).click();
   await expect(page.locator("#check")).toBeEnabled();
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.getByRole("button", { name: "Next skill" })).toBeVisible();
+});
+
+test("more than 2 answers on a task: the pass says 'with help', does not count, and the skill comes back on a new topic", async ({ page }, testInfo) => {
+  await setUpCoach(page);
+  // The server's answer to a pass with three answers on the task (today-routes.js: helpedPass).
+  await page.unroute("**/api/today/check");
+  await page.route("**/api/today/check", async (route) => {
+    const passed = notYetResult();
+    passed.verdicts.forEach((v) => (v.verdict = "met"));
+    passed.c1_version = C1_VERSION;
+    passed.helped_pass = true;
+    await route.fulfill({ json: { taskId: "task-1", tries: 2, triesLeft: 0, passed: false, helpedPass: true, result: passed, c1Available: false, hintItem: null, wordNote: null, passDays: 0, secure: false, coachMode: true, coach: null } });
+  });
+  await page.goto("/");
+  await page.locator("#draft").fill(FIXED_2);
   await page.locator("#check").click();
   await expect(page.locator(".verdict-word")).toHaveText("Meets C1, with help");
   await expect(page.locator(".verdict-box")).toContainText("this pass does not count toward moving up");

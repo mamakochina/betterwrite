@@ -100,7 +100,13 @@ const coachPanel = (() => {
     if (t.answer) {
       bubble.append(h("p", "answer-text", "“" + t.answer.sentence + "”"));
       if (t.answer.why) bubble.append(h("p", "small", t.answer.why));
-      bubble.append(h("p", "small", "Write it in your own words in your text, then check. A pass now will not count toward moving up: you prove the skill again on a new topic."));
+      // Up to `free` answers on a task, a pass still counts; after that it does not (the server decides).
+      const free = Number.isInteger(t.free) ? t.free : 2;
+      const used = Number.isInteger(t.used) ? t.used : 1;
+      const rule = used <= free
+        ? "Answers used on this task: " + used + " of " + free + ". A pass still counts."
+        : "That is more than " + free + " answers on this task, so a pass will not count toward moving up: you prove the skill again on a new topic.";
+      bubble.append(h("p", "small", "Write it in your own words in your text, then check. " + rule));
     }
     if (t.delta) bubble.append(ctx.delta(t.delta.from, t.delta.to));
     if (t.saved) {

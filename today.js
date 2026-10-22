@@ -23,6 +23,9 @@ const { getLadder, attemptsOfSkills, nextTopic, fillTask, dayOf, ACCURACY_ID } =
 const { thinkView } = require("./reasoning");
 
 const MAX_TRIES_PER_TASK = 5; // checks per task; also a cost guard
+// "Show me the answer" (coach.js): a pass still counts after the answer for at most this many points
+// of a task; one more answer and the pass does not count toward moving up (my rule, 2026-10-22).
+const FREE_ANSWERS_PER_TASK = 2;
 
 // Coach mode, "Fix it together" (COACH-MODE.md, slice 1): after a "not yet" the coach goes through
 // the points one at a time instead of showing the whole fix list. A switch, and the skills it is on
@@ -280,6 +283,7 @@ module.exports = {
   hasC1,
   coachModeFor,
   MAX_TRIES_PER_TASK,
+  FREE_ANSWERS_PER_TASK,
   COACH_MODE_ON,
   COACH_SKILLS,
   COACH_SAYS_I,

@@ -261,8 +261,9 @@ function readStore(result) {
     points: { ...(saved.points || {}) },
     checked: saved.checked && typeof saved.checked === "object" ? saved.checked : null,
     extra: Array.isArray(saved.extra) ? [...saved.extra] : [],
-    // true once the coach gave an answer on this try: a pass of this task then does not count.
-    answered: saved.answered === true,
+    // How many answers the coach showed on this try ("Show me the answer"); a store saved when this
+    // was a yes/no flag counts as one. More than FREE_ANSWERS_PER_TASK on a task and its pass does not count.
+    answers: Number(saved.answers) || (saved.answered === true ? 1 : 0),
   };
 }
 
@@ -298,8 +299,9 @@ const hasOwnTurns = (state) => Array.isArray(state.turns) && state.turns.length 
 
 // Stuck on an idea point: two "not yet" checks of it, or two "I don't know" (rung 2 and down). Then the
 // coach may give the answer (2026-10-22: "I don't know what to do and I'm going in circles, so the
-// coach should give me the answer"). A pass after an answer does not count toward moving up
-// (today-routes.js). Once given, the answer is not offered again.
+// coach should give me the answer"). A pass still counts after answers for up to two points of a task;
+// one more and it does not count toward moving up (today-routes.js). Once given, an answer is not
+// offered again on that point.
 const STUCK_NOT_YETS = 2;
 const STUCK_RUNG = 2;
 function isStuck(state) {
@@ -1134,10 +1136,13 @@ async function runCoach(askModel, baseCtx, body) {
       answer = await writeAnswer(askModel, ctx, point);
     }
     state.answer = answer;
-    store.answered = true;
+    store.answers++;
     Object.assign(state, { stage: "frame", question: "", directions: null, line: "" });
     say(state, "you", "Show me the answer.");
-    say(state, "coach", "Here is one way to say it:", { answer });
+    // used = the answers on this whole task so far (earlier tries too), so the page can say whether a
+    // pass still counts (free = how many may be shown; today.js FREE_ANSWERS_PER_TASK, from the route).
+    const free = Number.isInteger(ctx.freeAnswers) ? ctx.freeAnswers : 2;
+    say(state, "coach", "Here is one way to say it:", { answer, used: (Number(ctx.answersBefore) || 0) + store.answers, free });
     logUsage(ctx.userId, "action", "coach_answer_shown", { skillId: ctx.skill.id, taskId: ctx.taskId, itemId: point.key.slice(2) });
     reply = { answer };
   } else if (body.action === "explain") {

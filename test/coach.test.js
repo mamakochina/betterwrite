@@ -1145,7 +1145,9 @@ test("stuck after two not-yet checks of an idea point: the coach offers the answ
   const turns = s.view().points[0].turns;
   assert.deepStrictEqual(turns.slice(-2).map((t) => t.who + ": " + t.text), ["you: Show me the answer.", "coach: Here is one way to say it:"]);
   assert.deepStrictEqual(turns.at(-1).answer, reply.answer);
-  assert.strictEqual(s.ctx.result.coach.answered, true, "the try remembers it: a pass of this task will not count");
+  assert.strictEqual(s.ctx.result.coach.answers, 1, "the try counts it: after more than 2 answers on a task, a pass does not count");
+  assert.strictEqual(turns.at(-1).used, 1);
+  assert.strictEqual(turns.at(-1).free, 2);
   // Shown once: the point is no longer "stuck", and I write it in my own words and check as usual.
   assert.strictEqual(s.state().stage, "frame");
   assert.strictEqual(s.view().points[0].stuck, false);
@@ -1160,7 +1162,7 @@ test("stuck after two 'I don't know': the answer is offered too; an answer that 
   await s.step(askModel, { key: "c-comment", action: "dont_know" });
   assert.strictEqual(s.view().points[0].stuck, true);
   await assert.rejects(s.step(askModel, { key: "c-comment", action: "show_answer" }), (e) => e.status === 502);
-  assert.strictEqual(s.ctx.result.coach.answered, false);
+  assert.strictEqual(s.ctx.result.coach.answers, 0);
   assert.strictEqual(isStuck({ stage: "done", rung: 3 }), false);
   assert.strictEqual(isStuck({ stage: "ask", notYets: 2, answer: { sentence: "x" } }), false);
 });

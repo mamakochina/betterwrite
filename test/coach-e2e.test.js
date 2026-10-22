@@ -253,10 +253,14 @@ test("the live loop: a try saved with the old coach shape (no turns) opens on th
   assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM usage_log WHERE name = 'coach_state_reset'").get().n, 1);
 });
 
-test("a pass after the coach gave an answer closes the task but does not count: saved as not passed, helped_pass, the task closed", async () => {
+test("a pass after more than 2 answers on a task closes it but does not count (saved as not passed, helped_pass); up to 2 answers it counts", async () => {
+  // Three answers over two tries of the task (an older try saved with the yes/no flag counts as one).
+  const first = notYetResult();
+  first.coach = { calls: 3, text: FIXED, points: {}, answered: true };
+  saveAttempt(1, { taskId: "helped-1", skillId: SKILL_ID, topic: TOPIC, text: WRITING, passed: false, result: first });
   const result = notYetResult();
-  result.coach = { calls: 3, text: FIXED, points: {}, answered: true };
-  saveAttempt(1, { taskId: "helped-1", skillId: SKILL_ID, topic: TOPIC, text: WRITING, passed: false, result });
+  result.coach = { calls: 5, text: FIXED, points: {}, answers: 2 };
+  saveAttempt(1, { taskId: "helped-1", skillId: SKILL_ID, topic: TOPIC, text: WRITING.replace("mobile phone", "phone"), passed: false, result });
   const final = FIXED.replace("in USA", "in the USA");
   nextCheck = fullAnswer({ ...COMMENT_MET, "specific-example": { verdict: "met", evidence: "call his son in the USA" }, accuracy: { verdict: "met", evidence: "in the USA", reason: "Every article is right." } });
   db.exec("DELETE FROM usage_log");
@@ -268,10 +272,18 @@ test("a pass after the coach gave an answer closes the task but does not count: 
   assert.strictEqual(data.triesLeft, 0, "the task is closed");
   assert.strictEqual(data.coach, null);
   const tries = getAttempts(1).filter((a) => a.taskId === "helped-1");
-  assert.strictEqual(tries[1].passed, false);
-  assert.strictEqual(tries[1].result.helped_pass, true);
+  assert.strictEqual(tries[2].passed, false);
+  assert.strictEqual(tries[2].result.helped_pass, true);
   assert.ok(tries.some((a) => a.revealed), "closed like a revealed task: the skill comes back on a new topic");
   assert.match(db.prepare("SELECT details FROM usage_log WHERE kind = 'check' AND name = 'task' ORDER BY id DESC").get().details, /"helpedPass":true/);
+  // Two answers on a task: the pass counts as usual.
+  const two = notYetResult();
+  two.coach = { calls: 4, text: FIXED, points: {}, answers: 2 };
+  saveAttempt(1, { taskId: "two-answers-1", skillId: SKILL_ID, topic: TOPIC, text: WRITING, passed: false, result: two });
+  const counted = await call("POST", "/api/today/check", { skillId: SKILL_ID, topic: TOPIC, taskId: "two-answers-1", text: final });
+  await settleBackground();
+  assert.strictEqual(counted.data.passed, true);
+  assert.strictEqual(counted.data.helpedPass, undefined);
   // Without an answer the same pass counts as usual.
   newTask("unhelped-1");
   const plain = await call("POST", "/api/today/check", { skillId: SKILL_ID, topic: TOPIC, taskId: "unhelped-1", text: final });

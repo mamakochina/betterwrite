@@ -26,7 +26,7 @@
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, isIdeaItem, ACCURACY_ID } = require("./ladder");
-const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, coachModeFor, MAX_TRIES_PER_TASK, COACH_SAYS_I, FRAME_BEFORE_ANSWER, SHOW_POINT_COUNT } = require("./today");
+const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, coachModeFor, MAX_TRIES_PER_TASK, FREE_ANSWERS_PER_TASK, COACH_SAYS_I, FRAME_BEFORE_ANSWER, SHOW_POINT_COUNT } = require("./today");
 const { coachView, runCoach, hasCoachTurn, sameFullCheck, NO_START } = require("./coach");
 const { thinkNotesOf } = require("./task-check");
 const { copyCheck } = require("./coach-copy");
@@ -224,10 +224,11 @@ async function check(body, curriculum, ai, content) {
   if (coached) logUsage(userId, "action", "coach_check_reused", { skillId: skill.id, taskId });
   const checked = coached || (await ai.checkTask({ curriculum, skill, topic, text: body.text, notes, userId }));
   const ms = Date.now() - started;
-  // A pass after the coach gave an answer ("Show me the answer", coach.js) closes the task but does
-  // not count toward moving up (my rule, 2026-10-22): it is saved as not passed, marked helped_pass,
-  // and the task is closed like a revealed one, so the skill comes back on a new topic.
-  const helpedPass = checked.passed && coachAnswered(attempts, taskId);
+  // A pass after the coach gave answers for more than FREE_ANSWERS_PER_TASK points ("Show me the
+  // answer", coach.js) closes the task but does not count toward moving up (my rule, 2026-10-22): it
+  // is saved as not passed, marked helped_pass, and the task is closed like a revealed one, so the
+  // skill comes back on a new topic. One or two answers: the pass counts as usual.
+  const helpedPass = checked.passed && coachAnswers(attempts, taskId) > FREE_ANSWERS_PER_TASK;
   const passed = checked.passed && !helpedPass;
   const result = helpedPass ? { ...checked.result, helped_pass: true } : checked.result;
   const attemptId = saveAttempt(userId, { taskId, skillId: skill.id, topic, text: body.text, passed, result });
@@ -258,9 +259,12 @@ async function check(body, curriculum, ai, content) {
   return checkAnswer(curriculum, skill, taskId, body.text, result, passed, helpedPass ? { helpedPass: true } : {});
 }
 
-// True when the coach gave an answer on any try of this task (coach.js, store.answered).
-function coachAnswered(attempts, taskId) {
-  return attempts.some((a) => a.taskId === taskId && a.result && a.result.coach && a.result.coach.answered === true);
+// How many answers the coach showed on all tries of this task (coach.js, store.answers; a store
+// saved with the older yes/no flag `answered` counts as one).
+function coachAnswers(attempts, taskId, exceptId = null) {
+  return attempts
+    .filter((a) => a.taskId === taskId && a.id !== exceptId && a.result && a.result.coach)
+    .reduce((n, a) => n + (Number(a.result.coach.answers) || (a.result.coach.answered === true ? 1 : 0)), 0);
 }
 
 // The full check "Fix it together" ran on this very text and notes in the task's newest try
@@ -493,6 +497,9 @@ async function coach(body, curriculum, ai) {
     c1Text: hasC1(last.result) ? last.result.c1_version.text : "",
     notes,
     fullCheck: (text) => ai.checkTask({ curriculum, skill, topic: last.topic, text, notes, userId, purpose: "coach_full_check" }),
+    // "Show me the answer": the answers already shown on the task's earlier tries, and how many are free.
+    answersBefore: coachAnswers(attempts, body.taskId, last.id),
+    freeAnswers: FREE_ANSWERS_PER_TASK,
   };
   const { store, reply } = await runCoach(ai.askModel, ctx, body);
   // A "start" must leave the point with a coach line: never save or answer a start that said nothing
