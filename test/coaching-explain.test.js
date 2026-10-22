@@ -228,3 +228,29 @@ test("S16: a Today hint also logs a help_opened row", async () => {
   assert.strictEqual(rows.length, 1);
   assert.strictEqual(rows[0].details.itemId, "c-" + NP);
 });
+
+// ---- S4: words for a vocabulary point (no AI) ----
+
+test("S4: the skill card marks the vocabulary points (vocab: true) and no other", () => {
+  const { skillCard, VOCAB_ITEM_IDS } = require("../today");
+  const card = (id) => skillCard(curriculum.skills.find((s) => s.id === id));
+  assert.deepStrictEqual(card("c1-formal-register").checklist.filter((i) => i.vocab).map((i) => i.id), ["precise-words"]);
+  assert.deepStrictEqual(card("c1-collocation").checklist.filter((i) => i.vocab).map((i) => i.id), ["no-vague", "collocation", "natural"]);
+  assert.ok(card("c1-hedging").checklist.every((i) => i.vocab === undefined), "no vocab key on a point that is not about words");
+  assert.ok(VOCAB_ITEM_IDS.includes("less-common-words") && VOCAB_ITEM_IDS.includes("exact-words"));
+});
+
+test("S4: /api/words/topic with free:true gives a curriculum topic's words and never calls the model for my own topic", async () => {
+  modelPurposes.length = 0;
+  const builtIn = await post("/api/words/topic", { topic: SKILL.topics[0], free: true });
+  assert.strictEqual(builtIn.status, 200);
+  assert.strictEqual(builtIn.data.words.length, 6);
+  const own = await post("/api/words/topic", { topic: "my very own topic", free: true });
+  assert.strictEqual(own.status, 200);
+  assert.deepStrictEqual(own.data.words, []);
+  assert.deepStrictEqual(modelPurposes, [], "no AI call");
+  // Without free, an own topic asks the model (the Words for this topic fold), as before.
+  modelReply = { words: [1, 2, 3, 4, 5, 6].map((n) => ({ phrase: "make progress " + n, meaning: "move forward " + n })) };
+  await post("/api/words/topic", { topic: "my very own topic" });
+  assert.deepStrictEqual(modelPurposes, ["topic_words"]);
+});
