@@ -230,7 +230,7 @@ const coachPanel = (() => {
     busy = true;
     ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = true));
     // An idea point is judged by the full check of the whole text: it takes longer.
-    const checking = point.kind === "idea" ? "Checking your whole text, like the full check… about 10 seconds." : "Checking this sentence…";
+    const checking = point.kind === "idea" ? "Checking your whole text, like the full check… this can take up to 30 seconds." : "Checking this sentence…";
     status.textContent = action === "check_sentence" ? checking : action === "explain" ? "Explaining it another way…" : "…";
     try {
       const data = await ctx.api("/api/today/coach", { taskId: ctx.taskId(), key: point.key, action, ...extra });
