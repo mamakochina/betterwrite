@@ -1,8 +1,13 @@
 {
   "skill": "c1-hedging",
   "topic": "a four-day working week",
-  "expect": ["accuracy"],
-  "why": "Two saved word bank phrases: 'tend to' has the wrong verb form ('a week tend to'), 'arguably' is used correctly. The grammar slip means accuracy is not yet.",
-  "phrases": { "tend to": "wrong", "arguably": "correct" },
-  "text": "A four-day working week tend to make workers happier, although it is arguably harder for small firms to organise."
+  "expect": [
+    "hedged"
+  ],
+  "why": "Two saved word bank phrases: 'tend to' is followed by the wrong verb form ('tends to making'), 'arguably' is used correctly. The slip is inside the structure the skill asks for (the hedge), so the skill's own 'hedged' item is not yet; the accuracy line leaves a mistake in the skill's structure to that item. (Until 2026-10-22 this sample had one subject-verb slip, 'a week tend to', and expected accuracy. Under the new accuracy line one isolated verb-ending slip in a one-sentence task may pass: in three real runs it was not yet twice and a pass once, so the sample was changed to a clear wrong pattern.)",
+  "phrases": {
+    "tend to": "wrong",
+    "arguably": "correct"
+  },
+  "text": "A four-day working week tends to making workers happier, although it is arguably harder for small firms to organise."
 }

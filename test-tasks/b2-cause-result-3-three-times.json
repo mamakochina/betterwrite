@@ -1,0 +1,9 @@
+{
+  "skill": "b2-cause-result",
+  "topic": "High rents",
+  "expect": [
+    "accuracy"
+  ],
+  "why": "The same basic error three times: the verb does not match its subject ('they stays', 'they ... starts', 'This ... change'). None of them is inside a cause-and-result link, so the 'linkers' item stays met and the B2 accuracy line (the same basic error three times or more) is not yet. (A first version put one of the errors inside 'which means that'; the linkers item took it, as the accuracy line says it should.)",
+  "text": "Because of high rents, many young people cannot afford a flat of their own. As a result, they stays with their parents for years, which means that they often starts a family later. This also change how their parents plan their lives."
+}

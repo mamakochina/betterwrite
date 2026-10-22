@@ -1,0 +1,9 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "a city planting more trees",
+  "expect": [
+    "accuracy"
+  ],
+  "why": "The chain itself is as good as cause-chain-1-good (three linked steps, varied links), but the same kind of slip comes back: a missing article twice ('When city plants', 'emissions of city'). The same kind of mistake twice means accuracy is not yet.",
+  "text": "When city plants more trees along its streets, summer temperatures in those streets fall noticeably. As a result, residents rely less on air conditioning, which in turn reduces both their energy bills and the carbon emissions of city."
+}

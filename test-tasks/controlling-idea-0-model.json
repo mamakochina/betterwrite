@@ -1,0 +1,7 @@
+{
+  "skill": "c1-controlling-idea",
+  "topic": "Why people keep pets",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It is written to meet every item of its checklist, including the new 'Round it off', so it must pass.",
+  "text": "For many people who live alone, a pet provides a structure that their days would otherwise lack. A dog needs to be walked at the same times every morning and evening, whatever the weather, which takes its owner outside and into contact with neighbours. Even a cat, though more independent, has to be fed and cared for, giving its owner a small but real sense of responsibility. In this way, pets offer more than company: they quietly organise the lives of the people who look after them."
+}

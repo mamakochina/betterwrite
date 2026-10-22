@@ -1,0 +1,7 @@
+{
+  "skill": "b2-cause-result",
+  "topic": "High rents",
+  "expect": "pass",
+  "why": "The skill's model text with exactly one small slip, a spelling mistake ('famly'). Under the B2 accuracy line (small slips are fine) it must pass.",
+  "text": "Because of high rents, many young people cannot afford a flat of their own. As a result, they stay with their parents for years, which means that they often start a famly later."
+}

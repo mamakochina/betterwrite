@@ -1,0 +1,9 @@
+{
+  "skill": "b2-formal-style",
+  "topic": "cleaner streets in your town",
+  "expect": [
+    "less-common-words"
+  ],
+  "why": "A calm, formal letter to the council with full forms, a clear request and reasons, but only the most basic words, and 'good' (five times) and 'important' (four times) come back for the same idea. Only 'Some less common words' must be not yet.",
+  "text": "I am writing to the council about the streets in our town. At the moment, many streets are not clean. There is a lot of rubbish on the ground, and this is bad for the town. It is important that the streets are clean because clean streets are good for everyone. It is also important for visitors, who think that a good town has clean streets. I would like to suggest that the council should put more bins in the streets. This would be a good idea because people would put their rubbish in the bins. It is also important to have more workers who clean the streets every day. This is a good way to make the town better. I hope the council will think about this important problem."
+}

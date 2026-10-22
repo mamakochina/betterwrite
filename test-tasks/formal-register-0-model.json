@@ -1,0 +1,7 @@
+{
+  "skill": "c1-formal-register",
+  "topic": "Advertising to children",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It is written to meet every item of its checklist, including the new 'Precise words', so it must pass.",
+  "text": "It is widely accepted that young children struggle to distinguish advertising from ordinary entertainment. This makes them particularly vulnerable to marketing for unhealthy food, which is often presented through cartoon characters and games. There is evidence to suggest that exposure to such advertising increases children's requests for the products concerned, placing considerable pressure on parents. Some countries, including Sweden and Norway, already restrict television advertising aimed at young children. It could be argued that responsibility lies with families rather than with legislators. However, parents cannot realistically monitor every advertisement their children encounter across television, mobile apps, games and video platforms, many of which are designed to hold attention for as long as possible. For this reason, restrictions on food advertising aimed at young audiences appear to be a proportionate measure. They would not remove the influence of marketing entirely, but they would reduce it at the age when children are least able to resist it."
+}

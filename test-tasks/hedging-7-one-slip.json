@@ -1,0 +1,7 @@
+{
+  "skill": "c1-hedging",
+  "topic": "a four-day working week",
+  "expect": "pass",
+  "why": "One clear claim, softened with two hedges ('could', 'in many cases'), and exactly one small slip: a missing article ('on type of job'). Under the accuracy line (at most one isolated slip in a one-sentence task) it must pass.",
+  "text": "A four-day working week could, in many cases, make employees more productive, although the effect depends on type of job."
+}
