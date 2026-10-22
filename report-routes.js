@@ -9,12 +9,17 @@
 //   feedback          a "What to fix" item or a met point on Today (itemId)
 //   c1_change         a numbered change in the C1 version on Today (changeIndex)
 //   hint              a hint on Today (itemId, rung, hintText)
+//   explain           an "I don't understand" reply on Today (itemId, explainIndex)
+//   coach             a line of the coach in "Fix it together" on Today (itemId = the point's key, turn)
+//   think             the result of a Think first check on Today (skillId, topic, taskId?)
 //   free_write_issue  a note on my writing on Free write (issue, text)
 //   free_write_hint   a guided-fix hint on Free write (issue, rung, hintText)
 //   learn_game        one of the ten Learn games (gameId, words)
 //   learn_page        the Learn page itself (words)
 // For the Today places the server fills in the context itself, from the newest saved try of
-// the task, so nothing has to be trusted from the browser. Free write saves nothing, so the
+// the task (or, for Think first, from my newest saved thinking check), so nothing has to be trusted
+// from the browser. A coach line is read from the saved dialogue: the server builds the same view the
+// page drew (coachView()) and takes the line at the turn number. Free write saves nothing, so the
 // browser sends what it showed, and each part is cut to size.
 //
 // A vote can be changed: a new vote on the same point is a new, newer row, and the report reads
@@ -22,12 +27,14 @@
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { getAttempts } = require("./task-store");
+const { coachView } = require("./coach");
+const { getLastThinkCheck } = require("./think-check");
 const { GAME_LIST } = require("./learn-words");
 const { logUsage, logRouteError, countUsageKindSince, MAX_REPORTS_PER_DAY, MAX_TEXT } = require("./usage-log");
 const { startOfToday } = require("./log-routes");
 const { currentUserId } = require("./people");
 
-const WHERE = ["feedback", "c1_change", "hint", "free_write_issue", "free_write_hint", "learn_game", "learn_page"];
+const WHERE = ["feedback", "c1_change", "hint", "explain", "coach", "think", "free_write_issue", "free_write_hint", "learn_game", "learn_page"];
 const LEARN_WHERE = ["learn_game", "learn_page"];
 const VOTES = ["helpful", "not_helpful"];
 const REASONS = ["got_it_wrong", "dont_understand", "something_else"];
@@ -106,8 +113,41 @@ function findItem(curriculum, last, itemId) {
   };
 }
 
+// The text of a Think first check, for the log: the notes, whether it was ready, and what it said about
+// each note and arrow.
+function thinkSummary(saved) {
+  const lines = [saved.result.ready ? "Ready." : saved.result.toFix + " to fix."];
+  for (const row of saved.result.rows || []) if (!row.ok) lines.push("Note '" + row.note + "': " + row.reason);
+  for (const arrow of saved.result.arrows || []) {
+    if (arrow.status !== "clear") lines.push("'" + arrow.from + "' > '" + arrow.to + "': " + arrow.status + (arrow.questions && arrow.questions.length > 0 ? " (" + arrow.questions.join(" ") + ")" : ""));
+  }
+  return lines.join(" ");
+}
+
+// The details of a Think first vote, from my newest saved check for this skill and topic.
+function thinkContext(body, curriculum) {
+  const skill = curriculum.skills.find((s) => s.id === body.skillId);
+  if (!skill || !skill.think) throw new AnalysisError("Unknown skill.", 400);
+  if (typeof body.topic !== "string" || body.topic.trim() === "" || body.topic.length > MAX_FIELD) throw new AnalysisError("Send the topic.", 400);
+  const taskId = typeof body.taskId === "string" && body.taskId !== "" ? body.taskId : null;
+  const saved = getLastThinkCheck(currentUserId(), skill.id, body.topic, taskId);
+  if (!saved) throw new AnalysisError("Check your thinking first.", 400);
+  return {
+    skillId: skill.id,
+    ...(taskId ? { taskId } : {}),
+    topic: body.topic,
+    title: "Think first",
+    itemId: "think",
+    verdict: saved.result.ready ? "ready" : "not_ready",
+    quote: saved.notes.filter((n) => typeof n === "string" && n.trim() !== "").join(" > "),
+    why: thinkSummary(saved),
+    point: ["think", skill.id, body.topic, hash(JSON.stringify(saved.notes))].join("|"),
+  };
+}
+
 // The details of a Today report, from the saved try.
 function todayContext(body, where, curriculum) {
+  if (where === "think") return thinkContext(body, curriculum);
   const { last, tryNumber } = newestTry(body.taskId);
   const base = { skillId: last.skillId, taskId: body.taskId, topic: last.topic, text: last.text, tryNumber };
 
@@ -119,9 +159,28 @@ function todayContext(body, where, curriculum) {
     return { ...base, changeIndex: index, from: change.from, to: change.to, why: change.why, point: ["c1_change", body.taskId, tryNumber, index].join("|") };
   }
 
+  if (where === "coach") {
+    const skill = curriculum.skills.find((s) => s.id === last.skillId);
+    const view = skill ? coachView({ skill, curriculum, result: last.result || {}, settings: {} }) : null;
+    const point = view && typeof body.itemId === "string" ? view.points.find((p) => p.key === body.itemId) : null;
+    const turn = point && Number.isInteger(body.turn) ? point.turns[body.turn] : null;
+    if (!turn || turn.who !== "coach") throw new AnalysisError("Unknown line of the coach. Reload the page.", 400);
+    return {
+      ...base, itemId: point.key, title: point.name, turn: body.turn, verdict: "not_yet", quote: turn.quote || point.quote || "", why: cut(turn.text, MAX_TEXT),
+      point: ["coach", body.taskId, tryNumber, point.key, body.turn].join("|"),
+    };
+  }
+
   const item = findItem(curriculum, last, body.itemId);
   if (!item) throw new AnalysisError("Unknown item. Reload the page.", 400);
   if (where === "feedback") return { ...base, ...item, point: ["feedback", body.taskId, tryNumber, item.itemId].join("|") };
+
+  if (where === "explain") {
+    const replies = last.result && last.result.explained ? last.result.explained[item.itemId] : null;
+    const reply = Array.isArray(replies) && Number.isInteger(body.explainIndex) ? replies[body.explainIndex] : null;
+    if (!reply || typeof reply.answer !== "string") throw new AnalysisError("Unknown explanation. Reload the page.", 400);
+    return { ...base, ...item, explainIndex: body.explainIndex, checkReason: item.why, why: cut(reply.answer, MAX_TEXT), point: ["explain", body.taskId, tryNumber, item.itemId, body.explainIndex].join("|") };
+  }
 
   // hint
   const rung = body.rung;

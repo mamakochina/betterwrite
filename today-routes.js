@@ -7,6 +7,7 @@
 //   POST /api/today/fix    -> "What to do" and an example for one point, when I open it (small model)
 //   POST /api/today/reveal -> "Show me a C1 version": writes the C1 version (if needed), closes the task
 //   POST /api/today/c1     -> the C1 version after a pass or my last try (usually written ahead)
+//   POST /api/today/explain -> "I don't understand": one point explained another way (small model, task-explain.js)
 //   POST /api/today/rewrite -> two short lines (small model) about my rewrite after the C1 version
 //   POST /api/today/coach  -> one step of "Fix it together" (coach.js, small model; COACH_MODE_ON skills;
 //                             an idea point is judged by the full check of my whole text)
@@ -38,6 +39,7 @@ const { keepEarlierVerdicts } = require("./verdict-keep");
 const { builtInWords } = require("./topic-words");
 const { saveAttempt, updateAttemptResult, getAttempts, saveReveal, savePractice } = require("./task-store");
 const { getPointFix } = require("./task-fix");
+const { explainPoint, MAX_EXPLAINS_PER_ITEM, EXPLAIN_QUESTION } = require("./task-explain");
 const { getSkillUseCounts } = require("./skill-use-store");
 const { getTaskHint, firstRung } = require("./task-hint");
 const { getRewriteFeedback } = require("./task-rewrite");
@@ -397,6 +399,7 @@ async function hint(body, curriculum, ai) {
   const rung = body.rung === 1 ? firstRung(verdict.reason, last.text, idea) : body.rung;
   const answer = await getTaskHint(ai.askModel, item, rung);
   logUsage(currentUserId(), "action", "hint", { skillId: skill.id, taskId: body.taskId, itemId, rung: answer.rung });
+  logUsage(currentUserId(), "action", "help_opened", { skillId: skill.id, taskId: body.taskId, itemId: "c-" + itemId, what: "hint", rung: answer.rung });
   return { ...answer, itemId };
 }
 
@@ -498,6 +501,55 @@ async function fix(body, curriculum, ai) {
   return saved(now);
 }
 
+// POST /api/today/explain { taskId, key } -> { key, answer, fallback, index, left }
+// "I don't understand" on one point of "What to fix": the small model explains it another way
+// (task-explain.js), for the newest try of the task. key = "c-<item id>" (a not-yet checklist item or
+// "c-accuracy") or "o-<n>" (other issue number n). At most MAX_EXPLAINS_PER_ITEM per point; the replies
+// are saved in the try's result (`explained`), so a reload brings them back. Counts toward the daily limit.
+async function explain(body, curriculum, ai) {
+  const userId = currentUserId();
+  const attempts = getAttempts(userId);
+  const tries = attempts.filter((a) => a.taskId === body.taskId);
+  if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
+  const last = tries[tries.length - 1];
+  const result = last.result || {};
+  const skill = findSkill(curriculum, last.skillId);
+  const key = typeof body.key === "string" ? body.key : "";
+  const issueAt = /^o-(\d+)$/.exec(key);
+  const isItem = key.startsWith("c-");
+  const entry = isItem
+    ? (result.verdicts || []).find((v) => "c-" + v.id === key && v.verdict === "not_yet")
+    : issueAt ? (result.other_issues || [])[Number(issueAt[1])] : null;
+  if (!entry) throw new AnalysisError("There is nothing to explain for this point.", 400);
+  const earlier = Array.isArray((result.explained || {})[key]) ? result.explained[key] : [];
+  if (earlier.length >= MAX_EXPLAINS_PER_ITEM) {
+    throw new AnalysisError("That is " + MAX_EXPLAINS_PER_ITEM + " explanations of this point. Press “See an example”, or change your words and check again.", 429);
+  }
+  checkDailyLimit(userId);
+  const itemId = key.slice(2);
+  const askModel = (request, forUser) => ai.askModel({ ...request, purpose: "explain_item" }, forUser);
+  const answer = await explainPoint(
+    askModel,
+    {
+      point: isItem ? (itemId === ACCURACY_ID ? curriculum.accuracy : skill.checklist.find((i) => i.id === itemId).text) : "",
+      quote: isItem ? entry.evidence : entry.quote,
+      reason: isItem ? entry.reason : entry.explanation,
+      writing: last.text,
+      level: getProfile(userId),
+      userId,
+      skillId: skill.id,
+    },
+    earlier.map((e) => ({ question: EXPLAIN_QUESTION, answer: e.answer }))
+  );
+  updateAttemptResult(userId, last.id, (r) => {
+    r.explained = r.explained && typeof r.explained === "object" ? r.explained : {};
+    (r.explained[key] = Array.isArray(r.explained[key]) ? r.explained[key] : []).push({ answer: answer.answer, fallback: answer.fallback });
+  });
+  logUsage(userId, "action", "explain_item", { skillId: skill.id, taskId: body.taskId, itemId: key, fallback: answer.fallback, n: earlier.length + 1 });
+  logUsage(userId, "action", "help_opened", { skillId: skill.id, taskId: body.taskId, itemId: key, what: "explain" });
+  return { key, answer: answer.answer, fallback: answer.fallback, index: earlier.length, left: MAX_EXPLAINS_PER_ITEM - earlier.length - 1 };
+}
+
 // POST /api/today/coach { taskId, key, action, answer?, text?, notes?, direction? } -> { ...reply, coach }
 // One step of "Fix it together" (coach.js) on the newest try of the task. action = "start" (the
 // opening question of a point that has none), "answer", "dont_know", "direction" (a choice on rung 3),
@@ -591,6 +643,7 @@ const POST_ROUTES = {
   "/api/today/reveal": reveal,
   "/api/today/c1": c1,
   "/api/today/fix": fix,
+  "/api/today/explain": explain,
   "/api/today/rewrite": rewrite,
   "/api/today/coach": coach,
 };

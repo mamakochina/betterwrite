@@ -1,0 +1,230 @@
+// Tests for "I don't understand" on every point of "What to fix" (COACHING-CHECK M3 and F4, S6 and S16):
+// the explain function (task-explain.js) with a fake small model, the route POST /api/today/explain, and
+// the route that logs which help I opened. The AI is always a fake here, so they cost nothing.
+process.env.BETTERWRITE_DB = ":memory:";
+
+const test = require("node:test");
+const assert = require("node:assert");
+const { server, ai } = require("../server");
+const { checkTask } = require("../task-check");
+const { TASK_MODEL } = require("../config");
+const { loadCurriculum } = require("../curriculum");
+const { listUsage } = require("../usage-log");
+const { getAttempts } = require("../task-store");
+const { explainPoint, fallbackText, MAX_EXPLAINS_PER_ITEM, EXPLAIN_RULES } = require("../task-explain");
+const { quotesLearnerWords, COACH_HOLD_BACK } = require("../guided-fix");
+
+const { curriculum } = loadCurriculum();
+const SKILL = curriculum.skills[0]; // noun-phrase (language), says-something (idea), readable (language)
+const [NP, SAYS] = SKILL.checklist.map((i) => i.id);
+const WRITING = "People who shop online can compare prices. The council plans a ban of cars in the centre next year.";
+
+const point = (changes = {}) => ({
+  point: "The subject packs an idea into a group of words.",
+  quote: "People who shop online",
+  reason: "'People who shop online' is a plain subject that packs no idea.",
+  writing: WRITING,
+  level: { targetLevel: "C1" },
+  userId: 1,
+  skillId: SKILL.id,
+  ...changes,
+});
+
+// A fake small model that gives the replies in order and remembers each request.
+function fakeModel(...replies) {
+  const calls = [];
+  const ask = async (request) => {
+    calls.push(request);
+    const reply = replies.length > 1 ? replies.shift() : replies[0];
+    if (reply instanceof Error) throw reply;
+    return reply;
+  };
+  ask.calls = calls;
+  return ask;
+}
+
+const GOOD = { answer: "A reader sees only a group of people in 'People who shop online'. Build one idea out of it, like 'the rise of home delivery' in 'The rise of home delivery hurts small streets.'" };
+
+// ---- The explain function ----
+
+test("F4: the coach is asked with the explain question, the point and the extra rules; a reply that quotes the learner's words is shown", async () => {
+  const ask = fakeModel(GOOD);
+  const out = await explainPoint(ask, point());
+  assert.deepStrictEqual(out, { answer: GOOD.answer, fallback: false });
+  assert.strictEqual(ask.calls.length, 1);
+  const { system, user } = ask.calls[0];
+  assert.ok(system.includes(EXPLAIN_RULES));
+  assert.match(system, /show the SAME fault as the point/);
+  assert.match(user, /Explain this point another way, with an example on another topic\./);
+  assert.match(user, /The point the learner is working on: The subject packs an idea/);
+  assert.match(user, /Mistaken part: People who shop online/);
+  assert.doesNotMatch(user, /Mistake type/);
+});
+
+test("F4: a reply that quotes none of the learner's words is asked again once; the second one is used", async () => {
+  const ask = fakeModel({ answer: "Try to use a stronger subject. For example 'The rise of delivery hurts shops.'" }, GOOD);
+  const out = await explainPoint(ask, point());
+  assert.strictEqual(out.fallback, false);
+  assert.strictEqual(out.answer, GOOD.answer);
+  assert.strictEqual(ask.calls.length, 2);
+});
+
+test("F4: two replies that quote nothing of the learner's give the code text, and it is logged", async () => {
+  const ask = fakeModel({ answer: "Use a stronger subject, like 'The rise of delivery'." });
+  const out = await explainPoint(ask, point());
+  assert.strictEqual(out.fallback, true);
+  assert.strictEqual(out.answer, fallbackText(point()));
+  assert.ok(out.answer.includes("‘People who shop online’"), "the code text quotes the learner's words");
+  assert.ok(out.answer.includes("See an example"));
+  assert.ok(listUsage(1, "2000-01-01").some((r) => r.kind === "quality" && r.name === "explain_fallback"));
+});
+
+test("F4: a reply that gives a whole sentence of the writing away is never shown: the code text comes instead", async () => {
+  const ask = fakeModel({ answer: "Write it like this: 'The council plans a ban on cars in the centre next year.' Your 'ban of cars' needs 'on'." });
+  const out = await explainPoint(ask, point({ quote: "a ban of cars", reason: "'ban' takes another small word.", point: "" }));
+  assert.strictEqual(out.fallback, true);
+  assert.doesNotMatch(out.answer, /The council plans a ban on cars/);
+  assert.notStrictEqual(out.answer, COACH_HOLD_BACK, "Today has no 'Show me the right sentence' button");
+});
+
+test("F4: a model that fails with a server error gives the code text; a wrong request is still an error", async () => {
+  const { GuidedFixError } = require("../guided-fix");
+  const down = fakeModel(new GuidedFixError("The AI service had a problem.", 502));
+  assert.strictEqual((await explainPoint(down, point())).fallback, true);
+  const broken = fakeModel(new GuidedFixError("Write your question first.", 400));
+  await assert.rejects(() => explainPoint(broken, point()), /Write your question first/);
+});
+
+test("F4: grammar words that are too hard for the learner's level are swapped for plain words", async () => {
+  const ask = fakeModel({ answer: "Your 'People who shop online' is a plain subject. Turn it into a cleft: 'What hurts shops is home delivery.'" });
+  const out = await explainPoint(ask, point());
+  assert.doesNotMatch(out.answer, /\bcleft\b/i);
+  assert.match(out.answer, /What \.\.\. is/);
+});
+
+test("fallbackText: the reason in code, the learner's words, where the example is; no words when there is no quote", () => {
+  assert.match(fallbackText(point()), /^Here it is another way\. Look at ‘People who shop online’ in your text\. The check found this: /);
+  const noQuote = fallbackText(point({ quote: "" }));
+  assert.doesNotMatch(noQuote, /Look at/);
+  assert.ok(quotesLearnerWords(fallbackText(point()), WRITING), "it quotes a stretch of the learner's words");
+});
+
+// ---- The route ----
+
+let baseUrl;
+let taskId;
+
+function fakeCheck(request) {
+  const writing = request.messages[0].content.split("<writing>\n")[1].split("\n</writing>")[0];
+  const schema = request.output_config.format.schema;
+  const answer = schema.properties.verdicts
+    ? {
+        verdicts: schema.properties.verdicts.items.properties.id.enum.map((id) => ({
+          id,
+          verdict: id === NP ? "not_yet" : "met",
+          evidence: id === NP ? "People who shop online" : writing.split(" ")[0],
+          reason: "'People who shop online' is a plain subject that packs no idea.",
+          fault: "",
+          questions: [],
+        })),
+        on_topic: { verdict: "met", reason: "On topic." },
+        other_issues: [{ pattern: "wrong_preposition", title: "Wrong preposition", quote: "a ban of cars", explanation: "'ban' takes another small word." }],
+        summary: "s",
+      }
+    : { mistakes: [], correct_uses: [], phrase_uses: [], word_upgrade: [] };
+  return { model: TASK_MODEL, stop_reason: "end_turn", usage: { input_tokens: 100, output_tokens: 200 }, content: [{ type: "text", text: JSON.stringify(answer) }] };
+}
+
+let modelPurposes = [];
+let modelReply = GOOD;
+
+test.before(async () => {
+  ai.checkTask = (input) => checkTask(input, async (request) => fakeCheck(request));
+  ai.checkTaskRecords = async () => ({ records: { mistakes: [], correct_uses: [], phrase_uses: [] } });
+  ai.askModel = async (request) => {
+    modelPurposes.push(request.purpose);
+    return modelReply;
+  };
+  await new Promise((resolve) => server.listen(0, resolve));
+  baseUrl = "http://localhost:" + server.address().port;
+});
+test.after(() => server.close());
+
+async function post(path, body) {
+  const response = await fetch(baseUrl + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return { status: response.status, data: await response.json() };
+}
+
+test("M3: after a check, 'I don't understand' on a point explains it; the reply is saved in the try, logged, and uses purpose explain_item", async () => {
+  const first = await post("/api/today/check", { skillId: SKILL.id, topic: SKILL.topics[0], text: WRITING });
+  assert.strictEqual(first.status, 200);
+  taskId = first.data.taskId;
+  const { status, data } = await post("/api/today/explain", { taskId, key: "c-" + NP });
+  assert.strictEqual(status, 200);
+  assert.deepStrictEqual({ key: data.key, answer: data.answer, fallback: data.fallback, index: data.index, left: data.left }, { key: "c-" + NP, answer: GOOD.answer, fallback: false, index: 0, left: MAX_EXPLAINS_PER_ITEM - 1 });
+  assert.deepStrictEqual(modelPurposes, ["explain_item"]);
+  const saved = getAttempts(1).find((a) => a.taskId === taskId).result;
+  assert.deepStrictEqual(saved.explained["c-" + NP].map((e) => e.answer), [GOOD.answer]);
+  const rows = listUsage(1, "2000-01-01");
+  assert.ok(rows.some((r) => r.kind === "action" && r.name === "explain_item" && r.details.itemId === "c-" + NP));
+  const help = rows.filter((r) => r.kind === "action" && r.name === "help_opened");
+  assert.deepStrictEqual(help.map((r) => [r.details.what, r.details.itemId, r.skillId]), [["explain", "c-" + NP, SKILL.id]]);
+});
+
+test("M3: an other issue can be explained too; a met point, an unknown key and an unknown task cannot", async () => {
+  const issue = await post("/api/today/explain", { taskId, key: "o-0" });
+  assert.strictEqual(issue.status, 200);
+  assert.strictEqual(issue.data.index, 0);
+  assert.strictEqual((await post("/api/today/explain", { taskId, key: "c-" + SAYS })).status, 400, "a met point has nothing to explain");
+  assert.strictEqual((await post("/api/today/explain", { taskId, key: "o-9" })).status, 400);
+  assert.strictEqual((await post("/api/today/explain", { taskId, key: "topic" })).status, 400);
+  assert.strictEqual((await post("/api/today/explain", { taskId: "nope", key: "c-" + NP })).status, 400);
+});
+
+test("M3: at most 3 explanations per point; the third is the last", async () => {
+  const second = await post("/api/today/explain", { taskId, key: "c-" + NP });
+  assert.strictEqual(second.data.index, 1);
+  const third = await post("/api/today/explain", { taskId, key: "c-" + NP });
+  assert.strictEqual(third.data.index, 2);
+  assert.strictEqual(third.data.left, 0);
+  const fourth = await post("/api/today/explain", { taskId, key: "c-" + NP });
+  assert.strictEqual(fourth.status, 429);
+  assert.match(fourth.data.error, /3 explanations of this point/);
+  // The earlier replies go to the model, so it does not repeat itself.
+  assert.ok(modelPurposes.length >= 4);
+});
+
+test("M3: a small model that cannot follow the rules still gives the learner a text", async () => {
+  modelReply = { answer: "No quote here." };
+  const other = await post("/api/today/check", { skillId: SKILL.id, topic: SKILL.topics[0], taskId, text: WRITING + " It is a new try." });
+  assert.strictEqual(other.status, 200);
+  const { status, data } = await post("/api/today/explain", { taskId, key: "c-" + NP });
+  assert.strictEqual(status, 200);
+  assert.strictEqual(data.fallback, true);
+  assert.match(data.answer, /Look at ‘People who shop online’/);
+});
+
+// ---- Which help I opened (S6 and S16) ----
+
+test("S16: the page tells the server which help was opened; the skill comes from the task, and bad requests are refused", async () => {
+  for (const what of ["example", "right_words", "ask_yourself"]) {
+    const { status, data } = await post("/api/log/help", { taskId, itemId: "c-" + NP, what });
+    assert.strictEqual(status, 200);
+    assert.strictEqual(data.saved, true);
+  }
+  const rows = listUsage(1, "2000-01-01").filter((r) => r.name === "help_opened" && ["example", "right_words", "ask_yourself"].includes(r.details.what));
+  assert.deepStrictEqual(rows.map((r) => r.details.what), ["example", "right_words", "ask_yourself"]);
+  assert.ok(rows.every((r) => r.kind === "action" && r.skillId === SKILL.id && r.taskId === taskId));
+  assert.strictEqual((await post("/api/log/help", { taskId, itemId: "c-" + NP, what: "the_answer" })).status, 400);
+  assert.strictEqual((await post("/api/log/help", { taskId: "nope", itemId: "c-" + NP, what: "example" })).status, 400);
+  assert.strictEqual((await post("/api/log/help", { taskId, what: "example" })).status, 400);
+});
+
+test("S16: a Today hint also logs a help_opened row", async () => {
+  modelReply = { hint: "Look at 'People who shop online' at the start of your first sentence." };
+  const hint = await post("/api/today/hint", { taskId, rung: 1 });
+  assert.strictEqual(hint.status, 200);
+  const rows = listUsage(1, "2000-01-01").filter((r) => r.name === "help_opened" && r.details.what === "hint");
+  assert.strictEqual(rows.length, 1);
+  assert.strictEqual(rows[0].details.itemId, "c-" + NP);
+});

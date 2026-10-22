@@ -148,6 +148,22 @@ async function askForSafeHint(askModel, { system, user, sentences, rung, purpose
   throw new GuidedFixError("Could not make a safe hint. Try again.", 502);
 }
 
+// The quoted parts of a text: 'like this', "like this" or with curly quotes. A single quote only
+// opens a quote after a space or a bracket (so the apostrophe in "don't" is not one).
+const QUOTED = /(?:^|[\s(])['‘]([^'’]+)['’]|["“]([^"”]+)["”]/g;
+
+// True when a reply quotes at least one stretch of the learner's own words: some quoted part whose
+// words come in the same order in the writing (case and punctuation ignored). A coach text that
+// quotes nothing of theirs is about no one in particular (COACHING-CHECK F4).
+function quotesLearnerWords(reply, writing) {
+  const mine = " " + toWords(writing).join(" ") + " ";
+  for (const match of String(reply).matchAll(QUOTED)) {
+    const words = toWords(match[1] || match[2]).join(" ");
+    if (words !== "" && mine.includes(" " + words + " ")) return true;
+  }
+  return false;
+}
+
 // The hints I have already seen for this issue, as lines for the prompt ("" when none).
 // Each new rung sees them, so it builds on them instead of repeating them.
 function earlierHintLines(earlier) {
@@ -158,12 +174,14 @@ function earlierHintLines(earlier) {
   return hints.length ? "Hints already given (do not repeat them):\n" + hints.join("\n") + "\n" : "";
 }
 
-// The lines every prompt about one issue starts with.
+// The lines every prompt about one issue starts with. An issue with no pattern (a checklist point of
+// the Today page) names the point instead of a mistake type.
 function issueLines(issue) {
   return (
     "<sentence>" + issue.sentence + "</sentence>\n" +
     "Mistaken part: " + issue.quote + "\n" +
-    "Mistake type: " + describePattern(issue.pattern) + "\n" +
+    (issue.pattern ? "Mistake type: " + describePattern(issue.pattern) + "\n" : "") +
+    (issue.point ? "The point the learner is working on: " + issue.point + "\n" : "") +
     (issue.explanation ? "Earlier note to the learner: " + issue.explanation + "\n" : "")
   );
 }
@@ -310,10 +328,16 @@ const COACH_SCHEMA = {
   additionalProperties: false,
 };
 
-// issue = { pattern, quote, sentence, explanation, level? }; question = my question;
+// issue = { pattern, quote, sentence, explanation, level?, point?, writing? }; question = my question;
 // earlier = [{ question, answer }] asked before about this issue; revealed = I have seen the
 // right sentence. Returns { answer }.
-async function askCoach(askModel, { issue, question, earlier = [], revealed = false }, userId = currentUserId()) {
+// Options for the Today page's "I don't understand" (task-explain.js):
+//   extraRules  more rules for the coach, added to the system prompt
+//   mustQuote   the reply must quote at least one of the learner's own words in issue.writing (or the
+//               sentence); a reply that does not is asked again once, then it is an error
+//   holdBack    the text to answer when the coach keeps writing the sentence; null = throw instead
+//               (the Free write text points at a button that Today does not have)
+async function askCoach(askModel, { issue, question, earlier = [], revealed = false, extraRules = "", mustQuote = false, holdBack = COACH_HOLD_BACK }, userId = currentUserId()) {
   if (typeof question !== "string" || question.trim() === "") throw new GuidedFixError("Write your question first.", 400);
   if (question.length > MAX_QUESTION_CHARS) {
     throw new GuidedFixError("Keep your question under " + MAX_QUESTION_CHARS + " characters.", 400);
@@ -330,7 +354,7 @@ async function askCoach(askModel, { issue, question, earlier = [], revealed = fa
       ? "The learner has already seen the right sentence, so you may write it.\n"
       : "The learner has NOT seen the right sentence yet: never write the corrected sentence or the fixed words. Explain the rule and what to do instead.\n") +
     "<question>" + question.trim() + "</question>";
-  const system = COACH_SYSTEM + "\n\n" + languageRules(issue.level);
+  const system = COACH_SYSTEM + (extraRules ? "\n" + extraRules : "") + "\n\n" + languageRules(issue.level);
   let gaveAway = false;
   for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
     const reply = await askModel({ system, user, schema: COACH_SCHEMA, purpose: "coach_question" });
@@ -340,12 +364,13 @@ async function askCoach(askModel, { issue, question, earlier = [], revealed = fa
     if (answer.length > MAX_COACH_CHARS) problems.push("The answer is too long.");
     gaveAway = !revealed && containsFullSentence(answer, issue.sentence);
     if (gaveAway) problems.push("The answer gives the sentence away.");
+    if (mustQuote && answer !== "" && !quotesLearnerWords(answer, issue.writing || issue.sentence)) problems.push("The answer quotes none of the learner's words.");
     if (problems.length === 0) return { answer: plainWords(answer, issue.sentence, issue.level).text };
     console.error("Coach answer rejected (try " + attempt + "):", problems);
     logUsage(userId, "quality", "coach_rejected", { purpose: "coach_question", attempt, problems, answer });
   }
   // The coach kept writing the sentence: say where to find it instead of failing.
-  if (gaveAway) return { answer: COACH_HOLD_BACK };
+  if (gaveAway && holdBack !== null) return { answer: holdBack };
   throw new GuidedFixError("The coach could not answer just now. Try again in a moment.", 502);
 }
 
@@ -363,6 +388,7 @@ module.exports = {
   judgeAttempt,
   getAnswer,
   askCoach,
+  quotesLearnerWords,
   MAX_COACH_QUESTIONS,
   COACH_HOLD_BACK,
 };
