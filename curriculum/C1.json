@@ -220,7 +220,7 @@
       ],
       "model": {
         "topic": "Homework for young children",
-        "text": "Admittedly, homework teaches children to plan their own time, but it also takes time away from play, which matters just as much.",
+        "text": "Admittedly, homework teaches children to plan their own time, but it also takes time away from play, which matters far more at that age.",
         "highlight": ["Admittedly", "but"]
       },
       "task": "Write ONE sentence about {topic} that admits a point from the other side and then makes your own point.",
