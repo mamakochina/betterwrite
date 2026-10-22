@@ -480,7 +480,8 @@ test("the 'connected him with his son' case in the chat: I don't know, the quest
     "you: I don't know.",
     "coach: In plain words, what changed for your grandfather?",
     "you: connected him with his son",
-    "coach: Not yet: that says ‘he feels connected’ again. Why does feeling connected matter to him?",
+    // The model's 'he feels connected' is a reworded quote: it is in neither my text nor my answer, so it is left out (F2).
+    "coach: Not yet: that is not the why yet. Why does feeling connected matter to him?",
   ]);
 });
 
@@ -490,7 +491,8 @@ test("a yes answer: one fixed line, then the end of my sentence again; an unsafe
   const { askModel } = fakeModel({ coach_parts: [parts], coach_answer: [{ answered: "yes", says: "", question: "" }] });
   await s.step(askModel, { key: "c-comment", action: "dont_know" });
   await s.step(askModel, { key: "c-comment", action: "answer", answer: "every call reminds him he is still part of the family" });
-  assert.strictEqual(chat(s).at(-1), "coach: Yes: that is the why. Put it in the gap. […gave him a sense of belonging, because ___]");
+  // The judge never says a part is DONE (F1): the sentence itself is judged by the full check.
+  assert.strictEqual(chat(s).at(-1), "coach: Good idea. Now write it in your sentence, in the gap. […gave him a sense of belonging, because ___]");
   assert.strictEqual(s.state().stage, "frame");
   const t = session(liveNotYet(), SKILL, LIVE);
   const fake2 = fakeModel({ coach_parts: [parts], coach_answer: [{ answered: "no", says: "that he is connected with his son again now", question: "Does he like it?" }] });
@@ -544,7 +546,7 @@ test("two wrong answers in a row go one rung down, in one coach bubble", async (
   await s.step(askModel, { key: "c-comment", action: "answer", answer: "he got a phone" });
   await s.step(askModel, { key: "c-comment", action: "answer", answer: "a phone" });
   assert.strictEqual(s.state().rung, 2);
-  assert.strictEqual(chat(s).at(-1), "coach: Not yet: that says ‘he got a phone’ again. What were the years without calls like for him?");
+  assert.strictEqual(chat(s).at(-1), "coach: Not yet: that is not what changed yet. What were the years without calls like for him?");
 });
 
 test("a sentence that is not right yet: the full check's own reason and its question, about my new words", async () => {
@@ -853,7 +855,6 @@ test("only a feeling frame after my own verb may replace my last words", () => {
 test("\"I don't understand\" explains my sentence as it is now, with what the coach last said about it (21 Oct: gave / given)", async () => {
   const result = grandfatherResult();
   result.verdicts[2].verdict = "met";
-  result.verdicts[3].verdict = "met";
   result.other_issues = [{ pattern: "tense_error", title: "Verb form after 'has'", quote: "also gave", explanation: "'has not only improved' needs 'given' after 'but also', not 'gave'." }];
   const rewritten = WRITING.replace("has not only improved his life but also gave him reminiscence", "helped him out of his loneliness but also given him a sense of belonging");
   const s = session(result, SKILL, WRITING, [checked({ accuracy: { verdict: "not_yet", evidence: "also given", reason: "'given' does not match 'helped': use the same form as 'helped'." } }, { ...result, other_issues: [] })]);
@@ -1023,7 +1024,7 @@ test("live trees try 3: my fix breaks a point that was right, so the coach adds 
   const s = session(result, CHAIN, FRESHER, [
     checked({
       logical: { verdict: "met", evidence: "trees suck pollution", reason: "Trees taking in pollution explains why the air is fresher." },
-      chain: { verdict: "not_yet", evidence: "the city will have better air quality", reason: "'better air quality' says the same as 'the air is fresher', so it is not a new result.", fault: "repeat", questions: ["What changes for people who breathe this fresher air?"] },
+      chain: { verdict: "not_yet", evidence: "the city will have a better air quality", reason: "'better air quality' says the same as 'the air is fresher', so it is not a new result.", fault: "repeat", questions: ["What changes for people who breathe this fresher air?"] },
       accuracy: "met",
     }, trees117()),
   ]);
@@ -1037,7 +1038,7 @@ test("live trees try 3: my fix breaks a point that was right, so the coach adds 
   assert.strictEqual(view.points[view.current].key, "c-chain");
   assert.strictEqual(view.passed, null, "not all done, so no verdict for the whole text yet");
   const chain = view.points[1];
-  assert.strictEqual(chain.quote, "the city will have better air quality");
+  assert.strictEqual(chain.quote, "the city will have a better air quality");
   assert.deepStrictEqual(chain.turns.map((t) => t.text), ["One more point: 'better air quality' says the same as 'the air is fresher', so it is not a new result. What changes for people who breathe this fresher air?"]);
   assert.strictEqual(chain.state.stage, "ask");
   // The added point is saved with the dialogue, so a reload shows it too.
@@ -1047,7 +1048,6 @@ test("live trees try 3: my fix breaks a point that was right, so the coach adds 
 test("every point done and the full check passes: the view says so, so the last bubble can say the full check agrees", async () => {
   const result = withStaleVerbPoint();
   result.verdicts[2].verdict = "met";
-  result.verdicts[3].verdict = "met";
   const s = session(result);
   const { askModel } = fakeModel({});
   await s.step(askModel, { key: "slips", action: "check_sentence", text: LONELY });
@@ -1096,7 +1096,7 @@ test("live trees example: after point 1, the next points are about the newest fu
   // A good answer: my sentence already has 'because', so there is no gap to show: the line says so.
   const yes = fakeModel({ coach_answer: [{ answered: "yes", says: "", question: "" }] });
   await s.step(yes.askModel, { key: "c-comment", action: "answer", answer: "trees clean the air, so people get sick less" });
-  assert.strictEqual(chat(s).at(-1), "coach: Yes: that is the why. Write it into your text.");
+  assert.strictEqual(chat(s).at(-1), "coach: Good idea. Now write it in your sentence.");
 });
 
 test("live trees example: a point opened on the old words before this fix starts again on the newest full check", async () => {

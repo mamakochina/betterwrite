@@ -161,7 +161,7 @@ function todayContext(body, where, curriculum) {
 
   if (where === "coach") {
     const skill = curriculum.skills.find((s) => s.id === last.skillId);
-    const view = skill ? coachView({ skill, curriculum, result: last.result || {}, settings: {} }) : null;
+    const view = skill ? coachView({ skill, curriculum, result: last.result || {}, settings: {}, writing: last.text }) : null;
     const point = view && typeof body.itemId === "string" ? view.points.find((p) => p.key === body.itemId) : null;
     const turn = point && Number.isInteger(body.turn) ? point.turns[body.turn] : null;
     if (!turn || turn.who !== "coach") throw new AnalysisError("Unknown line of the coach. Reload the page.", 400);

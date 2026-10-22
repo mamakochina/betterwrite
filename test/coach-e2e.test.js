@@ -95,7 +95,8 @@ test("GET /api/today: a pilot task left open comes back with coachMode and its d
   assert.strictEqual(data.open.taskId, "open-1");
   assert.strictEqual(data.open.coach.current, 0);
   assert.strictEqual(data.open.coach.points[0].key, "c-comment");
-  assert.match(data.open.coach.lead, /^Your point and your example are good\. One idea to add, then one small slip\./);
+  // S10: the lead line quotes the learner's own good words (at most 8 words, found in the text by code).
+  assert.match(data.open.coach.lead, /^Your point works: ‘Technology has improved the quality of life for…’\. Your example works: ‘call his son in USA’\. One idea to add, then one small slip\./);
 });
 
 test("open a point, I don't know, then an answer: the small model fills the slots, the dialogue is saved in the try, the calls are logged", async () => {
@@ -114,7 +115,7 @@ test("open a point, I don't know, then an answer: the small model fills the slot
   assert.strictEqual(data.answered, "yes");
   assert.strictEqual(data.coach.points[0].state.stage, "frame");
   assert.strictEqual(data.coach.points[0].state.frameKind, "feeling");
-  assert.strictEqual(data.coach.points[0].turns.at(-1).text, "Yes: that is what changed. Put it in the gap.");
+  assert.strictEqual(data.coach.points[0].turns.at(-1).text, "Good idea. Now write it in your sentence, in the gap.");
   // Saved: the newest try's result now holds the dialogue, and a reload shows the same point.
   const saved = getAttempts(1).find((a) => a.taskId === "open-1").result.coach;
   assert.strictEqual(saved.points["c-comment"].stage, "frame");

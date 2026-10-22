@@ -141,7 +141,7 @@ function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, ex
     secure: state.secure,
     // "Fix it together" (coach.js): the points one at a time, or null when it does not take this check.
     coachMode: coachModeFor(skill.id),
-    coach: coachFor(curriculum, skill, lastResult, task),
+    coach: coachFor(curriculum, skill, lastResult, task, text),
     ...extra,
   };
 }
@@ -149,11 +149,13 @@ function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, ex
 // The "Fix it together" dialogue of a check (coach.js), or null: coach mode is off for the skill, or
 // the task is over (passed, closed or every try used). task = taskState() of the task.
 const COACH_SETTINGS = { sayI: COACH_SAYS_I, frameBeforeAnswer: FRAME_BEFORE_ANSWER, showCount: SHOW_POINT_COUNT };
-function coachFor(curriculum, skill, result, task) {
+// writing = the text of the try: the lead line quotes the good words and every quote shown as mine is
+// checked against it.
+function coachFor(curriculum, skill, result, task, writing) {
   if (!coachModeFor(skill.id) || !result || task.triesLeft === 0) return null;
   const userId = currentUserId();
   const focus = focusView(curriculum, getAttempts(userId), getReasoningEvents(userId), getEvents(userId), LESSONS);
-  return coachView({ skill, curriculum, result, focus, settings: COACH_SETTINGS });
+  return coachView({ skill, curriculum, result, focus, settings: COACH_SETTINGS, writing });
 }
 
 // "learn" (a new skill), "review" (a skill I had passed before this task) or "practice" (a passed
@@ -595,7 +597,7 @@ async function coach(body, curriculum, ai) {
     r.coach = store;
   });
   logUsage(userId, "action", "coach", { skillId: skill.id, taskId: body.taskId, itemId: body.key, step: body.action, outcome: reply.outcome || reply.answered });
-  return { ...reply, coach: coachFor(curriculum, skill, result, task) };
+  return { ...reply, coach: coachFor(curriculum, skill, result, task, last.text) };
 }
 
 // POST /api/today/rewrite { taskId, text } -> { good, fix }
@@ -668,7 +670,7 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
         const page = todayPage(curriculum, attempts, new Date(), practiceId, getSkillUseCounts(currentUserId()));
         // A task left in the middle of "Fix it together" comes back at the same point.
         if (page.open && page.coachMode) {
-          page.open.coach = coachFor(curriculum, findSkill(curriculum, page.skill.id), page.open.result, taskState(attempts, page.open.taskId));
+          page.open.coach = coachFor(curriculum, findSkill(curriculum, page.skill.id), page.open.result, taskState(attempts, page.open.taskId), page.open.text);
         }
         sendJson(response, 200, {
           ...page,

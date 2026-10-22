@@ -153,6 +153,16 @@ const FALLBACK_QUESTIONS = {
   point: "What do you think about the topic, and who does it change things for?",
 };
 const FALLBACK_QUESTION = "What is the one thing your reader still wants to know here?";
+// Other questions of a different kind for the same move, in the order they are tried, when the
+// plain question above was asked already (COACHING-CHECK F3: the same question was asked four times
+// on one point). All short, open and about the learner's own text. When every one was asked, the
+// coach shows the model line instead of asking again.
+const ALT_QUESTIONS = {
+  so_what: ["What does the person in your example feel now?", "What does this moment show about your point?", "Why does this matter to that person?"],
+  chain: ["What happens next because of that?", "Who is affected first by that, and how?", "What do people do differently after that?"],
+  picture: ["Who is one person this happens to?", "Where is that person, and what are they doing?", "What does that person see or notice?"],
+  point: ["Why do you think so?", "Who does this change things for?", "What would someone who disagrees say?"],
+};
 
 // Runs a model step; when it fails with an AI error (a reply that broke the rules twice, or no answer
 // from the service), logs a quality row and returns the code fallback instead, so the dialogue never
@@ -197,7 +207,9 @@ function coachPoints(skill, curriculum, result, store = readStore(result)) {
     const point = v ? checklistPoint(skill, curriculum, v) : null;
     if (point) points.push(point);
   }
-  const slips = slipsOf(result);
+  // Only the slips that stop a pass are a point (M5): a text whose only extras are other issues has
+  // none, and "Check my sentences" never waits for them (they are the quiet optional list, optionalSlips()).
+  const slips = slipsLeft(result);
   if (slips.length > 0) points.push(slipsPoint(slips, curriculum));
   for (const extra of store.extra) if (!points.some((p) => p.key === extra.key)) points.push(extra);
   return points;
@@ -229,6 +241,16 @@ function slipsLeft(result) {
   const blocking = (Array.isArray(result.small_things) ? result.small_things : []).some((t) => t.blocking);
   if ((!accuracy || accuracy.verdict === "met") && !blocking) return [];
   return slipsOf(result);
+}
+
+// The extras that never stop a pass ("Good to fix, not needed to pass"): the other issues of a check
+// whose accuracy line is met and that has no blocking small thing, and a missing space (glued words).
+// A quiet list under the dialogue, never a point (COACHING-CHECK M5). When the slips do stop a pass,
+// the other issues are in the slips point, so this list is empty.
+function optionalSlips(result) {
+  if (!result || slipsLeft(result).length > 0) return [];
+  const glued = (Array.isArray(result.small_things) ? result.small_things : []).filter((t) => !t.blocking && t.id === "glued_words");
+  return [...slipsOf(result), ...glued.map((t) => ({ quote: "", line: t.howToFix || t.title || "" }))];
 }
 
 const SLIPS_KEY = "slips";
@@ -317,7 +339,7 @@ function isStuck(state) {
 function newestCheck(store, point, state) {
   if (!store.checked || state.stage === "done" || hasOwnTurns(state)) return state;
   if (point.kind === "slips") {
-    const slips = slipsOf(store.checked.result);
+    const slips = slipsLeft(store.checked.result);
     if (slips.length === 0 || (state.redo && state.redo.text === store.checked.text)) return state;
     return { ...state, redo: { text: store.checked.text, slips } };
   }
@@ -361,12 +383,22 @@ const upperFirst = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 // points = the coach's points: the work is named by kind, so a few quick slips never look like a
 // mountain: "Your point is good. 2 ideas to add, then 3 small slips." (2026-10-22: "Five things to
 // fix, one at a time" felt endless.)
-function leadLine(skill, result, points, sayI) {
-  const met = skill.checklist
-    .filter((i) => isIdeaItem(skill, i.id) && (result.verdicts || []).some((v) => v.id === i.id && v.verdict === "met"))
-    .map((i) => MOVE_WORDS[i.move])
-    .filter((words, at, all) => words && all.indexOf(words) === at);
-  const good = met.length === 0 ? "" : upperFirst(met.length === 1 ? met[0] + (PLURAL_MOVE_WORDS.includes(met[0]) ? " are" : " is") + " good. " : met.slice(0, -1).join(", ") + " and " + met[met.length - 1] + " are good. ");
+function leadLine(skill, result, points, sayI, writing) {
+  // The met idea items, by what they are called ("your example"), each with the learner's own good
+  // words when the text is known (at most 8 words, found in the text by code: S10).
+  const metItems = [];
+  for (const i of skill.checklist) {
+    if (!isIdeaItem(skill, i.id)) continue;
+    const verdict = (result.verdicts || []).find((v) => v.id === i.id && v.verdict === "met");
+    const words = MOVE_WORDS[i.move];
+    if (!verdict || !words || metItems.some((m) => m.words === words)) continue;
+    metItems.push({ words, quote: goodQuote(verdict.evidence, writing) });
+  }
+  const met = metItems.map((m) => m.words);
+  let good = met.length === 0 ? "" : upperFirst(met.length === 1 ? met[0] + (PLURAL_MOVE_WORDS.includes(met[0]) ? " are" : " is") + " good. " : met.slice(0, -1).join(", ") + " and " + met[met.length - 1] + " are good. ");
+  if (metItems.some((m) => m.quote)) {
+    good = metItems.slice(0, MAX_GOOD_ITEMS).map((m) => upperFirst(m.words) + (PLURAL_MOVE_WORDS.includes(m.words) ? " work" : " works") + (m.quote ? ": ‘" + m.quote + "’" : "") + ". ").join("");
+  }
   const ideas = points.filter((p) => p.kind === "idea").length;
   const wording = points.filter((p) => p.kind === "language").length;
   const slips = points.filter((p) => p.kind === "slips").reduce((n, p) => n + p.slips.length, 0);
@@ -377,6 +409,19 @@ function leadLine(skill, result, points, sayI) {
   ].filter(Boolean);
   const work = parts.length === 0 ? "" : parts.length === 1 ? parts[0] : parts.slice(0, -1).join(", ") + ", then " + parts[parts.length - 1];
   return good + upperFirst(work) + ". You write every word; " + (sayI ? "I only ask." : "the coach only asks.");
+}
+
+const MAX_GOOD_WORDS = 8; // the learner's good words in the lead line
+const MAX_GOOD_ITEMS = 2; // how many met parts the lead line quotes
+
+// The learner's own good words from the evidence of a met item: at most MAX_GOOD_WORDS words, and
+// only when they are really in the text (words, not punctuation or capitals), else "".
+function goodQuote(evidence, writing) {
+  if (typeof evidence !== "string" || typeof writing !== "string") return "";
+  const all = evidence.replace(/^[\s'‘"“]+|[\s'’"”.,;:!?]+$/g, "").split(/\s+/).filter(Boolean);
+  const quote = all.slice(0, MAX_GOOD_WORDS).join(" ").replace(/[.,;:!?]+$/, "");
+  // A cut quote ends with "…", so it never reads as the whole sentence.
+  return quote !== "" && containsWords(writing, quote) ? quote + (all.length > MAX_GOOD_WORDS ? "…" : "") : "";
 }
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -487,7 +532,10 @@ const slipsLine = (n) => (n === 1 ? "One small slip. Fix it in your text, then c
 
 // What the page needs to draw the dialogue, or null when coach mode does not take this check.
 // settings = { sayI, frameBeforeAnswer, showCount } (today.js); focus = page.focus or null.
-function coachView({ skill, curriculum, result, focus = null, settings = {} }) {
+// writing = the text of the try (optional): with it, the lead line quotes the good words, and every
+// quote the coach shows as MY words is checked by code to be in my text (COACHING-CHECK F2); a quote
+// that is not is left out.
+function coachView({ skill, curriculum, result, focus = null, settings = {}, writing = null }) {
   // Off topic: no points, ONE coach card (the page builds it): what the check says the text is about,
   // and the two ways on (my own topic, or write about the task's topic).
   if (result && Array.isArray(result.verdicts) && result.on_topic && result.on_topic.verdict === "not_yet") {
@@ -497,19 +545,32 @@ function coachView({ skill, curriculum, result, focus = null, settings = {} }) {
   const store = readStore(result);
   const list = coachPoints(skill, curriculum, result, store);
   if (list.length === 0) return null;
+  // A quote is mine only when it is in the text it was found in (the text of the check that sent the
+  // point back, else the try's text). Without the text nothing is checked.
+  const real = (quote, state) => {
+    const text = state && state.redo && typeof state.redo.text === "string" ? state.redo.text : writing;
+    return typeof text !== "string" || !quote || containsWords(text, quote) ? quote : "";
+  };
   const points = list.map((point, i) => {
     const state = stateOf(store, point, result);
     const { itemText, ...shown } = withRedo(point, state); // the checklist text is written for the AI, not for me
+    const turns = turnsOf(hasOwnTurns(state) ? point : withRedo(point, state), state).map((t) => ({
+      ...t,
+      ...(t.quote ? { quote: real(t.quote, state) } : {}),
+      ...(Array.isArray(t.list) ? { list: t.list.map((s) => ({ ...s, quote: real(s.quote, state) })) } : {}),
+    }));
     // The habit line comes once per task: on the first point only. A point not worked on yet opens
     // with the newest check's own line (its words are the ones marked in my text).
     // stuck: the page offers "Show me the answer" on this idea point (isStuck()).
-    return { ...shown, n: i + 1, habit: i === 0 && isHabit(point, focus), stuck: point.kind === "idea" && isStuck(state), state, turns: turnsOf(hasOwnTurns(state) ? point : withRedo(point, state), state) };
+    return { ...shown, quote: real(shown.quote, state), n: i + 1, habit: i === 0 && isHabit(point, focus), stuck: point.kind === "idea" && isStuck(state), state, turns };
   });
   const current = points.findIndex((p) => p.state.stage !== "done");
   return {
     points,
     current,
-    lead: leadLine(skill, result, points, settings.sayI !== false),
+    lead: leadLine(skill, result, points, settings.sayI !== false, writing),
+    // Extras that never stop a pass: a quiet "Good to fix" list, not points (M5).
+    optional: optionalSlips(result).map((s) => ({ ...s, quote: real(s.quote, null) })),
     text: store.text,
     // Every point done: the full check of my last text already said a pass (true) or not (false); null
     // when it did not run on that text. The last bubble says so ("the full check agrees").
@@ -686,13 +747,25 @@ function cardQuestionProblem(question, ctx, state) {
 // A question when the model's does not pass twice: one the check wrote and I have not had yet, then
 // the plain question by the item's move. Never an error.
 function fallbackQuestion(point, state) {
-  return unaskedFromPool(state) || FALLBACK_QUESTIONS[point.move] || FALLBACK_QUESTION;
+  return nextQuestion(point, state) || FALLBACK_QUESTIONS[point.move] || FALLBACK_QUESTION;
+}
+
+const sameQuestion = (a, b) => toWords(a).join(" ") === toWords(b).join(" ");
+const wasAsked = (state, question) => (Array.isArray(state.asked) ? state.asked : []).some((asked) => sameQuestion(asked, question));
+
+// A question for this point that was NOT asked on it yet (COACHING-CHECK F3: the same question was
+// asked four times on one point): one the check wrote, the plain question of the move, then other
+// questions of a different kind (ALT_QUESTIONS). "" when every one was asked: then the coach shows
+// the model line instead of asking again.
+function nextQuestion(point, state) {
+  const candidates = [unaskedFromPool(state), FALLBACK_QUESTIONS[point.move], ...(ALT_QUESTIONS[point.move] || []), FALLBACK_QUESTION];
+  return candidates.find((q) => q && !wasAsked(state, q)) || "";
 }
 
 // A question the check wrote that I have not had yet and that still follows the rule (a pool saved
 // before the fact rule may hold "Which city ...?").
 function unaskedFromPool(state) {
-  return state.pool.find((q) => !state.asked.includes(q) && !asksForFact(q));
+  return state.pool.find((q) => !wasAsked(state, q) && !asksForFact(q));
 }
 
 // My own words on a ✓ row, kept only when they really are in the sentence and short.
@@ -759,7 +832,7 @@ async function startPoint(askModel, ctx, point, state) {
   // A point from a full check opens with that check's own reason (the words it names are the ones
   // marked in my text), not a template about the parts: the one judge also says what is missing.
   if (state.redo && point.line) say(state, "coach", cutReply(point.line, 1, MAX_BUBBLE_WORDS));
-  else say(state, "coach", openingLine(state, point.quote), { ending: endingFor(sentence, state) });
+  else say(state, "coach", openingLine(state, containsWords(ctx.writing, point.quote) ? point.quote : ""), { ending: endingFor(sentence, state) });
 }
 
 // ---- "See it done": two short examples of the move on other topics, then the shape ----
@@ -817,7 +890,9 @@ async function examplesFor(askModel, ctx, point) {
 }
 
 // Judges my answer to the card's question. Returns { answered, line, question }: the line is code's
-// template with one slot ("Yes: that is the why. Put it in the gap." / "Not yet: that says ‘…’ again.").
+// template with one slot ("Good idea. Now write it in your sentence." / "Not yet: that says ‘…’ again.").
+// The judge never says that a part is DONE ("Yes: that is the why"): only the sentence itself, judged by the
+// full check, can be right (COACHING-CHECK F1: two "Yes" were rejected by the next check).
 async function judgeAnswer(askModel, ctx, point, state, answer) {
   const part = state.parts[state.missing] || { name: point.name };
   const user =
@@ -829,11 +904,20 @@ async function judgeAnswer(askModel, ctx, point, state, answer) {
     throw new GuidedFixError("The coach could not read your answer just now. Try again.", 502);
   }
   const called = part.called || lowerFirst(part.name);
-  if (reply.answered === "yes") return { answered: "yes", line: "Yes: that is " + called + ". Put it in the gap.", question: "" };
+  if (reply.answered === "yes") return { answered: "yes", line: "Good idea. Now write it in your sentence.", question: "" };
   let says = typeof reply.says === "string" ? reply.says.trim().replace(/[.!?]+$/, "") : "";
   if (says.split(/\s+/).length > MAX_SAYS_WORDS || lineProblem(says, ctx.writing, ctx.c1Text)) says = ""; // my own words: "connected" is fine here
-  const question = typeof reply.question === "string" && !cardQuestionProblem(reply.question, ctx, state) ? reply.question.trim() : fallbackQuestion(point, state);
-  const line = says ? "Not yet: that says ‘" + says + "’ again." : "Not yet: that is not " + called + " yet.";
+  // Every quote is MY words (F2): found in my text ("that says it again"), or in my answer. A reworded
+  // quote the model made up ('less pollution causes fewer allergies' for 'less polution?') is left out.
+  const inText = says !== "" && containsWords(ctx.writing, says);
+  const inAnswer = says !== "" && !inText && containsWords(answer, says);
+  if (says !== "" && !inText && !inAnswer) logUsage(ctx.userId, "quality", "coach_fallback", { skillId: ctx.skill.id, purpose: "coach_answer_quote", quote: says });
+  const question = typeof reply.question === "string" && !cardQuestionProblem(reply.question, ctx, state) ? reply.question.trim() : nextQuestion(point, state);
+  const line = inText
+    ? "Not yet: that says ‘" + says + "’ again."
+    : inAnswer
+      ? "Not yet: ‘" + says + "’ is not " + called + " yet."
+      : "Not yet: that is not " + called + " yet.";
   return { answered: "no", line, question };
 }
 
@@ -869,8 +953,9 @@ async function askYourself(askModel, ctx, point, state) {
     ctx,
     "coach_ask_yourself",
     async () => (await getTaskHint(asCoach(askModel, "ask_yourself"), item, 1)).hint,
-    // First a question the check wrote and I have not had yet, then the plain question by the move.
-    () => fallbackQuestion(point, state),
+    // First a question the check wrote and I have not had yet, then the plain question by the move
+    // (and other questions of a different kind); "" when every one was asked.
+    () => nextQuestion(point, state),
   );
 }
 
@@ -990,22 +1075,36 @@ async function stepDown(askModel, ctx, point, state, why = "") {
   state.direction = "";
   state.feedback = "";
   const before = why ? why + " " : "";
+  let asking = false; // a question was asked on this rung
+  // A rung that would ask a question already asked on this point is skipped (F3).
   if (state.rung === 1) {
-    state.question = state.firstQuestion || fallbackQuestion(point, state);
-    state.asked.push(state.question);
-    state.line = before;
-  } else if (state.rung === 2) {
+    const first = [state.firstQuestion, nextQuestion(point, state)].find((q) => q && !wasAsked(state, q)) || "";
+    if (first) {
+      state.question = first;
+      state.asked.push(first);
+      state.line = before;
+      asking = true;
+    } else state.rung = 2;
+  }
+  if (state.rung === 2 && !asking) {
     // The check's next question (made from its hidden answer, in order) before a new one.
-    state.question = unaskedFromPool(state) || (await askYourself(askModel, ctx, point, state));
-    state.asked.push(state.question);
-    state.line = before;
+    const next = unaskedFromPool(state) || (await askYourself(askModel, ctx, point, state));
+    if (next && !wasAsked(state, next)) {
+      state.question = next;
+      state.asked.push(next);
+      state.line = before;
+      asking = true;
+    } else state.rung = 3;
+  }
+  if (asking) {
+    // the question is in state.question
   } else if (state.rung === 3) {
     state.directions = (DIRECTIONS[point.move] || DIRECTIONS.so_what).map((d) => d.label);
     state.question = "";
     state.line = before + "Which part is missing? Pick one:";
   } else if (state.rung === 4) {
     const move = seeTheMove(ctx.skill, point);
-    state.question = state.asked[0] || state.question;
+    state.question = ""; // the model line shows the move; it does not ask the same question again (F3)
     state.line = before + (move || "The example on the skill card makes the same step.");
   } else {
     state.stage = "reveal";
@@ -1092,12 +1191,13 @@ async function runCoach(askModel, baseCtx, body) {
       // No ending to show (my sentence already has the frame's words, or there is no sentence): the
       // line says to write it into my text, never "Put it in the gap" with no gap on screen.
       const ending = endingFor(state.sentence, state);
-      const line = ending ? judged.line : judged.line.replace("Put it in the gap.", "Write it into your text.");
+      const line = ending ? judged.line.replace("sentence.", "sentence, in the gap.") : judged.line;
       Object.assign(state, { stage: "frame", line, question: "", misses: 0 });
       say(state, "coach", line, { ending });
     } else {
       state.misses++;
-      if (state.misses >= MAX_MISSES) {
+      // No new question is left (every one was asked): the coach goes down to the model line (F3).
+      if (state.misses >= MAX_MISSES || judged.question === "") {
         store.calls++;
         await stepDown(askModel, ctx, point, state, judged.line);
       } else {
@@ -1274,23 +1374,30 @@ async function judgeByFullCheck(ctx, store, point, text) {
 // words and text (state.redo). The coach says the check's own reason and, on an idea point, asks one
 // of its questions (else a code question), so I know what to think about next. opening = "Not yet: "
 // or "Not yet after all: " (a point the coach had called right before the whole text was checked).
-function sendBack(state, point, verdict, text, opening, skillId) {
+function sendBack(state, point, verdict, text, opening, skill) {
   state.redo = { text, quote: verdict.evidence || "", line: verdict.reason || "" };
   state.feedback = verdict.reason || "";
   state.stage = point.kind === "idea" ? "ask" : "fix";
   let line = opening + lowerFirst(cutReply(verdict.reason || "", 1, MAX_BUBBLE_WORDS) || "this point is not right yet.");
   if (point.kind === "idea") {
     if (!Array.isArray(state.parts)) {
-      state.parts = partsFor(skillId, point).map((p) => ({ name: p.name, called: p.called || lowerFirst(p.name), ok: false, has: "" }));
+      state.parts = partsFor(skill.id, point).map((p) => ({ name: p.name, called: p.called || lowerFirst(p.name), ok: false, has: "" }));
       state.missing = 0;
     }
     const fresh = (Array.isArray(verdict.questions) ? verdict.questions : []).filter((q) => typeof q === "string" && q.trim() !== "");
     state.pool = fresh.length > 0 ? fresh : Array.isArray(state.pool) ? state.pool : [];
     state.asked = Array.isArray(state.asked) ? state.asked : [];
-    const question = fallbackQuestion(point, state);
-    Object.assign(state, { question, rung: Math.max(1, Number(state.rung) || 0), misses: 0, directions: null, direction: "", line: "" });
-    state.asked.push(question);
-    line += " " + question;
+    const question = nextQuestion(point, state);
+    if (question) {
+      Object.assign(state, { question, rung: Math.max(1, Number(state.rung) || 0), misses: 0, directions: null, direction: "", line: "" });
+      state.asked.push(question);
+      line += " " + question;
+    } else {
+      // Every simple question was asked on this point: the coach shows the model line, it does not ask
+      // one of them a third or fourth time (F3).
+      Object.assign(state, { question: "", rung: Math.max(4, Number(state.rung) || 0), misses: 0, directions: null, direction: "", line: "" });
+      line += " " + (seeTheMove(skill, point) || "The example on the skill card makes the same step.");
+    }
   }
   say(state, "coach", line);
 }
@@ -1328,7 +1435,7 @@ function followFullCheck(ctx, store, text) {
     } else {
       const verdict = verdictFor(result, point.key);
       if (!verdict || verdict.verdict !== "not_yet") continue;
-      sendBack(state, withRedo(point, state), verdict, text, "Not yet after all: ", ctx.skill.id);
+      sendBack(state, withRedo(point, state), verdict, text, "Not yet after all: ", ctx.skill);
     }
     store.points[point.key] = state;
     changed.push(point.key);
@@ -1340,7 +1447,7 @@ function followFullCheck(ctx, store, text) {
     const added = { ...point, added: true };
     store.extra.push(added);
     const state = freshState(added, verdict);
-    if (verdict) sendBack(state, added, verdict, text, "One more point: ", ctx.skill.id);
+    if (verdict) sendBack(state, added, verdict, text, "One more point: ", ctx.skill);
     else sendBackSlips(state, slips, text, "One more point: ");
     store.points[added.key] = state;
     changed.push(added.key);
@@ -1483,7 +1590,7 @@ async function checkSentence(askModel, ctx, point, state, text, store) {
   // Two of these on an idea point and I count as stuck (isStuck(): the answer is offered).
   if (point.kind === "idea") state.notYets = (Number(state.notYets) || 0) + 1;
   if (judged.verdict) {
-    sendBack(state, point, judged.verdict, text, "Not yet: ", ctx.skill.id);
+    sendBack(state, point, judged.verdict, text, "Not yet: ", ctx.skill);
   } else {
     state.feedback = judged.feedback;
     say(state, "coach", "Not yet: " + lowerFirst(judged.feedback));
@@ -1514,6 +1621,11 @@ module.exports = {
   seeTheMove,
   isHabit,
   leadLine,
+  goodQuote,
+  nextQuestion,
+  optionalSlips,
+  slipsLeft,
+  ALT_QUESTIONS,
   lineProblem,
   FRAMES,
   FRAME_LEADS,
