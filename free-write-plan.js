@@ -1,12 +1,14 @@
-// "Before you write" on the Free write page: everything that gets me ready to write a C1
+// "Before you write" on the Free write page: everything that gets me ready to write a C1 (or B2)
 // paragraph. Pure code: no database, no AI call in here.
 // - The topic: one of the curriculum's task topics, a new one each day (or my own topic).
 // - The plan: how a C1 paragraph is built, step by step, each step with a sentence frame.
-//   Written by Claude, the same for every topic (it holds no ideas, only the shape).
+//   Written by Claude, the same for every topic (it holds no ideas, only the shape). Each level
+//   has its own steps (same step ids) and aims at the length of its full paragraph, stage 4.
 // - checkIdeas(): checks the small model's question, ideas and skill tips for a topic
 //   (free-write-ideas.js).
 // - skillsToUse(): which of my ladder skills "Skills to use on this topic" shows.
 const { getLadder } = require("./ladder");
+const { contentLevel } = require("./reader-level");
 
 const IDEA_COUNT = 3; // ideas to get me thinking
 const MAX_QUESTION_WORDS = 25;
@@ -31,6 +33,27 @@ const PLAN_STEPS = [
 ];
 // The length the plan aims at (the curriculum's full paragraph, stage 4).
 const PLAN_WORDS = { min: 150, max: 220 };
+
+// The same plan for B2 (B2-PLAN.md): the steps of a developed B2 paragraph, 110-170 words.
+const B2_PLAN_STEPS = [
+  { id: "point", title: "Make your point", size: "1 sentence", tip: "Answer the question with one clear side. Every other sentence must support it.", frame: "In my view, ..." },
+  { id: "reason1", title: "Give your first reason and explain it", size: "2 sentences", tip: "Say why, then explain what happens because of it, and to whom. A reason with no explanation is only a claim.", frame: "The main reason is that ... This means that ..." },
+  { id: "reason2", title: "Give a second, different reason", size: "2 sentences", tip: "A new reason, not the first one in other words. Explain it too.", frame: "Another reason is that ..." },
+  { id: "example", title: "Give an example", size: "1 sentence", tip: "One example a reader can picture: a typical person, place or moment. Not another general statement.", frame: "For example, ..." },
+  { id: "other_side", title: "Mention the other view", size: "1-2 sentences", tip: "Say what people on the other side think, then say why your view is still stronger.", frame: "Some people argue that ... However, ..." },
+  { id: "close", title: "End clearly", size: "1 sentence", tip: "Come back to your point in new words. Do not copy your first sentence.", frame: "For these reasons, ..." },
+];
+const PLAN_STEPS_BY_LEVEL = { C1: PLAN_STEPS, B2: B2_PLAN_STEPS };
+
+// The plan of a curriculum: { steps, words: { min, max } }. The steps come from the curriculum's
+// level; the length is its stage 4 (full paragraph). Without a curriculum it is the C1 plan.
+function planFor(curriculum) {
+  const stage = curriculum && Array.isArray(curriculum.stages) ? curriculum.stages.find((s) => s.stage === 4) : null;
+  return {
+    steps: PLAN_STEPS_BY_LEVEL[contentLevel(curriculum)],
+    words: stage ? { min: stage.words[0], max: stage.words[1] } : PLAN_WORDS,
+  };
+}
 
 // Every task topic in the curriculum, once each, in file order.
 function freeWriteTopics(curriculum) {
@@ -101,6 +124,8 @@ function checkIdeas(answer, skillIds = []) {
 module.exports = {
   PLAN_STEPS,
   PLAN_WORDS,
+  B2_PLAN_STEPS,
+  planFor,
   freeWriteTopics,
   topicOfTheDay,
   nextFreeWriteTopic,

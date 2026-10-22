@@ -7,12 +7,31 @@
 // grammar words that are too hard for my level, in case one slips through.
 //
 // What changes with the level is only HOW the coach explains. What it judges does not change:
-// the curriculum is C1 (golden rules), and the C1 versions and examples stay C1 English.
+// the curriculum (C1 or B2, see contentLevel() below), and the C1 versions (B2 versions in the B2
+// curriculum) and examples stay natural English of the curriculum's level.
 
 const DEFAULT_TARGET = "C1"; // no setup done yet: the app is built for B2 -> C1
 
 // My target level -> the level I read at now.
 const READER_LEVEL = { B1: "A2", B2: "B1", C1: "B2", C2: "C1" };
+
+// The level the curriculum teaches ("C1" or "B2"): what the prompts judge against and name as the
+// goal ("working toward B2", "a B2 examiner"). It is not my target level: a B1 learner gets the B2
+// curriculum, a C2 learner the C1 one (curriculum.js contentFor). Prompts take it from the
+// curriculum they judge with; without one it is C1, so the C1 prompts stay as they always were.
+const DEFAULT_CONTENT_LEVEL = "C1";
+const LEVEL_BELOW = { B2: "B1", C1: "B2" }; // where a learner of that curriculum starts from
+
+// "C1" or "B2" from a curriculum ({ level }) or a level string; anything else is C1.
+function contentLevel(curriculumOrLevel) {
+  const level = typeof curriculumOrLevel === "string" ? curriculumOrLevel : curriculumOrLevel && curriculumOrLevel.level;
+  return LEVEL_BELOW[level] ? level : DEFAULT_CONTENT_LEVEL;
+}
+
+// The level just below the curriculum's level ("B1" for B2, "B2" for C1).
+function levelBelow(curriculumOrLevel) {
+  return LEVEL_BELOW[contentLevel(curriculumOrLevel)];
+}
 
 // Grammar words, from easy to hard. A reader at a level may see the words of that level and
 // of every level before it. Harder words must be said in plain words instead.
@@ -61,17 +80,19 @@ function termsAllowed(profileOrLevel) {
 }
 
 // The block every AI prompt adds for the text I read (reasons, how to fix, titles, hints, notes).
-function languageRules(profileOrLevel) {
+// content = the curriculum (or its level) the prompt judges with: C1 versions are "B2 versions" there.
+function languageRules(profileOrLevel, content) {
   const reader = readerLevel(profileOrLevel);
+  const goal = contentLevel(content);
   return (
     "<language>\n" +
     "The learner reads your words at about " + reader + ". " +
     "Write every text the learner reads (reasons, explanations, how to fix, titles, hints, notes, summaries) in English at that level. " +
     STYLE[reader] +
     " Talk to the learner as \"you\". These rules are about how you explain; they never change how strictly you judge, " +
-    "and they do not apply to quotes of the learner's writing, examples, model sentences or C1 versions, which stay natural C1 English.\n" +
+    "and they do not apply to quotes of the learner's writing, examples, model sentences or " + goal + " versions, which stay natural " + goal + " English.\n" +
     "</language>"
   );
 }
 
-module.exports = { DEFAULT_TARGET, READER_LEVEL, TERMS, targetOf, readerLevel, termsAllowed, languageRules };
+module.exports = { DEFAULT_TARGET, DEFAULT_CONTENT_LEVEL, READER_LEVEL, LEVEL_BELOW, TERMS, targetOf, readerLevel, termsAllowed, contentLevel, levelBelow, languageRules };

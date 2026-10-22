@@ -37,9 +37,10 @@ function sendJson(response, status, data) {
 const isBankItem = (item) => String(item.id).startsWith("bank-");
 
 // Where the word comes from: "writing" (a word upgrade from one of my checks), "bank" (another
-// Word bank phrase) or "list" (the C1 word list), and a plain line that says so.
-function sourceOf(item) {
-  if (!isBankItem(item)) return { source: "list", sourceLine: "From the C1 word list" };
+// Word bank phrase) or "list" (the level's word list: "From the B2 word list"), and a plain line
+// that says so. level = "C1" or "B2".
+function sourceOf(item, level) {
+  if (!isBankItem(item)) return { source: "list", sourceLine: "From the " + level + " word list" };
   if (item.source !== "upgrade") return { source: "bank", sourceLine: "From your Word bank" };
   const from = item.weak[0];
   return { source: "writing", sourceLine: from ? "From your writing: “" + from + "” → " + item.c1 : "From your writing" };
@@ -72,7 +73,7 @@ function myWritingTexts() {
 // One word as the page needs it: the card, the gap sentence, the weak sentence with the weak
 // word marked, and the wrong options for the games. A Word bank word may have no example or
 // no weak sentence: then gap and weakMark are null.
-function wordView(item, answers, owned) {
+function wordView(item, answers, owned, level) {
   const weak = findWeakWords(item.weakSentence, [{ weak: item.weak, c1: item.c1 }])[0];
   const own = findWeakWords(item.ownSentence || "", [{ weak: item.weak, c1: item.c1 }])[0];
   return {
@@ -90,7 +91,7 @@ function wordView(item, answers, owned) {
     distractors: item.distractors,
     ...wordStatus(answers),
     journey: journeyOf(wordStatus(answers).status, owned),
-    ...sourceOf(item),
+    ...sourceOf(item, level),
   };
 }
 
@@ -123,6 +124,7 @@ function gamesView() {
 //   practising = answered, but not learned yet; learned = typed right on 2 days;
 //   owned = Word bank phrases that are Owned (used right in Today or Free write on 2 days).
 function page(content) {
+  const level = content.curriculum.level; // "C1" or "B2": the page says it ("From the B2 word list")
   const listItems = content.upgradeWords.items;
   const answers = getAnswers(currentUserId());
   const mine = myBankItems(listItems);
@@ -144,6 +146,7 @@ function page(content) {
   const notOwned = withAnswers.filter((item) => !ownedKeys.has(phraseKey(item.c1)));
 
   return {
+    level,
     learnedDays: LEARNED_DAYS,
     reviewAfterDays: REVIEW_STEPS[0], // the first wait; the page does not need the others
     reviewSteps: REVIEW_STEPS,
@@ -154,7 +157,7 @@ function page(content) {
     games: gamesView(),
     round: planRound([...bankItems, ...freshList], answers).map(({ item, kind }) => {
       const withOwn = { ...item, ownSentence: ownSentenceOf(item, texts) }; // a sentence of mine, for "mine"
-      const view = wordView(withOwn, answers[item.id], isOwned(item));
+      const view = wordView(withOwn, answers[item.id], isOwned(item), level);
       return { ...view, kind, exercise: exerciseFor({ item: withOwn, kind, correctDays: view.correctDays }) };
     }),
     counts: { total: listItems.length, learned: count("learned"), learning: count("learning"), new: count("new") },
@@ -171,7 +174,7 @@ function page(content) {
       ...status(item),
       journey: journeyOf(status(item).status, isOwned(item)),
       learnedAt: learnedAt(answers[item.id]),
-      source: sourceOf(item).source,
+      source: sourceOf(item, level).source,
     })),
   };
 }
@@ -204,7 +207,7 @@ async function answer(body, content, ai) {
   let judgement = null;
   if (body.game === "own" && correct) {
     checkDailyLimit(currentUserId());
-    judgement = await judgeOwnSentence(ai.askModel, { item, text: body.answer, level: getProfile(currentUserId()), userId: currentUserId(), wordId: item.id });
+    judgement = await judgeOwnSentence(ai.askModel, { item, text: body.answer, level: getProfile(currentUserId()), goal: content.curriculum.level, userId: currentUserId(), wordId: item.id });
     correct = judgement.verdict === "correct";
     logUsage(currentUserId(), "action", "learn_sentence_checked", { wordId: item.id, verdict: judgement.verdict });
   }

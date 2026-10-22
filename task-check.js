@@ -20,6 +20,7 @@ const prompts = require("./task-prompt");
 const { validateTaskCheck, tidyTaskCheck, tidyRecords, tidyC1 } = require("./task-validate");
 const { findSmallThings } = require("./small-things");
 const { getProfile } = require("./profile");
+const { contentLevel } = require("./reader-level");
 const { logUsage } = require("./usage-log");
 const { currentUserId } = require("./people");
 
@@ -72,12 +73,13 @@ function buildC1Request(curriculum, skill, taskText, text, level, result) {
   };
 }
 
-// The records request: the small model, the same system prompt for every task.
-function buildRecordsRequest(taskText, text, phrases) {
+// The records request: the small model, the same system prompt for every task of a level.
+// curriculum = the level's curriculum (nothing = C1).
+function buildRecordsRequest(taskText, text, phrases, curriculum) {
   return {
     model: RECORDS_MODEL,
     max_tokens: MAX_EXTRA_TOKENS,
-    system: [{ type: "text", text: prompts.buildRecordsSystemPrompt(), cache_control: { type: "ephemeral" } }],
+    system: [{ type: "text", text: prompts.buildRecordsSystemPrompt(curriculum), cache_control: { type: "ephemeral" } }],
     output_config: { format: { type: "json_schema", schema: prompts.buildRecordsSchema() } },
     messages: [{ role: "user", content: prompts.buildRecordsUserMessage(taskText, text, phrases) }],
   };
@@ -207,7 +209,7 @@ async function writeTaskC1(input, createMessage = callTheApi) {
   if (!c1) {
     logCall(false);
     slip("rejected", { problems: notes, raw: rawText });
-    throw new AnalysisError("The C1 version did not come out right. Try again.", 502);
+    throw new AnalysisError("The " + contentLevel(curriculum) + " version did not come out right. Try again.", 502);
   }
   if (notes.length > 0) slip("tidied", { notes });
   logCall(true);
@@ -218,8 +220,8 @@ async function writeTaskC1(input, createMessage = callTheApi) {
 // (phrases = my saved word bank phrases code found in the text). Returns { records, costUsd }:
 // records = { mistakes, correct_uses, phrase_uses }, only entries that are really in my text.
 async function checkTaskRecords(input, createMessage = callTheApi) {
-  const { skill, topic, text, phrases = [], userId = currentUserId(), purpose = "task_records" } = input;
-  const request = buildRecordsRequest(fillTask(skill, topic), text, phrases);
+  const { curriculum, skill, topic, text, phrases = [], userId = currentUserId(), purpose = "task_records" } = input;
+  const request = buildRecordsRequest(fillTask(skill, topic), text, phrases, curriculum);
   const { answer, cost, logCall, slip } = await ask(createMessage, request, { userId, purpose, skillId: skill.id });
   const records = answer && typeof answer === "object" && !Array.isArray(answer) ? answer : {};
   const notes = tidyRecords(records, text, phrases);

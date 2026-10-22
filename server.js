@@ -152,7 +152,7 @@ async function handleAnalyze(request, response) {
     const content = contentOfProfile();
     const skills = skillsToJudge(content.curriculum.skills, getAttempts(currentUserId()));
     const started = Date.now();
-    const { analysis } = await ai.analyze(body.text, currentUserId(), "essay_analysis", found.map((f) => f.phrase), skills);
+    const { analysis } = await ai.analyze(body.text, currentUserId(), "essay_analysis", found.map((f) => f.phrase), skills, content.curriculum);
     logUsage(currentUserId(), "check", "free_write", summariseFreeWrite({ analysis, text: body.text, ms: Date.now() - started }));
     // "progress" = what this text changed in my ledger ("What moved", and "New" / "Again" on
     // each note); "mission" = how the text did on the mission the page showed. Only for a
