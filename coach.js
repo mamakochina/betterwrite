@@ -239,7 +239,9 @@ function readStore(result) {
 // The rules a point's chat was written under. The chat is saved line by line, so a reload replays
 // the old lines: a point opened before the rules of 2026-10-22 (only my real words, no fact
 // questions, true lines) still showed "…trees in the city which leaves them ___" after the fix.
-const COACH_RULES = 2;
+// 3 (22 Oct, afternoon): a point opens on the newest full check's words (newestCheck()), so a
+// point opened on a sentence my fixes had changed starts again.
+const COACH_RULES = 3;
 
 // An idea point saved before the chat (no `turns`), or opened under older rules, starts again fresh
 // (its opening line written again under the current rules), so the page never waits for a turn that
@@ -257,9 +259,27 @@ const NO_START = "The coach could not read your sentence. Reload the page to try
 
 function stateOf(store, point, result) {
   const saved = store.points[point.key];
-  if (saved && !isOldState(point, saved)) return saved;
+  if (saved && !isOldState(point, saved)) return newestCheck(store, point, saved);
   const verdict = (result.verdicts || []).find((v) => "c-" + v.id === point.key);
-  return freshState(point, verdict);
+  return newestCheck(store, point, freshState(point, verdict));
+}
+
+const hasOwnTurns = (state) => Array.isArray(state.turns) && state.turns.length > 0;
+
+// A point the coach has said nothing about yet is about the NEWEST full check of my text, when the
+// coach ran one (store.checked): its words, its reason and its questions (state.redo). 2026-10-22:
+// after I fixed point 1 (a new example sentence, 'ilnesses' spelled right), point 2 still pointed at
+// 'leading to less respiratory ilnesses', a sentence no longer in my text, so nothing was marked and
+// its line was about the wrong words; the full check already said what it was about now.
+function newestCheck(store, point, state) {
+  if (!store.checked || state.stage === "done" || hasOwnTurns(state)) return state;
+  const verdict = verdictFor(store.checked.result, point.key);
+  if (!verdict || verdict.verdict !== "not_yet") return state;
+  if (state.redo && state.redo.text === store.checked.text) return state;
+  const fresh = { ...state, redo: { text: store.checked.text, quote: verdict.evidence || "", line: verdict.reason || "" } };
+  const questions = (Array.isArray(verdict.questions) ? verdict.questions : []).filter((q) => typeof q === "string" && q.trim() !== "");
+  if (point.kind === "idea" && questions.length > 0) fresh.pool = questions;
+  return fresh;
 }
 
 // A point the full check sent back to work (state.redo: the words, reason and text of THAT check) is
@@ -412,8 +432,9 @@ function coachView({ skill, curriculum, result, focus = null, settings = {} }) {
   const points = list.map((point, i) => {
     const state = stateOf(store, point, result);
     const { itemText, ...shown } = withRedo(point, state); // the checklist text is written for the AI, not for me
-    // The habit line comes once per task: on the first point only.
-    return { ...shown, n: i + 1, habit: i === 0 && isHabit(point, focus), state, turns: turnsOf(point, state) };
+    // The habit line comes once per task: on the first point only. A point not worked on yet opens
+    // with the newest check's own line (its words are the ones marked in my text).
+    return { ...shown, n: i + 1, habit: i === 0 && isHabit(point, focus), state, turns: turnsOf(hasOwnTurns(state) ? point : withRedo(point, state), state) };
   });
   const current = points.findIndex((p) => p.state.stage !== "done");
   return {
@@ -653,16 +674,21 @@ async function startPoint(askModel, ctx, point, state) {
   state.frameKind = fits.includes(reply.frame) ? reply.frame : fits[0];
   state.anchor = frameAnchor(sentence, point, state.frameKind, reply, others, state.parts.some((p) => p.ok));
   // The question is kept for later: the first turn SHOWS the move ("See it done") and asks nothing.
-  // It comes on "I don't know" or after a sentence that is not right yet (rung 1).
-  state.firstQuestion = reply.question ? reply.question.trim() : fallbackQuestion(point, state);
-  if (!reply.question) logUsage(ctx.userId, "quality", "coach_fallback", { skillId: ctx.skill.id, purpose: "coach_parts", question: state.firstQuestion });
+  // It comes on "I don't know" or after a sentence that is not right yet (rung 1). A point that comes
+  // from a full check of my text (state.redo) asks that check's own questions first.
+  const fromCheck = state.redo ? unaskedFromPool(state) : "";
+  state.firstQuestion = fromCheck || (reply.question ? reply.question.trim() : fallbackQuestion(point, state));
+  if (!fromCheck && !reply.question) logUsage(ctx.userId, "quality", "coach_fallback", { skillId: ctx.skill.id, purpose: "coach_parts", question: state.firstQuestion });
   state.question = "";
   state.rung = 0;
   state.line = "";
   state.examples = await examplesFor(askModel, ctx, point);
   state.sentence = sentence || "";
   state.rules = COACH_RULES;
-  say(state, "coach", openingLine(state, point.quote), { ending: endingFor(sentence, state) });
+  // A point from a full check opens with that check's own reason (the words it names are the ones
+  // marked in my text), not a template about the parts: the one judge also says what is missing.
+  if (state.redo && point.line) say(state, "coach", cutReply(point.line, 1, MAX_BUBBLE_WORDS));
+  else say(state, "coach", openingLine(state, point.quote), { ending: endingFor(sentence, state) });
 }
 
 // ---- "See it done": two short examples of the move on other topics, then the shape ----
@@ -935,8 +961,12 @@ async function runCoach(askModel, baseCtx, body) {
     state.answer = answer;
     say(state, "you", answer);
     if (judged.answered === "yes") {
-      Object.assign(state, { stage: "frame", line: judged.line, question: "", misses: 0 });
-      say(state, "coach", judged.line, { ending: endingFor(state.sentence, state) });
+      // No ending to show (my sentence already has the frame's words, or there is no sentence): the
+      // line says to write it into my text, never "Put it in the gap" with no gap on screen.
+      const ending = endingFor(state.sentence, state);
+      const line = ending ? judged.line : judged.line.replace("Put it in the gap.", "Write it into your text.");
+      Object.assign(state, { stage: "frame", line, question: "", misses: 0 });
+      say(state, "coach", line, { ending });
     } else {
       state.misses++;
       if (state.misses >= MAX_MISSES) {

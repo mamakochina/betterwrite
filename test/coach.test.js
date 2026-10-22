@@ -902,7 +902,7 @@ test("a chat saved under the old rules is not replayed: the live trees chat of 2
   await s.step(askModel, { key: "c-logical", action: "start" });
   assert.deepStrictEqual(chat(s, "c-logical"), ["coach: ‘enhances the urban environment’ does not say what exactly changes yet. […the city enhances the urban environment, which means ___]"]);
   assert.strictEqual(s.ctx.result.coach.calls, 3, "the old calls are kept");
-  assert.strictEqual(s.state("c-logical").rules, 2);
+  assert.strictEqual(s.state("c-logical").rules, 3);
   // A point that was done under the old rules stays done.
   const done = JSON.parse(JSON.stringify(result));
   done.coach.points["c-logical"].stage = "done";
@@ -1030,4 +1030,73 @@ test("every point done and the full check passes: the view says so, so the last 
   await s.step(askModel, { key: "o-0", action: "check_sentence", text: LONELY });
   assert.strictEqual(s.view().current, -1);
   assert.strictEqual(s.view().passed, true);
+});
+
+// ---- The live trees example task (try 118, 22 Oct afternoon): point 2 was about a sentence that was gone ----
+
+const DAD = "Planting trees in the city enhances the urban environment. As a result, the city will have a better air quality, leading to less respiratory illnesses. For example because the air is cleaner people will not have many allergies, as my dad who lives in London in an area full of trees, reports better breathing while walking in the streets.";
+
+// The full check of my text after point 1 (from the live database).
+function dadCheck() {
+  return checked({
+    "specific-example": { verdict: "met", evidence: "my dad who lives in London in an area full of trees, reports better breathing while walking in the streets", reason: "Names a person, a place and what he notices." },
+    comment: {
+      verdict: "not_yet", evidence: "while walking in the streets", reason: "No sentence after 'while walking in the streets' says what the dad's case proves for your point, or why.",
+      questions: ["What does your dad's experience show about planting trees?", "Why do trees change what he breathes in?"],
+    },
+    accuracy: { verdict: "not_yet", evidence: "less respiratory illnesses", reason: "'illnesses' is a plural noun you can count, but 'less' is used only with uncountable nouns." },
+  }, treesExampleResult());
+}
+
+test("live trees example: after point 1, the next points are about the newest full check's words, so they are marked and their lines fit my text", async () => {
+  const s = session(treesExampleResult(), SKILL, TREES, [dadCheck()]);
+  const { askModel } = fakeModel({ coach_parts: [{ parts: [{ ok: true, has: "reports better breathing" }, { ok: false, has: "" }], question: "Why does he breathe better there?", frame: "reason", replace: "", lead: "" }] });
+  // Point 1 is fixed (judged by the full check of my whole text).
+  const reply = await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: DAD });
+  assert.strictEqual(reply.outcome, "correct");
+  const view = s.view();
+  const [, comment, accuracy] = view.points;
+  // The marks: the words of the newest check, which are in my text now (the old ones are not).
+  assert.strictEqual(comment.quote, "while walking in the streets");
+  assert.strictEqual(accuracy.quote, "less respiratory illnesses");
+  assert.ok(DAD.includes(comment.quote) && DAD.includes(accuracy.quote));
+  assert.ok(!DAD.includes("leading to less respiratory ilnesses"), "the first check's words are gone from my text");
+  // The language point opens with the newest check's line, not "'As result' has no article".
+  assert.deepStrictEqual(accuracy.turns.map((t) => t.text), ["'illnesses' is a plural noun you can count, but 'less' is used only with uncountable nouns."]);
+  // Opening point 2: the full check's own reason, about the dad's sentence; its questions come first.
+  await s.step(askModel, { key: "c-comment", action: "start" });
+  assert.deepStrictEqual(chat(s), ["coach: No sentence after 'while walking in the streets' says what the dad's case proves for your point, or why."]);
+  assert.strictEqual(s.state().sentence, "For example because the air is cleaner people will not have many allergies, as my dad who lives in London in an area full of trees, reports better breathing while walking in the streets.");
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  assert.strictEqual(chat(s).at(-1), "coach: What does your dad's experience show about planting trees?");
+  // A good answer: my sentence already has 'because', so there is no gap to show: the line says so.
+  const yes = fakeModel({ coach_answer: [{ answered: "yes", says: "", question: "" }] });
+  await s.step(yes.askModel, { key: "c-comment", action: "answer", answer: "trees clean the air, so people get sick less" });
+  assert.strictEqual(chat(s).at(-1), "coach: Yes: that is the why. Write it into your text.");
+});
+
+test("live trees example: a point opened on the old words before this fix starts again on the newest full check", async () => {
+  const result = treesExampleResult();
+  result.coach = {
+    calls: 12, text: DAD, keepNoteShown: true, extra: [],
+    checked: { text: DAD, notes: [], result: dadCheck(), passed: false },
+    points: {
+      "c-specific-example": { stage: "done", turns: [{ who: "coach", text: "That works." }], rules: 2 },
+      "c-comment": {
+        stage: "ask", rung: 0, misses: 0, pool: [], asked: [], question: "", line: "", missing: 1, directions: null, direction: "", answer: "", frameKind: "reason", anchor: null, feedback: "", explained: [], rules: 2,
+        parts: [{ name: "What changed", called: "what changed", ok: true, has: "better air quality" }, { name: "Why", called: "the why", ok: false, has: "" }],
+        sentence: "As result, the city will have a better air quality, leading to less respiratory ilnesses.",
+        turns: [{ who: "coach", text: "Your sentence says what changed (‘better air quality’) but not the why.", ending: { mine: "…quality, leading to less respiratory ilnesses", added: ", because ___" } }],
+      },
+      "c-accuracy": { stage: "fix", feedback: "", explained: [] },
+    },
+  };
+  const s = session(result, SKILL, TREES);
+  const view = s.view();
+  assert.deepStrictEqual(view.points[1].turns, [], "the old opening is not replayed");
+  assert.strictEqual(view.points[1].quote, "while walking in the streets");
+  assert.strictEqual(view.points[2].quote, "less respiratory illnesses");
+  const { askModel } = fakeModel({});
+  await s.step(askModel, { key: "c-comment", action: "start" });
+  assert.match(chat(s)[0], /^coach: No sentence after 'while walking in the streets'/);
 });
