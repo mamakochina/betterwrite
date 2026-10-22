@@ -8,7 +8,7 @@ const assert = require("node:assert");
 const { loadCurriculum } = require("../curriculum");
 const {
   coachView, coachPoints, canCoach, runCoach, editedSentence, seeTheMove, isHabit, usedFrame, frameTemplate, frameAnchor, sameFullCheck, cutReply, FRAME_KINDS_BY_MOVE, ITEM_PARTS, endingFor, leadLine,
-  FRAMES, DIRECTIONS, RUNG_NAMES, MAX_COACH_CALLS, LAST_RUNG,
+  FRAMES, DIRECTIONS, RUNG_NAMES, MAX_COACH_CALLS, LAST_RUNG, isStuck,
 } = require("../coach");
 const { questionProblem } = require("../think-questions");
 const { findSmallThings } = require("../small-things");
@@ -315,13 +315,15 @@ test("real case 7: a question of 14 words twice: one retry asking for under 10 w
   await s.step(askModel, { key: "c-comment", action: "start" });
   assert.strictEqual(calls.length, 2, "one retry");
   assert.ok(calls[1].user.includes("Write it again in UNDER 10 words."));
+  // The check's own question comes first anyway (it is made from the check's hidden answer).
   assert.strictEqual(s.state().firstQuestion, "In plain words, what changed for your grandfather?");
-  assert.ok(db.prepare("SELECT * FROM usage_log WHERE kind = 'quality' AND name = 'coach_fallback'").get());
+  // No question from the check: the code one, and the fallback is logged.
   const result = grandfatherResult();
   result.verdicts[2].questions = [];
   const t = session(result);
   await t.step(fakeModel({ coach_parts: [{ ...DEFAULT_PARTS, question: long }] }).askModel, { key: "c-comment", action: "start" });
   assert.strictEqual(t.state().firstQuestion, "What changes for the person in your example: what they do, have or feel?");
+  assert.ok(db.prepare("SELECT * FROM usage_log WHERE kind = 'quality' AND name = 'coach_fallback'").get());
 });
 
 test("the parts call failing still opens the point: every part missing, the first part's frame, a code question", async () => {
@@ -476,7 +478,7 @@ test("the 'connected him with his son' case in the chat: I don't know, the quest
   await s.step(askModel, { key: "c-comment", action: "answer", answer: "connected him with his son" });
   assert.deepStrictEqual(chat(s).slice(1), [
     "you: I don't know.",
-    "coach: Why does a call give him that feeling?",
+    "coach: In plain words, what changed for your grandfather?",
     "you: connected him with his son",
     "coach: Not yet: that says ‘he feels connected’ again. Why does feeling connected matter to him?",
   ]);
@@ -494,7 +496,7 @@ test("a yes answer: one fixed line, then the end of my sentence again; an unsafe
   const fake2 = fakeModel({ coach_parts: [parts], coach_answer: [{ answered: "no", says: "that he is connected with his son again now", question: "Does he like it?" }] });
   await t.step(fake2.askModel, { key: "c-comment", action: "dont_know" });
   await t.step(fake2.askModel, { key: "c-comment", action: "answer", answer: "connected" });
-  assert.strictEqual(chat(t).at(-1), "coach: Not yet: that is not the why yet. In plain words, what changed for your grandfather?");
+  assert.strictEqual(chat(t).at(-1), "coach: Not yet: that is not the why yet. How does he feel after a call?");
 });
 
 test("\"I don't know\": the question, a smaller question, directions, the move on another topic, then the C1 version", async () => {
@@ -516,9 +518,9 @@ test("\"I don't know\": the question, a smaller question, directions, the move o
   const lines = chat(s).slice(1);
   assert.deepStrictEqual(lines.slice(0, 8), [
     "you: I don't know.",
-    "coach: What changed for him after the calls?",
+    "coach: In plain words, what changed for your grandfather?",
     "you: I don't know.",
-    "coach: What were the years without calls like for him?",
+    "coach: How does he feel after a call?",
     "you: I don't know.",
     "coach: Which part is missing? Pick one:",
     "you: What it proves.",
@@ -528,7 +530,7 @@ test("\"I don't know\": the question, a smaller question, directions, the move o
   assert.match(lines[11], /^coach: This one is hard to find alone\./);
   assert.strictEqual(s.state().stage, "reveal");
   await assert.rejects(s.step(askModel, { key: "c-comment", action: "dont_know" }), /Show me a C1 version/);
-  assert.deepStrictEqual(calls.map((c) => c.purpose), ["coach_parts", "coach_ask_yourself", "coach_direction"]);
+  assert.deepStrictEqual(calls.map((c) => c.purpose), ["coach_parts", "coach_direction"], "the check's questions cost no call");
   assert.strictEqual(RUNG_NAMES.length, LAST_RUNG);
 });
 
@@ -974,11 +976,11 @@ test("live trees try: '…, so now the air is fresher' is never 'That works' whi
   const point = s.view().points[0];
   assert.strictEqual(point.state.stage, "ask");
   assert.strictEqual(point.quote, "enhances the urban environment, so now the air is fresher");
-  // "I don't know" goes on down the ladder from there (a smaller question about the new words).
-  const hint = fakeModel({ coach_ask_yourself: [{ hint: "What do leaves take out of the air?" }] });
+  // "I don't know" asks the check's next question, in order (they are made from its hidden answer).
+  const hint = fakeModel({});
   await s.step(hint.askModel, { key: "c-logical", action: "dont_know" });
-  assert.strictEqual(chat(s, "c-logical").at(-1), "coach: What do leaves take out of the air?");
-  assert.ok(hint.calls[0].user.includes("so now the air is fresher"), "the hint reads my text as it is now");
+  assert.strictEqual(chat(s, "c-logical").at(-1), "coach: What do the trees do to it?");
+  assert.strictEqual(hint.calls.length, 0);
 });
 
 test("the end of the chat: a point the full check no longer marks met goes back to work ('Not yet after all'), never a silent 'done'", async () => {
@@ -1121,4 +1123,64 @@ test("live trees example: a point opened on the old words before this fix starts
   const { askModel } = fakeModel({});
   await s.step(askModel, { key: "c-comment", action: "start" });
   assert.match(chat(s)[0], /^coach: No sentence after 'while walking in the streets'/);
+});
+
+// ---- "Show me the answer" (22 Oct): stuck on a point, I can see the answer; a pass then does not count ----
+
+test("stuck after two not-yet checks of an idea point: the coach offers the answer, written by the stronger model, once", async () => {
+  const notYet = (words) => checked({ comment: { verdict: "not_yet", evidence: words, reason: "'" + words + "' does not say what the calls prove.", questions: ["What do the calls prove about technology?"] } });
+  const s = session(grandfatherResult(), SKILL, WRITING, [notYet("made him feel ok"), notYet("made him feel fine")]);
+  const { askModel, calls } = fakeModel({ coach_answer_shown: [{ sentence: "This suggests that technology has not only improved his life but also given him back a sense of closeness to his son.", why: "It names what changed for him: he feels close to his son again." }] });
+  await assert.rejects(s.step(askModel, { key: "c-comment", action: "show_answer" }), (e) => e.status === 409, "not stuck yet: no answer");
+  await s.step(askModel, { key: "c-comment", action: "check_sentence", text: WRITING.replace("gave him reminiscence", "made him feel ok") });
+  assert.strictEqual(s.view().points[0].stuck, false, "one not yet is not stuck");
+  await s.step(askModel, { key: "c-comment", action: "check_sentence", text: WRITING.replace("gave him reminiscence", "made him feel fine") });
+  assert.strictEqual(s.view().points[0].stuck, true);
+  const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  assert.strictEqual(reply.answer.sentence, "This suggests that technology has not only improved his life but also given him back a sense of closeness to his son.");
+  const shown = calls.find((c) => c.purpose === "coach_answer_shown");
+  assert.strictEqual(shown.model, "claude-sonnet-5-5");
+  assert.ok(shown.user.includes("What the check says is missing: 'made him feel fine' does not say what the calls prove."), "the newest full check's note");
+  assert.ok(shown.user.includes("made him feel fine"), "my text as it is now");
+  const turns = s.view().points[0].turns;
+  assert.deepStrictEqual(turns.slice(-2).map((t) => t.who + ": " + t.text), ["you: Show me the answer.", "coach: Here is one way to say it:"]);
+  assert.deepStrictEqual(turns.at(-1).answer, reply.answer);
+  assert.strictEqual(s.ctx.result.coach.answered, true, "the try remembers it: a pass of this task will not count");
+  // Shown once: the point is no longer "stuck", and I write it in my own words and check as usual.
+  assert.strictEqual(s.state().stage, "frame");
+  assert.strictEqual(s.view().points[0].stuck, false);
+  await assert.rejects(s.step(askModel, { key: "c-comment", action: "show_answer" }), (e) => e.status === 409);
+});
+
+test("stuck after two 'I don't know': the answer is offered too; an answer that breaks the rules twice is an error, nothing saved", async () => {
+  const s = session();
+  const { askModel } = fakeModel({ coach_ask_yourself: [{ hint: "What were the years without calls like for him?" }], coach_answer_shown: [{ sentence: "Too short.", why: "" }] });
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  assert.strictEqual(s.view().points[0].stuck, false);
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  assert.strictEqual(s.view().points[0].stuck, true);
+  await assert.rejects(s.step(askModel, { key: "c-comment", action: "show_answer" }), (e) => e.status === 502);
+  assert.strictEqual(s.ctx.result.coach.answered, false);
+  assert.strictEqual(isStuck({ stage: "done", rung: 3 }), false);
+  assert.strictEqual(isStuck({ stage: "ask", notYets: 2, answer: { sentence: "x" } }), false);
+});
+
+test("Show me the answer uses the check's own hidden answer (its questions were made from it), with no AI call", async () => {
+  const result = grandfatherResult();
+  result.verdicts[2].answer = "This suggests that technology has not only improved his life but also given him back a sense of closeness to his son.";
+  const s = session(result);
+  const { askModel, calls } = fakeModel({});
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  // The ladder asked the check's two questions, in order.
+  assert.deepStrictEqual(chat(s).filter((l) => l.startsWith("coach: ") && l.endsWith("?")), ["coach: In plain words, what changed for your grandfather?", "coach: How does he feel after a call?"]);
+  const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  assert.strictEqual(reply.answer.sentence, result.verdicts[2].answer);
+  assert.ok(!calls.some((c) => c.purpose === "coach_answer_shown"), "no call: the check's answer");
+  // After a not-yet check on a new text, the answer comes from that newest full check.
+  const t = session(grandfatherResult(), SKILL, WRITING, [checked({ comment: { verdict: "not_yet", evidence: "made him feel ok", reason: "'feel ok' says nothing exact.", answer: "This suggests that the calls have made him feel close to his son again, because he hears his voice every week.", questions: ["What changed for him?"] } })]);
+  await t.step(askModel, { key: "c-comment", action: "check_sentence", text: WRITING.replace("gave him reminiscence", "made him feel ok") });
+  await t.step(askModel, { key: "c-comment", action: "check_sentence", text: WRITING.replace("gave him reminiscence", "made him feel okay") });
+  const second = await t.step(askModel, { key: "c-comment", action: "show_answer" });
+  assert.strictEqual(second.answer.sentence, "This suggests that the calls have made him feel close to his son again, because he hears his voice every week.");
 });

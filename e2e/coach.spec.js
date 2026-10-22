@@ -79,6 +79,7 @@ const FAKE = {
       ? { outcome: "almost", leftover: "improved his life", present: "a sense of belonging", feedback: "Almost. 'improved his life' still repeats your first sentence." }
       : { outcome: "yes", leftover: "", present: "", feedback: "\"a sense of closeness\" names the exact change." },
   coach_explain: () => ({ answer: "Think of a friend who moved away: the change is how you feel after a call, not the call itself." }),
+  coach_answer_shown: () => ({ sentence: "This suggests that technology has not only improved his life but also given him a sense of closeness to his son.", why: "It names what changed for him: he feels close to his son again." }),
 };
 const fakeModel = async (request) =>
   request.purpose === "coach_check" && request.schema.properties.outcome.enum.includes("fixed")
@@ -119,7 +120,9 @@ async function setUpCoach(page, { stale = false, offTopic = false } = {}) {
     const passed = notYetResult();
     passed.verdicts.forEach((v) => (v.verdict = "met"));
     passed.c1_version = C1_VERSION;
-    await route.fulfill({ json: { taskId: "task-1", tries: 2, triesLeft: 0, passed: true, result: passed, c1Available: false, hintItem: null, wordNote: null, passDays: 1, secure: false, coachMode: true, coach: null } });
+    // After the coach's answer the server saves the pass as not passed and closes the task (helpedPass).
+    const helped = Boolean(task.result.coach && task.result.coach.answered);
+    await route.fulfill({ json: { taskId: "task-1", tries: 2, triesLeft: 0, passed: !helped, helpedPass: helped || undefined, result: passed, c1Available: false, hintItem: null, wordNote: null, passDays: helped ? 0 : 1, secure: false, coachMode: true, coach: null } });
   });
   await page.route("**/api/today/coach", async (route) => {
     const body = JSON.parse(route.request().postData());
@@ -233,7 +236,7 @@ test("moment B: I don't know brings ONE question in a new bubble; a good answer 
   await checkFirstTry(page);
   await newest(page).getByRole("button", { name: "I don't know" }).click();
   await expect(page.locator(".coach .bubble.you-say:not(.you-act) .say").last()).toHaveText("I don't know.");
-  await expect(newest(page).locator(".say")).toHaveText("What changed for him after the calls?");
+  await expect(newest(page).locator(".say")).toHaveText("In plain words, what changed for your grandfather?"); // the check's own question first
   await expect(page.locator(".coach input.answer")).toHaveAttribute("placeholder", "A few words, any English. Only the idea counts here.");
   await page.locator(".coach input.answer").fill("He doesn't feel alone anymore. He feels close to his son again.");
   await page.getByRole("button", { name: "Send" }).click();
@@ -282,9 +285,9 @@ test("I don't know: the question, a smaller question, directions, the move on an
   const dontKnow = () => newest(page).getByRole("button", { name: "I don't know" }).click();
   const says = newest(page).locator(".say");
   await dontKnow();
-  await expect(says).toHaveText("What changed for him after the calls?");
+  await expect(says).toHaveText("In plain words, what changed for your grandfather?"); // the check's questions, in order
   await dontKnow();
-  await expect(says).toHaveText("What were the years without calls like for him?");
+  await expect(says).toHaveText("How does he feel after a call?");
   await dontKnow();
   await expect(says).toHaveText("Which part is missing? Pick one:");
   await expect(newest(page).locator(".coach-chip")).toHaveText(["what it proves", "why it happens"]);
@@ -378,4 +381,31 @@ test("off topic: the coach still talks, in ONE card, and My own topic starts a n
   // A new task on my own topic: no task id, the new topic.
   expect(task.sent[1].taskId).toBeNull();
   expect(task.sent[1].topic).toBe("my grandfather and his phone");
+});
+
+test("stuck: after two not-yet checks the coach offers the answer; a pass after it says 'with help' and does not count", async ({ page }, testInfo) => {
+  await setUpCoach(page);
+  await checkFirstTry(page);
+  await expect(newest(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show me the answer" })).toHaveCount(0);
+  await editText(page, BELONGING);
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(newest(page).locator(".say")).toContainText("Not yet:");
+  await editText(page, BELONGING.replace("belonging", "belonging and joy"));
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.getByRole("button", { name: "Show me the answer" })).toBeVisible();
+  await page.getByRole("button", { name: "Show me the answer" }).click();
+  await expect(newest(page).locator(".answer-text")).toHaveText("“This suggests that technology has not only improved his life but also given him a sense of closeness to his son.”");
+  await expect(newest(page)).toContainText("A pass now will not count toward moving up");
+  await expectNoSideScroll(page);
+  await picture(page, testInfo, "coach-answer");
+  await editText(page, FIXED_2);
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.locator("#check")).toBeEnabled();
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1, with help");
+  await expect(page.locator(".verdict-box")).toContainText("this pass does not count toward moving up");
+  await expect(page.getByRole("button", { name: "Try it on a new topic" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next skill" })).toHaveCount(0);
+  await picture(page, testInfo, "coach-helped-pass");
 });

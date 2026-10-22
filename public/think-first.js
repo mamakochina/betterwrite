@@ -477,10 +477,12 @@ const thinkFirst = (() => {
       ? coach.offTopic
         ? { text: "Not yet · topic", kind: "bad" }
         : { text: left === 0 ? "Check your text" : "Not yet · " + left + (left === 1 ? " point" : " points"), kind: left === 0 ? "" : "bad" }
-      : { text: check.passed ? "Meets C1" : "Not yet", kind: check.passed ? "ok" : "bad" };
+      : check.helpedPass // a pass after the coach's answer: met, but it does not count
+        ? { text: "Met, with help", kind: "ok" }
+        : { text: check.passed ? "Meets C1" : "Not yet", kind: check.passed ? "ok" : "bad" };
     tabs.feedback.hidden = false;
     side.dataset.tabs = "3";
-    side.dataset.fb = check.passed ? "met" : "notyet";
+    side.dataset.fb = check.passed || check.helpedPass ? "met" : "notyet";
     setStatus("feedback", feedbackStatus.text, feedbackStatus.kind);
     select("feedback");
   }

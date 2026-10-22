@@ -148,7 +148,8 @@ test("the schema only allows this skill's checklist ids and accuracy", () => {
 test("the fast schema asks only for what the page shows at once: no advice, no C1 version, no records", () => {
   const schema = buildTaskSchema(skill);
   assert.deepStrictEqual(schema.required, ["verdicts", "on_topic", "other_issues", "summary"]);
-  assert.deepStrictEqual(schema.properties.verdicts.items.required, ["id", "verdict", "evidence", "reason", "fault", "questions"]);
+  // answer: the hidden sentence of the first not-yet idea item, the one its questions are made from.
+  assert.deepStrictEqual(schema.properties.verdicts.items.required, ["id", "verdict", "evidence", "reason", "fault", "answer", "questions"]);
   assert.deepStrictEqual(schema.properties.other_issues.items.required, ["pattern", "title", "quote", "explanation"]);
   // The C1 version has its own call and schema.
   assert.deepStrictEqual(prompts.buildC1Schema().required, ["text", "changes"]);
@@ -918,4 +919,30 @@ test("checkTask passes the notes on and ignores empty or non-text notes", async 
   assert.ok(sent.messages[0].content.includes("1. a step\n2. another\n"));
   await checkTask({ curriculum, skill, topic, text }, fake);
   assert.ok(!sent.messages[0].content.includes("thinking_notes"));
+});
+
+test("the hidden answer: kept only on a not-yet idea item, one sentence; a question that copies it is dropped; the page never gets it", () => {
+  const { tidyTaskCheck } = require("../task-validate");
+  const { publicResult } = require("../today");
+  const idea = skill.checklist.find((i) => i.kind === "idea");
+  const language = skill.checklist.find((i) => i.kind === "language") || { id: "accuracy" };
+  const text = "Cycling to school is safer now.";
+  const result = {
+    verdicts: [
+      { id: idea.id, verdict: "not_yet", evidence: "safer now", reason: "x", fault: "", answer: "  Cycle lanes make a difference because drivers can no longer park on the pavement, so children ride safely. ", questions: ["What difference do the cycle lanes make?", "Why can drivers no longer park on the pavement?"] },
+      { id: language.id, verdict: "not_yet", evidence: "now", reason: "y", fault: "", answer: "Not here.", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "ok" }, other_issues: [], summary: "s",
+  };
+  const notes = tidyTaskCheck(result, text, { targetLevel: "C1" }, skill);
+  assert.strictEqual(result.verdicts[0].answer, "Cycle lanes make a difference because drivers can no longer park on the pavement, so children ride safely.");
+  assert.ok(!("answer" in result.verdicts[1]));
+  // The second question copies 'drivers can no longer park' (4 words of the answer, not mine).
+  assert.deepStrictEqual(result.verdicts[0].questions, ["What difference do the cycle lanes make?"]);
+  assert.ok(notes.some((n) => n.includes("answer: removed")));
+  // Held back from the page like the C1 version, until I may see it.
+  const open = publicResult(result, { passed: false, revealed: false, usedUp: false });
+  assert.ok(!("answer" in open.verdicts[0]));
+  assert.strictEqual(result.verdicts[0].answer.length > 0, true, "the saved result keeps it");
+  assert.strictEqual(publicResult(result, { passed: true }).verdicts[0].answer, result.verdicts[0].answer);
 });

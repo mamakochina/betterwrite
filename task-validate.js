@@ -262,7 +262,7 @@ function plainTexts(result, text, notes, level) {
 // check runs in task-fix.js when a point's questions are written after a C1 version exists). A
 // missing or broken list becomes an empty one, never a rejection.
 function tidyQuestions(result, text, skill, notes) {
-  const leak = leakRuns(result.c1_version ? result.c1_version.text : "", text);
+  tidyAnswers(result, skill, notes);
   result.verdicts.forEach((v, i) => {
     const asked = Array.isArray(v.questions) ? v.questions : [];
     const label = "verdicts[" + i + "].questions";
@@ -272,7 +272,27 @@ function tidyQuestions(result, text, skill, notes) {
       notes.push(label + ": removed, only a not-yet idea item has questions: " + JSON.stringify(asked));
       return;
     }
+    // The questions are made from the item's hidden answer: one that copies 4 words in a row of it
+    // (words that are not mine) would give it away.
+    const leak = leakRuns([result.c1_version ? result.c1_version.text : "", v.answer || ""].join(" "), text);
     v.questions = tidyQuestionList(asked, { label, notes, leak });
+  });
+}
+
+const MAX_ANSWER_WORDS = 40; // the hidden answer of an idea item: one sentence
+
+// The hidden answer of an idea item (the sentence the questions are made from, shown only on "Show me
+// the answer"): kept only on a not-yet idea item, one sentence of at most MAX_ANSWER_WORDS words.
+// Anywhere else, or broken, it is removed quietly (never a rejection).
+function tidyAnswers(result, skill, notes) {
+  result.verdicts.forEach((v, i) => {
+    const answer = typeof v.answer === "string" ? v.answer.trim().replace(/\s+/g, " ") : "";
+    delete v.answer;
+    if (answer === "") return;
+    const words = answer.split(" ").length;
+    if (v.verdict !== "not_yet" || !skill || !isIdeaItem(skill, v.id)) notes.push("verdicts[" + i + "].answer: removed, only a not-yet idea item has one");
+    else if (words < 3 || words > MAX_ANSWER_WORDS) notes.push("verdicts[" + i + "].answer: removed, " + words + " words");
+    else v.answer = answer;
   });
 }
 

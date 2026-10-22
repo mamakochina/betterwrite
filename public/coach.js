@@ -96,6 +96,12 @@ const coachPanel = (() => {
       }
       bubble.append(list);
     }
+    // "Show me the answer": the sentence, why it works, and what it means for the pass.
+    if (t.answer) {
+      bubble.append(h("p", "answer-text", "“" + t.answer.sentence + "”"));
+      if (t.answer.why) bubble.append(h("p", "small", t.answer.why));
+      bubble.append(h("p", "small", "Write it in your own words in your text, then check. A pass now will not count toward moving up: you prove the skill again on a new topic."));
+    }
     if (t.delta) bubble.append(ctx.delta(t.delta.from, t.delta.to));
     if (t.saved) {
       const saved = h("p", "small");
@@ -114,9 +120,12 @@ const coachPanel = (() => {
       for (const label of state.directions) chips.append(btn(label, "coach-chip", () => send(point, "direction", { direction: label })));
       bubble.append(chips);
     }
+    // Stuck on this point: the coach may give the answer (the pass then does not count).
+    const answerLink = point.stuck ? btn("Show me the answer", "coach-link", () => send(point, "show_answer")) : null;
     if (state.stage === "reveal") {
       const show = btn("Show me a C1 version", "btn", () => ctx.reveal(show, status));
       bubble.append(show);
+      if (answerLink) bubble.append(answerLink);
       return bubble;
     }
     if (point.kind === "idea") {
@@ -130,6 +139,7 @@ const coachPanel = (() => {
         links.append(fold);
       }
       if (state.stage === "ask") links.append(btn("I don't know", "coach-link", () => send(point, "dont_know")));
+      if (answerLink) links.append(answerLink);
       bubble.append(links);
     }
     return bubble;
@@ -244,7 +254,7 @@ const coachPanel = (() => {
     ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = true));
     // An idea point is judged by the full check of the whole text: it takes longer.
     const checking = point.kind === "idea" || point.kind === "slips" ? "Checking your whole text, like the full check… this can take up to 30 seconds." : "Checking this sentence…";
-    status.textContent = action === "check_sentence" ? checking : action === "explain" ? "Explaining it another way…" : "…";
+    status.textContent = action === "check_sentence" ? checking : action === "explain" ? "Explaining it another way…" : action === "show_answer" ? "Writing the answer…" : "…";
     try {
       const data = await ctx.api("/api/today/coach", { taskId: ctx.taskId(), key: point.key, action, ...extra });
       busy = false;

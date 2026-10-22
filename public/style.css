@@ -5565,3 +5565,5 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
 .coach .slip-list { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; font: 400 15px/1.5 var(--ui); color: var(--ink); }
 .coach .slip-list li { overflow-wrap: anywhere; }
 .coach .slip-list li::marker { color: var(--p-strong); }
+/* "Show me the answer": the sentence, in the writing font, on the yellow of a model. */
+.coach .bubble .answer-text { font: 400 17px/1.6 var(--text); padding: 8px 10px; background: var(--y-tint); border-radius: var(--r-chip); }

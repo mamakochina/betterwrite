@@ -252,3 +252,30 @@ test("the live loop: a try saved with the old coach shape (no turns) opens on th
   assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM ai_calls").get().n, aiCalls, "no AI call on a start that has nothing to do");
   assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM usage_log WHERE name = 'coach_state_reset'").get().n, 1);
 });
+
+test("a pass after the coach gave an answer closes the task but does not count: saved as not passed, helped_pass, the task closed", async () => {
+  const result = notYetResult();
+  result.coach = { calls: 3, text: FIXED, points: {}, answered: true };
+  saveAttempt(1, { taskId: "helped-1", skillId: SKILL_ID, topic: TOPIC, text: WRITING, passed: false, result });
+  const final = FIXED.replace("in USA", "in the USA");
+  nextCheck = fullAnswer({ ...COMMENT_MET, "specific-example": { verdict: "met", evidence: "call his son in the USA" }, accuracy: { verdict: "met", evidence: "in the USA", reason: "Every article is right." } });
+  db.exec("DELETE FROM usage_log");
+  const { status, data } = await call("POST", "/api/today/check", { skillId: SKILL_ID, topic: TOPIC, taskId: "helped-1", text: final });
+  await settleBackground();
+  assert.strictEqual(status, 200);
+  assert.strictEqual(data.passed, false, "it does not count as a pass");
+  assert.strictEqual(data.helpedPass, true);
+  assert.strictEqual(data.triesLeft, 0, "the task is closed");
+  assert.strictEqual(data.coach, null);
+  const tries = getAttempts(1).filter((a) => a.taskId === "helped-1");
+  assert.strictEqual(tries[1].passed, false);
+  assert.strictEqual(tries[1].result.helped_pass, true);
+  assert.ok(tries.some((a) => a.revealed), "closed like a revealed task: the skill comes back on a new topic");
+  assert.match(db.prepare("SELECT details FROM usage_log WHERE kind = 'check' AND name = 'task' ORDER BY id DESC").get().details, /"helpedPass":true/);
+  // Without an answer the same pass counts as usual.
+  newTask("unhelped-1");
+  const plain = await call("POST", "/api/today/check", { skillId: SKILL_ID, topic: TOPIC, taskId: "unhelped-1", text: final });
+  await settleBackground();
+  assert.strictEqual(plain.data.passed, true);
+  assert.strictEqual(plain.data.helpedPass, undefined);
+});

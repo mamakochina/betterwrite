@@ -224,11 +224,19 @@ async function check(body, curriculum, ai, content) {
   if (coached) logUsage(userId, "action", "coach_check_reused", { skillId: skill.id, taskId });
   const checked = coached || (await ai.checkTask({ curriculum, skill, topic, text: body.text, notes, userId }));
   const ms = Date.now() - started;
-  const attemptId = saveAttempt(userId, { taskId, skillId: skill.id, topic, text: body.text, passed: checked.passed, result: checked.result });
+  // A pass after the coach gave an answer ("Show me the answer", coach.js) closes the task but does
+  // not count toward moving up (my rule, 2026-10-22): it is saved as not passed, marked helped_pass,
+  // and the task is closed like a revealed one, so the skill comes back on a new topic.
+  const helpedPass = checked.passed && coachAnswered(attempts, taskId);
+  const passed = checked.passed && !helpedPass;
+  const result = helpedPass ? { ...checked.result, helped_pass: true } : checked.result;
+  const attemptId = saveAttempt(userId, { taskId, skillId: skill.id, topic, text: body.text, passed, result });
+  if (helpedPass) saveReveal(userId, taskId);
   logUsage(userId, "check", "task", {
     skillId: skill.id,
     taskId,
-    ...summariseTaskCheck({ result: checked.result, text: body.text, passed: checked.passed, tryNumber, kind, ms }),
+    ...summariseTaskCheck({ result, text: body.text, passed, tryNumber, kind, ms }),
+    ...(helpedPass ? { helpedPass: true } : {}),
     outputTokens: checked.outputTokens,
   });
   if (body.practice === true && body.taskId == null) savePractice(userId, taskId);
@@ -247,7 +255,12 @@ async function check(body, curriculum, ai, content) {
   }
 
   // What the pass means comes from the ladder, after saving this try.
-  return checkAnswer(curriculum, skill, taskId, body.text, checked.result, checked.passed);
+  return checkAnswer(curriculum, skill, taskId, body.text, result, passed, helpedPass ? { helpedPass: true } : {});
+}
+
+// True when the coach gave an answer on any try of this task (coach.js, store.answered).
+function coachAnswered(attempts, taskId) {
+  return attempts.some((a) => a.taskId === taskId && a.result && a.result.coach && a.result.coach.answered === true);
 }
 
 // The full check "Fix it together" ran on this very text and notes in the task's newest try

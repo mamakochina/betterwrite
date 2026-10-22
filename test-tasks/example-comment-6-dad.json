@@ -1,0 +1,10 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "planting trees in the city",
+  "expect": [
+    "comment",
+    "accuracy"
+  ],
+  "why": "My live try 122 (2026-10-22). The example is specific: one person (my dad), a place (an area full of trees in London) and what he notices (better breathing while walking in the streets). The check once called it 'too general' because 'better breathing' could be sharper, while an earlier full check of the same sentence called it met. What is really missing is a comment after the example; 'a better air quality', 'less illnesses' and the comma in 'trees, reports' are slips.",
+  "text": "Planting trees in the city enhances the urban environment. As a result, the city will have a better air quality, leading to less respiratory illnesses. For example because the air is cleaner people will not have many allergies, as my dad who lives in London in an area full of trees, reports better breathing while walking in the streets."
+}

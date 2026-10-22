@@ -1419,16 +1419,21 @@ function drawFeedback(check, previous = null) {
     ...smallThings(result).filter((t) => !t.blocking).map((t) => t.title + ": " + t.howToFix),
     ...(check.wordNote && check.wordNote.note ? [check.wordNote.note] : []),
   ];
-  const lastTry = !check.passed && check.triesLeft === 0;
+  // A pass after the coach gave an answer: the task is closed and the pass does not count (the server
+  // saved it as not passed); the skill comes back on a new topic.
+  const helped = Boolean(check.helpedPass);
+  const lastTry = !check.passed && check.triesLeft === 0 && !helped;
   const word = piece();
   feedback.textContent = "";
   removeRevise();
 
   // 1. The verdict.
-  const verdict = make("div", "verdict-box " + (check.passed ? "met" : "notyet"));
-  verdict.append(make("span", "verdict-word", check.passed ? lv("Meets C1") : "Not yet"));
+  const verdict = make("div", "verdict-box " + (check.passed || helped ? "met" : "notyet"));
+  verdict.append(make("span", "verdict-word", check.passed ? lv("Meets C1") : helped ? lv("Meets C1") + ", with help" : "Not yet"));
   if (result.summary) verdict.append(make("p", "", result.summary));
-  if (check.passed) {
+  if (helped) {
+    verdict.append(make("p", "small", "The coach gave you an answer on this task, so this pass does not count toward moving up. Try the skill again on a new topic to prove it on your own."));
+  } else if (check.passed) {
     // In practice the skill may have been secure already, so "now" would not be true.
     const secureLine = practiceId ? "This skill is secure." : "This skill is now secure.";
     verdict.append(make("p", "small", check.secure ? secureLine : "One more pass on another day makes this skill secure."));
@@ -1443,7 +1448,9 @@ function drawFeedback(check, previous = null) {
 
   // After a pass, the C1 version comes right under the verdict (written in its own call: c1Later()).
   // In coach mode the pass says how little the C1 version changes (addGotHere()).
-  if (check.passed) {
+  if (helped) {
+    feedback.append(result.c1_version ? drawC1(result.c1_version, draft.value, "Optional polish") : c1Later(draft.value, "Optional polish"));
+  } else if (check.passed) {
     const gotHere = check.coachMode ? addGotHere : null;
     if (result.c1_version) {
       const c1 = drawC1(result.c1_version, draft.value, "Optional polish");
@@ -1483,7 +1490,7 @@ function drawFeedback(check, previous = null) {
   }
 
   // After the last try the task is closed, so the list moves under the C1 version (below).
-  if (!lastTry) {
+  if (!lastTry && !helped) {
     if (fixList.length > 0) feedback.append(drawFixList(fixList, quiet));
     else quiet.forEach((line) => feedback.append(make("p", "quiet-note", line)));
   }
@@ -1494,7 +1501,9 @@ function drawFeedback(check, previous = null) {
 
   // 5. What comes next.
   // After a pass the buttons are in the writing card's foot (not down here, below the C1 version).
-  if (check.passed && practiceId) {
+  if (helped) {
+    showClosedButtons(); // "Try it on a new topic": the same skill again, to prove it on my own
+  } else if (check.passed && practiceId) {
     showNextButtons(["Back to today's task", backToToday], ["Practise it again", () => load()], "");
   } else if (check.passed) {
     showNextButtons(
@@ -1553,7 +1562,7 @@ function drawFeedback(check, previous = null) {
 
   // One short sentence for a screen reader (the feedback region itself is not live, because it
   // would read the whole list aloud).
-  let spoken = check.passed ? lv("Meets C1.") : "Not yet.";
+  let spoken = check.passed ? lv("Meets C1.") : helped ? lv("Meets C1") + ", with help. This pass does not count: try the skill again on a new topic." : "Not yet.";
   if (fixList.length > 0) {
     spoken += " " + fixList.length + (fixList.length === 1 ? " point" : " points") + " to fix.";
     spoken += lastTry ? " This task is closed." : " Start with number 1: " + fixList[0].name + ".";

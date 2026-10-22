@@ -60,12 +60,25 @@ function canSeeC1(state) {
 
 // A check's result as the browser may see it: without the C1 version while it is held back.
 // Old results without the newer fields are sent as they are.
+// The hidden answers of the idea items (the sentences the questions are made from, task-prompt.js)
+// are held back the same way: the coach shows one only on "Show me the answer".
 function publicResult(result, state) {
   if (!result || canSeeC1(state)) return result;
   const copy = { ...result };
+  if (Array.isArray(result.verdicts)) copy.verdicts = withoutAnswers(result.verdicts);
   delete copy.c1_version;
+  if (result.coach && result.coach.checked && result.coach.checked.result) {
+    copy.coach = { ...result.coach, checked: { ...result.coach.checked, result: { ...result.coach.checked.result, verdicts: withoutAnswers(result.coach.checked.result.verdicts) } } };
+  }
   return copy;
 }
+
+const withoutAnswers = (verdicts) =>
+  (Array.isArray(verdicts) ? verdicts : []).map((v) => {
+    if (!v || !("answer" in v)) return v;
+    const { answer, ...rest } = v;
+    return rest;
+  });
 
 // True when a check's result holds a C1 version (it may still be held back).
 function hasC1(result) {

@@ -65,6 +65,8 @@ The questions of an idea item lead the learner to the missing thought without gi
 ${questionRule({ thing: "item", goal: 'if the learner writes their answers into the text, the item becomes "met"' })}
 - Ask 2 or 3 questions.
 - For a chain item or a comment item, the questions aim INSIDE the learner's own steps, between two things they wrote ("What happens between X and Y?" in their own words). Never start a new chain, and never ask about alternatives, other options or other causes.
+- Write the item's "answer" FIRST (see Return), then make the questions FROM it: split the answer into the pieces the writing lacks, in the order they come, and ask for each piece with one short question in the learner's own words. The learner must be able to see which piece each question wants.
+  Answer: 'Cycle lanes make a difference because drivers can no longer park on the pavement, so children can ride to school without weaving into traffic.' Questions: 'What difference do the cycle lanes make?', 'What does that lead to for the children?'. Too vague (no piece of the answer to aim at): 'What does this show about cycling?'.
 
 # Return
 - verdicts: one entry for EVERY checklist item below, plus one for the accuracy line (id "${ACCURACY_ID}"). For each:
@@ -73,7 +75,8 @@ ${questionRule({ thing: "item", goal: 'if the learner writes their answers into 
   - evidence: an exact quote from the writing, the smallest span that shows the point. For "met", the words that meet the item. For "not_yet", the words that fall short; if something is missing, the part of the sentence where it belongs.
   - reason: for "met", ONE short clause of at most 12 words: what the quoted words do that meets the item. For "not_yet", ONE sentence of at most 20 words: the exact problem in the quoted words.
   - fault: for a "not_yet" IDEA item whose <skill> line names thinking faults, the ONE fault that fits best (the id from "Thinking faults" for that item). A fault names how the learner's TRY at this move went wrong: when the writing does not try the move at all (there is no example, no comment after the example, no second step), leave it empty, because the part is missing, not done wrong (for example a comment item on a text with no comment is never "restates_point"). For every other item: an empty string.
-  - questions: ONLY for the FIRST "not_yet" IDEA item in checklist order: 2 or 3 questions by "The question rule". For every other item (met items, language items, later idea items): an empty list.
+  - answer: ONLY for the FIRST "not_yet" IDEA item in checklist order: the ONE sentence (at most 35 words) that would make this item met in the learner's text: their ideas, topic and example, plus exactly the missing piece, in natural ${goal} English, honest (never an invented study, number, place or date). It is kept hidden; the learner only sees it if they ask for it after being stuck. For every other item: an empty string.
+  - questions: ONLY for the FIRST "not_yet" IDEA item in checklist order: 2 or 3 questions by "The question rule", made from its answer. For every other item (met items, language items, later idea items): an empty list.
 - on_topic: does the writing clearly address the topic in the task?
   - verdict: "met" if the writing is clearly about the task's topic. "not_yet" if it is about something else, or only touches the topic in passing. A good sentence on the wrong topic is "not_yet".
   - reason: ONE sentence of at most 20 words. For "not_yet", say what the writing is about instead, quoting it.
@@ -216,9 +219,10 @@ function buildTaskSchema(skill) {
             evidence: { type: "string" },
             reason: { type: "string" },
             fault: { type: "string", enum: ["", ...FAULTS.map((f) => f.id)] },
+            answer: { type: "string" },
             questions: { type: "array", items: { type: "string" } },
           },
-          required: ["id", "verdict", "evidence", "reason", "fault", "questions"],
+          required: ["id", "verdict", "evidence", "reason", "fault", "answer", "questions"],
           additionalProperties: false,
         },
       },
