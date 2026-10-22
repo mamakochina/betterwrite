@@ -358,7 +358,7 @@ test("I don't understand and the direction question never end in an error", asyn
     throw new GuidedFixError("Could not reach the AI service.", 502);
   };
   const reply = await s.step(failing, { key: "c-comment", action: "explain" });
-  assert.match(reply.answer, /^Here it is another way: /);
+  assert.match(reply.answer, /^Here it is another way\. Look at ‘gave him reminiscence’ in your text\./);
   const t = session();
   const { askModel } = fakeModel({ coach_ask_yourself: [{ hint: "What were the years without calls like?" }] });
   for (let i = 0; i < 3; i++) await t.step(askModel, { key: "c-comment", action: "dont_know" });
@@ -636,7 +636,7 @@ test("a missing full stop is one of the small slips: the full check of my text d
 
 test("\"I don't understand\" asks the coach to explain the point another way, and keeps the answers", async () => {
   const s = session();
-  const { askModel, calls } = fakeModel({ coach_explain: [{ answer: "Think of a friend who moved away: what you feel after a call is the change." }] });
+  const { askModel, calls } = fakeModel({ coach_explain: [{ answer: "Your 'gave him reminiscence' names a memory, not a change. Think of a friend who moved away: what you feel after a call is the change." }] });
   const reply = await s.step(askModel, { key: "c-comment", action: "explain" });
   assert.match(reply.answer, /friend who moved away/);
   assert.strictEqual(calls[0].purpose, "coach_explain");
@@ -858,13 +858,82 @@ test("\"I don't understand\" explains my sentence as it is now, with what the co
   result.other_issues = [{ pattern: "tense_error", title: "Verb form after 'has'", quote: "also gave", explanation: "'has not only improved' needs 'given' after 'but also', not 'gave'." }];
   const rewritten = WRITING.replace("has not only improved his life but also gave him reminiscence", "helped him out of his loneliness but also given him a sense of belonging");
   const s = session(result, SKILL, WRITING, [checked({ accuracy: { verdict: "not_yet", evidence: "also given", reason: "'given' does not match 'helped': use the same form as 'helped'." } }, { ...result, other_issues: [] })]);
-  const { askModel, calls } = fakeModel({ coach_explain: [{ answer: "Both verbs tell one story in the past, so they take the same form." }] });
+  const { askModel, calls } = fakeModel({ coach_explain: [{ answer: "Both 'helped' and 'given' tell one story in the past, so they take the same form." }] });
   await s.step(askModel, { key: "slips", action: "check_sentence", text: rewritten });
   await s.step(askModel, { key: "slips", action: "explain", text: rewritten });
   const explain = calls.find((c) => c.purpose === "coach_explain");
   assert.ok(explain.user.includes("<sentence>This suggests that technology helped him out of his loneliness but also given him a sense of belonging.</sentence>"));
   assert.ok(explain.user.includes("'given' does not match 'helped'"));
   assert.ok(!explain.user.includes("<sentence>" + LAST));
+});
+
+// ---- "I don't understand" in the chat follows the same rules as the "What to fix" list (task-explain.js) ----
+
+const CLEAN_EXPLAIN = "Your 'gave him reminiscence' names a memory, not a change. Say what changed for him after the calls. Example: 'The video lessons gave the pupils fresh confidence.'";
+
+test("chat explain: a reply that quotes replacement words is asked again, told why; the second reply is shown", async () => {
+  const s = session();
+  const leaking = "Your 'gave him reminiscence' is the problem. Use 'a sense of' and a feeling instead.";
+  const { askModel, calls } = fakeModel({ coach_explain: [{ answer: leaking }, { answer: CLEAN_EXPLAIN }] });
+  const reply = await s.step(askModel, { key: "c-comment", action: "explain" });
+  assert.strictEqual(reply.answer, CLEAN_EXPLAIN);
+  assert.strictEqual(calls.length, 2);
+  assert.ok(!calls[0].user.includes("Your last answer was rejected"));
+  assert.match(calls[1].user, /Your last answer was rejected: .*'a sense of'.*Write it again\./);
+  assert.deepStrictEqual(s.state().explained.map((e) => e.answer), [CLEAN_EXPLAIN]);
+  assert.ok(!JSON.stringify(s.state().turns).includes("a sense of"));
+  // The rules of the "What to fix" button are in the prompt.
+  assert.match(calls[0].system, /Never give the words that would replace the learner's words/);
+  assert.match(calls[0].system, /Never start with "Yes" or "No"/);
+});
+
+test("chat explain: two replies that quote replacement words give the code text, never the leak, and a quality row is logged", async () => {
+  const db = require("../db");
+  db.exec("DELETE FROM usage_log");
+  const s = session();
+  const { askModel, calls } = fakeModel({
+    coach_explain: [
+      { answer: "Your 'gave him reminiscence' needs 'a sense of' and a feeling." },
+      { answer: "Change 'reminiscence' to 'closeness' in 'gave him reminiscence'." },
+    ],
+  });
+  const reply = await s.step(askModel, { key: "c-comment", action: "explain" });
+  assert.strictEqual(calls.length, 2);
+  assert.match(reply.answer, /^Here it is another way\. Look at ‘gave him reminiscence’ in your text\. The check found this: /);
+  assert.match(reply.answer, /press “See an example”/);
+  assert.doesNotMatch(reply.answer, /closeness|a sense of/);
+  assert.strictEqual(s.state().explained[0].answer, reply.answer);
+  const rows = db.prepare("SELECT * FROM usage_log WHERE kind = 'quality' AND name = 'explain_fallback'").all();
+  assert.strictEqual(rows.length, 1);
+  assert.strictEqual(JSON.parse(rows[0].details).purpose, "coach_explain");
+  assert.strictEqual(rows[0].skill_id, SKILL.id);
+});
+
+test("chat explain: a leading 'Yes,' is cut and the next letter gets a capital; a reply that is only 'Yes.' is asked again", async () => {
+  const s = session();
+  const { askModel, calls } = fakeModel({ coach_explain: [{ answer: "Yes, " + CLEAN_EXPLAIN.charAt(0).toLowerCase() + CLEAN_EXPLAIN.slice(1) }] });
+  const reply = await s.step(askModel, { key: "c-comment", action: "explain" });
+  assert.strictEqual(reply.answer, CLEAN_EXPLAIN);
+  assert.strictEqual(calls.length, 1, "a reply that only had a leading Yes is fine once the word is taken away");
+  const t = session();
+  const again = fakeModel({ coach_explain: [{ answer: "Yes." }, { answer: CLEAN_EXPLAIN }] });
+  assert.strictEqual((await t.step(again.askModel, { key: "c-comment", action: "explain" })).answer, CLEAN_EXPLAIN);
+  assert.strictEqual(again.calls.length, 2);
+});
+
+test("chat explain: a clean reply passes unchanged, its example sentence may hold any words, and a quote from my edited text is mine", async () => {
+  const s = session();
+  const { askModel, calls } = fakeModel({ coach_explain: [{ answer: CLEAN_EXPLAIN }] });
+  const reply = await s.step(askModel, { key: "c-comment", action: "explain" });
+  assert.strictEqual(reply.answer, CLEAN_EXPLAIN);
+  assert.strictEqual(calls.length, 1);
+  // Words I typed after the check are mine too: quoting them is fine.
+  const edited = WRITING.replace("gave him reminiscence", "gave him fond memories");
+  const t = session();
+  const mine = "Your 'gave him fond memories' names a memory, not a change. Say what changed for him after the calls.";
+  const other = fakeModel({ coach_explain: [{ answer: mine }] });
+  assert.strictEqual((await t.step(other.askModel, { key: "c-comment", action: "explain", text: edited })).answer, mine);
+  assert.strictEqual(other.calls.length, 1);
 });
 
 test("the coach only shows MY real words as mine: an ending that is not a piece of my sentence is never shown (22 Oct: 'Planting trees in the city which leaves them ___')", () => {

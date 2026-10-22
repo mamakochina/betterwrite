@@ -78,7 +78,7 @@ const FAKE = {
     request.user.includes("a sense of belonging")
       ? { outcome: "almost", leftover: "improved his life", present: "a sense of belonging", feedback: "Almost. 'improved his life' still repeats your first sentence." }
       : { outcome: "yes", leftover: "", present: "", feedback: "\"a sense of closeness\" names the exact change." },
-  coach_explain: () => ({ answer: "Think of a friend who moved away: the change is how you feel after a call, not the call itself." }),
+  coach_explain: () => ({ answer: "Your 'gave him reminiscence' names a memory. Think of a friend who moved away: the change is how you feel after a call, not the call itself." }),
   coach_answer_shown: () => ({ sentence: "This suggests that technology has not only improved his life but also given him a sense of closeness to his son.", why: "It names what changed for him: he feels close to his son again." }),
 };
 const fakeModel = async (request) =>

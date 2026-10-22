@@ -1,7 +1,7 @@
-// "I don't understand" on every point of "What to fix" (COACHING-CHECK M3 and F4): the learner asks the
-// coach to explain ONE point another way. It reuses the Free write coach (askCoach() in guided-fix.js)
-// with the coach's own explain question (EXPLAIN_QUESTION in coach.js), and adds rules that the live
-// trials of 22 Oct showed were needed:
+// "I don't understand" on every point of "What to fix" (COACHING-CHECK M3 and F4) and in the Fix it
+// together chat (coach.js, its "explain" step): the learner asks the coach to explain ONE point another
+// way. It reuses the Free write coach (askCoach() in guided-fix.js) with the explain question
+// (EXPLAIN_QUESTION, below), and adds rules that the live trials of 22 Oct showed were needed:
 // - the reply must quote at least one of the learner's own words (code checks it, and asks once more),
 // - an example must be on another topic and show the SAME fault as the point (a rule in the prompt),
 // - no whole sentence of the learner's writing, original or fixed (askCoach()'s own guard),
@@ -12,11 +12,16 @@
 // - grammar words too hard for the learner's level are swapped for plain words (plain-words.js, in askCoach()),
 // - when the small model cannot give a reply that follows the rules, a text from code is shown instead,
 //   so the button never ends in an error.
+// explainWithFallback() holds all of that in one place: explainPoint() (the "What to fix" list) and the
+// chat's "explain" step both call it, so the two buttons can never follow different rules.
 // "askModel" is the small-model function from hint-ai.js; tests pass a fake one. The route
 // (POST /api/today/explain in today-routes.js) saves the replies in the try's result and counts them.
 const { askCoach, GuidedFixError, findSentence, toWords } = require("./guided-fix");
-const { EXPLAIN_QUESTION } = require("./coach");
 const { logUsage } = require("./usage-log");
+
+// The question both buttons ask the coach. It lives here (not in coach.js) because coach.js uses this
+// file; coach.js and today-routes.js still export / import it under the same name.
+const EXPLAIN_QUESTION = "Explain this point another way, with an example on another topic.";
 
 const MAX_EXPLAINS_PER_ITEM = 3; // explanations of one point on one try
 const FALLBACK_WORDS = 40; // the reason in the fallback text is cut to this many words
@@ -82,6 +87,37 @@ function fallbackText(point) {
   );
 }
 
+// The one place where an explanation is asked, checked and, when the model fails twice, replaced by the
+// code text. issue = { sentence, quote, explanation, pattern?, point?, level, writing? } as askCoach()
+// wants it; writing = the learner's text (the words a quote may come from: their own); earlier = the
+// replies already given for this point on this try: [{ question, answer }]; reason and quote = what
+// fallbackText() says. userId, skillId and taskId go into the problem log; purpose names the button
+// ("explain_item" for the list, "coach_explain" for the chat). Returns { answer, fallback } (fallback:
+// true when the text came from code, not the model).
+async function explainWithFallback(askModel, { issue, writing, earlier = [], reason = "", quote = "", userId, skillId, taskId, purpose }) {
+  try {
+    const { answer } = await askCoach(
+      askModel,
+      {
+        issue,
+        question: EXPLAIN_QUESTION,
+        earlier,
+        mustQuote: true,
+        extraRules: EXPLAIN_RULES,
+        holdBack: null,
+        tidy: tidyExplain,
+        extraProblems: (reply) => replacementProblem(reply, writing),
+      },
+      userId
+    );
+    return { answer, fallback: false };
+  } catch (error) {
+    if (!(error instanceof GuidedFixError) || error.status < 500) throw error;
+    logUsage(userId, "quality", "explain_fallback", { skillId, taskId, purpose, message: error.message });
+    return { answer: fallbackText({ reason, quote }), fallback: true };
+  }
+}
+
 // point = { point (what the checklist item asks for, or ""), quote, reason, writing, level, userId, skillId }.
 // earlier = the replies already given for this point on this try: [{ question, answer }].
 // Returns { answer, fallback } (fallback: true when the text came from code, not the model).
@@ -95,27 +131,16 @@ async function explainPoint(askModel, point, earlier = []) {
     explanation: point.reason || "",
     level: point.level,
   };
-  try {
-    const { answer } = await askCoach(
-      askModel,
-      {
-        issue,
-        question: EXPLAIN_QUESTION,
-        earlier,
-        mustQuote: true,
-        extraRules: EXPLAIN_RULES,
-        holdBack: null,
-        tidy: tidyExplain,
-        extraProblems: (reply) => replacementProblem(reply, point.writing),
-      },
-      point.userId
-    );
-    return { answer, fallback: false };
-  } catch (error) {
-    if (!(error instanceof GuidedFixError) || error.status < 500) throw error;
-    logUsage(point.userId, "quality", "explain_fallback", { skillId: point.skillId, purpose: "explain_item", message: error.message });
-    return { answer: fallbackText(point), fallback: true };
-  }
+  return explainWithFallback(askModel, {
+    issue,
+    writing: point.writing,
+    earlier,
+    reason: point.reason,
+    quote: point.quote,
+    userId: point.userId,
+    skillId: point.skillId,
+    purpose: "explain_item",
+  });
 }
 
-module.exports = { explainPoint, fallbackText, replacementPhrases, replacementProblem, tidyExplain, MAX_EXPLAINS_PER_ITEM, EXPLAIN_RULES, EXPLAIN_QUESTION };
+module.exports = { explainPoint, explainWithFallback, fallbackText, replacementPhrases, replacementProblem, tidyExplain, MAX_EXPLAINS_PER_ITEM, EXPLAIN_RULES, EXPLAIN_QUESTION };

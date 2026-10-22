@@ -37,6 +37,8 @@ const { questionRule, questionProblem, asksForFact, leakRuns, plainList, runs } 
 const { isIdeaItem, ACCURACY_ID } = require("./ladder");
 const { HABITS } = require("./focus");
 const { plainWords } = require("./plain-words");
+// "I don't understand" follows the same rules here as on the "What to fix" list: one function, one set of rules.
+const { explainWithFallback, EXPLAIN_QUESTION } = require("./task-explain");
 const { languageRules } = require("./reader-level");
 const { logUsage } = require("./usage-log");
 const { findPhrase } = require("./word-bank");
@@ -48,7 +50,6 @@ const MAX_ANSWER_CHARS = 200; // my answer is a few words in a one-line box
 const MAX_LINE_CHARS = 320; // the coach's line after my answer: one or two short sentences
 const MAX_COACH_CALLS = 40; // AI calls of the coach for one try: a cost guard
 const MIN_PROTECTED_WORDS = 5; // a sentence of my writing shorter than this may come up by chance
-const EXPLAIN_QUESTION = "Explain this point another way, with an example on another topic.";
 
 // The rung names the page shows ("Ask yourself"). Rungs 2 to 4 are the idea hint ladder of
 // task-hint.js (its first three rungs); rung 1 is the check's own question, rung 5 the C1 version.
@@ -1258,13 +1259,23 @@ async function runCoach(askModel, baseCtx, body) {
     reply = { answer };
   } else if (body.action === "explain") {
     store.calls++;
-    const issue = { pattern: point.pattern, ...currentIssue(ctx, point, state, typeof body.text === "string" && body.text.trim() !== "" ? body.text : store.text), level: ctx.level };
-    const answer = await orFallback(
-      ctx,
-      "coach_explain",
-      () => askCoach(asCoach(askModel, "explain"), { issue, question: EXPLAIN_QUESTION, earlier: state.explained }, ctx.userId),
-      () => ({ answer: "Here it is another way: " + point.line + " The example on the skill card makes the same step on another topic: look at it, then try your own." }),
-    );
+    const text = typeof body.text === "string" && body.text.trim() !== "" ? body.text : store.text;
+    // The learner's own words are the checked text and the text as it is now: a quote from either is theirs.
+    const writing = [ctx.writing, text].filter((t) => typeof t === "string" && t.trim() !== "").join("\n");
+    const issue = { pattern: point.pattern, ...currentIssue(ctx, point, state, text), writing, level: ctx.level };
+    // The same checks as the button on the "What to fix" list (task-explain.js): no replacement words in
+    // quotes, one example sentence, no "Yes" at the start, one retry told why, then a text from code.
+    const answer = await explainWithFallback(asCoach(askModel, "explain"), {
+      issue,
+      writing,
+      earlier: state.explained,
+      reason: point.line,
+      quote: point.quote,
+      userId: ctx.userId,
+      skillId: ctx.skill.id,
+      taskId: ctx.taskId,
+      purpose: "coach_explain",
+    });
     state.explained.push({ question: EXPLAIN_QUESTION, answer: answer.answer });
     say(state, "you", "I don't understand.");
     say(state, "coach", answer.answer);
