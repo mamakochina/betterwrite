@@ -1,0 +1,9 @@
+{
+  "skill": "b2-essay-conclusion",
+  "topic": "Should people use their cars less?",
+  "expect": [
+    "no-new"
+  ],
+  "why": "A normal essay with two reasons (pollution, traffic jams). But the conclusion brings in a NEW reason for the first time (cars are expensive: petrol, insurance, parking). A conclusion must add no new argument.",
+  "text": "Many people use their cars every day, even for short trips. In my opinion, people should use their cars less, because cars harm the environment and cause traffic problems.\n\nFirst, cars produce a lot of pollution. Exhaust gas makes the air dirty in big cities, and this can cause breathing problems for children and older people. If more people took the bus or the train, the air would be much cleaner.\n\nSecond, too many cars cause traffic jams. Drivers lose a lot of time waiting in queues, and they often arrive late at work. For example, a worker who drives to the city centre every morning may spend an hour in traffic, while the same trip by train takes twenty minutes.\n\nTo sum up, people should use their cars less. Another reason for this is that cars are very expensive, because people have to pay for petrol, insurance and parking every month. For this reason, I believe that using public transport is the best choice."
+}

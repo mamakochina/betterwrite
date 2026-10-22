@@ -1,0 +1,9 @@
+{
+  "skill": "b2-example",
+  "topic": "the importance of sleep",
+  "expect": [
+    "shows"
+  ],
+  "why": "A clear point and a picturable example (a student who goes to bed at midnight before an exam), but the last sentence only copies the point. It does not say what the example shows.",
+  "text": "Sleep is very important for students because it affects how well they learn. For example, a student who goes to bed at midnight before an exam often forgets what he studied the day before. This shows that sleep is important for students."
+}

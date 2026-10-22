@@ -43,6 +43,10 @@ One essay (220-300 words) on one of the level check questions in `curriculum/C1.
 - `question` is copied exactly from the curriculum.
 - `bands`: the bands that count as right.
 
+## B2 samples
+
+A sample with `"level": "B2"` is checked with the B2 curriculum (`curriculum/B2.json`): its placement paragraph is 110-170 words and its essay 160-230 words, and `topic` / `question` are copied from that file. The bands that count as right are written the same way. The B2 samples are `placement-4-b2-solid-b1`, `placement-5-b2-solid-b2`, `level-4-b2-solid-b1` and `level-5-b2-solid-b2`.
+
 ## Running them
 
-Run them all with `npm run test-levels` from the project folder. Each file is sent to the real AI, so each run costs real money (a few cents per file). Re-run after every change to the placement or level check prompt: strong answers should get C1 bands, plain answers B2 bands, and an essay that ignores the question should never get C1.
+Run them all with `npm run test-levels` from the project folder, or only some by naming them (part of a file name is enough): `CONFIRM_REAL_API=yes npm run test-levels -- placement-4 level-5`. Each file is sent to the real AI, so each run costs real money (a few cents per file). Re-run after every change to the placement or level check prompt: strong answers should get C1 bands, plain answers B2 bands, and an essay that ignores the question should never get C1.

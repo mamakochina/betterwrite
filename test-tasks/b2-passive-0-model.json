@@ -1,0 +1,7 @@
+{
+  "skill": "b2-passive",
+  "topic": "How chocolate is made",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It is written to meet every item of its checklist, so it must pass.",
+  "text": "Chocolate is made from cocoa beans, which are dried and roasted before they are ground into a paste."
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "level",
+  "level": "B2",
+  "question": "Should children get pocket money?",
+  "why": "A solid B1 essay for the B2 level check: it answers the question and has an introduction, two reasons and a conclusion, but the language is simple and has repeated subject-verb agreement slips ('it help', 'a child want', 'he understand', 'the child buy').",
+  "expect": {
+    "bands": [
+      "low B1",
+      "solid B1",
+      "high B1"
+    ]
+  },
+  "text": "Nowadays many parents ask if they should give pocket money to their children. In my opinion, children should get pocket money because it help them to learn about money.\n\nFirst, with pocket money children can learn how to save. For example, if a child want a new toy, he must wait and save his money for some weeks. Then he understand that money is not easy to get.\n\nSecond, pocket money is good for the family. When the child buy small things with his own money, the parents don't need to pay for everything. Also the children are more happy because they can choose what they want.\n\nHowever, some people say that children will waste the money for sweets. I think that is true but it is not a big problem. Parents can talk with the child about that.\n\nIn conclusion, I think children should get pocket money because it teach them to use money and it make them independent."
+}

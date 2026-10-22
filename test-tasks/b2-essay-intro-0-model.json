@@ -1,0 +1,7 @@
+{
+  "skill": "b2-essay-intro",
+  "topic": "Should tourists pay to visit famous sights?",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It is written to meet every item of its checklist, so it must pass.",
+  "text": "In many popular cities, crowds of tourists now queue for hours outside famous churches, castles and museums. Some people say that visitors should pay to enter, while others believe that these places belong to everyone. In my view, tourists should pay, because the money protects the sights and also helps the people who live around them.\n\nThe first reason is that old buildings cost a lot to look after. Thousands of visitors walking through the same rooms wear down the floors, and the walls need regular cleaning and repair. Entry fees give the owners an income to pay for this work, so the building stays open for future visitors.\n\nThe second reason is fairness to local residents. Crowds make the streets noisy and push up prices in nearby shops. If tourists pay a fee, part of it can be spent on services such as cleaning and transport, which residents use every day.\n\nIn conclusion, a modest fee is a fair way to protect famous sights and support the people who live near them. Visitors get a better experience, and the sights last longer."
+}

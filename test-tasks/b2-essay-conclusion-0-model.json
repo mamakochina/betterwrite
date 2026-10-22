@@ -1,0 +1,7 @@
+{
+  "skill": "b2-essay-conclusion",
+  "topic": "Should all children learn to play a musical instrument?",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It is written to meet every item of its checklist, so it must pass.",
+  "text": "Music is part of daily life for almost everyone, so it is natural to ask whether every child should learn an instrument. In my view, they should, because music teaches useful habits and brings children together.\n\nThe first benefit is the habit of practice. A child who learns the guitar discovers that small, regular efforts bring real progress. For example, a boy who cannot play a simple tune in the first week may play it well after a month of short daily practice, and this teaches him to be patient.\n\nThe second benefit is working with others. In a school band or choir, every child must listen to the rest of the group and play their own part at the right moment. Because of this, children learn to cooperate and make friends in other classes. A concert at the end of the year gives the whole group a goal to work towards.\n\nIn conclusion, learning an instrument teaches children patience and cooperation. For these reasons, every child should have the chance to learn one."
+}

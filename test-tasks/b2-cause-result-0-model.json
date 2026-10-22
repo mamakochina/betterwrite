@@ -1,0 +1,7 @@
+{
+  "skill": "b2-cause-result",
+  "topic": "High rents",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It is written to meet every item of its checklist, so it must pass.",
+  "text": "Because of high rents, many young people cannot afford a flat of their own. As a result, they stay with their parents for years, which means that they often start a family later."
+}

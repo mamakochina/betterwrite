@@ -1,0 +1,7 @@
+{
+  "skill": "b2-opinion-reason",
+  "topic": "Cycling safety",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It is written to meet every item of its checklist, so it must pass.",
+  "text": "In my view, cyclists should always wear helmets, because even a slow fall can cause a serious head injury."
+}

@@ -1,0 +1,7 @@
+{
+  "skill": "b2-if-result",
+  "topic": "Smaller classes",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It is written to meet every item of its checklist, so it must pass.",
+  "text": "If classes were smaller, teachers would have time to help pupils who are struggling, so fewer children would fall behind."
+}

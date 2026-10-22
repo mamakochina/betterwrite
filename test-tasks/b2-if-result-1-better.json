@@ -1,0 +1,9 @@
+{
+  "skill": "b2-if-result",
+  "topic": "free public transport",
+  "expect": [
+    "exact-result"
+  ],
+  "why": "The verb forms are right (if + were, would), but the result 'it would be better' says nothing exact: who does what differently, or what becomes cheaper or faster.",
+  "text": "If public transport were free in big cities, it would be better."
+}

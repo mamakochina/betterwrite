@@ -1,0 +1,7 @@
+{
+  "skill": "b2-other-view",
+  "topic": "Self-service checkouts",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It is written to meet every item of its checklist, so it must pass.",
+  "text": "Shops should keep some staffed tills, even if self-service checkouts are cheaper to run. Some people argue that the machines are better for customers, because they are quick and there are fewer queues at busy times. It is true that a customer with only two or three items can finish in a minute. However, this advantage is small for people who need help. An elderly customer, for example, may not know how to scan an item and may feel embarrassed in front of a queue, while a cashier can solve the problem calmly. In addition, if all the tills disappear, shops will employ fewer people. For these reasons, self-service checkouts are useful, but they should not replace staff completely."
+}

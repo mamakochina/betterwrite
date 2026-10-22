@@ -1,0 +1,9 @@
+{
+  "skill": "b2-opinion-reason",
+  "topic": "eating less meat",
+  "expect": [
+    "opener"
+  ],
+  "why": "A clear opinion with a real reason, but the sentence starts with 'I think', which this skill asks the learner to move beyond. Only the opener must be not yet.",
+  "text": "I think people should eat less meat, because raising cattle uses a lot of land and water."
+}

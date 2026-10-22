@@ -1,0 +1,9 @@
+{
+  "skill": "b2-cause-result",
+  "topic": "long working hours",
+  "expect": [
+    "exact-result"
+  ],
+  "why": "The first step is exact (tired employees), but the result is the empty 'it has an impact on people and on society'. A reader asks 'what exactly happens to whom?'.",
+  "text": "Because of long working hours, employees are very tired when they get home. As a result, it has an impact on people and on society."
+}

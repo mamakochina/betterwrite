@@ -1,0 +1,20 @@
+{
+  "kind": "placement",
+  "level": "B2",
+  "topic": "How has the internet changed the way people spend their free time?",
+  "why": "A typical solid B1 paragraph for the B2 placement: simple linkers (and, but, so, because, also), 'I think', and the usual B1 slips (a missing article, no -s on the verb). No passive, no 'if' result sentence, no linker like However or In addition, so none of those skills is clearly shown.",
+  "expect": {
+    "shown": [],
+    "notShown": [
+      "b2-passive",
+      "b2-if-result",
+      "b2-add-contrast"
+    ],
+    "bands": [
+      "low B1",
+      "solid B1",
+      "high B1"
+    ]
+  },
+  "text": "The internet has changed free time very much. Now people use their phones every day, and they watch videos and play games online. In the past people went out more, for example they played football in the park or visited their friends. I think this is a problem because many young people sit at home and don't do any sport. Also they spend a lot of money on games. But the internet has good things too. I can talk with my friend who lives in other country and I learn English with videos. It is easy and cheap. My brother use internet to find new recipes and he cook for the family on Sunday. In my opinion the internet is good but people must not use it too much. They should go out and meet friends sometimes."
+}

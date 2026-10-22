@@ -1,0 +1,7 @@
+{
+  "skill": "b2-problem-solution",
+  "topic": "Crowded buses in the morning",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It is written to meet every item of its checklist, so it must pass.",
+  "text": "Crowded buses are a daily problem for commuters, because many passengers have to stand and arrive tired. This happens because most people start work at about the same time, so the buses fill up together. One solution is for employers to allow flexible start times. If workers could start at seven or ten, the same buses would carry fewer passengers at once. As a result, people would find a seat more easily and start the day calmer."
+}

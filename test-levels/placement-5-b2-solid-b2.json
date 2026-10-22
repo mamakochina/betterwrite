@@ -1,0 +1,20 @@
+{
+  "kind": "placement",
+  "level": "B2",
+  "topic": "How has the internet changed the way people spend their free time?",
+  "why": "A solid B2 paragraph for the B2 placement: correct and organised, with a passive ('is spent', 'are made', 'is used'), a relative clause ('who loves', 'which are made'), a second-conditional result ('If people used ..., it could make'), a contrast linker with a comma ('On the other hand,') and a varied opener ('In my view'). Not C1: no rare vocabulary, no inversion.",
+  "expect": {
+    "shown": [
+      "b2-passive",
+      "b2-relative-clause"
+    ],
+    "notShown": [],
+    "bands": [
+      "high B1",
+      "low B2",
+      "solid B2",
+      "high B2"
+    ]
+  },
+  "text": "The internet has changed the way people spend their free time in several ways. In the past, most leisure activities took place outside the home, whereas nowadays a large part of the day is spent in front of a screen. Many people, especially teenagers, watch series or play online games instead of meeting friends. This can be a problem, because people who stay indoors all day get less exercise and may feel lonely. On the other hand, the internet also gives people chances that did not exist before. For example, someone who loves painting can learn new techniques from videos which are made by artists all over the world. If people used the internet in a balanced way, it could make their free time richer rather than emptier. In my view, the internet is neither good nor bad in itself. What matters is how it is used."
+}

@@ -1,0 +1,10 @@
+{
+  "skill": "b2-formal-style",
+  "topic": "more sports facilities for young people",
+  "expect": [
+    "no-informal",
+    "full-forms"
+  ],
+  "why": "A letter to the council with a clear request and reasons, but it uses the chatty word 'kids' and the short forms 'it's' and 'don't' (twice). Both 'No chatty words' and 'Full forms' must be not yet.",
+  "text": "Dear Sir or Madam, I am writing about the lack of sports facilities in our town. At the moment there is only one small football pitch, and it's always full, so many kids don't have anywhere to play. I think the council should build a sports hall and a swimming pool near the school. This would give young people a safe place to meet their friends and stay fit. It's also important because many teenagers spend all day on their phones and don't do any exercise. The cost would be high, but in the end the town would have a healthier and happier community. I hope the council will take my request seriously and make a decision soon. Yours faithfully, Karim"
+}

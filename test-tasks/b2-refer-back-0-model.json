@@ -1,0 +1,7 @@
+{
+  "skill": "b2-refer-back",
+  "topic": "Bike-sharing schemes",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It is written to meet every item of its checklist, so it must pass.",
+  "text": "Many cities now offer bikes that people can rent for a few minutes. This service is cheap, and it helps residents avoid traffic jams. Such schemes also reduce air pollution, because fewer short journeys are made by car."
+}

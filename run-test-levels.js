@@ -2,6 +2,8 @@
 // check, and saves the results. Run it with: npm run test-levels
 // Each run makes a new dated folder in "test-results" (levels_<date-time>), so you can compare runs.
 // This costs real money (the strong model, a few cents per answer), so it only runs when you ask.
+// To run only some answers (and pay for only those), name them (part of a file name is enough):
+//   CONFIRM_REAL_API=yes npm run test-levels -- b2
 //
 // Each .json file in test-levels is one answer (see test-levels/README.md):
 // - placement: { kind: "placement", topic, text, expect: { shown, notShown, bands } }
@@ -33,7 +35,11 @@ function compare(answer, band, shown) {
 
 async function main() {
   const levels = loadLevels();
-  const files = fs.readdirSync(LEVEL_FOLDER).filter((name) => name.endsWith(".json")).sort();
+  const only = process.argv.slice(2); // part of a file name each, or nothing for every answer
+  const files = fs
+    .readdirSync(LEVEL_FOLDER)
+    .filter((name) => name.endsWith(".json") && (only.length === 0 || only.some((part) => name.includes(part))))
+    .sort();
   if (files.length === 0) {
     console.log("No .json answers found in test-levels/.");
     return;

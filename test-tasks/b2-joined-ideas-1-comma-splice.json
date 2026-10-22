@@ -1,0 +1,9 @@
+{
+  "skill": "b2-joined-ideas",
+  "topic": "cooking at home",
+  "expect": [
+    "complete"
+  ],
+  "why": "The first two parts are joined well with 'Although', but then a second comma joins a whole new sentence ('it helps me relax after work'). That is a comma splice, so the sentence is not one complete sentence.",
+  "text": "Although cooking at home takes a lot of time, I enjoy it, it helps me relax after work."
+}
