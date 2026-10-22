@@ -97,6 +97,8 @@ function drawFeedback(box, feedback) {
   }
 }
 
+const HELP_NAMES = { example: "example", right_words: "right words", ask_yourself: "Ask yourself", hint: "hint", explain: "I don't understand", words: "words" };
+
 function drawStuck(box, skills) {
   box.textContent = "";
   if (skills.length === 0) {
@@ -115,6 +117,10 @@ function drawStuck(box, skills) {
         "pl-detail"
       )
     );
+    const opened = Object.entries(s.helpOpened || {}).map(([what, n]) => (HELP_NAMES[what] || what) + " " + n).join(", ");
+    if (opened || s.medianFixMs !== null) {
+      item.append(labelled("Help opened:", (opened || "none") + (s.medianFixMs !== null && s.medianFixMs !== undefined ? ". Median time to the next try: " + (s.medianFixMs / 60000).toFixed(1) + " min" : "")));
+    }
     if (s.notYet.length > 0) {
       item.append(labelled("Not yet most often (of " + plural(s.checks, "check", "checks") + "):", s.notYet.map((n) => n.item + " " + n.count).join(", ")));
     }

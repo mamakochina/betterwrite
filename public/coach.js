@@ -219,7 +219,7 @@ const coachPanel = (() => {
     const point = current === -1 ? null : view.points[current];
     // One compact header line under the pink verdict line: "Point 1 of 2 · Say what it proves, and why".
     const head = h("p", "coach-head");
-    head.textContent = point ? (view.showCount ? "Point " + (current + 1) + " of " + view.points.length + " · " : "") + point.name : "All " + view.points.length + " points done";
+    head.textContent = point ? (view.showCount ? "Point " + (current + 1) + " of " + view.points.length + " · " : "") + point.name : "All " + view.points.length + (view.points.length === 1 ? " point" : " points") + " done";
     box.append(head);
     if (view.points[0] && view.points[0].habit && ctx.habitName) box.append(h("p", "coach-habit", "This is your main habit again: " + ctx.habitName + "."));
 
@@ -240,8 +240,8 @@ const coachPanel = (() => {
       who.append(h("i", "dot"), "Coach");
       const p = h("p", "say");
       // The coach already ran the full check on this text (view.passed): say what it found.
-      if (view.passed === true) p.append(h("b", "", "All " + view.points.length + " points are done, and the full check agrees: your " + ctx.word + (ctx.word.endsWith("s") ? " meet" : " meets") + " C1 now."), " Press “" + ctx.checkLabel() + "” under your writing to finish.");
-      else p.append(h("b", "", "All " + view.points.length + " points are done."), " Now check your whole " + ctx.word + ": press “" + ctx.checkLabel() + "” under your writing.");
+      if (view.passed === true) p.append(h("b", "", (view.points.length === 1 ? "The point is" : "All " + view.points.length + " points are") + " done, and the full check agrees: your " + ctx.word + (ctx.word.endsWith("s") ? " meet" : " meets") + " C1 now."), " Press “" + ctx.checkLabel() + "” under your writing to finish.");
+      else p.append(h("b", "", view.points.length === 1 ? "The point is done." : "All " + view.points.length + " points are done."), " Now check your whole " + ctx.word + ": press “" + ctx.checkLabel() + "” under your writing.");
       done.append(who, p);
       chat.append(done);
     }

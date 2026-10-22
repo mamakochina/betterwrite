@@ -261,7 +261,7 @@ test("M5: other issues alone are a quiet 'Good to fix' list, not a point; once t
   await expect(page.locator("#check")).toBeDisabled();
   await editText(page, FIXED_2);
   await page.getByRole("button", { name: "Check this sentence" }).click();
-  await expect(page.locator(".coach .coach-head")).toHaveText("All 1 points done");
+  await expect(page.locator(".coach .coach-head")).toHaveText("All 1 point done");
   await expect(page.locator("#check")).toBeEnabled();
   // The optional note stays, quietly: it never kept the check waiting.
   await expect(page.locator(".coach .coach-optional li")).toHaveCount(1);
