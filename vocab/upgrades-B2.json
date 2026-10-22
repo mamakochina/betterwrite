@@ -1,0 +1,2600 @@
+{
+  "level": "B2",
+  "about": "Weak words and the B2 words that can replace them, written by Claude. Used by the Learn words games and the blue underline. The key \"c1\" holds the B2 word (a name from history).",
+  "items": [
+    {
+      "id": "b2-up-essential",
+      "weak": [
+        "very important",
+        "really important",
+        "extremely important"
+      ],
+      "c1": "essential",
+      "meaning": "absolutely necessary and very important",
+      "example": "Good sleep is essential for students who want to learn well.",
+      "weakSentence": "Good sleep is very important for students who want to learn well.",
+      "distractors": [
+        "optional",
+        "dangerous"
+      ]
+    },
+    {
+      "id": "b2-up-enormous",
+      "weak": [
+        "very big",
+        "really big",
+        "very large"
+      ],
+      "c1": "enormous",
+      "meaning": "extremely big",
+      "example": "The city council plans an enormous new park near the river.",
+      "weakSentence": "The city council plans a very big new park near the river.",
+      "distractors": [
+        "tiny",
+        "quiet"
+      ]
+    },
+    {
+      "id": "b2-up-excellent",
+      "weak": [
+        "very good",
+        "really good"
+      ],
+      "c1": "excellent",
+      "meaning": "extremely good, of the highest quality",
+      "example": "Her essay was excellent, with clear ideas and a strong conclusion.",
+      "weakSentence": "Her essay was very good, with clear ideas and a strong conclusion.",
+      "distractors": [
+        "terrible",
+        "plain"
+      ]
+    },
+    {
+      "id": "b2-up-delighted",
+      "weak": [
+        "very happy",
+        "really happy",
+        "very pleased"
+      ],
+      "c1": "delighted",
+      "meaning": "very happy about something good",
+      "example": "The teachers were delighted when the students finished the project early.",
+      "weakSentence": "The teachers were very happy when the students finished the project early.",
+      "distractors": [
+        "bored",
+        "unhappy"
+      ]
+    },
+    {
+      "id": "b2-up-thrilled",
+      "weak": [
+        "very excited",
+        "really excited"
+      ],
+      "c1": "thrilled",
+      "meaning": "very excited and happy about something",
+      "example": "Our team was thrilled to win the national science competition.",
+      "weakSentence": "Our team was very excited to win the national science competition.",
+      "distractors": [
+        "relieved",
+        "disappointed"
+      ]
+    },
+    {
+      "id": "b2-up-exhausted",
+      "weak": [
+        "very tired",
+        "really tired"
+      ],
+      "c1": "exhausted",
+      "meaning": "extremely tired, with no energy left",
+      "example": "After the long hike, the students were exhausted but happy.",
+      "weakSentence": "After the long hike, the students were very tired but happy.",
+      "distractors": [
+        "energetic",
+        "hungry"
+      ]
+    },
+    {
+      "id": "b2-up-furious",
+      "weak": [
+        "very angry",
+        "really angry"
+      ],
+      "c1": "furious",
+      "meaning": "extremely angry, almost out of control",
+      "example": "The customers were furious when the train was cancelled again.",
+      "weakSentence": "The customers were very angry when the train was cancelled again.",
+      "distractors": [
+        "calm",
+        "grateful"
+      ]
+    },
+    {
+      "id": "b2-up-anxious",
+      "weak": [
+        "nervous"
+      ],
+      "c1": "anxious",
+      "meaning": "worried and afraid about what may happen",
+      "example": "Many students feel anxious before important exams, so they need support.",
+      "weakSentence": "Many students feel nervous before important exams, so they need support.",
+      "distractors": [
+        "cheerful",
+        "relaxed"
+      ]
+    },
+    {
+      "id": "b2-up-concerned",
+      "weak": [
+        "worried"
+      ],
+      "c1": "concerned",
+      "meaning": "worried about something that might go wrong",
+      "example": "Parents are concerned about the amount of time children spend online.",
+      "weakSentence": "Parents are worried about the amount of time children spend online.",
+      "distractors": [
+        "confident",
+        "jealous"
+      ]
+    },
+    {
+      "id": "b2-up-ancient",
+      "weak": [
+        "very old",
+        "really old"
+      ],
+      "c1": "ancient",
+      "meaning": "very, very old, from long ago",
+      "example": "Tourists visit the ancient temples to learn about early history.",
+      "weakSentence": "Tourists visit the very old temples to learn about early history.",
+      "distractors": [
+        "modern",
+        "cheap"
+      ]
+    },
+    {
+      "id": "b2-up-challenging",
+      "weak": [
+        "difficult"
+      ],
+      "c1": "challenging",
+      "meaning": "hard, and needing effort and skill",
+      "example": "Learning a second language is challenging but very rewarding.",
+      "weakSentence": "Learning a second language is difficult but very rewarding.",
+      "distractors": [
+        "easy",
+        "dull"
+      ]
+    },
+    {
+      "id": "b2-up-fascinating",
+      "weak": [
+        "interesting"
+      ],
+      "c1": "fascinating",
+      "meaning": "so interesting that you cannot stop thinking about it",
+      "example": "The history of the printing press is fascinating for many students.",
+      "weakSentence": "The history of the printing press is interesting for many students.",
+      "distractors": [
+        "boring",
+        "useless"
+      ]
+    },
+    {
+      "id": "b2-up-major",
+      "weak": [
+        "big"
+      ],
+      "c1": "major",
+      "meaning": "very large or very important",
+      "example": "Climate change is a major problem for coastal cities.",
+      "weakSentence": "Climate change is a big problem for coastal cities.",
+      "distractors": [
+        "harmless",
+        "temporary"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-entire",
+      "weak": [
+        "whole"
+      ],
+      "c1": "entire",
+      "meaning": "all of something, with nothing left out",
+      "example": "The entire village lost power during the storm.",
+      "weakSentence": "The whole village lost power during the storm.",
+      "distractors": [
+        "separate",
+        "empty"
+      ]
+    },
+    {
+      "id": "b2-up-wealthy",
+      "weak": [
+        "rich"
+      ],
+      "c1": "wealthy",
+      "meaning": "having a lot of money and things",
+      "example": "The wealthy families in the city often pay for new school buildings.",
+      "weakSentence": "The rich families in the city often pay for new school buildings.",
+      "distractors": [
+        "poor",
+        "strict"
+      ]
+    },
+    {
+      "id": "b2-up-costly",
+      "weak": [
+        "expensive"
+      ],
+      "c1": "costly",
+      "meaning": "having a high price, costing a lot",
+      "example": "Building a new metro line is costly and takes many years.",
+      "weakSentence": "Building a new metro line is expensive and takes many years.",
+      "distractors": [
+        "free",
+        "quick"
+      ]
+    },
+    {
+      "id": "b2-up-ordinary",
+      "weak": [
+        "normal"
+      ],
+      "c1": "ordinary",
+      "meaning": "not special, like most others",
+      "example": "Most people lead ordinary lives, with work, family and friends.",
+      "weakSentence": "Most people lead normal lives, with work, family and friends.",
+      "distractors": [
+        "unusual",
+        "exciting"
+      ]
+    },
+    {
+      "id": "b2-up-valuable",
+      "weak": [
+        "very useful",
+        "really useful"
+      ],
+      "c1": "valuable",
+      "meaning": "very useful, worth a lot",
+      "example": "Teachers find feedback from students valuable for improving their lessons.",
+      "weakSentence": "Teachers find feedback from students very useful for improving their lessons.",
+      "distractors": [
+        "useless",
+        "tiring"
+      ]
+    },
+    {
+      "id": "b2-up-convinced",
+      "weak": [
+        "very sure",
+        "completely sure",
+        "really sure"
+      ],
+      "c1": "convinced",
+      "meaning": "completely sure that something is true",
+      "example": "The director is convinced that the new plan will save money.",
+      "weakSentence": "The director is very sure that the new plan will save money.",
+      "distractors": [
+        "doubtful",
+        "afraid"
+      ]
+    },
+    {
+      "id": "b2-up-harmful",
+      "weak": [
+        "bad"
+      ],
+      "c1": "harmful",
+      "meaning": "causing damage or hurting people or things",
+      "example": "Too much screen time can be harmful for young children.",
+      "weakSentence": "Too much screen time can be bad for young children.",
+      "distractors": [
+        "harmless",
+        "fashionable"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-unexpected",
+      "weak": [
+        "surprising"
+      ],
+      "c1": "unexpected",
+      "meaning": "not expected, happening without warning",
+      "example": "The team's sudden success was an unexpected result of the new training.",
+      "weakSentence": "The team's sudden success was a surprising result of the new training.",
+      "distractors": [
+        "predictable",
+        "usual"
+      ]
+    },
+    {
+      "id": "b2-up-gradual",
+      "weak": [
+        "slow"
+      ],
+      "c1": "gradual",
+      "meaning": "happening step by step, over a long time",
+      "example": "The country made a gradual shift to renewable energy over several decades.",
+      "weakSentence": "The country made a slow shift to renewable energy over several decades.",
+      "distractors": [
+        "sudden",
+        "quick"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-genuine",
+      "weak": [
+        "real"
+      ],
+      "c1": "genuine",
+      "meaning": "true and honest, not fake",
+      "example": "Volunteers showed genuine interest in the problems facing the local community.",
+      "weakSentence": "Volunteers showed real interest in the problems facing the local community.",
+      "distractors": [
+        "fake",
+        "limited"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-ideal",
+      "weak": [
+        "perfect"
+      ],
+      "c1": "ideal",
+      "meaning": "the best possible for a purpose",
+      "example": "A quiet room with good light is ideal for studying at home.",
+      "weakSentence": "A quiet room with good light is perfect for studying at home.",
+      "distractors": [
+        "unsuitable",
+        "distracting"
+      ]
+    },
+    {
+      "id": "b2-up-incorrect",
+      "weak": [
+        "wrong"
+      ],
+      "c1": "incorrect",
+      "meaning": "not right or not true",
+      "example": "The report contains incorrect details about the cost of the new bridge.",
+      "weakSentence": "The report contains wrong details about the cost of the new bridge.",
+      "distractors": [
+        "honest",
+        "short"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-identical",
+      "weak": [
+        "exactly the same",
+        "completely the same"
+      ],
+      "c1": "identical",
+      "meaning": "exactly the same in every way",
+      "example": "Students in both schools received identical tests, so the results can be compared fairly.",
+      "weakSentence": "Students in both schools received exactly the same tests, so the results can be compared fairly.",
+      "distractors": [
+        "unusual",
+        "separate"
+      ]
+    },
+    {
+      "id": "b2-up-appropriate",
+      "weak": [
+        "suitable"
+      ],
+      "c1": "appropriate",
+      "meaning": "right and fitting for the situation",
+      "example": "Teachers should use language that is appropriate for the age of their students.",
+      "weakSentence": "Teachers should use language that is suitable for the age of their students.",
+      "distractors": [
+        "careless",
+        "rude"
+      ]
+    },
+    {
+      "id": "b2-up-potential",
+      "weak": [
+        "possible"
+      ],
+      "c1": "potential",
+      "meaning": "could happen in the future",
+      "example": "The doctor explained the potential side effects of the new medicine.",
+      "weakSentence": "The doctor explained the possible side effects of the new medicine.",
+      "distractors": [
+        "certain",
+        "painless"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-particular",
+      "weak": [
+        "special"
+      ],
+      "c1": "particular",
+      "meaning": "special or exact, not general",
+      "example": "Some athletes have a particular talent for reading the game before it happens.",
+      "weakSentence": "Some athletes have a special talent for reading the game before it happens.",
+      "distractors": [
+        "common",
+        "weak"
+      ]
+    },
+    {
+      "id": "b2-up-stunning",
+      "weak": [
+        "very beautiful",
+        "really beautiful"
+      ],
+      "c1": "stunning",
+      "meaning": "so beautiful that people are impressed",
+      "example": "Visitors often describe the view from the mountain top as stunning.",
+      "weakSentence": "Visitors often describe the view from the mountain top as very beautiful.",
+      "distractors": [
+        "ugly",
+        "noisy"
+      ]
+    },
+    {
+      "id": "b2-up-amazed",
+      "weak": [
+        "very surprised",
+        "really surprised"
+      ],
+      "c1": "amazed",
+      "meaning": "very surprised, often in a good way",
+      "example": "Everyone was amazed when the team won the final after falling behind early.",
+      "weakSentence": "Everyone was very surprised when the team won the final after falling behind early.",
+      "distractors": [
+        "annoyed",
+        "sleepy"
+      ]
+    },
+    {
+      "id": "b2-up-terrified",
+      "weak": [
+        "very afraid",
+        "very scared",
+        "really scared",
+        "very frightened"
+      ],
+      "c1": "terrified",
+      "meaning": "extremely afraid",
+      "example": "The children were terrified when the power went out during the storm.",
+      "weakSentence": "The children were very afraid when the power went out during the storm.",
+      "distractors": [
+        "calm",
+        "hungry"
+      ]
+    },
+    {
+      "id": "b2-up-polluted",
+      "weak": [
+        "dirty"
+      ],
+      "c1": "polluted",
+      "meaning": "made dirty and harmful by chemicals or waste",
+      "example": "Swimmers now avoid the beaches near the old factory, where the water is polluted.",
+      "weakSentence": "Swimmers now avoid the beaches near the old factory, where the water is dirty.",
+      "distractors": [
+        "fresh",
+        "cold"
+      ]
+    },
+    {
+      "id": "b2-up-elderly",
+      "weak": [
+        "old people",
+        "old person"
+      ],
+      "c1": "elderly",
+      "meaning": "old, used for people who are no longer young",
+      "example": "Many charities help the elderly with shopping and medical visits.",
+      "weakSentence": "Many charities help the old people with shopping and medical visits.",
+      "distractors": [
+        "young",
+        "busy"
+      ]
+    },
+    {
+      "id": "b2-up-key",
+      "weak": [
+        "main"
+      ],
+      "c1": "key",
+      "meaning": "the most important",
+      "example": "Cheap housing is a key factor in attracting young families to the city.",
+      "weakSentence": "Cheap housing is a main factor in attracting young families to the city.",
+      "distractors": [
+        "rare",
+        "sudden"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-minor",
+      "weak": [
+        "unimportant",
+        "not very important"
+      ],
+      "c1": "minor",
+      "meaning": "small and not very serious",
+      "example": "The bank made only minor changes to the rules after the public complaints.",
+      "weakSentence": "The bank made only unimportant changes to the rules after the public complaints.",
+      "distractors": [
+        "frequent",
+        "sudden"
+      ]
+    },
+    {
+      "id": "b2-up-slight",
+      "weak": [
+        "small"
+      ],
+      "c1": "slight",
+      "meaning": "very small, not easy to see or feel",
+      "example": "There was a slight delay in the train service because of the snow.",
+      "weakSentence": "There was a small delay in the train service because of the snow.",
+      "distractors": [
+        "long",
+        "serious"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-convenient",
+      "weak": [
+        "handy",
+        "easy to use"
+      ],
+      "c1": "convenient",
+      "meaning": "easy to reach, use or fit into your plans",
+      "example": "Online shopping is convenient for people who have busy jobs.",
+      "weakSentence": "Online shopping is handy for people who have busy jobs.",
+      "distractors": [
+        "dangerous",
+        "unreliable"
+      ]
+    },
+    {
+      "id": "b2-up-unclear",
+      "weak": [
+        "not clear"
+      ],
+      "c1": "unclear",
+      "meaning": "hard to understand or not yet known",
+      "example": "The doctor's instructions were unclear, so the patient asked again about the dose.",
+      "weakSentence": "The doctor's instructions were not clear, so the patient asked again about the dose.",
+      "distractors": [
+        "polite",
+        "tidy"
+      ]
+    },
+    {
+      "id": "b2-up-unnecessary",
+      "weak": [
+        "not necessary",
+        "not needed"
+      ],
+      "c1": "unnecessary",
+      "meaning": "not needed, and a waste of time or money",
+      "example": "The manager said that the extra checks were unnecessary for such a small job.",
+      "weakSentence": "The manager said that the extra checks were not necessary for such a small job.",
+      "distractors": [
+        "helpful",
+        "ready"
+      ]
+    },
+    {
+      "id": "b2-up-uncertain",
+      "weak": [
+        "not sure"
+      ],
+      "c1": "uncertain",
+      "meaning": "not sure, or not known yet",
+      "example": "Workers are often uncertain about their jobs after a merger.",
+      "weakSentence": "Workers are often not sure about their jobs after a merger.",
+      "distractors": [
+        "calm",
+        "proud"
+      ]
+    },
+    {
+      "id": "b2-up-unable-to",
+      "weak": [
+        "not able to"
+      ],
+      "c1": "unable to",
+      "meaning": "not able to do something",
+      "example": "Families were unable to pay their rent after the price rise.",
+      "weakSentence": "Families were not able to pay their rent after the price rise.",
+      "distractors": [
+        "willing to",
+        "ready to"
+      ]
+    },
+    {
+      "id": "b2-up-unlikely",
+      "weak": [
+        "not likely"
+      ],
+      "c1": "unlikely",
+      "meaning": "not expected to happen",
+      "example": "The new bridge is unlikely to be finished before next year.",
+      "weakSentence": "The new bridge is not likely to be finished before next year.",
+      "distractors": [
+        "certain",
+        "eager"
+      ]
+    },
+    {
+      "id": "b2-up-complex",
+      "weak": [
+        "complicated"
+      ],
+      "c1": "complex",
+      "meaning": "having many parts that are hard to understand",
+      "example": "The tax system is complex, so many people ask an accountant for help.",
+      "weakSentence": "The tax system is complicated, so many people ask an accountant for help.",
+      "distractors": [
+        "simple",
+        "cheap"
+      ]
+    },
+    {
+      "id": "b2-up-brief",
+      "weak": [
+        "very short",
+        "really short"
+      ],
+      "c1": "brief",
+      "meaning": "short and to the point",
+      "example": "The teacher gave a brief summary of the lesson before the test.",
+      "weakSentence": "The teacher gave a very short summary of the lesson before the test.",
+      "distractors": [
+        "long",
+        "detailed"
+      ]
+    },
+    {
+      "id": "b2-up-acceptable",
+      "weak": [
+        "okay"
+      ],
+      "c1": "acceptable",
+      "meaning": "good enough to accept or allow",
+      "example": "A short delay is acceptable if the company explains the reason clearly.",
+      "weakSentence": "A short delay is okay if the company explains the reason clearly.",
+      "distractors": [
+        "illegal",
+        "unfair"
+      ]
+    },
+    {
+      "id": "b2-up-pleasant",
+      "weak": [
+        "nice"
+      ],
+      "c1": "pleasant",
+      "meaning": "enjoyable and comfortable",
+      "example": "The hotel staff were polite, and the rooms were clean and pleasant.",
+      "weakSentence": "The hotel staff were polite, and the rooms were clean and nice.",
+      "distractors": [
+        "noisy",
+        "cold"
+      ]
+    },
+    {
+      "id": "b2-up-accurate",
+      "weak": [
+        "correct"
+      ],
+      "c1": "accurate",
+      "meaning": "exactly right, with no mistakes",
+      "example": "The data in the report must be accurate before the results can be trusted.",
+      "weakSentence": "The data in the report must be correct before the results can be trusted.",
+      "distractors": [
+        "private",
+        "hidden"
+      ]
+    },
+    {
+      "id": "b2-up-urban",
+      "weak": [
+        "city"
+      ],
+      "c1": "urban",
+      "meaning": "of or in a town or big city",
+      "example": "For many people, urban life can bring more stress than life in a quiet village.",
+      "weakSentence": "For many people, city life can bring more stress than life in a quiet village.",
+      "distractors": [
+        "rural",
+        "healthy"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-various",
+      "weak": [
+        "different kinds of",
+        "different types of"
+      ],
+      "c1": "various",
+      "meaning": "several different kinds or types",
+      "example": "The museum displays various objects from the history of Egypt.",
+      "weakSentence": "The museum displays different kinds of objects from the history of Egypt.",
+      "distractors": [
+        "limited",
+        "similar"
+      ]
+    },
+    {
+      "id": "b2-up-a-wide-range-of",
+      "weak": [
+        "a lot of different",
+        "lots of different",
+        "many different",
+        "all kinds of"
+      ],
+      "c1": "a wide range of",
+      "meaning": "many different kinds of things",
+      "example": "The library offers a wide range of books for students of every age.",
+      "weakSentence": "The library offers all kinds of books for students of every age.",
+      "distractors": [
+        "a handful of",
+        "a pair of"
+      ]
+    },
+    {
+      "id": "b2-up-illustrate",
+      "weak": [
+        "show",
+        "shows",
+        "showed",
+        "shown",
+        "showing"
+      ],
+      "c1": "illustrate",
+      "meaning": "make an idea clear by giving examples",
+      "example": "Simple examples can illustrate why regular exercise improves our mood.",
+      "weakSentence": "Simple examples can show why regular exercise improves our mood.",
+      "distractors": [
+        "hide",
+        "invent"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-gain",
+      "weak": [
+        "get",
+        "gets",
+        "got",
+        "getting"
+      ],
+      "c1": "gain",
+      "meaning": "build up a useful skill or experience",
+      "example": "Workers can gain new skills through regular training courses.",
+      "weakSentence": "Workers can get new skills through regular training courses.",
+      "distractors": [
+        "refuse",
+        "lose"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-argue",
+      "weak": [
+        "think that",
+        "thinks that",
+        "thought that",
+        "thinking that"
+      ],
+      "c1": "argue",
+      "meaning": "say and give reasons why something is true",
+      "example": "Many experts argue that cities should invest more in public transport.",
+      "weakSentence": "Many experts think that cities should invest more in public transport.",
+      "distractors": [
+        "deny that",
+        "forget that"
+      ]
+    },
+    {
+      "id": "b2-up-launch",
+      "weak": [
+        "start",
+        "starts",
+        "started",
+        "starting"
+      ],
+      "c1": "launch",
+      "meaning": "officially start something new, such as a product or campaign",
+      "example": "The city will launch a campaign against littering in May.",
+      "weakSentence": "The city will start a campaign against littering in May.",
+      "distractors": [
+        "cancel",
+        "avoid"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-aim-to",
+      "weak": [
+        "try to",
+        "tries to",
+        "tried to",
+        "trying to"
+      ],
+      "c1": "aim to",
+      "meaning": "have a goal that you plan to reach",
+      "example": "Schools aim to reduce waste by recycling paper and plastic.",
+      "weakSentence": "Schools try to reduce waste by recycling paper and plastic.",
+      "distractors": [
+        "refuse to",
+        "forget to"
+      ]
+    },
+    {
+      "id": "b2-up-explore",
+      "weak": [
+        "look at",
+        "looks at",
+        "looked at",
+        "looking at"
+      ],
+      "c1": "explore",
+      "meaning": "travel or study something to learn about it",
+      "example": "Graduates should explore different careers before they apply for jobs.",
+      "weakSentence": "Graduates should look at different careers before they apply for jobs.",
+      "distractors": [
+        "dislike",
+        "repair"
+      ]
+    },
+    {
+      "id": "b2-up-purchase",
+      "weak": [
+        "buy",
+        "buys",
+        "bought",
+        "buying"
+      ],
+      "c1": "purchase",
+      "meaning": "get something by paying money for it",
+      "example": "Customers can purchase tickets online without queuing at the box office.",
+      "weakSentence": "Customers can buy tickets online without queuing at the box office.",
+      "distractors": [
+        "hire",
+        "sell"
+      ]
+    },
+    {
+      "id": "b2-up-construct",
+      "weak": [
+        "build",
+        "builds",
+        "built"
+      ],
+      "c1": "construct",
+      "meaning": "make something by putting its parts together",
+      "example": "Engineers can construct bridges that last for more than a century.",
+      "weakSentence": "Engineers can build bridges that last for more than a century.",
+      "distractors": [
+        "demolish",
+        "paint"
+      ]
+    },
+    {
+      "id": "b2-up-select",
+      "weak": [
+        "choose",
+        "chooses",
+        "chose",
+        "chosen",
+        "choosing",
+        "pick",
+        "picks",
+        "picked"
+      ],
+      "c1": "select",
+      "meaning": "decide on the best option from a group",
+      "example": "Teachers should select books that match each student's reading level.",
+      "weakSentence": "Teachers should choose books that match each student's reading level.",
+      "distractors": [
+        "copy",
+        "burn"
+      ]
+    },
+    {
+      "id": "b2-up-request",
+      "weak": [
+        "ask for",
+        "asks for",
+        "asked for",
+        "asking for"
+      ],
+      "c1": "request",
+      "meaning": "ask formally for something you need",
+      "example": "Patients can request a copy of their medical records at any time.",
+      "weakSentence": "Patients can ask for a copy of their medical records at any time.",
+      "distractors": [
+        "destroy",
+        "damage"
+      ]
+    },
+    {
+      "id": "b2-up-inform",
+      "weak": [
+        "tell",
+        "tells",
+        "told",
+        "telling"
+      ],
+      "c1": "inform",
+      "meaning": "give someone official news or facts",
+      "example": "The office will inform parents about any changes to the timetable.",
+      "weakSentence": "The office will tell parents about any changes to the timetable.",
+      "distractors": [
+        "confuse",
+        "worry"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-rise",
+      "weak": [
+        "go up",
+        "goes up",
+        "went up",
+        "gone up",
+        "going up"
+      ],
+      "c1": "rise",
+      "meaning": "become higher or greater in amount",
+      "example": "Prices can rise sharply when harvests are poor.",
+      "weakSentence": "Prices can go up sharply when harvests are poor.",
+      "distractors": [
+        "fall",
+        "shrink"
+      ]
+    },
+    {
+      "id": "b2-up-drop",
+      "weak": [
+        "go down",
+        "goes down",
+        "went down",
+        "gone down",
+        "going down"
+      ],
+      "c1": "drop",
+      "meaning": "fall or become lower in amount or level",
+      "example": "Crime rates can drop when more people have jobs.",
+      "weakSentence": "Crime rates can go down when more people have jobs.",
+      "distractors": [
+        "grow",
+        "appear"
+      ]
+    },
+    {
+      "id": "b2-up-decrease",
+      "weak": [
+        "get smaller",
+        "gets smaller",
+        "got smaller",
+        "getting smaller"
+      ],
+      "c1": "decrease",
+      "meaning": "become less in size, amount or number",
+      "example": "The gap between rich and poor can decrease over time.",
+      "weakSentence": "The gap between rich and poor can get smaller over time.",
+      "distractors": [
+        "increase",
+        "wander"
+      ]
+    },
+    {
+      "id": "b2-up-participate-in",
+      "weak": [
+        "take part in",
+        "takes part in",
+        "took part in",
+        "taken part in",
+        "taking part in"
+      ],
+      "c1": "participate in",
+      "meaning": "join in an activity with other people",
+      "example": "Many residents participate in local meetings about the new housing plan.",
+      "weakSentence": "Many residents take part in local meetings about the new housing plan.",
+      "distractors": [
+        "complain about",
+        "give up"
+      ]
+    },
+    {
+      "id": "b2-up-occur",
+      "weak": [
+        "happen",
+        "happens",
+        "happened",
+        "happening"
+      ],
+      "c1": "occur",
+      "meaning": "take place or come about",
+      "example": "Small mistakes can occur when people work too fast.",
+      "weakSentence": "Small mistakes can happen when people work too fast.",
+      "distractors": [
+        "disappear",
+        "delay"
+      ]
+    },
+    {
+      "id": "b2-up-fund",
+      "weak": [
+        "pay for",
+        "pays for",
+        "paid for",
+        "paying for"
+      ],
+      "c1": "fund",
+      "meaning": "give money to support a project or activity",
+      "example": "The government can fund new schools in poorer areas.",
+      "weakSentence": "The government can pay for new schools in poorer areas.",
+      "distractors": [
+        "close",
+        "inspect"
+      ]
+    },
+    {
+      "id": "b2-up-represent",
+      "weak": [
+        "stand for",
+        "stands for",
+        "stood for",
+        "standing for"
+      ],
+      "c1": "represent",
+      "meaning": "be a sign of something or speak for a group",
+      "example": "The coloured symbols on the map represent different towns in the region.",
+      "weakSentence": "The coloured symbols on the map stand for different towns in the region.",
+      "distractors": [
+        "erase",
+        "cover"
+      ]
+    },
+    {
+      "id": "b2-up-ensure",
+      "weak": [
+        "make sure",
+        "makes sure",
+        "made sure",
+        "making sure"
+      ],
+      "c1": "ensure",
+      "meaning": "make certain that something will happen",
+      "example": "Good planning can ensure that every project finishes on time.",
+      "weakSentence": "Good planning can make sure that every project finishes on time.",
+      "distractors": [
+        "hope that",
+        "forget that"
+      ]
+    },
+    {
+      "id": "b2-up-consider",
+      "weak": [
+        "think about",
+        "thinks about",
+        "thought about",
+        "thinking about"
+      ],
+      "c1": "consider",
+      "meaning": "look at something carefully before you decide",
+      "example": "Buyers should consider the total cost before they sign a contract.",
+      "weakSentence": "Buyers should think about the total cost before they sign a contract.",
+      "distractors": [
+        "forget",
+        "praise"
+      ]
+    },
+    {
+      "id": "b2-up-discuss",
+      "weak": [
+        "talk about",
+        "talks about",
+        "talked about",
+        "talking about"
+      ],
+      "c1": "discuss",
+      "meaning": "share ideas with other people about a topic",
+      "example": "Families should discuss money problems openly at home.",
+      "weakSentence": "Families should talk about money problems openly at home.",
+      "distractors": [
+        "celebrate",
+        "hide"
+      ]
+    },
+    {
+      "id": "b2-up-discover",
+      "weak": [
+        "find out",
+        "finds out",
+        "found out",
+        "finding out"
+      ],
+      "c1": "discover",
+      "meaning": "learn something new that was not known before",
+      "example": "Scientists can discover why the river turns brown after heavy rain.",
+      "weakSentence": "Scientists can find out why the river turns brown after heavy rain.",
+      "distractors": [
+        "hide",
+        "imagine"
+      ]
+    },
+    {
+      "id": "b2-up-prevent",
+      "weak": [
+        "stop",
+        "stops",
+        "stopped",
+        "stopping"
+      ],
+      "c1": "prevent",
+      "meaning": "make sure something bad does not happen",
+      "example": "Regular checks can prevent accidents on old bridges.",
+      "weakSentence": "Regular checks can stop accidents on old bridges.",
+      "distractors": [
+        "cause",
+        "repair"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-remain",
+      "weak": [
+        "stay",
+        "stays",
+        "stayed",
+        "staying"
+      ],
+      "c1": "remain",
+      "meaning": "continue to be in the same state or place",
+      "example": "Many older houses remain cold in winter without good insulation.",
+      "weakSentence": "Many older houses stay cold in winter without good insulation.",
+      "distractors": [
+        "become",
+        "leave"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-observe",
+      "weak": [
+        "watch",
+        "watches",
+        "watched",
+        "watching"
+      ],
+      "c1": "observe",
+      "meaning": "study something closely and record what you see",
+      "example": "Nurses observe how patients respond to new medicines in the first week.",
+      "weakSentence": "Nurses watch how patients respond to new medicines in the first week.",
+      "distractors": [
+        "neglect",
+        "predict"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-achieve",
+      "weak": [
+        "reach",
+        "reaches",
+        "reached",
+        "reaching"
+      ],
+      "c1": "achieve",
+      "meaning": "succeed in getting something you wanted",
+      "example": "Students can achieve their goals when they plan their study time.",
+      "weakSentence": "Students can reach their goals when they plan their study time.",
+      "distractors": [
+        "lose",
+        "change"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-invest-in",
+      "weak": [
+        "spend money on",
+        "spends money on",
+        "spent money on",
+        "spending money on"
+      ],
+      "c1": "invest in",
+      "meaning": "put money into something hoping it grows later",
+      "example": "Councils should invest in better bus services for older people.",
+      "weakSentence": "Councils should spend money on better bus services for older people.",
+      "distractors": [
+        "remove",
+        "complain about"
+      ]
+    },
+    {
+      "id": "b2-up-result-in",
+      "weak": [
+        "cause",
+        "causes",
+        "caused",
+        "causing"
+      ],
+      "c1": "result in",
+      "meaning": "lead to a certain effect",
+      "example": "Heavy rain can result in floods in low valleys.",
+      "weakSentence": "Heavy rain can cause floods in low valleys.",
+      "distractors": [
+        "avoid",
+        "cure"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-result-from",
+      "weak": [
+        "is caused by",
+        "are caused by",
+        "was caused by",
+        "were caused by"
+      ],
+      "c1": "result from",
+      "meaning": "happen as a consequence of something",
+      "example": "Many accidents on long journeys result from tiredness and slow reactions.",
+      "weakSentence": "Many accidents on long journeys are caused by tiredness and slow reactions.",
+      "distractors": [
+        "are cured by",
+        "are hidden by"
+      ]
+    },
+    {
+      "id": "b2-up-provide",
+      "weak": [
+        "give",
+        "gives",
+        "gave",
+        "given",
+        "giving"
+      ],
+      "c1": "provide",
+      "meaning": "supply something that someone needs or wants",
+      "example": "Libraries can provide free internet access for people without computers.",
+      "weakSentence": "Libraries can give free internet access for people without computers.",
+      "distractors": [
+        "steal",
+        "destroy"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-cooperate",
+      "weak": [
+        "work together",
+        "works together",
+        "worked together",
+        "working together"
+      ],
+      "c1": "cooperate",
+      "meaning": "work with other people to reach a shared goal",
+      "example": "Schools should cooperate on new ways to help children learn.",
+      "weakSentence": "Schools should work together on new ways to help children learn.",
+      "distractors": [
+        "compete",
+        "vote"
+      ]
+    },
+    {
+      "id": "b2-up-donate",
+      "weak": [
+        "give away",
+        "gives away",
+        "gave away",
+        "given away",
+        "giving away"
+      ],
+      "c1": "donate",
+      "meaning": "give money or things to help others",
+      "example": "Many families can donate old clothes to local charities.",
+      "weakSentence": "Many families can give away old clothes to local charities.",
+      "distractors": [
+        "keep",
+        "sell"
+      ]
+    },
+    {
+      "id": "b2-up-highlight",
+      "weak": [
+        "point out",
+        "points out",
+        "pointed out",
+        "pointing out"
+      ],
+      "c1": "highlight",
+      "meaning": "draw attention to something important",
+      "example": "Teachers should highlight the key mistakes in each essay.",
+      "weakSentence": "Teachers should point out the key mistakes in each essay.",
+      "distractors": [
+        "delete",
+        "excuse"
+      ]
+    },
+    {
+      "id": "b2-up-influence",
+      "weak": [
+        "have an effect on",
+        "has an effect on",
+        "had an effect on",
+        "having an effect on"
+      ],
+      "c1": "influence",
+      "meaning": "change how someone or something behaves or thinks",
+      "example": "Social media can influence how young people see themselves.",
+      "weakSentence": "Social media can have an effect on how young people see themselves.",
+      "distractors": [
+        "measure",
+        "copy"
+      ]
+    },
+    {
+      "id": "b2-up-consume",
+      "weak": [
+        "use up",
+        "uses up",
+        "used up",
+        "using up"
+      ],
+      "c1": "consume",
+      "meaning": "use, eat or drink something, often in large amounts",
+      "example": "Many large factories consume huge amounts of water every day.",
+      "weakSentence": "Many large factories use up huge amounts of water every day.",
+      "distractors": [
+        "store",
+        "sell"
+      ]
+    },
+    {
+      "id": "b2-up-care-for",
+      "weak": [
+        "look after",
+        "looks after",
+        "looked after",
+        "looking after",
+        "take care of",
+        "takes care of",
+        "took care of",
+        "taking care of"
+      ],
+      "c1": "care for",
+      "meaning": "keep someone or something safe and well",
+      "example": "Nurses must care for patients during long night shifts.",
+      "weakSentence": "Nurses must look after patients during long night shifts.",
+      "distractors": [
+        "neglect",
+        "wake"
+      ]
+    },
+    {
+      "id": "b2-up-experience",
+      "weak": [
+        "go through",
+        "goes through",
+        "went through",
+        "gone through",
+        "going through"
+      ],
+      "c1": "experience",
+      "meaning": "have something happen to you, often something hard",
+      "example": "Many teenagers experience a lot of stress during exam season.",
+      "weakSentence": "Many teenagers go through a lot of stress during exam season.",
+      "distractors": [
+        "avoid",
+        "enjoy"
+      ]
+    },
+    {
+      "id": "b2-up-attend",
+      "weak": [
+        "go to",
+        "goes to",
+        "went to",
+        "gone to"
+      ],
+      "c1": "attend",
+      "meaning": "be present at an event or place",
+      "example": "Parents may attend the meeting to discuss their child's progress.",
+      "weakSentence": "Parents may go to the meeting to discuss their child's progress.",
+      "distractors": [
+        "skip",
+        "miss"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-adopt",
+      "weak": [
+        "start using",
+        "starts using",
+        "started using",
+        "start to use",
+        "starts to use",
+        "started to use"
+      ],
+      "c1": "adopt",
+      "meaning": "start to use a new way or idea",
+      "example": "Many schools will adopt digital tools to support their lessons.",
+      "weakSentence": "Many schools will start using digital tools to support their lessons.",
+      "distractors": [
+        "test",
+        "remove"
+      ]
+    },
+    {
+      "id": "b2-up-attract",
+      "weak": [
+        "bring in",
+        "brings in",
+        "brought in",
+        "bringing in"
+      ],
+      "c1": "attract",
+      "meaning": "make people want to come or pay attention",
+      "example": "A new park can attract many visitors every summer.",
+      "weakSentence": "A new park can bring in many visitors every summer.",
+      "distractors": [
+        "repel",
+        "frighten"
+      ]
+    },
+    {
+      "id": "b2-up-collapse",
+      "weak": [
+        "fall down",
+        "falls down",
+        "fell down",
+        "fallen down",
+        "falling down"
+      ],
+      "c1": "collapse",
+      "meaning": "fall down suddenly, often because it is weak or damaged",
+      "example": "Old houses may collapse during a strong earthquake.",
+      "weakSentence": "Old houses may fall down during a strong earthquake.",
+      "distractors": [
+        "stand",
+        "shake"
+      ]
+    },
+    {
+      "id": "b2-up-combine",
+      "weak": [
+        "mix",
+        "mixes",
+        "mixed",
+        "mixing"
+      ],
+      "c1": "combine",
+      "meaning": "join two or more things to make one thing",
+      "example": "Teachers can combine online lessons with traditional classroom work.",
+      "weakSentence": "Teachers can mix online lessons with traditional classroom work.",
+      "distractors": [
+        "contrast",
+        "replace"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-cope-with",
+      "weak": [
+        "deal with",
+        "deals with",
+        "dealt with",
+        "dealing with"
+      ],
+      "c1": "cope with",
+      "meaning": "manage a difficult problem or situation successfully",
+      "example": "Students must cope with heavy workloads during their final year.",
+      "weakSentence": "Students must deal with heavy workloads during their final year.",
+      "distractors": [
+        "enjoy",
+        "escape"
+      ]
+    },
+    {
+      "id": "b2-up-struggle-to",
+      "weak": [
+        "find it hard to",
+        "finds it hard to",
+        "found it hard to",
+        "find it difficult to",
+        "finds it difficult to",
+        "found it difficult to"
+      ],
+      "c1": "struggle to",
+      "meaning": "have real trouble doing something",
+      "example": "Many older workers struggle to learn new digital skills.",
+      "weakSentence": "Many older workers find it hard to learn new digital skills.",
+      "distractors": [
+        "refuse to",
+        "decide to"
+      ]
+    },
+    {
+      "id": "b2-up-rely-on",
+      "weak": [
+        "depend on",
+        "depends on",
+        "depended on",
+        "depending on"
+      ],
+      "c1": "rely on",
+      "meaning": "need someone or something and trust them to help",
+      "example": "Small farms often rely on seasonal workers during harvest time.",
+      "weakSentence": "Small farms often depend on seasonal workers during harvest time.",
+      "distractors": [
+        "refuse",
+        "hire"
+      ]
+    },
+    {
+      "id": "b2-up-recover",
+      "weak": [
+        "get better",
+        "gets better",
+        "got better",
+        "getting better"
+      ],
+      "c1": "recover",
+      "meaning": "return to good health after an illness or injury",
+      "example": "Most patients recover fully after a short course of treatment.",
+      "weakSentence": "Most patients get better after a short course of treatment.",
+      "distractors": [
+        "worsen",
+        "relax"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-claim",
+      "weak": [
+        "say",
+        "says",
+        "said",
+        "saying"
+      ],
+      "c1": "claim",
+      "meaning": "state that something is true, often without proof",
+      "example": "Some people claim that homework makes children less happy.",
+      "weakSentence": "Some people say that homework makes children less happy.",
+      "distractors": [
+        "deny",
+        "hope"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-expand",
+      "weak": [
+        "get bigger",
+        "gets bigger",
+        "got bigger",
+        "getting bigger"
+      ],
+      "c1": "expand",
+      "meaning": "become larger or spread to cover more",
+      "example": "Many small towns will expand over the next ten years.",
+      "weakSentence": "Many small towns will get bigger over the next ten years.",
+      "distractors": [
+        "shrink",
+        "age"
+      ]
+    },
+    {
+      "id": "b2-up-continue",
+      "weak": [
+        "carry on",
+        "carries on",
+        "carried on",
+        "carrying on"
+      ],
+      "c1": "continue",
+      "meaning": "keep doing something without stopping",
+      "example": "The team will continue working on the new design next month.",
+      "weakSentence": "The team will carry on working on the new design next month.",
+      "distractors": [
+        "stop",
+        "delay"
+      ]
+    },
+    {
+      "id": "b2-up-reduce",
+      "weak": [
+        "cut down on",
+        "cuts down on",
+        "cutting down on"
+      ],
+      "c1": "reduce",
+      "meaning": "make something smaller in amount or size",
+      "example": "Cities should reduce the number of cars in busy areas.",
+      "weakSentence": "Cities should cut down on the number of cars in busy areas.",
+      "distractors": [
+        "increase",
+        "count"
+      ]
+    },
+    {
+      "id": "b2-up-enable",
+      "weak": [
+        "make it possible for",
+        "makes it possible for",
+        "made it possible for",
+        "making it possible for"
+      ],
+      "c1": "enable",
+      "meaning": "let someone do something they could not do before",
+      "example": "Online banking can enable people to pay bills from home.",
+      "weakSentence": "Online banking can make it possible for people to pay bills from home.",
+      "distractors": [
+        "forbid",
+        "force"
+      ]
+    },
+    {
+      "id": "b2-up-link",
+      "weak": [
+        "connect",
+        "connects",
+        "connected",
+        "connecting"
+      ],
+      "c1": "link",
+      "meaning": "join two things so they work together or relate",
+      "example": "The new bridge will link the two parts of the city.",
+      "weakSentence": "The new bridge will connect the two parts of the city.",
+      "distractors": [
+        "separate",
+        "measure"
+      ]
+    },
+    {
+      "id": "b2-up-consist-of",
+      "weak": [
+        "is made up of",
+        "are made up of",
+        "was made up of",
+        "were made up of",
+        "be made up of"
+      ],
+      "c1": "consist of",
+      "meaning": "be formed from several parts or things",
+      "example": "A healthy meal should consist of vegetables, protein and whole grains.",
+      "weakSentence": "A healthy meal should be made up of vegetables, protein and whole grains.",
+      "distractors": [
+        "avoid",
+        "cook"
+      ]
+    },
+    {
+      "id": "b2-up-remain-stable",
+      "weak": [
+        "stay the same",
+        "stays the same",
+        "stayed the same",
+        "staying the same"
+      ],
+      "c1": "remain stable",
+      "meaning": "stay steady and not change much",
+      "example": "Prices should remain stable for most of the coming year.",
+      "weakSentence": "Prices should stay the same for most of the coming year.",
+      "distractors": [
+        "fall",
+        "vary"
+      ]
+    },
+    {
+      "id": "b2-up-intend-to",
+      "weak": [
+        "plan to",
+        "plans to",
+        "planned to",
+        "planning to"
+      ],
+      "c1": "intend to",
+      "meaning": "have a clear aim to do something",
+      "example": "Many governments intend to tackle plastic pollution by next year.",
+      "weakSentence": "Many governments plan to tackle plastic pollution by next year.",
+      "distractors": [
+        "pretend to",
+        "hesitate to"
+      ]
+    },
+    {
+      "id": "b2-up-survive",
+      "weak": [
+        "stay alive",
+        "stays alive",
+        "stayed alive",
+        "staying alive"
+      ],
+      "c1": "survive",
+      "meaning": "continue to live after a dangerous event",
+      "example": "Few young fish can survive in rivers without clean water.",
+      "weakSentence": "Few young fish can stay alive in rivers without clean water.",
+      "distractors": [
+        "die",
+        "swim"
+      ]
+    },
+    {
+      "id": "b2-up-focus-on",
+      "weak": [
+        "pay attention to",
+        "pays attention to",
+        "paid attention to",
+        "paying attention to"
+      ],
+      "c1": "focus on",
+      "meaning": "give most of your attention to one thing",
+      "example": "Teachers should focus on each student's progress during the year.",
+      "weakSentence": "Teachers should pay attention to each student's progress during the year.",
+      "distractors": [
+        "compare",
+        "punish"
+      ]
+    },
+    {
+      "id": "b2-up-overcome",
+      "weak": [
+        "get over",
+        "gets over",
+        "got over",
+        "getting over"
+      ],
+      "c1": "overcome",
+      "meaning": "succeed in dealing with a problem or difficulty",
+      "example": "Many students can overcome their fear of public speaking with practice.",
+      "weakSentence": "Many students can get over their fear of public speaking with practice.",
+      "distractors": [
+        "admit",
+        "share"
+      ]
+    },
+    {
+      "id": "b2-up-come-up-with",
+      "weak": [
+        "think of",
+        "thinks of",
+        "thought of",
+        "thinking of"
+      ],
+      "c1": "come up with",
+      "meaning": "produce an idea or plan",
+      "example": "Students should come up with their own ideas for the project.",
+      "weakSentence": "Students should think of their own ideas for the project.",
+      "distractors": [
+        "forget",
+        "discard"
+      ]
+    },
+    {
+      "id": "b2-up-search-for",
+      "weak": [
+        "look for",
+        "looks for",
+        "looked for",
+        "looking for"
+      ],
+      "c1": "search for",
+      "meaning": "try to find something",
+      "example": "Job seekers should search for vacancies on several websites.",
+      "weakSentence": "Job seekers should look for vacancies on several websites.",
+      "distractors": [
+        "post",
+        "delete"
+      ]
+    },
+    {
+      "id": "b2-up-frequently",
+      "weak": [
+        "often"
+      ],
+      "c1": "frequently",
+      "meaning": "happening many times, again and again",
+      "example": "Young people frequently change their phone plans when they find cheaper deals.",
+      "weakSentence": "Young people often change their phone plans when they find cheaper deals.",
+      "distractors": [
+        "never",
+        "seldom"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-occasionally",
+      "weak": [
+        "sometimes",
+        "from time to time"
+      ],
+      "c1": "occasionally",
+      "meaning": "now and then, but not regularly",
+      "example": "Our neighbours occasionally visit the local market to buy fresh vegetables.",
+      "weakSentence": "Our neighbours sometimes visit the local market to buy fresh vegetables.",
+      "distractors": [
+        "always",
+        "never"
+      ]
+    },
+    {
+      "id": "b2-up-precisely",
+      "weak": [
+        "exactly"
+      ],
+      "c1": "precisely",
+      "meaning": "with complete accuracy and no mistakes",
+      "example": "Students should record their results precisely, so that others can check them.",
+      "weakSentence": "Students should record their results exactly, so that others can check them.",
+      "distractors": [
+        "carelessly",
+        "vaguely"
+      ]
+    },
+    {
+      "id": "b2-up-slightly",
+      "weak": [
+        "a bit",
+        "a little bit"
+      ],
+      "c1": "slightly",
+      "meaning": "to a small degree, not by much",
+      "example": "The price of bread has risen slightly over the last year.",
+      "weakSentence": "The price of bread has risen a bit over the last year.",
+      "distractors": [
+        "sharply",
+        "greatly"
+      ]
+    },
+    {
+      "id": "b2-up-particularly",
+      "weak": [
+        "especially"
+      ],
+      "c1": "particularly",
+      "meaning": "more than others, in a special way",
+      "example": "Many families are particularly worried about rising costs of food and energy.",
+      "weakSentence": "Many families are especially worried about rising costs of food and energy.",
+      "distractors": [
+        "barely",
+        "never"
+      ]
+    },
+    {
+      "id": "b2-up-rarely",
+      "weak": [
+        "almost never",
+        "hardly ever",
+        "not often"
+      ],
+      "c1": "rarely",
+      "meaning": "on only a few occasions",
+      "example": "Trains on this line are rarely late, even in bad weather.",
+      "weakSentence": "Trains on this line are hardly ever late, even in bad weather.",
+      "distractors": [
+        "always",
+        "regularly"
+      ]
+    },
+    {
+      "id": "b2-up-worldwide",
+      "weak": [
+        "all over the world",
+        "around the world",
+        "in the whole world"
+      ],
+      "c1": "worldwide",
+      "meaning": "in or across every country on Earth",
+      "example": "Her small company now sells its handmade bags worldwide.",
+      "weakSentence": "Her small company now sells its handmade bags all over the world.",
+      "distractors": [
+        "locally",
+        "monthly"
+      ]
+    },
+    {
+      "id": "b2-up-therefore",
+      "weak": [
+        "so"
+      ],
+      "c1": "therefore",
+      "meaning": "as a result of what came before",
+      "example": "The road was closed by floods. Therefore, many drivers arrived late.",
+      "weakSentence": "The road was closed by floods. So, many drivers arrived late.",
+      "distractors": [
+        "however",
+        "meanwhile"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-overall",
+      "weak": [
+        "all in all"
+      ],
+      "c1": "overall",
+      "meaning": "when everything is considered together",
+      "example": "Overall, the new library is a success, although the parking is limited.",
+      "weakSentence": "All in all, the new library is a success, although the parking is limited.",
+      "distractors": [
+        "sadly",
+        "originally"
+      ]
+    },
+    {
+      "id": "b2-up-in-addition",
+      "weak": [
+        "also"
+      ],
+      "c1": "in addition",
+      "meaning": "as well as something else already mentioned",
+      "example": "In addition, the school offers free lunches to all pupils.",
+      "weakSentence": "Also, the school offers free lunches to all pupils.",
+      "distractors": [
+        "by contrast",
+        "in conclusion"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-due-to",
+      "weak": [
+        "because of"
+      ],
+      "c1": "due to",
+      "meaning": "caused by something, as a result of it",
+      "example": "Many farmers lost their harvest due to the long drought last summer.",
+      "weakSentence": "Many farmers lost their harvest because of the long drought last summer.",
+      "distractors": [
+        "in spite of",
+        "apart from"
+      ]
+    },
+    {
+      "id": "b2-up-whereas",
+      "weak": [
+        "but"
+      ],
+      "c1": "whereas",
+      "meaning": "showing a clear difference between two things",
+      "example": "Rural schools often lack funding, whereas city schools receive generous support.",
+      "weakSentence": "Rural schools often lack funding, but city schools receive generous support.",
+      "distractors": [
+        "unless",
+        "since"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-otherwise",
+      "weak": [
+        "or else"
+      ],
+      "c1": "otherwise",
+      "meaning": "if that does not happen, or in other cases",
+      "example": "Students must hand in their essays on time, otherwise they lose marks.",
+      "weakSentence": "Students must hand in their essays on time, or else they lose marks.",
+      "distractors": [
+        "nevertheless",
+        "meanwhile"
+      ]
+    },
+    {
+      "id": "b2-up-rather-than",
+      "weak": [
+        "instead of"
+      ],
+      "c1": "rather than",
+      "meaning": "choosing one thing and not the other option",
+      "example": "Schools should teach practical skills rather than only memorising facts.",
+      "weakSentence": "Schools should teach practical skills instead of only memorising facts.",
+      "distractors": [
+        "as well as",
+        "apart from"
+      ]
+    },
+    {
+      "id": "b2-up-above-all",
+      "weak": [
+        "most of all",
+        "most importantly"
+      ],
+      "c1": "above all",
+      "meaning": "more than anything else, first of all",
+      "example": "Above all, students need a calm place to study.",
+      "weakSentence": "Most of all, students need a calm place to study.",
+      "distractors": [
+        "at least",
+        "at first"
+      ]
+    },
+    {
+      "id": "b2-up-a-lack-of",
+      "weak": [
+        "not enough"
+      ],
+      "c1": "a lack of",
+      "meaning": "having too little of something needed",
+      "example": "A lack of sleep makes it hard to concentrate in class.",
+      "weakSentence": "Not enough sleep makes it hard to concentrate in class.",
+      "distractors": [
+        "plenty of",
+        "a sense of"
+      ]
+    },
+    {
+      "id": "b2-up-a-large-number-of",
+      "weak": [
+        "a lot of",
+        "lots of"
+      ],
+      "c1": "a large number of",
+      "meaning": "many people or things",
+      "example": "Local shops are struggling, as a large number of families now shop online.",
+      "weakSentence": "Local shops are struggling, as a lot of families now shop online.",
+      "distractors": [
+        "hardly any",
+        "not many"
+      ]
+    },
+    {
+      "id": "b2-up-tend-to",
+      "weak": [
+        "usually",
+        "normally"
+      ],
+      "c1": "tend to",
+      "meaning": "be likely to do something, as a general pattern",
+      "example": "Young people tend to check their phones first thing in the morning.",
+      "weakSentence": "Young people usually check their phones first thing in the morning.",
+      "distractors": [
+        "promise to",
+        "fail to"
+      ]
+    },
+    {
+      "id": "b2-up-relatively",
+      "weak": [
+        "quite",
+        "fairly"
+      ],
+      "c1": "relatively",
+      "meaning": "to some degree, compared with something else",
+      "example": "The new bus route is relatively cheap for students who travel every day.",
+      "weakSentence": "The new bus route is quite cheap for students who travel every day.",
+      "distractors": [
+        "hardly",
+        "still"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-approximately",
+      "weak": [
+        "about",
+        "around"
+      ],
+      "c1": "approximately",
+      "meaning": "close to a number, but not exact",
+      "example": "Our flat is approximately forty square metres, which is enough for two people.",
+      "weakSentence": "Our flat is about forty square metres, which is enough for two people.",
+      "distractors": [
+        "definitely",
+        "certainly"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-extremely",
+      "weak": [
+        "very"
+      ],
+      "c1": "extremely",
+      "meaning": "to a great degree, far above normal",
+      "example": "The train was extremely crowded, so we had to stand for the whole journey.",
+      "weakSentence": "The train was very crowded, so we had to stand for the whole journey.",
+      "distractors": [
+        "hardly",
+        "barely"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-previously",
+      "weak": [
+        "in the past"
+      ],
+      "c1": "previously",
+      "meaning": "before now, at an earlier time",
+      "example": "Previously, most families in the village grew their own vegetables.",
+      "weakSentence": "In the past, most families in the village grew their own vegetables.",
+      "distractors": [
+        "afterwards",
+        "always"
+      ]
+    },
+    {
+      "id": "b2-up-generally",
+      "weak": [
+        "most of the time"
+      ],
+      "c1": "generally",
+      "meaning": "in most cases, but not always",
+      "example": "Generally, students prefer short lessons with clear goals.",
+      "weakSentence": "Most of the time, students prefer short lessons with clear goals.",
+      "distractors": [
+        "always",
+        "surprisingly"
+      ]
+    },
+    {
+      "id": "b2-up-the-majority-of",
+      "weak": [
+        "most of the"
+      ],
+      "c1": "the majority of",
+      "meaning": "more than half of a group",
+      "example": "The majority of visitors to the museum arrive by train.",
+      "weakSentence": "Most of the visitors to the museum arrive by train.",
+      "distractors": [
+        "hardly any of",
+        "none of the"
+      ]
+    },
+    {
+      "id": "b2-up-a-small-number-of",
+      "weak": [
+        "a few",
+        "only a few"
+      ],
+      "c1": "a small number of",
+      "meaning": "some, but not many",
+      "example": "Many workers were happy with the new shift times, but a small number of them complained.",
+      "weakSentence": "Many workers were happy with the new shift times, but a few of them complained.",
+      "distractors": [
+        "plenty of",
+        "all of"
+      ]
+    },
+    {
+      "id": "b2-up-for-this-reason",
+      "weak": [
+        "that is why",
+        "this is why"
+      ],
+      "c1": "for this reason",
+      "meaning": "as a result of what was just said",
+      "example": "The city has very little parking, and for this reason many people cycle to work.",
+      "weakSentence": "The city has very little parking, and that is why many people cycle to work.",
+      "distractors": [
+        "on the other hand",
+        "at the same time"
+      ]
+    },
+    {
+      "id": "b2-up-similarly",
+      "weak": [
+        "in the same way"
+      ],
+      "c1": "similarly",
+      "meaning": "in a way that is alike, matching something else",
+      "example": "Cities in Europe invest heavily in public transport; similarly, cities in Asia build new rail lines.",
+      "weakSentence": "Cities in Europe invest heavily in public transport; in the same way, cities in Asia build new rail lines.",
+      "distractors": [
+        "conversely",
+        "however"
+      ]
+    },
+    {
+      "id": "b2-up-entirely",
+      "weak": [
+        "totally",
+        "completely"
+      ],
+      "c1": "entirely",
+      "meaning": "in every part, with nothing left out",
+      "example": "The new plan is entirely different from the one we discussed last month.",
+      "weakSentence": "The new plan is completely different from the one we discussed last month.",
+      "distractors": [
+        "partly",
+        "barely"
+      ]
+    },
+    {
+      "id": "b2-up-issue",
+      "weak": [
+        "problem",
+        "problems"
+      ],
+      "c1": "issue",
+      "meaning": "a subject or problem that people discuss",
+      "example": "Traffic noise is a serious issue for families who live near the motorway.",
+      "weakSentence": "Traffic noise is a serious problem for families who live near the motorway.",
+      "distractors": [
+        "benefit",
+        "pleasure"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-concept",
+      "weak": [
+        "idea",
+        "ideas"
+      ],
+      "c1": "concept",
+      "meaning": "a basic idea that helps explain something",
+      "example": "The teacher explained the concept of supply and demand in a simple way.",
+      "weakSentence": "The teacher explained the idea of supply and demand in a simple way.",
+      "distractors": [
+        "opinion",
+        "custom"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-impact",
+      "weak": [
+        "effect",
+        "effects"
+      ],
+      "c1": "impact",
+      "meaning": "a powerful effect on people, places or things",
+      "example": "Social media has a strong impact on how teenagers see themselves.",
+      "weakSentence": "Social media has a strong effect on how teenagers see themselves.",
+      "distractors": [
+        "reason",
+        "pattern"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-risk-of",
+      "weak": [
+        "danger of"
+      ],
+      "c1": "risk of",
+      "meaning": "a chance that something bad may happen",
+      "example": "Smoking increases the risk of heart disease for many people.",
+      "weakSentence": "Smoking increases the danger of heart disease for many people.",
+      "distractors": [
+        "fear of",
+        "cost of"
+      ]
+    },
+    {
+      "id": "b2-up-threat-to",
+      "weak": [
+        "danger to"
+      ],
+      "c1": "threat to",
+      "meaning": "something that could harm or damage someone or something",
+      "example": "Rising sea levels are a serious threat to coastal towns.",
+      "weakSentence": "Rising sea levels are a serious danger to coastal towns.",
+      "distractors": [
+        "benefit to",
+        "guide to"
+      ]
+    },
+    {
+      "id": "b2-up-individual",
+      "weak": [
+        "person"
+      ],
+      "c1": "individual",
+      "meaning": "a single person, thought of separately from a group",
+      "example": "Each individual has a right to privacy in a free society.",
+      "weakSentence": "Each person has a right to privacy in a free society.",
+      "distractors": [
+        "group",
+        "community"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-region",
+      "weak": [
+        "area"
+      ],
+      "c1": "region",
+      "meaning": "a large area of a country or the world",
+      "example": "Farmers in the dry region near the coast lost most of their crops.",
+      "weakSentence": "Farmers in the dry area near the coast lost most of their crops.",
+      "distractors": [
+        "village",
+        "season"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-employee",
+      "weak": [
+        "worker",
+        "workers"
+      ],
+      "c1": "employee",
+      "meaning": "someone who works for a company and is paid",
+      "example": "The company trained every employee in the new safety rules.",
+      "weakSentence": "The company trained every worker in the new safety rules.",
+      "distractors": [
+        "customer",
+        "supplier"
+      ]
+    },
+    {
+      "id": "b2-up-employer",
+      "weak": [
+        "boss",
+        "bosses"
+      ],
+      "c1": "employer",
+      "meaning": "a company or person who pays workers",
+      "example": "A good employer offers flexible hours to keep its staff happy.",
+      "weakSentence": "A good boss offers flexible hours to keep its staff happy.",
+      "distractors": [
+        "colleague",
+        "landlord"
+      ]
+    },
+    {
+      "id": "b2-up-salary",
+      "weak": [
+        "pay"
+      ],
+      "c1": "salary",
+      "meaning": "money you earn each month for your job",
+      "example": "Her salary went up after her first year at the firm.",
+      "weakSentence": "Her pay went up after her first year at the firm.",
+      "distractors": [
+        "mood",
+        "rent"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-profession",
+      "weak": [
+        "job"
+      ],
+      "c1": "profession",
+      "meaning": "a job that needs special training",
+      "example": "Nursing is a rewarding profession that requires patience and care.",
+      "weakSentence": "Nursing is a rewarding job that requires patience and care.",
+      "distractors": [
+        "hobby",
+        "holiday"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-nation",
+      "weak": [
+        "country"
+      ],
+      "c1": "nation",
+      "meaning": "a group of people with a shared culture and history",
+      "example": "Every nation has its own traditions and ways of celebrating the new year.",
+      "weakSentence": "Every country has its own traditions and ways of celebrating the new year.",
+      "distractors": [
+        "family",
+        "school"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-celebrity",
+      "weak": [
+        "famous person",
+        "famous people"
+      ],
+      "c1": "celebrity",
+      "meaning": "a famous person, often known from films or music",
+      "example": "The celebrity used her fame to raise money for clean water.",
+      "weakSentence": "The famous person used her fame to raise money for clean water.",
+      "distractors": [
+        "stranger",
+        "teacher"
+      ]
+    },
+    {
+      "id": "b2-up-waste",
+      "weak": [
+        "rubbish"
+      ],
+      "c1": "waste",
+      "meaning": "things that people throw away because they are not needed",
+      "example": "Cities must find better ways to handle plastic waste.",
+      "weakSentence": "Cities must find better ways to handle plastic rubbish.",
+      "distractors": [
+        "energy",
+        "traffic"
+      ]
+    },
+    {
+      "id": "b2-up-leisure-time",
+      "weak": [
+        "free time",
+        "spare time"
+      ],
+      "c1": "leisure time",
+      "meaning": "time you spend relaxing or doing what you enjoy",
+      "example": "Many people use their leisure time to exercise or read.",
+      "weakSentence": "Many people use their free time to exercise or read.",
+      "distractors": [
+        "working hours",
+        "school time"
+      ]
+    },
+    {
+      "id": "b2-up-emotion",
+      "weak": [
+        "feeling",
+        "feelings"
+      ],
+      "c1": "emotion",
+      "meaning": "a strong feeling such as love, anger or fear",
+      "example": "Music can create a powerful emotion that stays with us for years.",
+      "weakSentence": "Music can create a powerful feeling that stays with us for years.",
+      "distractors": [
+        "memory",
+        "opinion"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-solution-to",
+      "weak": [
+        "answer to",
+        "answers to"
+      ],
+      "c1": "solution to",
+      "meaning": "a way of solving a problem",
+      "example": "Better public transport is a solution to traffic jams in big cities.",
+      "weakSentence": "Better public transport is an answer to traffic jams in big cities.",
+      "distractors": [
+        "cause of",
+        "reason for"
+      ]
+    },
+    {
+      "id": "b2-up-statistics",
+      "weak": [
+        "numbers"
+      ],
+      "c1": "statistics",
+      "meaning": "facts shown as numbers, collected and studied together",
+      "example": "Good statistics help governments decide where to build new schools.",
+      "weakSentence": "Good numbers help governments decide where to build new schools.",
+      "distractors": [
+        "opinions",
+        "rumours"
+      ],
+      "underline": false
+    },
+    {
+      "id": "b2-up-evidence",
+      "weak": [
+        "proof"
+      ],
+      "c1": "evidence",
+      "meaning": "facts or signs that show something is true",
+      "example": "There is strong evidence that regular exercise improves people's mood.",
+      "weakSentence": "There is strong proof that regular exercise improves people's mood.",
+      "distractors": [
+        "doubt",
+        "fear"
+      ]
+    },
+    {
+      "id": "b2-up-consumer",
+      "weak": [
+        "buyer",
+        "buyers"
+      ],
+      "c1": "consumer",
+      "meaning": "a person who buys and uses goods or services",
+      "example": "Every consumer has the right to know what is in their food.",
+      "weakSentence": "Every buyer has the right to know what is in their food.",
+      "distractors": [
+        "seller",
+        "producer"
+      ]
+    },
+    {
+      "id": "b2-up-crisis",
+      "weak": [
+        "very bad situation",
+        "terrible situation"
+      ],
+      "c1": "crisis",
+      "meaning": "a time of great danger or serious trouble",
+      "example": "The flood caused a crisis in the town, and many families lost their homes.",
+      "weakSentence": "The flood caused a terrible situation in the town, and many families lost their homes.",
+      "distractors": [
+        "success",
+        "celebration"
+      ]
+    },
+    {
+      "id": "b2-up-criticise",
+      "weak": [
+        "say bad things about",
+        "says bad things about",
+        "said bad things about",
+        "saying bad things about"
+      ],
+      "c1": "criticise",
+      "meaning": "say what is wrong with someone or something",
+      "example": "Some people criticise the government's plan to close small village schools.",
+      "weakSentence": "Some people say bad things about the government's plan to close small village schools.",
+      "distractors": [
+        "praise",
+        "borrow"
+      ]
+    },
+    {
+      "id": "b2-up-poverty",
+      "weak": [
+        "being poor"
+      ],
+      "c1": "poverty",
+      "meaning": "the state of having very little money",
+      "example": "Poverty makes it hard for children to do well at school.",
+      "weakSentence": "Being poor makes it hard for children to do well at school.",
+      "distractors": [
+        "wealth",
+        "fashion"
+      ]
+    },
+    {
+      "id": "b2-up-unemployment",
+      "weak": [
+        "having no job",
+        "having no work"
+      ],
+      "c1": "unemployment",
+      "meaning": "the state of having no paid work",
+      "example": "Unemployment can damage a person's confidence.",
+      "weakSentence": "Having no job can damage a person's confidence.",
+      "distractors": [
+        "inflation",
+        "tradition"
+      ]
+    },
+    {
+      "id": "b2-up-obvious",
+      "weak": [
+        "easy to see",
+        "easy to notice"
+      ],
+      "c1": "obvious",
+      "meaning": "easy to see or understand",
+      "example": "The benefits of regular exercise are obvious.",
+      "weakSentence": "The benefits of regular exercise are easy to see.",
+      "distractors": [
+        "secret",
+        "willing"
+      ]
+    }
+  ]
+}
