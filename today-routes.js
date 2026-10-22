@@ -558,7 +558,10 @@ async function explain(body, curriculum, ai) {
 // "check_sentence" (text = my whole edited text) or "explain" ("I don't understand"). The dialogue is
 // saved in the try's result (`coach`), so a reload comes back to the same point. It never changes a
 // pass: only the full check and isTaskPass() decide.
-async function coach(body, curriculum, ai) {
+async function coach(sent, curriculum, ai) {
+  // My text is tidied here too (spaces, COACHING-CHECK F5), so the full check, the saved text and the
+  // same-text comparisons of the chat all read the same text as the check of the try.
+  const body = typeof sent.text === "string" ? { ...sent, text: normaliseSpacing(sent.text) } : sent;
   const userId = currentUserId();
   const attempts = getAttempts(userId);
   const tries = attempts.filter((a) => a.taskId === body.taskId);

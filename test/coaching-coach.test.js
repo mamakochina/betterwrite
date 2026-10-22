@@ -314,3 +314,62 @@ test("F3: two 'I don't know' in a row never ask the same question, and the model
   assert.strictEqual(s.state().question, "");
   assert.doesNotMatch(s.chat().at(-1), /\?$/);
 });
+
+// ---- S2: one weakness, one entry in the coach list ----
+
+test("S2: two idea items that failed on the same words are ONE point that names both; the full check never adds the second back while the first is open", async () => {
+  const result = chainResult("'enhances the urban environment' does not say what trees do.");
+  // The chain item fails on the same words as the logical one, and says so.
+  result.verdicts[0] = { id: "chain", verdict: "not_yet", evidence: "enhances the urban environment", reason: "A reader cannot see the next result.", fault: "", questions: [] };
+  result.verdicts[2].same_as = "chain";
+  const points = coachPoints(CHAIN, curriculum, result);
+  assert.deepStrictEqual(points.map((p) => p.key), ["c-chain"]);
+  assert.match(points[0].name, / \+ /);
+  assert.deepStrictEqual(points[0].alsoKeys, ["c-logical"]);
+  // The view has one point, and the lead line counts one idea.
+  const view = coachView({ skill: CHAIN, curriculum, result });
+  assert.strictEqual(view.points.length, 1);
+  assert.match(view.lead, /One idea to add\./);
+
+  // A full check of a new text that still marks both: the second one is not added as "One more point".
+  const ctx = {
+    skill: CHAIN, curriculum, result, writing: TREES, topic: "trees", level: { targetLevel: "C1" }, userId: 1, taskId: "t-11", c1Text: "", notes: [],
+    fullCheck: async (text) => ({ result: { ...JSON.parse(JSON.stringify(result)), small_things: findSmallThings(text) }, passed: false }),
+  };
+  const askModel = async (request) => {
+    if (request.purpose === "coach_parts") return { parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What do the trees do to the air?", frame: "result", replace: "", lead: "" };
+    if (request.purpose === "coach_examples") return { examples: [], shape: "" };
+    throw new Error("unexpected " + request.purpose);
+  };
+  const { store, reply } = await runCoach(askModel, ctx, { key: "c-chain", action: "check_sentence", text: TREES + " Trees clean the air." });
+  ctx.result.coach = store;
+  assert.strictEqual(reply.outcome, "error");
+  assert.strictEqual(coachView({ skill: CHAIN, curriculum, result: ctx.result }).points.length, 1);
+});
+
+test("S2: when the first item is fixed and the second is still not yet on different words, the second comes as 'One more point'", async () => {
+  const result = chainResult("x");
+  result.verdicts[0] = { id: "chain", verdict: "not_yet", evidence: "enhances the urban environment", reason: "A reader cannot see the next result.", fault: "", questions: [] };
+  result.verdicts[2].same_as = "chain";
+  // The newest full check: chain is met now, logical is still not yet, on other words.
+  const newer = JSON.parse(JSON.stringify(result));
+  newer.verdicts[0] = { id: "chain", verdict: "met", evidence: "enhances the urban environment", reason: "ok", fault: "", questions: [] };
+  delete newer.verdicts[2].same_as;
+  newer.verdicts[2].evidence = "the city will have a better air quality";
+  const ctx = {
+    skill: CHAIN, curriculum, result, writing: TREES, topic: "trees", level: { targetLevel: "C1" }, userId: 1, taskId: "t-12", c1Text: "", notes: [],
+    fullCheck: async (text) => ({ result: { ...newer, small_things: findSmallThings(text) }, passed: false }),
+  };
+  const askModel = async (request) => {
+    if (request.purpose === "coach_parts") return { parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What do the trees do to the air?", frame: "result", replace: "", lead: "" };
+    if (request.purpose === "coach_examples") return { examples: [], shape: "" };
+    throw new Error("unexpected " + request.purpose);
+  };
+  const { store, reply } = await runCoach(askModel, ctx, { key: "c-chain", action: "check_sentence", text: TREES + " Trees clean the air." });
+  ctx.result.coach = store;
+  assert.strictEqual(reply.outcome, "correct");
+  assert.deepStrictEqual(reply.followed, ["c-logical"]);
+  const view = coachView({ skill: CHAIN, curriculum, result: ctx.result });
+  assert.deepStrictEqual(view.points.map((p) => p.key), ["c-chain", "c-logical"]);
+  assert.match(view.points[1].turns[0].text, /^One more point: /);
+});

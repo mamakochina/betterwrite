@@ -225,6 +225,15 @@ function notHelpfulEntry(row, names) {
   return entry;
 }
 
+// The middle value of a list of numbers (the lower one for an even count), or null for an empty list.
+function median(list) {
+  if (list.length === 0) return null;
+  const sorted = [...list].sort((a, b) => a - b);
+  return sorted[Math.floor((sorted.length - 1) / 2)];
+}
+
+const HELP_NAMES = { example: "example", right_words: "right words", ask_yourself: "Ask yourself", hint: "hint", explain: "I don't understand", words: "words" };
+
 // 2. Where I get stuck, per skill. Tasks are counted from the `check / task` rows, the rest from
 // the actions (hints, C1 version revealed).
 function stuckSection(rows, names) {
@@ -240,6 +249,8 @@ function stuckSection(rows, names) {
         revealed: 0,
         hints: 0,
         checks: 0,
+        help: new Map(), // which help I opened ("help_opened" rows: example, right words, ask yourself, hint, explain)
+        fixMs: [], // how long after my last try the next try came (S16)
         notYet: new Map(),
       });
     }
@@ -255,10 +266,13 @@ function stuckSection(rows, names) {
       skill.checks += 1;
       if (d.passed && d.try >= 1 && d.try <= 3) skill.passedOnTry[d.try] += 1;
       if (d.try >= ALL_TRIES) skill.allTriesUsed.add(row.taskId || "row-" + row.id);
+      if (typeof d.sinceLastMs === "number") skill.fixMs.push(d.sinceLastMs);
       const ids = [...(d.notYet || [])];
       if (d.onTopic === false) ids.push("on_topic");
       for (const id of d.blocking || []) ids.push("small:" + id);
       for (const id of ids) increase(skill.notYet, id);
+    } else if (row.kind === "action" && row.name === "help_opened") {
+      increase(get(row.skillId).help, String(row.details.what || "other"));
     } else if (row.kind === "action" && row.name === "hint") {
       get(row.skillId).hints += 1;
     } else if (row.kind === "action" && row.name === "reveal") {
@@ -278,6 +292,8 @@ function stuckSection(rows, names) {
       allTriesUsed: s.allTriesUsed.size,
       revealed: s.revealed,
       hints: s.hints,
+      helpOpened: Object.fromEntries([...s.help.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))),
+      medianFixMs: median(s.fixMs),
       notYet: [...s.notYet.entries()]
         .map(([itemId, count]) => ({ itemId, item: itemName(names, s.skillId, itemId), count }))
         .sort((a, b) => b.count - a.count || a.item.localeCompare(b.item)),
@@ -495,6 +511,11 @@ function reportToMarkdown(report) {
     for (const s of report.stuck.filter((x) => x.notYet.length > 0)) {
       line();
       line("Not yet in " + s.skill + " (of " + s.checks + (s.checks === 1 ? " check" : " checks") + "): " + s.notYet.map((n) => n.item + " " + n.count).join(", "));
+    }
+    for (const s of report.stuck.filter((x) => Object.keys(x.helpOpened).length > 0 || x.medianFixMs !== null)) {
+      line();
+      const opened = Object.entries(s.helpOpened).map(([what, n]) => (HELP_NAMES[what] || what) + " " + n).join(", ");
+      line("Help opened in " + s.skill + ": " + (opened || "none") + (s.medianFixMs !== null ? ". Median time to the next try: " + (s.medianFixMs / 60000).toFixed(1) + " min" : "") + ".");
     }
   }
 

@@ -205,7 +205,18 @@ function coachPoints(skill, curriculum, result, store = readStore(result)) {
   for (const id of order) {
     const v = verdicts.find((x) => x.id === id && x.verdict === "not_yet");
     const point = v ? checklistPoint(skill, curriculum, v) : null;
-    if (point) points.push(point);
+    if (!point) continue;
+    // One weakness, one entry (COACHING-CHECK S2): an item that failed on the same words as an earlier one
+    // (the check marks it same_as) is not a second point. The first point names both and keeps the other
+    // item's key (alsoKeys), so the full check, which still judges both, never adds it back while the
+    // first point is being worked on.
+    const first = v.same_as ? points.find((p) => p.key === "c-" + v.same_as) : null;
+    if (first) {
+      first.name = first.name + " + " + point.name;
+      first.alsoKeys = [...(first.alsoKeys || []), point.key];
+      continue;
+    }
+    points.push(point);
   }
   // Only the slips that stop a pass are a point (M5): a text whose only extras are other issues has
   // none, and "Check my sentences" never waits for them (they are the quiet optional list, optionalSlips()).
@@ -1440,10 +1451,14 @@ function followFullCheck(ctx, store, text) {
     store.points[point.key] = state;
     changed.push(point.key);
   }
-  const newPoints = (result.verdicts || []).filter((v) => v.verdict === "not_yet").map((v) => ({ point: checklistPoint(ctx.skill, ctx.curriculum, v), verdict: v }));
+  // An item that failed on the same words as another not-yet item is one point with it (S2).
+  const sameAsOpen = (v) => Boolean(v.same_as) && (result.verdicts || []).some((f) => f.id === v.same_as && f.verdict === "not_yet");
+  const newPoints = (result.verdicts || []).filter((v) => v.verdict === "not_yet" && !sameAsOpen(v)).map((v) => ({ point: checklistPoint(ctx.skill, ctx.curriculum, v), verdict: v }));
   if (slips.length > 0) newPoints.push({ point: slipsPoint(slips, ctx.curriculum), verdict: null });
   for (const { point, verdict } of newPoints) {
     if (!point || listed.some((p) => p.key === point.key)) continue;
+    // Named by a merged point that is still being worked on: it is not a new point yet.
+    if (listed.some((p) => (p.alsoKeys || []).includes(point.key) && stateOf(store, p, ctx.result).stage !== "done")) continue;
     const added = { ...point, added: true };
     store.extra.push(added);
     const state = freshState(added, verdict);

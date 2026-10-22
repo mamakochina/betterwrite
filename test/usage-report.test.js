@@ -157,6 +157,25 @@ test("section 2: tasks, passes by try, all tries used, reveals, hints and not-ye
   assert.strictEqual(s.notYet.find((n) => n.itemId === "accuracy").item, "Correct English");
 });
 
+test("section 2: which help was opened and the median time to the next try (COACHING-CHECK S16)", () => {
+  const check = (taskId, details) => row("check", "task", { kind: "learn", words: 20, ms: 1000, ...details }, { skillId: "c1-hedging", taskId });
+  const help = (what) => row("action", "help_opened", { itemId: "c-hedged", what }, { skillId: "c1-hedging", taskId: "a" });
+  const rows = [
+    check("a", { try: 1, passed: false, notYet: ["hedged"], onTopic: true, blocking: [] }),
+    check("a", { try: 2, passed: false, notYet: ["hedged"], onTopic: true, blocking: [], sinceLastMs: 60000 }),
+    check("a", { try: 3, passed: true, notYet: [], onTopic: true, blocking: [], sinceLastMs: 240000 }),
+    check("a", { try: 4, passed: true, notYet: [], onTopic: true, blocking: [], sinceLastMs: 120000 }),
+    help("example"), help("example"), help("explain"), help("right_words"),
+  ];
+  const { stuck } = buildReport(rows, { names: NAMES });
+  assert.deepStrictEqual(stuck[0].helpOpened, { example: 2, explain: 1, right_words: 1 });
+  assert.strictEqual(stuck[0].medianFixMs, 120000);
+  const md = reportToMarkdown(buildReport(rows, { names: NAMES }));
+  assert.ok(md.includes("Help opened in Make careful claims: example 2, I don't understand 1, right words 1. Median time to the next try: 2.0 min."));
+  // No such rows: nothing is invented.
+  assert.strictEqual(buildReport([check("b", { try: 1, passed: true, notYet: [], onTopic: true, blocking: [] })]).stuck[0].medianFixMs, null);
+});
+
 // ---- 3. Mistakes ----
 
 test("section 3: pattern counts with at most 3 different example sentences, newest first", () => {

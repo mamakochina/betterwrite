@@ -150,6 +150,16 @@ test("\"I don't know\" logs the rung with where: coach", async () => {
 const FIXED = WRITING.replace("gave him reminiscence", "given him a sense of closeness to his son");
 const COMMENT_MET = { comment: { verdict: "met", evidence: "a sense of closeness to his son", reason: "'a sense of closeness' names the change." } };
 
+test("F5: the text of 'Check this sentence' is tidied before the full check and before it is saved", async () => {
+  newTask("open-tidy");
+  nextCheck = fullAnswer(COMMENT_MET);
+  const messy = FIXED.replace("For instance, my", "For instance , my").replace("whereas before", "whereas  before");
+  const { status, data } = await call("POST", "/api/today/coach", { taskId: "open-tidy", key: "c-comment", action: "check_sentence", text: messy });
+  assert.strictEqual(status, 200);
+  assert.strictEqual(data.coach.text, FIXED);
+  assert.strictEqual(getAttempts(1).find((a) => a.taskId === "open-tidy").result.coach.checked.text, FIXED);
+});
+
 test("check this sentence on an idea point runs the full check of my whole text, and never decides a pass: the try stays not passed, only the points move", async () => {
   newTask("open-3");
   db.exec("DELETE FROM ai_calls");
