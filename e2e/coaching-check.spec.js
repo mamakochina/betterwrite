@@ -74,7 +74,37 @@ async function expectNoSideScroll(page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-// ---- M1: what the check looks at: now one line above the writing box, tested in e2e/today.spec.js ----
+// ---- M1: what the check looks at ----
+
+test("M1: the skill card says what the check looks at, before I write: the point names and two fixed lines", async ({ page }, testInfo) => {
+  await setUp(page, [answer()]);
+  await page.goto("/");
+  const phone = testInfo.project.name === "phone";
+  const toggle = page.locator("#check-looks-toggle");
+  await expect(toggle).toHaveText("What the check looks at");
+  await expect(page.locator("#skill-more")).toHaveAttribute("open", ""); // open on arrival
+  if (phone) {
+    // Folded on a phone: one tap opens it.
+    await expect(page.locator("#check-looks-list")).toBeHidden();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+  }
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const items = page.locator("#check-looks-list li");
+  await expect(items).toHaveText([
+    "Start with the idea as a noun",
+    "Say what it causes or changes",
+    "Keep it one clear sentence",
+    "Few slips, none that blocks meaning",
+    "On the topic",
+  ]);
+  // It sits after the Tip and before the Useful language, in the same card.
+  const order = await page.evaluate(() => [...document.querySelectorAll("#skill .more-body > *")].filter((n) => n.matches("#tip, #check-looks, #phrases")).map((n) => n.id));
+  expect(order).toEqual(["tip", "check-looks", "phrases"]);
+  await toggle.click();
+  await expect(page.locator("#check-looks-list")).toBeHidden();
+  await expectNoSideScroll(page);
+});
 
 // ---- S2: one weakness, one entry ----
 
