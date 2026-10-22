@@ -461,6 +461,8 @@ test("stuck: after two not-yet checks the coach offers the answer; with one answ
   await page.getByRole("button", { name: "Show me the answer" }).click();
   await expect(newest(page).locator(".answer-text")).toHaveText("“This suggests that technology has not only improved his life but also given him a sense of closeness to his son.”");
   await expect(newest(page)).toContainText("Answers used on this task: 1 of 2. A pass still counts.");
+  // It says where it goes: in place of my comment sentence, so it never repeats a sentence I keep.
+  await expect(newest(page)).toContainText("Put it in place of your sentence ‘This suggests that technology has not…’. Then check.");
   await expectNoSideScroll(page);
   await picture(page, testInfo, "coach-answer");
   await editText(page, FIXED_2);

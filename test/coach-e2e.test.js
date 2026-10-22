@@ -302,3 +302,24 @@ test("a pass after more than 2 answers on a task closes it but does not count (s
   assert.strictEqual(plain.data.passed, true);
   assert.strictEqual(plain.data.helpedPass, undefined);
 });
+
+test("Check my sentences on the coach's own full check never undoes a point the coach called right (a new sentence at the end fixed it)", async () => {
+  // My point was not yet; I fixed it by adding a sentence at the END, so the sentence the check quotes
+  // (my first one) and the sentences around it did not change. The tries' keep rule would put the old
+  // "not yet" back; on the coach's own check it must not, or the two would disagree.
+  const result = notYetResult();
+  result.verdicts[0] = { id: "point", verdict: "not_yet", evidence: "Technology has improved the quality of life for older people.", reason: "'improved the quality of life' does not say what you think matters most.", fault: "", questions: ["What matters most to you here?"] };
+  result.verdicts[2] = { id: "comment", verdict: "met", evidence: "gave him reminiscence", reason: "ok", fault: "", questions: [] };
+  result.verdicts[3] = { id: "accuracy", verdict: "met", evidence: "in USA", reason: "ok", fault: "", questions: [] };
+  saveAttempt(1, { taskId: "end-fix-1", skillId: SKILL_ID, topic: TOPIC, text: WRITING, passed: false, result });
+  const added = WRITING + " Above all, it keeps lonely people in touch with the ones they love.";
+  nextCheck = fullAnswer({ point: { verdict: "met", evidence: "Technology has improved the quality of life for older people.", reason: "The last sentence says what matters most." }, comment: { verdict: "met", evidence: "gave him reminiscence" }, accuracy: { verdict: "met", evidence: "in USA", reason: "ok" } });
+  next = { parts: { marker: "against ONE point a check found not met yet", answer: { parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What matters most to you here?", frame: "change", replace: "", lead: "" } } };
+  const fixed = await call("POST", "/api/today/coach", { taskId: "end-fix-1", key: "c-point", action: "check_sentence", text: added });
+  assert.strictEqual(fixed.data.outcome, "correct");
+  assert.strictEqual(fixed.data.coach.current, -1);
+  const checked = await call("POST", "/api/today/check", { skillId: SKILL_ID, topic: TOPIC, taskId: "end-fix-1", text: added });
+  await settleBackground();
+  assert.strictEqual(checked.status, 200);
+  assert.strictEqual(checked.data.passed, true, "the same verdict as the coach");
+});

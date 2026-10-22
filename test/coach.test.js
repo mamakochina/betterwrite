@@ -411,7 +411,7 @@ test("the main habit line comes once per task, on the first point only", async (
 
 // The chat of the first point as short lines: "coach: …" / "you: …", an ending as "[…mine + added]".
 function chat(s, key = "c-comment") {
-  return s.view().points.find((p) => p.key === key).turns.map((t) => t.who + ": " + t.text + (t.ending ? " [" + t.ending.mine + (t.ending.replaced ? " ~~" + t.ending.replaced + "~~" : "") + t.ending.added + "]" : "") + (t.keepNote ? " (keep note)" : ""));
+  return s.view().points.find((p) => p.key === key).turns.map((t) => t.who + ": " + t.text + (t.ending ? " [" + t.ending.mine + (t.ending.replaced ? " ~~" + t.ending.replaced + "~~" : "") + t.ending.added + "]" : "") + (t.keepNote ? " (keep note)" : "") + (t.room ? " {" + t.room + "}" : ""));
 }
 const LIVE = WRITING.replace("This suggests that technology has not only improved his life but also gave him reminiscence.", "This suggests that technology helped him out of his loneliness but also gave him a sense of belonging.");
 const LIVE_LAST = "This suggests that technology helped him out of his loneliness but also gave him a sense of belonging.";
@@ -1014,7 +1014,7 @@ test("a chat saved under the old rules is not replayed: the live trees chat of 2
   await s.step(askModel, { key: "c-logical", action: "start" });
   assert.deepStrictEqual(chat(s, "c-logical"), ["coach: ‘enhances the urban environment’ does not say what exactly changes yet. […the city enhances the urban environment, which means ___]"]);
   assert.strictEqual(s.ctx.result.coach.calls, 3, "the old calls are kept");
-  assert.strictEqual(s.state("c-logical").rules, 3);
+  assert.strictEqual(s.state("c-logical").rules, 4);
   // A point that was done under the old rules stays done.
   const done = JSON.parse(JSON.stringify(result));
   done.coach.points["c-logical"].stage = "done";
@@ -1080,7 +1080,8 @@ test("the end of the chat: a point the full check no longer marks met goes back 
   ]);
   const { askModel, calls } = fakeModel({});
   await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
-  const final = FIXED_IDEA.replace("in USA", "in the USA");
+  // While fixing the slip I also rewrote much of my comment: more than a wording fix, so the new verdict stands.
+  const final = FIXED_IDEA.replace("in USA", "in the USA").replace("This suggests that technology has not only improved his life but also given him", "So the phone has given him");
   const reply = await s.step(askModel, { key: "slips", action: "check_sentence", text: final });
   assert.strictEqual(reply.outcome, "correct");
   assert.deepStrictEqual(reply.followed, ["c-comment"]);
@@ -1176,15 +1177,26 @@ test("live trees example: after point 1, the next points are about the newest fu
   assert.strictEqual(accuracy.key, "slips");
   assert.deepStrictEqual(accuracy.turns, [{ who: "coach", text: "One small slip. Fix it in your text, then check.", list: [{ quote: "less respiratory illnesses", line: "'illnesses' is a plural noun you can count, but 'less' is used only with uncountable nouns." }] }]);
   // Opening point 2: the full check's own reason, about the dad's sentence; its questions come first.
+  // My text has no comment yet (the check's words for it are in my example, my last sentence): the
+  // comment is a NEW sentence after the example, and my text already has 3 sentences, so the coach
+  // names the one that does no job for this skill (2026-10-22: I added the comment to my example
+  // sentence, and the paragraph kept growing).
   await s.step(askModel, { key: "c-comment", action: "start" });
-  assert.deepStrictEqual(chat(s), ["coach: No sentence after 'while walking in the streets' says what the dad's case proves for your point, or why."]);
+  const room = "This task is 2-3 sentences and you have three. ‘As a result, the city will…’ does no job for this skill: take it out to make room.";
+  assert.deepStrictEqual(chat(s), ["coach: No sentence after 'while walking in the streets' says what the dad's case proves for your point, or why. […breathing while walking in the streets. This shows that ___ because ___.] (keep note) {" + room + "}"]);
   assert.strictEqual(s.state().sentence, "For example because the air is cleaner people will not have many allergies, as my dad who lives in London in an area full of trees, reports better breathing while walking in the streets.");
+  assert.strictEqual(s.state().frameKind, "proves");
+  assert.ok(s.state().parts.every((p) => !p.ok), "no part of a comment is there yet");
   await s.step(askModel, { key: "c-comment", action: "dont_know" });
   assert.strictEqual(chat(s).at(-1), "coach: What does your dad's experience show about planting trees?");
-  // A good answer: my sentence already has 'because', so there is no gap to show: the line says so.
-  const yes = fakeModel({ coach_answer: [{ answered: "yes", says: "", question: "" }] });
+  // A good answer: it goes in the new sentence's gap, and the room line comes again.
+  const yes = fakeModel({ coach_answer: [{ answered: "yes", says: "", question: "", after: "" }] });
   await s.step(yes.askModel, { key: "c-comment", action: "answer", answer: "trees clean the air, so people get sick less" });
-  assert.strictEqual(chat(s).at(-1), "coach: Good idea. Now write it in your sentence.");
+  assert.strictEqual(chat(s).at(-1), "coach: Good idea. Write it as a new sentence, in the gap. […breathing while walking in the streets. This shows that ___ because ___.] {" + room + "}");
+  // Unchanged text: the coach says where the new sentence goes.
+  const same = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: DAD });
+  assert.strictEqual(same.outcome, "same");
+  assert.strictEqual(same.feedback, "Add your new sentence right after ‘…walking in the streets’, then check.");
 });
 
 test("live trees example: a point opened on the old words before this fix starts again on the newest full check", async () => {
@@ -1259,6 +1271,12 @@ test("stuck after two 'I don't know': the answer is offered too; an answer that 
 // field as the answer the coach shows (state.answer), so after I had typed one, "Show me the answer"
 // never appeared and the route refused it. The shown answer has its own field now (state.shown).
 const SHOWN_ANSWER = { sentence: "This suggests that technology has not only improved his life but also given him back a sense of closeness to his son.", why: "It names what changed for him: he feels close to his son again." };
+// The same answer as the coach shows it: in place of my comment sentence (it keeps most of its words).
+const SHOWN_PLACED = {
+  ...SHOWN_ANSWER,
+  replaces: "This suggests that technology has not only improved his life but also gave him reminiscence.",
+  where: "Put it in place of your sentence ‘This suggests that technology has not…’.",
+};
 
 test("I typed my own answer, then pressed 'I don't know': I am stuck, the answer is offered and shown; then it is not offered again", async () => {
   const s = session();
@@ -1277,9 +1295,9 @@ test("I typed my own answer, then pressed 'I don't know': I am stuck, the answer
   assert.strictEqual(isStuck(s.state()), true, "my typed answer must not hide the link");
   assert.strictEqual(s.view().points[0].stuck, true);
   const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
-  assert.deepStrictEqual(reply.answer, SHOWN_ANSWER);
+  assert.deepStrictEqual(reply.answer, SHOWN_PLACED);
   // The shown answer is in its own field; my typed answer is untouched.
-  assert.deepStrictEqual(s.state().shown, SHOWN_ANSWER);
+  assert.deepStrictEqual(s.state().shown, SHOWN_PLACED);
   assert.strictEqual(s.state().answer, "trees help absorb particles");
   assert.strictEqual(s.ctx.result.coach.answers, 1);
 });
@@ -1337,7 +1355,7 @@ test("the live shape (stage reveal, rung 5, my typed answer, no coach answer tur
   assert.strictEqual(point.stuck, true);
   assert.strictEqual(point.state.stage, "reveal");
   const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
-  assert.deepStrictEqual(reply.answer, SHOWN_ANSWER);
+  assert.deepStrictEqual(reply.answer, SHOWN_PLACED);
   assert.strictEqual(s.view().points[0].stuck, false);
   assert.strictEqual(s.state().answer, "trees help absorb particles");
 });
@@ -1360,4 +1378,138 @@ test("Show me the answer uses the check's own hidden answer (its questions were 
   await t.step(askModel, { key: "c-comment", action: "check_sentence", text: WRITING.replace("gave him reminiscence", "made him feel okay") });
   const second = await t.step(askModel, { key: "c-comment", action: "show_answer" });
   assert.strictEqual(second.answer.sentence, "This suggests that the calls have made him feel close to his son again, because he hears his voice every week.");
+});
+
+// ---- Live tries 123 and 124 (22 Oct, evening): "the coach does not know the skill; the paragraph keeps getting bigger" ----
+
+const { placeAnswer, smallEdit } = require("../coach");
+
+const SLEEP = "Sleep deprivation is a common phenomenon among youth. As a result, young people suffer from mental fatigue, leading to low perfomance in daily life.";
+const SLEEP_MAY = "Sleep deprivation is a common phenomenon among youth. As a result, young people suffer from mental fatigue, which may lead to low performance in daily life.";
+
+// The try's own check of SLEEP (live try 124): the chain is right, only its strength is not yet.
+function sleepResult() {
+  return {
+    verdicts: [
+      { id: "chain", verdict: "met", evidence: "As a result, young people suffer from mental fatigue, leading to low perfomance", reason: "'mental fatigue' leads on to a second, new result.", fault: "", questions: [] },
+      { id: "varied", verdict: "met", evidence: "As a result, young people suffer from mental fatigue, leading to low perfomance", reason: "Two different links.", fault: "", questions: [] },
+      { id: "logical", verdict: "met", evidence: "young people suffer from mental fatigue, leading to low perfomance", reason: "Fatigue makes 'low perfomance' likely.", fault: "", questions: [] },
+      { id: "strength", verdict: "not_yet", evidence: "suffer from mental fatigue, leading to low perfomance", reason: "Both links are stated as certain: no word like 'may' or 'often'.", fault: "", questions: [] },
+      { id: "accuracy", verdict: "met", evidence: "leading to low perfomance in daily life", reason: "Only one spelling slip.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [],
+    small_things: [],
+    summary: "Show how strong a link is.",
+  };
+}
+
+// The live full check of SLEEP_MAY: 'may' is there now, but the SAME chain is suddenly a jump.
+function sleepMayCheck() {
+  return checked({
+    strength: { verdict: "met", evidence: "may lead to low performance", reason: "'may' shows the link is possible, not certain." },
+    logical: {
+      verdict: "not_yet", evidence: "which may lead to low performance in daily life", fault: "jump",
+      reason: "Nothing explains how 'mental fatigue' makes performance low; a reader still wonders what tired young people cannot do.",
+      questions: ["What does mental fatigue make hard for them?", "What goes wrong at school because of that?"],
+    },
+  }, sleepResult());
+}
+
+test("live try 124: adding 'may' (a wording fix) never brings back a thinking point the check had called right; the text passes", async () => {
+  const s = session(sleepResult(), CHAIN, SLEEP, [sleepMayCheck()]);
+  const { askModel } = fakeModel({});
+  assert.deepStrictEqual(s.view().points.map((p) => p.key), ["c-strength"]);
+  const reply = await s.step(askModel, { key: "c-strength", action: "check_sentence", text: SLEEP_MAY });
+  assert.strictEqual(reply.outcome, "correct");
+  assert.strictEqual(reply.followed, undefined, "no 'One more point'");
+  assert.deepStrictEqual(s.fullChecks, [SLEEP_MAY]);
+  const view = s.view();
+  assert.strictEqual(view.current, -1);
+  assert.strictEqual(view.passed, true, "the pass is worked out again from the kept verdict");
+  const logical = s.ctx.result.coach.checked.result.verdicts.find((v) => v.id === "logical");
+  assert.strictEqual(logical.verdict, "met");
+  assert.strictEqual(logical.kept, true);
+  assert.strictEqual(s.ctx.result.coach.checked.passed, true, "Check my sentences reuses this very check");
+});
+
+test("a 'wording fix' that adds a whole sentence is not small: the check's new verdict stands ('One more point'), and the coach says where the new step goes", async () => {
+  const more = SLEEP_MAY + " Many of them fall asleep in class.";
+  const s = session(sleepResult(), CHAIN, SLEEP, [sleepMayCheck()]);
+  const reply = await s.step(fakeModel({}).askModel, { key: "c-strength", action: "check_sentence", text: more });
+  assert.strictEqual(reply.outcome, "correct");
+  assert.deepStrictEqual(reply.followed, ["c-logical"]);
+  assert.strictEqual(chat(s, "c-logical")[0], "coach: One more point: nothing explains how 'mental fatigue' makes performance low; a reader still wonders what tired young people cannot do. What does mental fatigue make hard for them?");
+  // A good answer: the model says where it goes (my own words, checked by code), so the new step goes
+  // between the two steps it links, never at the end.
+  const yes = fakeModel({ coach_answer: [{ answered: "yes", says: "", question: "", after: "suffer from mental fatigue" }] });
+  await s.step(yes.askModel, { key: "c-logical", action: "answer", answer: "they cannot concentrate in class" });
+  assert.strictEqual(chat(s, "c-logical").at(-1), "coach: Good idea. Write it into your text right after ‘suffer from mental fatigue’, as a new step.");
+  // The prompt knew the task and its length, and which parts are already right.
+  const user = yes.calls.find((c) => c.purpose === "coach_answer").user;
+  assert.match(user, /The task: Write 2-3 sentences explaining a chain of causes and effects about /);
+  assert.match(user, /Length of this task: 2-3 sentences, 25-90 words\./);
+  assert.match(user, /- Show at least two steps: already right; keep it as it is/);
+  assert.match(user, /- Each step leads to the next: not yet/);
+});
+
+test("the place of a good answer must be my own words: made-up words are never shown, the old line stays", async () => {
+  const more = SLEEP_MAY + " Many of them fall asleep in class.";
+  const s = session(sleepResult(), CHAIN, SLEEP, [sleepMayCheck()]);
+  await s.step(fakeModel({}).askModel, { key: "c-strength", action: "check_sentence", text: more });
+  const yes = fakeModel({ coach_answer: [{ answered: "yes", says: "", question: "", after: "suffer from tiredness" }] });
+  await s.step(yes.askModel, { key: "c-logical", action: "answer", answer: "they cannot concentrate" });
+  assert.strictEqual(chat(s, "c-logical").at(-1), "coach: Good idea. Now write it in your sentence.");
+});
+
+test("smallEdit: a few words changed in the same sentences is small; a new sentence or a rewrite is not", () => {
+  assert.strictEqual(smallEdit(SLEEP, SLEEP_MAY), true);
+  assert.strictEqual(smallEdit(SLEEP, SLEEP_MAY + " Many of them fall asleep in class."), false);
+  assert.strictEqual(smallEdit(SLEEP, "Sleep deprivation is a common phenomenon among youth. Because of this, students and workers lose focus during the day, so their marks and work slowly get worse."), false);
+});
+
+// The live try 124 after my second answer: the coach's answer ended with my own words.
+const SLEEP_SECOND = "As a result, young people suffer from mental fatigue, which may lead to low performance in daily life because a mentally fatigue person cannot communicate correctly.";
+const SLEEP_LONG = "Sleep deprivation is a common phenomenon among youth. " + SLEEP_SECOND;
+const SLEEP_ANSWER = "A tired person struggles to follow conversations and explain ideas, so misunderstandings pile up at school or work, which is why mental fatigue may lead to low performance in daily life.";
+const DAD_LAST = "For example because the air is cleaner people will not have many allergies, as my dad who lives in London in an area full of trees, reports better breathing while walking in the streets.";
+
+test("placeAnswer: the answer that repeated my own ending takes the place of that sentence, never sits after it", () => {
+  assert.deepStrictEqual(placeAnswer(SLEEP_LONG, SLEEP_SECOND, SLEEP_ANSWER), { replaces: SLEEP_SECOND, where: "Put it in place of your sentence ‘As a result, young people suffer…’." });
+  // A new sentence that copies nothing goes right after the sentence the point is about.
+  assert.deepStrictEqual(placeAnswer(DAD, DAD_LAST, "This shows that trees make city air healthier because their leaves catch dust."), {
+    after: DAD_LAST,
+    where: "Add it as a new sentence right after ‘…walking in the streets’.",
+  });
+  // An answer that says again what two of my sentences say cannot go in without a repeat.
+  assert.strictEqual(placeAnswer(SLEEP_LONG, SLEEP_SECOND, "Sleep deprivation is a common phenomenon among youth, so young people suffer from mental fatigue, which may lead to low performance in daily life."), null);
+});
+
+test("Show me the answer: the check's own answer that cannot go in without a repeat is not shown; the task model writes one that says where it goes", async () => {
+  const result = grandfatherResult();
+  result.verdicts[2].answer = "Technology has improved the quality of life for older people, and this suggests that technology has not only improved his life but also given him closeness.";
+  const s = session(result);
+  const { askModel, calls } = fakeModel({ coach_answer_shown: [{ sentence: "Talking to his son every week has made him feel close to his family again, because he no longer waits years for news.", replaces: "", why: "It says what the calls changed for him." }] });
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  const shown = calls.find((c) => c.purpose === "coach_answer_shown");
+  assert.ok(shown, "the check's answer repeated two of my sentences, so a new one was written");
+  assert.strictEqual(reply.answer.where, "Add it as a new sentence right after ‘…also gave him reminiscence’.");
+  assert.match(shown.user, /Length of this task: 2-3 sentences, 25-90 words\./);
+  assert.ok(shown.schema.required.includes("replaces"));
+});
+
+test("a comment that is missing: the opening says to add ONE new sentence after the example, with the comment frame (live try 123)", async () => {
+  const result = treesExampleResult();
+  // The first check of live try 123: point and example right, no comment after the example.
+  Object.assign(result.verdicts.find((v) => v.id === "specific-example"), { verdict: "met", evidence: "my dad who lives in London in an area full of trees, reports better breathing while walking in the streets", reason: "A person, a place, what he notices.", fault: "", questions: [] });
+  Object.assign(result.verdicts.find((v) => v.id === "comment"), { verdict: "not_yet", evidence: "while walking in the streets", reason: "No sentence follows the example to say what 'better breathing' proves about trees and why.", fault: "", questions: ["What does your dad's case show about trees?"] });
+  const s = session(result, SKILL, DAD);
+  const { askModel } = fakeModel({ coach_parts: [{ parts: [{ ok: true, has: "better breathing" }, { ok: false, has: "" }], question: "Why does he breathe better there?", frame: "reason", replace: "", lead: "" }] });
+  await s.step(askModel, { key: "c-comment", action: "start" });
+  const line = chat(s).at(-1);
+  assert.match(line, /^coach: Your example has no comment after it yet\. Add one new sentence after it: \[…breathing while walking in the streets\. This shows that ___ because ___\.\]/);
+  assert.match(line, /\{This task is 2-3 sentences and you have three\. ‘As a result, the city will…’ does no job for this skill: take it out to make room\.\}$/);
+  assert.ok(!/says what changed/.test(line), "'better breathing' is the example, not a comment");
 });

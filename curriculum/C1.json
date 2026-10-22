@@ -501,7 +501,7 @@
           "name": "Each step leads to the next",
           "kind": "idea",
           "move": "chain",
-          "text": "Each step follows logically from the one before: A really makes B more likely, and nothing important is skipped between two steps. Each step must be something that really happens in life, said in plain words; an invented study, figure, place or date presented as fact is not needed and must not be rewarded.",
+          "text": "Each step follows logically from the one before: A really makes B more likely, and nothing important is skipped between two steps. A step is skipped only when a reader cannot see how A leads to B ('more people work from home, so town-centre cafés close' skips that fewer people pass the cafés); a link a reader follows at once ('a bus route is cut, so older residents go out less') is met, and the questions never ask for a step between two such steps. Two to four steps are enough for this task: more steps are never needed, and a new step must not make the text longer than 2-3 sentences. Each step must be something that really happens in life, said in plain words; an invented study, figure, place or date presented as fact is not needed and must not be rewarded.",
           "examples": ["Streets got darker after ten, **so fewer people walked home**, and the corner shop lost its evening trade.","The library cut its hours, **so students had nowhere quiet to work**, and their marks slipped."],
           "exampleShape": "the first change, the middle step a reader needs, then the result"
         },

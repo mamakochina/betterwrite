@@ -243,8 +243,12 @@ async function check(sent, curriculum, ai, content) {
   const earlier = attempts.filter((a) => a.taskId === taskId);
   const previous = earlier[earlier.length - 1];
   let sinceLastMs;
-  if (previous && previous.result && Array.isArray(previous.result.verdicts) && checked.result && Array.isArray(checked.result.verdicts)) {
-    sinceLastMs = Math.max(0, Date.now() - new Date(previous.date).getTime());
+  if (previous) sinceLastMs = Math.max(0, Date.now() - new Date(previous.date).getTime());
+  // Not on the coach's own full check: the coach already kept what it may keep (coach.js,
+  // keepRightPoints()), and keeping again here could turn a point the coach just called right back
+  // into "not yet" (a new sentence at the end fixes a chain whose quoted sentence did not change), so
+  // "Check my sentences" would say something else than the coach (one judge).
+  if (!coached && previous && previous.result && Array.isArray(previous.result.verdicts) && checked.result && Array.isArray(checked.result.verdicts)) {
     const flips = keepEarlierVerdicts(skill, previous.result, previous.text, checked.result, body.text);
     for (const flip of flips) {
       logUsage(userId, "quality", "verdict_flip", { skillId: skill.id, taskId, itemId: flip.id, from: flip.from, to: flip.to, kept: flip.kept, tryNumber: earlier.length + 1, sentence: flip.sentence });

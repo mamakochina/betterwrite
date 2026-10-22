@@ -112,7 +112,9 @@ const coachPanel = (() => {
       const rule = used <= free
         ? "Answers used on this task: " + used + " of " + free + ". A pass still counts."
         : "That is more than " + free + " answers on this task, so a pass will not count toward moving up: you prove the skill again on a new topic.";
-      bubble.append(h("p", "small", "Write it in your own words in your text, then check. " + rule));
+      // Where it goes (the server places it: in place of one of my sentences, or right after one), so
+      // it never repeats a sentence I keep.
+      bubble.append(h("p", "small", (t.answer.where || "Write it in your own words in your text.") + " Then check. " + rule));
     }
     if (t.delta) bubble.append(ctx.delta(t.delta.from, t.delta.to));
     if (t.saved) {
@@ -121,10 +123,13 @@ const coachPanel = (() => {
       bubble.append(saved);
     }
     if (t.ending) {
-      bubble.append(h("p", "ending-label", "Finish your sentence like this, " + (wide() ? "on the left:" : "in your text:")));
+      const where = wide() ? "on the left:" : "in your text:";
+      bubble.append(h("p", "ending-label", t.ending.newSentence ? "Add a new sentence like this, " + where : "Finish your sentence like this, " + where));
       bubble.append(endingLine(t.ending));
       if (t.keepNote) bubble.append(h("p", "small", t.ending.replaced ? "Take out the crossed-out words; keep all your other words." : "Keep your words; only the gap is new."));
     }
+    // The task is already as long as it may be: what to take out to make room.
+    if (t.room) bubble.append(h("p", "small room", t.room));
     if (!newest || !point) return rate();
     const state = point.state;
     if (Array.isArray(state.directions)) {

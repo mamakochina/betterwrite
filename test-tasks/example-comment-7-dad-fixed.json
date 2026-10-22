@@ -1,0 +1,8 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "planting trees in the city",
+  "expect": "pass",
+  "followsFrom": "example-comment-6-dad.json",
+  "why": "Follow-through of my live try 122/123, the way the coach now leads it: the second sentence (a cause chain, no job for this skill) is taken out to make room, the example is tidied, and the missing comment is ONE new sentence after the example that says what it proves and why. Written by Claude from the coach's new lines, not by a learner.",
+  "text": "Planting trees in the city enhances the urban environment. For example, my dad, who lives in an area of London full of trees, says he breathes more easily when he walks in the streets. This shows that trees make city air healthier, because their leaves catch the dust and fumes that make breathing harder."
+}

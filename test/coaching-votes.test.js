@@ -26,7 +26,7 @@ const reports = () => listUsage(1, SINCE).filter((r) => r.kind === "report");
 // A coach point as coach.js saves it: the chat of the first idea point.
 const POINT_STATE = {
   stage: "ask", rung: 1, misses: 0, pool: [], asked: [], question: "", line: "", parts: null, missing: 0, directions: null, direction: "", answer: "",
-  frameKind: "", anchor: null, feedback: "", explained: [], rules: 3,
+  frameKind: "", anchor: null, feedback: "", explained: [], rules: 4,
   turns: [
     { who: "coach", text: "‘The air is fresher’ does not say what exactly changes yet." },
     { who: "you", text: "I don't know." },
