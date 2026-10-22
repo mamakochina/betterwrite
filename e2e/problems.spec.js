@@ -156,7 +156,7 @@ test("a failed load is a calm blue panel with Try again, and it recovers", async
 
 test("Settings has an Improve the coach card that opens the problem log", async ({ page }) => {
   await setUp(page, { json: FILLED });
-  await page.route("**/api/costs", (route) => route.fulfill({ json: { todayUsd: 0, monthUsd: 0, checksToday: 0, dailyLimit: null, budgetUsd: 30, budgetSpentUsd: 0, budgetOn: false } }));
+  await page.route("**/api/costs", (route) => route.fulfill({ json: { todayUsd: 0, monthUsd: 0, checksToday: 0, dailyLimit: null, budgetUsd: 45, budgetSpentUsd: 0, budgetOn: false } }));
   await page.goto("/settings.html");
   await expect(page.getByRole("heading", { name: "Improve the coach" })).toBeVisible();
   await page.getByRole("link", { name: "Open the problem log" }).click();

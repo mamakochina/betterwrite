@@ -140,7 +140,7 @@ test("budget: the routes' daily-limit check also refuses once the budget is used
 });
 
 test("budget: the number comes from config.js; only a fake-AI test server may set another one", () => {
-  assert.strictEqual(MONTHLY_BUDGET_USD, 30);
+  assert.strictEqual(MONTHLY_BUDGET_USD, 45);
   assert.strictEqual(monthlyBudget(), MONTHLY_BUDGET_USD);
   process.env.BETTERWRITE_BUDGET_USD = "0";
   try {
