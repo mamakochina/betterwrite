@@ -116,7 +116,7 @@
       ],
       "model": {
         "topic": "Skipping breakfast",
-        "text": "Although many people skip breakfast when they are in a hurry, they often feel tired later because they have eaten nothing since the evening.",
+        "text": "Although many people skip breakfast when they are in a hurry, they often feel tired later because they have eaten nothing since dinner.",
         "highlight": [
           "Although",
           "because"
@@ -386,7 +386,7 @@
           "id": "exact-words",
           "name": "No very general words",
           "kind": "language",
-          "text": "The sentence has no empty words (thing, stuff, nice, good, bad, very big, a lot of) where a more exact word fits. One empty word is not_yet when an exact word was easy to use ('a nice thing', 'bad stuff', 'a very big problem')."
+          "text": "The sentence has no empty words (thing, stuff, nice, good, bad, very big) where a more exact word fits. One empty word is not_yet when an exact word was easy to use ('a nice thing', 'bad stuff', 'a very big problem')."
         },
         {
           "id": "partner",
@@ -749,7 +749,7 @@
           "id": "signals",
           "name": "Clear signal words",
           "kind": "language",
-          "text": "The two sides are marked with clear signal words (One advantage is, On the other hand, However, A disadvantage is that, although, while) so a reader can tell where the advantage ends and the disadvantage begins. A paragraph with no signals, or with wrong punctuation such as a comma before 'however', is not_yet."
+          "text": "The two sides are marked with clear signal words (One advantage is, On the other hand, However, A disadvantage is that, although, while) so a reader can tell where the advantage ends and the disadvantage begins. A paragraph with no signals, or two sentences joined only by a comma and 'however', is not_yet."
         },
         {
           "id": "judgement",
@@ -964,7 +964,7 @@
           "id": "linkers",
           "name": "Words for the other side",
           "kind": "language",
-          "text": "Words that mark the other side and the answer are used and are correct: Some people argue that, It is true that, However, Although, On the other hand, Despite this. Wrong punctuation (a comma before 'however' instead of a full stop) or a missing signal, so a reader cannot tell where the other view starts, is not_yet."
+          "text": "Words that mark the other side and the answer are used and are correct: Some people argue that, It is true that, However, Although, On the other hand, Despite this. Wrong punctuation (two sentences joined only by a comma and 'however') or a missing signal, so a reader cannot tell where the other view starts, is not_yet."
         }
       ],
       "model": {
