@@ -151,7 +151,8 @@
       "distractors": [
         "modern",
         "cheap"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-challenging",
@@ -416,20 +417,6 @@
       "underline": false
     },
     {
-      "id": "b2-up-particular",
-      "weak": [
-        "special"
-      ],
-      "c1": "particular",
-      "meaning": "special or exact, not general",
-      "example": "Some athletes have a particular talent for reading the game before it happens.",
-      "weakSentence": "Some athletes have a special talent for reading the game before it happens.",
-      "distractors": [
-        "common",
-        "weak"
-      ]
-    },
-    {
       "id": "b2-up-stunning",
       "weak": [
         "very beautiful",
@@ -488,7 +475,8 @@
       "distractors": [
         "fresh",
         "cold"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-elderly",
@@ -705,7 +693,8 @@
       "distractors": [
         "private",
         "hidden"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-urban",
@@ -806,7 +795,8 @@
       "distractors": [
         "deny that",
         "forget that"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-launch",
@@ -858,7 +848,8 @@
       "distractors": [
         "dislike",
         "repair"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-purchase",
@@ -875,7 +866,8 @@
       "distractors": [
         "hire",
         "sell"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-construct",
@@ -891,7 +883,8 @@
       "distractors": [
         "demolish",
         "paint"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-select",
@@ -929,7 +922,8 @@
       "distractors": [
         "destroy",
         "damage"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-inform",
@@ -1035,7 +1029,8 @@
       "distractors": [
         "disappear",
         "delay"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-fund",
@@ -1052,7 +1047,8 @@
       "distractors": [
         "close",
         "inspect"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-represent",
@@ -1315,7 +1311,8 @@
       "distractors": [
         "keep",
         "sell"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-highlight",
@@ -1332,23 +1329,6 @@
       "distractors": [
         "delete",
         "excuse"
-      ]
-    },
-    {
-      "id": "b2-up-influence",
-      "weak": [
-        "have an effect on",
-        "has an effect on",
-        "had an effect on",
-        "having an effect on"
-      ],
-      "c1": "influence",
-      "meaning": "change how someone or something behaves or thinks",
-      "example": "Social media can influence how young people see themselves.",
-      "weakSentence": "Social media can have an effect on how young people see themselves.",
-      "distractors": [
-        "measure",
-        "copy"
       ]
     },
     {
@@ -1405,7 +1385,8 @@
       "distractors": [
         "avoid",
         "enjoy"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-attend",
@@ -1459,7 +1440,8 @@
       "distractors": [
         "repel",
         "frighten"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-collapse",
@@ -1477,7 +1459,8 @@
       "distractors": [
         "stand",
         "shake"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-combine",
@@ -1496,23 +1479,6 @@
         "replace"
       ],
       "underline": false
-    },
-    {
-      "id": "b2-up-cope-with",
-      "weak": [
-        "deal with",
-        "deals with",
-        "dealt with",
-        "dealing with"
-      ],
-      "c1": "cope with",
-      "meaning": "manage a difficult problem or situation successfully",
-      "example": "Students must cope with heavy workloads during their final year.",
-      "weakSentence": "Students must deal with heavy workloads during their final year.",
-      "distractors": [
-        "enjoy",
-        "escape"
-      ]
     },
     {
       "id": "b2-up-struggle-to",
@@ -1668,7 +1634,8 @@
       "distractors": [
         "separate",
         "measure"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-consist-of",
@@ -1740,23 +1707,6 @@
       ]
     },
     {
-      "id": "b2-up-focus-on",
-      "weak": [
-        "pay attention to",
-        "pays attention to",
-        "paid attention to",
-        "paying attention to"
-      ],
-      "c1": "focus on",
-      "meaning": "give most of your attention to one thing",
-      "example": "Teachers should focus on each student's progress during the year.",
-      "weakSentence": "Teachers should pay attention to each student's progress during the year.",
-      "distractors": [
-        "compare",
-        "punish"
-      ]
-    },
-    {
       "id": "b2-up-overcome",
       "weak": [
         "get over",
@@ -1788,7 +1738,8 @@
       "distractors": [
         "forget",
         "discard"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-search-for",
@@ -1928,20 +1879,6 @@
       "underline": false
     },
     {
-      "id": "b2-up-overall",
-      "weak": [
-        "all in all"
-      ],
-      "c1": "overall",
-      "meaning": "when everything is considered together",
-      "example": "Overall, the new library is a success, although the parking is limited.",
-      "weakSentence": "All in all, the new library is a success, although the parking is limited.",
-      "distractors": [
-        "sadly",
-        "originally"
-      ]
-    },
-    {
       "id": "b2-up-in-addition",
       "weak": [
         "also"
@@ -1955,20 +1892,6 @@
         "in conclusion"
       ],
       "underline": false
-    },
-    {
-      "id": "b2-up-due-to",
-      "weak": [
-        "because of"
-      ],
-      "c1": "due to",
-      "meaning": "caused by something, as a result of it",
-      "example": "Many farmers lost their harvest due to the long drought last summer.",
-      "weakSentence": "Many farmers lost their harvest because of the long drought last summer.",
-      "distractors": [
-        "in spite of",
-        "apart from"
-      ]
     },
     {
       "id": "b2-up-whereas",
@@ -2049,13 +1972,14 @@
         "lots of"
       ],
       "c1": "a large number of",
-      "meaning": "many people or things",
+      "meaning": "many (only with plural nouns, like people or cars)",
       "example": "Local shops are struggling, as a large number of families now shop online.",
       "weakSentence": "Local shops are struggling, as a lot of families now shop online.",
       "distractors": [
         "hardly any",
         "not many"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-tend-to",
@@ -2174,21 +2098,6 @@
       "distractors": [
         "plenty of",
         "all of"
-      ]
-    },
-    {
-      "id": "b2-up-for-this-reason",
-      "weak": [
-        "that is why",
-        "this is why"
-      ],
-      "c1": "for this reason",
-      "meaning": "as a result of what was just said",
-      "example": "The city has very little parking, and for this reason many people cycle to work.",
-      "weakSentence": "The city has very little parking, and that is why many people cycle to work.",
-      "distractors": [
-        "on the other hand",
-        "at the same time"
       ]
     },
     {
@@ -2339,7 +2248,8 @@
       "distractors": [
         "customer",
         "supplier"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-employer",
@@ -2474,7 +2384,8 @@
       "distractors": [
         "cause of",
         "reason for"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-statistics",
@@ -2580,6 +2491,22 @@
         "inflation",
         "tradition"
       ]
+    },
+    {
+      "id": "b2-up-opportunity",
+      "weak": [
+        "chance",
+        "chances"
+      ],
+      "c1": "opportunity",
+      "meaning": "a good moment or situation to do something",
+      "example": "Studying abroad gives young people an opportunity to meet new friends.",
+      "weakSentence": "Studying abroad gives young people a chance to meet new friends.",
+      "distractors": [
+        "obligation",
+        "danger"
+      ],
+      "underline": false
     },
     {
       "id": "b2-up-obvious",
