@@ -5,6 +5,11 @@ const { TAG_RULES, PATTERNS, PATTERN_IDS, CORRECT_USE_IDS } = require("./pattern
 const { languageRules, contentLevel } = require("./reader-level");
 const { PHRASE_USES } = require("./task-prompt");
 const { questionRule } = require("./think-questions");
+const { BAND_ANCHORS, BAND_RULE } = require("./band-anchors");
+
+// Free write only (the level check and placement do not get it): a pass test and a tie-break upward. In the first measurement
+// (22 Oct, 8 official Cambridge essays) the shared anchors alone left every band 2 to 5 steps below the examiners.
+const BAND_CALIBRATION = `Check the band before you answer (calibration). Careful AI graders usually put real learners' writing one or two steps below what examiners give, because they count every slip. Use this pass test: for each level, would a Cambridge examiner give this writing a PASS for that level (a clear 3 out of 5 for organisation, language and communication)? The highest level it passes is its level, however many slips it has, as long as the reader always understands it. Writing that is organised in paragraphs, gives reasons and some examples, links its ideas and is always clear passes B2. Writing that also weighs ideas against each other (or argues a position and answers the other side), uses a range of linking devices and less common words, and handles complex grammar with control passes C1; slips in articles, prepositions, spelling, punctuation or word choice do not move it down to B2 by themselves. Writing that is full of errors but still has a clear structure and can be followed is B2, not B1: B1 is for writing whose ideas stay simple, in mostly simple sentences. Only after that, place it low, solid or high inside that level. When you are between two bands, give the higher one.`;
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
 const correctUseList = PATTERNS.filter((p) => p.correctUse).map((p) => "- " + p.id + ": " + p.correctUse).join("\n");
@@ -24,7 +29,7 @@ Vague: "There is a problem with the verb." Precise: "In 'The number of cinemas h
 Vague strength: "Good use of linking words." Precise: "'Admittedly, tickets are cheaper, but' gives the other side a point before you answer it."
 
 Return:
-- band: a CEFR-style band for the whole essay (low, solid or high, plus A1 to C2).
+- band: a CEFR-style band for the whole essay (low, solid or high, plus A1 to C2), chosen by the band rule in hard rule 8 and the anchors in <level> below.
 - band_evidence: ONE sentence that justifies the band, quoting the words from the essay that show it.
 - target_feedback: 1 or 2 sentences on how this writing compares to the writer's target level, and the ONE main thing between this writing and the next level on the way to that target, pointing at a place in the essay where it shows. Name the next level (for example "to move from solid B1 toward B2, ..."). Do not repeat the band evidence.
 - target_questions: when the ONE main thing in target_feedback is about ideas or development (for example "develops only one idea"), 2 or 3 questions for it by "Questions" below. When it is about grammar or words, an empty list.
@@ -50,6 +55,12 @@ ${questionRule({ thing: "note", goal: "if the writer writes their answers into t
 Mistake tags (use only these ids). ${TAG_RULES}
 ${patternList}
 
+<level>
+${BAND_ANCHORS}
+
+${BAND_CALIBRATION}
+</level>
+
 Patterns that can be tagged as correct uses (use only these ids in correct_uses):
 ${correctUseList}
 
@@ -60,7 +71,8 @@ Hard rules:
 4. Do not invent mistakes to fill the lists. Fewer real issues is better than padded ones. If the essay has no real problems, return empty issues and mistakes lists.
 5. Every issue about grammar or words should also appear in the mistakes list. An issue about an idea does not: it is not a mistake to tag.
 6. A sentence that has a mistake of a pattern is never a correct use of that same pattern. If you are unsure whether a use is correct or non-trivial, leave it out. An empty correct_uses list is fine.
-7. Be honest about the band. Do not inflate it to be kind. The band describes the writing as it is. The target never changes the band.`;
+7. Be honest about the band. Do not inflate it to be kind, and do not lower it for small slips a fluent reader would barely notice. The band describes the writing as it is. The target never changes the band.
+8. For the band: ${BAND_RULE}`;
 
 // Adds the writer's profile (see profile.js) to the prompt: the target level for
 // target_feedback, and the English every text is written in (reader-level.js). With no profile

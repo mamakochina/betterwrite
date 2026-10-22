@@ -311,7 +311,11 @@ test("topic words, the plan check, the ideas and the Free write analysis name B2
   const analysis = buildSystemPrompt(reader, curriculum);
   assert.ok(analysis.includes("learned on a B2 skill ladder"));
   assert.ok(analysis.includes("would a B2 examiner point at these exact words"));
-  assert.ok(!analysis.includes("C1"));
+  // The band scale (anchors and calibration, inside <level>, since 22 Oct) names every level on purpose, B1 to C1;
+  // the rest of the prompt names only B2.
+  assert.ok(analysis.includes("<bands_guide>") && analysis.includes("When you are between two bands"));
+  const outsideScale = analysis.slice(0, analysis.indexOf("<level>")) + analysis.slice(analysis.indexOf("</level>"));
+  assert.ok(!outsideScale.includes("C1"));
 });
 
 test("reader-level: contentLevel and levelBelow", () => {
