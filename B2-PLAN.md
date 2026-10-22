@@ -1,5 +1,7 @@
 # B2 level plan (2026-10-22)
 
+**Status: built on 2026-10-22.** The level switch, the four B2 files, the tests and the real-AI checks are done; see "Current state" in `CLAUDE.md` and "Levels (C1 and B2)" in `ARCHITECTURE.md`.
+
 The app gets a second level: **B2**, for a learner going from B1 to B2. It works exactly like the C1
 coach (same pages, same golden rules, same progress rules), with its own skill ladder, words and
 checks. Claude (the manager session) wrote this plan; helper sessions build it.
