@@ -155,7 +155,8 @@ const coachPanel = (() => {
       side.append(input, row);
     }
     const act = h("div", "coach-row");
-    act.append(h("span", "act-text", (asked ? "Or edit" : "Edit") + " the sentence " + where() + ", then"), btn("Check this sentence", "btn" + (asked ? " quiet" : ""), () => send(point, "check_sentence", { text: ctx.text() })));
+    // My Think first notes go along: the full check reads them, like "Check my sentences" does.
+    act.append(h("span", "act-text", (asked ? "Or edit" : "Edit") + " the sentence " + where() + ", then"), btn("Check this sentence", "btn" + (asked ? " quiet" : ""), () => send(point, "check_sentence", { text: ctx.text(), ...ctx.notes() })));
     side.append(act);
     return side;
   }
@@ -187,7 +188,9 @@ const coachPanel = (() => {
       const who = h("span", "who");
       who.append(h("i", "dot"), "Coach");
       const p = h("p", "say");
-      p.append(h("b", "", "All " + view.points.length + " points are done."), " Now check your whole " + ctx.word + ": press “" + ctx.checkLabel() + "” under your writing.");
+      // The coach already ran the full check on this text (view.passed): say what it found.
+      if (view.passed === true) p.append(h("b", "", "All " + view.points.length + " points are done, and the full check agrees: your " + ctx.word + " meets C1 now."), " Press “" + ctx.checkLabel() + "” under your writing to finish.");
+      else p.append(h("b", "", "All " + view.points.length + " points are done."), " Now check your whole " + ctx.word + ": press “" + ctx.checkLabel() + "” under your writing.");
       done.append(who, p);
       chat.append(done);
     }
@@ -226,7 +229,9 @@ const coachPanel = (() => {
     if (busy) return;
     busy = true;
     ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = true));
-    status.textContent = action === "check_sentence" ? "Checking this sentence…" : action === "explain" ? "Explaining it another way…" : "…";
+    // An idea point is judged by the full check of the whole text: it takes longer.
+    const checking = point.kind === "idea" ? "Checking your whole text, like the full check… about 10 seconds." : "Checking this sentence…";
+    status.textContent = action === "check_sentence" ? checking : action === "explain" ? "Explaining it another way…" : "…";
     try {
       const data = await ctx.api("/api/today/coach", { taskId: ctx.taskId(), key: point.key, action, ...extra });
       busy = false;
@@ -259,7 +264,7 @@ const coachPanel = (() => {
     if (answer && wide()) answer.focus({ preventScroll: true });
   }
 
-  // view = coachView() from the server. context = { container, api, taskId(), text(), word,
+  // view = coachView() from the server. context = { container, api, taskId(), text(), notes(), word,
   // checkLabel(), habitName, c1Available, reveal(button, status), delta(from, to), onChange(view), announce(text) }.
   function draw(newView, context) {
     view = newView;

@@ -48,6 +48,10 @@ For an **idea point** (`kind: idea`):
 6. "Check this sentence": one small-model call judges only that sentence against that item
    (`judgeAttempt()` in `guided-fix.js` already does this for Free write). Right: next point.
    Not yet: one more hint from the ladder.
+   **Changed 2026-10-22:** a judge of one sentence held a different bar from the full check, so
+   "That works" was followed by "not yet" in the live tries. An idea point is now judged by the
+   full check of the whole text, and the coach's list follows it (ARCHITECTURE.md, "One judge for
+   the coach").
 
 For a **language slip** (accuracy, other issues): one line naming the place and the rule, no
 rewrite by the coach ("'in USA': this country name takes 'the'."). I fix it, code checks the

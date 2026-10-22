@@ -14,7 +14,8 @@ const { saveAttempt, saveReveal, getAttempts } = require("../task-store");
 const { getBank } = require("../word-bank-store");
 const { todayWords } = require("../word-bank");
 const { loadCurriculum } = require("../curriculum");
-const { HINT_MODEL } = require("../config");
+const { HINT_MODEL, TASK_MODEL } = require("../config");
+const { settleBackground } = require("../today-routes");
 
 const { curriculum } = loadCurriculum();
 const SKILL_ID = "c1-example-comment";
@@ -38,15 +39,38 @@ function notYetResult() {
 }
 
 // The fake client: every small-model call answers from `next` (set by each test) and is logged in
-// ai_calls by the real askSmallModel().
+// ai_calls by the real askSmallModel(). The full check (checkTask(), the beta client) answers with
+// `nextCheck` (set by each test) and is counted in `fullChecks`; the background records and C1 calls
+// get a plain empty answer.
 let next = {};
+let nextCheck = null;
+let fullChecks = 0;
 let baseUrl;
+
+// The full check's answer for a text: the grandfather verdicts with some changed (changes = { id: { verdict, evidence } }).
+function fullAnswer(changes) {
+  const result = notYetResult();
+  delete result.small_things;
+  for (const v of result.verdicts) if (changes[v.id]) Object.assign(v, changes[v.id], changes[v.id].verdict === "met" ? { fault: "", questions: [] } : {});
+  return result;
+}
 
 test.before(async () => {
   const client = getClient();
   client.messages.create = async (request) => {
     const purpose = Object.keys(next).find((p) => request.system.includes(next[p].marker)) || Object.keys(next)[0];
     return { model: HINT_MODEL, usage: { input_tokens: 50, output_tokens: 20 }, content: [{ type: "text", text: JSON.stringify(next[purpose].answer) }] };
+  };
+  client.beta.messages.create = async (request) => {
+    const shape = request.output_config.format.schema.properties;
+    let answer = { mistakes: [], correct_uses: [], phrase_uses: [], word_upgrade: [] };
+    if (shape.verdicts) {
+      fullChecks++;
+      answer = nextCheck;
+    } else if (shape.changes) {
+      answer = { text: "", changes: [] };
+    }
+    return { model: TASK_MODEL, stop_reason: "end_turn", usage: { input_tokens: 500, output_tokens: 200 }, content: [{ type: "text", text: JSON.stringify(answer) }] };
   };
   await new Promise((resolve) => server.listen(0, resolve));
   baseUrl = "http://localhost:" + server.address().port;
@@ -122,29 +146,67 @@ test("\"I don't know\" logs the rung with where: coach", async () => {
   assert.ok(purposes.includes("coach_ask_yourself"));
 });
 
-test("check this sentence never decides a pass: the try stays not passed, only the points move", async () => {
+const FIXED = WRITING.replace("gave him reminiscence", "given him a sense of closeness to his son");
+const COMMENT_MET = { comment: { verdict: "met", evidence: "a sense of closeness to his son", reason: "'a sense of closeness' names the change." } };
+
+test("check this sentence on an idea point runs the full check of my whole text, and never decides a pass: the try stays not passed, only the points move", async () => {
   newTask("open-3");
-  next = { judge: { marker: "You judge ONE rewritten sentence", answer: { outcome: "yes", leftover: "", feedback: "'a sense of closeness' names the change." } } };
-  const fixed = WRITING.replace("gave him reminiscence", "given him a sense of closeness to his son");
-  const { status, data } = await call("POST", "/api/today/coach", { taskId: "open-3", key: "c-comment", action: "check_sentence", text: fixed });
+  db.exec("DELETE FROM ai_calls");
+  nextCheck = fullAnswer(COMMENT_MET);
+  const before = fullChecks;
+  const { status, data } = await call("POST", "/api/today/coach", { taskId: "open-3", key: "c-comment", action: "check_sentence", text: FIXED });
   assert.strictEqual(status, 200);
   assert.strictEqual(data.outcome, "correct");
+  assert.strictEqual(fullChecks, before + 1);
+  assert.deepStrictEqual(db.prepare("SELECT purpose FROM ai_calls").all().map((r) => r.purpose), ["coach_full_check"]);
   assert.strictEqual(data.coach.current, 1);
-  assert.strictEqual(data.coach.text, fixed);
+  assert.strictEqual(data.coach.text, FIXED);
   // No answer was confirmed on this point, so no frame: nothing goes into the word bank.
   assert.strictEqual(data.savedFrame, undefined);
   const tries = getAttempts(1).filter((a) => a.taskId === "open-3");
   assert.strictEqual(tries.length, 1);
   assert.strictEqual(tries[0].passed, false);
+  assert.strictEqual(tries[0].result.coach.checked.text, FIXED);
+});
+
+test("Check my sentences on the text the coach checked last uses that full check (no second call, the same verdicts); another text gets its own", async () => {
+  newTask("open-6");
+  nextCheck = fullAnswer(COMMENT_MET);
+  await call("POST", "/api/today/coach", { taskId: "open-6", key: "c-comment", action: "check_sentence", text: FIXED });
+  // The last point is judged by the full check too, so the end of the chat holds the check of the final text.
+  const final = FIXED.replace("in USA", "in the USA");
+  nextCheck = fullAnswer({ ...COMMENT_MET, "specific-example": { verdict: "met", evidence: "call his son in the USA" }, accuracy: { verdict: "met", evidence: "in the USA", reason: "Every article is right." } });
+  const last = await call("POST", "/api/today/coach", { taskId: "open-6", key: "c-accuracy", action: "check_sentence", text: final });
+  assert.strictEqual(last.data.outcome, "correct");
+  assert.strictEqual(last.data.coach.current, -1);
+  const before = fullChecks;
+  db.exec("DELETE FROM usage_log");
+  const checked = await call("POST", "/api/today/check", { skillId: SKILL_ID, topic: TOPIC, taskId: "open-6", text: final + "\n" });
+  await settleBackground();
+  assert.strictEqual(checked.status, 200);
+  assert.strictEqual(fullChecks, before, "no second full check");
+  assert.strictEqual(checked.data.passed, true);
+  const tries = getAttempts(1).filter((a) => a.taskId === "open-6");
+  assert.strictEqual(tries.length, 2);
+  assert.strictEqual(tries[1].passed, true);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM usage_log WHERE name = 'coach_check_reused'").get().n, 1);
+
+  // A text the coach never checked is checked as usual.
+  newTask("open-7");
+  nextCheck = fullAnswer(COMMENT_MET);
+  await call("POST", "/api/today/coach", { taskId: "open-7", key: "c-comment", action: "check_sentence", text: FIXED });
+  const other = await call("POST", "/api/today/check", { skillId: SKILL_ID, topic: TOPIC, taskId: "open-7", text: FIXED.replace("mobile phone", "phone") });
+  await settleBackground();
+  assert.strictEqual(other.status, 200);
+  assert.strictEqual(fullChecks, before + 2);
 });
 
 test("a frame used right (the card's frame) is saved to the word bank (source coach) and offered under Try to use", async () => {
   newTask("open-4");
   next = { parts: { marker: "against ONE point a check found not met yet", answer: { parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What changed for him after the calls?", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" } } };
   await call("POST", "/api/today/coach", { taskId: "open-4", key: "c-comment", action: "start" });
-  next = { judge: { marker: "You judge ONE rewritten sentence", answer: { outcome: "yes", leftover: "", feedback: "That works." } } };
-  const fixed = WRITING.replace("gave him reminiscence", "given him a sense of closeness to his son");
-  const { data } = await call("POST", "/api/today/coach", { taskId: "open-4", key: "c-comment", action: "check_sentence", text: fixed });
+  nextCheck = fullAnswer(COMMENT_MET);
+  const { data } = await call("POST", "/api/today/coach", { taskId: "open-4", key: "c-comment", action: "check_sentence", text: FIXED });
   assert.strictEqual(data.savedFrame, "a sense of ...");
   assert.ok(!("frame" in data));
   const entry = getBank(1).find((e) => e.phrase === "a sense of ...");

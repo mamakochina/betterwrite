@@ -8,7 +8,8 @@
 //   POST /api/today/reveal -> "Show me a C1 version": writes the C1 version (if needed), closes the task
 //   POST /api/today/c1     -> the C1 version after a pass or my last try (usually written ahead)
 //   POST /api/today/rewrite -> two short lines (small model) about my rewrite after the C1 version
-//   POST /api/today/coach  -> one step of "Fix it together" (coach.js, small model; COACH_MODE_ON skills)
+//   POST /api/today/coach  -> one step of "Fix it together" (coach.js, small model; COACH_MODE_ON skills;
+//                             an idea point is judged by the full check of my whole text)
 // GET /api/today also sends "words": my saved phrases and up to 2 "try to use" phrases.
 // and "grammarFix": the one recurring mistake to offer a short grammar fix for, or null
 // (grammar-fix.js; the page shows it once today's task is finished), and "focus": my main
@@ -26,7 +27,8 @@ const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, isIdeaItem, ACCURACY_ID } = require("./ladder");
 const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, coachModeFor, MAX_TRIES_PER_TASK, COACH_SAYS_I, FRAME_BEFORE_ANSWER, SHOW_POINT_COUNT } = require("./today");
-const { coachView, runCoach, hasCoachTurn, NO_START } = require("./coach");
+const { coachView, runCoach, hasCoachTurn, sameFullCheck, NO_START } = require("./coach");
+const { thinkNotesOf } = require("./task-check");
 const { copyCheck } = require("./coach-copy");
 const { builtInWords } = require("./topic-words");
 const { saveAttempt, updateAttemptResult, getAttempts, saveReveal, savePractice } = require("./task-store");
@@ -209,10 +211,15 @@ async function check(body, curriculum, ai, content) {
   const userId = currentUserId();
 
   // The AI judges (the fast check); checkTask() refuses empty or too long text without calling it.
+  // When "Fix it together" already ran the full check on this very text, that answer is this try's
+  // check (no second call), so "Check my sentences" can never say something else than the coach.
   const kind = taskKind(curriculum, attempts, skill.id, taskId, body.practice);
   const tryNumber = attempts.filter((a) => a.taskId === taskId).length + 1;
+  const notes = skill.think ? body.notes : undefined;
   const started = Date.now();
-  const checked = await ai.checkTask({ curriculum, skill, topic, text: body.text, notes: skill.think ? body.notes : undefined, userId });
+  const coached = coachChecked(attempts, taskId, body.text, notes);
+  if (coached) logUsage(userId, "action", "coach_check_reused", { skillId: skill.id, taskId });
+  const checked = coached || (await ai.checkTask({ curriculum, skill, topic, text: body.text, notes, userId }));
   const ms = Date.now() - started;
   const attemptId = saveAttempt(userId, { taskId, skillId: skill.id, topic, text: body.text, passed: checked.passed, result: checked.result });
   logUsage(userId, "check", "task", {
@@ -238,6 +245,16 @@ async function check(body, curriculum, ai, content) {
 
   // What the pass means comes from the ladder, after saving this try.
   return checkAnswer(curriculum, skill, taskId, body.text, checked.result, checked.passed);
+}
+
+// The full check "Fix it together" ran on this very text and notes in the task's newest try
+// (coach.js, store.checked), as the answer of checkTask() ({ result, passed }), or null.
+function coachChecked(attempts, taskId, text, notes) {
+  const tries = attempts.filter((a) => a.taskId === taskId);
+  const last = tries[tries.length - 1];
+  const checked = last && last.result && last.result.coach ? last.result.coach.checked : null;
+  if (!checked || !checked.result || !sameFullCheck(checked, text, thinkNotesOf(notes))) return null;
+  return { result: JSON.parse(JSON.stringify(checked.result)), passed: checked.passed === true };
 }
 
 // ---- Work that goes on after the answer was sent ----
@@ -433,7 +450,7 @@ async function fix(body, curriculum, ai) {
   return saved(now);
 }
 
-// POST /api/today/coach { taskId, key, action, answer?, text?, direction? } -> { ...reply, coach }
+// POST /api/today/coach { taskId, key, action, answer?, text?, notes?, direction? } -> { ...reply, coach }
 // One step of "Fix it together" (coach.js) on the newest try of the task. action = "start" (the
 // opening question of a point that has none), "answer", "dont_know", "direction" (a choice on rung 3),
 // "check_sentence" (text = my whole edited text) or "explain" ("I don't understand"). The dialogue is
@@ -451,9 +468,14 @@ async function coach(body, curriculum, ai) {
   const last = tries[tries.length - 1];
   const skill = findSkill(curriculum, last.skillId);
   if (!coachModeFor(skill.id)) throw new AnalysisError("Fix it together is not on for this skill.", 409);
+  // An idea point is judged by the full check of my whole text, with my Think first notes, exactly
+  // like "Check my sentences" (purpose coach_full_check in ai_calls).
+  const notes = thinkNotesOf(skill.think ? body.notes : undefined);
   const ctx = {
     skill, curriculum, result: last.result || {}, writing: last.text, topic: last.topic, level: getProfile(userId), userId, taskId: body.taskId,
     c1Text: hasC1(last.result) ? last.result.c1_version.text : "",
+    notes,
+    fullCheck: (text) => ai.checkTask({ curriculum, skill, topic: last.topic, text, notes, userId, purpose: "coach_full_check" }),
   };
   const { store, reply } = await runCoach(ai.askModel, ctx, body);
   // A "start" must leave the point with a coach line: never save or answer a start that said nothing

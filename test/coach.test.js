@@ -7,7 +7,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { loadCurriculum } = require("../curriculum");
 const {
-  coachView, coachPoints, canCoach, runCoach, editedSentence, seeTheMove, isHabit, usedFrame, frameTemplate, frameAnchor, frameAction, cutReply, FRAME_KINDS_BY_MOVE, ITEM_PARTS, endingFor, leadLine,
+  coachView, coachPoints, canCoach, runCoach, editedSentence, seeTheMove, isHabit, usedFrame, frameTemplate, frameAnchor, sameFullCheck, cutReply, FRAME_KINDS_BY_MOVE, ITEM_PARTS, endingFor, leadLine,
   FRAMES, DIRECTIONS, RUNG_NAMES, MAX_COACH_CALLS, LAST_RUNG,
 } = require("../coach");
 const { questionProblem } = require("../think-questions");
@@ -56,11 +56,33 @@ function fakeModel(answers) {
   return { askModel, calls };
 }
 
+// The full check's answer with some verdicts changed: changes = { itemId: "met" | "not_yet" | { verdict, evidence, reason, questions } }.
+function checked(changes, base = grandfatherResult()) {
+  const { coach, ...result } = JSON.parse(JSON.stringify(base));
+  for (const v of result.verdicts) {
+    const change = changes[v.id];
+    if (change === undefined) continue;
+    Object.assign(v, typeof change === "string" ? { verdict: change } : change);
+    if (v.verdict === "met") Object.assign(v, { reason: v.reason || "ok", fault: "", questions: [] });
+  }
+  return result;
+}
+const allMet = (result) => checked(Object.fromEntries(result.verdicts.map((v) => [v.id, { verdict: "met", reason: "It does what the item needs." }])), result);
+
 // One coach step at a time: the saved dialogue goes into the result, like the route does.
-function session(result = grandfatherResult(), skill = SKILL, writing = WRITING) {
-  const ctx = { skill, curriculum, result, writing, topic: "technology helping older people", level: { targetLevel: "C1" }, userId: 1, taskId: "t-1", c1Text: "" };
+// checks = the fake full check's answers, in order (the last one repeats); none = every verdict met.
+// fullChecks = the texts the full check was asked about.
+function session(result = grandfatherResult(), skill = SKILL, writing = WRITING, checks = []) {
+  const fullChecks = [];
+  const fullCheck = async (text) => {
+    fullChecks.push(text);
+    const answer = checks.length > 1 ? checks.shift() : checks[0] || allMet(result);
+    return { result: JSON.parse(JSON.stringify(answer)), passed: answer.verdicts.every((v) => v.verdict === "met") };
+  };
+  const ctx = { skill, curriculum, result, writing, topic: "technology helping older people", level: { targetLevel: "C1" }, userId: 1, taskId: "t-1", c1Text: "", notes: [], fullCheck };
   return {
     ctx,
+    fullChecks,
     async step(askModel, body) {
       const { store, reply } = await runCoach(askModel, ctx, body);
       ctx.result.coach = store;
@@ -127,9 +149,7 @@ test("the main habit line: the same habit as the fault, or the general idea habi
 
 // ---- The first real try (21 Oct): the grandfather comment got "because ___" and then a 5-sentence reply ----
 
-const BROKEN = WRITING.replace("This suggests that technology has not only improved his life but also gave him reminiscence.", "Because he feels lonely but also gave him reminiscence.");
 const LAST = "This suggests that technology has not only improved his life but also gave him reminiscence.";
-const LONG_REPLY = "Not yet. The sentence 'Because he feels lonely but also gave him reminiscence.' has a grammar problem: 'but also gave' does not connect to 'feels lonely'. You need to complete the thought: what does the technology do for him because he feels lonely? Change the words after 'also' to show a complete reason or result. Try again.";
 
 // The grandfather result with a separate verb-form point on "gave him" (so the frame may fix 'gave').
 function withVerbPoint() {
@@ -155,27 +175,27 @@ function belongingResult() {
 
 
 
-test("a language point: an unchanged sentence is caught by code; a changed one always goes to the judge", async () => {
-  const s = session();
-  const { askModel, calls } = fakeModel({
-    coach_check: [{ outcome: "yes", leftover: "", feedback: "That works." }],
-    coach_language: [{ outcome: "still_there", feedback: "'in USA' still needs 'the'." }, { outcome: "fixed", feedback: "'the USA' is right now." }],
-  });
+test("a language point that is not the last: an unchanged sentence is caught by code; a changed one goes to the language judge", async () => {
+  const result = grandfatherResult();
+  result.other_issues = [{ pattern: "collocation_error", title: "Word partner", quote: "quality of life", explanation: "A plain reason." }];
+  const s = session(result, SKILL, WRITING, [checked({ comment: "met" }, result)]);
+  const { askModel, calls } = fakeModel({ coach_language: [{ outcome: "still_there", feedback: "'in USA' still needs 'the'." }, { outcome: "fixed", feedback: "'the USA' is right now." }] });
+  // The idea point is judged by the full check (comment met, accuracy still not yet).
   await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
+  assert.deepStrictEqual(s.fullChecks, [FIXED_IDEA]);
   const same = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: FIXED_IDEA });
   assert.strictEqual(same.outcome, "same");
-  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(calls.length, 0);
   // The sentence changed elsewhere and 'in USA' is still there: the judge decides, not code.
   const still = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: FIXED_IDEA.replace("mobile phone", "phone") });
   assert.strictEqual(still.outcome, "error");
   assert.strictEqual(still.feedback, "'in USA' still needs 'the'.");
-  const language = calls[1];
-  assert.ok(language.user.includes("Is this problem still in the new sentence?"));
-  assert.ok(language.user.includes("<old>For instance, my grandfather now can call his son in USA"));
+  assert.ok(calls[0].user.includes("Is this problem still in the new sentence?"));
+  assert.ok(calls[0].user.includes("<old>For instance, my grandfather now can call his son in USA"));
   const done = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: FIXED_IDEA.replace("in USA", "in the USA") });
   assert.strictEqual(done.outcome, "correct");
-  assert.strictEqual(s.view().current, -1);
-  await assert.rejects(s.step(askModel, { key: "c-accuracy", action: "explain" }), /Every point is done/);
+  assert.strictEqual(s.view().points[s.view().current].key, "o-0");
+  assert.strictEqual(s.fullChecks.length, 1, "no full check while a point is still open");
 });
 
 // ---- The third real try (21 Oct): a stale verb-form point blocked the dialogue ----
@@ -191,21 +211,22 @@ function withStaleVerbPoint() {
 }
 
 test("real case 6: a point whose sentence I rewrote is checked again on the way; fixed ones tick, and the dialogue never dead-ends", async () => {
-  const s = session(withStaleVerbPoint());
-  const { askModel, calls } = fakeModel({
-    coach_check: [{ outcome: "yes", leftover: "", feedback: "'a sense of belonging' names the change." }],
-    coach_language: [{ outcome: "fixed", feedback: "'helped … gave' now match." }],
-  });
+  const result = withStaleVerbPoint();
+  const s = session(result, SKILL, WRITING, [checked({ comment: "met" }, result), checked({ comment: "met", accuracy: "met" }, result)]);
+  const { askModel, calls } = fakeModel({ coach_language: [{ outcome: "fixed", feedback: "'helped … gave' now match." }] });
   const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: LONELY });
   assert.strictEqual(reply.outcome, "correct");
   assert.deepStrictEqual(reply.alsoFixed, [{ key: "o-0", name: "Verb form after 'has'", feedback: "Fixed on the way: 'helped … gave' now match." }]);
-  // The 'in USA' sentence did not change, so that point was not checked again (no extra call).
-  assert.strictEqual(calls.length, 2);
+  // Accuracy came from the same full check (still not yet): only the other issue needed the language judge.
+  assert.strictEqual(calls.length, 1);
   const view = s.view();
   assert.strictEqual(view.points.find((p) => p.key === "o-0").state.stage, "done");
   assert.strictEqual(view.points[view.current].key, "c-accuracy");
-  // The last open point fixed: every point is done, so the full check opens.
-  await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: LONELY.replace("in USA", "in the USA") });
+  // The last open point is judged by the full check (it decides the pass): every point is done.
+  const last = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: LONELY.replace("in USA", "in the USA") });
+  assert.strictEqual(last.outcome, "correct");
+  assert.strictEqual(calls.length, 1, "no language judge for the last checklist point");
+  assert.deepStrictEqual(s.fullChecks, [LONELY, LONELY.replace("in USA", "in the USA")]);
   assert.strictEqual(s.view().current, -1);
 });
 
@@ -220,6 +241,9 @@ test("real case 6b: the stale point itself, with 'also gave' still there but rig
   assert.strictEqual(calls.length, 1);
   assert.ok(calls[0].user.includes("<new>This suggests that technology helped him out of his loneliness but also gave him a sense of belonging.</new>"));
   assert.strictEqual(s.view().current, -1);
+  // The chat ended: the full check of that text was run once, ready for "Check my sentences".
+  assert.deepStrictEqual(s.fullChecks, [LONELY]);
+  assert.strictEqual(s.ctx.result.coach.checked.text, LONELY);
 });
 
 // ---- The live log (21 Oct, 14:28): "I don't know" failed 3 times on 13-15-word questions ----
@@ -330,7 +354,7 @@ test("a frame used right becomes a word bank template; one that was already ther
   assert.deepStrictEqual(usedFrame("feeling", "but also gave him reminiscence.", "but also given him a sense of closeness."), { phrase: "a sense of ...", meaning: "Names a feeling exactly." });
   assert.strictEqual(usedFrame("feeling", "a sense of pride.", "a real sense of joy."), null);
   const s = session();
-  const { askModel } = fakeModel({ coach_check: [{ outcome: "yes", leftover: "", feedback: "That works." }] });
+  const { askModel } = fakeModel({});
   await s.step(askModel, { key: "c-comment", action: "start" });
   const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
   assert.deepStrictEqual(reply.frame, { phrase: "a sense of ...", meaning: "Names a feeling exactly." });
@@ -500,63 +524,29 @@ test("two wrong answers in a row go one rung down, in one coach bubble", async (
   assert.strictEqual(chat(s).at(-1), "coach: Not yet: that says ‘he got a phone’ again. What were the years without calls like for him?");
 });
 
-test("a sentence that is not right yet: one coach line and the end of my NEW sentence; no question unless I ask", async () => {
-  const s = session();
-  const { askModel } = fakeModel({ coach_check: [{ outcome: "not_yet", leftover: "", present: "", feedback: "Not yet. 'feel ok' does not say what changed. Try again." }] });
+test("a sentence that is not right yet: the full check's own reason and its question, about my new words", async () => {
+  const feelOk = WRITING.replace("gave him reminiscence", "made him feel ok");
+  const s = session(grandfatherResult(), SKILL, WRITING, [
+    checked({ comment: { verdict: "not_yet", evidence: "made him feel ok", reason: "'feel ok' does not say what changed for him.", questions: ["What can he do now that he could not before?"] } }),
+  ]);
+  const { askModel } = fakeModel({});
   await s.step(askModel, { key: "c-comment", action: "start" });
-  await s.step(askModel, { key: "c-comment", action: "check_sentence", text: WRITING.replace("gave him reminiscence", "made him feel ok") });
+  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: feelOk });
+  assert.strictEqual(reply.outcome, "error");
   assert.deepStrictEqual(chat(s).slice(1), [
     "you: This suggests that technology has not only improved his life but also made him feel ok.",
-    "coach: Not yet: 'feel ok' does not say what changed. […but also made him feel ok, which gives a sense of ___]",
+    "coach: Not yet: 'feel ok' does not say what changed for him. What can he do now that he could not before?",
   ]);
-  assert.strictEqual(s.state().rung, 0);
-  assert.strictEqual(s.state().question, "");
-});
-
-test("the live judge: the broken sentence gets one plain line, never the long paragraph", async () => {
-  const s = session(withVerbPoint());
-  const { askModel, calls } = fakeModel({
-    coach_parts: [{ ...DEFAULT_PARTS, lead: "given him" }],
-    coach_check: [{ outcome: "not_yet", leftover: "", present: "", feedback: LONG_REPLY }],
-    coach_language: [{ outcome: "still_there", feedback: "'gave him' must be 'given him' after 'has'." }],
-  });
-  await s.step(askModel, { key: "c-comment", action: "start" });
-  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: BROKEN });
-  assert.strictEqual(reply.outcome, "error");
-  assert.strictEqual(calls.filter((c) => c.purpose === "coach_check" && c.schema.properties.outcome.enum.includes("yes")).length, 2);
-  const line = chat(s).at(-1).replace(/ \[.*\]$/, "");
-  assert.ok(!/grammar problem|connect|complete the thought/i.test(line), line);
-  assert.ok(line.split(/\s+/).length <= 22, line);
-  assert.strictEqual(line, "coach: Not yet: ‘gave him reminiscence’ is still there, so the sentence does not say your idea yet.");
-});
-
-test("the live almost: the judge's present words tick the part; a leftover that IS the working part is never named; never 'delete' what works", async () => {
-  const s = session(liveNotYet(), SKILL, LIVE.replace("gave him a sense of belonging", "gave him reminiscence"));
-  const { askModel, calls } = fakeModel({
-    coach_answer: [{ answered: "yes", says: "", question: "" }],
-    coach_check: [{ outcome: "almost", leftover: "gave him a sense of belonging", present: "a sense of belonging", feedback: "Almost. You repeated 'helped him out of his loneliness but also gave him a sense of belonging'—delete these words and keep only the reason why." }],
-  });
-  await s.step(askModel, { key: "c-comment", action: "dont_know" });
-  await s.step(askModel, { key: "c-comment", action: "answer", answer: "He feels close to his son again." });
-  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: LIVE });
-  const judge = calls.find((c) => c.purpose === "coach_check");
-  assert.ok(judge.user.includes('The thought the learner said they would add: "He feels close to his son again."'));
-  assert.deepStrictEqual(judge.schema.properties.outcome.enum, ["yes", "almost", "not_yet"]);
-  assert.strictEqual(reply.outcome, "almost");
-  assert.strictEqual(reply.leftover, "", "the leftover was the working part");
-  assert.deepStrictEqual(s.state().parts.map((p) => [p.ok, p.has]), [[true, "a sense of belonging"], [false, ""]]);
-  assert.strictEqual(chat(s).at(-1), "coach: Almost: your sentence says what changed (‘a sense of belonging’) but not the why. […gave him a sense of belonging, because ___]");
-  assert.ok(!/delete/i.test(chat(s).at(-1)));
-});
-
-test("an almost with a real leftover names only it, and the mark moves to it", async () => {
-  const s = session(liveNotYet(), SKILL, LIVE.replace("gave him a sense of belonging", "gave him reminiscence"));
-  const { askModel } = fakeModel({ coach_check: [{ outcome: "almost", leftover: "helped him out of his loneliness", present: "a sense of belonging", feedback: "Almost." }] });
-  await s.step(askModel, { key: "c-comment", action: "start" });
-  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: LIVE });
-  assert.strictEqual(reply.leftover, "helped him out of his loneliness");
-  assert.strictEqual(s.state().leftover, "helped him out of his loneliness");
-  assert.match(chat(s).at(-1), /^coach: Almost: only ‘helped him out of his loneliness’ is left from before\. Replace it with the why\./);
+  const state = s.state();
+  assert.strictEqual(state.stage, "ask");
+  assert.strictEqual(state.question, "What can he do now that he could not before?");
+  assert.strictEqual(state.feedback, "'feel ok' does not say what changed for him.");
+  // The point is now about the full check's words: the mark moves to them, and my text is its text.
+  assert.strictEqual(s.view().points[0].quote, "made him feel ok");
+  assert.strictEqual(state.redo.text, feelOk);
+  // The same text again: code says nothing changed (no second full check).
+  assert.strictEqual((await s.step(askModel, { key: "c-comment", action: "check_sentence", text: feelOk })).outcome, "same");
+  assert.strictEqual(s.fullChecks.length, 1);
 });
 
 test("cutReply keeps whole sentences: at most 2, at most 35 words, without a leading 'Not yet.'", () => {
@@ -584,31 +574,23 @@ test("see the move uses the skill's own thinking notes for the item's move", () 
 
 
 
-test("check this sentence: unchanged is caught by code; right moves on to the next point", async () => {
-  const s = session();
-  const { askModel, calls } = fakeModel({ coach_check: [{ outcome: "yes", leftover: "", feedback: "'a sense of closeness' names the exact change." }] });
+test("check this sentence on an idea point: unchanged is caught by code; the full check of my whole text says right, and the next point comes", async () => {
+  const s = session(grandfatherResult(), SKILL, WRITING, [checked({ comment: { verdict: "met", reason: "'a sense of closeness' names the exact change." } })]);
+  const { askModel, calls } = fakeModel({});
   const same = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: WRITING });
   assert.strictEqual(same.outcome, "same");
-  assert.strictEqual(calls.length, 0);
+  assert.strictEqual(s.fullChecks.length, 0);
 
   const right = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
   assert.strictEqual(right.outcome, "correct");
+  assert.strictEqual(right.feedback, "'a sense of closeness' names the exact change.");
   assert.match(right.from, /gave him reminiscence\.$/);
   assert.match(right.to, /a sense of closeness to his son\.$/);
-  assert.strictEqual(calls[0].purpose, "coach_check");
-  assert.ok(calls[0].user.includes("<new>This suggests that technology"));
+  assert.deepStrictEqual(s.fullChecks, [FIXED_IDEA]);
+  assert.strictEqual(calls.length, 0, "no second judge: the full check decides");
   const view = s.view();
   assert.strictEqual(view.current, 1);
   assert.strictEqual(view.text, FIXED_IDEA);
-});
-
-test("a wrong sentence stays on the point with the judge's line", async () => {
-  const s = session();
-  const { askModel } = fakeModel({ coach_check: [{ outcome: "not_yet", leftover: "", feedback: "'closeness' is good, but say to whom." }] });
-  const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
-  assert.strictEqual(reply.outcome, "error");
-  assert.strictEqual(s.state().stage, "ask");
-  assert.strictEqual(s.state().feedback, "'closeness' is good, but say to whom.");
 });
 
 test("a small thing is checked by code alone", async () => {
@@ -622,6 +604,8 @@ test("a small thing is checked by code alone", async () => {
   const ok = await s.step(askModel, { key: "s-final_punctuation", action: "check_sentence", text: WRITING });
   assert.strictEqual(ok.outcome, "correct");
   assert.strictEqual(calls.length, 0);
+  // The last point done: the full check of the text, once, ready for "Check my sentences".
+  assert.deepStrictEqual(s.fullChecks, [WRITING]);
 });
 
 test("\"I don't understand\" asks the coach to explain the point another way, and keeps the answers", async () => {
@@ -713,7 +697,6 @@ test("start never answers with nothing: a point with parts but no coach line is 
 // added a second "for instance ___", called new words "left from before" and built a broken frame ----
 
 const TREES = "Planting trees in the city enhances the urban environment. As result, the city will have a better air quality, leading to less respiratory ilnesses.";
-const TREES_LAST = "As result, the city will have a better air quality, leading to less respiratory ilnesses.";
 
 // The fast check's answer for the trees text on the example skill (try 118).
 function treesExampleResult() {
@@ -775,62 +758,40 @@ test("trees: the example direction tells the model what it means, so 'what exact
   assert.ok(direction.user.includes("The direction the learner chose: what they do or see (it means: What exactly does that person do or see?)"));
 });
 
-test("trees: the new example sentence is what the judge reads (the same model as the full check, with my whole text)", async () => {
-  const s = session(treesExampleResult(), SKILL, TREES);
-  const { askModel, calls } = fakeModel({ coach_check: [{ outcome: "yes", leftover: "", present: "", feedback: "'a nurse who cycles past the new trees' is one person a reader can picture." }] });
+test("trees: a new example sentence is judged by the full check of my whole text", async () => {
+  const s = session(treesExampleResult(), SKILL, TREES, [checked({ "specific-example": { verdict: "met", reason: "'a nurse who cycles past the new trees' is one person." } }, treesExampleResult())]);
+  const { askModel } = fakeModel({ coach_parts: [TREES_PARTS] });
   await s.step(askModel, { key: "c-specific-example", action: "start" });
   // Nothing added yet: code says where the sentence goes, no call.
   const same = await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: TREES });
   assert.strictEqual(same.outcome, "same");
   assert.strictEqual(same.feedback, "Add your new sentence right after ‘…to less respiratory ilnesses’, then check.");
-  const added = TREES + " For example, a nurse who cycles past the new trees every morning no longer needs her inhaler.";
-  const right = await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: added });
-  const judge = calls.find((c) => c.purpose === "coach_check");
-  assert.strictEqual(judge.model, "claude-sonnet-5-5");
-  assert.ok(judge.user.includes("<before>" + TREES_LAST + "</before>"));
-  assert.ok(judge.user.includes("<original></original>\n<new>For example, a nurse who cycles past the new trees every morning no longer needs her inhaler.</new>"));
-  assert.ok(judge.user.includes("<text>" + added + "</text>"));
+  assert.strictEqual(s.fullChecks.length, 0);
+  const sentence = "For example, a nurse who cycles past the new trees every morning no longer needs her inhaler.";
+  const right = await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: TREES + " " + sentence });
+  assert.deepStrictEqual(s.fullChecks, [TREES + " " + sentence]);
   assert.strictEqual(right.outcome, "correct");
   assert.strictEqual(right.from, "", "an added sentence is all new");
+  assert.strictEqual(right.to, sentence);
+  assert.strictEqual(chat(s, "c-specific-example").at(-2), "you: " + sentence);
 });
 
-test("trees: an example put into the old sentence is judged there; a 'not yet' never starts with praise and never asks for 'for instance' twice", async () => {
-  const s = session(treesExampleResult(), SKILL, TREES);
-  const { askModel } = fakeModel({
-    coach_check: [{ outcome: "not_yet", leftover: "", present: "", feedback: "You added people and a detail about trees, which is good. Say who one of these people is and what they do." }],
-    coach_language: [{ outcome: "still_there", feedback: "'As result' still needs a small word." }],
-  });
+test("trees: an example put into the old sentence that is still a group: the full check's reason, no second 'for instance', and the mark on its words", async () => {
+  const group = "for instance citizens who live in places with trees";
+  const s = session(treesExampleResult(), SKILL, TREES, [
+    checked({ "specific-example": { verdict: "not_yet", evidence: group, reason: "'citizens who live in places with trees' is a group, not one person a reader can picture.", questions: ["Which city or street?", "Who is one person living there?"] } }, treesExampleResult()),
+  ]);
+  const { askModel } = fakeModel({ coach_parts: [TREES_PARTS], coach_language: [{ outcome: "still_there", feedback: "'As result' still needs a small word." }] });
   await s.step(askModel, { key: "c-specific-example", action: "start" });
-  const tail = TREES.replace("ilnesses.", "illnesses, for instance citizens who live in places with trees, report better breathing.");
+  const tail = TREES.replace("ilnesses.", "illnesses, " + group + ", report better breathing.");
   const reply = await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: tail });
   assert.strictEqual(reply.outcome, "error");
-  const last = s.view().points.find((p) => p.key === "c-specific-example").turns.at(-1);
-  assert.strictEqual(last.text, "Not yet: say who one of these people is and what they do.");
-  assert.strictEqual(last.ending, null, "my sentence already has 'for instance': no second one");
-});
-
-test("trees: words I just added to answer the coach are never 'left from before' (the 'almost' becomes a plain not yet)", async () => {
-  const s = session(treesExampleResult(), SKILL, TREES);
-  const { askModel } = fakeModel({
-    coach_check: [{ outcome: "almost", leftover: "like cold and allergy", present: "", feedback: "Almost. Remove 'like cold and allergy'—you already named the illnesses." }],
-    coach_language: [{ outcome: "still_there", feedback: "'As result' still needs a small word." }],
-  });
-  await s.step(askModel, { key: "c-specific-example", action: "start" });
-  const edited = TREES.replace("ilnesses.", "illnesses like cold and allergy, for instance citizens who live in places with trees, report better breathing.");
-  const reply = await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: edited });
-  assert.strictEqual(reply.outcome, "error");
-  assert.strictEqual(reply.leftover, "");
-  const last = chat(s, "c-specific-example").at(-1);
-  assert.strictEqual(last, "coach: Not yet: your sentence does not say who exactly it happens to yet.");
-  assert.ok(!/left from before|remove/i.test(last));
-});
-
-test("trees: the judge is told the coach's last question, so its answer is never a leftover", async () => {
-  const s = session(treesExampleResult(), SKILL, TREES);
-  const { askModel, calls } = fakeModel({ coach_parts: [{ ...TREES_PARTS, question: "Who lives on a street with new trees?" }], coach_check: [{ outcome: "not_yet", leftover: "", present: "", feedback: "Say what she does." }] });
-  await s.step(askModel, { key: "c-specific-example", action: "dont_know" });
-  await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: TREES + " For example, my neighbour." });
-  assert.ok(calls.find((c) => c.purpose === "coach_check").user.includes("The coach's last question to the learner: \"Who lives on a street with new trees?\" (words that answer it are new words, never a leftover)"));
+  const point = s.view().points.find((p) => p.key === "c-specific-example");
+  const last = point.turns.at(-1);
+  // The fact question ("Which city or street?") of the check is skipped.
+  assert.strictEqual(last.text, "Not yet: 'citizens who live in places with trees' is a group, not one person a reader can picture. Who is one person living there?");
+  assert.strictEqual(last.ending, undefined, "no frame tail after a full check's not yet");
+  assert.strictEqual(point.quote, group);
 });
 
 test("trees, cause chain: the opening quotes my words in plain English, and no frame takes the place of my verb", async () => {
@@ -946,4 +907,127 @@ test("a chat saved under the old rules is not replayed: the live trees chat of 2
   const done = JSON.parse(JSON.stringify(result));
   done.coach.points["c-logical"].stage = "done";
   assert.strictEqual(session(done, CHAIN, TREES).state("c-logical").stage, "done");
+});
+
+// ---- One judge (22 Oct, try 117 → 119): the coach said "That works", then the full check said not yet ----
+
+// The full check of the live trees try 117 (cause chain), from the live database.
+function trees117() {
+  return {
+    verdicts: [
+      { id: "chain", verdict: "met", evidence: "better air quality, leading to less respiratory ilnesses", reason: "'leading to' adds a new result after 'better air quality'.", fault: "", questions: [] },
+      { id: "varied", verdict: "met", evidence: "leading to", reason: "'leading to' adds a different link from 'As result'.", fault: "", questions: [] },
+      {
+        id: "logical", verdict: "not_yet", evidence: "enhances the urban environment", reason: "'enhances the urban environment' does not say what trees change, so the step to 'better air quality' is skipped.", fault: "jump",
+        questions: ["What do the trees do to the air?", "How does that air affect people's bodies?"],
+      },
+      { id: "accuracy", verdict: "not_yet", evidence: "As result", reason: "'As result' is missing an article before 'result'.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [],
+    small_things: [],
+    summary: "Not yet.",
+  };
+}
+const FRESHER = TREES.replace("environment.", "environment, so now the air is fresher.");
+
+test("live trees try: '…, so now the air is fresher' is never 'That works' while the full check still finds the step missing", async () => {
+  // The answer the full check gave on try 119, for this very text.
+  const s = session(trees117(), CHAIN, TREES, [
+    checked({
+      logical: {
+        verdict: "not_yet", evidence: "enhances the urban environment, so now the air is fresher",
+        reason: "'enhances the urban environment' does not say what trees do, so a reader cannot see why 'the air is fresher'.",
+        questions: ["What is in the city air before the trees?", "What do the trees do to it?", "Why does that make the air fresher?"],
+      },
+    }, trees117()),
+  ]);
+  const { askModel } = fakeModel({ coach_parts: [{ parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What exactly do trees change in the city?", frame: "result", replace: "", lead: "" }] });
+  await s.step(askModel, { key: "c-logical", action: "start" });
+  const reply = await s.step(askModel, { key: "c-logical", action: "check_sentence", text: FRESHER });
+  assert.strictEqual(reply.outcome, "error");
+  assert.deepStrictEqual(s.fullChecks, [FRESHER]);
+  const lines = chat(s, "c-logical");
+  assert.ok(!lines.some((l) => /That works/.test(l)), lines.join("\n"));
+  assert.strictEqual(lines.at(-1), "coach: Not yet: 'enhances the urban environment' does not say what trees do, so a reader cannot see why 'the air is fresher'. What is in the city air before the trees?");
+  const point = s.view().points[0];
+  assert.strictEqual(point.state.stage, "ask");
+  assert.strictEqual(point.quote, "enhances the urban environment, so now the air is fresher");
+  // "I don't know" goes on down the ladder from there (a smaller question about the new words).
+  const hint = fakeModel({ coach_ask_yourself: [{ hint: "What do leaves take out of the air?" }] });
+  await s.step(hint.askModel, { key: "c-logical", action: "dont_know" });
+  assert.strictEqual(chat(s, "c-logical").at(-1), "coach: What do leaves take out of the air?");
+  assert.ok(hint.calls[0].user.includes("so now the air is fresher"), "the hint reads my text as it is now");
+});
+
+test("the end of the chat: a point the full check no longer marks met goes back to work ('Not yet after all'), never a silent 'done'", async () => {
+  const s = session(grandfatherResult(), SKILL, WRITING, [
+    checked({ comment: "met" }),
+    // The last point's full check: accuracy right now, but the comment is not met in the whole text.
+    checked({ accuracy: "met", comment: { verdict: "not_yet", evidence: "a sense of closeness to his son", reason: "'a sense of closeness' says what changed, but not why the calls matter.", questions: ["Why do the calls matter to him?"] } }),
+  ]);
+  const { askModel, calls } = fakeModel({});
+  await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
+  const final = FIXED_IDEA.replace("in USA", "in the USA");
+  const reply = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: final });
+  assert.strictEqual(reply.outcome, "correct");
+  assert.deepStrictEqual(reply.followed, ["c-comment"]);
+  assert.deepStrictEqual(s.fullChecks, [FIXED_IDEA, final], "the last point and the end share one full check");
+  assert.strictEqual(calls.length, 0);
+  const view = s.view();
+  assert.strictEqual(view.points[view.current].key, "c-comment");
+  assert.strictEqual(chat(s).at(-1), "coach: Not yet after all: 'a sense of closeness' says what changed, but not why the calls matter. Why do the calls matter to him?");
+  assert.strictEqual(view.points[0].state.stage, "ask");
+  // The full check of the final text is kept for "Check my sentences".
+  assert.strictEqual(s.ctx.result.coach.checked.text, final);
+  assert.strictEqual(s.ctx.result.coach.checked.passed, false);
+});
+
+test("the full check is the same only for the same text (spaces aside) and the same Think first notes", () => {
+  const saved = { text: "One. Two.", notes: ["a"], result: {}, passed: true };
+  assert.strictEqual(sameFullCheck(saved, "One.  Two.\n", ["a"]), true);
+  assert.strictEqual(sameFullCheck(saved, "One. Two!", ["a"]), false);
+  assert.strictEqual(sameFullCheck(saved, "One. Two.", ["b"]), false);
+  assert.strictEqual(sameFullCheck(null, "One. Two.", []), false);
+});
+
+// The live try 120 (22 Oct): 'because trees suck pollution' fixed the jump, but now 'better air quality'
+// repeats 'the air is fresher', so the chain item (right on try 2) broke. The coach must say so.
+const SUCKS = FRESHER.replace("fresher.", "fresher because trees suck pollution.");
+
+test("live trees try 3: my fix breaks a point that was right, so the coach adds it ('One more point') instead of saying all is done", async () => {
+  const result = checked({ logical: { verdict: "not_yet", evidence: "enhances the urban environment, so now the air is fresher", reason: "'enhances the urban environment' does not say what trees do.", questions: ["What do the trees do to the air?"] }, accuracy: "met" }, trees117());
+  const s = session(result, CHAIN, FRESHER, [
+    checked({
+      logical: { verdict: "met", evidence: "trees suck pollution", reason: "Trees taking in pollution explains why the air is fresher." },
+      chain: { verdict: "not_yet", evidence: "the city will have better air quality", reason: "'better air quality' says the same as 'the air is fresher', so it is not a new result.", fault: "repeat", questions: ["What changes for people who breathe this fresher air?"] },
+      accuracy: "met",
+    }, trees117()),
+  ]);
+  const { askModel } = fakeModel({});
+  await s.step(askModel, { key: "c-logical", action: "start" });
+  const reply = await s.step(askModel, { key: "c-logical", action: "check_sentence", text: SUCKS });
+  assert.strictEqual(reply.outcome, "correct");
+  assert.deepStrictEqual(reply.followed, ["c-chain"]);
+  const view = s.view();
+  assert.strictEqual(view.points.length, 2);
+  assert.strictEqual(view.points[view.current].key, "c-chain");
+  assert.strictEqual(view.passed, null, "not all done, so no verdict for the whole text yet");
+  const chain = view.points[1];
+  assert.strictEqual(chain.quote, "the city will have better air quality");
+  assert.deepStrictEqual(chain.turns.map((t) => t.text), ["One more point: 'better air quality' says the same as 'the air is fresher', so it is not a new result. What changes for people who breathe this fresher air?"]);
+  assert.strictEqual(chain.state.stage, "ask");
+  // The added point is saved with the dialogue, so a reload shows it too.
+  assert.strictEqual(s.ctx.result.coach.extra[0].key, "c-chain");
+});
+
+test("every point done and the full check passes: the view says so, so the last bubble can say the full check agrees", async () => {
+  const result = withStaleVerbPoint();
+  result.verdicts[2].verdict = "met";
+  result.verdicts[3].verdict = "met";
+  const s = session(result);
+  const { askModel } = fakeModel({ coach_language: [{ outcome: "fixed", feedback: "'helped … gave' now match." }] });
+  await s.step(askModel, { key: "o-0", action: "check_sentence", text: LONELY });
+  assert.strictEqual(s.view().current, -1);
+  assert.strictEqual(s.view().passed, true);
 });

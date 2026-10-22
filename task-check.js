@@ -141,6 +141,11 @@ async function ask(createMessage, request, { userId, purpose, skillId }) {
   return { answer, rawText, cost, cacheRead, ms, outputTokens: usage.output_tokens, logCall, slip };
 }
 
+// Think first notes (pilot skills) as the check reads them: a short list of short strings, or [].
+function thinkNotesOf(notes) {
+  return Array.isArray(notes) ? notes.filter((n) => typeof n === "string" && n.trim() !== "").map((n) => n.trim().slice(0, 200)).slice(0, 6) : [];
+}
+
 // Checks one try (the fast check). input = { curriculum, skill, topic, text, notes?, userId?, purpose?, level? }.
 // notes = my Think first notes (pilot skills). level = my target level; when not given, it comes
 // from my profile (reader-level.js).
@@ -152,8 +157,7 @@ async function ask(createMessage, request, { userId, purpose, skillId }) {
 // - wordNote: a quiet note when the length is outside the stage's limits, otherwise null
 async function checkTask(input, createMessage = callTheApi) {
   const { curriculum, skill, topic, text, userId = currentUserId(), purpose = "task_check" } = input;
-  // Think first notes (pilot skills): a short list of short strings, or nothing.
-  const thinkNotes = Array.isArray(input.notes) ? input.notes.filter((n) => typeof n === "string" && n.trim() !== "").map((n) => n.trim().slice(0, 200)).slice(0, 6) : [];
+  const thinkNotes = thinkNotesOf(input.notes);
   const level = input.level || getProfile(userId);
 
   // Never call the AI for empty text (cost guard).
@@ -228,4 +232,4 @@ async function checkTaskRecords(input, createMessage = callTheApi) {
   return { records: { mistakes: records.mistakes, correct_uses: records.correct_uses, phrase_uses: records.phrase_uses }, costUsd: cost };
 }
 
-module.exports = { checkTask, writeTaskC1, checkTaskRecords, buildRequest, buildC1Request, buildRecordsRequest, MAX_TASK_WORDS };
+module.exports = { checkTask, writeTaskC1, checkTaskRecords, buildRequest, buildC1Request, buildRecordsRequest, thinkNotesOf, MAX_TASK_WORDS };
