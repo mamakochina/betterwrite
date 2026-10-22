@@ -2,7 +2,7 @@
 // moments of design/coach-mode-sketch.html (the question, the frame, the fixed sentence), the
 // "I don't know" ladder, "I don't understand", and the full check once every point is done.
 // The page and the checks are faked in the browser; the coach steps run the REAL coach.js (runCoach,
-// coachView) with a fake small model, so the AI is never called. Pictures go to e2e-output/ (no
+// coachView) with a fake small model and a fake full check, so the AI is never called. Pictures go to e2e-output/ (no
 // screenshot comparison).
 process.env.BETTERWRITE_DB = ":memory:"; // coach.js logs through the database: never the real one here
 
@@ -85,6 +85,17 @@ const fakeModel = async (request) =>
     ? { outcome: "fixed", feedback: "'the USA' is right now." }
     : FAKE[request.purpose](request);
 
+// The fake full check (an idea point is judged by it): "a sense of closeness" meets the comment,
+// "a sense of belonging" does not say why yet, and "in the USA" meets accuracy.
+const fakeFullCheck = async (text) => {
+  const result = notYetResult();
+  const [, , comment, accuracy] = result.verdicts;
+  if (text.includes("a sense of closeness")) Object.assign(comment, { verdict: "met", evidence: "a sense of closeness", reason: "'a sense of closeness' names the change.", fault: "", questions: [] });
+  if (text.includes("a sense of belonging")) Object.assign(comment, { evidence: "a sense of belonging", reason: "'a sense of belonging' says what changed, but not why the calls matter.", questions: ["Why do the calls matter to him?"] });
+  if (text.includes("in the USA")) Object.assign(accuracy, { verdict: "met", evidence: "in the USA", reason: "Every article is right." });
+  return { result, passed: result.verdicts.every((v) => v.verdict === "met") };
+};
+
 // The Today page with a faked check (not yet, then a pass) and the real coach steps on the server side.
 // stale: the check also found a verb-form point on "also gave" (the third real try, 21 Oct).
 async function setUpCoach(page, { stale = false, offTopic = false } = {}) {
@@ -110,7 +121,7 @@ async function setUpCoach(page, { stale = false, offTopic = false } = {}) {
   });
   await page.route("**/api/today/coach", async (route) => {
     const body = JSON.parse(route.request().postData());
-    const ctx = { skill: SKILL, curriculum: CURRICULUM, result: task.result, writing: TEXT, topic: TOPIC, level: { targetLevel: "C1" }, userId: 1, taskId: "task-1", c1Text: "" };
+    const ctx = { skill: SKILL, curriculum: CURRICULUM, result: task.result, writing: TEXT, topic: TOPIC, level: { targetLevel: "C1" }, userId: 1, taskId: "task-1", c1Text: "", notes: [], fullCheck: fakeFullCheck };
     try {
       const { store, reply } = await runCoach(fakeModel, ctx, body);
       task.result.coach = store;
@@ -232,11 +243,11 @@ test("moment B: I don't know brings ONE question in a new bubble; a good answer 
   await picture(page, testInfo, "coach-b-yes");
 });
 
-test("moment C: the fixed sentence is checked alone, the next point's bubble follows, and once all are done the full check runs", async ({ page }, testInfo) => {
+test("moment C: the fixed text is judged by the full check, the next point's bubble follows, and once all are done the coach says the full check agrees", async ({ page }, testInfo) => {
   await setUpCoach(page);
   await checkFirstTry(page);
   await page.getByRole("button", { name: "Check this sentence" }).click();
-  await expect(page.locator(".coach-status")).toContainText("This sentence has not changed yet.");
+  await expect(page.locator(".coach-status")).toContainText("Nothing in your text has changed yet.");
   await editText(page, FIXED_1);
   await page.getByRole("button", { name: "Check this sentence" }).click();
   await expect(page.locator(".coach .delta s").first()).toHaveText("gave");
@@ -252,7 +263,7 @@ test("moment C: the fixed sentence is checked alone, the next point's bubble fol
   await picture(page, testInfo, "coach-c-fixed");
   await editText(page, FIXED_2);
   await page.getByRole("button", { name: "Check this sentence" }).click();
-  await expect(page.locator(".coach")).toContainText("All 2 points are done.");
+  await expect(page.locator(".coach")).toContainText("All 2 points are done, and the full check agrees: your sentences meet C1 now.");
   await expect(page.locator("#check")).toBeEnabled();
   await expect(page.locator("#coach-note")).toBeHidden();
   await page.locator("#check").click();
@@ -299,20 +310,19 @@ test("a wrong answer gets one fixed line with one slot and the next question; I 
   await expect(newest(page)).toContainText("Think of a friend who moved away");
 });
 
-test("almost: the present part is kept; the coach names only the leftover, and the mark moves to it", async ({ page }, testInfo) => {
+test("not yet from the full check: its own reason and question, and the mark moves to its words", async ({ page }, testInfo) => {
   await setUpCoach(page);
   await checkFirstTry(page);
   await expect(newest(page)).toBeVisible();
   await editText(page, BELONGING);
   await page.getByRole("button", { name: "Check this sentence" }).click();
-  await expect(newest(page).locator(".say")).toHaveText("Almost: only ‘improved his life’ is left from before. Replace it with the why.");
-  await expect(newest(page).locator(".ending .added")).toHaveText(", because ");
-  await expect(newest(page)).not.toContainText("delete");
-  await expect(page.locator('#annotated mark[data-k="k-c-comment"]')).toHaveText("improved his life");
+  await expect(newest(page).locator(".say")).toHaveText("Not yet: 'a sense of belonging' says what changed, but not why the calls matter. Why do the calls matter to him?");
+  await expect(page.locator(".coach input.answer")).toBeVisible();
+  await expect(page.locator('#annotated mark[data-k="k-c-comment"]')).toHaveText("a sense of belonging");
   await expect(page.locator(".coach .coach-head")).toHaveText("Point 1 of 2 · Say what it proves, and why");
   await expect(page.locator("#check")).toBeDisabled();
   await expectNoSideScroll(page);
-  await picture(page, testInfo, "coach-almost");
+  await picture(page, testInfo, "coach-not-yet");
 });
 
 test("a point my rewrite already fixed ticks on the way, so it never blocks; each point says its line once", async ({ page }, testInfo) => {
@@ -327,7 +337,7 @@ test("a point my rewrite already fixed ticks on the way, so it never blocks; eac
   await expect(newest(page).locator(".say")).toHaveText("in USA: This country name takes \"the\".");
   await editText(page, TEXT.replace("has not only improved his life but also gave him reminiscence", "helped him out of his loneliness but also gave him a sense of closeness to his son").replace("in USA", "in the USA"));
   await page.getByRole("button", { name: "Check this sentence" }).click();
-  await expect(page.locator(".coach")).toContainText("All 3 points are done.");
+  await expect(page.locator(".coach")).toContainText("All 3 points are done, and the full check agrees");
   await expect(page.locator("#check")).toBeEnabled();
   await picture(page, testInfo, "coach-fixed-on-the-way");
 });
