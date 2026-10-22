@@ -411,25 +411,14 @@ function drawSkill() {
   }
 }
 
-// "What the check looks at" (COACHING-CHECK M1): the short names of the skill's checklist points and the
-// two things every check judges, so I can read my own text against them before I press Check. No AI.
-// Folded on phones, open from 560px. (A button and a list, not a second details element inside the
-// skill card's own fold.)
+// "The check looks at:" (COACHING-CHECK M1): the short names of the skill's checklist points and the two
+// things every check judges, in ONE line in the task card, right above the paper, so I can read my own
+// text against them before I press Check. Always visible (no fold), on every screen. No AI.
+// A no-break space before each dot keeps a dot from starting a line when the line wraps on a phone.
 function drawCheckLooks(skill) {
-  const list = el("check-looks-list");
-  list.textContent = "";
-  for (const item of skill.checklist) list.append(make("li", "", item.name));
-  list.append(make("li", "", "Few slips, none that blocks meaning"), make("li", "", "On the topic"));
-  const open = !window.matchMedia("(max-width: 559px)").matches;
-  list.hidden = !open;
-  el("check-looks-toggle").setAttribute("aria-expanded", String(open));
+  const names = skill.checklist.map((item) => item.name).concat(["Few slips", "On the topic"]);
+  el("check-looks-names").textContent = names.join("\u00a0\u00b7 ");
 }
-
-el("check-looks-toggle").addEventListener("click", () => {
-  const list = el("check-looks-list");
-  list.hidden = !list.hidden;
-  el("check-looks-toggle").setAttribute("aria-expanded", String(!list.hidden));
-});
 
 // "Try to use": up to 2 phrases from my bank that help with this skill (the server picks them).
 function drawTryToUse() {

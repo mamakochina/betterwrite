@@ -2897,6 +2897,17 @@ details.more[open] > summary::before { content: "\2212"; }
 }
 .task-tools #words-open { box-shadow: inset 0 0 0 1.5px var(--v-strong); }
 .task-tools #words-open:hover { background: var(--v-tint); }
+/* "The check looks at:" (M1): one always-visible line at the foot of the task band, right above the paper:
+   a bold blue label, then the skill's point names and the two fixed lines, separated by " · " (the dots
+   are in the text, today.js drawCheckLooks()). It wraps on a phone. Pencil on the blue tint is 6:1 in light
+   and dark; the label is the -strong blue of the task heading. */
+.task-block > .check-looks {
+  margin: var(--s-4) 0 0;
+  font: 400 14px/1.5 var(--ui);
+  color: var(--pencil);
+  overflow-wrap: anywhere;
+}
+.task-block > .check-looks b { font-weight: 700; color: var(--b-strong); }
 .own {
   display: flex;
   flex-wrap: wrap;
@@ -2953,6 +2964,7 @@ details.more[open] > summary::before { content: "\2212"; }
   #task-meta { margin-bottom: 6px; } /* Placement and Level check */
   .pg-today #task-meta { gap: 8px; margin-bottom: 8px; font-size: 14px; } /* one line, so the writing box rises */
   .task { font-size: var(--fs-h3); line-height: 1.45; margin-bottom: 10px; }
+  .task-block > .check-looks { margin-top: 10px; }
 }
 
 /* Words for this topic: a two-column list (one column on phones), each phrase with its
@@ -5569,54 +5581,6 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
 .coach .bubble .answer-text { font: 400 17px/1.6 var(--text); padding: 8px 10px; background: var(--y-tint); border-radius: var(--r-chip); }
 
 /* ---- Coaching check, 2026-10-22 (COACHING-CHECK.md) ---- */
-
-/* "What the check looks at" (M1): the fourth part of the opened skill card, after the Tip and before the
-   Useful language, with the same small yellow label and hairline rule as the other parts. A folded
-   details element: closed on phones (today.js drawCheckLooks()), open from 560px. */
-.skill .more-body > .check-looks {
-  order: 6;
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--skill-rule);
-  font-size: 15px;
-}
-.skill .chips { order: 7; }
-.skill .chip-status { order: 8; }
-.skill .check-looks > .check-looks-toggle {
-  display: flex;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  text-align: left;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
-  min-height: 28px;
-  cursor: pointer;
-  font-family: var(--ui);
-  font-size: var(--fs-small);
-  font-weight: 700;
-  color: var(--y-strong);
-}
-.skill .check-looks > .check-looks-toggle:hover { background: none; box-shadow: none; text-decoration: underline; }
-.skill .check-looks > .check-looks-toggle::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg) translateY(-2px);
-  transition: transform 0.15s;
-}
-.skill .check-looks > .check-looks-toggle[aria-expanded="true"]::after { transform: rotate(-135deg); }
-.skill .check-looks ul { margin: var(--s-2) 0 0; padding-left: 18px; }
-.skill .check-looks ul[hidden] { display: none; }
-.skill .check-looks li { margin: 2px 0; }
-.skill .check-looks li::marker { color: var(--y-strong); }
-@media (pointer: coarse) { .skill .check-looks > .check-looks-toggle { min-height: 44px; } }
-@media (prefers-reduced-motion: reduce) { .skill .check-looks > .check-looks-toggle::after { transition: none; } }
 
 /* "I don't understand" replies (M3): a slip like the example, with the label "Another way" and the
    folded Helpful / Not helpful vote under it. */
