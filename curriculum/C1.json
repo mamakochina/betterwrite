@@ -1,7 +1,7 @@
 {
   "level": "C1",
   "about": "The C1 skill ladder. File order is teaching order. Written by Claude; edit freely. The app only reads this file.",
-  "accuracy": "Consistently good grammatical control. An occasional small slip is fine if a fluent reader would barely notice it. Any error that blocks meaning, or a basic error such as subject-verb agreement or a missing article, means not yet.",
+  "accuracy": "Consistently good grammatical control: errors are rare and none makes a fluent reader stop or reread. Isolated slips (a missing article, a preposition, a spelling, a verb ending) are fine: at most one in a one-sentence task, two in 2-3 sentences or a paragraph, three in an essay. Not yet when an error blocks or confuses the meaning, when the same kind of mistake appears twice in the text, or when there are more slips than that. A mistake inside the exact structure the skill asks for is judged by that skill's own language item, not here.",
   "placement": {
     "task": "Write one paragraph (150-220 words) that answers this question: {topic} Give your view and support it.",
     "words": [150, 220],
@@ -550,7 +550,7 @@
           "name": "Give a specific example",
           "kind": "idea",
           "move": "picture",
-          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where, when or how much (a real case, a clearly typical case such as 'a cook at the end of a late shift', or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A general one ('many things', 'some people had a problem') is not_yet. Questions for this item ask the learner to picture ONE typical person or moment they can imagine: who it is, what exactly they do, see or feel, where or at what moment. Never ask for a real name, number or date they would have to know or look up.",
+          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where, when or how much (a real case, a clearly typical case such as 'a cook at the end of a late shift', or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A general one ('many things', 'some people had a problem') is not_yet. Met does not need every detail: one person (named or typical) in a place or moment a reader can picture, doing or noticing something, is enough (for example 'my aunt, a nurse in Leeds, now cycles to her night shifts'). A word that could be sharper ('better', 'nicer') is a wording point, never a reason to call the example not_yet. Questions for this item ask the learner to picture ONE typical person or moment they can imagine: who it is, what exactly they do, see or feel, where or at what moment. Never ask for a real name, number or date they would have to know or look up.",
           "examples": ["For instance, **a nurse on the night shift now cycles forty minutes** since the last bus was cut.","For example, **a ten-year-old on our street taught herself chess** from free videos."],
           "exampleShape": "who, where or when + what exactly they did"
         },
@@ -618,7 +618,7 @@
           "id": "linker",
           "name": "Pick a linking word that fits",
           "kind": "language",
-          "text": "The contrast is marked with a sentence linker (However, Nevertheless, That said, Even so, In contrast ...) that fits the meaning."
+          "text": "The linker fits the exact kind of contrast: In contrast / On the other hand / whereas for two opposite things, However for a simple turn, Nevertheless / That said / Even so only when the second idea limits a point that is still true. A limiting linker for a plain opposite is not_yet."
         },
         {
           "id": "punctuation",
@@ -650,7 +650,7 @@
       "stage": 3,
       "title": "Open a paragraph with a clear point",
       "canDo": "I can write a paragraph whose first sentence makes one clear point, and every other sentence supports it.",
-      "tip": "The first sentence of a paragraph (the topic sentence) should make a point, not just name the topic. Not 'This paragraph is about cities' but 'Cities are becoming harder places to raise children.' Every other sentence should support that point. If a sentence talks about something else, cut it. After your point, ask: 'why?' and 'for whom?' and write the answers.",
+      "tip": "The first sentence of a paragraph (the topic sentence) should make a point, not just name the topic. Not 'This paragraph is about cities' but 'Cities are becoming harder places to raise children.' Every other sentence should support that point. If a sentence talks about something else, cut it. After your point, ask: 'why?' and 'for whom?' and write the answers. End with a last sentence that says what all the details add up to, or why the point matters.",
       "whenToUse": "At the start of every paragraph you write, on any topic. Write the point first, then check that each sentence after it supports it.",
       "usefulLanguage": [
         "One of the main reasons ... is ...",
@@ -678,6 +678,13 @@
           "name": "Support it with details",
           "kind": "idea",
           "text": "The point is developed with at least two supporting details, reasons or examples. Each detail adds something new (a reason, a typical person or case, or a well-known fact; an invented study, figure or date presented as fact is not needed and must not be rewarded); a detail that repeats the point, or a general one ('it is good', 'many people'), does not count."
+        },
+        {
+          "id": "round-off",
+          "name": "Round it off",
+          "kind": "idea",
+          "move": "what_follows",
+          "text": "The last sentence rounds off the paragraph: it says what the details add up to or why the point matters, in new words. A last sentence that repeats the first one, or a paragraph that simply stops after the last detail, is not_yet. Questions for this item ask what the details add up to, or why the point matters. Never ask for a number, a date or a real name."
         }
       ],
       "model": {
@@ -865,7 +872,7 @@
         "text": "There are strong grounds for making public transport free in large cities. The most convincing reason is environmental: every journey that moves from a private car to a bus or tram reduces both emissions and congestion, and removing the fare gives people a daily reason to switch. Equally important is fairness. Low-income workers, who often live furthest from their jobs, spend a far larger share of their wages on fares than wealthier commuters do, so free travel would put money back where it is most needed. Admittedly, the cost would have to be covered by taxes, and critics fear that free services would become overcrowded and poorly maintained. Yet cities already spend heavily on roads and on treating the health effects of air pollution, and part of that money could be redirected to buses and trains. Ultimately, free transport is less a gift to passengers than an investment in a cleaner and fairer city.",
         "highlight": ["The most convincing reason is", "Equally important is", "Admittedly", "Ultimately"]
       },
-      "task": "Write one paragraph (150-220 words) arguing for or against this: {topic}.",
+      "task": "Write one paragraph (150-220 words) for your tutor, arguing for or against this: {topic}.",
       "topics": [
         "a four-day working week should be standard",
         "university education should be free",
@@ -887,7 +894,7 @@
       "stage": 4,
       "title": "Write in a formal style",
       "canDo": "I can write in a formal style, without 'I think' in every sentence, for teachers, examiners or work.",
-      "tip": "Formal writing has no short forms (don't, it's), no chatty words (stuff, kids, a lot of, get) and no questions to the reader. Instead of 'I think' again and again, use phrases that start with 'It' or 'This': 'It could be argued that ...', 'There is evidence that ...', 'This suggests ...'. Stay formal from the first sentence to the last.",
+      "tip": "Formal writing has no short forms (don't, it's), no chatty words (stuff, kids, pretty, really) and no questions to the reader. Instead of 'I think' again and again, use phrases that start with 'It' or 'This': 'It could be argued that ...', 'There is evidence that ...', 'This suggests ...'. Stay formal from the first sentence to the last. Choose precise words (undermine, a compelling case) instead of general ones like good, bad, big or thing.",
       "whenToUse": "In essays, reports, work emails and exams, on any topic. Not in a message to a friend.",
       "usefulLanguage": [
         "It could be argued that ...",
@@ -902,7 +909,7 @@
           "id": "no-informal",
           "name": "No informal words",
           "kind": "language",
-          "text": "No contractions, slang or chatty words (kids, stuff, a lot of, get, pretty, really)."
+          "text": "No contractions, slang or chatty words (kids, stuff, pretty, really, gonna). Neutral words such as 'a lot of' or 'get' in a normal phrase are acceptable in an essay; a more formal choice (a great deal of, obtain) is better but not required."
         },
         {
           "id": "impersonal",
@@ -921,6 +928,12 @@
           "name": "Still make a point",
           "kind": "idea",
           "text": "The paragraph still makes and supports a clear point; formal does not mean empty. A paragraph of formal phrases with no reason or evidence is not_yet."
+        },
+        {
+          "id": "precise-words",
+          "name": "Precise words",
+          "kind": "language",
+          "text": "At least three precise or less common words or phrases are used correctly and naturally (for example 'undermine', 'a compelling case', 'a growing body of evidence') instead of general words (good, bad, big, thing). An occasional ambitious word that is not quite right is fine; a pattern of general words, or a less common word that is wrong in its context, is not_yet."
         }
       ],
       "model": {
@@ -1050,7 +1063,7 @@
         "text": "In recent years, many local councils have cut library budgets, arguing that e-books and online databases can now do the same job for a fraction of the cost. This raises the question of whether the physical library still deserves public money. This essay argues that it does, because libraries guarantee equal access to information and remain one of the few free public spaces in most towns.\n\nThe first reason is access. Digital services assume every user owns a reliable device, has a stable connection and knows how to search effectively. For many older residents, low-income families and recent migrants, none of these can be taken for granted. A library, by contrast, offers computers and printers and, crucially, staff who can help people use them.\n\nBeyond access to information, libraries offer something no website can: a quiet, warm space anyone may use free. Students without a desk at home revise there, parents bring young children to reading sessions, and isolated people find a reason to leave the house. Replacing this with an app would save money only by moving the cost elsewhere, into weaker exam results and greater loneliness.\n\nAdmittedly, digital services are valuable, and libraries should expand them. Yet they work best as an addition to the building, not a replacement.\n\nIn short, closing libraries in the name of efficiency would widen the very inequalities that public services exist to reduce.",
         "highlight": ["In recent years", "This raises the question of whether", "This essay argues that it does"]
       },
-      "task": "Write a short essay (220-300 words): {topic} Focus on your introduction.",
+      "task": "Write a short essay (220-300 words) for your tutor: {topic} Focus on your introduction.",
       "topics": [
         "Should governments tax sugary drinks?",
         "Is it better to live in a city or in the countryside?",
@@ -1111,7 +1124,7 @@
         "text": "Top footballers and basketball players now earn more in a week than many nurses earn in a year, and the gap keeps growing. Critics see this as proof that society values entertainment over essential work. I believe athletes' pay reflects how the sports market works rather than a moral failure, and that the comparison with other professions is misleading.\n\nThe main reason is the enormous income elite sport generates. Broadcasting deals, sponsorship and ticket sales bring billions into the leading leagues, and the players are the reason fans pay. If clubs did not pass much of that money to the players, it would simply go to owners and shareholders instead.\n\nThis market logic also explains why comparing athletes with nurses or teachers is unfair. Their pay is set mainly by public budgets, not by global audiences. The real issue, therefore, is not what athletes earn but how little governments choose to spend on public services, a political decision rather than a sporting one.\n\nThat said, very few athletes ever reach these heights. Most professionals in smaller sports earn modest wages, and careers often end in their early thirties. Focusing on a handful of superstars therefore gives a distorted picture of the profession.\n\nOverall, huge salaries at the top are a symptom of the commercial power of sport. If they make us uncomfortable, the more useful question is why essential workers are paid so little.",
         "highlight": ["The main reason is", "This market logic also explains why", "That said"]
       },
-      "task": "Write a short essay (220-300 words): {topic} Focus on your body paragraphs and how they link.",
+      "task": "Write a short essay (220-300 words) for your tutor: {topic} Focus on your body paragraphs and how they link.",
       "topics": [
         "Should all young people do a year of community service?",
         "Is tourism good for developing countries?",
@@ -1178,7 +1191,7 @@
         "text": "As ready meals and food delivery apps become part of everyday life, fewer young people learn to cook at home. Many educators therefore argue that cooking should become a compulsory school subject. I believe that it should, provided it is taught as a practical life skill rather than as an occasional treat.\n\nThe strongest argument is health. Children who can prepare simple meals from fresh ingredients are less dependent on processed food, which is often high in salt, sugar and fat. Habits formed early tend to last, so a few hours of cooking each term could bring benefits that continue well into adulthood.\n\nCooking also connects naturally with other subjects. Measuring ingredients uses maths, following a recipe practises careful reading, and planning a meal on a budget teaches basic money skills. Cooking lessons therefore need not take time from the core curriculum; they can reinforce it.\n\nThe main obstacle is practical. Many schools lack suitable kitchens, and teachers would need training. These costs are real, but they could be reduced by sharing facilities between schools or by starting with simple dishes.\n\nIn conclusion, cooking deserves a regular place in the timetable because it protects children's health and builds skills they will use every day. Schools that teach children to feed themselves well are not adding one more subject; they are preparing a generation to rely less on convenience food and more on itself.",
         "highlight": ["In conclusion", "are not adding one more subject"]
       },
-      "task": "Write a short essay (220-300 words): {topic} Focus on your conclusion.",
+      "task": "Write a short essay (220-300 words) for your tutor: {topic} Focus on your conclusion.",
       "topics": [
         "Should the retirement age be raised?",
         "Should people pay more for products that harm the environment?",

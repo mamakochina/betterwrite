@@ -160,13 +160,13 @@ test("Free write: checks against B2, and its plan aims at 110-170 words", async 
   await expectNoSideScroll(page);
 });
 
-test("Level check: the page is the B2 level check, one essay of 160-230 words", async ({ page }) => {
+test("Level check: the page is the B2 level check, one essay of 140-220 words", async ({ page }) => {
   await guestOnLevel(page, "B2");
   await page.goto("/level.html");
   await expect(page.locator("h1")).toHaveText("B2 level check");
   await expect(page).toHaveTitle("BetterWrite: B2 level check");
   await expect(page.locator("main")).toContainText("B2");
-  await expect(page.locator("main")).toContainText("160 to 230");
+  await expect(page.locator("main")).toContainText("140 to 220");
   await expect(page.locator("main")).not.toContainText("C1");
   await expectNoSideScroll(page);
 });

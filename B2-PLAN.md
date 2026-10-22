@@ -49,16 +49,19 @@ clash with a C1 id in the database. Checklist item ids are local to their skill 
 | 2 | Linked sentences | 2-3 sentences | 20-70 | 40 |
 | 3 | Short paragraph | one short paragraph | 60-110 | 80 |
 | 4 | Full paragraph | one full paragraph | 110-170 | 130 |
-| 5 | Short essay | a short essay (4 paragraphs) | 160-230 | 200 |
+| 5 | Short essay | a short essay (4 paragraphs) | 140-220 | 200 |
 
-Placement: one paragraph, 110-170 words. Level check: one essay, 160-230 words.
+Placement: one paragraph, 110-170 words. Level check: one essay, 140-220 words.
 
 ### Accuracy line (judged on every task)
 
-"Good control of grammar: a reader never has to guess what is meant. One or two small slips (an
-article, a preposition, a spelling) are fine if they are not repeated. An error that makes the
-meaning unclear, or the same basic error twice (for example subject-verb agreement, a wrong verb
-tense or a missing verb), means not yet."
+"Good control of grammar: a reader never has to guess what is meant. Small slips (an article, a
+preposition, a spelling, a verb ending) are fine: at most one in a one-sentence task, three in 2-3
+sentences or a paragraph, four in an essay, and one kind may come back once. Not yet when an error
+makes the meaning unclear, when the same basic error (for example subject-verb agreement or a wrong
+verb tense) appears three times or more, or when there are more slips than that. A mistake inside
+the exact structure the skill asks for is judged by that skill's own language item, not here."
+(Changed 2026-10-22 after the check against the Cambridge scales: SKILLS-CHECK.md.)
 
 ### The ladder (skeleton: ids, titles, can-dos, checklist items, topics, patterns are fixed)
 
@@ -74,7 +77,7 @@ item's `text`, `model` (`topic`, `text`, `highlight`) and `task` (with `{topic}`
     { "stage": 2, "name": "Linked sentences", "words": [20, 70], "shape": "2-3 sentences" },
     { "stage": 3, "name": "Short paragraph", "words": [60, 110], "shape": "one short paragraph" },
     { "stage": 4, "name": "Full paragraph", "words": [110, 170], "shape": "one full paragraph" },
-    { "stage": 5, "name": "Short essay", "words": [160, 230], "shape": "a short essay (4 paragraphs)" }
+    { "stage": 5, "name": "Short essay", "words": [140, 220], "shape": "a short essay (4 paragraphs)" }
   ],
   "placement": {
     "words": [110, 170],
@@ -85,7 +88,7 @@ item's `text`, `model` (`topic`, `text`, `highlight`) and `task` (with `{topic}`
     ]
   },
   "levelCheck": {
-    "words": [160, 230],
+    "words": [140, 220],
     "questions": [
       "Should mobile phones be allowed in classrooms?",
       "Is it better to have one long holiday or several short ones?",
@@ -229,7 +232,8 @@ item's `text`, `model` (`topic`, `text`, `highlight`) and `task` (with `{topic}`
         { "id": "no-informal", "name": "No chatty words", "kind": "language" },
         { "id": "full-forms", "name": "Full forms, not short forms", "kind": "language" },
         { "id": "neutral-tone", "name": "A calm, neutral tone", "kind": "language" },
-        { "id": "argument", "name": "Still a clear point", "kind": "idea", "move": "point" }],
+        { "id": "argument", "name": "Still a clear point", "kind": "idea", "move": "point" },
+        { "id": "less-common-words", "name": "Some less common words", "kind": "language" }],
       "topics": ["better cycle paths in your town", "more sports facilities for young people", "more public toilets in the city centre", "cleaner streets in your town", "help for new residents"],
       "patterns": ["register_slip", "overused_i_think", "missing_subject"] },
     { "id": "b2-essay-intro", "stage": 5, "title": "Start an essay and give your view",

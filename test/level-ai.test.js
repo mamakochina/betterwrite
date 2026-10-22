@@ -75,7 +75,10 @@ test("the placement prompt lists every stage 1-3 skill with its checklist, and n
     assert.ok(prompt.includes(skill.checklist[0].text), skill.id);
   }
   for (const skill of curriculum.skills.filter((s) => s.stage > 3)) assert.ok(!prompt.includes("Skill " + skill.id), skill.id);
-  assert.ok(prompt.includes(curriculum.accuracy));
+  // The starting band follows the band guide (what each band looks like) and the examiner's band rule, not the task accuracy line.
+  assert.ok(prompt.includes("<bands_guide>"));
+  assert.ok(prompt.includes("at most one step (low, solid, high)"));
+  assert.ok(!prompt.includes(curriculum.accuracy));
 });
 
 test("the placement schema only allows the 13 placement skill ids", () => {
@@ -83,10 +86,20 @@ test("the placement schema only allows the 13 placement skill ids", () => {
   assert.deepStrictEqual(ids, placementSkills(curriculum).map((s) => s.id));
 });
 
-test("the level prompt describes the whole C1 level: every skill's goal and the accuracy line", () => {
+test("the level prompt describes the whole C1 level: the band guide and every skill's goal, but not the task accuracy line", () => {
   const prompt = buildLevelSystemPrompt(curriculum);
   for (const skill of curriculum.skills) assert.ok(prompt.includes(skill.canDo), skill.id);
-  assert.ok(prompt.includes(curriculum.accuracy));
+  // The accuracy line is a strict pass rule for one short task; with it the bands came out about a level too low (SKILLS-CHECK.md 3.5).
+  assert.ok(!prompt.includes(curriculum.accuracy));
+  for (const part of ["B1:", "B2, a pass", "B2, strong", "C1, a pass", "C1, strong"]) assert.ok(prompt.includes(part), part);
+  assert.ok(prompt.includes("It is not a checklist"), "the ladder is what is taught, not what every essay must show");
+});
+
+test("the level check judges as an examiner: an error that does not stop the reader lowers the band by one step at most", () => {
+  const prompt = buildLevelSystemPrompt(curriculum);
+  assert.ok(prompt.includes("Judge as a Cambridge examiner would"));
+  assert.ok(prompt.includes("never moves the writing to the level below on its own"));
+  assert.ok(prompt.includes("A stated thesis in the introduction"), "a thesis or an explicit choice is a skill, not the band");
 });
 
 // ---- Placement ----

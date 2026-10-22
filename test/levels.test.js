@@ -255,13 +255,14 @@ test("the placement and level check prompts: B1 -> B2 and the B2 essay length", 
   const placement = levelPrompt.buildPlacementSystemPrompt(curriculum, reader);
   assert.ok(placement.includes("probably around B1, wants to reach B2 in writing"));
   assert.ok(placement.includes("Before they start a B2 skill ladder"));
-  assert.ok(placement.includes("Accuracy at B2:"));
-  const withoutBands = (text) => text.replace(/(low|solid|high) C1/g, ""); // the band list keeps all the bands
+  assert.ok(placement.includes("<bands_guide>"));
+  // The band list keeps all the bands, and the band guide describes the bands around the level (up to C1).
+  const withoutBands = (text) => text.replace(/(low|solid|high) C1/g, "").replace(/<bands_guide>[\s\S]*?<\/bands_guide>/, "");
   assert.ok(!withoutBands(placement).includes("C1"));
   const level = levelPrompt.buildLevelSystemPrompt(curriculum, reader);
   assert.ok(level.includes("working from B1 towards B2 in writing"));
   assert.ok(level.includes("(about 160-230 words)"));
-  assert.ok(level.includes("What a B2 writer can do:"));
+  assert.ok(level.includes("What the B2 ladder teaches, skill by skill."));
   assert.ok(level.includes("cannot be B2, however good its English"));
   assert.ok(level.includes("high C1"), "the band list keeps all the bands");
   assert.ok(!withoutBands(level).includes("C1"));

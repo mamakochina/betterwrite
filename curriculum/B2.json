@@ -1,7 +1,7 @@
 {
   "level": "B2",
   "about": "The B2 skill ladder, for a learner going from B1 to B2. File order is teaching order. Written by Claude; edit freely. The app only reads this file.",
-  "accuracy": "Good control of grammar: a reader never has to guess what is meant. One or two small slips (an article, a preposition, a spelling) are fine if they are not repeated. An error that makes the meaning unclear, or the same basic error twice (for example subject-verb agreement, a wrong verb tense or a missing verb), means not yet.",
+  "accuracy": "Good control of grammar: a reader never has to guess what is meant. Small slips (an article, a preposition, a spelling, a verb ending) are fine: at most one in a one-sentence task, three in 2-3 sentences or a paragraph, four in an essay, and one kind may come back once. Not yet when an error makes the meaning unclear, when the same basic error (for example subject-verb agreement or a wrong verb tense) appears three times or more, or when there are more slips than that. A mistake inside the exact structure the skill asks for is judged by that skill's own language item, not here.",
   "placement": {
     "task": "Write one paragraph (110-170 words) that answers this question: {topic} Give your view and support it.",
     "words": [
@@ -15,10 +15,10 @@
     ]
   },
   "levelCheck": {
-    "task": "Write a short essay (160-230 words) that answers this question: {topic} Use an introduction, body paragraphs and a conclusion.",
+    "task": "Write a short essay (140-220 words) that answers this question: {topic} Use an introduction, body paragraphs and a conclusion.",
     "words": [
-      160,
-      230
+      140,
+      220
     ],
     "questions": [
       "Should mobile phones be allowed in classrooms?",
@@ -72,8 +72,8 @@
       "stage": 5,
       "name": "Short essay",
       "words": [
-        160,
-        230
+        140,
+        220
       ],
       "shape": "a short essay (4 paragraphs)"
     }
@@ -264,7 +264,8 @@
         "If ... were ..., ... would ...",
         "Unless ..., ...",
         "..., as long as ...",
-        "..., provided that ..."
+        "..., provided that ...",
+        "If ... had ..., ... would have ..."
       ],
       "checklist": [
         {
@@ -285,7 +286,7 @@
           "id": "verb-forms",
           "name": "The right verb forms",
           "kind": "language",
-          "text": "The verb forms match the kind of condition: if + present simple with will, can, may or might (possible future), or if + past simple with would or could (imaginary or unlikely). No will or would in the if-part ('If it will rain' is not_yet). 'would' with 'if + present', or 'will' with 'if + past', is a mismatch and not_yet. A comma follows an if-part that comes first."
+          "text": "The verb forms match the kind of condition: if + present simple with will, can, may or might (possible future), if + past simple with would or could (imaginary or unlikely), or if + past perfect with would have + past participle (the past that did not happen). 'Unless', 'provided that' and 'as long as' are also correct in place of 'if', with the same verb forms. No will or would in the if-part ('If it will rain' is not_yet). 'would' with 'if + present', or 'will' with 'if + past', is a mismatch and not_yet. A comma follows an if-part that comes first."
         }
       ],
       "model": {
@@ -909,7 +910,7 @@
           "For these reasons"
         ]
       },
-      "task": "Write one paragraph (110-170 words) about {topic}. Say whether you are for or against it, give two different reasons and one example.",
+      "task": "Write one paragraph (110-170 words) for your teacher about {topic}. Say whether you are for or against it, give two different reasons and one example.",
       "topics": [
         "cooking lessons at school",
         "free entry to museums",
@@ -995,7 +996,7 @@
       "stage": 4,
       "title": "Write in a formal style",
       "canDo": "I can write a paragraph in a calm, formal style, with full forms and no chatty words.",
-      "tip": "A formal paragraph sounds calm and polite. Do not use chatty words (kids, stuff, a bunch of, super, gonna), short forms (don't, it's, can't) or exclamation marks. Use neutral words instead: children, things, a number of, do not, it is, cannot. Keep a clear point and a reason: formal style is not empty style. Do not use 'you' for people in general; say 'people'. Keep 'I' for your own opinion and use it only a few times.",
+      "tip": "A formal paragraph sounds calm and polite. Do not use chatty words (kids, stuff, a bunch of, super, gonna), short forms (don't, it's, can't) or exclamation marks. Use neutral words instead: children, things, a number of, do not, it is, cannot. Keep a clear point and a reason: formal style is not empty style. Do not use 'you' for people in general; say 'people'. Keep 'I' for your own opinion and use it only a few times. Use a few words beyond the most basic ones (essential, a growing number of, as a result) and do not repeat the same word for the same idea.",
       "whenToUse": "When you write to a council, a school, a company or a newspaper, in an essay, or in any text where you want the reader to take you seriously.",
       "usefulLanguage": [
         "It would be helpful if ...",
@@ -1030,6 +1031,12 @@
           "kind": "idea",
           "move": "point",
           "text": "Even in a formal style the paragraph still has a clear point (an opinion or a request) with at least one reason that explains it. A paragraph that is polite but says nothing, or only lists polite phrases, is not_yet. Questions for this item ask what the writer wants to happen, and why it would help. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "less-common-words",
+          "name": "Some less common words",
+          "kind": "language",
+          "text": "Everyday words are used correctly and at least two words or phrases beyond the most basic ones (for example 'essential', 'a growing number of', 'as a result'). The same word is not repeated for the same idea when another would do. One word (such as 'good' or 'important') four times or more, or only the most basic vocabulary throughout, is not_yet."
         }
       ],
       "model": {
@@ -1099,7 +1106,7 @@
           "In my view, tourists should pay"
         ]
       },
-      "task": "Write a short essay (160-230 words): {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your introduction.",
+      "task": "Write a short essay (140-220 words) for your teacher: {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your introduction.",
       "topics": [
         "Should students have to learn a foreign language at school?",
         "Is it better to live alone or with other people?",
@@ -1164,7 +1171,7 @@
           "Another reason is that"
         ]
       },
-      "task": "Write a short essay (160-230 words): {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your body paragraphs.",
+      "task": "Write a short essay (140-220 words) for your teacher: {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your body paragraphs.",
       "topics": [
         "Is it better to travel alone or with friends?",
         "Should supermarkets give unsold food to charities?",
@@ -1230,7 +1237,7 @@
           "every child should have the chance"
         ]
       },
-      "task": "Write a short essay (160-230 words): {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your conclusion.",
+      "task": "Write a short essay (140-220 words) for your teacher: {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your conclusion.",
       "topics": [
         "Should people use their cars less?",
         "Should shops close on Sundays?",
