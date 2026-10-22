@@ -909,6 +909,25 @@ test("chat explain: two replies that quote replacement words give the code text,
   assert.strictEqual(rows[0].skill_id, SKILL.id);
 });
 
+test("chat explain: on a small-slips point an example that repeats the wrong words ('in USA') is asked again, told why; an idea point's example is not checked this way", async () => {
+  const result = grandfatherResult();
+  result.verdicts[2].verdict = "met"; // the slips are the first point
+  const s = session(result);
+  const repeating = "Your 'in USA' leaves out a small word that country names like this one need. Example: 'My cousin has lived in USA for years.'";
+  const right = "Your 'in USA' leaves out a small word that country names like this one need. Example: 'My cousin has lived in the Netherlands for years.'";
+  const slips = fakeModel({ coach_explain: [{ answer: repeating }, { answer: right }] });
+  const reply = await s.step(slips.askModel, { key: "slips", action: "explain" });
+  assert.strictEqual(reply.answer, right);
+  assert.strictEqual(slips.calls.length, 2);
+  assert.match(slips.calls[1].user, /Your last answer was rejected: The example repeats the mistake: it uses 'in usa'/);
+  assert.match(slips.calls[0].system, /never contain the learner's mistake/);
+  // An idea point shows the same move on another topic, so its example may share words ('gave him').
+  const idea = fakeModel({ coach_explain: [{ answer: "Your 'gave him reminiscence' names a memory, not a change. Example: 'The video lessons gave him fresh confidence.'" }] });
+  const shared = await session().step(idea.askModel, { key: "c-comment", action: "explain" });
+  assert.match(shared.answer, /gave him fresh confidence/);
+  assert.strictEqual(idea.calls.length, 1);
+});
+
 test("chat explain: a leading 'Yes,' is cut and the next letter gets a capital; a reply that is only 'Yes.' is asked again", async () => {
   const s = session();
   const { askModel, calls } = fakeModel({ coach_explain: [{ answer: "Yes, " + CLEAN_EXPLAIN.charAt(0).toLowerCase() + CLEAN_EXPLAIN.slice(1) }] });

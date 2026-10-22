@@ -540,6 +540,7 @@ async function explain(body, curriculum, ai) {
       reason: isItem ? entry.reason : entry.explanation,
       writing: last.text,
       level: getProfile(userId),
+      idea: isItem && isIdeaItem(skill, itemId),
       userId,
       skillId: skill.id,
     },

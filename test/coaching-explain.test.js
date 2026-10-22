@@ -54,7 +54,8 @@ test("F4: the coach is asked with the explain question, the point and the extra 
   assert.strictEqual(ask.calls.length, 1);
   const { system, user } = ask.calls[0];
   assert.ok(system.includes(EXPLAIN_RULES));
-  assert.match(system, /show the SAME fault as the point/);
+  assert.match(system, /CORRECT pattern for the same rule as the point/);
+  assert.match(system, /never contain the learner's mistake/);
   assert.match(user, /Explain this point another way, with an example on another topic\./);
   assert.match(user, /The point the learner is working on: The subject packs an idea/);
   assert.match(user, /Mistaken part: People who shop online/);
@@ -152,6 +153,85 @@ test("golden rule 3: the prompt tells the coach not to give replacement words an
   assert.match(system, /pairing is the problem/);
   assert.match(system, /ONE example: a full sentence/);
   assert.match(system, /Single quotes are only for the learner's own words/);
+});
+
+// ---- 22 Oct smoke test: the example shows the right pattern, never the learner's mistake ----
+
+const { exampleRepeatsMistake, repeatedMistakeWords } = require("../task-explain");
+const DECISION_WRITING = "Remote work has changed family life. My neighbour did a decision to leave her office, and now she eats lunch with her children.";
+const DECISION = point({
+  point: "",
+  quote: "did a decision",
+  reason: "'did a decision' is the wrong verb for this noun.",
+  writing: DECISION_WRITING,
+});
+const EXPLAIN_BAD = { answer: "Your 'did a decision' pairs 'decision' with the wrong verb. Some nouns need one fixed verb; look the pair up in a learner's dictionary. Example: 'She did a choice to study medicine instead of law.'" };
+const EXPLAIN_CLEAN = { answer: "Your 'did a decision' pairs 'decision' with the wrong verb. Some nouns need one fixed verb; look the pair up in a learner's dictionary. Example: 'The committee will soon announce its ruling on the budget.'" };
+
+test("example repeats the mistake: 'did a choice' (two words of 'did a decision' in a row) is asked again, told why; the clean second reply is used", async () => {
+  const db = require("../db");
+  db.exec("DELETE FROM usage_log");
+  const ask = fakeModel(EXPLAIN_BAD, EXPLAIN_CLEAN);
+  const out = await explainPoint(ask, DECISION);
+  assert.deepStrictEqual(out, { answer: EXPLAIN_CLEAN.answer, fallback: false });
+  assert.strictEqual(ask.calls.length, 2);
+  assert.ok(!ask.calls[0].user.includes("Your last answer was rejected"));
+  assert.match(ask.calls[1].user, /Your last answer was rejected: The example repeats the mistake: it uses 'did a'/);
+  const rows = db.prepare("SELECT * FROM usage_log WHERE kind = 'quality' AND name = 'coach_rejected'").all();
+  assert.ok(rows.some((r) => /The example repeats the mistake/.test(r.details)), "the reason is in the quality row");
+});
+
+test("example repeats the mistake: two such replies give the code text, and it is logged", async () => {
+  const db = require("../db");
+  db.exec("DELETE FROM usage_log");
+  const ask = fakeModel(EXPLAIN_BAD);
+  const out = await explainPoint(ask, DECISION);
+  assert.strictEqual(ask.calls.length, 2);
+  assert.strictEqual(out.fallback, true);
+  assert.strictEqual(out.answer, fallbackText(DECISION));
+  assert.doesNotMatch(out.answer, /did a choice/);
+  assert.ok(db.prepare("SELECT * FROM usage_log WHERE kind = 'quality' AND name = 'explain_fallback'").all().length >= 1);
+});
+
+test("example repeats the mistake: one shared key word is allowed ('depends' in 'It depends on ...')", async () => {
+  const w = "Her family life depends of where she works, not of how long she works.";
+  const slip = point({ point: "", quote: "depends of where", reason: "'depends of' uses the wrong small word.", writing: w });
+  const ok = { answer: "Your 'depends of where' uses a small word that does not go with 'depends'. Learn the pair as one block. Example: 'The price depends on how many people book.'" };
+  const ask = fakeModel(ok);
+  const out = await explainPoint(ask, slip);
+  assert.deepStrictEqual(out, { answer: ok.answer, fallback: false });
+  assert.strictEqual(ask.calls.length, 1, "no retry for one shared word");
+  assert.deepStrictEqual(repeatedMistakeWords("Example: 'The price depends on how many people book.'", w, "depends of where"), []);
+  // The same wrong pair in the example is caught, in any case and with extra spaces.
+  assert.deepStrictEqual(repeatedMistakeWords("Example: 'It  Depends  OF the weather.'", w, "depends of where"), ["depends of"]);
+});
+
+test("example repeats the mistake: a pair of small words ('of the') does not count, a quoted stretch of the learner's own writing is not an example, and no example means nothing to check", () => {
+  assert.deepStrictEqual(repeatedMistakeWords("Example: 'The end of the road came soon.'", "x", "in the of the"), []);
+  assert.deepStrictEqual(repeatedMistakeWords("Look at 'did a decision to leave her office'.", DECISION_WRITING, "did a decision"), [], "the learner's own words are not the example");
+  assert.deepStrictEqual(repeatedMistakeWords("Your 'did a decision' is the wrong pair.", DECISION_WRITING, "did a decision"), [], "a short quote of the learner's words is not an example sentence");
+  assert.deepStrictEqual(exampleRepeatsMistake("No quote at all.", DECISION_WRITING, "did a decision"), []);
+  assert.deepStrictEqual(exampleRepeatsMistake("Example: 'She did a choice to study medicine.'", DECISION_WRITING, ""), [], "no wrong words, nothing to compare");
+  assert.deepStrictEqual(repeatedMistakeWords("Example: 'She did a choice to study.'", DECISION_WRITING, ["a ban of cars", "did a decision"]), ["did a"], "a list of quotes is read quote by quote");
+  // An article plus a word is the one key word, not a copy: the right example for 'did a decision' has it.
+  assert.deepStrictEqual(repeatedMistakeWords("Example: 'She made a decision about the budget.'", DECISION_WRITING, "did a decision"), [], "'made a decision' is the right pattern");
+  assert.deepStrictEqual(repeatedMistakeWords("Example: 'She did a decision about the budget.'", DECISION_WRITING, "did a decision"), ["did a"], "the wrong verb is still caught");
+  assert.deepStrictEqual(repeatedMistakeWords("Example: 'The council plans a ban on cars.'", "x", "a ban of cars"), [], "'a ban on cars' keeps 'a ban' only");
+  assert.deepStrictEqual(repeatedMistakeWords("Example: 'The council plans a ban of cars.'", "x", "a ban of cars"), ["ban of", "of cars"], "the wrong small word is caught");
+});
+
+test("example repeats the mistake: an idea point is not affected (its example shows the same move, so it may share words)", async () => {
+  const w = "People who shop online can compare prices.";
+  const share = { answer: "Your 'People who shop online' stays general. Add one change a reader can see. Example: 'People who shop online often buy more.'" };
+  const ask = fakeModel(share);
+  const idea = await explainPoint(ask, point({ writing: w, idea: true }));
+  assert.deepStrictEqual(idea, { answer: share.answer, fallback: false });
+  assert.strictEqual(ask.calls.length, 1);
+  // The same reply for a language point is asked again.
+  const ask2 = fakeModel(share);
+  const language = await explainPoint(ask2, point({ writing: w }));
+  assert.strictEqual(language.fallback, true);
+  assert.strictEqual(ask2.calls.length, 2);
 });
 
 test("no 'Yes' at the start: the word is taken away, the next letter gets a capital, and nothing else is touched", async () => {

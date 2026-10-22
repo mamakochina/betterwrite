@@ -1271,6 +1271,8 @@ async function runCoach(askModel, baseCtx, body) {
       earlier: state.explained,
       reason: point.line,
       quote: point.quote,
+      wrong: point.kind === "slips" && Array.isArray(point.slips) ? point.slips.map((s) => s.quote).filter(Boolean) : point.quote,
+      idea,
       userId: ctx.userId,
       skillId: ctx.skill.id,
       taskId: ctx.taskId,
