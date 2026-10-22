@@ -82,6 +82,24 @@
       "skills": [
         "c1-problem-solution"
       ]
+    },
+    {
+      "id": "stance",
+      "name": "Stance and reporting",
+      "skills": [
+        "c1-hedging",
+        "c1-counterargument",
+        "c1-weigh-and-judge",
+        "c1-essay-introduction"
+      ]
+    },
+    {
+      "id": "vivid",
+      "name": "Vivid phrases",
+      "skills": [
+        "c1-collocation",
+        "c1-developed-argument"
+      ]
     }
   ],
   "items": [
@@ -317,6 +335,34 @@
       "group": "emphasis"
     },
     {
+      "id": "v-it-is--that",
+      "phrase": "it is ... that",
+      "meaning": "putting the most important part first, to make it stand out",
+      "example": "It is the lack of sleep, not the workload, that makes the job so tiring.",
+      "group": "emphasis"
+    },
+    {
+      "id": "v-in-particular",
+      "phrase": "in particular",
+      "meaning": "especially; picking out the most important case",
+      "example": "Young drivers, in particular, are affected by the new rule.",
+      "group": "emphasis"
+    },
+    {
+      "id": "v-not-least",
+      "phrase": "not least",
+      "meaning": "especially; one important reason among others",
+      "example": "Cities face many pressures, not least the rising cost of housing.",
+      "group": "emphasis"
+    },
+    {
+      "id": "v-never-before",
+      "phrase": "never before",
+      "meaning": "at no time in the past; it starts a sentence with a strong word order",
+      "example": "Never before has so much information been available to ordinary people.",
+      "group": "emphasis"
+    },
+    {
       "id": "v-this-trend",
       "phrase": "this trend",
       "meaning": "referring back to a change happening over time",
@@ -352,6 +398,27 @@
       "group": "reference"
     },
     {
+      "id": "v-this-phenomenon",
+      "phrase": "this phenomenon",
+      "meaning": "referring back to something that happens and is interesting",
+      "example": "Fewer people now read printed newspapers. This phenomenon is not limited to young readers.",
+      "group": "reference"
+    },
+    {
+      "id": "v-the-latter",
+      "phrase": "the latter",
+      "meaning": "the second of two things you have just mentioned",
+      "example": "Councils can build more roads or improve the buses. The latter is usually cheaper.",
+      "group": "reference"
+    },
+    {
+      "id": "v-doing-so",
+      "phrase": "doing so",
+      "meaning": "referring back to an action you have just mentioned",
+      "example": "Companies can reduce waste. Doing so also lowers their costs.",
+      "group": "reference"
+    },
+    {
       "id": "v-a-case-in-point-is",
       "phrase": "a case in point is",
       "meaning": "here is a clear example",
@@ -377,6 +444,34 @@
       "phrase": "what this shows is that",
       "meaning": "drawing the lesson from an example",
       "example": "What this shows is that trust takes years to build.",
+      "group": "examples"
+    },
+    {
+      "id": "v-take-the-case-of",
+      "phrase": "take the case of",
+      "meaning": "look at one case as an example",
+      "example": "Take the case of a student who works night shifts: she has little energy for lessons.",
+      "group": "examples"
+    },
+    {
+      "id": "v-to-illustrate-this",
+      "phrase": "to illustrate this",
+      "meaning": "to show the idea with an example",
+      "example": "To illustrate this, consider a baker who opens at four every morning.",
+      "group": "examples"
+    },
+    {
+      "id": "v-as-evidenced-by",
+      "phrase": "as evidenced by",
+      "meaning": "shown clearly by (the proof comes after)",
+      "example": "Interest in cycling is growing, as evidenced by the number of new bike shops.",
+      "group": "examples"
+    },
+    {
+      "id": "v-this-is-borne-out-by",
+      "phrase": "this is borne out by",
+      "meaning": "the facts support this",
+      "example": "This is borne out by the fact that attendance rose after the change.",
       "group": "examples"
     },
     {
@@ -539,6 +634,139 @@
       "meaning": "to be a good start, though not enough",
       "example": "The new bike lanes are a step in the right direction.",
       "group": "solution"
+    },
+    {
+      "id": "v-introduce-measures-to",
+      "phrase": "introduce measures to",
+      "meaning": "to start actions with a goal",
+      "example": "The city has introduced measures to reduce traffic in the centre.",
+      "group": "solution"
+    },
+    {
+      "id": "v-mitigate-the-effects-of",
+      "phrase": "mitigate the effects of",
+      "meaning": "to make the bad results of something less serious",
+      "example": "Planting trees can help mitigate the effects of heat in cities.",
+      "group": "solution"
+    },
+    {
+      "id": "v-a-way-forward",
+      "phrase": "a way forward",
+      "meaning": "a plan that allows progress",
+      "example": "Compromise may be the only way forward for both sides.",
+      "group": "solution"
+    },
+    {
+      "id": "v-argue-that",
+      "phrase": "argue that",
+      "meaning": "to say that something is true and give reasons",
+      "example": "Some economists argue that shorter weeks raise productivity.",
+      "group": "stance"
+    },
+    {
+      "id": "v-maintain-that",
+      "phrase": "maintain that",
+      "meaning": "to keep saying that something is true, even when others doubt it",
+      "example": "Critics maintain that the scheme benefits only the wealthy.",
+      "group": "stance"
+    },
+    {
+      "id": "v-contend-that",
+      "phrase": "contend that",
+      "meaning": "to argue strongly that something is true (formal)",
+      "example": "The authors contend that cheap flights should be taxed more heavily.",
+      "group": "stance"
+    },
+    {
+      "id": "v-point-out-that",
+      "phrase": "point out that",
+      "meaning": "to say something that people may not have noticed",
+      "example": "Critics point out that the cost has doubled since the plan began.",
+      "group": "stance"
+    },
+    {
+      "id": "v-undeniably",
+      "phrase": "undeniably",
+      "meaning": "in a way that nobody can doubt",
+      "example": "Social media has undeniably changed how friendships begin.",
+      "group": "stance"
+    },
+    {
+      "id": "v-it-is-generally-agreed-that",
+      "phrase": "it is generally agreed that",
+      "meaning": "most people accept that",
+      "example": "It is generally agreed that regular exercise improves mental health.",
+      "group": "stance"
+    },
+    {
+      "id": "v-from-the-perspective-of",
+      "phrase": "from the perspective of",
+      "meaning": "looking at it as a particular person or group would",
+      "example": "From the perspective of small shops, online sales are a serious threat.",
+      "group": "stance"
+    },
+    {
+      "id": "v-advocate",
+      "phrase": "advocate",
+      "meaning": "to support an idea or plan in public",
+      "example": "Many doctors advocate a later start to the school day.",
+      "group": "stance"
+    },
+    {
+      "id": "v-a-double-edged-sword",
+      "phrase": "a double-edged sword",
+      "meaning": "something that has both good and bad effects",
+      "example": "Social media is a double-edged sword for young people.",
+      "group": "vivid"
+    },
+    {
+      "id": "v-pave-the-way-for",
+      "phrase": "pave the way for",
+      "meaning": "to make a later change or success possible",
+      "example": "Early investment in schools paved the way for the town's recovery.",
+      "group": "vivid"
+    },
+    {
+      "id": "v-the-tip-of-the-iceberg",
+      "phrase": "the tip of the iceberg",
+      "meaning": "a small visible part of a much bigger problem",
+      "example": "The reported cases are only the tip of the iceberg.",
+      "group": "vivid"
+    },
+    {
+      "id": "v-a-vicious-circle",
+      "phrase": "a vicious circle",
+      "meaning": "a bad situation that keeps making itself worse",
+      "example": "Poor sleep causes stress and stress causes poor sleep, creating a vicious circle that is hard to break.",
+      "group": "vivid"
+    },
+    {
+      "id": "v-strike-a-balance-between",
+      "phrase": "strike a balance between",
+      "meaning": "to find a fair middle point between two things",
+      "example": "Schools must strike a balance between freedom and discipline.",
+      "group": "vivid"
+    },
+    {
+      "id": "v-stand-the-test-of-time",
+      "phrase": "stand the test of time",
+      "meaning": "to stay good or true for a long time",
+      "example": "Well-made furniture stands the test of time.",
+      "group": "vivid"
+    },
+    {
+      "id": "v-bear-the-brunt-of",
+      "phrase": "bear the brunt of",
+      "meaning": "to suffer the worst effects of something",
+      "example": "Small shops bear the brunt of the new tax.",
+      "group": "vivid"
+    },
+    {
+      "id": "v-take-a-toll-on",
+      "phrase": "take a toll on",
+      "meaning": "to cause damage slowly over time",
+      "example": "Long working hours take a toll on people's health.",
+      "group": "vivid"
     }
   ]
 }

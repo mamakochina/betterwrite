@@ -43,9 +43,9 @@ test("the real curriculum has 19 skills: 6, 4, 3, 3, 3 per stage", () => {
   assert.deepStrictEqual(perStage, [6, 4, 3, 3, 3]);
 });
 
-test("the real word bank has 65 phrases in 10 groups, and 95 topics have words", () => {
-  assert.strictEqual(REAL.coreWords.items.length, 65);
-  assert.strictEqual(REAL.coreWords.groups.length, 10);
+test("the real word bank has 95 phrases in 12 groups, and 95 topics have words", () => {
+  assert.strictEqual(REAL.coreWords.items.length, 95);
+  assert.strictEqual(REAL.coreWords.groups.length, 12);
   assert.strictEqual(Object.keys(REAL.topicWords.topics).length, 95);
 });
 

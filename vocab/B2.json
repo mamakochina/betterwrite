@@ -135,6 +135,20 @@
       "group": "b2-opinion"
     },
     {
+      "id": "b2-v-i-firmly-believe-that",
+      "phrase": "I firmly believe that",
+      "meaning": "I am very sure that",
+      "example": "I firmly believe that every child should learn to cook.",
+      "group": "b2-opinion"
+    },
+    {
+      "id": "b2-v-i-am-inclined-to-think-that",
+      "phrase": "I am inclined to think that",
+      "meaning": "I think this, but I am not completely sure",
+      "example": "I am inclined to think that smaller classes help weaker students most.",
+      "group": "b2-opinion"
+    },
+    {
       "id": "b2-v-in-addition",
       "phrase": "in addition",
       "meaning": "also; used to add another point",
@@ -174,6 +188,20 @@
       "phrase": "as well as",
       "meaning": "and also; in addition to",
       "example": "A good teacher listens as well as talks.",
+      "group": "b2-adding"
+    },
+    {
+      "id": "b2-v-besides",
+      "phrase": "besides",
+      "meaning": "also; used to add one more reason",
+      "example": "I do not want to move. Besides, my friends all live in this street.",
+      "group": "b2-adding"
+    },
+    {
+      "id": "b2-v-in-addition-to",
+      "phrase": "in addition to",
+      "meaning": "as well as; used before a noun",
+      "example": "In addition to free lessons, the library offers quiet rooms for study.",
       "group": "b2-adding"
     },
     {
@@ -219,6 +247,34 @@
       "group": "b2-contrast"
     },
     {
+      "id": "b2-v-even-though",
+      "phrase": "even though",
+      "meaning": "although; a stronger way to show a surprise",
+      "example": "Even though the film was long, nobody wanted to leave.",
+      "group": "b2-contrast"
+    },
+    {
+      "id": "b2-v-while",
+      "phrase": "while",
+      "meaning": "but; used to compare two different things in one sentence",
+      "example": "While some people enjoy cooking, others see it as a chore.",
+      "group": "b2-contrast"
+    },
+    {
+      "id": "b2-v-in-spite-of",
+      "phrase": "in spite of",
+      "meaning": "even with; not stopped by",
+      "example": "In spite of the cost, many families still choose to travel abroad.",
+      "group": "b2-contrast"
+    },
+    {
+      "id": "b2-v-nevertheless",
+      "phrase": "nevertheless",
+      "meaning": "but; despite what was just said (formal)",
+      "example": "The test was hard. Nevertheless, most students passed.",
+      "group": "b2-contrast"
+    },
+    {
       "id": "b2-v-because-of",
       "phrase": "because of",
       "meaning": "as a result of (used before a noun)",
@@ -258,6 +314,41 @@
       "phrase": "result in",
       "meaning": "have as an end result",
       "example": "Heavy rain can result in floods.",
+      "group": "b2-cause"
+    },
+    {
+      "id": "b2-v-consequently",
+      "phrase": "consequently",
+      "meaning": "as a result (formal)",
+      "example": "The factory closed. Consequently, many people lost their jobs.",
+      "group": "b2-cause"
+    },
+    {
+      "id": "b2-v-therefore",
+      "phrase": "therefore",
+      "meaning": "for this reason; used to show a result",
+      "example": "The roads are icy. Therefore, drivers should travel slowly.",
+      "group": "b2-cause"
+    },
+    {
+      "id": "b2-v-so-that",
+      "phrase": "so that",
+      "meaning": "with the aim that; shows the purpose",
+      "example": "Schools should start later so that teenagers can sleep more.",
+      "group": "b2-cause"
+    },
+    {
+      "id": "b2-v-as-long-as",
+      "phrase": "as long as",
+      "meaning": "only if; on the condition that",
+      "example": "Online lessons work well as long as students have a quiet place to study.",
+      "group": "b2-cause"
+    },
+    {
+      "id": "b2-v-provided-that",
+      "phrase": "provided that",
+      "meaning": "only if; on the condition that (formal)",
+      "example": "Free museums are a good idea, provided that the government pays for them.",
       "group": "b2-cause"
     },
     {
@@ -303,6 +394,20 @@
       "group": "b2-examples"
     },
     {
+      "id": "b2-v-in-particular",
+      "phrase": "in particular",
+      "meaning": "especially; used to pick out one case",
+      "example": "Young people, in particular, spend a lot of time online.",
+      "group": "b2-examples"
+    },
+    {
+      "id": "b2-v-namely",
+      "phrase": "namely",
+      "meaning": "that is to say; used to name exactly what you mean",
+      "example": "Two things matter most to tourists, namely price and safety.",
+      "group": "b2-examples"
+    },
+    {
       "id": "b2-v-first-of-all",
       "phrase": "first of all",
       "meaning": "as the first point",
@@ -342,6 +447,20 @@
       "phrase": "last but not least",
       "meaning": "the last point, which is also important",
       "example": "Last but not least, cycling is good for the environment.",
+      "group": "b2-order"
+    },
+    {
+      "id": "b2-v-in-the-first-place",
+      "phrase": "in the first place",
+      "meaning": "as the first thing; the main reason to begin with",
+      "example": "In the first place, a tax on sugary drinks would improve children's health.",
+      "group": "b2-order"
+    },
+    {
+      "id": "b2-v-the-next-point-is",
+      "phrase": "the next point is",
+      "meaning": "the second thing I want to say is",
+      "example": "The next point is the cost of the plan, which many people ignore.",
       "group": "b2-order"
     },
     {
@@ -387,6 +506,20 @@
       "group": "b2-refer"
     },
     {
+      "id": "b2-v-that-is-why",
+      "phrase": "that is why",
+      "meaning": "for that reason",
+      "example": "The area has no shops. That is why most people drive to town.",
+      "group": "b2-refer"
+    },
+    {
+      "id": "b2-v-the-same-is-true-of",
+      "phrase": "the same is true of",
+      "meaning": "this idea also applies to",
+      "example": "Young people need time to rest, and the same is true of adults.",
+      "group": "b2-refer"
+    },
+    {
       "id": "b2-v-make-a-decision",
       "phrase": "make a decision",
       "meaning": "choose after thinking",
@@ -426,6 +559,20 @@
       "phrase": "a growing problem",
       "meaning": "a problem that is getting bigger",
       "example": "Plastic waste is a growing problem in many countries.",
+      "group": "b2-partners"
+    },
+    {
+      "id": "b2-v-make-progress",
+      "phrase": "make progress",
+      "meaning": "get better step by step; move forward",
+      "example": "Students make progress faster when they practise a little every day.",
+      "group": "b2-partners"
+    },
+    {
+      "id": "b2-v-gain-experience",
+      "phrase": "gain experience",
+      "meaning": "get useful skills by doing something",
+      "example": "Students can gain experience by working during the holidays.",
       "group": "b2-partners"
     },
     {
@@ -471,6 +618,20 @@
       "group": "b2-problems"
     },
     {
+      "id": "b2-v-find-a-solution-to",
+      "phrase": "find a solution to",
+      "meaning": "discover how to solve a problem",
+      "example": "The town must find a solution to the parking problem.",
+      "group": "b2-problems"
+    },
+    {
+      "id": "b2-v-make-matters-worse",
+      "phrase": "make matters worse",
+      "meaning": "make a bad situation even worse",
+      "example": "Closing the library would only make matters worse for local students.",
+      "group": "b2-problems"
+    },
+    {
       "id": "b2-v-in-conclusion",
       "phrase": "in conclusion",
       "meaning": "to finish; at the end of an essay",
@@ -510,6 +671,20 @@
       "phrase": "taking everything into account",
       "meaning": "after thinking about all the points",
       "example": "Taking everything into account, a small fee seems fair.",
+      "group": "b2-ending"
+    },
+    {
+      "id": "b2-v-by-and-large",
+      "phrase": "by and large",
+      "meaning": "in most cases; thinking about everything",
+      "example": "By and large, the advantages of remote work are greater than the disadvantages.",
+      "group": "b2-ending"
+    },
+    {
+      "id": "b2-v-in-short",
+      "phrase": "in short",
+      "meaning": "to say it in a few words",
+      "example": "In short, free public transport would help both families and the environment.",
       "group": "b2-ending"
     }
   ]
