@@ -4,7 +4,7 @@
 // This costs real money (a few cents per answer), so it only runs when you ask.
 // Each answer runs the check the way the app does (task-check.js): the fast check (its time and
 // output tokens are printed, because the page waits for it), the records for the ledger (tags and
-// phrase uses), and the C1 version when the answer passes or has c1MaxChanges.
+// phrase uses), and the C1 version (the B2 version for a B2 answer) when the answer passes or has c1MaxChanges.
 //
 // Each .json file in test-tasks is one answer: { skill, topic, expect, why, text, c1MaxChanges? }.
 // The skill can be on any level (C1 or B2, by its id); the answer is checked with that level's curriculum.
@@ -42,7 +42,7 @@ function notYetIds(result) {
 }
 
 // Compares the check with what the answer should get. Returns "OK" or "MISMATCH: why".
-function compare(answer, passed, notYet, c1, phraseUses, mistakes, verdicts = []) {
+function compare(answer, passed, notYet, c1, phraseUses, mistakes, verdicts = [], level = "C1") {
   const { expect } = answer;
   if (expect === "pass" && !passed) return "MISMATCH: should pass";
   if (expect !== "pass" && passed) return "MISMATCH: should be not yet";
@@ -51,9 +51,9 @@ function compare(answer, passed, notYet, c1, phraseUses, mistakes, verdicts = []
     if (missing.length > 0) return "MISMATCH: should also be not yet: " + missing.join(", ");
   }
   if (answer.c1MaxChanges !== undefined) {
-    if (!c1) return "MISMATCH: no C1 version";
+    if (!c1) return "MISMATCH: no " + level + " version";
     if (c1.changes.length > answer.c1MaxChanges) {
-      return "MISMATCH: the C1 version should change at most " + answer.c1MaxChanges + ", it made " + c1.changes.length;
+      return "MISMATCH: the " + level + " version should change at most " + answer.c1MaxChanges + ", it made " + c1.changes.length;
     }
   }
   for (const [phrase, expected] of Object.entries(answer.phrases || {})) {
@@ -84,10 +84,10 @@ function questionLines(skill, result) {
     .map((v) => "  " + v.id + " fault: " + (v.fault || "none") + "\n  questions for " + v.id + ": " + (v.questions.length > 0 ? v.questions.map((q) => '"' + q + '"').join(" ") : "none"));
 }
 
-// "C1 version: 2 changes", why there is none (dropped as broken), or that it was not asked for.
-function c1Line(c1) {
-  if (c1 === undefined) return "no C1 version asked (not a pass)";
-  return c1 ? "C1 version: " + c1.changes.length + (c1.changes.length === 1 ? " change" : " changes") : "no C1 version (dropped)";
+// "C1 version: 2 changes" ("B2 version" for a B2 answer), why there is none (dropped as broken), or that it was not asked for.
+function c1Line(c1, level = "C1") {
+  if (c1 === undefined) return "no " + level + " version asked (not a pass)";
+  return c1 ? level + " version: " + c1.changes.length + (c1.changes.length === 1 ? " change" : " changes") : "no " + level + " version (dropped)";
 }
 
 async function main() {
@@ -146,14 +146,14 @@ async function main() {
 
       const notYet = notYetIds(outcome.result);
       const c1 = outcome.result.c1_version;
-      const verdict = compare(answer, outcome.passed, notYet, c1, outcome.result.phrase_uses, outcome.result.mistakes, outcome.result.verdicts);
+      const verdict = compare(answer, outcome.passed, notYet, c1, outcome.result.phrase_uses, outcome.result.mistakes, outcome.result.verdicts, curriculum.level);
       if (verdict !== "OK") mismatches++;
       const got = outcome.passed ? "pass" : "not yet (" + notYet.join(", ") + ")";
       const expected = answer.expect === "pass" ? "pass" : "not yet (" + answer.expect.join(", ") + ")";
       const cost = outcome.costUsd === null ? "unknown cost" : "$" + outcome.costUsd.toFixed(4);
       totalCost += outcome.costUsd || 0;
       const fast = "fast check " + (outcome.ms / 1000).toFixed(1) + " s, " + outcome.outputTokens + " output tokens";
-      summary.push(name + (answer.followsFrom ? " (follows " + answer.followsFrom + ")" : "") + " | expected " + expected + " | got " + got + " | " + verdict + " | " + fast + " | " + c1Line(c1) + " | " + upgradeLine(outcome.result) + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
+      summary.push(name + (answer.followsFrom ? " (follows " + answer.followsFrom + ")" : "") + " | expected " + expected + " | got " + got + " | " + verdict + " | " + fast + " | " + c1Line(c1, curriculum.level) + " | " + upgradeLine(outcome.result) + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
       summary.push(...questionLines(skill, outcome.result));
       console.log(verdict);
     } catch (error) {

@@ -5,7 +5,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, checkUpgradeWords, CurriculumError, CURRICULUM_LEVELS } = require("../curriculum");
+const { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, checkUpgradeWords, CurriculumError, CURRICULUM_LEVELS, MODEL_WORD_CAPS } = require("../curriculum");
 
 const ROOT = path.join(__dirname, "..");
 const readReal = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
@@ -436,18 +436,28 @@ test("model thinking without think rows is rejected", () => {
   assertProblem(checkCurriculum(c), 'no "think" rows');
 });
 
-test("model texts are as short as the stage allows: a word cap per stage", () => {
-  const caps = { 1: 25, 2: 45, 3: 90, 4: 155, 5: 235 };
-  for (const skill of REAL.curriculum.skills) {
-    const words = skill.model.text.trim().split(/s+/).length;
-    assert.ok(words <= caps[skill.stage], skill.id + " has " + words + " words, cap " + caps[skill.stage]);
+test("model texts are as short as the stage allows: a word cap per stage, for every level that has files", () => {
+  // The caps of each level (see MODEL_WORD_CAPS in curriculum.js), spelled out here on purpose.
+  assert.deepStrictEqual(MODEL_WORD_CAPS, {
+    C1: { 1: 25, 2: 45, 3: 90, 4: 155, 5: 235 },
+    B2: { 1: 25, 2: 40, 3: 80, 4: 130, 5: 200 },
+  });
+  for (const level of REAL_LEVELS) {
+    const caps = MODEL_WORD_CAPS[level];
+    for (const skill of realOf(level).curriculum.skills) {
+      const words = skill.model.text.trim().split(/\s+/).length;
+      assert.ok(words <= caps[skill.stage], level + " " + skill.id + " has " + words + " words, cap " + caps[skill.stage]);
+    }
   }
-  // The loader enforces it: a stage 2 model of 46 words is a problem even though stage 2 allows 90.
-  const c = curriculumCopy();
-  const skill = skillOf(c, "c1-contrast-linkers");
-  skill.model.text = Array(46).fill("word").join(" ").replace(/^word/, "That");
-  skill.model.highlight = ["That"];
-  assertProblem(checkCurriculum(c), "as short as the stage allows (stage 2: at most 45)");
+  // The loader enforces it: a model one word over its stage cap is a problem, in each level.
+  for (const level of REAL_LEVELS) {
+    const c = realOf(level).curriculum;
+    const skill = c.skills.find((s) => s.stage === 2);
+    const cap = MODEL_WORD_CAPS[level][2];
+    skill.model.text = Array(cap + 1).fill("word").join(" ").replace(/^word/, "That");
+    skill.model.highlight = ["That"];
+    assertProblem(checkCurriculum(c, level), "as short as the stage allows (stage 2: at most " + cap + ")");
+  }
 });
 
 test("a think row's backToPoint must be true or false", () => {

@@ -502,4 +502,4 @@ function contentFor(levels, targetLevel) {
   return levels[best];
 }
 
-module.exports = { loadCurriculum, loadLevels, contentFor, checkCurriculum, checkCoreWords, checkTopicWords, checkUpgradeWords, CurriculumError, LEVEL, CURRICULUM_LEVELS };
+module.exports = { loadCurriculum, loadLevels, contentFor, checkCurriculum, checkCoreWords, checkTopicWords, checkUpgradeWords, CurriculumError, LEVEL, CURRICULUM_LEVELS, MODEL_WORD_CAPS };
