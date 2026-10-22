@@ -89,10 +89,11 @@ test("F5: the same text with other spacing is the same text: the saved result, n
 });
 
 test("M2 and S1: an item that flips on a sentence I did not change keeps its earlier verdict; the flip is logged; the pass is worked out again", async () => {
-  // Try 2: the AI changes its mind about "says-something" (met -> not yet) on the same sentence, and the
-  // last sentence is rewritten. The first two sentences, and the one before the quoted one, are the same.
-  plan = () => ({ [SAYS]: ["not_yet", "owners ask buyers"], [NP]: ["met", "Buyers write many honest reviews"] });
-  const text = "Cities grow fast. Shops want good reviews ,so owners ask buyers for them. Buyers write many honest reviews.";
+  // Try 2: the AI changes its mind about "says-something" (met -> not yet) on the same sentence, and a
+  // NEW last sentence is added. The sentence quoted, the one before it and the one after it are the same
+  // (the skill is in stage 1, so even its idea item may be kept).
+  plan = () => ({ [SAYS]: ["not_yet", "owners ask buyers"], [NP]: ["met", "Many honest reviews help later buyers"] });
+  const text = "Cities grow fast. Shops want good reviews ,so owners ask buyers for them. Buyers write reviews. Many honest reviews help later buyers decide.";
   const { data } = await post("/api/today/check", { skillId: SKILL.id, topic: TOPIC, taskId, text });
   assert.strictEqual(fastCalls, 2);
   const says = data.result.verdicts.find((v) => v.id === SAYS);
@@ -100,7 +101,7 @@ test("M2 and S1: an item that flips on a sentence I did not change keeps its ear
   assert.strictEqual(says.kept, true);
   assert.strictEqual(says.reason, SAYS + " met 1", "with its earlier reason");
   const np = data.result.verdicts.find((v) => v.id === NP);
-  assert.strictEqual(np.verdict, "met", "its sentence was rewritten, so the new verdict is the AI's");
+  assert.strictEqual(np.verdict, "met", "it quotes the new sentence, so the verdict is the AI's");
   assert.strictEqual(np.kept, undefined);
   assert.strictEqual(data.passed, true, "every item is met now, and code worked the pass out from the verdicts");
   assert.strictEqual(data.tries, 2);

@@ -69,7 +69,7 @@ const SLIP_KINDS = {
   hint_rejected: "Hint rejected",
   plain_words: "Grammar words swapped in a hint",
   unusable: "Small-model answer unusable",
-  verdict_flip: "A checklist verdict changed on a sentence I did not change (kept when the sentence before it was the same too)",
+  verdict_flip: "A checklist verdict changed on a sentence I did not change (kept when the sentences before and after it were the same too)",
   other: "Other",
 };
 

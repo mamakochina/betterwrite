@@ -218,17 +218,21 @@ test("glued words: 'fresherbecause' is a quiet note, never a block; real words a
 
 const OLD_TEXT = "Cities are growing fast. Shops want good reviews, so owners ask buyers for them. Buyers write reviews.";
 const NEW_SAME = "Cities are growing fast. Shops want good reviews, so owners ask buyers for them. Buyers write many honest reviews.";
+// The three sentences of OLD_TEXT word for word, with a NEW sentence added at the end.
+const NEW_ADDED = OLD_TEXT + " Many honest reviews help later buyers decide.";
 
 function result(verdicts) {
   return { verdicts: verdicts.map(([id, verdict, evidence]) => ({ id, verdict, evidence, reason: id + " " + verdict, fault: "", questions: verdict === "not_yet" ? ["Why?"] : [] })) };
 }
 
-test("sentenceAround: the sentence of a quote and the sentence before it, spaces ignored", () => {
+test("sentenceAround: the sentence of a quote and the sentences before and after it, spaces ignored", () => {
   assert.deepStrictEqual(sentenceAround(OLD_TEXT, "owners ask buyers"), {
     sentence: "Shopswantgoodreviews,soownersaskbuyersforthem.",
     before: "Citiesaregrowingfast.",
+    after: "Buyerswritereviews.",
   });
   assert.strictEqual(sentenceAround(OLD_TEXT, "Cities are growing").before, "");
+  assert.strictEqual(sentenceAround(OLD_TEXT, "Buyers write reviews").after, "", "the last sentence has none after it");
   assert.strictEqual(sentenceAround(OLD_TEXT, "not in the text"), null);
   assert.strictEqual(sentenceAround(OLD_TEXT, ""), null);
 });
@@ -237,15 +241,19 @@ test("M2: a verdict that changes on an unchanged sentence is a flip; a changed s
   const before = result([["chain", "met", "owners ask buyers"], ["logical", "not_yet", "Buyers write reviews"]]);
   const now = result([["chain", "not_yet", "owners ask buyers"], ["logical", "met", "Buyers write many honest reviews"]]);
   const flips = verdictFlips(chain, before, OLD_TEXT, now, NEW_SAME);
-  // chain: same sentence, same neighbour; logical: its sentence changed, so it is a real change, not a flip.
-  assert.deepStrictEqual(flips.map((f) => [f.id, f.from, f.to, f.kept]), [["chain", "met", "not_yet", true]]);
+  // chain: same sentence, so it is a flip (but the sentence AFTER it was rewritten, so it is not kept);
+  // logical: its own sentence changed, so it is a real change, not a flip.
+  assert.deepStrictEqual(flips.map((f) => [f.id, f.from, f.to, f.kept]), [["chain", "met", "not_yet", false]]);
+  // With every neighbour the same it is a flip that may be kept.
+  const kept = verdictFlips(chain, before, OLD_TEXT, result([["chain", "not_yet", "owners ask buyers"]]), NEW_ADDED);
+  assert.deepStrictEqual(kept.map((f) => [f.id, f.kept]), [["chain", true]]);
 });
 
-test("S1: a flip with the same sentence AND the same sentence before it keeps the earlier verdict; the pass is worked out again by code", () => {
+test("S1: a flip with the same sentence AND the same sentences before and after it keeps the earlier verdict; the pass is worked out again by code", () => {
   const before = result([["chain", "met", "owners ask buyers"], ["logical", "met", "Cities are growing"]]);
   const now = result([["chain", "not_yet", "owners ask buyers"], ["logical", "met", "Cities are growing"]]);
   now.verdicts[0].reason = "A new reason.";
-  const flips = keepEarlierVerdicts(chain, before, OLD_TEXT, now, NEW_SAME);
+  const flips = keepEarlierVerdicts(chain, before, OLD_TEXT, now, NEW_ADDED);
   assert.strictEqual(flips.length, 1);
   assert.strictEqual(now.verdicts[0].verdict, "met");
   assert.strictEqual(now.verdicts[0].reason, "chain met", "the earlier reason comes back with the earlier verdict");
@@ -253,6 +261,66 @@ test("S1: a flip with the same sentence AND the same sentence before it keeps th
   // The earlier verdict was copied, not shared: changing one leaves the other alone.
   now.verdicts[0].reason = "changed";
   assert.strictEqual(before.verdicts[0].reason, "chain met");
+});
+
+test("S1: a NEW sentence added after the quoted one is not kept: the check may quote the old sentence again, but the new one can fix the item", () => {
+  // Try 1 quoted the last sentence "Buyers write reviews." as not yet; try 2 adds a sentence after it
+  // that gives the missing step, and the check quotes the old sentence again but now says "met".
+  const before = result([["chain", "not_yet", "Buyers write reviews"]]);
+  const now = result([["chain", "met", "Buyers write reviews"]]);
+  const flips = keepEarlierVerdicts(chain, before, OLD_TEXT, now, NEW_ADDED);
+  assert.deepStrictEqual(flips.map((f) => [f.id, f.from, f.to, f.kept]), [["chain", "not_yet", "met", false]]);
+  assert.strictEqual(now.verdicts[0].verdict, "met", "the AI's new verdict stands");
+  assert.strictEqual(now.verdicts[0].kept, undefined);
+  // The same when a new sentence is put right after a quoted first sentence.
+  const first = result([["chain", "not_yet", "Cities are growing"]]);
+  const second = result([["chain", "met", "Cities are growing"]]);
+  const withNewSecond = "Cities are growing fast. A new step comes here. Shops want good reviews, so owners ask buyers for them. Buyers write reviews.";
+  const flipsFirst = keepEarlierVerdicts(chain, first, OLD_TEXT, second, withNewSecond);
+  assert.strictEqual(flipsFirst.length, 1);
+  assert.strictEqual(flipsFirst[0].kept, false, "the sentence after the quote is now the new one");
+});
+
+test("S1: an idea item in stages 3-5 is only logged, never kept, even with every neighbour the same", () => {
+  const controlling = skillOf("c1-controlling-idea"); // stage 3
+  assert.strictEqual(controlling.stage, 3);
+  assert.strictEqual(controlling.checklist.find((i) => i.id === "topic-sentence").kind, "idea");
+  const before = result([["topic-sentence", "met", "owners ask buyers"]]);
+  const now = result([["topic-sentence", "not_yet", "owners ask buyers"]]);
+  const flips = keepEarlierVerdicts(controlling, before, OLD_TEXT, now, NEW_ADDED);
+  assert.deepStrictEqual(flips.map((f) => [f.id, f.from, f.to, f.kept]), [["topic-sentence", "met", "not_yet", false]]);
+  assert.strictEqual(now.verdicts[0].verdict, "not_yet", "the AI's new verdict stands");
+  // Stage 5 is the same.
+  const essay = skillOf("c1-essay-introduction");
+  assert.strictEqual(essay.stage, 5);
+  const flips5 = keepEarlierVerdicts(essay, result([["thesis", "met", "owners ask buyers"]]), OLD_TEXT, result([["thesis", "not_yet", "owners ask buyers"]]), NEW_ADDED);
+  assert.deepStrictEqual(flips5.map((f) => f.kept), [false]);
+});
+
+test("S1: a stage 1 flip with both neighbours the same is kept, also an idea item (a short text)", () => {
+  const noun = skillOf("c1-noun-phrase"); // stage 1; says-something is an idea item
+  assert.strictEqual(noun.stage, 1);
+  assert.strictEqual(noun.checklist.find((i) => i.id === "says-something").kind, "idea");
+  const before = result([["says-something", "met", "owners ask buyers"]]);
+  const now = result([["says-something", "not_yet", "owners ask buyers"]]);
+  const flips = keepEarlierVerdicts(noun, before, OLD_TEXT, now, NEW_ADDED);
+  assert.deepStrictEqual(flips.map((f) => [f.id, f.kept]), [["says-something", true]]);
+  assert.strictEqual(now.verdicts[0].verdict, "met");
+  assert.strictEqual(now.verdicts[0].kept, true);
+});
+
+test("S1: a language item in stage 4 with both neighbours the same is kept; an idea item of the same skill is not", () => {
+  const argument = skillOf("c1-developed-argument"); // stage 4; flow is a language item, position an idea item
+  assert.strictEqual(argument.stage, 4);
+  assert.strictEqual(argument.checklist.find((i) => i.id === "flow").kind, "language");
+  assert.strictEqual(argument.checklist.find((i) => i.id === "position").kind, "idea");
+  const before = result([["flow", "not_yet", "owners ask buyers"], ["position", "not_yet", "owners ask buyers"]]);
+  const now = result([["flow", "met", "owners ask buyers"], ["position", "met", "owners ask buyers"]]);
+  const flips = keepEarlierVerdicts(argument, before, OLD_TEXT, now, NEW_ADDED);
+  const keptBy = Object.fromEntries(flips.map((f) => [f.id, f.kept]));
+  assert.deepStrictEqual(keptBy, { position: false, flow: true });
+  assert.strictEqual(now.verdicts.find((v) => v.id === "flow").verdict, "not_yet", "the language item keeps its earlier verdict");
+  assert.strictEqual(now.verdicts.find((v) => v.id === "position").verdict, "met", "the idea item takes the AI's new verdict");
 });
 
 test("S1: a flip whose sentence before it changed is logged but not undone", () => {
@@ -269,7 +337,7 @@ test("S1: the accuracy line and a quote that crosses a full stop are never kept"
   before.verdicts.push({ id: "accuracy", verdict: "met", evidence: "owners ask buyers", reason: "r" });
   const now = result([["chain", "met", "growing fast. Shops want"], ["logical", "met", "owners ask buyers"]]);
   now.verdicts.push({ id: "accuracy", verdict: "not_yet", evidence: "owners ask buyers", reason: "r" });
-  const flips = keepEarlierVerdicts(chain, before, OLD_TEXT, now, NEW_SAME);
+  const flips = keepEarlierVerdicts(chain, before, OLD_TEXT, now, NEW_ADDED);
   assert.deepStrictEqual(flips, []);
   assert.strictEqual(now.verdicts.find((v) => v.id === "accuracy").verdict, "not_yet");
   assert.strictEqual(now.verdicts[0].verdict, "met");
