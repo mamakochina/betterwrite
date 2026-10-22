@@ -11,6 +11,7 @@ const {
   FRAMES, DIRECTIONS, RUNG_NAMES, MAX_COACH_CALLS, LAST_RUNG,
 } = require("../coach");
 const { questionProblem } = require("../think-questions");
+const { findSmallThings } = require("../small-things");
 const { GuidedFixError } = require("../guided-fix");
 
 const { curriculum } = loadCurriculum();
@@ -76,8 +77,9 @@ function session(result = grandfatherResult(), skill = SKILL, writing = WRITING,
   const fullChecks = [];
   const fullCheck = async (text) => {
     fullChecks.push(text);
-    const answer = checks.length > 1 ? checks.shift() : checks[0] || allMet(result);
-    return { result: JSON.parse(JSON.stringify(answer)), passed: answer.verdicts.every((v) => v.verdict === "met") };
+    const answer = JSON.parse(JSON.stringify(checks.length > 1 ? checks.shift() : checks[0] || allMet(result)));
+    answer.small_things = findSmallThings(text); // like checkTask(): code finds the capital and the full stop
+    return { result: answer, passed: answer.verdicts.every((v) => v.verdict === "met") && !answer.small_things.some((t) => t.blocking) };
   };
   const ctx = { skill, curriculum, result, writing, topic: "technology helping older people", level: { targetLevel: "C1" }, userId: 1, taskId: "t-1", c1Text: "", notes: [], fullCheck };
   return {
@@ -97,12 +99,21 @@ function session(result = grandfatherResult(), skill = SKILL, writing = WRITING,
   };
 }
 
-test("the points come one at a time: idea items first, then accuracy, other issues and small things", () => {
+test("the points come one at a time: idea items first, then ONE point for all the small slips (accuracy, other issues, a missing full stop)", () => {
   const result = grandfatherResult();
   result.other_issues = [{ pattern: "collocation_error", title: "Word partner", quote: "call his son", explanation: "A plain reason." }];
   result.small_things = [{ id: "final_punctuation", blocking: true, title: "End with a full stop", howToFix: "Add a full stop at the end." }, { id: "double_space", blocking: false, title: "x", howToFix: "y" }];
-  const keys = coachPoints(SKILL, curriculum, result).map((p) => p.key + ":" + p.kind);
-  assert.deepStrictEqual(keys, ["c-comment:idea", "c-accuracy:language", "o-0:language", "s-final_punctuation:small"]);
+  const points = coachPoints(SKILL, curriculum, result);
+  assert.deepStrictEqual(points.map((p) => p.key + ":" + p.kind), ["c-comment:idea", "slips:slips"]);
+  assert.deepStrictEqual(points[1].slips, [
+    { quote: "in USA", line: "'in USA': this country name takes 'the'." },
+    { quote: "call his son", line: "A plain reason." },
+    { quote: "", line: "Add a full stop at the end." },
+  ]);
+  // The view opens the slips point with one line and the list; the page marks each slip.
+  const view = coachView({ skill: SKILL, curriculum, result });
+  assert.deepStrictEqual(view.points[1].turns, [{ who: "coach", text: "Three small slips. Fix them all in your text, then check once.", list: points[1].slips }]);
+  assert.strictEqual(view.lead, "Your point and your example are good. One idea to add, then three small slips. You write every word; I only ask.");
 });
 
 test("a language checklist item comes after the idea items (cause chain)", () => {
@@ -176,25 +187,32 @@ function belongingResult() {
 
 
 test("a language point that is not the last: an unchanged sentence is caught by code; a changed one goes to the language judge", async () => {
-  const result = grandfatherResult();
-  result.other_issues = [{ pattern: "collocation_error", title: "Word partner", quote: "quality of life", explanation: "A plain reason." }];
-  const s = session(result, SKILL, WRITING, [checked({ comment: "met" }, result)]);
-  const { askModel, calls } = fakeModel({ coach_language: [{ outcome: "still_there", feedback: "'in USA' still needs 'the'." }, { outcome: "fixed", feedback: "'the USA' is right now." }] });
-  // The idea point is judged by the full check (comment met, accuracy still not yet).
-  await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
-  assert.deepStrictEqual(s.fullChecks, [FIXED_IDEA]);
-  const same = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: FIXED_IDEA });
+  const result = {
+    verdicts: [
+      { id: "chain", verdict: "met", evidence: "leading to less respiratory ilnesses", reason: "ok", fault: "", questions: [] },
+      { id: "varied", verdict: "not_yet", evidence: "leading to", reason: "Only 'leading to' links your steps.", fault: "", questions: [] },
+      { id: "logical", verdict: "not_yet", evidence: "enhances the urban environment", reason: "'enhances the urban environment' does not say what trees change.", fault: "jump", questions: ["What do the trees do to the air?"] },
+      { id: "accuracy", verdict: "not_yet", evidence: "As result", reason: "'As result' needs 'a'.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "ok" }, other_issues: [], small_things: [], summary: "Not yet.",
+  };
+  const s = session(result, CHAIN, TREES, [checked({ logical: "met" }, result)]);
+  const { askModel, calls } = fakeModel({ coach_language: [{ outcome: "still_there", feedback: "'leading to' is still the only link." }, { outcome: "fixed", feedback: "'which leads to' is a new link." }] });
+  const explained = TREES.replace("environment.", "environment, because trees take in dust and fumes.");
+  // The idea point is judged by the full check (logical met; varied and the slips still not yet).
+  await s.step(askModel, { key: "c-logical", action: "check_sentence", text: explained });
+  assert.deepStrictEqual(s.fullChecks, [explained]);
+  const same = await s.step(askModel, { key: "c-varied", action: "check_sentence", text: explained });
   assert.strictEqual(same.outcome, "same");
   assert.strictEqual(calls.length, 0);
-  // The sentence changed elsewhere and 'in USA' is still there: the judge decides, not code.
-  const still = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: FIXED_IDEA.replace("mobile phone", "phone") });
+  // The sentence changed elsewhere and 'leading to' is still there: the judge decides, not code.
+  const still = await s.step(askModel, { key: "c-varied", action: "check_sentence", text: explained.replace("a better air quality", "better air quality") });
   assert.strictEqual(still.outcome, "error");
-  assert.strictEqual(still.feedback, "'in USA' still needs 'the'.");
+  assert.strictEqual(still.feedback, "'leading to' is still the only link.");
   assert.ok(calls[0].user.includes("Is this problem still in the new sentence?"));
-  assert.ok(calls[0].user.includes("<old>For instance, my grandfather now can call his son in USA"));
-  const done = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: FIXED_IDEA.replace("in USA", "in the USA") });
+  const done = await s.step(askModel, { key: "c-varied", action: "check_sentence", text: explained.replace("leading to", "which leads to") });
   assert.strictEqual(done.outcome, "correct");
-  assert.strictEqual(s.view().points[s.view().current].key, "o-0");
+  assert.strictEqual(s.view().points[s.view().current].key, "slips");
   assert.strictEqual(s.fullChecks.length, 1, "no full check while a point is still open");
 });
 
@@ -210,40 +228,40 @@ function withStaleVerbPoint() {
   return result;
 }
 
-test("real case 6: a point whose sentence I rewrote is checked again on the way; fixed ones tick, and the dialogue never dead-ends", async () => {
+test("real case 6: the small slips (accuracy and a stale verb-form issue) are one point, fixed together and checked once by the full check", async () => {
   const result = withStaleVerbPoint();
   const s = session(result, SKILL, WRITING, [checked({ comment: "met" }, result), checked({ comment: "met", accuracy: "met" }, result)]);
-  const { askModel, calls } = fakeModel({ coach_language: [{ outcome: "fixed", feedback: "'helped … gave' now match." }] });
+  const { askModel, calls } = fakeModel({});
   const reply = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: LONELY });
   assert.strictEqual(reply.outcome, "correct");
-  assert.deepStrictEqual(reply.alsoFixed, [{ key: "o-0", name: "Verb form after 'has'", feedback: "Fixed on the way: 'helped … gave' now match." }]);
-  // Accuracy came from the same full check (still not yet): only the other issue needed the language judge.
-  assert.strictEqual(calls.length, 1);
   const view = s.view();
-  assert.strictEqual(view.points.find((p) => p.key === "o-0").state.stage, "done");
-  assert.strictEqual(view.points[view.current].key, "c-accuracy");
-  // The last open point is judged by the full check (it decides the pass): every point is done.
-  const last = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: LONELY.replace("in USA", "in the USA") });
+  assert.strictEqual(view.points.length, 2);
+  assert.strictEqual(view.points[view.current].key, "slips");
+  assert.deepStrictEqual(view.points[1].slips.map((x) => x.quote), ["in USA", "also gave"]);
+  // One check for all the slips: the full check (accuracy met now; an other issue alone never stops a pass).
+  const same = await s.step(askModel, { key: "slips", action: "check_sentence", text: LONELY });
+  assert.strictEqual(same.outcome, "same");
+  const last = await s.step(askModel, { key: "slips", action: "check_sentence", text: LONELY.replace("in USA", "in the USA") });
   assert.strictEqual(last.outcome, "correct");
-  assert.strictEqual(calls.length, 1, "no language judge for the last checklist point");
+  assert.strictEqual(calls.length, 0, "no small judge for the slips");
   assert.deepStrictEqual(s.fullChecks, [LONELY, LONELY.replace("in USA", "in the USA")]);
+  assert.strictEqual(chat(s, "slips").at(-1), "coach: That works: no small slips left.");
   assert.strictEqual(s.view().current, -1);
+  assert.strictEqual(s.view().passed, true);
 });
 
-test("real case 6b: the stale point itself, with 'also gave' still there but right now, is judged, never refused by code", async () => {
+test("real case 6b: slips the full check still finds stay, as its new list, in one bubble", async () => {
   const result = withStaleVerbPoint();
   result.verdicts[2].verdict = "met";
-  result.verdicts[3].verdict = "met";
-  const s = session(result);
-  const { askModel, calls } = fakeModel({ coach_language: [{ outcome: "fixed", feedback: "'helped … gave' now match." }] });
-  const reply = await s.step(askModel, { key: "o-0", action: "check_sentence", text: LONELY });
-  assert.strictEqual(reply.outcome, "correct");
-  assert.strictEqual(calls.length, 1);
-  assert.ok(calls[0].user.includes("<new>This suggests that technology helped him out of his loneliness but also gave him a sense of belonging.</new>"));
-  assert.strictEqual(s.view().current, -1);
-  // The chat ended: the full check of that text was run once, ready for "Check my sentences".
-  assert.deepStrictEqual(s.fullChecks, [LONELY]);
-  assert.strictEqual(s.ctx.result.coach.checked.text, LONELY);
+  const s = session(result, SKILL, WRITING, [checked({ accuracy: { verdict: "not_yet", evidence: "also gave", reason: "'gave' does not match 'has not only improved'." } }, { ...result, other_issues: [] })]);
+  const { askModel } = fakeModel({});
+  const reply = await s.step(askModel, { key: "slips", action: "check_sentence", text: WRITING.replace("in USA", "in the USA") });
+  assert.strictEqual(reply.outcome, "error");
+  const point = s.view().points[0];
+  assert.deepStrictEqual(point.slips, [{ quote: "also gave", line: "'gave' does not match 'has not only improved'." }]);
+  assert.strictEqual(point.turns.at(-1).text, "Not yet: one small slip. Fix it in your text, then check.");
+  assert.deepStrictEqual(point.turns.at(-1).list, point.slips);
+  assert.strictEqual(s.view().current, 0);
 });
 
 // ---- The live log (21 Oct, 14:28): "I don't know" failed 3 times on 13-15-word questions ----
@@ -429,15 +447,18 @@ test("the live sentence: the present part is named with my words; the new words 
   assert.strictEqual(ending.added, ", which gives a sense of ___");
 });
 
+// The slips as separate mistakes on the list (like languagePoints() in coach.js).
+const slipOthers = (points) => points.filter((p) => p.kind === "slips").flatMap((p) => p.slips.map((x, i) => ({ key: "slips-" + i, quote: x.quote })));
+
 test("the frame anchor: a few words at the end may be replaced (with one listed word fixed); anything else is added after my words", () => {
   const [comment] = coachPoints(SKILL, curriculum, withVerbPoint());
-  const others = coachPoints(SKILL, curriculum, withVerbPoint()).filter((p) => p.kind === "language");
+  const others = slipOthers(coachPoints(SKILL, curriculum, withVerbPoint()));
   const anchor = frameAnchor(LAST, comment, "feeling", { replace: "gave him reminiscence", lead: "given him" }, others);
   assert.deepStrictEqual(anchor, { keep: "This suggests that technology has not only improved his life but also", replace: "gave him reminiscence", lead: "given him", end: true, add: false });
   // "given" is not my word: my real words stay as they are (crossed out), and "given him" is new and bold.
   assert.deepStrictEqual(endingFor(LAST, { frameKind: "feeling", anchor }), { mine: "…his life but also", replaced: "gave him reminiscence", added: " given him a sense of ___" });
   const plain = coachPoints(SKILL, curriculum, grandfatherResult());
-  assert.strictEqual(frameAnchor(LAST, plain[0], "feeling", { replace: "gave him reminiscence", lead: "given him" }, plain.filter((p) => p.kind === "language")).lead, "gave him");
+  assert.strictEqual(frameAnchor(LAST, plain[0], "feeling", { replace: "gave him reminiscence", lead: "given him" }, slipOthers(plain)).lead, "gave him");
   assert.strictEqual(frameAnchor(LAST, comment, "feeling", { replace: "gave him reminiscence", lead: "given him closeness" }, others).lead, "");
   assert.strictEqual(frameAnchor(LIVE_LAST, comment, "feeling", { replace: "technology helped him out of his loneliness", lead: "" }, others).add, true, "long and in the middle: added after");
   assert.strictEqual(frameAnchor(LAST, comment, "feeling", { replace: "gave him reminiscence", lead: "" }, others, true).add, true, "a part is there: keep all my words");
@@ -593,18 +614,19 @@ test("check this sentence on an idea point: unchanged is caught by code; the ful
   assert.strictEqual(view.text, FIXED_IDEA);
 });
 
-test("a small thing is checked by code alone", async () => {
+test("a missing full stop is one of the small slips: the full check of my text decides, like Check my sentences", async () => {
   const result = grandfatherResult();
   result.verdicts.forEach((v) => (v.verdict = "met"));
   result.small_things = [{ id: "final_punctuation", blocking: true, title: "End with a full stop", howToFix: "Add a full stop at the end." }];
   const s = session(result, SKILL, WRITING.slice(0, -1));
   const { askModel, calls } = fakeModel({});
-  const still = await s.step(askModel, { key: "s-final_punctuation", action: "check_sentence", text: WRITING.slice(0, -1) });
-  assert.strictEqual(still.outcome, "error");
-  const ok = await s.step(askModel, { key: "s-final_punctuation", action: "check_sentence", text: WRITING });
+  assert.deepStrictEqual(s.view().points.map((p) => p.key), ["slips"]);
+  const same = await s.step(askModel, { key: "slips", action: "check_sentence", text: WRITING.slice(0, -1) });
+  assert.strictEqual(same.outcome, "same");
+  assert.strictEqual(s.fullChecks.length, 0);
+  const ok = await s.step(askModel, { key: "slips", action: "check_sentence", text: WRITING });
   assert.strictEqual(ok.outcome, "correct");
   assert.strictEqual(calls.length, 0);
-  // The last point done: the full check of the text, once, ready for "Check my sentences".
   assert.deepStrictEqual(s.fullChecks, [WRITING]);
 });
 
@@ -678,7 +700,7 @@ test("a point saved in the old shape (no turns) starts again fresh: start adds t
 test("an old-shape point that was done stays done", () => {
   const s = session(oldShapeResult("done"));
   assert.strictEqual(s.state().stage, "done");
-  assert.strictEqual(s.view().points[s.view().current].key, "c-accuracy");
+  assert.strictEqual(s.view().points[s.view().current].key, "slips");
 });
 
 test("start never answers with nothing: a point with parts but no coach line is opened; a start that says nothing is an error, not saved", async () => {
@@ -690,7 +712,7 @@ test("start never answers with nothing: a point with parts but no coach line is 
   // A language point has nothing to start (it opens with its own line, no call).
   const t = session(grandfatherResult());
   t.ctx.result.verdicts[2].verdict = "met";
-  await assert.rejects(t.step(fakeModel({}).askModel, { key: "c-accuracy", action: "start" }), (e) => e.status === 409);
+  await assert.rejects(t.step(fakeModel({}).askModel, { key: "slips", action: "start" }), (e) => e.status === 409);
 });
 
 // ---- The trees tries (22 Oct, the live app on d1113c5): the coach asked for a city and a number,
@@ -831,14 +853,11 @@ test("\"I don't understand\" explains my sentence as it is now, with what the co
   result.verdicts[2].verdict = "met";
   result.verdicts[3].verdict = "met";
   result.other_issues = [{ pattern: "tense_error", title: "Verb form after 'has'", quote: "also gave", explanation: "'has not only improved' needs 'given' after 'but also', not 'gave'." }];
-  const s = session(result);
   const rewritten = WRITING.replace("has not only improved his life but also gave him reminiscence", "helped him out of his loneliness but also given him a sense of belonging");
-  const { askModel, calls } = fakeModel({
-    coach_language: [{ outcome: "still_there", feedback: "'given' does not match 'helped': use the same form as 'helped'." }],
-    coach_explain: [{ answer: "Both verbs tell one story in the past, so they take the same form." }],
-  });
-  await s.step(askModel, { key: "o-0", action: "check_sentence", text: rewritten });
-  await s.step(askModel, { key: "o-0", action: "explain", text: rewritten });
+  const s = session(result, SKILL, WRITING, [checked({ accuracy: { verdict: "not_yet", evidence: "also given", reason: "'given' does not match 'helped': use the same form as 'helped'." } }, { ...result, other_issues: [] })]);
+  const { askModel, calls } = fakeModel({ coach_explain: [{ answer: "Both verbs tell one story in the past, so they take the same form." }] });
+  await s.step(askModel, { key: "slips", action: "check_sentence", text: rewritten });
+  await s.step(askModel, { key: "slips", action: "explain", text: rewritten });
   const explain = calls.find((c) => c.purpose === "coach_explain");
   assert.ok(explain.user.includes("<sentence>This suggests that technology helped him out of his loneliness but also given him a sense of belonging.</sentence>"));
   assert.ok(explain.user.includes("'given' does not match 'helped'"));
@@ -863,8 +882,10 @@ test("the coach only shows MY real words as mine: an ending that is not a piece 
 });
 
 test("the verdict line says 'your steps ARE good' (22 Oct: 'Your steps is good.')", () => {
-  assert.strictEqual(leadLine(CHAIN, { verdicts: [{ id: "chain", verdict: "met" }, { id: "logical", verdict: "not_yet" }] }, 4, true), "Your steps are good. Four things to fix, one at a time. You write every word; I only ask.");
-  assert.strictEqual(leadLine(SKILL, { verdicts: [{ id: "point", verdict: "met" }] }, 1, true), "Your point is good. One thing to fix. You write every word; I only ask.");
+  const slips = (n) => ({ kind: "slips", slips: new Array(n).fill({ quote: "x", line: "y" }) });
+  assert.strictEqual(leadLine(CHAIN, { verdicts: [{ id: "chain", verdict: "met" }, { id: "logical", verdict: "not_yet" }] }, [{ kind: "idea" }, { kind: "language" }, slips(2)], true), "Your steps are good. One idea to add, one wording fix, then two small slips. You write every word; I only ask.");
+  assert.strictEqual(leadLine(SKILL, { verdicts: [{ id: "point", verdict: "met" }] }, [{ kind: "idea" }], true), "Your point is good. One idea to add. You write every word; I only ask.");
+  assert.strictEqual(leadLine(SKILL, { verdicts: [] }, [{ kind: "idea" }, { kind: "idea" }, slips(3)], false), "Two ideas to add, then three small slips. You write every word; the coach only asks.");
 });
 
 test("a chat saved under the old rules is not replayed: the live trees chat of 22 Oct starts again with my real words", async () => {
@@ -969,7 +990,7 @@ test("the end of the chat: a point the full check no longer marks met goes back 
   const { askModel, calls } = fakeModel({});
   await s.step(askModel, { key: "c-comment", action: "check_sentence", text: FIXED_IDEA });
   const final = FIXED_IDEA.replace("in USA", "in the USA");
-  const reply = await s.step(askModel, { key: "c-accuracy", action: "check_sentence", text: final });
+  const reply = await s.step(askModel, { key: "slips", action: "check_sentence", text: final });
   assert.strictEqual(reply.outcome, "correct");
   assert.deepStrictEqual(reply.followed, ["c-comment"]);
   assert.deepStrictEqual(s.fullChecks, [FIXED_IDEA, final], "the last point and the end share one full check");
@@ -1026,8 +1047,8 @@ test("every point done and the full check passes: the view says so, so the last 
   result.verdicts[2].verdict = "met";
   result.verdicts[3].verdict = "met";
   const s = session(result);
-  const { askModel } = fakeModel({ coach_language: [{ outcome: "fixed", feedback: "'helped … gave' now match." }] });
-  await s.step(askModel, { key: "o-0", action: "check_sentence", text: LONELY });
+  const { askModel } = fakeModel({});
+  await s.step(askModel, { key: "slips", action: "check_sentence", text: LONELY });
   assert.strictEqual(s.view().current, -1);
   assert.strictEqual(s.view().passed, true);
 });
@@ -1061,8 +1082,9 @@ test("live trees example: after point 1, the next points are about the newest fu
   assert.strictEqual(accuracy.quote, "less respiratory illnesses");
   assert.ok(DAD.includes(comment.quote) && DAD.includes(accuracy.quote));
   assert.ok(!DAD.includes("leading to less respiratory ilnesses"), "the first check's words are gone from my text");
-  // The language point opens with the newest check's line, not "'As result' has no article".
-  assert.deepStrictEqual(accuracy.turns.map((t) => t.text), ["'illnesses' is a plural noun you can count, but 'less' is used only with uncountable nouns."]);
+  // The slips point lists the newest check's slips, not "'As result' has no article" (already fixed).
+  assert.strictEqual(accuracy.key, "slips");
+  assert.deepStrictEqual(accuracy.turns, [{ who: "coach", text: "One small slip. Fix it in your text, then check.", list: [{ quote: "less respiratory illnesses", line: "'illnesses' is a plural noun you can count, but 'less' is used only with uncountable nouns." }] }]);
   // Opening point 2: the full check's own reason, about the dad's sentence; its questions come first.
   await s.step(askModel, { key: "c-comment", action: "start" });
   assert.deepStrictEqual(chat(s), ["coach: No sentence after 'while walking in the streets' says what the dad's case proves for your point, or why."]);

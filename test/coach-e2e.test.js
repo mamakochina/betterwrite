@@ -95,7 +95,7 @@ test("GET /api/today: a pilot task left open comes back with coachMode and its d
   assert.strictEqual(data.open.taskId, "open-1");
   assert.strictEqual(data.open.coach.current, 0);
   assert.strictEqual(data.open.coach.points[0].key, "c-comment");
-  assert.match(data.open.coach.lead, /^Your point and your example are good\. Two things to fix/);
+  assert.match(data.open.coach.lead, /^Your point and your example are good\. One idea to add, then one small slip\./);
 });
 
 test("open a point, I don't know, then an answer: the small model fills the slots, the dialogue is saved in the try, the calls are logged", async () => {
@@ -176,7 +176,7 @@ test("Check my sentences on the text the coach checked last uses that full check
   // The last point is judged by the full check too, so the end of the chat holds the check of the final text.
   const final = FIXED.replace("in USA", "in the USA");
   nextCheck = fullAnswer({ ...COMMENT_MET, "specific-example": { verdict: "met", evidence: "call his son in the USA" }, accuracy: { verdict: "met", evidence: "in the USA", reason: "Every article is right." } });
-  const last = await call("POST", "/api/today/coach", { taskId: "open-6", key: "c-accuracy", action: "check_sentence", text: final });
+  const last = await call("POST", "/api/today/coach", { taskId: "open-6", key: "slips", action: "check_sentence", text: final });
   assert.strictEqual(last.data.outcome, "correct");
   assert.strictEqual(last.data.coach.current, -1);
   const before = fullChecks;

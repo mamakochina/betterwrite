@@ -85,6 +85,17 @@ const coachPanel = (() => {
     if (t.quote) p.append(h("q", "", t.quote), ": ");
     p.append(t.text);
     bubble.append(p);
+    // The small slips: one short row each (my words, then what is wrong), fixed together.
+    if (Array.isArray(t.list) && t.list.length > 0) {
+      const list = h("ul", "slip-list");
+      for (const slip of t.list) {
+        const row = h("li");
+        if (slip.quote) row.append(h("q", "", slip.quote), " ");
+        row.append(slip.line);
+        list.append(row);
+      }
+      bubble.append(list);
+    }
     if (t.delta) bubble.append(ctx.delta(t.delta.from, t.delta.to));
     if (t.saved) {
       const saved = h("p", "small");
@@ -156,7 +167,9 @@ const coachPanel = (() => {
     }
     const act = h("div", "coach-row");
     // My Think first notes go along: the full check reads them, like "Check my sentences" does.
-    act.append(h("span", "act-text", (asked ? "Or edit" : "Edit") + " the sentence " + where() + ", then"), btn("Check this sentence", "btn" + (asked ? " quiet" : ""), () => send(point, "check_sentence", { text: ctx.text(), ...ctx.notes() })));
+    const slips = point.kind === "slips";
+    const label = slips ? "Fix them " + where() + ", then" : (asked ? "Or edit" : "Edit") + " the sentence " + where() + ", then";
+    act.append(h("span", "act-text", label), btn(slips ? "Check my fixes" : "Check this sentence", "btn" + (asked ? " quiet" : ""), () => send(point, "check_sentence", { text: ctx.text(), ...ctx.notes() })));
     side.append(act);
     return side;
   }
@@ -230,7 +243,7 @@ const coachPanel = (() => {
     busy = true;
     ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = true));
     // An idea point is judged by the full check of the whole text: it takes longer.
-    const checking = point.kind === "idea" ? "Checking your whole text, like the full check… this can take up to 30 seconds." : "Checking this sentence…";
+    const checking = point.kind === "idea" || point.kind === "slips" ? "Checking your whole text, like the full check… this can take up to 30 seconds." : "Checking this sentence…";
     status.textContent = action === "check_sentence" ? checking : action === "explain" ? "Explaining it another way…" : "…";
     try {
       const data = await ctx.api("/api/today/coach", { taskId: ctx.taskId(), key: point.key, action, ...extra });

@@ -87,8 +87,10 @@ const fakeModel = async (request) =>
 
 // The fake full check (an idea point is judged by it): "a sense of closeness" meets the comment,
 // "a sense of belonging" does not say why yet, and "in the USA" meets accuracy.
-const fakeFullCheck = async (text) => {
+// staleIssue: an other issue it keeps reporting while its words are still in the text.
+const fakeFullCheck = async (text, staleIssue = null) => {
   const result = notYetResult();
+  if (staleIssue && text.includes(staleIssue.quote)) result.other_issues = [staleIssue];
   const [, , comment, accuracy] = result.verdicts;
   if (text.includes("a sense of closeness")) Object.assign(comment, { verdict: "met", evidence: "a sense of closeness", reason: "'a sense of closeness' names the change.", fault: "", questions: [] });
   if (text.includes("a sense of belonging")) Object.assign(comment, { evidence: "a sense of belonging", reason: "'a sense of belonging' says what changed, but not why the calls matter.", questions: ["Why do the calls matter to him?"] });
@@ -121,7 +123,7 @@ async function setUpCoach(page, { stale = false, offTopic = false } = {}) {
   });
   await page.route("**/api/today/coach", async (route) => {
     const body = JSON.parse(route.request().postData());
-    const ctx = { skill: SKILL, curriculum: CURRICULUM, result: task.result, writing: TEXT, topic: TOPIC, level: { targetLevel: "C1" }, userId: 1, taskId: "task-1", c1Text: "", notes: [], fullCheck: fakeFullCheck };
+    const ctx = { skill: SKILL, curriculum: CURRICULUM, result: task.result, writing: TEXT, topic: TOPIC, level: { targetLevel: "C1" }, userId: 1, taskId: "task-1", c1Text: "", notes: [], fullCheck: (text) => fakeFullCheck(text, stale ? task.result.other_issues[0] : null) };
     try {
       const { store, reply } = await runCoach(fakeModel, ctx, body);
       task.result.coach = store;
@@ -184,7 +186,7 @@ test("moment A: after a not yet, the coach says ONE sentence and shows the end o
   await checkFirstTry(page);
   await expect(page.locator("#tab-feedback")).toContainText(testInfo.project.name === "phone" ? "Fix it" : "Fix it together");
   await expect(page.locator("#tab-feedback")).toContainText("Not yet · 2 points");
-  await expect(page.locator(".verdict-lead")).toHaveText("Not yet. Your point and your example are good. Two things to fix, one at a time. You write every word; I only ask.");
+  await expect(page.locator(".verdict-lead")).toHaveText("Not yet. Your point and your example are good. One idea to add, then one small slip. You write every word; I only ask.");
   await expect(page.locator(".coach .coach-head")).toHaveText("Point 1 of 2 · Say what it proves, and why");
   await expect(page.locator(".coach .steps-row")).toHaveCount(0);
   await expect(page.locator(".coach-habit")).toHaveText("This is your main habit again: say the exact change, not a general result.");
@@ -254,15 +256,16 @@ test("moment C: the fixed text is judged by the full check, the next point's bub
   await expect(page.locator(".coach .delta ins").first()).toHaveText("given");
   await expect(page.locator(".coach")).toContainText("That works.");
   await expect(page.locator(".coach")).toContainText("Saved to your word bank: a sense of …. Use it on another day and it becomes yours.");
-  await expect(page.locator(".coach .coach-head")).toHaveText("Point 2 of 2 · Correct English");
-  await expect(newest(page).locator(".say")).toHaveText("in USA: This country name takes \"the\".");
+  await expect(page.locator(".coach .coach-head")).toHaveText("Point 2 of 2 · Small slips");
+  await expect(newest(page).locator(".say")).toHaveText("One small slip. Fix it in your text, then check.");
+  await expect(newest(page).locator(".slip-list li")).toHaveText("in USA This country name takes \"the\".");
   await expect(page.locator("#tab-feedback")).toContainText("Not yet · 1 point");
   await expect(page.locator("#annotated mark")).toHaveCount(1);
   await expect(page.locator("#check")).toBeDisabled();
   await expectNoSideScroll(page);
   await picture(page, testInfo, "coach-c-fixed");
   await editText(page, FIXED_2);
-  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await page.getByRole("button", { name: "Check my fixes" }).click();
   await expect(page.locator(".coach")).toContainText("All 2 points are done, and the full check agrees: your sentences meet C1 now.");
   await expect(page.locator("#check")).toBeEnabled();
   await expect(page.locator("#coach-note")).toBeHidden();
@@ -325,21 +328,26 @@ test("not yet from the full check: its own reason and question, and the mark mov
   await picture(page, testInfo, "coach-not-yet");
 });
 
-test("a point my rewrite already fixed ticks on the way, so it never blocks; each point says its line once", async ({ page }, testInfo) => {
+test("the small slips come as ONE point with a list: fixed together, checked once by the full check", async ({ page }, testInfo) => {
   await setUpCoach(page, { stale: true });
   await checkFirstTry(page);
-  await expect(page.locator(".coach .coach-head")).toHaveText("Point 1 of 3 · Say what it proves, and why");
+  await expect(page.locator(".coach .coach-head")).toHaveText("Point 1 of 2 · Say what it proves, and why");
   await expect(newest(page)).toBeVisible();
-  await editText(page, TEXT.replace("has not only improved his life but also gave him reminiscence", "helped him out of his loneliness but also gave him a sense of closeness to his son"));
+  const fixed = TEXT.replace("has not only improved his life but also gave him reminiscence", "helped him out of his loneliness but also gave him a sense of closeness to his son");
+  await editText(page, fixed);
   await page.getByRole("button", { name: "Check this sentence" }).click();
-  await expect(page.locator(".coach")).toContainText("Fixed on the way: 'the USA' is right now.");
-  await expect(page.locator(".coach .coach-head")).toHaveText("Point 2 of 3 · Correct English");
-  await expect(newest(page).locator(".say")).toHaveText("in USA: This country name takes \"the\".");
-  await editText(page, TEXT.replace("has not only improved his life but also gave him reminiscence", "helped him out of his loneliness but also gave him a sense of closeness to his son").replace("in USA", "in the USA"));
-  await page.getByRole("button", { name: "Check this sentence" }).click();
-  await expect(page.locator(".coach")).toContainText("All 3 points are done, and the full check agrees");
+  await expect(page.locator(".coach .coach-head")).toHaveText("Point 2 of 2 · Small slips");
+  await expect(newest(page).locator(".say")).toHaveText("Two small slips. Fix them all in your text, then check once.");
+  await expect(newest(page).locator(".slip-list li")).toHaveCount(2);
+  await expect(page.locator("#annotated mark")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Check my fixes" })).toBeVisible();
+  await expectNoSideScroll(page);
+  await picture(page, testInfo, "coach-slips");
+  await editText(page, fixed.replace("in USA", "in the USA"));
+  await page.getByRole("button", { name: "Check my fixes" }).click();
+  await expect(page.locator(".coach")).toContainText("That works: no small slips left.");
+  await expect(page.locator(".coach")).toContainText("All 2 points are done, and the full check agrees");
   await expect(page.locator("#check")).toBeEnabled();
-  await picture(page, testInfo, "coach-fixed-on-the-way");
 });
 
 test("off topic: the coach still talks, in ONE card, and My own topic starts a new task with my text kept", async ({ page }, testInfo) => {

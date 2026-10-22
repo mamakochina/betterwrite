@@ -5561,3 +5561,7 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
 .coach .see-example .shape { font: 600 14px/1.4 var(--ui) !important; color: var(--pencil) !important; }
 .coach .bubble .delta { font: 400 15px/1.6 var(--ui); }
 .coach .ending .nobreak { white-space: nowrap; }
+/* The small slips: one point, a short row per slip (my words, then what is wrong). */
+.coach .slip-list { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; font: 400 15px/1.5 var(--ui); color: var(--ink); }
+.coach .slip-list li { overflow-wrap: anywhere; }
+.coach .slip-list li::marker { color: var(--p-strong); }

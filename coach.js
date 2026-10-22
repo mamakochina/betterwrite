@@ -14,11 +14,12 @@
 //   step" (direction chips from a code table, DIRECTIONS, then one narrower question), 4 "See the
 //   move" (the model text's own step, built by code), 5 the C1 version (the page's "Show me a C1
 //   version", which closes the task). No rung ever gives the thought.
-// - A LANGUAGE point (a language item, accuracy, an other issue): one line naming the place and the
-//   rule (the fast check's own reason), I fix it, code checks the words changed, the small model confirms
+// - A LANGUAGE point (a language item of the skill): one line naming the place and the rule (the fast
+//   check's own reason), I fix it, code checks the words changed, the small model confirms
 //   (judgeLanguage(): at most 2 sentences and 35 plain words). The LAST open checklist point is
 //   judged by the full check too, because that check decides the pass.
-// - A small thing (capital, final full stop): code only.
+// - The SMALL SLIPS (the accuracy line, the other issues, a missing capital or full stop): ONE point
+//   with a list, fixed together and checked once by the full check ("Check my fixes", checkSlips()).
 // When every point is done, the full check of that text is already there (store.checked): a point it
 // does not mark met goes back to work ("Not yet after all: ..."), and "Check my sentences" on the same
 // text uses that very answer as the try's check (today-routes.js), so it cannot say something else.
@@ -33,7 +34,6 @@ const { GuidedFixError, containsFullSentence, splitSentences, findSentence, askC
 const { squash } = require("./validate");
 const { getTaskHint, IDEA_RUNG_NAMES } = require("./task-hint");
 const { questionRule, questionProblem, asksForFact, leakRuns, plainList, runs } = require("./think-questions");
-const { findSmallThings } = require("./small-things");
 const { isIdeaItem, ACCURACY_ID } = require("./ladder");
 const { HABITS } = require("./focus");
 const { plainWords } = require("./plain-words");
@@ -172,7 +172,6 @@ const MODEL_LINE = { point: 0, picture: 1, so_what: 2, chain: 2 };
 // (2026-10-22: the coach wrote "Your steps is good.").
 const MOVE_WORDS = { point: "your point", picture: "your example", so_what: "your comment", chain: "your steps" };
 const PLURAL_MOVE_WORDS = ["your steps"];
-const COUNT_WORDS = ["", "One thing", "Two things", "Three things", "Four things", "Five things", "Six things"];
 
 // ---- The points, in the order the coach takes them ----
 
@@ -183,35 +182,63 @@ function canCoach(result) {
 }
 
 // The points of one check: the not-yet idea items (checklist order), the not-yet language items,
-// accuracy, the other issues, the blocking small things, then the points a later full check added
-// (store.extra, followFullCheck()). Each:
-// { key, kind: "idea" | "language" | "small", name, quote, line, move?, fault?, pattern, itemText, added? }.
+// then ONE point for all the small slips (the accuracy line, the other issues and the blocking small
+// things), then the points a later full check added (store.extra, followFullCheck()). Each:
+// { key, kind: "idea" | "language" | "slips", name, quote, line, move?, fault?, pattern, itemText, added?, slips? }.
+// The small slips are fixed together and checked once (2026-10-22: "Five things to fix, one at a
+// time" felt endless, and three of them were tiny slips: 'a better air quality', 'less illnesses', a comma).
 function coachPoints(skill, curriculum, result, store = readStore(result)) {
   const verdicts = Array.isArray(result.verdicts) ? result.verdicts : [];
   const order = [...skill.checklist.filter((i) => isIdeaItem(skill, i.id)), ...skill.checklist.filter((i) => !isIdeaItem(skill, i.id))].map((i) => i.id);
   const points = [];
-  for (const id of [...order, ACCURACY_ID]) {
+  for (const id of order) {
     const v = verdicts.find((x) => x.id === id && x.verdict === "not_yet");
     const point = v ? checklistPoint(skill, curriculum, v) : null;
     if (point) points.push(point);
   }
-  (Array.isArray(result.other_issues) ? result.other_issues : []).forEach((issue, i) => {
-    points.push({ key: "o-" + i, kind: "language", name: issue.title || "Worth a second look", quote: issue.quote || "", line: issue.explanation || "", pattern: issue.pattern || "other", itemText: issue.explanation || "" });
-  });
-  (Array.isArray(result.small_things) ? result.small_things : []).filter((t) => t.blocking).forEach((t) => points.push(smallPoint(t)));
+  const slips = slipsOf(result);
+  if (slips.length > 0) points.push(slipsPoint(slips, curriculum));
   for (const extra of store.extra) if (!points.some((p) => p.key === extra.key)) points.push(extra);
   return points;
 }
 
-// The point of one checklist verdict (an item of the skill, or accuracy), or null for an unknown id.
+// The point of one checklist item of the skill, or null (an unknown id, or accuracy: its slips are
+// in the slips point).
 function checklistPoint(skill, curriculum, v) {
-  if (v.id === ACCURACY_ID) return { key: "c-" + ACCURACY_ID, kind: "language", name: "Correct English", quote: v.evidence || "", line: v.reason || "", pattern: "other", itemText: curriculum.accuracy };
   const i = skill.checklist.find((x) => x.id === v.id);
   if (!i) return null;
   return { key: "c-" + i.id, kind: isIdeaItem(skill, i.id) ? "idea" : "language", name: i.name, quote: v.evidence || "", line: v.reason || "", move: i.move || "", fault: v.fault || "", pattern: "other", itemText: i.text };
 }
 
-const smallPoint = (t) => ({ key: "s-" + t.id, kind: "small", name: t.title, quote: "", line: t.howToFix, pattern: "other", itemText: "" });
+// The small slips of a check, as a list: the accuracy line's slip (when not yet), the other issues
+// and the blocking small things (a capital, the full stop). [{ quote, line }]
+function slipsOf(result) {
+  const list = [];
+  const accuracy = (Array.isArray(result.verdicts) ? result.verdicts : []).find((v) => v.id === ACCURACY_ID && v.verdict === "not_yet");
+  if (accuracy) list.push({ quote: accuracy.evidence || "", line: accuracy.reason || "" });
+  for (const issue of Array.isArray(result.other_issues) ? result.other_issues : []) list.push({ quote: issue.quote || "", line: issue.explanation || "" });
+  for (const thing of Array.isArray(result.small_things) ? result.small_things : []) if (thing.blocking) list.push({ quote: "", line: thing.howToFix || thing.title || "" });
+  return list;
+}
+
+// The slips a full check still needs fixed for a pass: none when the accuracy line is met and no
+// small thing blocks (an other issue alone never stops a pass), else all its slips.
+function slipsLeft(result) {
+  const accuracy = (Array.isArray(result.verdicts) ? result.verdicts : []).find((v) => v.id === ACCURACY_ID);
+  const blocking = (Array.isArray(result.small_things) ? result.small_things : []).some((t) => t.blocking);
+  if ((!accuracy || accuracy.verdict === "met") && !blocking) return [];
+  return slipsOf(result);
+}
+
+const SLIPS_KEY = "slips";
+function slipsPoint(slips, curriculum) {
+  return {
+    key: SLIPS_KEY, kind: "slips", name: "Small slips", slips,
+    quote: (slips.find((s) => s.quote) || {}).quote || "",
+    line: slips.map((s) => (s.quote ? "'" + s.quote + "': " : "") + s.line).join(" "),
+    pattern: "other", itemText: curriculum.accuracy,
+  };
+}
 
 // A point's state before the coach has said anything about it.
 function freshState(point, verdict) {
@@ -273,6 +300,11 @@ const hasOwnTurns = (state) => Array.isArray(state.turns) && state.turns.length 
 // its line was about the wrong words; the full check already said what it was about now.
 function newestCheck(store, point, state) {
   if (!store.checked || state.stage === "done" || hasOwnTurns(state)) return state;
+  if (point.kind === "slips") {
+    const slips = slipsOf(store.checked.result);
+    if (slips.length === 0 || (state.redo && state.redo.text === store.checked.text)) return state;
+    return { ...state, redo: { text: store.checked.text, slips } };
+  }
   const verdict = verdictFor(store.checked.result, point.key);
   if (!verdict || verdict.verdict !== "not_yet") return state;
   if (state.redo && state.redo.text === store.checked.text) return state;
@@ -285,7 +317,9 @@ function newestCheck(store, point, state) {
 // A point the full check sent back to work (state.redo: the words, reason and text of THAT check) is
 // about those words now, not the ones of the try's first check.
 function withRedo(point, state) {
-  return state && state.redo ? { ...point, quote: state.redo.quote, line: state.redo.line } : point;
+  if (!state || !state.redo) return point;
+  if (point.kind === "slips") return Array.isArray(state.redo.slips) ? { ...slipsPoint(state.redo.slips, { accuracy: point.itemText }), added: point.added } : point;
+  return { ...point, quote: state.redo.quote, line: state.redo.line };
 }
 
 // The text a point's sentence is looked for in: the text of the full check that sent it back, else
@@ -308,15 +342,29 @@ const upperFirst = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 // The short line in the verdict box: what is already good (the met idea items), how many points,
 // and the promise. "Your point and your example are good. Three things to fix, one at a time. You
 // write every word; I only ask."
-function leadLine(skill, result, count, sayI) {
+// points = the coach's points: the work is named by kind, so a few quick slips never look like a
+// mountain: "Your point is good. 2 ideas to add, then 3 small slips." (2026-10-22: "Five things to
+// fix, one at a time" felt endless.)
+function leadLine(skill, result, points, sayI) {
   const met = skill.checklist
     .filter((i) => isIdeaItem(skill, i.id) && (result.verdicts || []).some((v) => v.id === i.id && v.verdict === "met"))
     .map((i) => MOVE_WORDS[i.move])
     .filter((words, at, all) => words && all.indexOf(words) === at);
   const good = met.length === 0 ? "" : upperFirst(met.length === 1 ? met[0] + (PLURAL_MOVE_WORDS.includes(met[0]) ? " are" : " is") + " good. " : met.slice(0, -1).join(", ") + " and " + met[met.length - 1] + " are good. ");
-  const fix = count === 1 ? "One thing to fix. " : (COUNT_WORDS[count] || count + " things") + " to fix, one at a time. ";
-  return good + fix + "You write every word; " + (sayI ? "I only ask." : "the coach only asks.");
+  const ideas = points.filter((p) => p.kind === "idea").length;
+  const wording = points.filter((p) => p.kind === "language").length;
+  const slips = points.filter((p) => p.kind === "slips").reduce((n, p) => n + p.slips.length, 0);
+  const parts = [
+    ideas > 0 ? countOf(ideas) + (ideas === 1 ? " idea to add" : " ideas to add") : "",
+    wording > 0 ? countOf(wording) + (wording === 1 ? " wording fix" : " wording fixes") : "",
+    slips > 0 ? countOf(slips) + (slips === 1 ? " small slip" : " small slips") : "",
+  ].filter(Boolean);
+  const work = parts.length === 0 ? "" : parts.length === 1 ? parts[0] : parts.slice(0, -1).join(", ") + ", then " + parts[parts.length - 1];
+  return good + upperFirst(work) + ". You write every word; " + (sayI ? "I only ask." : "the coach only asks.");
 }
+
+const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const countOf = (n) => NUMBER_WORDS[n] || String(n);
 
 // ---- The chat: turns that code writes from small model slots ----
 
@@ -414,8 +462,12 @@ function say(state, who, text, extra = {}) {
 function turnsOf(point, state) {
   const turns = Array.isArray(state.turns) ? state.turns : [];
   if (point.kind === "idea" || point.added) return turns;
+  if (point.kind === "slips") return [{ who: "coach", text: slipsLine(point.slips.length), list: point.slips }, ...turns];
   return [{ who: "coach", quote: point.quote, text: cutReply(point.line, 1, MAX_BUBBLE_WORDS) }, ...turns];
 }
+
+// "Three small slips. Fix them all in your text, then check once." (the list follows in the bubble).
+const slipsLine = (n) => (n === 1 ? "One small slip. Fix it in your text, then check." : upperFirst(countOf(n)) + " small slips. Fix them all in your text, then check once.");
 
 // What the page needs to draw the dialogue, or null when coach mode does not take this check.
 // settings = { sayI, frameBeforeAnswer, showCount } (today.js); focus = page.focus or null.
@@ -440,7 +492,7 @@ function coachView({ skill, curriculum, result, focus = null, settings = {} }) {
   return {
     points,
     current,
-    lead: leadLine(skill, result, points.length, settings.sayI !== false),
+    lead: leadLine(skill, result, points, settings.sayI !== false),
     text: store.text,
     // Every point done: the full check of my last text already said a pass (true) or not (false); null
     // when it did not run on that text. The last bubble says so ("the full check agrees").
@@ -559,7 +611,9 @@ function pointLines(ctx, point, sentence) {
 // The other points on the list that are about language (accuracy, other issues): a word they quote is
 // the only word the frame's lead may change.
 function languagePoints(ctx) {
-  return coachPoints(ctx.skill, ctx.curriculum, ctx.result).filter((p) => p.kind === "language" && p.quote);
+  const points = coachPoints(ctx.skill, ctx.curriculum, ctx.result);
+  const slips = points.filter((p) => p.kind === "slips").flatMap((p) => p.slips.map((s, i) => ({ key: p.key + "-" + i, quote: s.quote })));
+  return [...points.filter((p) => p.kind === "language"), ...slips].filter((p) => p.quote);
 }
 
 // Where the frame goes in MY sentence (code, from what the model picked): { keep, replace, lead, end, add }.
@@ -925,8 +979,7 @@ async function runCoach(askModel, baseCtx, body) {
   const ctx = contextFor(baseCtx, state);
   if (state.stage === "reveal") throw new GuidedFixError("Press “Show me a C1 version” to see it, or fix this point in your text.", 409);
   const idea = point.kind === "idea";
-  const usesAi = body.action !== "check_sentence" || point.kind !== "small";
-  if (usesAi && store.calls >= MAX_COACH_CALLS) throw new GuidedFixError("That is a lot of help for one try. Check your whole text now.", 429);
+  if (store.calls >= MAX_COACH_CALLS) throw new GuidedFixError("That is a lot of help for one try. Check your whole text now.", 429);
   let reply = {};
 
   // An idea point is opened first (its opening line: parts, frame), also when I act before that.
@@ -1148,49 +1201,53 @@ function sendBack(state, point, verdict, text, opening, skillId) {
   say(state, "coach", line);
 }
 
+// The full check still finds small slips: the slips point stays (or goes back) to work with that
+// check's list (state.redo.slips), in one bubble with the list. opening = "Not yet: ", "Not yet
+// after all: " or "One more point: ".
+function sendBackSlips(state, slips, text, opening) {
+  state.redo = { text, slips };
+  state.feedback = "";
+  state.stage = "fix";
+  say(state, "coach", opening + lowerFirst(slipsLine(slips.length)), { list: slips });
+}
+
 // The coach's list follows the newest full check of my text (when there is one for this text), so it
 // never calls a point done, or everything done, when "Check my sentences" would say not yet:
 // - a done point it marks not yet goes back to work: "Not yet after all: ...";
 // - a point it marks not yet that is not on the list is added: "One more point: ..." (22 Oct: my
 //   fix 'the air is fresher' made 'better air quality' a repeat, so a step that was right broke);
-// - a blocking small thing (a capital, the full stop) is added or sent back the same way.
+// - small slips it still finds (slipsLeft()) go back to, or make, the one slips point.
 // Returns the keys sent back or added.
 function followFullCheck(ctx, store, text) {
   if (!sameFullCheck(store.checked, text, Array.isArray(ctx.notes) ? ctx.notes : [])) return [];
   const result = store.checked.result;
   const listed = coachPoints(ctx.skill, ctx.curriculum, ctx.result, store);
   const changed = [];
-  const blocking = (Array.isArray(result.small_things) ? result.small_things : []).filter((t) => t.blocking);
+  const slips = slipsLeft(result);
   for (const point of listed) {
     const saved = store.points[point.key];
     if (!saved || saved.stage !== "done") continue;
-    const verdict = verdictFor(result, point.key);
-    const small = point.kind === "small" ? blocking.find((t) => "s-" + t.id === point.key) : null;
-    if (!(verdict && verdict.verdict === "not_yet") && !small) continue;
     const state = JSON.parse(JSON.stringify(saved));
-    if (small) {
-      state.stage = "fix";
-      say(state, "coach", "Not yet after all: " + lowerFirst(small.howToFix));
+    if (point.kind === "slips") {
+      if (slips.length === 0) continue;
+      sendBackSlips(state, slips, text, "Not yet after all: ");
     } else {
+      const verdict = verdictFor(result, point.key);
+      if (!verdict || verdict.verdict !== "not_yet") continue;
       sendBack(state, withRedo(point, state), verdict, text, "Not yet after all: ", ctx.skill.id);
     }
     store.points[point.key] = state;
     changed.push(point.key);
   }
-  const newPoints = [
-    ...(result.verdicts || []).filter((v) => v.verdict === "not_yet").map((v) => ({ point: checklistPoint(ctx.skill, ctx.curriculum, v), verdict: v })),
-    ...blocking.map((t) => ({ point: smallPoint(t), verdict: null })),
-  ];
+  const newPoints = (result.verdicts || []).filter((v) => v.verdict === "not_yet").map((v) => ({ point: checklistPoint(ctx.skill, ctx.curriculum, v), verdict: v }));
+  if (slips.length > 0) newPoints.push({ point: slipsPoint(slips, ctx.curriculum), verdict: null });
   for (const { point, verdict } of newPoints) {
     if (!point || listed.some((p) => p.key === point.key)) continue;
     const added = { ...point, added: true };
     store.extra.push(added);
     const state = freshState(added, verdict);
-    if (verdict) {
-      sendBack(state, added, verdict, text, "One more point: ", ctx.skill.id);
-    } else {
-      say(state, "coach", "One more point: " + lowerFirst(added.line));
-    }
+    if (verdict) sendBack(state, added, verdict, text, "One more point: ", ctx.skill.id);
+    else sendBackSlips(state, slips, text, "One more point: ");
     store.points[added.key] = state;
     changed.push(added.key);
   }
@@ -1212,9 +1269,9 @@ function changedSentences(text, before) {
 const MAX_RECHECKS = 3; // other open points whose sentence I changed, checked again in the same step
 
 // Other open points whose sentence I changed since the check (and since their last judge): checked
-// again now, so a point that is no longer true never blocks the dialogue. Code checks a small thing; a
-// checklist point is read from the full check when this step ran one on this text (no extra call);
-// else an other language point goes to the language judge, and an idea point waits for its own turn.
+// again now, so a point that is no longer true never blocks the dialogue. A checklist point and the
+// slips are read from the full check when this step ran one on this text (no extra call); else a
+// language point goes to the language judge, and an idea point and the slips wait for their own turn.
 // Done ones say "Fixed on the way: ...". Returns [{ key, name, feedback }].
 async function recheckOthers(askModel, ctx, current, text, store) {
   const fixed = [];
@@ -1225,13 +1282,16 @@ async function recheckOthers(askModel, ctx, current, text, store) {
     const state = JSON.parse(JSON.stringify(stateOf(store, listed, ctx.result)));
     if (state.stage === "done" || state.stage === "reveal") continue;
     const other = withRedo(listed, state);
-    const old = other.kind === "small" ? "" : findSentence(contextFor(ctx, state).writing, other.quote);
+    const old = other.kind === "slips" ? "" : findSentence(contextFor(ctx, state).writing, other.quote);
     const now = old ? editedSentence(text, old) : "";
     const verdict = full ? verdictFor(full, other.key) : null;
     let done = false;
     let feedback = "That works.";
-    if (other.kind === "small") {
-      done = !findSmallThings(text).some((t) => t.blocking && t.id === other.key.slice(2));
+    if (other.kind === "slips") {
+      // The slips are read from a full check of this text only (it decides the pass).
+      if (!full) continue;
+      done = slipsLeft(full).length === 0;
+      feedback = "no small slips left.";
     } else if (verdict) {
       done = verdict.verdict === "met";
       feedback = verdict.reason || feedback;
@@ -1257,6 +1317,25 @@ async function recheckOthers(askModel, ctx, current, text, store) {
   return fixed;
 }
 
+// "Check my fixes" on the slips point: all the slips at once, by the full check of my whole text
+// (they come last, so it is also the check "Check my sentences" will reuse). Done when it finds no
+// slip that stops a pass (slipsLeft()); else the slips it still finds, as the new list.
+async function checkSlips(ctx, point, state, text, store, here) {
+  if (squash(text) === squash(here.writing)) return { outcome: "same", feedback: "Nothing in your text has changed yet. Fix the slips, then check." };
+  store.text = text;
+  const { result } = await fullCheckOf(ctx, store, text);
+  const changed = changedSentences(text, here.writing);
+  say(state, "you", changed.length > 0 ? changed.join(" ") : "I fixed the slips.");
+  const left = slipsLeft(result);
+  if (left.length === 0) {
+    Object.assign(state, { stage: "done", feedback: "No small slips left." });
+    say(state, "coach", "That works: no small slips left.");
+    return { outcome: "correct", feedback: "No small slips left.", from: "", to: "" };
+  }
+  sendBackSlips(state, left, text, "Not yet: ");
+  return { outcome: "error", feedback: left.map((s) => s.line).join(" "), from: "", to: "" };
+}
+
 // "Check this sentence" on the current point. Code first: did my text change? (A small thing is
 // checked by code alone.) An idea point, and the last open checklist point, are judged by the full
 // check of my whole text (judgeByFullCheck()), so any change counts, even in another sentence; the
@@ -1264,21 +1343,9 @@ async function recheckOthers(askModel, ctx, current, text, store) {
 // Changes `state` and `store`. ctx is the try's own context (the other points use it too).
 async function checkSentence(askModel, ctx, point, state, text, store) {
   if (typeof text !== "string" || text.trim() === "") throw new GuidedFixError("Write your text first.", 400);
-  if (point.kind === "small") {
-    const id = point.key.slice(2);
-    const still = findSmallThings(text).some((t) => t.blocking && t.id === id);
-    store.text = text;
-    if (still) {
-      state.feedback = point.line;
-      say(state, "coach", "Not yet: " + lowerFirst(point.line));
-      return { outcome: "error", feedback: point.line };
-    }
-    state.stage = "done";
-    say(state, "coach", "That works.");
-    return { outcome: "correct", feedback: "That works.", from: "", to: "" };
-  }
-
   const here = contextFor(ctx, state);
+  if (point.kind === "slips") return checkSlips(ctx, point, state, text, store, here);
+
   const old = findSentence(here.writing, point.quote) || point.quote;
   let shown; // my new words, for my side of the chat
   if (point.kind === "idea") {

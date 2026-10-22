@@ -1585,9 +1585,14 @@ function drawDelta(from, to) {
 
 // The pink marks of the points still to do, numbered like the dialogue.
 function markCoach(view) {
-  // A point the full check sent back is marked on that check's words (the server sends them as p.quote).
-  const open = view.points.filter((p) => p.state.stage !== "done" && p.quote);
-  drawAnnotated(draft.value, open.map((p) => ({ key: "k-" + p.key, quote: p.quote, n: p.n, kind: "bad" })));
+  // A point the full check sent back is marked on that check's words (the server sends them as p.quote);
+  // the small slips point marks each of its slips, all with its one number.
+  const marks = [];
+  for (const p of view.points.filter((x) => x.state.stage !== "done")) {
+    const quotes = Array.isArray(p.slips) ? p.slips.map((s) => s.quote) : [p.quote];
+    quotes.filter(Boolean).forEach((quote, i) => marks.push({ key: "k-" + p.key + (i > 0 ? "-" + i : ""), quote, n: p.n, kind: "bad" }));
+  }
+  drawAnnotated(draft.value, marks);
 }
 
 // "Check my sentences" waits until every point is done; a note under it says why.
