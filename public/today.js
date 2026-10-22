@@ -45,6 +45,11 @@ const practiceId = new URLSearchParams(window.location.search).get("skill");
 
 // ---- Small helpers ----
 
+// A fixed text that says "C1" names the level I am learning instead ("Meets B2", "Show me a B2 version").
+function lv(text) {
+  return levelName(text, page && page.level);
+}
+
 function make(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -153,7 +158,7 @@ function drawHistory(entries, open = false) {
     item.append(make("p", "history-meta", day + " · " + entry.topic + (entry.placement ? " · from your placement check" : "")));
     // A button shows (and hides) the C1 version of that try, next to my words with the changes marked.
     if (entry.c1) {
-      const show = button("Show the C1 version", "btn quiet slim");
+      const show = button(lv("Show the C1 version"), "btn quiet slim");
       show.setAttribute("aria-expanded", "false");
       let c1Box = null;
       show.addEventListener("click", () => {
@@ -163,7 +168,7 @@ function drawHistory(entries, open = false) {
           show.after(c1Box);
         }
         c1Box.hidden = !c1Box.hidden;
-        show.textContent = c1Box.hidden ? "Show the C1 version" : "Hide the C1 version";
+        show.textContent = lv(c1Box.hidden ? "Show the C1 version" : "Hide the C1 version");
         show.setAttribute("aria-expanded", String(!c1Box.hidden));
       });
       item.append(show);
@@ -184,7 +189,7 @@ function drawLadder() {
   const line = make("div", "progress-line");
   const where = make("span");
   if (page.skill) {
-    where.append(make("b", "", "C1"), " Stage " + page.stage.stage + " of " + page.ladder.length + ": " + page.stage.name);
+    where.append(make("b", "", lv("C1")), " Stage " + page.stage.stage + " of " + page.ladder.length + ": " + page.stage.name);
     // "Skill 3 of 19" with an arrow on each side to step to the skill before or after this one.
     // A step only works where a segment of the bar would open too (a passed skill, or today's).
     const at = all.findIndex((s) => s.id === onScreen);
@@ -195,11 +200,11 @@ function drawLadder() {
       stepButton("next", all[at + 1], onScreen)
     );
     line.append(where, steps);
-    box.setAttribute("aria-label", "C1 ladder: stage " + page.stage.stage + " of " + page.ladder.length + ", skill " + page.position + " of " + page.totalSkills + ", " + passedCount + " passed" + (reviewFirst() ? ". A review today: skill " + page.current.position + " opens after it" : ""));
+    box.setAttribute("aria-label", lv("C1 ladder: stage ") + page.stage.stage + " of " + page.ladder.length + ", skill " + page.position + " of " + page.totalSkills + ", " + passedCount + " passed" + (reviewFirst() ? ". A review today: skill " + page.current.position + " opens after it" : ""));
   } else {
-    where.append(make("b", "", "C1"), " ladder");
+    where.append(make("b", "", lv("C1")), " ladder");
     line.append(where, make("span", "", passedCount + " of " + page.totalSkills + " skills passed"));
-    box.setAttribute("aria-label", "C1 ladder: " + passedCount + " of " + page.totalSkills + " skills passed");
+    box.setAttribute("aria-label", lv("C1 ladder: ") + passedCount + " of " + page.totalSkills + " skills passed");
   }
 
   // One segment per skill, grouped by stage: done = green, the skill on screen = yellow.
@@ -361,7 +366,7 @@ function drawFocus() {
   panel.hidden = true;
   panel.textContent = "";
   if (!focus || practiceId || !page.skill) return;
-  drawFocusCard(panel, focus, { titleId: "focus-title" });
+  drawFocusCard(panel, focus, { titleId: "focus-title", level: page.level });
   const line = focusLineButton(focus, () => {
     if (thinkFirst.isOn()) {
       thinkFirst.selectFocus();
@@ -969,8 +974,8 @@ function drawMetRow(points, shownAbove = []) {
 // c1 = { text, changes: [{ from, to, why }] }; mine = the writing that was checked.
 function drawC1(c1, mine, label, withRewrite = true) {
   const box = make("section", "c1-version");
-  box.setAttribute("aria-label", "A C1 version of your writing");
-  box.append(make("p", "label", label), make("h2", "", "How a C1 writer might write it"));
+  box.setAttribute("aria-label", lv("A C1 version of your writing"));
+  box.append(make("p", "label", label), make("h2", "", lv("How a C1 writer might write it")));
 
   // Numbered in the order the changes appear in my writing.
   const changes = (Array.isArray(c1.changes) ? c1.changes : [])
@@ -1008,7 +1013,7 @@ function drawC1(c1, mine, label, withRewrite = true) {
   const better = make("div", "version c1");
   const betterText = make("p", "t");
   fillMarked(betterText, c1.text, numbered(c1.text, "to", "ins"));
-  better.append(make("p", "small", "C1 version"), betterText);
+  better.append(make("p", "small", lv("C1 version")), betterText);
   compare.append(yours, better);
   box.append(compare);
 
@@ -1215,12 +1220,12 @@ function viewClosedButton() {
 // onReady(node, c1) = optional, adds to the card once it is drawn (the coach's "You got here yourself").
 function c1Later(mine, label, onReady = null) {
   const box = make("section", "c1-version c1-waiting");
-  box.setAttribute("aria-label", "A C1 version of your writing");
-  const line = make("p", "c1-loading", "Writing a C1 version of your text…");
+  box.setAttribute("aria-label", lv("A C1 version of your writing"));
+  const line = make("p", "c1-loading", lv("Writing a C1 version of your text…"));
   line.setAttribute("role", "status");
   box.append(make("p", "label", label), line);
   const fetchIt = () => {
-    line.textContent = "Writing a C1 version of your text…";
+    line.textContent = lv("Writing a C1 version of your text…");
     api("/api/today/c1", { taskId })
       .then((data) => {
         const node = drawC1(data.c1Version, mine, label);
@@ -1240,7 +1245,7 @@ function c1Later(mine, label, onReady = null) {
 // checks, it stays not passed), and the main button starts the skill again on a new topic.
 async function reveal(revealButton, status) {
   revealButton.disabled = true;
-  revealButton.textContent = "Writing a C1 version…";
+  revealButton.textContent = lv("Writing a C1 version…");
   status.textContent = "";
   try {
     const data = await api("/api/today/reveal", { taskId });
@@ -1261,7 +1266,7 @@ async function reveal(revealButton, status) {
   } catch (error) {
     status.textContent = error.message;
     revealButton.disabled = false;
-    revealButton.textContent = "Show me a C1 version";
+    revealButton.textContent = lv("Show me a C1 version");
   }
 }
 
@@ -1421,7 +1426,7 @@ function drawFeedback(check, previous = null) {
 
   // 1. The verdict.
   const verdict = make("div", "verdict-box " + (check.passed ? "met" : "notyet"));
-  verdict.append(make("span", "verdict-word", check.passed ? "Meets C1" : "Not yet"));
+  verdict.append(make("span", "verdict-word", check.passed ? lv("Meets C1") : "Not yet"));
   if (result.summary) verdict.append(make("p", "", result.summary));
   if (check.passed) {
     // In practice the skill may have been secure already, so "now" would not be true.
@@ -1533,10 +1538,10 @@ function drawFeedback(check, previous = null) {
     status.setAttribute("role", "status");
     let line = "Try " + tries + " of " + maxTries() + ".";
     if (check.c1Available) {
-      const show = button("Show me a C1 version", "btn quiet");
+      const show = button(lv("Show me a C1 version"), "btn quiet");
       show.addEventListener("click", () => reveal(show, status));
       buttons.push(show);
-      line += " Seeing the C1 version ends this task, and you practise on a new topic instead.";
+      line += lv(" Seeing the C1 version ends this task, and you practise on a new topic instead.");
     }
     const next = drawNext(buttons, Number.isInteger(tries) && tries > 0 ? line : null);
     if (buttons.length === 0) next.querySelector(".btns").remove();
@@ -1548,7 +1553,7 @@ function drawFeedback(check, previous = null) {
 
   // One short sentence for a screen reader (the feedback region itself is not live, because it
   // would read the whole list aloud).
-  let spoken = check.passed ? "Meets C1." : "Not yet.";
+  let spoken = check.passed ? lv("Meets C1.") : "Not yet.";
   if (fixList.length > 0) {
     spoken += " " + fixList.length + (fixList.length === 1 ? " point" : " points") + " to fix.";
     spoken += lastTry ? " This task is closed." : " Start with number 1: " + fixList[0].name + ".";
@@ -1701,7 +1706,7 @@ function drawCoach(check) {
 // N = the words in the changes' new side, counted by code.
 function addGotHere(node, c1) {
   const n = (Array.isArray(c1.changes) ? c1.changes : []).reduce((sum, c) => sum + String(c.to || "").split(/\s+/).filter(Boolean).length, 0);
-  const line = make("p", "got-here", n === 0 ? "You got here yourself." : "You got here yourself; the C1 version only changes " + n + (n === 1 ? " word." : " words."));
+  const line = make("p", "got-here", n === 0 ? "You got here yourself." : lv("You got here yourself; the C1 version only changes ") + n + (n === 1 ? " word." : " words."));
   const title = node.querySelector("h2");
   if (title) title.after(line);
 }
@@ -1831,12 +1836,13 @@ async function load() {
     el("page-message").hidden = false;
     return;
   }
+  applyLevel(page.level); // "Take the B2 level check" and the page title name the level I am learning
   drawLadder();
   drawFocus();
   window.scrollTo(0, 0);
 
   if (page.kind === "done") {
-    if (page.ladderDone) showRest("The C1 ladder is done", "Every skill is secure.");
+    if (page.ladderDone) showRest(lv("The C1 ladder is done"), "Every skill is secure.");
     else if (page.resting) showRest("Nothing more for today", "You used every try on “" + page.resting.title + "” today. It comes back tomorrow on a new topic.");
     else showRest("Nothing more for today", "Every skill is passed. Passed skills come back as reviews on later days, so come back tomorrow.");
     return;

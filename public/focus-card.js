@@ -33,9 +33,10 @@ function focusLineButton(focus, onClick) {
 
 // Fills box with the focus, short enough to read in ten seconds: the habit in one bold sentence,
 // the count, at most 3 pairs "You wrote: ... → C1: ...", the test, and the grammar line last.
-// options.titleId = the id of the habit sentence (for aria-labelledby); options.full = the
+// options.level = "C1" or "B2" (the tag before the level words); options.titleId = the id of the habit sentence (for aria-labelledby); options.full = the
 // Progress page copy, with the "Your focus" label and the habit's longer line.
 function drawFocusCard(box, focus, options = {}) {
+  const level = options.level || "C1"; // the level I am learning: "You wrote: ... → B2: ..."
   box.textContent = "";
   if (options.full) box.append(focusMake("p", "label", "Your focus"));
   const title = focusMake("h2");
@@ -44,14 +45,14 @@ function drawFocusCard(box, focus, options = {}) {
   box.append(title, focusMake("p", "focus-count", "It stopped " + focus.stopped + " of your last " + focus.of + " tries." + (options.full ? " " + focus.habit.plain : "")));
   if (focus.pairs.length > 0) {
     const list = focusMake("ul", "focus-list");
-    list.setAttribute("aria-label", "Your words and the C1 words");
+    list.setAttribute("aria-label", "Your words and the " + level + " words");
     for (const pair of focus.pairs) {
       const li = focusMake("li");
       li.title = pair.skillTitle + " · " + pair.topic;
       li.append(
         focusMake("span", "focus-tag", "You wrote:"), " ", focusMake("q", "focus-mine", pair.mine),
         " → ",
-        focusMake("span", "focus-tag", "C1:"), " ", focusMake("q", "focus-c1", pair.c1),
+        focusMake("span", "focus-tag", level + ":"), " ", focusMake("q", "focus-c1", pair.c1),
       );
       list.append(li);
     }

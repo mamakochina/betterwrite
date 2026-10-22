@@ -309,7 +309,7 @@ async function playMeet(round, opts = {}) {
 
 // ---- Game 2: pick the stronger word ----
 function drawPick(word, stage, send) {
-  stage.append(make("p", "learn-prompt", "Which C1 word can replace “" + weakOf(word) + "” here?"));
+  stage.append(make("p", "learn-prompt", levelName("Which C1 word can replace “", learn.level) + weakOf(word) + "” here?"));
   stage.append(slip("The sentence", word.weakSentence, word.weakMark));
   const options = make("div", "learn-options");
   const feedback = make("div", "learn-feedback-slot");
@@ -582,7 +582,7 @@ function drawType(word, stage, send, config) {
 function drawGap(word, stage, send) {
   return drawType(word, stage, send, {
     game: "gap",
-    prompt: "Type the C1 word that fits. Clue: " + word.meaning + ".",
+    prompt: levelName("Type the C1 word that fits. Clue: ", learn.level) + word.meaning + ".",
     slip: { label: "The sentence", text: word.gap.text },
     hint: "Starts with “" + word.gap.firstLetter + "”",
     label: "The missing word. It starts with " + word.gap.firstLetter + ".",
@@ -599,10 +599,10 @@ function drawRecall(word, stage, send) {
   const weak = word.weak[0];
   return drawType(word, stage, send, {
     game: "recall",
-    prompt: "Which C1 word means “" + word.meaning + "”?" + (weak ? " It can replace “" + weak + "”." : ""),
+    prompt: levelName("Which C1 word means “", learn.level) + word.meaning + "”?" + (weak ? " It can replace “" + weak + "”." : ""),
     slip: null,
     hint: lettersText(word.c1),
-    label: "The C1 word. It has " + lettersText(word.c1) + ".",
+    label: levelName("The C1 word. It has ", learn.level) + lettersText(word.c1) + ".",
   });
 }
 
@@ -954,7 +954,7 @@ function roundRow(word) {
   main.append(make("strong", "round-c1", word.c1));
   main.append(make("span", "round-quiet", word.weak[0] ? "instead of “" + word.weak[0] + "”" : word.meaning));
   const meta = make("p", "round-meta");
-  meta.append(make("span", "round-source " + (word.source || "list"), word.sourceLine || "From the C1 word list"));
+  meta.append(make("span", "round-source " + (word.source || "list"), word.sourceLine || levelName("From the C1 word list", learn.level)));
   if (word.kind && word.kind !== "new") meta.append(make("span", "learn-kind " + word.kind, KIND_TEXT[word.kind]));
   const step = STEP_NUMBER[word.exercise] || 1;
   const tag = make("span", "step-tag step-" + step);
@@ -1040,6 +1040,7 @@ async function load() {
     el("home").hidden = true;
     return;
   }
+  applyLevel(learn.level); // the lead says "strong B2 ones" on the B2 list
   drawHome();
   drawPageRate();
 }

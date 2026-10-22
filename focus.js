@@ -158,11 +158,15 @@ function focusView(curriculum, allAttempts, reasoningEvents, ledgerEvents, lesso
   // A leading fault only names the habit; the count stays every try an idea point stopped.
   const fault = leadingFault(reasoningEvents, new Set(recent.map((a) => a.taskId)));
   const habit = fault && HABITS[fault] ? { kind: "fault", fault, ...HABITS[fault] } : { kind: "idea", ...HABITS.idea };
+  // The texts are written for C1 ("At C1 each step says ..."); on another level they name that level.
+  const level = curriculum.level || "C1";
+  const forLevel = (text) => text.replace(/\bC1\b/g, level);
+  habit.plain = forLevel(habit.plain);
 
   let pairs = pickPairs(curriculum.skills, recent, attempts, habit.kind === "fault" ? fault : null);
   if (pairs.length === 0 && habit.kind === "fault") pairs = pickPairs(curriculum.skills, recent, attempts, null);
 
-  return { habit, stopped, of: recent.length, pairs, grammar: grammarLine(ledgerEvents, lessons, now), test: FOCUS_TEST };
+  return { habit, stopped, of: recent.length, pairs, grammar: grammarLine(ledgerEvents, lessons, now), test: forLevel(FOCUS_TEST) };
 }
 
 module.exports = { focusView, leadingFault, pickPairs, grammarLine, HABITS, FOCUS_TEST, RECENT_TRIES, MIN_TRIES, FAULT_MIN_TASKS, MAX_PAIRS, MAX_MINE_WORDS, MAX_C1_WORDS, GRAMMAR_MIN_ERRORS };

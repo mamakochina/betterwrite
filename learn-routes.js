@@ -103,13 +103,13 @@ function saveListWord(item) {
 }
 
 // The games in the order I play them, with their level, as the page draws them.
-function gamesView() {
+function gamesView(level) {
   return GAME_LIST.map((game, index) => ({
     id: game.id,
     order: index + 1,
     stage: game.stage,
     name: game.name,
-    about: game.about,
+    about: game.about.replace(/\bC1\b/g, level), // "the C1 word" is "the B2 word" on the B2 list
     level: game.level,
     levelName: LEVELS[game.level - 1],
     counts: game.counts,
@@ -154,7 +154,7 @@ function page(content) {
     ownMaxWords: OWN_MAX_WORDS,
     levels: LEVELS,
     stages: STAGES,
-    games: gamesView(),
+    games: gamesView(level),
     round: planRound([...bankItems, ...freshList], answers).map(({ item, kind }) => {
       const withOwn = { ...item, ownSentence: ownSentenceOf(item, texts) }; // a sentence of mine, for "mine"
       const view = wordView(withOwn, answers[item.id], isOwned(item), level);

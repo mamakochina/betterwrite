@@ -31,7 +31,7 @@ function showResult(data) {
   result.append(group("Evidence from your text", "met", items));
 
   if (r.missing.length > 0) {
-    result.append(group("Still missing for C1", "bad", r.missing.map((line) => evidenceItem("bad", "", "", line))));
+    result.append(group(levelName("Still missing for C1", page.level), "bad", r.missing.map((line) => evidenceItem("bad", "", "", line))));
   }
 
   const next = make("section", "start-card");
@@ -80,6 +80,7 @@ async function load() {
     el("page-message").hidden = false;
     return;
   }
+  applyLevel(page.level); // the title, the heading and the lead name the level
   const [min, max] = page.words;
   el("task-meta").textContent = "Your task: a short essay, " + min + " to " + max + " words";
   drawTask(el("task"), page.task, page.question);

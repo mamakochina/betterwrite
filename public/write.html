@@ -34,7 +34,7 @@
   </header>
   <main class="col page">
     <h1>Free write</h1>
-    <p class="lead">Write about anything, up to 1000 words. Then check your writing against C1.</p>
+    <p class="lead" data-level-text>Write about anything, up to 1000 words. Then check your writing against C1.</p>
     <p class="budget-note" id="budget-note" role="status" hidden></p>
 
     <!-- My writing and its result: the right column on wide screens. -->
@@ -263,9 +263,10 @@
 
     <!-- A band check any time: the C1 level check (one essay on a new question). It sits after
          the writing, so the writing box is near the top of the page. -->
-    <p class="band-check"><a class="linkbtn" id="band-check" href="level.html">Not sure of your level? Take the C1 level check (one essay)</a></p>
+    <p class="band-check" data-level-text><a class="linkbtn" id="band-check" href="level.html">Not sure of your level? Take the C1 level check (one essay)</a></p>
   </main>
 
+  <script src="level-name.js"></script>
   <script src="ledger-order.js"></script>
   <script src="checks.js"></script>
   <script src="upgrade-hints.js"></script>

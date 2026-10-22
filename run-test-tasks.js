@@ -7,6 +7,7 @@
 // phrase uses), and the C1 version when the answer passes or has c1MaxChanges.
 //
 // Each .json file in test-tasks is one answer: { skill, topic, expect, why, text, c1MaxChanges? }.
+// The skill can be on any level (C1 or B2, by its id); the answer is checked with that level's curriculum.
 // expect is "pass", or the list of what should be "not yet": checklist ids, "accuracy",
 // "on_topic", or a small thing that blocks the pass as "small:<id>" (for example "small:capital").
 // followsFrom (optional): the file of the weak answer this one rewrites by answering the questions
@@ -22,7 +23,7 @@
 // [{ "words": "bussiness", "oneOf": ["spelling"] }, { "words": "apply a ban", "not": ["other"] }].
 const fs = require("node:fs");
 const path = require("node:path");
-const { loadCurriculum } = require("./curriculum");
+const { loadLevels } = require("./curriculum");
 const { checkTask, writeTaskC1, checkTaskRecords } = require("./task-check");
 const { openRealApiGate } = require("./real-api-gate");
 const { checkTags } = require("./tag-check");
@@ -90,7 +91,7 @@ function c1Line(c1) {
 }
 
 async function main() {
-  const { curriculum } = loadCurriculum();
+  const levels = Object.values(loadLevels()).map((content) => content.curriculum);
   const only = process.argv.slice(2); // part of a file name each, or nothing for every answer
   const files = fs
     .readdirSync(TASK_FOLDER)
@@ -122,11 +123,12 @@ async function main() {
 
     try {
       const answer = JSON.parse(fs.readFileSync(path.join(TASK_FOLDER, file), "utf8"));
+      const curriculum = levels.find((c) => c.skills.some((s) => s.id === answer.skill));
+      if (!curriculum) throw new Error("No skill with the id " + answer.skill);
       const skill = curriculum.skills.find((s) => s.id === answer.skill);
-      if (!skill) throw new Error("No skill with the id " + answer.skill);
 
       const phrases = Object.keys(answer.phrases || {});
-      const input = { curriculum, skill, topic: answer.topic, text: answer.text, phrases, purpose: "test_run" };
+      const input = { curriculum, skill, topic: answer.topic, text: answer.text, phrases, purpose: "test_run", level: { targetLevel: curriculum.level } };
       const outcome = await checkTask(input);
       const { records, costUsd: recordsCost } = await checkTaskRecords({ ...input, purpose: "test_run_records" });
       Object.assign(outcome.result, records);

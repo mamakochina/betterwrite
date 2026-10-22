@@ -74,7 +74,7 @@ function showResult(data, scroll) {
     card.append(make("p", "small group-foot", "Each one counts as one pass: it comes back once as a quick review on another day, instead of a full lesson."));
     result.append(card);
   } else {
-    result.append(make("p", "quiet-note", "The paragraph did not clearly show a C1 skill yet, so you start at the beginning of the ladder."));
+    result.append(make("p", "quiet-note", levelName("The paragraph did not clearly show a C1 skill yet, so you start at the beginning of the ladder.", page.level)));
   }
 
   const start = make("section", "start-card");
@@ -132,6 +132,7 @@ async function load() {
     el("page-message").hidden = false;
     return;
   }
+  applyLevel(page.level); // the lead names the level
   if (page.status === "open") showForm();
   else if (page.status === "done") showResult(page, false);
   else if (page.status === "skipped") showNote("You skipped the placement check", "You start at skill 1 and work up the ladder.");

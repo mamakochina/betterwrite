@@ -243,6 +243,7 @@ async function load() {
     el("page-message").hidden = false;
     return;
   }
+  applyLevel(data.level); // "Core B2 phrases" on the B2 list
   savedPhrases.clear();
   data.mine.forEach((entry) => savedPhrases.add(phraseKey(entry.phrase)));
   drawMine(data);

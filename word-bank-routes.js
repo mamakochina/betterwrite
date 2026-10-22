@@ -118,7 +118,9 @@ function handleWordBankRoute(request, response, urlPath, readBody, content, ai) 
     try {
       if (isGet) {
         fillUpgradeFrom(currentUserId(), getAttempts(currentUserId())); // old upgrades: find the words they replaced, once
-        sendJson(response, 200, bankPage(getBank(currentUserId()), content.curriculum, content.coreWords, learnStatusOf(currentUserId(), content.upgradeWords.items)));
+        // level = "C1" or "B2": the core list is this level's ("Core B2 phrases"), my phrases are all mine.
+        const page = bankPage(getBank(currentUserId()), content.curriculum, content.coreWords, learnStatusOf(currentUserId(), content.upgradeWords.items));
+        sendJson(response, 200, { level: content.curriculum.level, ...page });
         return;
       }
       const body = JSON.parse(await readBody(request));
