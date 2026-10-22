@@ -293,7 +293,9 @@
     try {
       const data = await api("/api/freewrite");
       for (const key of data.saved) savedPhrases.add(key);
+      setPageLevel(data.level); // "against B2" and the other fixed texts name the level
       drawPlan(data.plan, data.planWords);
+      document.dispatchEvent(new CustomEvent("freewrite-loaded", { detail: data }));
       setTopic(rememberedTopic() || data.topic);
       loadLearnedWords();
     } catch (error) {

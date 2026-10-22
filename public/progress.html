@@ -69,10 +69,10 @@
 
     <!-- My band from the placement check and the C1 level checks: B2 to C1 over time. -->
     <section aria-labelledby="levels-title">
-      <h2 id="levels-title">C1 level checks</h2>
-      <p id="levels-empty" hidden>No level check yet. Take one any time: one essay on a new question, judged on the whole C1 level.</p>
+      <h2 id="levels-title" data-level-text>C1 level checks</h2>
+      <p id="levels-empty" data-level-text hidden>No level check yet. Take one any time: one essay on a new question, judged on the whole C1 level.</p>
       <ol id="levels" class="band-list level-list"></ol>
-      <p class="btns"><a class="btn quiet" href="level.html">Take a C1 level check</a></p>
+      <p class="btns" data-level-text><a class="btn quiet" href="level.html">Take a C1 level check</a></p>
     </section>
 
     <section aria-labelledby="bands-title">
@@ -91,6 +91,7 @@
     <p id="message"></p>
   </main>
 
+  <script src="level-name.js"></script>
   <script src="word-journey.js"></script>
   <script src="ledger-order.js"></script>
   <script src="focus-card.js"></script>

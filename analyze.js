@@ -85,7 +85,8 @@ function buildEssayMessage(text, phrases = [], skills = []) {
 // can be told apart from real essays. phrases = my word bank phrases code found in the text
 // (findPhraseUses() in word-bank.js); the answer says how each one is used (phrase_uses).
 // skills = the ladder skills I have passed; the answer says which the text clearly shows (skill_uses).
-async function analyzeEssay(text, userId = currentUserId(), purpose = "essay_analysis", phrases = [], skills = []) {
+// curriculum = the curriculum of the level I am learning, which names the bar of skill_uses (nothing = C1).
+async function analyzeEssay(text, userId = currentUserId(), purpose = "essay_analysis", phrases = [], skills = [], curriculum) {
   const words = countWords(text);
   if (words < MIN_WORDS || words > MAX_WORDS) {
     const why = words < MIN_WORDS ? "Write something first." : "That is too long: " + words + " words. Keep it under " + MAX_WORDS + ".";
@@ -104,7 +105,7 @@ async function analyzeEssay(text, userId = currentUserId(), purpose = "essay_ana
       fallbacks: "default",
       // Cached: the prompt (with the band guide) is the same for every check, so a second
       // check within a few minutes reads it back at a tenth of the price.
-      system: [{ type: "text", text: buildSystemPrompt(getProfile(userId)), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: buildSystemPrompt(getProfile(userId), curriculum), cache_control: { type: "ephemeral" } }],
       output_config: {
         effort: EFFORT,
         format: { type: "json_schema", schema: ANALYSIS_SCHEMA },

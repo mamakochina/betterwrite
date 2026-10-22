@@ -19,7 +19,7 @@
 //   (the task is passed, closed or used up; golden rule 3).
 // - The grammar line: the mistake pattern with the most errors in real writing (at least
 //   GRAMMAR_MIN_ERRORS) that is still Learning. "other" never counts (it has no name).
-const { isIdeaItem } = require("./ladder");
+const { isIdeaItem, attemptsOfSkills } = require("./ladder");
 const { faultById } = require("./reasoning");
 const { summarize, REAL_WRITING } = require("./ledger");
 const { taskState, canSeeC1 } = require("./today");
@@ -145,7 +145,8 @@ function grammarLine(events, lessons, now) {
 // curriculum = curriculum.js; attempts = getAttempts() (oldest first); reasoningEvents =
 // getReasoningEvents(); ledgerEvents = getEvents(); lessons = lessons.json (LESSONS).
 // Returns { habit: { kind, fault?, name, short, plain }, stopped, of, pairs, grammar, test }.
-function focusView(curriculum, attempts, reasoningEvents, ledgerEvents, lessons, now = new Date()) {
+function focusView(curriculum, allAttempts, reasoningEvents, ledgerEvents, lessons, now = new Date()) {
+  const attempts = attemptsOfSkills(allAttempts, curriculum.skills); // tries of another level are ignored
   const tries = attempts.filter((a) => a.result && Array.isArray(a.result.verdicts) && !a.result.placement);
   const recent = tries.slice(-RECENT_TRIES);
   if (recent.length < MIN_TRIES) return null;
@@ -157,11 +158,15 @@ function focusView(curriculum, attempts, reasoningEvents, ledgerEvents, lessons,
   // A leading fault only names the habit; the count stays every try an idea point stopped.
   const fault = leadingFault(reasoningEvents, new Set(recent.map((a) => a.taskId)));
   const habit = fault && HABITS[fault] ? { kind: "fault", fault, ...HABITS[fault] } : { kind: "idea", ...HABITS.idea };
+  // The texts are written for C1 ("At C1 each step says ..."); on another level they name that level.
+  const level = curriculum.level || "C1";
+  const forLevel = (text) => text.replace(/\bC1\b/g, level);
+  habit.plain = forLevel(habit.plain);
 
   let pairs = pickPairs(curriculum.skills, recent, attempts, habit.kind === "fault" ? fault : null);
   if (pairs.length === 0 && habit.kind === "fault") pairs = pickPairs(curriculum.skills, recent, attempts, null);
 
-  return { habit, stopped, of: recent.length, pairs, grammar: grammarLine(ledgerEvents, lessons, now), test: FOCUS_TEST };
+  return { habit, stopped, of: recent.length, pairs, grammar: grammarLine(ledgerEvents, lessons, now), test: forLevel(FOCUS_TEST) };
 }
 
 module.exports = { focusView, leadingFault, pickPairs, grammarLine, HABITS, FOCUS_TEST, RECENT_TRIES, MIN_TRIES, FAULT_MIN_TASKS, MAX_PAIRS, MAX_MINE_WORDS, MAX_C1_WORDS, GRAMMAR_MIN_ERRORS };

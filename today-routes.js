@@ -57,6 +57,9 @@ function sendJson(response, status, data) {
   response.end(JSON.stringify(data));
 }
 
+// "C1 version" or "B2 version": the rewriting of my text at the level I am learning (the pages say it too).
+const versionName = (curriculum) => curriculum.level + " version";
+
 // Practice is only for a skill I have passed (picked from the ladder).
 function checkPractice(curriculum, attempts, skillId) {
   if (!canPractise(curriculum.skills, attempts, skillId)) {
@@ -184,7 +187,7 @@ async function check(body, curriculum, ai, content) {
     const state = taskState(attempts, taskId);
     if (state.passed) throw new AnalysisError("This task is already passed. Reload the page.", 409);
     if (state.revealed) {
-      throw new AnalysisError("You have seen the C1 version of this task, so it is closed. Try the skill on a new topic.", 409);
+      throw new AnalysisError("You have seen the " + versionName(curriculum) + " of this task, so it is closed. Try the skill on a new topic.", 409);
     }
     if (state.usedUp) {
       throw new AnalysisError("You have used your " + MAX_TRIES_PER_TASK + " tries for this task. Reload the page to start it again on a new topic.", 409);
@@ -204,7 +207,7 @@ async function check(body, curriculum, ai, content) {
   // checked (coach-copy.js). Refused before any AI call or save, so no try is used.
   if (typeof body.text === "string" && copyCheck(attempts, body.text, suggestedPhrases(content, skill, topic, attempts)).copy) {
     logUsage(currentUserId(), "action", "copy_refused", { skillId: skill.id, taskId: body.taskId });
-    throw new AnalysisError("That is the coach's C1 version. Write it in your own words.", 409);
+    throw new AnalysisError("That is the coach's " + versionName(curriculum) + ". Write it in your own words.", 409);
   }
 
   checkDailyLimit(currentUserId());
@@ -329,7 +332,7 @@ async function hint(body, curriculum, ai) {
   if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
   const state = taskState(attempts, body.taskId);
   if (state.passed) throw new AnalysisError("This task is already passed.", 409);
-  if (state.revealed) throw new AnalysisError("No more hints: you have seen the C1 version of this task.", 409);
+  if (state.revealed) throw new AnalysisError("No more hints: you have seen the " + versionName(curriculum) + " of this task.", 409);
   if (state.usedUp) throw new AnalysisError("No more hints: every try of this task is used.", 409);
 
   const last = tries[tries.length - 1];
@@ -344,7 +347,7 @@ async function hint(body, curriculum, ai) {
   const idea = isIdeaItem(skill, itemId);
   const item = {
     skillTitle: skill.title, point, evidence: verdict.evidence, reason: verdict.reason, writing: last.text, topic: last.topic,
-    idea, questions: verdict.questions, level: getProfile(currentUserId()), userId: currentUserId(), skillId: skill.id,
+    idea, questions: verdict.questions, level: getProfile(currentUserId()), goal: curriculum.level, userId: currentUserId(), skillId: skill.id,
   };
   // The first hint of a language item skips "Locate" when the reason already names my words (firstRung()).
   const rung = body.rung === 1 ? firstRung(verdict.reason, last.text, idea) : body.rung;
@@ -364,11 +367,11 @@ async function reveal(body, curriculum, ai) {
   const attempts = getAttempts(userId);
   const tries = attempts.filter((a) => a.taskId === body.taskId);
   if (typeof body.taskId !== "string" || tries.length === 0) {
-    throw new AnalysisError("Check your writing first. The C1 version comes after you have tried.", 400);
+    throw new AnalysisError("Check your writing first. The " + versionName(curriculum) + " comes after you have tried.", 400);
   }
   const last = tries[tries.length - 1];
   if (!last.result || !Array.isArray(last.result.verdicts)) {
-    throw new AnalysisError("There is no C1 version for this try. Check your writing again to get one.", 409);
+    throw new AnalysisError("There is no " + versionName(curriculum) + " for this try. Check your writing again to get one.", 409);
   }
   const c1Version = await ensureC1(curriculum, ai, userId, findSkill(curriculum, last.skillId), last);
   const state = taskState(getAttempts(userId), body.taskId);
@@ -391,7 +394,7 @@ async function c1(body, curriculum, ai) {
   const tries = attempts.filter((a) => a.taskId === body.taskId);
   if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
   if (!canSeeC1(taskState(attempts, body.taskId))) {
-    throw new AnalysisError("The C1 version comes after a pass, after your last try, or when you ask for it.", 409);
+    throw new AnalysisError("The " + versionName(curriculum) + " comes after a pass, after your last try, or when you ask for it.", 409);
   }
   const last = tries[tries.length - 1];
   const c1Version = await ensureC1(curriculum, ai, userId, findSkill(curriculum, last.skillId), last);
@@ -435,6 +438,7 @@ async function fix(body, curriculum, ai) {
     askQuestions: idea && !(Array.isArray(entry.questions) && entry.questions.length > 0),
     c1Text: hasC1(result) ? result.c1_version.text : "",
     level: getProfile(userId),
+    goal: curriculum.level,
     userId,
     skillId: skill.id,
   });
@@ -463,7 +467,7 @@ async function coach(body, curriculum, ai) {
   if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
   const task = taskState(attempts, body.taskId);
   if (task.passed) throw new AnalysisError("This task is already passed.", 409);
-  if (task.revealed) throw new AnalysisError("You have seen the C1 version of this task, so it is closed.", 409);
+  if (task.revealed) throw new AnalysisError("You have seen the " + versionName(curriculum) + " of this task, so it is closed.", 409);
   if (task.usedUp) throw new AnalysisError("Every try of this task is used.", 409);
   const last = tries[tries.length - 1];
   const skill = findSkill(curriculum, last.skillId);
@@ -505,7 +509,7 @@ async function rewrite(body, curriculum, ai) {
   if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
   const last = tries[tries.length - 1];
   if (!hasC1(last.result) || !canSeeC1(taskState(attempts, body.taskId))) {
-    throw new AnalysisError("Rewriting comes after you have seen the C1 version.", 409);
+    throw new AnalysisError("Rewriting comes after you have seen the " + versionName(curriculum) + ".", 409);
   }
   checkDailyLimit(currentUserId());
   const skill = findSkill(curriculum, last.skillId);
@@ -518,6 +522,7 @@ async function rewrite(body, curriculum, ai) {
     changes: Array.isArray(c1.changes) ? c1.changes : [],
     rewrite: body.text,
     level: getProfile(currentUserId()),
+    goal: curriculum.level,
     userId: currentUserId(),
     skillId: skill.id,
   });

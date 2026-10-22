@@ -6,9 +6,10 @@
 // Each .json file in test-levels is one answer (see test-levels/README.md):
 // - placement: { kind: "placement", topic, text, expect: { shown, notShown, bands } }
 // - level:     { kind: "level", question, text, expect: { bands } }
+// - level (optional, both kinds): "C1" (the default) or "B2": which level's check the sample is for.
 const fs = require("node:fs");
 const path = require("node:path");
-const { loadCurriculum } = require("./curriculum");
+const { loadLevels } = require("./curriculum");
 const { checkPlacement, checkLevel } = require("./level-ai");
 const { shownSkills } = require("./placement");
 const { openRealApiGate } = require("./real-api-gate");
@@ -31,7 +32,7 @@ function compare(answer, band, shown) {
 }
 
 async function main() {
-  const { curriculum } = loadCurriculum();
+  const levels = loadLevels();
   const files = fs.readdirSync(LEVEL_FOLDER).filter((name) => name.endsWith(".json")).sort();
   if (files.length === 0) {
     console.log("No .json answers found in test-levels/.");
@@ -58,13 +59,17 @@ async function main() {
 
     try {
       const answer = JSON.parse(fs.readFileSync(path.join(LEVEL_FOLDER, file), "utf8"));
+      const content = levels[answer.level || "C1"];
+      if (!content) throw new Error("No curriculum for the level " + answer.level);
+      const { curriculum } = content;
+      const level = { targetLevel: curriculum.level };
       let outcome;
       let shown = null;
       if (answer.kind === "placement") {
-        outcome = await checkPlacement({ curriculum, topic: answer.topic, text: answer.text, purpose: "test_run" });
+        outcome = await checkPlacement({ curriculum, topic: answer.topic, text: answer.text, purpose: "test_run", level });
         shown = shownSkills(curriculum, outcome.result);
       } else if (answer.kind === "level") {
-        outcome = await checkLevel({ curriculum, question: answer.question, text: answer.text, purpose: "test_run" });
+        outcome = await checkLevel({ curriculum, question: answer.question, text: answer.text, purpose: "test_run", level });
       } else {
         throw new Error('kind should be "placement" or "level"');
       }

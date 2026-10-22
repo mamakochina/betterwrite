@@ -31,9 +31,9 @@ const messageText = document.getElementById("message");
 const waitNote = document.getElementById("wait-note");
 // While the strong model reads the text: the step it is on and a bar that fills (wait-bar.js).
 const waitBar = makeWaitBar(document.getElementById("wait"), {
-  steps: [
+  steps: () => [
     { from: 0, text: "Reading your writing" },
-    { from: 8, text: "Judging it against C1" },
+    { from: 8, text: levelName("Judging it against C1", pageLevel) },
     { from: 20, text: "Finding what to fix" },
     { from: 35, text: "Writing your notes" },
     { from: 50, text: "Nearly there" },

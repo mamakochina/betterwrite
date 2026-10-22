@@ -117,14 +117,16 @@ function rejectIf(problems, logCall, log) {
   throw new AnalysisError("The AI's answer did not pass our checks. Try again.", 502);
 }
 
-// The placement check. input = { curriculum, topic, text, userId?, purpose? }.
+// The placement check. input = { curriculum, topic, text, userId?, purpose?, level? } (level = my target
+// level, the English of the answer; when not given it comes from my profile).
 // Returns { result, wordNote, costUsd }. result: { skills: [{ id, shown, evidence, reason }],
 // band, band_reason, mistakes, summary }. Which skills count as passes is decided by placement.js.
 async function checkPlacement(input, createMessage = callTheApi) {
   const { curriculum, topic, text, userId = currentUserId(), purpose = "placement_check" } = input;
+  const level = input.level || getProfile(userId);
   checkLength(text, MAX_PLACEMENT_WORDS, "the placement paragraph");
 
-  const system = buildPlacementSystemPrompt(curriculum, getProfile(userId));
+  const system = buildPlacementSystemPrompt(curriculum, level);
   const request = buildRequest(system, buildPlacementSchema(curriculum), placementTask(curriculum, topic), text);
   const { answer, cost, logCall } = await ask(request, createMessage, userId, purpose);
   const log = { userId, purpose, answer };
@@ -139,14 +141,15 @@ async function checkPlacement(input, createMessage = callTheApi) {
   return { result: answer, wordNote: lengthNote(curriculum.placement, text), costUsd: cost };
 }
 
-// The C1 level check. input = { curriculum, question, text, userId?, purpose? }.
+// The level check (C1 or B2, by the curriculum). input = { curriculum, question, text, userId?, purpose?, level? }.
 // Returns { result, wordNote, costUsd }. result: { band, band_reason, evidence: [{ quote, point,
 // kind }], missing, summary }.
 async function checkLevel(input, createMessage = callTheApi) {
   const { curriculum, question, text, userId = currentUserId(), purpose = "level_check" } = input;
+  const level = input.level || getProfile(userId);
   checkLength(text, MAX_LEVEL_WORDS, "the level check");
 
-  const request = buildRequest(buildLevelSystemPrompt(curriculum, getProfile(userId)), LEVEL_SCHEMA, levelTask(curriculum, question), text);
+  const request = buildRequest(buildLevelSystemPrompt(curriculum, level), LEVEL_SCHEMA, levelTask(curriculum, question), text);
   const { answer, cost, logCall } = await ask(request, createMessage, userId, purpose);
   const log = { userId, purpose, answer };
   rejectIf(validateLevelCheck(answer), logCall, log);

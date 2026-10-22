@@ -11,7 +11,7 @@
 // ignored by Git, because it holds my writing.
 const fs = require("node:fs");
 const path = require("node:path");
-const { buildReport, reportToMarkdown, draftOf, namesFromCurriculum, sinceFor } = require("./usage-report");
+const { buildReport, reportToMarkdown, draftOf, namesFromLevels, sinceFor } = require("./usage-report");
 
 const DEFAULT_DAYS = 30;
 const USER_ID = 1; // the only user until we add login
@@ -58,12 +58,12 @@ function main() {
   const days = parseDays(process.argv.slice(2));
   // Loaded here, so the tests can use the functions above without opening the real database.
   const { listUsage } = require("./usage-log");
-  const { loadCurriculum } = require("./curriculum");
+  const { loadLevels } = require("./curriculum");
   const rows = listUsage(USER_ID, sinceFor(days) || "0000-01-01T00:00:00.000Z");
   const { file, drafts, report } = writeReport(rows, {
     days,
     folder: REPORTS_FOLDER,
-    names: namesFromCurriculum(loadCurriculum().curriculum),
+    names: namesFromLevels(loadLevels()),
   });
   console.log("Report: " + path.relative(__dirname, file) + " (" + report.rowCount + " log rows, " + (days === "all" ? "all time" : "last " + days + " days") + ")");
   console.log(drafts.length + (drafts.length === 1 ? " draft test-task" : " draft test-tasks") + " in reports/test-task-drafts/");

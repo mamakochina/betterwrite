@@ -1,6 +1,6 @@
 // The web routes for "Before you write" on the Free write page. server.js hands requests to
 // handleFreeWriteRoute().
-//   GET  /api/freewrite        -> today's topic, the C1 paragraph plan and my mission for this text
+//   GET  /api/freewrite        -> today's topic, the level's paragraph plan and my mission for this text
 //                                 (a skill, a habit and a phrase; no AI)
 //   POST /api/freewrite/topic  -> { current } gives the next topic; { own } checks my own topic (no AI)
 //   POST /api/freewrite/ideas  -> { topic } gives a question, 3 ideas and how to use my newest
@@ -21,7 +21,7 @@ const { pickMission } = require("./mission");
 const { patternTitle } = require("./public/ledger-order");
 const LESSONS = require("./lessons.json");
 const { getAttempts } = require("./task-store");
-const { PLAN_STEPS, PLAN_WORDS, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, skillsToUse } = require("./free-write-plan");
+const { planFor, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, skillsToUse } = require("./free-write-plan");
 const { ideasForTopic } = require("./free-write-ideas");
 const { checkPlan } = require("./plan-check");
 const { logUsage, logRouteError } = require("./usage-log");
@@ -42,14 +42,18 @@ function readTopic(topics, text) {
   return own.topic;
 }
 
-// GET /api/freewrite -> { topic, plan, planWords, saved, mission }
+// GET /api/freewrite -> { level, topic, plan, planWords, saved, mission }
+// level = "C1" or "B2": the level I am learning, which the page says ("against B2"); the plan and
+// its length are the level's (free-write-plan.js).
 // mission = "Your mission for this text" (mission.js): { skill, habit, phrase }, each or null.
 function page({ curriculum, coreWords }) {
   const bank = getBank(currentUserId());
+  const plan = planFor(curriculum);
   return {
+    level: curriculum.level,
     topic: topicOfTheDay(freeWriteTopics(curriculum)),
-    plan: PLAN_STEPS,
-    planWords: PLAN_WORDS,
+    plan: plan.steps,
+    planWords: plan.words,
     saved: bank.map((e) => phraseKey(e.phrase)),
     mission: withTitles(pickMission({ skills: curriculum.skills, attempts: getAttempts(currentUserId()), rows: getLedger(currentUserId()), bank, coreWords })),
   };
@@ -78,7 +82,7 @@ function topic(body, { curriculum }) {
 // that have a tip for this topic.
 async function ideas(body, { curriculum }, ai) {
   const name = readTopic(freeWriteTopics(curriculum), body.topic);
-  const found = await ideasForTopic(name, ai.askModel, curriculum.skills, currentUserId());
+  const found = await ideasForTopic(name, ai.askModel, curriculum.skills, currentUserId(), curriculum);
   const skills = skillsToUse(curriculum.skills, getAttempts(currentUserId()))
     .filter((id) => found.skills[id])
     .map((id) => ({ id, title: curriculum.skills.find((s) => s.id === id).title, how: found.skills[id] }));
@@ -87,7 +91,7 @@ async function ideas(body, { curriculum }, ai) {
 
 // POST /api/freewrite/plan-check { text } -> { steps: [{ id, title, status, quote, note }], words, reused }
 function planCheck(body, content, ai) {
-  return checkPlan(body.text, ai.askModel, currentUserId());
+  return checkPlan(body.text, ai.askModel, currentUserId(), content.curriculum);
 }
 
 const POST_ROUTES = { "/api/freewrite/topic": topic, "/api/freewrite/ideas": ideas, "/api/freewrite/plan-check": planCheck };

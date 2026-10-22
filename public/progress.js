@@ -63,7 +63,7 @@ function showWhereLadder(today) {
 
   const line = add(box, "div", "", "progress-line");
   const where = add(line, "span", "");
-  add(where, "b", "C1");
+  add(where, "b", levelName("C1", today.level));
   if (current) {
     where.append(" Stage " + current.stage.stage + " of " + today.ladder.length + ": " + current.stage.name);
     add(line, "span", "Skill " + current.position + " of " + today.totalSkills);
@@ -138,7 +138,8 @@ async function loadWhere(counts) {
   // "Your focus" (focus-card.js): my main thinking habit, with my words next to the C1 words.
   const focusBox = document.getElementById("where-focus");
   focusBox.hidden = !today.focus;
-  if (today.focus) drawFocusCard(focusBox, today.focus, { full: true, titleId: "where-focus-title" });
+  applyLevel(today.level); // "B2 level checks" and its lead name the level I am learning
+  if (today.focus) drawFocusCard(focusBox, today.focus, { full: true, titleId: "where-focus-title", level: today.level });
   document.getElementById("where").hidden = false;
 }
 

@@ -19,7 +19,7 @@
 // A task has at most 5 tries. After the last "not yet" the task stays not passed, I see the
 // C1 version and the model, and the same skill comes back at once on a new topic (like
 // "Show me a C1 version").
-const { getLadder, nextTopic, fillTask, dayOf, ACCURACY_ID } = require("./ladder");
+const { getLadder, attemptsOfSkills, nextTopic, fillTask, dayOf, ACCURACY_ID } = require("./ladder");
 const { thinkView } = require("./reasoning");
 
 const MAX_TRIES_PER_TASK = 5; // checks per task; also a cost guard
@@ -117,7 +117,8 @@ function planPractice(skills, attempts, skillId, ladder, today) {
 //   task, otherwise null. result has no C1 version yet (see publicResult); c1Available says
 //   whether "Show me a C1 version" can show one.
 // - resting: the current skill's id when it used up its tries today, otherwise null
-function planToday(skills, attempts, now = new Date(), practiceId = null) {
+function planToday(skills, allAttempts, now = new Date(), practiceId = null) {
+  const attempts = attemptsOfSkills(allAttempts, skills); // tries of another level are ignored
   const ladder = getLadder(skills, attempts, now);
   const isReview = (skillId) => ladder.skills.some((s) => s.id === skillId && s.passed);
   const today = dayOf(now);
@@ -218,9 +219,11 @@ function currentView(curriculum, currentId) {
 
 // Everything GET /api/today sends to the browser. practiceId = a passed skill I picked from
 // the ladder (or null for today's task).
-function todayPage(curriculum, attempts, now = new Date(), practiceId = null, freeUses = {}) {
+function todayPage(curriculum, allAttempts, now = new Date(), practiceId = null, freeUses = {}) {
+  const attempts = attemptsOfSkills(allAttempts, curriculum.skills); // tries of another level are ignored
   const plan = planToday(curriculum.skills, attempts, now, practiceId);
   const page = {
+    level: curriculum.level, // "C1" or "B2": the pages say it ("Meets B2", "Show me a B2 version")
     kind: plan.kind,
     ladder: ladderView(curriculum, plan.ladder, freeUses),
     ladderDone: plan.ladder.ladderDone,

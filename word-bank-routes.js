@@ -92,7 +92,7 @@ function save(body, content) {
 }
 
 // POST /api/words/topic { topic } -> { topic, words: [{ phrase, meaning, saved }] }
-async function topic(body, { topicWords }, ai) {
+async function topic(body, { curriculum, topicWords }, ai) {
   if (typeof body.topic !== "string") throw new AnalysisError("Send a topic.", 400);
   let name = body.topic;
   if (!builtInWords(topicWords, name)) {
@@ -100,7 +100,7 @@ async function topic(body, { topicWords }, ai) {
     if (own.error) throw new AnalysisError(own.error, 400);
     name = own.topic;
   }
-  const words = await wordsForTopic(topicWords, name, ai.askModel, currentUserId());
+  const words = await wordsForTopic(topicWords, name, ai.askModel, currentUserId(), curriculum);
   const saved = new Set(getBank(currentUserId()).map((e) => phraseKey(e.phrase)));
   return { topic: name, words: words.map((w) => ({ ...w, saved: saved.has(phraseKey(w.phrase)) })) };
 }
@@ -118,7 +118,9 @@ function handleWordBankRoute(request, response, urlPath, readBody, content, ai) 
     try {
       if (isGet) {
         fillUpgradeFrom(currentUserId(), getAttempts(currentUserId())); // old upgrades: find the words they replaced, once
-        sendJson(response, 200, bankPage(getBank(currentUserId()), content.curriculum, content.coreWords, learnStatusOf(currentUserId(), content.upgradeWords.items)));
+        // level = "C1" or "B2": the core list is this level's ("Core B2 phrases"), my phrases are all mine.
+        const page = bankPage(getBank(currentUserId()), content.curriculum, content.coreWords, learnStatusOf(currentUserId(), content.upgradeWords.items));
+        sendJson(response, 200, { level: content.curriculum.level, ...page });
         return;
       }
       const body = JSON.parse(await readBody(request));

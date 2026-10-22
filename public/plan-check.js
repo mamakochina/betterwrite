@@ -8,7 +8,7 @@
 // Wrapped in one function, so its names never clash with the other scripts on the page.
 (() => {
   const el = (id) => document.getElementById(id);
-  const PLAN_WORDS = { min: 150, max: 220 }; // the same as PLAN_WORDS in free-write-plan.js
+  let PLAN_WORDS = { min: 150, max: 220 }; // the same as PLAN_WORDS in free-write-plan.js; the server's own numbers replace it (below)
   const STATUS_TAG = { done: "Done", thin: "Too thin", missing: "Missing" };
   const box = el("essay");
   const button = el("plan-check");
@@ -28,12 +28,17 @@
     const count = countWords(box.value);
     el("length-note").textContent =
       count > 0 && count < PLAN_WORDS.min
-        ? "A developed C1 paragraph needs " + PLAN_WORDS.min + "-" + PLAN_WORDS.max + " words."
+        ? levelName("A developed C1 paragraph needs ", pageLevel) + PLAN_WORDS.min + "-" + PLAN_WORDS.max + " words."
         : "";
   }
 
   // script.js sends "wordcount" whenever it updates the word count: typing, a draft or text the
   // browser put back, a past check opened into the box. So the line always follows the count.
+  // before-write.js tells the length of this level's paragraph (GET /api/freewrite): B2 needs fewer words than C1.
+  document.addEventListener("freewrite-loaded", (event) => {
+    if (event.detail.planWords) PLAN_WORDS = event.detail.planWords;
+    updateLength();
+  });
   box.addEventListener("wordcount", updateLength);
   box.addEventListener("input", () => {
     // The card is about the text I checked: once I change it, it says so.
