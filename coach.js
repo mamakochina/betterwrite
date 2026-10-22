@@ -280,7 +280,7 @@ function freshState(point, verdict) {
   if (point.kind !== "idea") return { stage: "fix", feedback: "", explained: [] };
   const pool = verdict && Array.isArray(verdict.questions) ? verdict.questions.filter((q) => typeof q === "string" && q.trim() !== "") : [];
   // parts: null until the point is opened (startPoint() reads the sentence against the item's parts).
-  return { stage: "ask", rung: 1, misses: 0, pool, asked: [], question: "", line: "", parts: null, missing: 0, directions: null, direction: "", answer: "", frameKind: "", anchor: null, feedback: "", explained: [], rules: COACH_RULES };
+  return { stage: "ask", rung: 1, misses: 0, pool, asked: [], question: "", line: "", parts: null, missing: 0, directions: null, direction: "", answer: "", shown: null, frameKind: "", anchor: null, feedback: "", explained: [], rules: COACH_RULES };
 }
 
 // The saved dialogue of one try (result.coach), always in the same shape. checked = the newest full
@@ -338,8 +338,22 @@ const hasOwnTurns = (state) => Array.isArray(state.turns) && state.turns.length 
 // offered again on that point.
 const STUCK_NOT_YETS = 2;
 const STUCK_RUNG = 2;
+
+// The coach already showed the answer on this point. It is saved in its own field, `shown`
+// ({ sentence, why }); `answer` is MY typed answer to a coach question (a string). 2026-10-22 (live
+// bug): both lived in `answer`, so once I had typed an answer to a question, "Show me the answer"
+// never appeared (and the route refused it). A chat saved before that kept the shown answer in
+// `answer`: it counts as shown when `answer` holds an object (mine is always a string) or when a
+// coach turn carries the answer. My typed answer alone never counts.
+function answerShown(state) {
+  if (!state) return false;
+  if (state.shown) return true;
+  if (state.answer && typeof state.answer === "object") return true;
+  return Array.isArray(state.turns) && state.turns.some((t) => t && t.who === "coach" && t.answer);
+}
+
 function isStuck(state) {
-  if (!state || state.stage === "done" || state.answer) return false;
+  if (!state || state.stage === "done" || answerShown(state)) return false;
   return (Number(state.notYets) || 0) >= STUCK_NOT_YETS || (Number(state.rung) || 0) >= STUCK_RUNG;
 }
 
@@ -1247,7 +1261,7 @@ async function runCoach(askModel, baseCtx, body) {
       store.calls++;
       answer = await writeAnswer(askModel, ctx, point);
     }
-    state.answer = answer;
+    state.shown = answer; // the shown answer has its own field: state.answer is mine (isStuck() reads shown)
     store.answers++;
     Object.assign(state, { stage: "frame", question: "", directions: null, line: "" });
     say(state, "you", "Show me the answer.");
@@ -1644,6 +1658,7 @@ module.exports = {
   recheckOthers,
   sameFullCheck,
   isStuck,
+  answerShown,
   cutReply,
   FRAME_KINDS_BY_MOVE,
   seeTheMove,

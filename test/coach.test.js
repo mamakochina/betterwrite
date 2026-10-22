@@ -1255,6 +1255,93 @@ test("stuck after two 'I don't know': the answer is offered too; an answer that 
   assert.strictEqual(isStuck({ stage: "ask", notYets: 2, answer: { sentence: "x" } }), false);
 });
 
+// 22 Oct (live bug, owner's attempt 123): my own typed answer to a coach question was saved in the same
+// field as the answer the coach shows (state.answer), so after I had typed one, "Show me the answer"
+// never appeared and the route refused it. The shown answer has its own field now (state.shown).
+const SHOWN_ANSWER = { sentence: "This suggests that technology has not only improved his life but also given him back a sense of closeness to his son.", why: "It names what changed for him: he feels close to his son again." };
+
+test("I typed my own answer, then pressed 'I don't know': I am stuck, the answer is offered and shown; then it is not offered again", async () => {
+  const s = session();
+  const { askModel } = fakeModel({
+    coach_answer: [{ answered: "no", says: "", question: "How does he feel after a call?" }],
+    coach_ask_yourself: [{ hint: "What were the years without calls like for him?" }],
+    coach_answer_shown: [SHOWN_ANSWER],
+  });
+  await s.step(askModel, { key: "c-comment", action: "start" });
+  assert.strictEqual(s.view().points[0].stuck, false, "the first card asks nothing yet: not stuck");
+  await s.step(askModel, { key: "c-comment", action: "dont_know" }); // the coach asks its question
+  await s.step(askModel, { key: "c-comment", action: "answer", answer: "trees help absorb particles" });
+  assert.strictEqual(s.state().answer, "trees help absorb particles", "my typed answer is saved as mine");
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  assert.strictEqual(s.state().answer, "trees help absorb particles");
+  assert.strictEqual(isStuck(s.state()), true, "my typed answer must not hide the link");
+  assert.strictEqual(s.view().points[0].stuck, true);
+  const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  assert.deepStrictEqual(reply.answer, SHOWN_ANSWER);
+  // The shown answer is in its own field; my typed answer is untouched.
+  assert.deepStrictEqual(s.state().shown, SHOWN_ANSWER);
+  assert.strictEqual(s.state().answer, "trees help absorb particles");
+  assert.strictEqual(s.ctx.result.coach.answers, 1);
+});
+
+test("after the answer was shown: not stuck any more, and a second 'Show me the answer' is refused", async () => {
+  const s = session();
+  const { askModel, calls } = fakeModel({
+    coach_answer: [{ answered: "no", says: "", question: "How does he feel after a call?" }],
+    coach_ask_yourself: [{ hint: "What were the years without calls like for him?" }],
+    coach_answer_shown: [SHOWN_ANSWER],
+  });
+  await s.step(askModel, { key: "c-comment", action: "start" });
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  await s.step(askModel, { key: "c-comment", action: "answer", answer: "trees help absorb particles" });
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  assert.strictEqual(isStuck(s.state()), false);
+  assert.strictEqual(s.view().points[0].stuck, false);
+  const before = calls.length;
+  await assert.rejects(s.step(askModel, { key: "c-comment", action: "show_answer" }), (e) => e.status === 409);
+  assert.strictEqual(calls.length, before, "a refused answer costs no call");
+  assert.strictEqual(s.ctx.result.coach.answers, 1, "and is not counted");
+  // More "I don't know" presses do not bring the link back either.
+  assert.strictEqual(isStuck({ stage: "frame", rung: 5, notYets: 3, answer: "mine", shown: SHOWN_ANSWER }), false);
+});
+
+test("a chat saved before the fix: the shown answer was in state.answer, with a coach turn that carries it: still counts as shown", async () => {
+  const s = session();
+  const { askModel } = fakeModel({});
+  await s.step(askModel, { key: "c-comment", action: "start" });
+  const saved = s.ctx.result.coach.points["c-comment"];
+  // The old shape: no `shown`; `answer` holds the shown answer (or, after my own answer, my text was overwritten by it).
+  delete saved.shown;
+  saved.rung = 3;
+  saved.answer = SHOWN_ANSWER;
+  saved.turns.push({ who: "you", text: "Show me the answer." }, { who: "coach", text: "Here is one way to say it:", answer: SHOWN_ANSWER, used: 1, free: 2 });
+  assert.strictEqual(isStuck(s.state()), false);
+  assert.strictEqual(s.view().points[0].stuck, false);
+  await assert.rejects(s.step(askModel, { key: "c-comment", action: "show_answer" }), (e) => e.status === 409);
+  // Only the coach turn is enough too (my typed answer is a string in `answer`), and a typed answer alone is not.
+  assert.strictEqual(isStuck({ stage: "ask", rung: 3, answer: "trees help absorb particles", turns: [{ who: "coach", text: "Here is one way to say it:", answer: SHOWN_ANSWER }] }), false);
+  assert.strictEqual(isStuck({ stage: "ask", rung: 3, answer: "trees help absorb particles", turns: [{ who: "coach", text: "A question?" }, { who: "you", text: "trees help absorb particles" }] }), true);
+});
+
+test("the live shape (stage reveal, rung 5, my typed answer, no coach answer turn) is stuck, the page model says so, and the answer is shown", async () => {
+  const s = session();
+  const { askModel } = fakeModel({ coach_answer_shown: [SHOWN_ANSWER] });
+  await s.step(askModel, { key: "c-comment", action: "start" });
+  const saved = s.ctx.result.coach.points["c-comment"];
+  Object.assign(saved, { stage: "reveal", rung: 5, notYets: 0, answer: "trees help absorb particles" });
+  delete saved.shown;
+  assert.ok(!saved.turns.some((t) => t.who === "coach" && t.answer), "no answer was ever shown");
+  assert.strictEqual(isStuck(s.state()), true);
+  const point = s.view().points[0];
+  assert.strictEqual(point.stuck, true);
+  assert.strictEqual(point.state.stage, "reveal");
+  const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  assert.deepStrictEqual(reply.answer, SHOWN_ANSWER);
+  assert.strictEqual(s.view().points[0].stuck, false);
+  assert.strictEqual(s.state().answer, "trees help absorb particles");
+});
+
 test("Show me the answer uses the check's own hidden answer (its questions were made from it), with no AI call", async () => {
   const result = grandfatherResult();
   result.verdicts[2].answer = "This suggests that technology has not only improved his life but also given him back a sense of closeness to his son.";
