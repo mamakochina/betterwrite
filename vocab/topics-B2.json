@@ -1,0 +1,2476 @@
+{
+  "level": "B2",
+  "about": "Words for each task topic in curriculum/B2.json, written by Claude. 6 per topic (95 topics): the verbs, word partnerships and judging phrases a B2 writer uses to argue about the topic (not plain topic nouns), each with a plain meaning. Shown folded under the task; each can be saved to the word bank.",
+  "topics": {
+    "living in a big city": [
+      {
+        "phrase": "face heavy traffic",
+        "meaning": "have to drive slowly because of many cars"
+      },
+      {
+        "phrase": "high living costs",
+        "meaning": "rent and food are expensive"
+      },
+      {
+        "phrase": "a lively social scene",
+        "meaning": "many events, bars and people to meet"
+      },
+      {
+        "phrase": "offer more job choices",
+        "meaning": "give people a wider range of jobs"
+      },
+      {
+        "phrase": "feel lonely in crowds",
+        "meaning": "feel alone even with many people around"
+      },
+      {
+        "phrase": "a busy lifestyle",
+        "meaning": "a way of living with many things to do"
+      }
+    ],
+    "cooking at home": [
+      {
+        "phrase": "save money on takeaways",
+        "meaning": "pay less than you would for restaurant food"
+      },
+      {
+        "phrase": "eat more healthily",
+        "meaning": "choose food that is better for your body"
+      },
+      {
+        "phrase": "control the ingredients",
+        "meaning": "choose exactly what goes into your food"
+      },
+      {
+        "phrase": "learn basic cooking skills",
+        "meaning": "simple ways to prepare food well"
+      },
+      {
+        "phrase": "experiment with recipes",
+        "meaning": "try new ways of cooking food"
+      },
+      {
+        "phrase": "worth the extra effort",
+        "meaning": "good enough to justify the time it takes"
+      }
+    ],
+    "using public libraries": [
+      {
+        "phrase": "borrow books for free",
+        "meaning": "take books home without paying"
+      },
+      {
+        "phrase": "a quiet study space",
+        "meaning": "a calm room where you can work"
+      },
+      {
+        "phrase": "encourage children to read",
+        "meaning": "make young people want to read more"
+      },
+      {
+        "phrase": "an important community service",
+        "meaning": "something that helps everyone who lives nearby"
+      },
+      {
+        "phrase": "lose government funding",
+        "meaning": "stop getting money from the state"
+      },
+      {
+        "phrase": "access to information",
+        "meaning": "the chance to find facts and read"
+      }
+    ],
+    "taking a gap year": [
+      {
+        "phrase": "become more mature",
+        "meaning": "grow up and think more like an adult"
+      },
+      {
+        "phrase": "step away from studies",
+        "meaning": "stop studying for a while"
+      },
+      {
+        "phrase": "a valuable life experience",
+        "meaning": "something that teaches you a lot about life"
+      },
+      {
+        "phrase": "put off university",
+        "meaning": "wait a year before starting university"
+      },
+      {
+        "phrase": "a clear career path",
+        "meaning": "a planned route towards a job you want"
+      },
+      {
+        "phrase": "waste a year",
+        "meaning": "spend a year and gain nothing useful"
+      }
+    ],
+    "shopping at local markets": [
+      {
+        "phrase": "buy fresh produce",
+        "meaning": "buy food that was grown recently"
+      },
+      {
+        "phrase": "haggle over the price",
+        "meaning": "argue politely to get a lower price"
+      },
+      {
+        "phrase": "support small local farmers",
+        "meaning": "help farmers who sell their own food"
+      },
+      {
+        "phrase": "a friendly atmosphere",
+        "meaning": "a pleasant feeling, with people who talk and smile"
+      },
+      {
+        "phrase": "better value than supermarkets",
+        "meaning": "good quality for less money"
+      },
+      {
+        "phrase": "a limited choice",
+        "meaning": "not many different things to buy"
+      }
+    ],
+    "online banking": [
+      {
+        "phrase": "check your balance",
+        "meaning": "see how much money you have"
+      },
+      {
+        "phrase": "transfer money in seconds",
+        "meaning": "send money to another person very quickly"
+      },
+      {
+        "phrase": "a secure login",
+        "meaning": "a safe way to enter your account"
+      },
+      {
+        "phrase": "skip bank queues",
+        "meaning": "not need to wait in line at a bank"
+      },
+      {
+        "phrase": "convenient for busy people",
+        "meaning": "saves time for people with a busy life"
+      },
+      {
+        "phrase": "a serious security risk",
+        "meaning": "a danger to your money and personal details"
+      }
+    ],
+    "a person you admire": [
+      {
+        "phrase": "handle pressure well",
+        "meaning": "stay in control when life is hard"
+      },
+      {
+        "phrase": "inspire others to act",
+        "meaning": "make other people want to do good things"
+      },
+      {
+        "phrase": "overcome difficulties",
+        "meaning": "get through hard times"
+      },
+      {
+        "phrase": "an example of courage",
+        "meaning": "a clear case that shows bravery"
+      },
+      {
+        "phrase": "a role model",
+        "meaning": "a person others want to be like"
+      },
+      {
+        "phrase": "earn lasting respect",
+        "meaning": "keep the respect of others for a long time"
+      }
+    ],
+    "your favourite place in your town": [
+      {
+        "phrase": "feel relaxed there",
+        "meaning": "feel calm and happy when you are there"
+      },
+      {
+        "phrase": "bring back happy memories",
+        "meaning": "make you remember good times"
+      },
+      {
+        "phrase": "a place to think",
+        "meaning": "a calm spot away from people"
+      },
+      {
+        "phrase": "escape the noise",
+        "meaning": "get away from loud sounds"
+      },
+      {
+        "phrase": "a hidden gem",
+        "meaning": "a good place that few people know about"
+      },
+      {
+        "phrase": "worth visiting again",
+        "meaning": "good enough to come back to"
+      }
+    ],
+    "video calls": [
+      {
+        "phrase": "stay in touch",
+        "meaning": "keep talking to people you know"
+      },
+      {
+        "phrase": "cut travel time",
+        "meaning": "avoid long trips just to meet people"
+      },
+      {
+        "phrase": "a poor internet connection",
+        "meaning": "a weak link that makes the call freeze"
+      },
+      {
+        "phrase": "work with people abroad",
+        "meaning": "do a job with colleagues in other countries"
+      },
+      {
+        "phrase": "less personal",
+        "meaning": "not as warm or close as meeting in person"
+      },
+      {
+        "phrase": "tiring to watch",
+        "meaning": "hard on your eyes and energy"
+      }
+    ],
+    "second-hand clothes": [
+      {
+        "phrase": "reuse old clothes",
+        "meaning": "wear clothes again instead of throwing them away"
+      },
+      {
+        "phrase": "cut down on waste",
+        "meaning": "throw away less rubbish"
+      },
+      {
+        "phrase": "a unique style",
+        "meaning": "clothes that nobody else has"
+      },
+      {
+        "phrase": "a bargain find",
+        "meaning": "a very good buy at a low price"
+      },
+      {
+        "phrase": "a gamble on quality",
+        "meaning": "a risk that clothes might be poor"
+      },
+      {
+        "phrase": "find the right size",
+        "meaning": "get clothes that fit you"
+      }
+    ],
+    "homework for young children": [
+      {
+        "phrase": "take up free time",
+        "meaning": "use time that could be for play"
+      },
+      {
+        "phrase": "support learning at home",
+        "meaning": "help children learn outside the classroom"
+      },
+      {
+        "phrase": "practise what was taught",
+        "meaning": "do again what you learned in class"
+      },
+      {
+        "phrase": "learn to work alone",
+        "meaning": "learn to study without help"
+      },
+      {
+        "phrase": "cause stress at home",
+        "meaning": "make parents and children feel worried"
+      },
+      {
+        "phrase": "a waste of playtime",
+        "meaning": "time that could be spent playing"
+      }
+    ],
+    "eating less meat": [
+      {
+        "phrase": "cut back on meat",
+        "meaning": "eat smaller amounts of meat"
+      },
+      {
+        "phrase": "lower the carbon footprint",
+        "meaning": "produce less pollution that harms the air"
+      },
+      {
+        "phrase": "replace meat with beans",
+        "meaning": "use beans instead of meat in meals"
+      },
+      {
+        "phrase": "a plant-based diet",
+        "meaning": "a diet with mostly vegetables, beans and grains"
+      },
+      {
+        "phrase": "get enough protein",
+        "meaning": "eat enough of the food that builds your body"
+      },
+      {
+        "phrase": "hard to give up",
+        "meaning": "difficult to stop eating meat"
+      }
+    ],
+    "working at weekends": [
+      {
+        "phrase": "recover from the week",
+        "meaning": "get your energy back after busy days"
+      },
+      {
+        "phrase": "earn extra money",
+        "meaning": "make more money than usual"
+      },
+      {
+        "phrase": "a healthy work-life balance",
+        "meaning": "time for work and time for rest"
+      },
+      {
+        "phrase": "feel exhausted",
+        "meaning": "feel extremely tired"
+      },
+      {
+        "phrase": "miss family events",
+        "meaning": "not be there when your family meets"
+      },
+      {
+        "phrase": "constant pressure",
+        "meaning": "the feeling that you must always do more"
+      }
+    ],
+    "watching the news on TV": [
+      {
+        "phrase": "keep up with events",
+        "meaning": "know what is happening now"
+      },
+      {
+        "phrase": "give a balanced view",
+        "meaning": "show more than one side of a story"
+      },
+      {
+        "phrase": "present facts clearly",
+        "meaning": "explain true information in a simple way"
+      },
+      {
+        "phrase": "a biased report",
+        "meaning": "a report that favours one side"
+      },
+      {
+        "phrase": "cause unnecessary worry",
+        "meaning": "make people feel more afraid than needed"
+      },
+      {
+        "phrase": "a reliable source",
+        "meaning": "a place you can trust for true news"
+      }
+    ],
+    "owning a car": [
+      {
+        "phrase": "depend on a car",
+        "meaning": "need a car to get around"
+      },
+      {
+        "phrase": "run up repair bills",
+        "meaning": "have to pay for many repairs"
+      },
+      {
+        "phrase": "pay for insurance",
+        "meaning": "pay money to be protected after an accident"
+      },
+      {
+        "phrase": "a costly purchase",
+        "meaning": "something that takes a lot of money to buy"
+      },
+      {
+        "phrase": "make journeys quicker",
+        "meaning": "help you travel faster"
+      },
+      {
+        "phrase": "a sense of freedom",
+        "meaning": "feeling free to go where you like"
+      }
+    ],
+    "free public transport": [
+      {
+        "phrase": "ease traffic jams",
+        "meaning": "make busy roads move more freely"
+      },
+      {
+        "phrase": "save families money",
+        "meaning": "let families spend less each month"
+      },
+      {
+        "phrase": "support low-income travellers",
+        "meaning": "help people who have little money"
+      },
+      {
+        "phrase": "a public service",
+        "meaning": "something the government provides for everyone"
+      },
+      {
+        "phrase": "persuade drivers to switch",
+        "meaning": "make drivers choose buses or trains"
+      },
+      {
+        "phrase": "hard to fund",
+        "meaning": "difficult to pay for"
+      }
+    ],
+    "a ban on plastic bags": [
+      {
+        "phrase": "reduce plastic waste",
+        "meaning": "throw away less plastic"
+      },
+      {
+        "phrase": "protect sea life",
+        "meaning": "keep fish and animals in the ocean safe"
+      },
+      {
+        "phrase": "a sensible rule",
+        "meaning": "a good rule that makes sense"
+      },
+      {
+        "phrase": "cost shoppers more",
+        "meaning": "make people spend extra money on shopping"
+      },
+      {
+        "phrase": "use a reusable bag",
+        "meaning": "bring a bag you can use many times"
+      },
+      {
+        "phrase": "an easy fix",
+        "meaning": "a simple way to solve a problem"
+      }
+    ],
+    "a longer school day": [
+      {
+        "phrase": "tire students out",
+        "meaning": "make children feel very tired"
+      },
+      {
+        "phrase": "more time for lessons",
+        "meaning": "extra hours to teach and learn"
+      },
+      {
+        "phrase": "after-school clubs",
+        "meaning": "activities after lessons, like sport or music"
+      },
+      {
+        "phrase": "boost exam results",
+        "meaning": "help students get higher marks"
+      },
+      {
+        "phrase": "unrealistic for young children",
+        "meaning": "too hard for small children to manage"
+      },
+      {
+        "phrase": "lose family time",
+        "meaning": "spend less time with parents at home"
+      }
+    ],
+    "cheaper train tickets": [
+      {
+        "phrase": "make travel affordable",
+        "meaning": "make travel cheaper for everyone"
+      },
+      {
+        "phrase": "attract more passengers",
+        "meaning": "make more people want to take trains"
+      },
+      {
+        "phrase": "overcrowded trains",
+        "meaning": "trains with too many people on them"
+      },
+      {
+        "phrase": "the rail network",
+        "meaning": "all the train lines in a country"
+      },
+      {
+        "phrase": "reduce car use",
+        "meaning": "make fewer people drive their cars"
+      },
+      {
+        "phrase": "hurt railway profits",
+        "meaning": "make the companies earn less money"
+      }
+    ],
+    "a week without your phone": [
+      {
+        "phrase": "switch off completely",
+        "meaning": "turn the phone off and stop using it"
+      },
+      {
+        "phrase": "feel less stressed",
+        "meaning": "feel calmer and not so worried"
+      },
+      {
+        "phrase": "miss important messages",
+        "meaning": "not see news from people who need you"
+      },
+      {
+        "phrase": "a digital detox",
+        "meaning": "a short break from screens and apps"
+      },
+      {
+        "phrase": "talk face to face",
+        "meaning": "speak to people in person"
+      },
+      {
+        "phrase": "break a bad habit",
+        "meaning": "stop doing something you do too often"
+      }
+    ],
+    "recycling in your town": [
+      {
+        "phrase": "sort rubbish at home",
+        "meaning": "put paper, glass and plastic in separate bins"
+      },
+      {
+        "phrase": "cut landfill waste",
+        "meaning": "send less rubbish to dumps in the ground"
+      },
+      {
+        "phrase": "a clear recycling scheme",
+        "meaning": "a simple plan that tells people what goes where"
+      },
+      {
+        "phrase": "provide more bins",
+        "meaning": "put more containers in the street"
+      },
+      {
+        "phrase": "lose valuable materials",
+        "meaning": "throw away things that could be used again"
+      },
+      {
+        "phrase": "get neighbours involved",
+        "meaning": "make people nearby take part"
+      }
+    ],
+    "the history of your town": [
+      {
+        "phrase": "learn from the past",
+        "meaning": "use old events to understand today"
+      },
+      {
+        "phrase": "reveal hidden stories",
+        "meaning": "show facts that few people know"
+      },
+      {
+        "phrase": "a proud heritage",
+        "meaning": "old traditions and buildings that people value"
+      },
+      {
+        "phrase": "date back to",
+        "meaning": "have existed since a time long ago"
+      },
+      {
+        "phrase": "an important turning point",
+        "meaning": "a time when something changed a lot"
+      },
+      {
+        "phrase": "a shared memory",
+        "meaning": "something many people remember together"
+      }
+    ],
+    "a famous building in your country": [
+      {
+        "phrase": "attract tourists from abroad",
+        "meaning": "bring visitors from other countries"
+      },
+      {
+        "phrase": "a striking design",
+        "meaning": "a shape that people notice at once"
+      },
+      {
+        "phrase": "last for centuries",
+        "meaning": "stay in good shape for hundreds of years"
+      },
+      {
+        "phrase": "a symbol of pride",
+        "meaning": "a thing that shows what people feel proud of"
+      },
+      {
+        "phrase": "need careful repair",
+        "meaning": "need experts to fix it slowly and with care"
+      },
+      {
+        "phrase": "a must-see landmark",
+        "meaning": "a place that everyone should visit"
+      }
+    ],
+    "rules at work or school": [
+      {
+        "phrase": "enforce the rules fairly",
+        "meaning": "make sure everyone follows them in the same way"
+      },
+      {
+        "phrase": "clear expectations",
+        "meaning": "a plain idea of what people should do"
+      },
+      {
+        "phrase": "bend the rules",
+        "meaning": "do something that is not allowed"
+      },
+      {
+        "phrase": "a strict policy",
+        "meaning": "a firm rule that people must obey"
+      },
+      {
+        "phrase": "cause confusion",
+        "meaning": "make people unsure what to do"
+      },
+      {
+        "phrase": "keep order",
+        "meaning": "stop people from making trouble"
+      }
+    ],
+    "how food reaches supermarkets": [
+      {
+        "phrase": "travel long distances",
+        "meaning": "be transported from far away farms"
+      },
+      {
+        "phrase": "a complex supply chain",
+        "meaning": "many steps from farm to shelf"
+      },
+      {
+        "phrase": "survive the journey",
+        "meaning": "arrive still good to eat after being moved"
+      },
+      {
+        "phrase": "pass through warehouses",
+        "meaning": "be stored in big buildings first"
+      },
+      {
+        "phrase": "keep food fresh",
+        "meaning": "stop food from going bad"
+      },
+      {
+        "phrase": "go to waste",
+        "meaning": "be thrown away without being used"
+      }
+    ],
+    "keeping fit": [
+      {
+        "phrase": "stay active",
+        "meaning": "keep your body moving every day"
+      },
+      {
+        "phrase": "build up stamina",
+        "meaning": "become able to keep going for longer"
+      },
+      {
+        "phrase": "a regular routine",
+        "meaning": "a plan you follow at the same times"
+      },
+      {
+        "phrase": "lose weight",
+        "meaning": "become lighter by eating well and exercising"
+      },
+      {
+        "phrase": "a realistic goal",
+        "meaning": "a target you can actually reach"
+      },
+      {
+        "phrase": "lower health risks",
+        "meaning": "make you less likely to get ill"
+      }
+    ],
+    "saving money": [
+      {
+        "phrase": "set a budget",
+        "meaning": "plan how much you can spend each month"
+      },
+      {
+        "phrase": "cut unnecessary spending",
+        "meaning": "stop buying things you do not need"
+      },
+      {
+        "phrase": "an emergency fund",
+        "meaning": "money kept aside for problems"
+      },
+      {
+        "phrase": "put money aside",
+        "meaning": "keep some money for later"
+      },
+      {
+        "phrase": "clear debts",
+        "meaning": "pay back all the money you owe"
+      },
+      {
+        "phrase": "plan for the future",
+        "meaning": "think about what you will need later"
+      }
+    ],
+    "making new friends": [
+      {
+        "phrase": "break the ice",
+        "meaning": "start talking when people do not know each other"
+      },
+      {
+        "phrase": "find common ground",
+        "meaning": "discover things you both like or agree with"
+      },
+      {
+        "phrase": "a close bond",
+        "meaning": "a strong and warm relationship"
+      },
+      {
+        "phrase": "a genuine friendship",
+        "meaning": "a real friendship based on trust"
+      },
+      {
+        "phrase": "keep a friendship going",
+        "meaning": "make sure a friendship lasts over time"
+      },
+      {
+        "phrase": "awkward at first",
+        "meaning": "a bit uncomfortable at the start"
+      }
+    ],
+    "climate change": [
+      {
+        "phrase": "raise temperatures",
+        "meaning": "make the world get warmer over time"
+      },
+      {
+        "phrase": "threaten wildlife",
+        "meaning": "put animals and plants in danger"
+      },
+      {
+        "phrase": "reduce greenhouse gases",
+        "meaning": "send less harmful gas into the air"
+      },
+      {
+        "phrase": "a global problem",
+        "meaning": "a problem that affects every country"
+      },
+      {
+        "phrase": "urgent action",
+        "meaning": "quick steps needed to stop harm"
+      },
+      {
+        "phrase": "bring extreme weather",
+        "meaning": "make storms and heat waves more common"
+      }
+    ],
+    "stress at work": [
+      {
+        "phrase": "feel overwhelmed",
+        "meaning": "feel that there is too much to do"
+      },
+      {
+        "phrase": "work under pressure",
+        "meaning": "do a job when there is a lot to do"
+      },
+      {
+        "phrase": "constant interruptions",
+        "meaning": "being disturbed again and again while working"
+      },
+      {
+        "phrase": "a tense atmosphere",
+        "meaning": "people are angry or nervous together"
+      },
+      {
+        "phrase": "damage your health",
+        "meaning": "harm your body or mind over time"
+      },
+      {
+        "phrase": "follow you home",
+        "meaning": "keep affecting you after work ends"
+      }
+    ],
+    "living with your parents as an adult": [
+      {
+        "phrase": "move out of home",
+        "meaning": "leave your family's house to live on your own"
+      },
+      {
+        "phrase": "put up with",
+        "meaning": "accept what you do not like"
+      },
+      {
+        "phrase": "save money on rent",
+        "meaning": "pay less because you do not rent a home"
+      },
+      {
+        "phrase": "a lack of independence",
+        "meaning": "not being able to make your own choices"
+      },
+      {
+        "phrase": "a cause of tension",
+        "meaning": "a reason people feel stressed or angry"
+      },
+      {
+        "phrase": "lead to arguments",
+        "meaning": "make people start to argue"
+      }
+    ],
+    "living near an airport": [
+      {
+        "phrase": "hear planes overhead",
+        "meaning": "hear planes flying above your house"
+      },
+      {
+        "phrase": "produce noise and pollution",
+        "meaning": "create loud sounds and dirty air"
+      },
+      {
+        "phrase": "a constant roar",
+        "meaning": "a loud noise that never stops"
+      },
+      {
+        "phrase": "a flight path",
+        "meaning": "the route that planes follow in the sky"
+      },
+      {
+        "phrase": "a real trade-off",
+        "meaning": "you gain one thing but lose another"
+      },
+      {
+        "phrase": "lower property prices",
+        "meaning": "houses that cost less to buy here"
+      }
+    ],
+    "electric scooters": [
+      {
+        "phrase": "ride to work",
+        "meaning": "travel to your job on a scooter"
+      },
+      {
+        "phrase": "block the pavement",
+        "meaning": "stop people walking past on the footpath"
+      },
+      {
+        "phrase": "get around town",
+        "meaning": "travel from place to place in a town"
+      },
+      {
+        "phrase": "a safety risk",
+        "meaning": "a thing that could hurt people"
+      },
+      {
+        "phrase": "an alternative to cars",
+        "meaning": "a way to travel instead of a car"
+      },
+      {
+        "phrase": "make the streets dangerous",
+        "meaning": "make roads unsafe for people"
+      }
+    ],
+    "working in a team": [
+      {
+        "phrase": "share the workload",
+        "meaning": "each person does a part of the work"
+      },
+      {
+        "phrase": "agree on a plan",
+        "meaning": "decide together what to do"
+      },
+      {
+        "phrase": "rely on each other",
+        "meaning": "depend on one another"
+      },
+      {
+        "phrase": "a clear goal",
+        "meaning": "something everyone knows they must achieve"
+      },
+      {
+        "phrase": "poor communication",
+        "meaning": "people not telling each other what they need"
+      },
+      {
+        "phrase": "get the job done",
+        "meaning": "finish the work successfully"
+      }
+    ],
+    "big supermarkets": [
+      {
+        "phrase": "offer low prices",
+        "meaning": "sell things for less money"
+      },
+      {
+        "phrase": "drive small shops out",
+        "meaning": "force small shops to close because of competition"
+      },
+      {
+        "phrase": "a wide choice",
+        "meaning": "many different things to pick from"
+      },
+      {
+        "phrase": "the local high street",
+        "meaning": "the main shopping street in a town"
+      },
+      {
+        "phrase": "good value for money",
+        "meaning": "a fair price for what you get"
+      },
+      {
+        "phrase": "harm local businesses",
+        "meaning": "damage shops in the area"
+      }
+    ],
+    "the value of hobbies": [
+      {
+        "phrase": "relax after work",
+        "meaning": "rest and feel calm when work is over"
+      },
+      {
+        "phrase": "take up a hobby",
+        "meaning": "begin doing an activity for enjoyment"
+      },
+      {
+        "phrase": "a healthy outlet",
+        "meaning": "a good way to let off stress"
+      },
+      {
+        "phrase": "a sense of achievement",
+        "meaning": "a feeling of pride after doing a task well"
+      },
+      {
+        "phrase": "improve your mood",
+        "meaning": "make you feel happier"
+      },
+      {
+        "phrase": "keep your mind active",
+        "meaning": "make your brain work and stay sharp"
+      }
+    ],
+    "kindness to strangers": [
+      {
+        "phrase": "help a stranger",
+        "meaning": "give help to a person you do not know"
+      },
+      {
+        "phrase": "hold the door",
+        "meaning": "keep a door open so another person can pass"
+      },
+      {
+        "phrase": "an act of kindness",
+        "meaning": "a kind thing that you do for another person"
+      },
+      {
+        "phrase": "brighten up a day",
+        "meaning": "make a day feel better"
+      },
+      {
+        "phrase": "make a real difference",
+        "meaning": "change things in a way that matters"
+      },
+      {
+        "phrase": "build trust",
+        "meaning": "make people feel they can rely on each other"
+      }
+    ],
+    "learning a skill online": [
+      {
+        "phrase": "watch a tutorial",
+        "meaning": "watch a short video that teaches you how"
+      },
+      {
+        "phrase": "practise regularly",
+        "meaning": "do the skill often, again and again"
+      },
+      {
+        "phrase": "a free course",
+        "meaning": "a course you can take without paying"
+      },
+      {
+        "phrase": "a steady routine",
+        "meaning": "doing the same study at the same times"
+      },
+      {
+        "phrase": "lose focus",
+        "meaning": "stop paying attention"
+      },
+      {
+        "phrase": "save money on classes",
+        "meaning": "pay less than for real classes"
+      }
+    ],
+    "the importance of sleep": [
+      {
+        "phrase": "get enough sleep",
+        "meaning": "sleep as long as your body needs"
+      },
+      {
+        "phrase": "feel tired all day",
+        "meaning": "have no energy during the day"
+      },
+      {
+        "phrase": "a good night's sleep",
+        "meaning": "a long, restful sleep"
+      },
+      {
+        "phrase": "a regular sleep pattern",
+        "meaning": "going to bed and waking up at the same time"
+      },
+      {
+        "phrase": "affect your health",
+        "meaning": "change how healthy you are"
+      },
+      {
+        "phrase": "boost your memory",
+        "meaning": "help you remember things better"
+      }
+    ],
+    "pets and health": [
+      {
+        "phrase": "keep you company",
+        "meaning": "stay with you so you feel less alone"
+      },
+      {
+        "phrase": "reduce stress",
+        "meaning": "make people feel less worried"
+      },
+      {
+        "phrase": "a loyal companion",
+        "meaning": "a friend who always stays with you"
+      },
+      {
+        "phrase": "a pet allergy",
+        "meaning": "a reaction that makes you sneeze near animals"
+      },
+      {
+        "phrase": "a source of comfort",
+        "meaning": "a thing that makes you feel calm and safe"
+      },
+      {
+        "phrase": "encourage more exercise",
+        "meaning": "make people move and be active more"
+      }
+    ],
+    "fast food": [
+      {
+        "phrase": "order a takeaway",
+        "meaning": "buy hot food to eat at home"
+      },
+      {
+        "phrase": "grab a quick lunch",
+        "meaning": "eat fast because you are busy"
+      },
+      {
+        "phrase": "a greasy meal",
+        "meaning": "food full of oil that is bad for you"
+      },
+      {
+        "phrase": "an unhealthy habit",
+        "meaning": "a bad habit that you keep repeating"
+      },
+      {
+        "phrase": "cause weight gain",
+        "meaning": "make people get heavier"
+      },
+      {
+        "phrase": "be low in nutrients",
+        "meaning": "not give the body much of what it needs"
+      }
+    ],
+    "long working hours": [
+      {
+        "phrase": "work overtime",
+        "meaning": "work more hours than the contract says"
+      },
+      {
+        "phrase": "burn out",
+        "meaning": "become very tired and unable to work well"
+      },
+      {
+        "phrase": "less free time",
+        "meaning": "fewer hours for rest and fun"
+      },
+      {
+        "phrase": "a heavy workload",
+        "meaning": "a large amount of work to do"
+      },
+      {
+        "phrase": "reduce productivity",
+        "meaning": "make people produce less work"
+      },
+      {
+        "phrase": "harm your health",
+        "meaning": "make your body or mind ill"
+      }
+    ],
+    "very cheap clothes": [
+      {
+        "phrase": "buy on impulse",
+        "meaning": "buy things suddenly without planning"
+      },
+      {
+        "phrase": "throw away clothes",
+        "meaning": "put clothes in the bin after a short time"
+      },
+      {
+        "phrase": "poor quality",
+        "meaning": "not made well"
+      },
+      {
+        "phrase": "a fashion trend",
+        "meaning": "a style that many people follow for a short time"
+      },
+      {
+        "phrase": "a real bargain",
+        "meaning": "a cheap item that is still good value"
+      },
+      {
+        "phrase": "fall apart quickly",
+        "meaning": "break after a short time"
+      }
+    ],
+    "cheap flights": [
+      {
+        "phrase": "pay extra for luggage",
+        "meaning": "pay more to take bags on the plane"
+      },
+      {
+        "phrase": "travel on a budget",
+        "meaning": "spend little money on a trip"
+      },
+      {
+        "phrase": "hidden fees",
+        "meaning": "extra costs not shown at first"
+      },
+      {
+        "phrase": "less comfortable seats",
+        "meaning": "seats that are less nice to sit in"
+      },
+      {
+        "phrase": "make travel more affordable",
+        "meaning": "let more people pay for trips"
+      },
+      {
+        "phrase": "add to pollution",
+        "meaning": "make the air and planet dirtier"
+      }
+    ],
+    "noisy neighbours": [
+      {
+        "phrase": "complain to the landlord",
+        "meaning": "tell the owner of the flat about a problem"
+      },
+      {
+        "phrase": "keep you awake",
+        "meaning": "stop you from sleeping"
+      },
+      {
+        "phrase": "thin walls",
+        "meaning": "walls that let sound through easily"
+      },
+      {
+        "phrase": "late night parties",
+        "meaning": "parties that go on after midnight"
+      },
+      {
+        "phrase": "ask for quiet",
+        "meaning": "politely ask people to make less noise"
+      },
+      {
+        "phrase": "spoil a quiet evening",
+        "meaning": "stop a person from relaxing"
+      }
+    ],
+    "a new shopping centre": [
+      {
+        "phrase": "create new jobs",
+        "meaning": "give people new places to work"
+      },
+      {
+        "phrase": "attract shoppers",
+        "meaning": "bring many people to shop there"
+      },
+      {
+        "phrase": "free parking",
+        "meaning": "a place to leave your car at no cost"
+      },
+      {
+        "phrase": "a food court",
+        "meaning": "an area with many small places to eat"
+      },
+      {
+        "phrase": "boost the local economy",
+        "meaning": "help the area earn more money"
+      },
+      {
+        "phrase": "add to traffic jams",
+        "meaning": "make more cars use the roads at once"
+      }
+    ],
+    "bottled water": [
+      {
+        "phrase": "drink tap water",
+        "meaning": "drink water from the pipes at home"
+      },
+      {
+        "phrase": "refill a bottle",
+        "meaning": "fill a bottle again and use it often"
+      },
+      {
+        "phrase": "plastic waste",
+        "meaning": "rubbish made from plastic"
+      },
+      {
+        "phrase": "a safe supply",
+        "meaning": "water that is safe to drink and always there"
+      },
+      {
+        "phrase": "a waste of money",
+        "meaning": "money spent on things you do not need"
+      },
+      {
+        "phrase": "damage the environment",
+        "meaning": "hurt nature and the earth"
+      }
+    ],
+    "a popular TV series": [
+      {
+        "phrase": "watch a whole season",
+        "meaning": "watch all the episodes of one series"
+      },
+      {
+        "phrase": "follow the story",
+        "meaning": "keep up with what happens in the show"
+      },
+      {
+        "phrase": "a gripping plot",
+        "meaning": "a story that keeps you interested"
+      },
+      {
+        "phrase": "keep you hooked",
+        "meaning": "make you want to keep watching"
+      },
+      {
+        "phrase": "binge-watch",
+        "meaning": "watch many episodes in a row"
+      },
+      {
+        "phrase": "give away the ending",
+        "meaning": "tell people what happens at the end"
+      }
+    ],
+    "a local festival": [
+      {
+        "phrase": "draw big crowds",
+        "meaning": "bring many people to one place"
+      },
+      {
+        "phrase": "celebrate a tradition",
+        "meaning": "do an old custom that people keep alive"
+      },
+      {
+        "phrase": "a traditional dish",
+        "meaning": "a food that has been made for many years"
+      },
+      {
+        "phrase": "a street market",
+        "meaning": "stalls selling food and goods outdoors"
+      },
+      {
+        "phrase": "bring people together",
+        "meaning": "help people meet and feel united"
+      },
+      {
+        "phrase": "a rare chance",
+        "meaning": "an opportunity that does not come often"
+      }
+    ],
+    "online courses": [
+      {
+        "phrase": "enrol on a course",
+        "meaning": "join a course by filling in a form"
+      },
+      {
+        "phrase": "self-paced learning",
+        "meaning": "studying as fast or as slowly as you like"
+      },
+      {
+        "phrase": "a certificate of completion",
+        "meaning": "a paper that proves you finished"
+      },
+      {
+        "phrase": "a live lecture",
+        "meaning": "a class taught in real time online"
+      },
+      {
+        "phrase": "fit around your job",
+        "meaning": "leave time for you to do your work too"
+      },
+      {
+        "phrase": "save travel time",
+        "meaning": "not spend hours getting to a place"
+      }
+    ],
+    "the benefits of walking": [
+      {
+        "phrase": "burn off calories",
+        "meaning": "use up the energy you get from food"
+      },
+      {
+        "phrase": "boost your mood",
+        "meaning": "make you feel happier"
+      },
+      {
+        "phrase": "fresh air",
+        "meaning": "clean air outside, away from traffic"
+      },
+      {
+        "phrase": "a daily habit",
+        "meaning": "a habit you repeat every day"
+      },
+      {
+        "phrase": "prevent illness",
+        "meaning": "stop people from getting ill"
+      },
+      {
+        "phrase": "easy on the joints",
+        "meaning": "gentle on the knees and hips"
+      }
+    ],
+    "why friends matter": [
+      {
+        "phrase": "support each other",
+        "meaning": "help each other when life is hard"
+      },
+      {
+        "phrase": "share your problems",
+        "meaning": "talk about what worries you"
+      },
+      {
+        "phrase": "a sense of belonging",
+        "meaning": "the feeling of being part of a group"
+      },
+      {
+        "phrase": "cheer you up",
+        "meaning": "make you feel happier when you are sad"
+      },
+      {
+        "phrase": "a good influence on",
+        "meaning": "a person who helps you make good choices"
+      },
+      {
+        "phrase": "make life easier",
+        "meaning": "make things less hard for you"
+      }
+    ],
+    "learning to drive": [
+      {
+        "phrase": "pass the driving test",
+        "meaning": "succeed in the official driving exam"
+      },
+      {
+        "phrase": "gain confidence",
+        "meaning": "feel more sure of yourself"
+      },
+      {
+        "phrase": "a driving licence",
+        "meaning": "the official card that lets you drive"
+      },
+      {
+        "phrase": "a learner driver",
+        "meaning": "a person who is still learning to drive"
+      },
+      {
+        "phrase": "a valuable skill",
+        "meaning": "a useful ability that helps you in life"
+      },
+      {
+        "phrase": "gain independence",
+        "meaning": "be able to go where you want"
+      }
+    ],
+    "family meals": [
+      {
+        "phrase": "bring the family together",
+        "meaning": "help the family spend time as one group"
+      },
+      {
+        "phrase": "pass on healthy habits",
+        "meaning": "teach children good habits"
+      },
+      {
+        "phrase": "a home-cooked meal",
+        "meaning": "food made at home, not bought ready-made"
+      },
+      {
+        "phrase": "quality time",
+        "meaning": "time spent together with full attention"
+      },
+      {
+        "phrase": "strengthen family bonds",
+        "meaning": "make the links between family members stronger"
+      },
+      {
+        "phrase": "create lasting memories",
+        "meaning": "make moments that people remember for years"
+      }
+    ],
+    "spending time in nature": [
+      {
+        "phrase": "switch off from screens",
+        "meaning": "stop using phones and computers for a while"
+      },
+      {
+        "phrase": "recharge your batteries",
+        "meaning": "rest and get your energy back"
+      },
+      {
+        "phrase": "a green space",
+        "meaning": "an area of grass or trees in a town"
+      },
+      {
+        "phrase": "escape the city",
+        "meaning": "leave busy city life for a short time"
+      },
+      {
+        "phrase": "a calming effect on",
+        "meaning": "makes you feel relaxed and less stressed"
+      },
+      {
+        "phrase": "clear your head",
+        "meaning": "stop thinking about your worries"
+      }
+    ],
+    "studying abroad": [
+      {
+        "phrase": "broaden your horizons",
+        "meaning": "learn about new places, people and ideas"
+      },
+      {
+        "phrase": "settle in",
+        "meaning": "get used to a new place"
+      },
+      {
+        "phrase": "a language barrier",
+        "meaning": "a problem caused by not knowing the local language"
+      },
+      {
+        "phrase": "culture shock",
+        "meaning": "the confusion you feel in a very different country"
+      },
+      {
+        "phrase": "an eye-opening experience",
+        "meaning": "an experience that changes how you see the world"
+      },
+      {
+        "phrase": "stand out to employers",
+        "meaning": "look better than other people applying for jobs"
+      }
+    ],
+    "a part-time job while studying": [
+      {
+        "phrase": "balance work and study",
+        "meaning": "do both well at the same time"
+      },
+      {
+        "phrase": "manage your time",
+        "meaning": "plan your hours so you can do everything"
+      },
+      {
+        "phrase": "a steady income",
+        "meaning": "money that comes in regularly"
+      },
+      {
+        "phrase": "affect your grades",
+        "meaning": "make your school results worse"
+      },
+      {
+        "phrase": "gain work experience",
+        "meaning": "learn about working life while still a student"
+      },
+      {
+        "phrase": "pay off later",
+        "meaning": "bring good results after some time"
+      }
+    ],
+    "living in a small village": [
+      {
+        "phrase": "rely on your neighbours",
+        "meaning": "depend on the people who live near you"
+      },
+      {
+        "phrase": "feel isolated",
+        "meaning": "feel alone and far from other people"
+      },
+      {
+        "phrase": "a close-knit community",
+        "meaning": "a community where people know and help each other"
+      },
+      {
+        "phrase": "limited public transport",
+        "meaning": "few buses and trains are available"
+      },
+      {
+        "phrase": "a peaceful place",
+        "meaning": "a calm place with little noise"
+      },
+      {
+        "phrase": "few job opportunities",
+        "meaning": "not many jobs are available"
+      }
+    ],
+    "working for a big company": [
+      {
+        "phrase": "climb the career ladder",
+        "meaning": "move up to better jobs over time"
+      },
+      {
+        "phrase": "meet tight deadlines",
+        "meaning": "finish work by the set time"
+      },
+      {
+        "phrase": "earn a high salary",
+        "meaning": "get well paid"
+      },
+      {
+        "phrase": "office politics",
+        "meaning": "unfair power games between colleagues at work"
+      },
+      {
+        "phrase": "job security",
+        "meaning": "the feeling that your job will not be lost"
+      },
+      {
+        "phrase": "too much red tape",
+        "meaning": "too many rules and forms to fill in"
+      }
+    ],
+    "paying by card instead of cash": [
+      {
+        "phrase": "tap to pay",
+        "meaning": "pay quickly by touching a card to a reader"
+      },
+      {
+        "phrase": "keep track of spending",
+        "meaning": "know how much money you have spent"
+      },
+      {
+        "phrase": "a contactless card",
+        "meaning": "a card you hold near a machine to pay"
+      },
+      {
+        "phrase": "the risk of fraud",
+        "meaning": "the danger that criminals steal your money"
+      },
+      {
+        "phrase": "spend more than planned",
+        "meaning": "buy more than you meant to"
+      },
+      {
+        "phrase": "run up debt",
+        "meaning": "spend more than you can pay back"
+      }
+    ],
+    "too much traffic near schools": [
+      {
+        "phrase": "put children at risk",
+        "meaning": "make children more likely to be hurt"
+      },
+      {
+        "phrase": "cause congestion",
+        "meaning": "make roads too full and slow"
+      },
+      {
+        "phrase": "rush hour",
+        "meaning": "the busy times in the morning and evening"
+      },
+      {
+        "phrase": "the school run",
+        "meaning": "driving children to and from school"
+      },
+      {
+        "phrase": "introduce a speed limit",
+        "meaning": "set a maximum speed for cars"
+      },
+      {
+        "phrase": "encourage walking and cycling",
+        "meaning": "make more children walk or cycle"
+      }
+    ],
+    "food waste at home": [
+      {
+        "phrase": "throw away good food",
+        "meaning": "put food in the bin when it is still fine"
+      },
+      {
+        "phrase": "buy too much food",
+        "meaning": "buy more food than you can eat"
+      },
+      {
+        "phrase": "use-by date",
+        "meaning": "the last day food is safe to eat"
+      },
+      {
+        "phrase": "use leftovers",
+        "meaning": "eat food from an earlier meal"
+      },
+      {
+        "phrase": "plan your meals",
+        "meaning": "decide what you will eat before shopping"
+      },
+      {
+        "phrase": "save money",
+        "meaning": "spend less on food"
+      }
+    ],
+    "young people who cannot find work": [
+      {
+        "phrase": "lose confidence",
+        "meaning": "feel less sure of yourself"
+      },
+      {
+        "phrase": "lack experience",
+        "meaning": "not have enough past work to show"
+      },
+      {
+        "phrase": "a skills gap",
+        "meaning": "the difference between skills people have and jobs need"
+      },
+      {
+        "phrase": "entry-level jobs",
+        "meaning": "jobs for people with no experience"
+      },
+      {
+        "phrase": "offer apprenticeships",
+        "meaning": "paid jobs that include training"
+      },
+      {
+        "phrase": "a missed opportunity",
+        "meaning": "a chance that is not used"
+      }
+    ],
+    "plastic on beaches": [
+      {
+        "phrase": "wash into the sea",
+        "meaning": "be carried into the sea by the water"
+      },
+      {
+        "phrase": "break down slowly",
+        "meaning": "take many years to disappear"
+      },
+      {
+        "phrase": "single-use plastic",
+        "meaning": "plastic that is used once and thrown away"
+      },
+      {
+        "phrase": "marine life",
+        "meaning": "animals and plants that live in the sea"
+      },
+      {
+        "phrase": "a serious threat to",
+        "meaning": "a big danger that harms animals and nature"
+      },
+      {
+        "phrase": "clean up a beach",
+        "meaning": "pick up rubbish from the sand"
+      }
+    ],
+    "not enough doctors in small towns": [
+      {
+        "phrase": "move to big cities",
+        "meaning": "go and live in larger cities"
+      },
+      {
+        "phrase": "offer incentives",
+        "meaning": "give doctors extra money or benefits to work there"
+      },
+      {
+        "phrase": "a shortage of doctors",
+        "meaning": "too few doctors for the number of people"
+      },
+      {
+        "phrase": "long waiting times",
+        "meaning": "a long wait to see a doctor"
+      },
+      {
+        "phrase": "a health risk",
+        "meaning": "a danger that could make people ill"
+      },
+      {
+        "phrase": "put pressure on",
+        "meaning": "make others feel they must work harder"
+      }
+    ],
+    "cooking lessons at school": [
+      {
+        "phrase": "teach useful life skills",
+        "meaning": "show young people everyday abilities they will need"
+      },
+      {
+        "phrase": "build healthy eating habits",
+        "meaning": "form good food routines that last"
+      },
+      {
+        "phrase": "a practical skill",
+        "meaning": "an ability you can use every day"
+      },
+      {
+        "phrase": "take up lesson time",
+        "meaning": "use time that other subjects need"
+      },
+      {
+        "phrase": "be expensive to run",
+        "meaning": "cost a lot of money to organise"
+      },
+      {
+        "phrase": "become more independent",
+        "meaning": "learn to look after yourself"
+      }
+    ],
+    "free entry to museums": [
+      {
+        "phrase": "attract more visitors",
+        "meaning": "bring more people to come and see it"
+      },
+      {
+        "phrase": "widen access to culture",
+        "meaning": "make art and history open to more people"
+      },
+      {
+        "phrase": "an entry fee",
+        "meaning": "the money you pay to go inside"
+      },
+      {
+        "phrase": "a loss of income",
+        "meaning": "less money coming in for the museum"
+      },
+      {
+        "phrase": "paid for by taxpayers",
+        "meaning": "the cost is covered by money from taxes"
+      },
+      {
+        "phrase": "learn about history",
+        "meaning": "find out about the past"
+      }
+    ],
+    "a ban on smoking in parks": [
+      {
+        "phrase": "protect children from smoke",
+        "meaning": "keep young people away from cigarette smoke"
+      },
+      {
+        "phrase": "cut cigarette litter",
+        "meaning": "lower the amount of cigarette ends on the ground"
+      },
+      {
+        "phrase": "second-hand smoke",
+        "meaning": "smoke that other people breathe in"
+      },
+      {
+        "phrase": "a personal choice",
+        "meaning": "a decision each person should make for themselves"
+      },
+      {
+        "phrase": "a sensible step",
+        "meaning": "a reasonable action that helps everyone"
+      },
+      {
+        "phrase": "an unfair restriction",
+        "meaning": "a rule that limits people without good reason"
+      }
+    ],
+    "school trips abroad": [
+      {
+        "phrase": "improve language skills",
+        "meaning": "get better at speaking a foreign language"
+      },
+      {
+        "phrase": "put pressure on families",
+        "meaning": "make parents pay more than they can afford"
+      },
+      {
+        "phrase": "a cultural experience",
+        "meaning": "a chance to learn about other countries"
+      },
+      {
+        "phrase": "a lasting memory",
+        "meaning": "a moment that people remember for years"
+      },
+      {
+        "phrase": "a safety concern",
+        "meaning": "a worry about whether children will be safe"
+      },
+      {
+        "phrase": "a worthwhile trip",
+        "meaning": "a journey that is worth the money"
+      }
+    ],
+    "a tax on sugary drinks": [
+      {
+        "phrase": "reduce sugar intake",
+        "meaning": "make people eat and drink less sugar"
+      },
+      {
+        "phrase": "raise prices",
+        "meaning": "make drinks cost more money"
+      },
+      {
+        "phrase": "a burden on families",
+        "meaning": "a cost that hits people with less money"
+      },
+      {
+        "phrase": "hit poorer people hardest",
+        "meaning": "cost people with little money the most"
+      },
+      {
+        "phrase": "fund health services",
+        "meaning": "use the money to pay for healthcare"
+      },
+      {
+        "phrase": "change buying habits",
+        "meaning": "make people buy different drinks"
+      }
+    ],
+    "tipping in restaurants": [
+      {
+        "phrase": "reward good service",
+        "meaning": "pay extra because the staff did well"
+      },
+      {
+        "phrase": "rely on tips",
+        "meaning": "depend on the extra money customers give"
+      },
+      {
+        "phrase": "a low wage",
+        "meaning": "a small basic pay for staff"
+      },
+      {
+        "phrase": "an extra charge",
+        "meaning": "money added to the bill"
+      },
+      {
+        "phrase": "a fair system",
+        "meaning": "a way that treats all staff equally"
+      },
+      {
+        "phrase": "unfair pressure",
+        "meaning": "a feeling that you must pay"
+      }
+    ],
+    "uniforms at work": [
+      {
+        "phrase": "look professional",
+        "meaning": "give a neat and serious image"
+      },
+      {
+        "phrase": "take away personal style",
+        "meaning": "remove the chance to dress as you like"
+      },
+      {
+        "phrase": "a company image",
+        "meaning": "the way a business looks to customers"
+      },
+      {
+        "phrase": "save on clothing costs",
+        "meaning": "spend less money on clothes"
+      },
+      {
+        "phrase": "an unnecessary cost",
+        "meaning": "money spent that is not needed"
+      },
+      {
+        "phrase": "a sign of equality",
+        "meaning": "a way to show that all staff are equal"
+      }
+    ],
+    "video games for children": [
+      {
+        "phrase": "develop quick thinking",
+        "meaning": "get better at solving problems fast"
+      },
+      {
+        "phrase": "keep children indoors",
+        "meaning": "stop them playing outside"
+      },
+      {
+        "phrase": "a violent game",
+        "meaning": "a game with fighting and harm in it"
+      },
+      {
+        "phrase": "a harmless hobby",
+        "meaning": "a pastime that does no real damage"
+      },
+      {
+        "phrase": "an addictive habit",
+        "meaning": "a habit that is hard to stop"
+      },
+      {
+        "phrase": "a waste of time",
+        "meaning": "time that gives no real benefit"
+      }
+    ],
+    "shops that no longer take cash": [
+      {
+        "phrase": "exclude older people",
+        "meaning": "shut out people who prefer to pay with cash"
+      },
+      {
+        "phrase": "speed up checkout",
+        "meaning": "make paying quicker at the till"
+      },
+      {
+        "phrase": "a cashless society",
+        "meaning": "a country where people pay by card or phone"
+      },
+      {
+        "phrase": "a digital divide",
+        "meaning": "the gap between people with and without technology"
+      },
+      {
+        "phrase": "leave people behind",
+        "meaning": "not help some people keep up"
+      },
+      {
+        "phrase": "cut down on theft",
+        "meaning": "have less stealing of money"
+      }
+    ],
+    "reality TV shows": [
+      {
+        "phrase": "draw big audiences",
+        "meaning": "get many people to watch"
+      },
+      {
+        "phrase": "encourage bad behaviour",
+        "meaning": "make people copy rude or cruel acts"
+      },
+      {
+        "phrase": "a guilty pleasure",
+        "meaning": "a thing people enjoy but feel bad about"
+      },
+      {
+        "phrase": "a false image",
+        "meaning": "a picture of life that is not real"
+      },
+      {
+        "phrase": "cheap entertainment",
+        "meaning": "shows that are cheap to make"
+      },
+      {
+        "phrase": "lower standards",
+        "meaning": "make the quality of TV worse"
+      }
+    ],
+    "better cycle paths in your town": [
+      {
+        "phrase": "encourage people to cycle",
+        "meaning": "make more people ride a bike instead of driving"
+      },
+      {
+        "phrase": "keep fit while commuting",
+        "meaning": "stay healthy while travelling to work"
+      },
+      {
+        "phrase": "a safe route",
+        "meaning": "a road where cyclists are not in danger"
+      },
+      {
+        "phrase": "cut car use",
+        "meaning": "use cars less"
+      },
+      {
+        "phrase": "a green alternative",
+        "meaning": "a way to travel that harms nature less"
+      },
+      {
+        "phrase": "cut emissions",
+        "meaning": "lower the pollution that cars make"
+      }
+    ],
+    "more sports facilities for young people": [
+      {
+        "phrase": "keep young people active",
+        "meaning": "help them stay fit and move more"
+      },
+      {
+        "phrase": "learn teamwork",
+        "meaning": "learn how to work well in a group"
+      },
+      {
+        "phrase": "upkeep costs",
+        "meaning": "money needed to keep it in good repair"
+      },
+      {
+        "phrase": "use public money",
+        "meaning": "spend money that comes from taxes"
+      },
+      {
+        "phrase": "reduce screen time",
+        "meaning": "spend less time on phones and screens"
+      },
+      {
+        "phrase": "cut youth crime",
+        "meaning": "make fewer young people get into trouble"
+      }
+    ],
+    "more public toilets in the city centre": [
+      {
+        "phrase": "make visitors feel welcome",
+        "meaning": "make people from outside feel good in the town"
+      },
+      {
+        "phrase": "keep shoppers in town",
+        "meaning": "stop them leaving the centre early"
+      },
+      {
+        "phrase": "help parents with babies",
+        "meaning": "make outings easier for people with small children"
+      },
+      {
+        "phrase": "cleaning costs",
+        "meaning": "money needed to keep them clean"
+      },
+      {
+        "phrase": "deal with vandalism",
+        "meaning": "stop people damaging things on purpose"
+      },
+      {
+        "phrase": "a basic service",
+        "meaning": "a service the council should always provide"
+      }
+    ],
+    "cleaner streets in your town": [
+      {
+        "phrase": "reduce litter",
+        "meaning": "stop rubbish from being dropped in the street"
+      },
+      {
+        "phrase": "attract new businesses",
+        "meaning": "bring shops and firms to the area"
+      },
+      {
+        "phrase": "a poor reputation",
+        "meaning": "a bad image of the town"
+      },
+      {
+        "phrase": "a sense of pride",
+        "meaning": "good feelings about the place you live"
+      },
+      {
+        "phrase": "give out fines",
+        "meaning": "make people pay for breaking a rule"
+      },
+      {
+        "phrase": "a wise investment",
+        "meaning": "money spent in a sensible way"
+      }
+    ],
+    "help for new residents": [
+      {
+        "phrase": "settle into a community",
+        "meaning": "start to feel at home where you live"
+      },
+      {
+        "phrase": "build friendships",
+        "meaning": "make new friends and contacts"
+      },
+      {
+        "phrase": "provide language classes",
+        "meaning": "offer lessons in the local language"
+      },
+      {
+        "phrase": "a cultural gap",
+        "meaning": "a difference in customs and habits"
+      },
+      {
+        "phrase": "a fair chance",
+        "meaning": "an equal start in work and study"
+      },
+      {
+        "phrase": "lead to isolation",
+        "meaning": "make people feel alone and cut off"
+      }
+    ],
+    "Should students have to learn a foreign language at school?": [
+      {
+        "phrase": "force students to learn",
+        "meaning": "make students study even if they dislike it"
+      },
+      {
+        "phrase": "understand other cultures",
+        "meaning": "know how people in other countries live and think"
+      },
+      {
+        "phrase": "improve job prospects",
+        "meaning": "help people get better work later"
+      },
+      {
+        "phrase": "lose motivation",
+        "meaning": "stop wanting to learn or try"
+      },
+      {
+        "phrase": "a compulsory subject",
+        "meaning": "a subject every student must study"
+      },
+      {
+        "phrase": "communicate with locals",
+        "meaning": "speak with people in a place you visit"
+      }
+    ],
+    "Is it better to live alone or with other people?": [
+      {
+        "phrase": "enjoy privacy",
+        "meaning": "have space and time that is only yours"
+      },
+      {
+        "phrase": "become isolated",
+        "meaning": "be cut off from other people"
+      },
+      {
+        "phrase": "share the bills",
+        "meaning": "pay the costs together with others"
+      },
+      {
+        "phrase": "have company at home",
+        "meaning": "a person to talk to when you come back"
+      },
+      {
+        "phrase": "have your own routine",
+        "meaning": "do things when you want to"
+      },
+      {
+        "phrase": "suit your lifestyle",
+        "meaning": "fit the way you live"
+      }
+    ],
+    "Should all young people learn first aid?": [
+      {
+        "phrase": "save a life",
+        "meaning": "stop a person from dying"
+      },
+      {
+        "phrase": "deal with an emergency",
+        "meaning": "act calmly when a serious accident happens"
+      },
+      {
+        "phrase": "call an ambulance",
+        "meaning": "phone for medical help to come"
+      },
+      {
+        "phrase": "panic in a crisis",
+        "meaning": "lose control and become scared"
+      },
+      {
+        "phrase": "make an injury worse",
+        "meaning": "make the hurt become more serious"
+      },
+      {
+        "phrase": "a basic life skill",
+        "meaning": "a skill everyone needs to stay safe"
+      }
+    ],
+    "Do young people spend too much money on clothes?": [
+      {
+        "phrase": "follow fashion trends",
+        "meaning": "buy things that are popular right now"
+      },
+      {
+        "phrase": "wear designer labels",
+        "meaning": "wear clothes from famous brands"
+      },
+      {
+        "phrase": "pressure to fit in",
+        "meaning": "a strong wish to be like others"
+      },
+      {
+        "phrase": "waste money on",
+        "meaning": "spend money on things you do not need"
+      },
+      {
+        "phrase": "a passing trend",
+        "meaning": "popular for only a short time"
+      },
+      {
+        "phrase": "go into debt",
+        "meaning": "owe money because you spent too much"
+      }
+    ],
+    "Should children help with housework?": [
+      {
+        "phrase": "teach responsibility",
+        "meaning": "help children learn to take care of things"
+      },
+      {
+        "phrase": "share the chores",
+        "meaning": "do a fair part of the housework"
+      },
+      {
+        "phrase": "lend a hand",
+        "meaning": "help with a job"
+      },
+      {
+        "phrase": "take up study time",
+        "meaning": "leave less time for homework"
+      },
+      {
+        "phrase": "build good habits",
+        "meaning": "learn to do useful things regularly"
+      },
+      {
+        "phrase": "a valuable life lesson",
+        "meaning": "a useful thing to learn for later life"
+      }
+    ],
+    "Is it better to travel alone or with friends?": [
+      {
+        "phrase": "set your own pace",
+        "meaning": "do things at the speed you want"
+      },
+      {
+        "phrase": "share the costs",
+        "meaning": "pay for things together with others"
+      },
+      {
+        "phrase": "feel safe abroad",
+        "meaning": "feel secure in a foreign country"
+      },
+      {
+        "phrase": "gain new perspectives",
+        "meaning": "learn to see things in a different way"
+      },
+      {
+        "phrase": "cause arguments",
+        "meaning": "make people disagree about plans"
+      },
+      {
+        "phrase": "a memorable experience",
+        "meaning": "a trip you remember for years"
+      }
+    ],
+    "Should supermarkets give unsold food to charities?": [
+      {
+        "phrase": "reduce food waste",
+        "meaning": "stop good food being thrown away"
+      },
+      {
+        "phrase": "help people in need",
+        "meaning": "give food to those who have too little"
+      },
+      {
+        "phrase": "a tax break",
+        "meaning": "paying less tax as a reward"
+      },
+      {
+        "phrase": "positive publicity",
+        "meaning": "good news that makes people like a company"
+      },
+      {
+        "phrase": "encourage generosity",
+        "meaning": "make people want to give more"
+      },
+      {
+        "phrase": "a legal duty",
+        "meaning": "a rule the law requires"
+      }
+    ],
+    "Is it better to work in an office or at home?": [
+      {
+        "phrase": "set a clear boundary",
+        "meaning": "decide where work stops and home starts"
+      },
+      {
+        "phrase": "save commuting time",
+        "meaning": "spend less time travelling to work"
+      },
+      {
+        "phrase": "build team spirit",
+        "meaning": "make colleagues feel like one group"
+      },
+      {
+        "phrase": "stay focused",
+        "meaning": "keep your attention on the work"
+      },
+      {
+        "phrase": "a flexible schedule",
+        "meaning": "working hours that you can change easily"
+      },
+      {
+        "phrase": "miss the office buzz",
+        "meaning": "miss the energy of working with others"
+      }
+    ],
+    "Should sport be part of every school day?": [
+      {
+        "phrase": "keep students healthy",
+        "meaning": "help children stay fit and well"
+      },
+      {
+        "phrase": "improve concentration",
+        "meaning": "help students pay attention in lessons"
+      },
+      {
+        "phrase": "burn off energy",
+        "meaning": "use up energy so children can sit still"
+      },
+      {
+        "phrase": "cut into lesson time",
+        "meaning": "reduce the time for normal lessons"
+      },
+      {
+        "phrase": "a break from lessons",
+        "meaning": "a rest from sitting and studying"
+      },
+      {
+        "phrase": "a lifelong habit",
+        "meaning": "a habit people keep for their whole life"
+      }
+    ],
+    "Is reading books better than watching films?": [
+      {
+        "phrase": "stimulate the imagination",
+        "meaning": "make you picture things in your mind"
+      },
+      {
+        "phrase": "a gripping story",
+        "meaning": "a story that holds your full attention"
+      },
+      {
+        "phrase": "a richer vocabulary",
+        "meaning": "more words and better word use"
+      },
+      {
+        "phrase": "follow the plot",
+        "meaning": "understand what happens in the story"
+      },
+      {
+        "phrase": "demand more focus",
+        "meaning": "need more of your attention"
+      },
+      {
+        "phrase": "bring characters to life",
+        "meaning": "make the people in a story feel real"
+      }
+    ],
+    "Should people use their cars less?": [
+      {
+        "phrase": "cut carbon emissions",
+        "meaning": "reduce the gases that harm the climate"
+      },
+      {
+        "phrase": "cause traffic jams",
+        "meaning": "make roads slow and full of cars"
+      },
+      {
+        "phrase": "a reliable bus service",
+        "meaning": "buses that arrive on time"
+      },
+      {
+        "phrase": "walk or cycle instead",
+        "meaning": "use your legs or a bike, not a car"
+      },
+      {
+        "phrase": "a convenient option",
+        "meaning": "easy to use and to get to"
+      },
+      {
+        "phrase": "reduce air pollution",
+        "meaning": "make the air cleaner and less dirty"
+      }
+    ],
+    "Should shops close on Sundays?": [
+      {
+        "phrase": "boost sales",
+        "meaning": "make the shop sell more"
+      },
+      {
+        "phrase": "a day of rest",
+        "meaning": "a day to relax and not work"
+      },
+      {
+        "phrase": "lose customers",
+        "meaning": "have buyers go to other shops"
+      },
+      {
+        "phrase": "work long hours",
+        "meaning": "work for many more hours than usual"
+      },
+      {
+        "phrase": "spend time with family",
+        "meaning": "be together with your relatives"
+      },
+      {
+        "phrase": "give staff time off",
+        "meaning": "let workers have a break"
+      }
+    ],
+    "Are celebrities good role models for young people?": [
+      {
+        "phrase": "copy their behaviour",
+        "meaning": "do the same things that famous people do"
+      },
+      {
+        "phrase": "set a bad example",
+        "meaning": "show young people what they should not copy"
+      },
+      {
+        "phrase": "a powerful influence",
+        "meaning": "a strong effect on how people think"
+      },
+      {
+        "phrase": "chase fame",
+        "meaning": "try very hard to become famous"
+      },
+      {
+        "phrase": "unrealistic expectations",
+        "meaning": "hopes that are too high to reach"
+      },
+      {
+        "phrase": "inspire young fans",
+        "meaning": "encourage fans to try hard"
+      }
+    ],
+    "Should people get a day off on their birthday?": [
+      {
+        "phrase": "a paid day off",
+        "meaning": "a day away from work with pay"
+      },
+      {
+        "phrase": "boost morale",
+        "meaning": "make staff feel happier and more motivated"
+      },
+      {
+        "phrase": "a small reward",
+        "meaning": "a little gift for good work"
+      },
+      {
+        "phrase": "cover for a colleague",
+        "meaning": "do another worker's job while they are away"
+      },
+      {
+        "phrase": "celebrate the day",
+        "meaning": "mark the day with a special activity"
+      },
+      {
+        "phrase": "feel valued at work",
+        "meaning": "feel that your job is appreciated"
+      }
+    ],
+    "Is it important to keep traditional festivals?": [
+      {
+        "phrase": "preserve a culture",
+        "meaning": "keep a way of life from disappearing"
+      },
+      {
+        "phrase": "pass on traditions",
+        "meaning": "teach customs to the next generation"
+      },
+      {
+        "phrase": "a sense of identity",
+        "meaning": "a feeling of belonging to a group"
+      },
+      {
+        "phrase": "lose its meaning",
+        "meaning": "stop being important to people"
+      },
+      {
+        "phrase": "attract tourists",
+        "meaning": "bring visitors to a place"
+      },
+      {
+        "phrase": "bring communities together",
+        "meaning": "help people in a place feel connected"
+      }
+    ]
+  }
+}
