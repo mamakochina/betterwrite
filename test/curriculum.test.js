@@ -349,7 +349,7 @@ test("upgrade words: the example must hold the C1 word, the weak sentence a weak
   u.items[0].example = "This sentence has no such word.";
   u.items[1].weakSentence = "This sentence has none either.";
   const problems = checkUpgradeWords(u);
-  assertProblem(problems, "does not hold the C1 word");
+  assertProblem(problems, "does not hold the stronger word");
   assertProblem(problems, "has none of the weak words");
 });
 
@@ -359,7 +359,7 @@ test("upgrade words: exactly 2 wrong words, never the C1 word or a weak word", (
   u.items[1].distractors = [u.items[1].weak[0], "other"];
   u.items[2].distractors = ["one", "two", "three"];
   const problems = checkUpgradeWords(u);
-  assertProblem(problems, "a wrong word is the C1 word");
+  assertProblem(problems, "a wrong word is the stronger word");
   assertProblem(problems, "a wrong word is a weak word");
   assertProblem(problems, "exactly 2 wrong words");
 });
@@ -378,7 +378,7 @@ test("upgrade words: weak words are lower case and never the C1 word", () => {
   u.items[1].weak = [u.items[1].c1];
   const problems = checkUpgradeWords(u);
   assertProblem(problems, "weak words should be lower case");
-  assertProblem(problems, "the C1 word is also a weak word");
+  assertProblem(problems, "the stronger word is also a weak word");
 });
 
 // ---- Thinking moves and Think first frames (reasoning.js) ----

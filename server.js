@@ -20,7 +20,7 @@ const { makeBlueprint } = require("./blueprint");
 const { writeTopic } = require("./blueprint-ai");
 const { makeProgress } = require("./progress");
 const { getProfile, saveProfile } = require("./profile");
-const { loadCurriculum } = require("./curriculum");
+const { loadLevels, contentFor } = require("./curriculum");
 const { checkTask, writeTaskC1, checkTaskRecords } = require("./task-check");
 const { handleTodayRoute } = require("./today-routes");
 const { handleWordBankRoute } = require("./word-bank-routes");
@@ -59,9 +59,17 @@ const ai = {
   checkLevel: (input) => checkLevel(input),
 };
 
-// The curriculum is read and checked once, at start. A broken file stops the server
-// with the full list of problems, instead of failing halfway through a session.
-const content = loadCurriculum(); // { curriculum, coreWords, topicWords }
+// The curriculum of every level (C1, and B2 when its files exist) is read and checked once, at
+// start. A broken file stops the server with the full list of problems, instead of failing halfway
+// through a session. { C1: { curriculum, coreWords, topicWords, upgradeWords }, B2: ... }
+const allLevels = loadLevels();
+
+// The curriculum and word lists of the level the profile in this request is learning: the target
+// level from Setup (B1 gets B2, C2 gets C1, no setup yet gets C1; see contentFor in curriculum.js).
+function contentOfProfile() {
+  const profile = getProfile(currentUserId());
+  return contentFor(allLevels, profile ? profile.targetLevel : undefined);
+}
 
 const PORT = process.env.PORT || 3000; // the browser tests use a different port
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
@@ -141,6 +149,7 @@ async function handleAnalyze(request, response) {
     const bank = getBank(currentUserId());
     const found = findPhraseUses(bank, body.text);
     // The ladder skills I have passed: the check says which of them this text clearly shows.
+    const content = contentOfProfile();
     const skills = skillsToJudge(content.curriculum.skills, getAttempts(currentUserId()));
     const started = Date.now();
     const { analysis } = await ai.analyze(body.text, currentUserId(), "essay_analysis", found.map((f) => f.phrase), skills);
@@ -245,6 +254,9 @@ function handleRequest(request, response) {
   // Hosted online: ask for the password first (APP_PASSWORD; off when it is not set).
   if (!isAllowed(request, process.env.APP_PASSWORD)) return askForPassword(response);
 
+  // The curriculum and word lists of this profile's level, for the routes that teach.
+  const content = contentOfProfile();
+
   if (handleProfilesRoute(request, response, urlPath, readBody)) return;
 
   if (handleWarmup(request, response, urlPath, warmupAi)) return;
@@ -263,7 +275,7 @@ function handleRequest(request, response) {
 
   if (handleReportRoute(request, response, urlPath, readBody, content)) return;
 
-  if (handleUsageReportRoute(request, response, urlPath, content)) return;
+  if (handleUsageReportRoute(request, response, urlPath, allLevels)) return;
 
   if (request.method === "POST" && urlPath === "/api/analyze") {
     handleAnalyze(request, response);
@@ -328,8 +340,8 @@ function handleRequest(request, response) {
 
   if (request.method === "GET" && urlPath === "/api/progress") {
     try {
-      const levels = levelHistory(getPlacement(currentUserId()), getLevelChecks(currentUserId()));
-      sendJson(response, 200, makeProgress(getAnalyses(currentUserId()), getLedger(currentUserId()), levels));
+      const bands = levelHistory(getPlacement(currentUserId()), getLevelChecks(currentUserId()));
+      sendJson(response, 200, makeProgress(getAnalyses(currentUserId()), getLedger(currentUserId()), bands));
     } catch (error) {
       logRouteError(currentUserId(), urlPath, error);
       console.error("Could not load the progress:", error);
@@ -386,7 +398,7 @@ function handleRequest(request, response) {
   });
 }
 
-module.exports = { server, ai };
+module.exports = { server, ai, allLevels };
 
 // Only start listening when run as "node server.js". Tests import the server instead.
 if (require.main === module) {

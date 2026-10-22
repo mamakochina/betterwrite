@@ -1,14 +1,22 @@
-// Loads the curriculum (curriculum/C1.json) and the word bank files (vocab/C1.json,
-// vocab/topics-C1.json), and checks them. Pure code: it only reads files, no database, no AI.
-// Claude writes these files by hand, so the checks catch typos and missing pieces before
-// the app uses them. Every problem is listed at once, so they can all be fixed in one go.
+// Loads the curriculum (curriculum/<level>.json) and the word bank files of a level
+// (vocab/<level>.json, vocab/topics-<level>.json, vocab/upgrades-<level>.json), and checks them.
+// Pure code: it only reads files, no database, no AI. Claude writes these files by hand, so the
+// checks catch typos and missing pieces before the app uses them. Every problem is listed at
+// once, so they can all be fixed in one go.
+// The app teaches more than one level (CURRICULUM_LEVELS). loadLevels() loads every level that
+// has a file, contentFor() picks the one a learner gets from the target level in their profile.
 const fs = require("node:fs");
 const path = require("node:path");
 const { PATTERN_IDS } = require("./patterns");
 const { ACCURACY_ID } = require("./ladder");
 
-// Only C1 exists for now. The coach uses it whatever the profile says.
+// C1 is the main level and always exists. It is also what a learner gets when nothing else fits.
 const LEVEL = "C1";
+// The levels that have (or may have) their own files, easiest first. A level is only on when its
+// curriculum file exists; C1 must exist. A fixed list: the folder is never scanned.
+const CURRICULUM_LEVELS = ["B2", "C1"];
+// The CEFR levels in order, to find the nearest level that has files (a B1 learner gets B2).
+const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 // The shape the files must have.
 const STAGE_COUNT = 5;
@@ -21,16 +29,19 @@ const MAX_CHECKLIST_ITEMS = 5;
 const ITEM_KINDS = ["idea", "language"];
 
 // Model texts are as short as the stage allows and precise: at most this many words per stage
-// (stage limits in the file are 8-50, 25-90, 80-130, 150-220 and 220-300 words).
-const MODEL_WORD_CAPS = { 1: 25, 2: 45, 3: 90, 4: 155, 5: 235 };
+// of each level (C1 stage limits in the file are 8-50, 25-90, 80-130, 150-220 and 220-300 words).
+const MODEL_WORD_CAPS = {
+  C1: { 1: 25, 2: 45, 3: 90, 4: 155, 5: 235 },
+  B2: { 1: 25, 2: 40, 3: 80, 4: 130, 5: 200 },
+};
 
 // The thinking moves an idea item can train (reasoning.js). Optional for now; if present it must be known.
 const { isMove } = require("./reasoning");
 const WORDS_PER_TOPIC = 6;
 const MAX_MODEL_HIGHLIGHTS = 4; // key words marked in a model text on the skill card
 const PLACEMENT_TOPICS = 3; // the placement check: I choose one of 3 topics
-const MIN_LEVEL_QUESTIONS = 6; // the C1 level check: enough questions that each check can be new
-const MIN_UPGRADE_WORDS = 30; // vocab/upgrades-C1.json: enough words for many rounds of 5
+const MIN_LEVEL_QUESTIONS = 6; // the level check: enough questions that each check can be new
+const MIN_UPGRADE_WORDS = 30; // vocab/upgrades-<level>.json: enough words for many rounds of 5
 
 // An error that carries the full list of problems.
 class CurriculumError extends Error {
@@ -54,6 +65,18 @@ function countWords(text) {
 // Topics are compared without caring about capital letters or extra spaces.
 function sameText(text) {
   return text.trim().toLowerCase();
+}
+
+// Every id in a level's files starts with the level ("b2-"), so a skill, word group, phrase or Learn
+// word of one level can never clash with another level's in the database. C1 keeps the ids it had.
+function idPrefix(level) {
+  return level === LEVEL ? "" : level.toLowerCase() + "-";
+}
+
+// Adds a problem when an id does not start with the level's prefix (nothing to check for C1).
+function checkIdPrefix(id, level, label, problems) {
+  const prefix = idPrefix(level);
+  if (prefix !== "" && isText(id) && !id.startsWith(prefix)) problems.push(`${label}: the id should start with "${prefix}"`);
 }
 
 // Adds a problem for each named field that is not a non-empty string.
@@ -88,12 +111,12 @@ function checkTextFields(object, fields, label, problems) {
   }
 }
 
-// Checks curriculum/C1.json. Returns a list of problems (empty = all good).
-function checkCurriculum(curriculum) {
+// Checks curriculum/<level>.json. Returns a list of problems (empty = all good).
+function checkCurriculum(curriculum, level = LEVEL) {
   const problems = [];
   if (!curriculum || typeof curriculum !== "object") return ["curriculum: the file is not a JSON object"];
 
-  if (curriculum.level !== LEVEL) problems.push(`curriculum: "level" should be "${LEVEL}"`);
+  if (curriculum.level !== level) problems.push(`curriculum: "level" should be "${level}"`);
   checkTextFields(curriculum, ["accuracy"], "curriculum", problems);
 
   // Stages: exactly 5, numbered 1 to 5, each with a name, a shape and [min, max] word limits.
@@ -127,6 +150,7 @@ function checkCurriculum(curriculum) {
     if (!isText(skill.id)) problems.push(`${label}: "id" is missing or empty`);
     else if (seenIds.has(skill.id)) problems.push(`${label}: the id is used twice`);
     else seenIds.add(skill.id);
+    checkIdPrefix(skill.id, level, label, problems);
 
     // File order is teaching order, so stages may only go up.
     const stage = stageByNumber.get(skill.stage);
@@ -173,7 +197,7 @@ function checkCurriculum(curriculum) {
         const count = countWords(skill.model.text);
         const [min, max] = stage.words;
         if (count < min || count > max) problems.push(`${label}: the model has ${count} words, stage ${stage.stage} needs ${min}-${max}`);
-        const cap = MODEL_WORD_CAPS[stage.stage];
+        const cap = (MODEL_WORD_CAPS[level] || {})[stage.stage];
         if (cap && count > cap) problems.push(`${label}: the model has ${count} words, but model texts are as short as the stage allows (stage ${stage.stage}: at most ${cap})`);
       }
       // Highlight: the model's key words, marked on the skill card. Each is copied exactly from the text.
@@ -216,7 +240,7 @@ function checkCurriculum(curriculum) {
     if (!skills.some((skill) => skill.stage === stage.stage)) problems.push(`stage ${stage.stage}: has no skills`);
   }
 
-  // The placement check (3 topics to choose from) and the C1 level check (its questions).
+  // The placement check (3 topics to choose from) and the level check (its questions).
   checkWritingCheck(curriculum.placement, "placement", "topics", PLACEMENT_TOPICS, PLACEMENT_TOPICS, allTopics, problems);
   checkWritingCheck(curriculum.levelCheck, "levelCheck", "questions", MIN_LEVEL_QUESTIONS, Infinity, allTopics, problems);
   return problems;
@@ -279,11 +303,11 @@ function checkWritingCheck(part, label, listName, min, max, taskTopics, problems
   }
 }
 
-// Checks vocab/C1.json (the core word bank). skillIds = the ids from the curriculum.
-function checkCoreWords(coreWords, skillIds) {
+// Checks vocab/<level>.json (the core word bank). skillIds = the ids from the curriculum.
+function checkCoreWords(coreWords, skillIds, level = LEVEL) {
   const problems = [];
   if (!coreWords || typeof coreWords !== "object") return ["core words: the file is not a JSON object"];
-  if (coreWords.level !== LEVEL) problems.push(`core words: "level" should be "${LEVEL}"`);
+  if (coreWords.level !== level) problems.push(`core words: "level" should be "${level}"`);
 
   // Groups: each has an id, a name, and links to real skills.
   const groups = Array.isArray(coreWords.groups) ? coreWords.groups : [];
@@ -292,6 +316,7 @@ function checkCoreWords(coreWords, skillIds) {
   groups.forEach((group, i) => {
     const label = isText(group.id) ? `word group ${group.id}` : `word group number ${i + 1}`;
     checkTextFields(group, ["id", "name"], label, problems);
+    checkIdPrefix(group.id, level, label, problems);
     if (groupIds.has(group.id)) problems.push(`${label}: the id is used twice`);
     groupIds.add(group.id);
     if (!Array.isArray(group.skills) || group.skills.length === 0) {
@@ -311,6 +336,7 @@ function checkCoreWords(coreWords, skillIds) {
   items.forEach((item, i) => {
     const label = isText(item.id) ? `phrase ${item.id}` : `phrase number ${i + 1}`;
     checkTextFields(item, ["id", "phrase", "meaning", "example"], label, problems);
+    checkIdPrefix(item.id, level, label, problems);
     if (itemIds.has(item.id)) problems.push(`${label}: the id is used twice`);
     itemIds.add(item.id);
     if (isText(item.phrase)) {
@@ -326,12 +352,12 @@ function checkCoreWords(coreWords, skillIds) {
   return problems;
 }
 
-// Checks vocab/topics-C1.json. taskTopics = every task topic in the curriculum.
+// Checks vocab/topics-<level>.json. taskTopics = every task topic in the curriculum.
 // Every task topic needs exactly 6 words, and the file holds no other topics.
-function checkTopicWords(topicWords, taskTopics) {
+function checkTopicWords(topicWords, taskTopics, level = LEVEL) {
   const problems = [];
   if (!topicWords || typeof topicWords !== "object") return ["topic words: the file is not a JSON object"];
-  if (topicWords.level !== LEVEL) problems.push(`topic words: "level" should be "${LEVEL}"`);
+  if (topicWords.level !== level) problems.push(`topic words: "level" should be "${level}"`);
   const topics = topicWords.topics && typeof topicWords.topics === "object" ? topicWords.topics : {};
 
   for (const topic of taskTopics) {
@@ -365,13 +391,14 @@ function hasPhrase(text, phrase) {
   return new RegExp("(^|[^A-Za-z])" + escaped + "(?![A-Za-z])", "i").test(text);
 }
 
-// Checks vocab/upgrades-C1.json (the Learn words list): each C1 word once, with the weak
-// words it replaces, a meaning, an example with the C1 word, the same sentence with a weak
-// word, and 2 wrong options for the games.
-function checkUpgradeWords(upgradeWords) {
+// Checks vocab/upgrades-<level>.json (the Learn words list): each stronger word once, with the weak
+// words it replaces, a meaning, an example with the stronger word, the same sentence with a weak
+// word, and 2 wrong options for the games. The key that holds the stronger word is called "c1" in
+// every level's file (a name from history).
+function checkUpgradeWords(upgradeWords, level = LEVEL) {
   const problems = [];
   if (!upgradeWords || typeof upgradeWords !== "object") return ["upgrade words: the file is not a JSON object"];
-  if (upgradeWords.level !== LEVEL) problems.push(`upgrade words: "level" should be "${LEVEL}"`);
+  if (upgradeWords.level !== level) problems.push(`upgrade words: "level" should be "${level}"`);
   const items = Array.isArray(upgradeWords.items) ? upgradeWords.items : [];
   if (items.length < MIN_UPGRADE_WORDS) problems.push(`upgrade words: there should be at least ${MIN_UPGRADE_WORDS} words, found ${items.length}`);
   const ids = new Set();
@@ -379,10 +406,11 @@ function checkUpgradeWords(upgradeWords) {
   items.forEach((item, i) => {
     const label = isText(item.id) ? `upgrade word ${item.id}` : `upgrade word number ${i + 1}`;
     checkTextFields(item, ["id", "c1", "meaning", "example", "weakSentence"], label, problems);
+    checkIdPrefix(item.id, level, label, problems);
     if (ids.has(item.id)) problems.push(`${label}: the id is used twice`);
     ids.add(item.id);
     if (isText(item.c1)) {
-      if (c1Words.has(sameText(item.c1))) problems.push(`${label}: the C1 word "${item.c1}" is in the list twice`);
+      if (c1Words.has(sameText(item.c1))) problems.push(`${label}: the stronger word "${item.c1}" is in the list twice`);
       c1Words.add(sameText(item.c1));
     }
     const weak = Array.isArray(item.weak) ? item.weak : [];
@@ -390,13 +418,13 @@ function checkUpgradeWords(upgradeWords) {
       problems.push(`${label}: "weak" should list at least one weak word`);
     } else {
       if (weak.some((w) => w !== w.toLowerCase())) problems.push(`${label}: weak words should be lower case`);
-      if (isText(item.c1) && weak.some((w) => sameText(w) === sameText(item.c1))) problems.push(`${label}: the C1 word is also a weak word`);
+      if (isText(item.c1) && weak.some((w) => sameText(w) === sameText(item.c1))) problems.push(`${label}: the stronger word is also a weak word`);
       if (isText(item.weakSentence) && !weak.some((w) => hasPhrase(item.weakSentence, w))) {
         problems.push(`${label}: "weakSentence" has none of the weak words`);
       }
     }
     if (isText(item.c1) && isText(item.example) && !hasPhrase(item.example, item.c1)) {
-      problems.push(`${label}: "example" does not hold the C1 word "${item.c1}"`);
+      problems.push(`${label}: "example" does not hold the stronger word "${item.c1}"`);
     }
     if (item.underline !== undefined && item.underline !== false) problems.push(`${label}: "underline" can only be false (leave it out otherwise)`);
     const distractors = Array.isArray(item.distractors) ? item.distractors : [];
@@ -404,7 +432,7 @@ function checkUpgradeWords(upgradeWords) {
       problems.push(`${label}: "distractors" should be exactly 2 wrong words`);
     } else {
       for (const d of distractors) {
-        if (isText(item.c1) && sameText(d) === sameText(item.c1)) problems.push(`${label}: a wrong word is the C1 word`);
+        if (isText(item.c1) && sameText(d) === sameText(item.c1)) problems.push(`${label}: a wrong word is the stronger word`);
         if (weak.some((w) => isText(w) && sameText(w) === sameText(d))) problems.push(`${label}: a wrong word is a weak word`);
       }
     }
@@ -421,26 +449,57 @@ function readJson(root, file) {
   }
 }
 
-// Reads and checks all four files. Throws a CurriculumError listing every problem.
-// root = the project folder (tests pass another folder).
-function loadCurriculum(root = __dirname) {
-  const curriculum = readJson(root, `curriculum/${LEVEL}.json`);
-  const coreWords = readJson(root, `vocab/${LEVEL}.json`);
-  const topicWords = readJson(root, `vocab/topics-${LEVEL}.json`);
-  const upgradeWords = readJson(root, `vocab/upgrades-${LEVEL}.json`);
+// Reads and checks the four files of one level. Throws a CurriculumError listing every problem.
+// root = the project folder (tests pass another folder); level = "C1" or "B2".
+function loadCurriculum(root = __dirname, level = LEVEL) {
+  const curriculum = readJson(root, `curriculum/${level}.json`);
+  const coreWords = readJson(root, `vocab/${level}.json`);
+  const topicWords = readJson(root, `vocab/topics-${level}.json`);
+  const upgradeWords = readJson(root, `vocab/upgrades-${level}.json`);
 
   const skills = Array.isArray(curriculum.skills) ? curriculum.skills : [];
   const skillIds = skills.map((skill) => skill.id);
   const taskTopics = skills.flatMap((skill) => (Array.isArray(skill.topics) ? skill.topics.filter(isText) : []));
 
   const problems = [
-    ...checkCurriculum(curriculum),
-    ...checkCoreWords(coreWords, skillIds),
-    ...checkTopicWords(topicWords, taskTopics),
-    ...checkUpgradeWords(upgradeWords),
+    ...checkCurriculum(curriculum, level),
+    ...checkCoreWords(coreWords, skillIds, level),
+    ...checkTopicWords(topicWords, taskTopics, level),
+    ...checkUpgradeWords(upgradeWords, level),
   ];
   if (problems.length > 0) throw new CurriculumError(problems);
   return { curriculum, coreWords, topicWords, upgradeWords };
 }
 
-module.exports = { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, checkUpgradeWords, CurriculumError, LEVEL };
+// Loads every level that has files: { C1: content, B2: content }. C1 is required. Another level is
+// on when its curriculum file exists, and then all four of its files must exist and pass, so a
+// broken file stops the server with the full list of problems (like C1 always did).
+function loadLevels(root = __dirname) {
+  const levels = {};
+  for (const level of CURRICULUM_LEVELS) {
+    if (level !== LEVEL && !fs.existsSync(path.join(root, "curriculum", `${level}.json`))) continue;
+    levels[level] = loadCurriculum(root, level);
+  }
+  return levels;
+}
+
+// The content a learner gets for the target level in their profile (undefined = no profile yet):
+// that level when it has files, else the nearest level that does (B1 gets B2, C2 gets C1), and C1
+// when there is no profile. On a tie the higher level wins. levels = loadLevels().
+function contentFor(levels, targetLevel) {
+  if (levels[targetLevel]) return levels[targetLevel];
+  const at = LEVEL_ORDER.indexOf(targetLevel);
+  if (at === -1) return levels[LEVEL];
+  let best = LEVEL;
+  let bestDistance = Infinity;
+  for (const name of Object.keys(levels)) {
+    const distance = Math.abs(LEVEL_ORDER.indexOf(name) - at);
+    if (distance < bestDistance || (distance === bestDistance && LEVEL_ORDER.indexOf(name) > LEVEL_ORDER.indexOf(best))) {
+      best = name;
+      bestDistance = distance;
+    }
+  }
+  return levels[best];
+}
+
+module.exports = { loadCurriculum, loadLevels, contentFor, checkCurriculum, checkCoreWords, checkTopicWords, checkUpgradeWords, CurriculumError, LEVEL, CURRICULUM_LEVELS };

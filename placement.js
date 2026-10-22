@@ -19,7 +19,8 @@ function placementSkills(curriculum) {
 }
 
 // True when I may take (or skip) the placement check: I have not taken or skipped it, and I
-// have not started the ladder yet. placement = my saved placement row, or null.
+// have not started the ladder yet. placement = my saved placement row, or null; attempts = my
+// tries on THIS level's skills (attemptsOfSkills()): tries of another level do not count.
 function canTakePlacement(placement, attempts) {
   return !placement && attempts.length === 0;
 }
@@ -56,18 +57,23 @@ function placementTask(curriculum, topic) {
 }
 
 // What the placement page shows. placement = my saved row ({ status, topic, result, date }) or
-// null; attempts = my task attempts (the ladder decides where I start).
+// null; attempts = my task attempts on this level's skills (the ladder decides where I start).
 // Returns { status, topics, task, words } plus, once taken, { topic, band, bandReason, summary,
 // shown: [{ id, title, evidence, reason }], notShown: [{ id, title }], start: { id, title } | null }.
 // status: "open" (I may take it), "done", "skipped", or "closed" (I started the ladder without it).
 function placementPage(curriculum, placement, attempts) {
   const page = {
+    level: curriculum.level, // "C1" or "B2": the page says it
     topics: curriculum.placement.topics,
     task: curriculum.placement.task,
     words: curriculum.placement.words,
   };
   if (!placement) return { ...page, status: canTakePlacement(placement, attempts) ? "open" : "closed" };
   if (placement.status !== "done") return { ...page, status: placement.status };
+  // A placement is taken once per profile. One taken on another level's skills says nothing about
+  // this ladder, so here it is closed (it cannot be taken again).
+  const judgedHere = (placement.result.skills || []).some((j) => curriculum.skills.some((s) => s.id === j.id));
+  if (!judgedHere) return { ...page, status: "closed" };
 
   const shown = shownSkills(curriculum, placement.result);
   const title = (id) => curriculum.skills.find((s) => s.id === id).title;

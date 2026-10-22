@@ -115,6 +115,18 @@ function namesFromCurriculum(curriculum) {
   return names;
 }
 
+// The names of every level's skills and items in one lookup (skill ids never clash between levels).
+// levels = { C1: { curriculum, ... }, B2: ... }, as loadLevels() gives.
+function namesFromLevels(levels) {
+  const names = { skills: {}, items: {} };
+  for (const content of Object.values(levels)) {
+    const one = namesFromCurriculum(content.curriculum);
+    Object.assign(names.skills, one.skills);
+    Object.assign(names.items, one.items);
+  }
+  return names;
+}
+
 function skillTitle(names, skillId) {
   return (names.skills && names.skills[skillId]) || skillId || "(no skill)";
 }
@@ -538,6 +550,7 @@ module.exports = {
   draftOf,
   noteKind,
   namesFromCurriculum,
+  namesFromLevels,
   sinceFor,
   PLACES,
   SLIP_KINDS,

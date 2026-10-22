@@ -37,6 +37,15 @@ function checkAttempt(attempt) {
   if (Number.isNaN(new Date(attempt.date).getTime())) throw new Error("Attempt has a bad date: " + attempt.date);
 }
 
+// My tries on the skills of ONE level. The app teaches more than one level (curriculum.js) and a
+// profile can switch between them, but each level keeps its own ladder: a try on a skill that is
+// not in `skills` (another level's id) is ignored. Every place that reads tries together with a
+// curriculum drops the others with this first. skills = the level's skills.
+function attemptsOfSkills(attempts, skills) {
+  const ids = new Set(skills.map((skill) => skill.id));
+  return attempts.filter((a) => ids.has(a.skillId));
+}
+
 // Every checklist item AND the accuracy line are "met" (one part of the pass, see isTaskPass).
 // verdicts = [{ id, verdict: "met" | "not_yet" }] from the task check.
 // A missing item counts as not yet, so a half answer from the AI can never be a pass.
@@ -164,6 +173,7 @@ function wordCountNote(stage, text) {
 
 module.exports = {
   getLadder,
+  attemptsOfSkills,
   skillStates,
   isPass,
   isTaskPass,

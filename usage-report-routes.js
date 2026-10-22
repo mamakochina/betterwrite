@@ -5,7 +5,7 @@
 // days is 7, 30 or "all" (any whole number from 1 to MAX_DAYS works too). Reads only my log rows;
 // no AI call. For the paid version this must become admin-only: today it shows user 1's rows.
 const { AnalysisError } = require("./analyze");
-const { buildReport, reportToMarkdown, namesFromCurriculum, sinceFor } = require("./usage-report");
+const { buildReport, reportToMarkdown, namesFromLevels, sinceFor } = require("./usage-report");
 const { listUsage, logRouteError } = require("./usage-log");
 const { currentUserId } = require("./people");
 
@@ -26,8 +26,9 @@ function pad(n) {
 }
 
 // Returns true if the request was for this route (and has been answered).
-// content = { curriculum, ... } from server.js: only the skill and item names are used.
-function handleUsageReportRoute(request, response, urlPath, content) {
+// levels = { C1: { curriculum, ... }, B2: ... } from server.js: only the skill and item names are used,
+// from every level, because the log holds rows of every level I have learned.
+function handleUsageReportRoute(request, response, urlPath, levels) {
   if (request.method !== "GET" || urlPath !== "/api/usage-report") return false;
 
   try {
@@ -36,7 +37,7 @@ function handleUsageReportRoute(request, response, urlPath, content) {
     const now = new Date();
     const since = sinceFor(days, now);
     const rows = listUsage(currentUserId(), since || "0000-01-01T00:00:00.000Z");
-    const report = buildReport(rows, { since, now, names: namesFromCurriculum(content.curriculum) });
+    const report = buildReport(rows, { since, now, names: namesFromLevels(levels) });
     report.days = days;
 
     if (query.get("format") === "md") {

@@ -19,7 +19,7 @@
 //   (the task is passed, closed or used up; golden rule 3).
 // - The grammar line: the mistake pattern with the most errors in real writing (at least
 //   GRAMMAR_MIN_ERRORS) that is still Learning. "other" never counts (it has no name).
-const { isIdeaItem } = require("./ladder");
+const { isIdeaItem, attemptsOfSkills } = require("./ladder");
 const { faultById } = require("./reasoning");
 const { summarize, REAL_WRITING } = require("./ledger");
 const { taskState, canSeeC1 } = require("./today");
@@ -145,7 +145,8 @@ function grammarLine(events, lessons, now) {
 // curriculum = curriculum.js; attempts = getAttempts() (oldest first); reasoningEvents =
 // getReasoningEvents(); ledgerEvents = getEvents(); lessons = lessons.json (LESSONS).
 // Returns { habit: { kind, fault?, name, short, plain }, stopped, of, pairs, grammar, test }.
-function focusView(curriculum, attempts, reasoningEvents, ledgerEvents, lessons, now = new Date()) {
+function focusView(curriculum, allAttempts, reasoningEvents, ledgerEvents, lessons, now = new Date()) {
+  const attempts = attemptsOfSkills(allAttempts, curriculum.skills); // tries of another level are ignored
   const tries = attempts.filter((a) => a.result && Array.isArray(a.result.verdicts) && !a.result.placement);
   const recent = tries.slice(-RECENT_TRIES);
   if (recent.length < MIN_TRIES) return null;

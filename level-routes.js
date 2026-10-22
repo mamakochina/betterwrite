@@ -9,7 +9,7 @@
 // only goes to the progress page. Neither check ever changes my target.
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
-const { getLadder } = require("./ladder");
+const { getLadder, attemptsOfSkills } = require("./ladder");
 const { placementPage, placementAttempts, canTakePlacement, shownSkills } = require("./placement");
 const { nextQuestion, levelTask } = require("./level-check");
 const { getPlacement, savePlacement, saveLevelCheck, getLevelChecks } = require("./level-store");
@@ -27,16 +27,21 @@ function sendJson(response, status, data) {
   response.end(JSON.stringify(data));
 }
 
+// My tries on THIS level's skills (tries of another level are ignored: each level has its own ladder).
+function levelAttempts(curriculum) {
+  return attemptsOfSkills(getAttempts(currentUserId()), curriculum.skills);
+}
+
 // Placement is only for a fresh start: once, before any task was checked.
-function checkPlacementOpen() {
-  if (!canTakePlacement(getPlacement(currentUserId()), getAttempts(currentUserId()))) {
+function checkPlacementOpen(curriculum) {
+  if (!canTakePlacement(getPlacement(currentUserId()), levelAttempts(curriculum))) {
     throw new AnalysisError("The placement check is only for a fresh start, and you have already started.", 409);
   }
 }
 
 // POST /api/placement/check { topic, text } -> the placement page with what it found, plus wordNote.
 async function placementCheck(body, curriculum, ai) {
-  checkPlacementOpen();
+  checkPlacementOpen(curriculum);
   if (!curriculum.placement.topics.includes(body.topic)) throw new AnalysisError("Choose one of the three topics.", 400);
   checkDailyLimit(currentUserId());
 
@@ -64,27 +69,33 @@ async function placementCheck(body, curriculum, ai) {
     // The placement worked and is saved, so still show it even if the ledger failed.
     console.error("Could not save ledger events for the placement:", error);
   }
-  return { ...placementPage(curriculum, getPlacement(currentUserId()), getAttempts(currentUserId())), wordNote: checked.wordNote };
+  return { ...placementPage(curriculum, getPlacement(currentUserId()), levelAttempts(curriculum)), wordNote: checked.wordNote };
 }
 
 // POST /api/placement/skip {} -> the placement page (status "skipped").
 function placementSkip(body, curriculum) {
-  checkPlacementOpen();
+  checkPlacementOpen(curriculum);
   savePlacement(currentUserId(), { status: "skipped" });
-  return placementPage(curriculum, getPlacement(currentUserId()), getAttempts(currentUserId()));
+  return placementPage(curriculum, getPlacement(currentUserId()), levelAttempts(curriculum));
+}
+
+// My level checks on THIS level's questions (a check on another level's question is not one of these).
+function levelChecksOf(curriculum) {
+  return getLevelChecks(currentUserId()).filter((c) => curriculum.levelCheck.questions.includes(c.question));
 }
 
 // The level check page: the question for a new check, its task text and limits, whether the
 // ladder is done (then the Today page offers the check too), and my newest check, or null.
 function levelPage(curriculum) {
-  const checks = getLevelChecks(currentUserId());
+  const checks = levelChecksOf(curriculum);
   const question = nextQuestion(curriculum.levelCheck.questions, checks);
   const last = checks[checks.length - 1];
   return {
+    level: curriculum.level, // "C1" or "B2": the page says it
     question,
     task: levelTask(curriculum, question),
     words: curriculum.levelCheck.words,
-    ladderDone: getLadder(curriculum.skills, getAttempts(currentUserId())).ladderDone,
+    ladderDone: getLadder(curriculum.skills, levelAttempts(curriculum)).ladderDone,
     last: last ? { question: last.question, band: last.band, date: last.date } : null,
   };
 }
@@ -95,7 +106,7 @@ async function levelCheck(body, curriculum, ai) {
 
   // Same text as my newest check (spaces and line breaks aside): show that result again.
   // No AI call, and nothing new is saved.
-  const checks = getLevelChecks(currentUserId());
+  const checks = levelChecksOf(curriculum);
   const last = checks[checks.length - 1];
   if (last && typeof body.text === "string" && squash(body.text) === squash(last.text)) {
     logUsage(currentUserId(), "action", "reused", { where: "level_check" });
@@ -119,7 +130,7 @@ const POST_ROUTES = {
 };
 
 const GET_ROUTES = {
-  "/api/placement": (curriculum) => placementPage(curriculum, getPlacement(currentUserId()), getAttempts(currentUserId())),
+  "/api/placement": (curriculum) => placementPage(curriculum, getPlacement(currentUserId()), levelAttempts(curriculum)),
   "/api/level-check": levelPage,
 };
 
