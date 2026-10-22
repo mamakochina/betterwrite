@@ -100,7 +100,9 @@ test("tidy: a fault is kept on a not-yet idea item only when its move can show i
 });
 
 test("a skill with no idea item with a move: an idea item without a move may use any fault", () => {
-  const idea = hedging.checklist.find((i) => i.kind === "idea");
+  // Every real idea item has a move since 22 Oct (S11), so the move is taken off a copy: an older or test skill.
+  const noMove = { ...hedging, checklist: hedging.checklist.map(({ move, ...item }) => item) };
+  const idea = noMove.checklist.find((i) => i.kind === "idea");
   assert.ok(idea && !idea.move);
   const answer = {
     verdicts: [{ id: idea.id, verdict: "not_yet", evidence: "Cities", reason: "r", how_to_fix: "", example: "", fault: "no_reason", questions: [] }],
@@ -109,6 +111,10 @@ test("a skill with no idea item with a move: an idea item without a move may use
     mistakes: [],
     c1_version: null,
   };
-  tidyTaskCheck(answer, "Cities are loud.", undefined, hedging);
+  tidyTaskCheck(answer, "Cities are loud.", undefined, noMove);
   assert.strictEqual(answer.verdicts[0].fault, "no_reason");
+  // With its move ("point"), only a fault of that move fits.
+  const withMove = { ...answer, verdicts: [{ ...answer.verdicts[0], fault: "no_reason" }] };
+  tidyTaskCheck(withMove, "Cities are loud.", undefined, hedging);
+  assert.strictEqual(withMove.verdicts[0].fault, "");
 });

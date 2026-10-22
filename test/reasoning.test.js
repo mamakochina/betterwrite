@@ -58,7 +58,7 @@ const skillOf = (id) => curriculum.skills.find((s) => s.id === id);
 test("skillMoves lists the moves of a skill once, in checklist order", () => {
   assert.deepStrictEqual(skillMoves(skillOf("c1-cause-chain")), ["chain"]);
   assert.deepStrictEqual(skillMoves(skillOf("c1-example-comment")), ["point", "picture", "so_what"]);
-  assert.deepStrictEqual(skillMoves(skillOf("c1-hedging")), []);
+  assert.deepStrictEqual(skillMoves(skillOf("c1-hedging")), ["point"]); // its idea item got a move on 22 Oct (S11)
 });
 
 test("skillFaults gives only the faults of the skill's moves", () => {

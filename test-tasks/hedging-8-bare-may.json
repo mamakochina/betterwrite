@@ -1,9 +1,7 @@
 {
   "skill": "c1-hedging",
   "topic": "social media and friendship",
-  "expect": [
-    "hedged"
-  ],
-  "why": "One clear claim softened only with a bare 'may': no degree or scope ('in many cases', 'to some extent', 'a significant minority'). Under the stricter 'hedged' item (2026-10-22) it is not yet.",
+  "expect": "pass",
+  "why": "One clear claim softened only with a bare 'may'. The CEFR names modality as the C1 way to signal how strong a claim is, and the 'hedged' item accepts a modal again (2026-10-22, C1-S5 reverted), so it must pass. A degree or scope word ('in many cases') would make it more exact but is not required.",
   "text": "Heavy social media use may weaken friendships."
 }

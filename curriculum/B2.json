@@ -99,6 +99,7 @@
           "id": "two-ideas",
           "name": "Two ideas that connect",
           "kind": "idea",
+          "move": "because",
           "text": "The sentence holds two ideas that really belong together: the second gives a reason, a result, a surprise, a time or a condition for the first. Two facts with no real link, or a second idea that only repeats the first in other words ('The city is big because it is large'), is not_yet. Questions for this item ask the learner how the second idea is connected to the first: why it happens, when it happens or what it depends on. Never ask for a number, a date or a real name."
         },
         {
@@ -155,6 +156,7 @@
           "id": "useful-detail",
           "name": "Add useful detail",
           "kind": "idea",
+          "move": "so_what",
           "text": "The added detail tells the reader something useful about the person, thing or place (what it does, what it is like, why it matters) and helps the sentence's point. A detail that is empty or only repeats the noun ('a place which is a place', 'an app which is nice', 'a person who is a person') is not_yet. Questions for this item ask what a reader would want to know about that person, thing or place: what they do, what it is like or why it matters. Never ask for a number, a date or a real name."
         },
         {
@@ -445,6 +447,7 @@
           "id": "relationship",
           "name": "A real link between the ideas",
           "kind": "idea",
+          "move": "other_side",
           "text": "The second sentence has a real relationship to the first: it adds a new point on the same topic, or it goes the other way (a contrast or a limit). Two sentences with no real link, or a second sentence that only repeats the first in other words, is not_yet. Questions for this item ask what new point the second sentence could add, or in what way the other side is different. Never ask for a number, a date or a real name."
         },
         {
@@ -632,6 +635,7 @@
           "id": "moves-on",
           "name": "Add something new",
           "kind": "idea",
+          "move": "chain",
           "text": "The sentence after a reference word adds something new (a result, a reason, a comment or an example) and does not just say the same idea again. Writing that points back and then adds nothing is not_yet. Questions for this item ask what happens because of the earlier idea, or why it matters, in the learner's own text. Never ask for a number, a date or a real name."
         }
       ],
@@ -683,6 +687,7 @@
           "id": "on-topic",
           "name": "Every sentence supports it",
           "kind": "idea",
+          "move": "because",
           "text": "Every other sentence supports or explains the main idea. A sentence about a different idea, or a story that does not support the idea, is not_yet. Questions for this item ask how the sentence connects to the main idea, and whether it should be cut."
         },
         {
@@ -803,6 +808,7 @@
           "id": "problem",
           "name": "Name the problem clearly",
           "kind": "idea",
+          "move": "point",
           "text": "The paragraph names a specific problem clearly: who is affected and in what way. A general statement that only names the topic ('Pollution is bad', 'Traffic is a problem') is not_yet. Questions for this item ask who suffers from it, and what they cannot do or must do because of it. Never ask for a number, a date or a real name."
         },
         {
@@ -816,6 +822,7 @@
           "id": "solution",
           "name": "A solution that fits",
           "kind": "idea",
+          "move": "chain",
           "text": "The paragraph suggests a solution that fits the cause, so it would act on what causes the problem. A solution that does not fit ('build more hospitals' for traffic) or that is only an empty wish ('people should be more careful') is not_yet. Questions for this item ask who should do what to change the cause. Never ask for a number, a date or a real name."
         },
         {
@@ -1082,6 +1089,7 @@
           "id": "context",
           "name": "Introduce the topic in your own words",
           "kind": "idea",
+          "move": "so_what",
           "text": "The introduction introduces the topic in the writer's own words and says why it matters or what the issue is. Copying the question, or opening with an empty sentence ('Nowadays technology is very important'), is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask why the topic matters to ordinary people today, or what is happening that makes people ask this question. Never ask for a number, a date or a real name."
         },
         {
@@ -1095,6 +1103,7 @@
           "id": "delivers",
           "name": "The essay does what you said",
           "kind": "idea",
+          "move": "point",
           "text": "The essay does what the introduction promised: when the introduction gives a view and names the main reasons or direction, the body paragraphs develop them in the same order, and the view does not change. A body that argues something different from the introduction, or that ignores a main point named there, is not_yet."
         }
       ],
@@ -1140,6 +1149,7 @@
           "id": "one-idea",
           "name": "One main idea per paragraph",
           "kind": "idea",
+          "move": "point",
           "text": "Each body paragraph is about ONE main idea, and the ideas are different from each other. A paragraph that mixes two ideas, or two paragraphs that make the same point, is not_yet. Questions for this item ask what the one thing is that the paragraph wants the reader to understand."
         },
         {
@@ -1219,6 +1229,7 @@
           "id": "no-new",
           "name": "No new argument at the end",
           "kind": "idea",
+          "move": "what_follows",
           "text": "No new argument, example or evidence appears for the first time in the conclusion. A new reason or a new example in the last paragraph is not_yet."
         },
         {

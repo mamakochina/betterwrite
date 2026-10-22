@@ -104,7 +104,7 @@ item's `text`, `model` (`topic`, `text`, `highlight`) and `task` (with `{topic}`
     { "id": "b2-joined-ideas", "stage": 1, "title": "Join two ideas in one sentence",
       "canDo": "I can join two connected ideas in one sentence with a word like because, although, when or unless.",
       "checklist": [
-        { "id": "two-ideas", "name": "Two ideas that connect", "kind": "idea" },
+        { "id": "two-ideas", "name": "Two ideas that connect", "kind": "idea", "move": "because" },
         { "id": "joiner", "name": "The right joining word", "kind": "language" },
         { "id": "complete", "name": "One complete sentence", "kind": "language" }],
       "topics": ["living in a big city", "cooking at home", "using public libraries", "taking a gap year", "shopping at local markets"],
@@ -112,7 +112,7 @@ item's `text`, `model` (`topic`, `text`, `highlight`) and `task` (with `{topic}`
     { "id": "b2-relative-clause", "stage": 1, "title": "Add detail with who, which or where",
       "canDo": "I can add useful detail about a person, thing or place with who, which, that, where or whose.",
       "checklist": [
-        { "id": "useful-detail", "name": "Add useful detail", "kind": "idea" },
+        { "id": "useful-detail", "name": "Add useful detail", "kind": "idea", "move": "so_what" },
         { "id": "right-word", "name": "The right word: who, which, where", "kind": "language" },
         { "id": "commas", "name": "Commas only for extra detail", "kind": "language" }],
       "topics": ["online banking", "a person you admire", "your favourite place in your town", "video calls", "second-hand clothes"],
@@ -152,7 +152,7 @@ item's `text`, `model` (`topic`, `text`, `highlight`) and `task` (with `{topic}`
     { "id": "b2-add-contrast", "stage": 2, "title": "Add a point or show a contrast",
       "canDo": "I can show how my sentences connect, with linking words like In addition, However and On the other hand.",
       "checklist": [
-        { "id": "relationship", "name": "A real link between the ideas", "kind": "idea" },
+        { "id": "relationship", "name": "A real link between the ideas", "kind": "idea", "move": "other_side" },
         { "id": "linker", "name": "More than 'and' or 'but'", "kind": "language" },
         { "id": "punctuation", "name": "Full stop before However", "kind": "language" }],
       "topics": ["living with your parents as an adult", "living near an airport", "electric scooters", "working in a team", "big supermarkets"],
@@ -178,14 +178,14 @@ item's `text`, `model` (`topic`, `text`, `highlight`) and `task` (with `{topic}`
       "checklist": [
         { "id": "refer", "name": "Point back, do not repeat", "kind": "language" },
         { "id": "clear-reference", "name": "Clear what it points to", "kind": "language" },
-        { "id": "moves-on", "name": "Add something new", "kind": "idea" }],
+        { "id": "moves-on", "name": "Add something new", "kind": "idea", "move": "chain" }],
       "topics": ["a new shopping centre", "bottled water", "a popular TV series", "a local festival", "online courses"],
       "patterns": ["pronoun_reference", "repetitive_sentence_openers"] },
     { "id": "b2-main-idea", "stage": 3, "title": "Start a paragraph with its main idea",
       "canDo": "I can open a paragraph with its main idea and make every other sentence support it.",
       "checklist": [
         { "id": "topic-sentence", "name": "Open with the main idea", "kind": "idea", "move": "point" },
-        { "id": "on-topic", "name": "Every sentence supports it", "kind": "idea" },
+        { "id": "on-topic", "name": "Every sentence supports it", "kind": "idea", "move": "because" },
         { "id": "support", "name": "Explain and support it", "kind": "idea", "move": "because" }],
       "topics": ["the benefits of walking", "why friends matter", "learning to drive", "family meals", "spending time in nature"],
       "patterns": ["repetitive_sentence_openers", "pronoun_reference", "comma_splice"] },
@@ -201,9 +201,9 @@ item's `text`, `model` (`topic`, `text`, `highlight`) and `task` (with `{topic}`
     { "id": "b2-problem-solution", "stage": 3, "title": "Explain a problem and suggest a solution",
       "canDo": "I can explain a problem and why it happens, suggest a solution, and say how it would help.",
       "checklist": [
-        { "id": "problem", "name": "Name the problem clearly", "kind": "idea" },
+        { "id": "problem", "name": "Name the problem clearly", "kind": "idea", "move": "point" },
         { "id": "cause", "name": "Say why it happens", "kind": "idea", "move": "because" },
-        { "id": "solution", "name": "A solution that fits", "kind": "idea" },
+        { "id": "solution", "name": "A solution that fits", "kind": "idea", "move": "chain" },
         { "id": "result", "name": "Say how it would help", "kind": "idea", "move": "chain" }],
       "topics": ["too much traffic near schools", "food waste at home", "young people who cannot find work", "plastic on beaches", "not enough doctors in small towns"],
       "patterns": ["conditional_form", "collocation_error", "missing_subject"] },
@@ -239,15 +239,15 @@ item's `text`, `model` (`topic`, `text`, `highlight`) and `task` (with `{topic}`
     { "id": "b2-essay-intro", "stage": 5, "title": "Start an essay and give your view",
       "canDo": "I can open an essay by introducing the topic in my own words and giving my view.",
       "checklist": [
-        { "id": "context", "name": "Introduce the topic in your own words", "kind": "idea" },
+        { "id": "context", "name": "Introduce the topic in your own words", "kind": "idea", "move": "so_what" },
         { "id": "view", "name": "Give your view", "kind": "idea", "move": "point" },
-        { "id": "delivers", "name": "The essay does what you said", "kind": "idea" }],
+        { "id": "delivers", "name": "The essay does what you said", "kind": "idea", "move": "point" }],
       "topics": ["Should students have to learn a foreign language at school?", "Is it better to live alone or with other people?", "Should all young people learn first aid?", "Do young people spend too much money on clothes?", "Should children help with housework?"],
       "patterns": ["overused_i_think", "missing_article", "word_order"] },
     { "id": "b2-essay-body", "stage": 5, "title": "Write clear body paragraphs",
       "canDo": "I can write body paragraphs that each have one main idea, explained and supported, and linked to each other.",
       "checklist": [
-        { "id": "one-idea", "name": "One main idea per paragraph", "kind": "idea" },
+        { "id": "one-idea", "name": "One main idea per paragraph", "kind": "idea", "move": "point" },
         { "id": "topic-sentences", "name": "Each paragraph opens with its idea", "kind": "idea", "move": "point" },
         { "id": "support", "name": "Each idea explained and supported", "kind": "idea", "move": "because" },
         { "id": "links", "name": "Link the paragraphs", "kind": "language" }],
@@ -258,7 +258,7 @@ item's `text`, `model` (`topic`, `text`, `highlight`) and `task` (with `{topic}`
       "checklist": [
         { "id": "sums-up", "name": "Sum up in new words", "kind": "idea", "move": "what_follows" },
         { "id": "answers", "name": "Give your final answer", "kind": "idea", "move": "point" },
-        { "id": "no-new", "name": "No new argument at the end", "kind": "idea" },
+        { "id": "no-new", "name": "No new argument at the end", "kind": "idea", "move": "what_follows" },
         { "id": "signal", "name": "Signal the end", "kind": "language" }],
       "topics": ["Should people use their cars less?", "Should shops close on Sundays?", "Are celebrities good role models for young people?", "Should people get a day off on their birthday?", "Is it important to keep traditional festivals?"],
       "patterns": ["word_form", "tense_error", "overused_i_think"] }

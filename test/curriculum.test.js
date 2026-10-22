@@ -508,7 +508,10 @@ test("22 Oct batch 2: the new items are in the C1 curriculum, as language items 
   assert.strictEqual(item("c1-cause-chain", "strength").name, "Say how strong the cause is");
   assert.deepStrictEqual(skill("c1-cause-chain").think.rows.map((r) => r.id), ["start", "then1", "then2", "then3"]);
   assert.deepStrictEqual(skill("c1-cause-chain").checklist.filter((i) => i.kind === "idea").map((i) => i.id), ["chain", "logical"]);
+  // C1-S5 was reverted (2026-10-22): a modal is a hedge at C1; degree and scope words are good examples, not required.
+  assert.match(item("c1-hedging", "hedged").text, /A modal alone is enough/);
   assert.match(item("c1-hedging", "hedged").text, /names a degree or scope/);
+  assert.doesNotMatch(item("c1-hedging", "hedged").text, /not only a bare/);
   assert.match(item("c1-concession", "linked").text, /C1 form/);
   // The new skills.
   assert.deepStrictEqual(skill("c1-punctuation").checklist.map((i) => [i.id, i.kind, i.move]), [["joins", "language", undefined], ["commas", "language", undefined], ["long", "language", undefined], ["point", "idea", "point"]]);
@@ -533,6 +536,7 @@ test("22 Oct batch 2: the skill cards teach what is now judged, and the models s
   assert.match(skill("c1-cause-chain").tip, /how sure you are/);
   assert.match(skill("c1-summary-nouns").tip, /doing so/);
   assert.match(skill("c1-hedging").tip, /how far the claim reaches/);
+  assert.match(skill("c1-hedging").tip, /already a careful claim/);
   assert.match(skill("c1-concession").tip, /Admittedly/);
   assert.match(skill("c1-cause-chain").model.text, /is likely to/);
   assert.match(skill("c1-summary-nouns").model.text, /This shift[\s\S]*which/);
@@ -683,5 +687,23 @@ test("B2: every value of the skeleton in B2-PLAN.md is still in curriculum/B2.js
       planned.checklist.map(({ id, name, kind, move }) => ({ id, name, kind, move })),
       `${planned.id}: checklist`
     );
+  }
+});
+
+// ---- Coaching check, applied 2026-10-22: C1-S4 and C1-S5 reverted, a thinking move on every idea item ----
+
+test("C1-S4 reverted: the paragraph skill has no round-off item and its tip does not ask for one", () => {
+  const skill = REAL.curriculum.skills.find((s) => s.id === "c1-controlling-idea");
+  assert.deepStrictEqual(skill.checklist.map((i) => i.id), ["topic-sentence", "unity", "development"]);
+  assert.doesNotMatch(skill.tip, /last sentence that says what all the details add up to/);
+});
+
+test("S11: every idea item of both levels has a thinking move, and every move is a known one", () => {
+  for (const { curriculum } of [REAL, loadCurriculum(ROOT, "B2")]) {
+    for (const skill of curriculum.skills) {
+      for (const item of skill.checklist.filter((i) => i.kind === "idea")) {
+        assert.ok(item.move, skill.id + "/" + item.id + " has no move");
+      }
+    }
   }
 });
