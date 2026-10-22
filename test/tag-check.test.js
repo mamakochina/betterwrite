@@ -4,7 +4,7 @@ const assert = require("node:assert");
 const { checkTags } = require("../tag-check");
 const { TAG_RULES, PATTERN_IDS } = require("../patterns");
 const { SYSTEM_PROMPT } = require("../prompt");
-const { buildTaskSystemPrompt } = require("../task-prompt");
+const { buildTaskSystemPrompt, buildRecordsSystemPrompt } = require("../task-prompt");
 const { loadCurriculum } = require("../curriculum");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -47,9 +47,12 @@ test("both the task check and Free write prompts carry the rule about other, spe
   const { curriculum } = loadCurriculum();
   const skill = curriculum.skills[0];
   const stage = curriculum.stages.find((s) => s.stage === skill.stage) || curriculum.stages[0];
-  for (const prompt of [SYSTEM_PROMPT, buildTaskSystemPrompt(curriculum, skill, stage)]) {
+  // Free write and the records call tag every mistake, so they carry the full rule. The fast check
+  // only tags its 2 other issues with short labels and a one-line rule (to keep it cheap).
+  for (const prompt of [SYSTEM_PROMPT, buildRecordsSystemPrompt()]) {
     assert.ok(prompt.includes(TAG_RULES));
   }
+  assert.ok(buildTaskSystemPrompt(curriculum, skill, stage).includes("the most specific one that fits"));
   assert.ok(TAG_RULES.includes("use the most specific one"));
   assert.ok(TAG_RULES.includes("spelling"));
   assert.ok(!/tag it "other"/.test(TAG_RULES), "spelling slips must not go to other");

@@ -21,6 +21,8 @@ test("20 tags plus other, no doubles, the old ones kept", () => {
 
 test("every tag has a description; every one except other, spelling and the two style tags has a correct use", () => {
   for (const pattern of PATTERNS) assert.ok(pattern.description.length > 10, pattern.id);
+  // The short label for the fast check: a few words, shorter than the description.
+  for (const pattern of PATTERNS) assert.ok(typeof pattern.short === "string" && pattern.short.length > 5 && pattern.short.length <= 70, pattern.id);
   const noCorrectUse = PATTERN_IDS.filter((id) => !CORRECT_USE_IDS.includes(id)).sort();
   assert.deepStrictEqual(noCorrectUse, ["other", "overused_i_think", "repetitive_sentence_openers", "spelling"]);
 });
@@ -37,8 +39,11 @@ test("the task check prompt and schema know every tag", () => {
   const stage = curriculum.stages.find((s) => s.stage === skill.stage) || curriculum.stages[0];
   const prompt = buildTaskSystemPrompt(curriculum, skill, stage);
   for (const id of PATTERN_IDS) assert.ok(prompt.includes("- " + id + ": "), id);
-  assert.ok(prompt.includes("use the most specific one"));
-  // The fast check tags its other issues; the records call tags every mistake.
+  // The fast check only tags its 2 other issues: short labels, not the full descriptions.
+  assert.ok(prompt.includes("the most specific one that fits"));
+  for (const p of PATTERNS) assert.ok(prompt.includes("- " + p.id + ": " + p.short), p.id);
+  assert.ok(!prompt.includes(PATTERNS[1].description), "no full descriptions in the fast check");
+  // The records call tags every mistake, with the full descriptions and rules.
   assert.deepStrictEqual(buildTaskSchema(skill).properties.other_issues.items.properties.pattern.enum, PATTERN_IDS);
   const records = buildRecordsSystemPrompt();
   for (const id of PATTERN_IDS) assert.ok(records.includes("- " + id + ": "), id);

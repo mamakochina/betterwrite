@@ -23,6 +23,9 @@ const MAX_CORRECT_WORDS = 8; // the right words for an other issue: just the quo
 const PHRASE_USES = ["correct", "wrong", "not_used"]; // how a found word bank phrase was used
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
+// The fast check only tags its at most 2 other issues, so it gets the short labels (the records
+// call, which tags every mistake for the ledger, keeps the full descriptions and rules).
+const shortPatternList = PATTERNS.map((p) => "- " + p.id + ": " + p.short).join("\n");
 const correctUseList = PATTERNS.filter((p) => p.correctUse).map((p) => "- " + p.id + ": " + p.correctUse).join("\n");
 
 // ---- 1. The fast check (the page waits for this one, so its answer is kept short) ----
@@ -82,8 +85,8 @@ ${questionRule({ thing: "item", goal: 'if the learner writes their answers into 
   Leave the list empty when there is nothing important. Do NOT report a missing capital letter at the start, spacing, or a missing full stop at the end: code checks those.
 - summary: ONE short sentence of at most 15 words. If every verdict is "met", say what exactly makes this writing meet ${goal} for this skill, quoting the key words. Otherwise, name the single most important change for this skill and the words it is about. Do not copy a reason.
 
-Mistake tags for other_issues (use only these ids). ${TAG_RULES}
-${patternList}
+Mistake tags for other_issues (use only these ids; the most specific one that fits, "other" only when none does):
+${shortPatternList}
 
 # Hard rules
 1. Quotes must be copied from the writing exactly, character for character. Never change, shorten or fix them. "evidence" and "quote" are the smallest span that shows the point.
