@@ -1,0 +1,516 @@
+{
+  "level": "B2",
+  "about": "Core B2 word bank, written by Claude. Grouped by the job each phrase does in writing. 'skills' links each group to curriculum/B2.json. Edit freely.",
+  "groups": [
+    {
+      "id": "b2-opinion",
+      "name": "Giving your opinion",
+      "skills": [
+        "b2-opinion-reason",
+        "b2-argue-opinion",
+        "b2-essay-intro"
+      ]
+    },
+    {
+      "id": "b2-adding",
+      "name": "Adding a point",
+      "skills": [
+        "b2-add-contrast",
+        "b2-argue-opinion",
+        "b2-essay-body"
+      ]
+    },
+    {
+      "id": "b2-contrast",
+      "name": "Contrast and the other side",
+      "skills": [
+        "b2-joined-ideas",
+        "b2-add-contrast",
+        "b2-other-view",
+        "b2-pros-cons"
+      ]
+    },
+    {
+      "id": "b2-cause",
+      "name": "Causes and results",
+      "skills": [
+        "b2-joined-ideas",
+        "b2-cause-result",
+        "b2-if-result",
+        "b2-problem-solution"
+      ]
+    },
+    {
+      "id": "b2-examples",
+      "name": "Giving examples",
+      "skills": [
+        "b2-example",
+        "b2-argue-opinion",
+        "b2-essay-body"
+      ]
+    },
+    {
+      "id": "b2-order",
+      "name": "Putting points in order",
+      "skills": [
+        "b2-main-idea",
+        "b2-argue-opinion",
+        "b2-essay-body"
+      ]
+    },
+    {
+      "id": "b2-refer",
+      "name": "Pointing back",
+      "skills": [
+        "b2-refer-back",
+        "b2-essay-body"
+      ]
+    },
+    {
+      "id": "b2-partners",
+      "name": "Word partners",
+      "skills": [
+        "b2-word-partners",
+        "b2-formal-style"
+      ]
+    },
+    {
+      "id": "b2-problems",
+      "name": "Problems and solutions",
+      "skills": [
+        "b2-problem-solution"
+      ]
+    },
+    {
+      "id": "b2-ending",
+      "name": "Summing up",
+      "skills": [
+        "b2-essay-conclusion",
+        "b2-pros-cons",
+        "b2-argue-opinion"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "b2-v-in-my-view",
+      "phrase": "in my view",
+      "meaning": "what I think; my opinion is",
+      "example": "In my view, children should learn to swim before they are ten.",
+      "group": "b2-opinion"
+    },
+    {
+      "id": "b2-v-from-my-point-of-view",
+      "phrase": "from my point of view",
+      "meaning": "when I look at it, I think",
+      "example": "From my point of view, cheap flights do more harm than good.",
+      "group": "b2-opinion"
+    },
+    {
+      "id": "b2-v-i-am-convinced-that",
+      "phrase": "I am convinced that",
+      "meaning": "I am sure that, after thinking about it",
+      "example": "I am convinced that a shorter working week would make people happier.",
+      "group": "b2-opinion"
+    },
+    {
+      "id": "b2-v-it-seems-to-me-that",
+      "phrase": "it seems to me that",
+      "meaning": "my opinion is, but I say it in a careful way",
+      "example": "It seems to me that most people now read the news on their phones.",
+      "group": "b2-opinion"
+    },
+    {
+      "id": "b2-v-as-far-as-i-am-concerned",
+      "phrase": "as far as I am concerned",
+      "meaning": "for me; speaking about what I think",
+      "example": "As far as I am concerned, a person's health is more important than money.",
+      "group": "b2-opinion"
+    },
+    {
+      "id": "b2-v-i-would-argue-that",
+      "phrase": "I would argue that",
+      "meaning": "I would say this, and I can give reasons",
+      "example": "I would argue that free museums are good value for a country.",
+      "group": "b2-opinion"
+    },
+    {
+      "id": "b2-v-in-addition",
+      "phrase": "in addition",
+      "meaning": "also; used to add another point",
+      "example": "The course is cheap. In addition, the teachers are very experienced.",
+      "group": "b2-adding"
+    },
+    {
+      "id": "b2-v-moreover",
+      "phrase": "moreover",
+      "meaning": "and more than that; used to add a stronger point",
+      "example": "The new line is faster. Moreover, it is much cheaper.",
+      "group": "b2-adding"
+    },
+    {
+      "id": "b2-v-furthermore",
+      "phrase": "furthermore",
+      "meaning": "also; a formal way to add a point",
+      "example": "The tickets are expensive. Furthermore, the queues are very long.",
+      "group": "b2-adding"
+    },
+    {
+      "id": "b2-v-what-is-more",
+      "phrase": "what is more",
+      "meaning": "and, even more important",
+      "example": "The hotel is cheap. What is more, it is only five minutes from the beach.",
+      "group": "b2-adding"
+    },
+    {
+      "id": "b2-v-not-only-but-also",
+      "phrase": "not only ... but also",
+      "meaning": "both ... and ...; the second part is often a surprise",
+      "example": "Walking is not only cheap but also good for your health.",
+      "group": "b2-adding"
+    },
+    {
+      "id": "b2-v-as-well-as",
+      "phrase": "as well as",
+      "meaning": "and also; in addition to",
+      "example": "A good teacher listens as well as talks.",
+      "group": "b2-adding"
+    },
+    {
+      "id": "b2-v-however",
+      "phrase": "however",
+      "meaning": "but; used to start a different idea in a new sentence",
+      "example": "Cars are fast. However, they are expensive to run.",
+      "group": "b2-contrast"
+    },
+    {
+      "id": "b2-v-on-the-other-hand",
+      "phrase": "on the other hand",
+      "meaning": "looking at the other side",
+      "example": "Living in a city is exciting. On the other hand, it can be very noisy.",
+      "group": "b2-contrast"
+    },
+    {
+      "id": "b2-v-in-contrast",
+      "phrase": "in contrast",
+      "meaning": "very different from what was just said",
+      "example": "In the north the summers are cool. In contrast, the south is hot and dry.",
+      "group": "b2-contrast"
+    },
+    {
+      "id": "b2-v-although",
+      "phrase": "although",
+      "meaning": "even if; shows a surprise",
+      "example": "Although the bus is slow, it is cheap.",
+      "group": "b2-contrast"
+    },
+    {
+      "id": "b2-v-whereas",
+      "phrase": "whereas",
+      "meaning": "but; used to compare two different things",
+      "example": "Some people love big cities, whereas others prefer quiet villages.",
+      "group": "b2-contrast"
+    },
+    {
+      "id": "b2-v-despite",
+      "phrase": "despite",
+      "meaning": "even with; not stopped by",
+      "example": "Despite the rain, thousands of people came to the festival.",
+      "group": "b2-contrast"
+    },
+    {
+      "id": "b2-v-because-of",
+      "phrase": "because of",
+      "meaning": "as a result of (used before a noun)",
+      "example": "Many flights were cancelled because of the storm.",
+      "group": "b2-cause"
+    },
+    {
+      "id": "b2-v-due-to",
+      "phrase": "due to",
+      "meaning": "caused by",
+      "example": "The delay was due to a problem with the signals.",
+      "group": "b2-cause"
+    },
+    {
+      "id": "b2-v-as-a-result",
+      "phrase": "as a result",
+      "meaning": "because of this",
+      "example": "The road was closed. As a result, traffic moved slowly all morning.",
+      "group": "b2-cause"
+    },
+    {
+      "id": "b2-v-this-means-that",
+      "phrase": "this means that",
+      "meaning": "this has the result that",
+      "example": "Prices are rising. This means that families have less money to spend.",
+      "group": "b2-cause"
+    },
+    {
+      "id": "b2-v-lead-to",
+      "phrase": "lead to",
+      "meaning": "cause something to happen later",
+      "example": "Too little sleep can lead to health problems.",
+      "group": "b2-cause"
+    },
+    {
+      "id": "b2-v-result-in",
+      "phrase": "result in",
+      "meaning": "have as an end result",
+      "example": "Heavy rain can result in floods.",
+      "group": "b2-cause"
+    },
+    {
+      "id": "b2-v-for-example",
+      "phrase": "for example",
+      "meaning": "used to give one case that shows a point",
+      "example": "Many jobs need good English. For example, hotel staff talk to tourists every day.",
+      "group": "b2-examples"
+    },
+    {
+      "id": "b2-v-for-instance",
+      "phrase": "for instance",
+      "meaning": "for example",
+      "example": "Some habits are easy to start. For instance, drinking a glass of water each morning.",
+      "group": "b2-examples"
+    },
+    {
+      "id": "b2-v-such-as",
+      "phrase": "such as",
+      "meaning": "for example (used inside a sentence)",
+      "example": "Many cities have problems, such as noise and heavy traffic.",
+      "group": "b2-examples"
+    },
+    {
+      "id": "b2-v-a-good-example-is",
+      "phrase": "a good example is",
+      "meaning": "one clear case is",
+      "example": "A good example is the new library, which is full of students every evening.",
+      "group": "b2-examples"
+    },
+    {
+      "id": "b2-v-take-for-example",
+      "phrase": "take ... for example",
+      "meaning": "look at ... as an example",
+      "example": "Take Amsterdam, for example: cycling is a normal way to travel there.",
+      "group": "b2-examples"
+    },
+    {
+      "id": "b2-v-this-shows-that",
+      "phrase": "this shows that",
+      "meaning": "this makes it clear that",
+      "example": "The shop was full on the first day. This shows that people wanted a cheaper supermarket.",
+      "group": "b2-examples"
+    },
+    {
+      "id": "b2-v-first-of-all",
+      "phrase": "first of all",
+      "meaning": "as the first point",
+      "example": "First of all, a tax on sugary drinks would improve children's health.",
+      "group": "b2-order"
+    },
+    {
+      "id": "b2-v-to-begin-with",
+      "phrase": "to begin with",
+      "meaning": "as the first thing; at the start",
+      "example": "To begin with, public transport is cheaper than owning a car.",
+      "group": "b2-order"
+    },
+    {
+      "id": "b2-v-secondly",
+      "phrase": "secondly",
+      "meaning": "as the second point",
+      "example": "Secondly, the museum is free, so everyone can visit.",
+      "group": "b2-order"
+    },
+    {
+      "id": "b2-v-above-all",
+      "phrase": "above all",
+      "meaning": "most importantly",
+      "example": "Above all, a teacher must be patient with every student.",
+      "group": "b2-order"
+    },
+    {
+      "id": "b2-v-finally",
+      "phrase": "finally",
+      "meaning": "as the last point",
+      "example": "Finally, the town needs more bus services at night.",
+      "group": "b2-order"
+    },
+    {
+      "id": "b2-v-last-but-not-least",
+      "phrase": "last but not least",
+      "meaning": "the last point, which is also important",
+      "example": "Last but not least, cycling is good for the environment.",
+      "group": "b2-order"
+    },
+    {
+      "id": "b2-v-this-is-why",
+      "phrase": "this is why",
+      "meaning": "for this reason",
+      "example": "The shops close early. This is why the town is quiet in the evening.",
+      "group": "b2-refer"
+    },
+    {
+      "id": "b2-v-such-a",
+      "phrase": "such a",
+      "meaning": "of this kind",
+      "example": "Such a plan would be expensive, but it could save many lives.",
+      "group": "b2-refer"
+    },
+    {
+      "id": "b2-v-in-this-way",
+      "phrase": "in this way",
+      "meaning": "by doing this",
+      "example": "Pupils help each other. In this way, everyone learns faster.",
+      "group": "b2-refer"
+    },
+    {
+      "id": "b2-v-this-kind-of",
+      "phrase": "this kind of",
+      "meaning": "this type of",
+      "example": "This kind of work is tiring, but many people enjoy it.",
+      "group": "b2-refer"
+    },
+    {
+      "id": "b2-v-in-other-words",
+      "phrase": "in other words",
+      "meaning": "I mean; said in a simpler way",
+      "example": "The course is not free. In other words, students have to pay.",
+      "group": "b2-refer"
+    },
+    {
+      "id": "b2-v-this-trend",
+      "phrase": "this trend",
+      "meaning": "this way that things are changing",
+      "example": "More people now shop online. This trend is likely to continue.",
+      "group": "b2-refer"
+    },
+    {
+      "id": "b2-v-make-a-decision",
+      "phrase": "make a decision",
+      "meaning": "choose after thinking",
+      "example": "It is difficult to make a decision when you do not have enough information.",
+      "group": "b2-partners"
+    },
+    {
+      "id": "b2-v-have-an-effect-on",
+      "phrase": "have an effect on",
+      "meaning": "cause a change in",
+      "example": "Too much screen time can have an effect on sleep.",
+      "group": "b2-partners"
+    },
+    {
+      "id": "b2-v-take-a-risk",
+      "phrase": "take a risk",
+      "meaning": "do something that might go wrong",
+      "example": "Starting a new business means that you have to take a risk.",
+      "group": "b2-partners"
+    },
+    {
+      "id": "b2-v-play-a-part-in",
+      "phrase": "play a part in",
+      "meaning": "help to cause or do something",
+      "example": "Teachers play a part in children's future success.",
+      "group": "b2-partners"
+    },
+    {
+      "id": "b2-v-pay-attention-to",
+      "phrase": "pay attention to",
+      "meaning": "watch or listen carefully to",
+      "example": "Drivers must pay attention to the road signs.",
+      "group": "b2-partners"
+    },
+    {
+      "id": "b2-v-a-growing-problem",
+      "phrase": "a growing problem",
+      "meaning": "a problem that is getting bigger",
+      "example": "Plastic waste is a growing problem in many countries.",
+      "group": "b2-partners"
+    },
+    {
+      "id": "b2-v-the-main-problem-is-that",
+      "phrase": "the main problem is that",
+      "meaning": "the biggest difficulty is that",
+      "example": "The main problem is that there are not enough doctors in small towns.",
+      "group": "b2-problems"
+    },
+    {
+      "id": "b2-v-one-solution-is-to",
+      "phrase": "one solution is to",
+      "meaning": "one way to fix it is to",
+      "example": "One solution is to build more cycle paths.",
+      "group": "b2-problems"
+    },
+    {
+      "id": "b2-v-deal-with",
+      "phrase": "deal with",
+      "meaning": "do something about a problem; manage it",
+      "example": "The council must deal with the noise near the station.",
+      "group": "b2-problems"
+    },
+    {
+      "id": "b2-v-a-possible-solution",
+      "phrase": "a possible solution",
+      "meaning": "an idea that might fix the problem",
+      "example": "A possible solution is to start lessons later in the morning.",
+      "group": "b2-problems"
+    },
+    {
+      "id": "b2-v-tackle",
+      "phrase": "tackle",
+      "meaning": "start to deal with a difficult problem",
+      "example": "Cities need to tackle air pollution quickly.",
+      "group": "b2-problems"
+    },
+    {
+      "id": "b2-v-reduce-the-risk-of",
+      "phrase": "reduce the risk of",
+      "meaning": "make something bad less likely",
+      "example": "Wearing a helmet can reduce the risk of head injuries.",
+      "group": "b2-problems"
+    },
+    {
+      "id": "b2-v-in-conclusion",
+      "phrase": "in conclusion",
+      "meaning": "to finish; at the end of an essay",
+      "example": "In conclusion, a short fee is a fair way to protect old buildings.",
+      "group": "b2-ending"
+    },
+    {
+      "id": "b2-v-to-sum-up",
+      "phrase": "to sum up",
+      "meaning": "to say the main points again in a few words",
+      "example": "To sum up, walking is cheap, healthy and good for the planet.",
+      "group": "b2-ending"
+    },
+    {
+      "id": "b2-v-overall",
+      "phrase": "overall",
+      "meaning": "thinking about everything",
+      "example": "Overall, the advantages of working from home are greater than the disadvantages.",
+      "group": "b2-ending"
+    },
+    {
+      "id": "b2-v-all-in-all",
+      "phrase": "all in all",
+      "meaning": "when you think about all the points",
+      "example": "All in all, the new timetable is better for most students.",
+      "group": "b2-ending"
+    },
+    {
+      "id": "b2-v-for-these-reasons",
+      "phrase": "for these reasons",
+      "meaning": "because of the points I have just made",
+      "example": "For these reasons, the town should keep its library open.",
+      "group": "b2-ending"
+    },
+    {
+      "id": "b2-v-taking-everything-into-account",
+      "phrase": "taking everything into account",
+      "meaning": "after thinking about all the points",
+      "example": "Taking everything into account, a small fee seems fair.",
+      "group": "b2-ending"
+    }
+  ]
+}

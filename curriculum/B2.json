@@ -1,0 +1,1248 @@
+{
+  "level": "B2",
+  "about": "The B2 skill ladder, for a learner going from B1 to B2. File order is teaching order. Written by Claude; edit freely. The app only reads this file.",
+  "accuracy": "Good control of grammar: a reader never has to guess what is meant. One or two small slips (an article, a preposition, a spelling) are fine if they are not repeated. An error that makes the meaning unclear, or the same basic error twice (for example subject-verb agreement, a wrong verb tense or a missing verb), means not yet.",
+  "placement": {
+    "task": "Write one paragraph (110-170 words) that answers this question: {topic} Give your view and support it.",
+    "words": [
+      110,
+      170
+    ],
+    "topics": [
+      "Should everyone learn to swim at school?",
+      "How has the internet changed the way people spend their free time?",
+      "Is it better to have a job you love or a job that pays well?"
+    ]
+  },
+  "levelCheck": {
+    "task": "Write a short essay (160-230 words) that answers this question: {topic} Use an introduction, body paragraphs and a conclusion.",
+    "words": [
+      160,
+      230
+    ],
+    "questions": [
+      "Should mobile phones be allowed in classrooms?",
+      "Is it better to have one long holiday or several short ones?",
+      "Should people be paid more for working at night?",
+      "Do people spend too much time shopping?",
+      "Should children get pocket money?",
+      "Is it better to grow up in a big family or a small one?",
+      "Should restaurants show how many calories their meals have?",
+      "Should children choose the subjects they study at school?"
+    ]
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "name": "Sentence",
+      "words": [
+        8,
+        40
+      ],
+      "shape": "one sentence"
+    },
+    {
+      "stage": 2,
+      "name": "Linked sentences",
+      "words": [
+        20,
+        70
+      ],
+      "shape": "2-3 sentences"
+    },
+    {
+      "stage": 3,
+      "name": "Short paragraph",
+      "words": [
+        60,
+        110
+      ],
+      "shape": "one short paragraph"
+    },
+    {
+      "stage": 4,
+      "name": "Full paragraph",
+      "words": [
+        110,
+        170
+      ],
+      "shape": "one full paragraph"
+    },
+    {
+      "stage": 5,
+      "name": "Short essay",
+      "words": [
+        160,
+        230
+      ],
+      "shape": "a short essay (4 paragraphs)"
+    }
+  ],
+  "skills": [
+    {
+      "id": "b2-joined-ideas",
+      "stage": 1,
+      "title": "Join two ideas in one sentence",
+      "canDo": "I can join two connected ideas in one sentence with a word like because, although, when or unless.",
+      "tip": "Two short ideas often work better as one sentence, when they belong together. Choose a joining word that fits how the ideas are connected: because (a reason), although (a surprise), when (a time), unless (only if not), so that (a purpose), while (at the same time, or a contrast). Example: 'I cook at home because it is cheaper than eating out.' If the joining word comes first, put a comma after the first part: 'Although it is cheap, it takes time.' Both parts must be complete: 'Because it is cheap.' on its own is only half a sentence.",
+      "whenToUse": "When you have two ideas that belong together: a reason, a surprise, a time or a condition. It works on any topic and sounds smoother than two short sentences.",
+      "usefulLanguage": [
+        "Although ..., ...",
+        "..., because ...",
+        "..., unless ...",
+        "..., so that ...",
+        "As soon as ..., ...",
+        "While ..., ..."
+      ],
+      "checklist": [
+        {
+          "id": "two-ideas",
+          "name": "Two ideas that connect",
+          "kind": "idea",
+          "text": "The sentence holds two ideas that really belong together: the second gives a reason, a result, a surprise, a time or a condition for the first. Two facts with no real link, or a second idea that only repeats the first in other words ('The city is big because it is large'), is not_yet. Questions for this item ask the learner how the second idea is connected to the first: why it happens, when it happens or what it depends on. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "joiner",
+          "name": "The right joining word",
+          "kind": "language",
+          "text": "The two ideas are joined by a joining word that starts one part of the sentence (because, although, even though, while, when, as soon as, unless, so that, since, if) and that fits the real relation between them: reason, contrast, time, condition or purpose. 'and', 'but' or 'so' alone is not_yet. A joining word that does not fit the meaning ('I stayed at home although it was raining') is not_yet."
+        },
+        {
+          "id": "complete",
+          "name": "One complete sentence",
+          "kind": "language",
+          "text": "The result is ONE complete sentence: both parts have a subject and a verb, a comma follows a first part that starts with the joining word ('Although it is cheap, ...'), there is no comma splice (two sentences joined only by a comma) and no half sentence ('Because it is cheap.'). The verb forms are correct."
+        }
+      ],
+      "model": {
+        "topic": "Skipping breakfast",
+        "text": "Although many people skip breakfast when they are in a hurry, they often feel tired later because they have eaten nothing since the evening.",
+        "highlight": [
+          "Although",
+          "because"
+        ]
+      },
+      "task": "Write ONE sentence about {topic}. Join two connected ideas with a word like because, although, when or unless.",
+      "topics": [
+        "living in a big city",
+        "cooking at home",
+        "using public libraries",
+        "taking a gap year",
+        "shopping at local markets"
+      ],
+      "patterns": [
+        "comma_splice",
+        "missing_subject",
+        "word_order"
+      ]
+    },
+    {
+      "id": "b2-relative-clause",
+      "stage": 1,
+      "title": "Add detail with who, which or where",
+      "canDo": "I can add useful detail about a person, thing or place with who, which, that, where or whose.",
+      "tip": "Use who for people, which or that for things, where for places and whose for 'belonging to'. 'My sister, who lives in Leeds, works for a bank.' 'The app that I use every day is free.' Do not add an extra word: not 'the app which I use it'. If the detail is extra information, put commas around it: 'Leeds, where I studied, is a friendly city.' If the detail tells the reader which one you mean, use no commas: 'The shops that stay open late are busy.' Never use 'that' after a comma.",
+      "whenToUse": "When you name a person, a thing or a place and want to add a useful fact about it without starting a new sentence. It makes your sentences richer on any topic.",
+      "usefulLanguage": [
+        "a person who ...",
+        "a thing that ...",
+        "a place where ...",
+        "..., which means that ...",
+        "a person whose ..."
+      ],
+      "checklist": [
+        {
+          "id": "useful-detail",
+          "name": "Add useful detail",
+          "kind": "idea",
+          "text": "The added detail tells the reader something useful about the person, thing or place (what it does, what it is like, why it matters) and helps the sentence's point. A detail that is empty or only repeats the noun ('a place which is a place', 'an app which is nice', 'a person who is a person') is not_yet. Questions for this item ask what a reader would want to know about that person, thing or place: what they do, what it is like or why it matters. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "right-word",
+          "name": "The right word: who, which, where",
+          "kind": "language",
+          "text": "The joining word fits what it refers to: who for people, which or that for things, where for places, whose for belonging. No extra pronoun is left in the clause ('the app which I use it' is not_yet). 'Who' for a thing, 'which' for a person, or 'where' for something that is not a place, is not_yet. The verb agrees with the noun the clause follows."
+        },
+        {
+          "id": "commas",
+          "name": "Commas only for extra detail",
+          "kind": "language",
+          "text": "Extra information (a detail the sentence could do without) has commas around it, and 'that' is never used after a comma. Needed information (it tells the reader which one is meant) has no commas. A missing comma around extra information, or a comma around needed information, is not_yet."
+        }
+      ],
+      "model": {
+        "topic": "A neighbourhood bakery",
+        "text": "The bakery near my flat, which opens at six, is popular with workers who start early.",
+        "highlight": [
+          "which opens at six",
+          "workers who start early"
+        ]
+      },
+      "task": "Write ONE sentence about {topic}. Add useful detail about a person, thing or place with who, which, that, where or whose.",
+      "topics": [
+        "online banking",
+        "a person you admire",
+        "your favourite place in your town",
+        "video calls",
+        "second-hand clothes"
+      ],
+      "patterns": [
+        "relative_clause_error",
+        "missing_article",
+        "word_order"
+      ]
+    },
+    {
+      "id": "b2-opinion-reason",
+      "stage": 1,
+      "title": "Give your opinion and a reason",
+      "canDo": "I can give a clear opinion and the reason for it in one sentence, without starting with 'I think'.",
+      "tip": "Say what you think directly: 'Phones should not be used at the dinner table.' You do not need 'I think' every time. Other ways to start: In my view, ..., I am convinced that ..., It seems to me that ..., I would argue that ... Then give a reason that explains WHY, not the same opinion again. 'Phones are bad because they are not good' says nothing new. 'Phones should not be used at the dinner table because meals are the best time to talk' is a real reason. Join the two parts with because, as or since.",
+      "whenToUse": "Every time you are asked what you think. Use it for the first sentence of an answer, or whenever you say what you believe.",
+      "usefulLanguage": [
+        "In my view, ...",
+        "From my point of view, ...",
+        "I am convinced that ...",
+        "It seems to me that ...",
+        "I would argue that ...",
+        "..., since ..."
+      ],
+      "checklist": [
+        {
+          "id": "opinion",
+          "name": "A clear opinion",
+          "kind": "idea",
+          "move": "point",
+          "text": "The sentence states a clear opinion that someone could disagree with (should, is better, is worse, is a mistake). A fact ('Many people own cars') or only a topic ('Cars are a big subject') is not_yet. Questions for this item ask what the learner really thinks about the topic, and whether another person might disagree."
+        },
+        {
+          "id": "reason",
+          "name": "A real reason",
+          "kind": "idea",
+          "move": "because",
+          "text": "The sentence gives a reason that explains WHY the opinion is true, with new information. A reason that only says the opinion again ('It is good because it is useful', 'It is bad because it is not good') or an empty reason ('because it is important') is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what happens, or what people feel or lose, that makes the opinion true. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "opener",
+          "name": "More than 'I think'",
+          "kind": "language",
+          "text": "The opinion does not start with 'I think'. It is stated directly or starts with a varied opener (In my view, From my point of view, I am convinced that, It seems to me that, I would argue that). 'I think' as the opener is not_yet; a plain 'I believe' or 'In my opinion' is acceptable."
+        }
+      ],
+      "model": {
+        "topic": "Cycling safety",
+        "text": "In my view, cyclists should always wear helmets, because even a slow fall can cause a serious head injury.",
+        "highlight": [
+          "In my view",
+          "because"
+        ]
+      },
+      "task": "Write ONE sentence about {topic}. Give your opinion and the reason for it, and do not start with 'I think'.",
+      "topics": [
+        "homework for young children",
+        "eating less meat",
+        "working at weekends",
+        "watching the news on TV",
+        "owning a car"
+      ],
+      "patterns": [
+        "overused_i_think",
+        "subject_verb_agreement",
+        "gerund_infinitive"
+      ]
+    },
+    {
+      "id": "b2-if-result",
+      "stage": 1,
+      "title": "Say what would happen if ...",
+      "canDo": "I can show the result of an idea with if, using the right verb forms.",
+      "tip": "Use if to show what follows from an idea. For something that may really happen: if + the present, then will: 'If the city makes buses free, more people will leave their cars at home.' For something imaginary or unlikely: if + the past, then would: 'If buses were free, the city would need more drivers.' Never put will or would right after if. Then say EXACTLY what changes: not 'it would be better' or 'it would be a problem', but who does what differently, or what becomes cheaper, faster or harder.",
+      "whenToUse": "When you explain what an idea or a change would lead to. It works for opinions, plans and rules: 'If we ..., ...'.",
+      "usefulLanguage": [
+        "If ..., ... will ...",
+        "If ..., ... would ...",
+        "If ... were ..., ... would ...",
+        "Unless ..., ...",
+        "..., as long as ...",
+        "..., provided that ..."
+      ],
+      "checklist": [
+        {
+          "id": "follows",
+          "name": "The result follows from the if-part",
+          "kind": "idea",
+          "move": "chain",
+          "text": "The result in the main part really follows from the if-part: if the if-part happened, the result would likely happen too, and it would not happen anyway without it. A result that has nothing to do with the if-part, or that would happen anyway, is not_yet. The link must be something that really happens in life; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what people would do differently, or what would change first, because of the if-part. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "exact-result",
+          "name": "Say exactly what changes",
+          "kind": "idea",
+          "move": "chain",
+          "text": "The result says exactly what changes: who does what differently, or what becomes cheaper, faster, safer or harder. 'It would be better', 'it would be a problem' and 'it would be good for everyone' are not exact results and are not_yet. Questions for this item ask who would do what differently, or what would become cheaper, faster or harder. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "verb-forms",
+          "name": "The right verb forms",
+          "kind": "language",
+          "text": "The verb forms match the kind of condition: if + present simple with will, can, may or might (possible future), or if + past simple with would or could (imaginary or unlikely). No will or would in the if-part ('If it will rain' is not_yet). 'would' with 'if + present', or 'will' with 'if + past', is a mismatch and not_yet. A comma follows an if-part that comes first."
+        }
+      ],
+      "model": {
+        "topic": "Smaller classes",
+        "text": "If classes were smaller, teachers would have time to help pupils who are struggling, so fewer children would fall behind.",
+        "highlight": [
+          "If classes were smaller",
+          "would have time to help"
+        ]
+      },
+      "task": "Write ONE sentence about {topic}. Use if to say what would happen, and say exactly what changes.",
+      "topics": [
+        "free public transport",
+        "a ban on plastic bags",
+        "a longer school day",
+        "cheaper train tickets",
+        "a week without your phone"
+      ],
+      "patterns": [
+        "conditional_form",
+        "tense_error"
+      ]
+    },
+    {
+      "id": "b2-passive",
+      "stage": 1,
+      "title": "Say what happens, not who does it (the passive)",
+      "canDo": "I can use forms like 'is made' or 'was built' (the passive) when the person who does the action is not important.",
+      "tip": "Use the passive when the person who does the action is not important, not known or obvious. Form: a form of 'be' + the third form of the verb (made, built, written). 'Glass is collected every week.' 'The museum was built hundreds of years ago.' 'More plastic will be recycled next year.' Match 'be' to the time and to the subject: 'is made', 'was made', 'has been made', 'are made'. Add 'by + the person' only if it tells the reader something new: 'The bridge was designed by a local student.' Do not use the passive everywhere: 'My friend made this cake' is better than 'This cake was made by my friend.'",
+      "whenToUse": "When you describe a process, a rule, a history or a result, and what is done matters more than who does it: 'Waste is sorted at the factory.' 'The rules were changed last year.'",
+      "usefulLanguage": [
+        "is / are made from ...",
+        "was / were built",
+        "has / have been changed",
+        "is / are used to ...",
+        "will be repaired",
+        "is said to ..."
+      ],
+      "checklist": [
+        {
+          "id": "passive",
+          "name": "A correct passive",
+          "kind": "language",
+          "text": "At least one correct passive: a form of 'be' in a suitable tense plus a past participle ('is recycled', 'was built', 'has been closed', 'will be repaired'). The form of 'be' agrees with the subject and fits the time. A wrong form ('is recycle', 'was build', 'it was happened') is not_yet. Verbs that cannot be passive (happen, arrive) must not be used in the passive."
+        },
+        {
+          "id": "fits",
+          "name": "The passive fits here",
+          "kind": "language",
+          "text": "The passive fits here: the person who does the action is unknown, obvious or unimportant, or the thing that receives the action is the topic. 'By + doer' is used only when it adds information. A passive that hides a doer the reader needs, or that makes a simple sentence heavy and confusing when an active verb would be clearer, is not_yet."
+        },
+        {
+          "id": "clear",
+          "name": "Clear and complete",
+          "kind": "language",
+          "text": "The sentence is clear and complete: a reader knows what happens to what. No missing verb, no missing 'be', one complete sentence."
+        }
+      ],
+      "model": {
+        "topic": "How chocolate is made",
+        "text": "Chocolate is made from cocoa beans, which are dried and roasted before they are ground into a paste.",
+        "highlight": [
+          "is made from",
+          "are dried and roasted"
+        ]
+      },
+      "task": "Write ONE sentence about {topic}. Use the passive (like 'is made' or 'was built'), because the person who does the action is not important.",
+      "topics": [
+        "recycling in your town",
+        "the history of your town",
+        "a famous building in your country",
+        "rules at work or school",
+        "how food reaches supermarkets"
+      ],
+      "patterns": [
+        "passive_form",
+        "subject_verb_agreement",
+        "tense_error"
+      ]
+    },
+    {
+      "id": "b2-word-partners",
+      "stage": 1,
+      "title": "Use exact words and words that go together",
+      "canDo": "I can use exact words and natural word partners, like 'make a decision' or 'have an effect on', instead of very general words.",
+      "tip": "Some words always go together. We 'make a decision' (not 'do a decision'), 'have an effect on' something, 'take a risk', and we talk about 'a growing problem', 'heavy traffic' and 'strong coffee'. These are word partners. Very general words (thing, stuff, nice, good, bad, very big) say little. Replace them with an exact word: not 'a good result' but 'a positive result'; not 'a big problem' but 'a serious problem'. When you learn a new word, learn it with its partners and its small words: 'depend on', 'a lack of', 'an increase in'.",
+      "whenToUse": "In every sentence you write. When you see 'thing', 'stuff', 'nice', 'good', 'bad' or 'very big' in your writing, stop and look for an exact word and its natural partner.",
+      "usefulLanguage": [
+        "make a decision",
+        "have an effect on ...",
+        "take a risk",
+        "a growing problem",
+        "play a part in ...",
+        "pay attention to ..."
+      ],
+      "checklist": [
+        {
+          "id": "exact-words",
+          "name": "No very general words",
+          "kind": "language",
+          "text": "The sentence has no empty words (thing, stuff, nice, good, bad, very big, a lot of) where a more exact word fits. One empty word is not_yet when an exact word was easy to use ('a nice thing', 'bad stuff', 'a very big problem')."
+        },
+        {
+          "id": "partner",
+          "name": "A natural word partner",
+          "kind": "language",
+          "text": "The sentence contains at least one natural word partnership (make a decision, have an effect on, a growing problem, take a risk, heavy traffic, raise awareness, a serious problem)."
+        },
+        {
+          "id": "correct",
+          "name": "Partners used correctly",
+          "kind": "language",
+          "text": "Every word partnership is used correctly: the right verb, noun and small word (preposition). 'Do a mistake', 'make a research', 'discuss about', 'depend of' and 'a big traffic' are not_yet. An uncountable noun is not used with a/an or in the plural ('advices', 'informations')."
+        }
+      ],
+      "model": {
+        "topic": "Air pollution",
+        "text": "Air pollution in large cities is a growing problem, and it has a serious effect on children's health.",
+        "highlight": [
+          "a growing problem",
+          "has a serious effect on"
+        ]
+      },
+      "task": "Write ONE sentence about {topic}. Use exact words and at least one natural word partnership, like 'make a decision' or 'have an effect on'.",
+      "topics": [
+        "keeping fit",
+        "saving money",
+        "making new friends",
+        "climate change",
+        "stress at work"
+      ],
+      "patterns": [
+        "collocation_error",
+        "wrong_preposition",
+        "discuss_about",
+        "uncountable_noun"
+      ]
+    },
+    {
+      "id": "b2-add-contrast",
+      "stage": 2,
+      "title": "Add a point or show a contrast",
+      "canDo": "I can show how my sentences connect, with linking words like In addition, However and On the other hand.",
+      "tip": "Linking words show how one sentence connects to the next. To add a point: In addition, Moreover, Furthermore. To show a contrast: However, On the other hand, In contrast. Check that the word matches the idea: after an advantage, 'However' brings a problem, and 'In addition' brings another advantage. Put a full stop before the linking word and a comma after it: 'Electric scooters are cheap. However, they can be dangerous on busy pavements.' Do not join two sentences with only a comma and 'however'.",
+      "whenToUse": "When your next sentence adds another point or goes the other way. Use the contrast words when you show two sides, and the adding words when you build up reasons.",
+      "usefulLanguage": [
+        "In addition, ...",
+        "Moreover, ...",
+        "Furthermore, ...",
+        "However, ...",
+        "On the other hand, ...",
+        "In contrast, ..."
+      ],
+      "checklist": [
+        {
+          "id": "relationship",
+          "name": "A real link between the ideas",
+          "kind": "idea",
+          "text": "The second sentence has a real relationship to the first: it adds a new point on the same topic, or it goes the other way (a contrast or a limit). Two sentences with no real link, or a second sentence that only repeats the first in other words, is not_yet. Questions for this item ask what new point the second sentence could add, or in what way the other side is different. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "linker",
+          "name": "More than 'and' or 'but'",
+          "kind": "language",
+          "text": "The relationship is marked with a linking word that fits it: addition (In addition, Moreover, Furthermore, Also) or contrast (However, On the other hand, In contrast). 'And' or 'but' alone as the only link is not_yet. A linking word for the wrong relationship (However for an added point, In addition for a contrast) is not_yet."
+        },
+        {
+          "id": "punctuation",
+          "name": "Full stop before However",
+          "kind": "language",
+          "text": "A sentence linker (However, In addition, Moreover, Furthermore, On the other hand, In contrast) starts a new sentence after a full stop or a semicolon, and has a comma after it. Joining two sentences with only a comma ('Cars are fast, however they are expensive') or leaving out the comma after the linker is not_yet."
+        }
+      ],
+      "model": {
+        "topic": "Travelling by train",
+        "text": "Taking the train is usually more comfortable than driving. In addition, passengers can read or work during the journey. However, tickets can be expensive, and services are limited in country areas.",
+        "highlight": [
+          "In addition",
+          "However"
+        ]
+      },
+      "task": "Write 2-3 sentences about {topic}. Add a second point or show a contrast, with a linking word like In addition, However or On the other hand.",
+      "topics": [
+        "living with your parents as an adult",
+        "living near an airport",
+        "electric scooters",
+        "working in a team",
+        "big supermarkets"
+      ],
+      "patterns": [
+        "comma_splice",
+        "repetitive_sentence_openers"
+      ]
+    },
+    {
+      "id": "b2-example",
+      "stage": 2,
+      "title": "Support a point with an example",
+      "canDo": "I can support a point with an example a reader can picture, and say what it shows.",
+      "tip": "A point needs an example to be believed. Use this order: 1) your point, 2) an example a reader can picture (a typical person, place or moment, not 'many people'), 3) one sentence that says what the example shows. Compare 'Walking is good. For example, many people walk.' with 'Walking to work clears the head. For example, a teacher who walks to school arrives calm and ready to talk to her class. This shows that a short walk is a good start to the day.' Keep it honest: a typical case is fine; an invented study or number is not.",
+      "whenToUse": "Every time you make a point that a reader might not simply believe. Point first, then an example, then what it shows.",
+      "usefulLanguage": [
+        "For example, ...",
+        "For instance, ...",
+        "A good example is ...",
+        "Take ..., for example.",
+        "This shows that ...",
+        "This means that ..."
+      ],
+      "checklist": [
+        {
+          "id": "point",
+          "name": "Make a clear point first",
+          "kind": "idea",
+          "move": "point",
+          "text": "The first sentence makes a clear point that someone could disagree with. A topic announcement ('This is about hobbies') or a plain fact is not_yet. Questions for this item ask what the learner thinks about the topic, in a way someone could disagree with."
+        },
+        {
+          "id": "specific-example",
+          "name": "An example a reader can picture",
+          "kind": "idea",
+          "move": "picture",
+          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where or when (a real case, a clearly typical case such as 'a student who joins a football club at university', or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A general one ('many people', 'some things') is not_yet. Questions for this item ask the learner to picture ONE typical person or moment they can imagine: who it is, what exactly they do, see or feel, where or at what moment. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "shows",
+          "name": "Say what it shows",
+          "kind": "idea",
+          "move": "so_what",
+          "text": "A sentence after the example says what the example shows for the point, in new words. A sentence that only copies the first point ('This shows that hobbies are good') is not_yet. At B2 the comment does not need a deeper reason; it must tell the reader what the example proves for the point. Questions for this item ask what the example shows about the point, never for more detail about the example."
+        }
+      ],
+      "model": {
+        "topic": "Greeting neighbours",
+        "text": "Greeting your neighbours can make life easier for older people. For example, a woman who lives alone feels safer when the family next door says hello every morning. This shows that a small habit can make people feel secure.",
+        "highlight": [
+          "For example",
+          "This shows that"
+        ]
+      },
+      "task": "Write 2-3 sentences about {topic}: make a point, give an example a reader can picture, then say what the example shows.",
+      "topics": [
+        "the value of hobbies",
+        "kindness to strangers",
+        "learning a skill online",
+        "the importance of sleep",
+        "pets and health"
+      ],
+      "patterns": [
+        "missing_article",
+        "pronoun_reference"
+      ]
+    },
+    {
+      "id": "b2-cause-result",
+      "stage": 2,
+      "title": "Explain a cause and its result",
+      "canDo": "I can explain why something happens and what it leads to, with words like because of, as a result and this means that.",
+      "tip": "Show the steps: A causes B, and B then causes C. 'Because of the high prices, many families cook at home. As a result, restaurants have fewer customers, which means that some of them close.' Use different linking words: because of + a noun (because of the traffic), because + a full sentence, As a result, This means that, leads to + a noun (leads to stress), so. Check that each step really follows from the one before. After each step ask yourself: 'and then what happens?' Be exact: 'it has an impact on people' says nothing; 'people sleep less' does.",
+      "whenToUse": "When you explain why something happens or what a change will lead to. It fits topics about money, health, work, cities and the environment.",
+      "usefulLanguage": [
+        "because of ...",
+        "due to ...",
+        "As a result, ...",
+        "This means that ...",
+        "..., which leads to ...",
+        "..., so ..."
+      ],
+      "checklist": [
+        {
+          "id": "cause-result",
+          "name": "A cause and what it leads to",
+          "kind": "idea",
+          "move": "chain",
+          "text": "The sentences give a cause and what it leads to, with at least two linked steps (A leads to B, and B leads to C). A step that only repeats the earlier step in other words ('prices rose, so things became more expensive') is one step, not two, and a text with only one real step is not_yet. Each step must be something that really happens in life, said in plain words; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what happens next because of the step before. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "exact-result",
+          "name": "Say exactly what happens",
+          "kind": "idea",
+          "move": "chain",
+          "text": "The result says exactly what happens: who does what differently, or what becomes cheaper, slower, more crowded and so on. 'It has an impact', 'it causes problems' and 'it is bad for society' are not exact and are not_yet. Nothing important is skipped between two steps (a reader would not ask 'how exactly?'). Questions for this item ask what exactly happens to whom, or what the people do next. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "linkers",
+          "name": "The right cause and result words",
+          "kind": "language",
+          "text": "The cause and result words are correct and not only 'because' and 'so': at least two different links such as because of / due to + noun, because + clause, As a result, This means that, leads to + noun. Errors such as 'because of it is cheap', 'leads to increase' (missing 'an' or 'the') or no comma after 'As a result' are not_yet."
+        }
+      ],
+      "model": {
+        "topic": "High rents",
+        "text": "Because of high rents, many young people cannot afford a flat of their own. As a result, they stay with their parents for years, which means that they often start a family later.",
+        "highlight": [
+          "Because of",
+          "As a result",
+          "which means that"
+        ]
+      },
+      "task": "Write 2-3 sentences about {topic}. Explain a cause and what it leads to, step by step, with words like because of, as a result or this means that.",
+      "topics": [
+        "fast food",
+        "long working hours",
+        "very cheap clothes",
+        "cheap flights",
+        "noisy neighbours"
+      ],
+      "patterns": [
+        "wrong_preposition",
+        "gerund_infinitive",
+        "comma_splice"
+      ]
+    },
+    {
+      "id": "b2-refer-back",
+      "stage": 2,
+      "title": "Refer back instead of repeating",
+      "canDo": "I can point back to an idea with words like this, these, it or they, so I do not repeat the same words.",
+      "tip": "To avoid repeating yourself, point back to the idea with a short word. 'It' and 'they' replace a noun that is clear from the sentence before. 'This' and 'these' point back to an idea, and 'this + noun' ('this change', 'this problem', 'these results') says exactly which idea you mean. Check that it is clear what the word points to: 'Many students work and study. This is difficult.' (What is difficult?) is clearer as 'This combination is difficult.' Then add something new: 'The council built a new cycle path. This change has encouraged more people to cycle to work.'",
+      "whenToUse": "When your next sentence is about the idea you have just written. It stops your text from sounding like a list of repeated words.",
+      "usefulLanguage": [
+        "this change",
+        "this trend",
+        "this problem",
+        "This is why ...",
+        "These ...",
+        "Such ..."
+      ],
+      "checklist": [
+        {
+          "id": "refer",
+          "name": "Point back, do not repeat",
+          "kind": "language",
+          "text": "The writing points back to an earlier idea with a reference word (this, these, it, they, such, one, or 'this + noun' like 'this change') instead of repeating the same words. If the same words are repeated where a reference word would do ('Shopping centres are noisy. Shopping centres are crowded.'), that is not_yet."
+        },
+        {
+          "id": "clear-reference",
+          "name": "Clear what it points to",
+          "kind": "language",
+          "text": "Each reference word clearly points to one thing. A 'this' or 'it' that could mean two different things, or that points to nothing, is not_yet. 'This' alone at the start of a sentence is acceptable only if it clearly points to the whole earlier idea; 'this + noun' is clearer."
+        },
+        {
+          "id": "moves-on",
+          "name": "Add something new",
+          "kind": "idea",
+          "text": "The sentence after a reference word adds something new (a result, a reason, a comment or an example) and does not just say the same idea again. Writing that points back and then adds nothing is not_yet. Questions for this item ask what happens because of the earlier idea, or why it matters, in the learner's own text. Never ask for a number, a date or a real name."
+        }
+      ],
+      "model": {
+        "topic": "Bike-sharing schemes",
+        "text": "Many cities now offer bikes that people can rent for a few minutes. This service is cheap, and it helps residents avoid traffic jams. Such schemes also reduce air pollution, because fewer short journeys are made by car.",
+        "highlight": [
+          "This service",
+          "Such schemes"
+        ]
+      },
+      "task": "Write 2-3 sentences about {topic}. Point back to an earlier idea with words like this, these, it or they, and then add something new.",
+      "topics": [
+        "a new shopping centre",
+        "bottled water",
+        "a popular TV series",
+        "a local festival",
+        "online courses"
+      ],
+      "patterns": [
+        "pronoun_reference",
+        "repetitive_sentence_openers"
+      ]
+    },
+    {
+      "id": "b2-main-idea",
+      "stage": 3,
+      "title": "Start a paragraph with its main idea",
+      "canDo": "I can open a paragraph with its main idea and make every other sentence support it.",
+      "tip": "Start your paragraph with a sentence that says its main idea: what you want the reader to understand. Not 'This paragraph is about cycling' but 'Cycling to work is the easiest way to stay fit.' Then every other sentence must explain, prove or give an example of that idea. If a sentence is about something else, cut it. After your main idea, ask yourself 'why?' and 'for example?' and write the answers.",
+      "whenToUse": "At the start of every paragraph you write. Write the main idea first, then check that each sentence after it supports it.",
+      "usefulLanguage": [
+        "One of the main reasons for ... is ...",
+        "To begin with, ...",
+        "For example, ...",
+        "In addition, ...",
+        "As a result, ...",
+        "This shows that ..."
+      ],
+      "checklist": [
+        {
+          "id": "topic-sentence",
+          "name": "Open with the main idea",
+          "kind": "idea",
+          "move": "point",
+          "text": "The first sentence states ONE main idea about the topic that the paragraph can support (a claim or a general statement about the topic). A topic announcement ('This paragraph is about reading') or a small detail is not_yet. Questions for this item ask what the learner wants the reader to understand about the topic. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "on-topic",
+          "name": "Every sentence supports it",
+          "kind": "idea",
+          "text": "Every other sentence supports or explains the main idea. A sentence about a different idea, or a story that does not support the idea, is not_yet. Questions for this item ask how the sentence connects to the main idea, and whether it should be cut."
+        },
+        {
+          "id": "support",
+          "name": "Explain and support it",
+          "kind": "idea",
+          "move": "because",
+          "text": "The main idea is explained and supported with at least two details, reasons or examples, each adding something new (a reason, a typical person or case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A detail that repeats the main idea, or a general statement ('it is good', 'many people like it'), does not count, and a paragraph with fewer than two real details is not_yet. Questions for this item ask why the idea is true and what a typical person or moment would show it. Never ask for a number, a date or a real name."
+        }
+      ],
+      "model": {
+        "topic": "Reading before bed",
+        "text": "Reading before bed helps many people sleep better. To begin with, a book gives the mind something calm to focus on, so the worries of the day slowly fade. For example, a tired parent who reads a few pages often feels relaxed enough to fall asleep easily. In addition, reading a paper book instead of using a phone avoids bright light, which can keep the brain awake.",
+        "highlight": [
+          "Reading before bed helps many people sleep better",
+          "To begin with",
+          "For example"
+        ]
+      },
+      "task": "Write a short paragraph (60-110 words) about {topic}. Start with a sentence that gives the main idea, and make every other sentence support it.",
+      "topics": [
+        "the benefits of walking",
+        "why friends matter",
+        "learning to drive",
+        "family meals",
+        "spending time in nature"
+      ],
+      "patterns": [
+        "repetitive_sentence_openers",
+        "pronoun_reference",
+        "comma_splice"
+      ]
+    },
+    {
+      "id": "b2-pros-cons",
+      "stage": 3,
+      "title": "Give advantages and disadvantages",
+      "canDo": "I can explain an advantage and a disadvantage of something and say which matters more.",
+      "tip": "Explain one advantage and one disadvantage, and give a reason for each: say who is helped or hurt, and how. Use signal words so the reader can follow: 'One advantage is that ...', 'On the other hand, ...', 'A disadvantage is that ...'. Then finish with your judgement: which side matters more, and why. 'Both sides have good and bad points' is not a judgement. 'Overall, the flexibility matters more, because most learners can fix a lack of focus with a good routine' is. Be fair to both sides.",
+      "whenToUse": "When you are asked about the good and bad sides of a choice, a change or a situation, and when you must say what you think about it.",
+      "usefulLanguage": [
+        "One advantage of ... is ...",
+        "A major drawback is that ...",
+        "On the other hand, ...",
+        "Although ..., ...",
+        "Overall, ...",
+        "... outweigh ..."
+      ],
+      "checklist": [
+        {
+          "id": "advantage",
+          "name": "An advantage with a reason",
+          "kind": "idea",
+          "move": "because",
+          "text": "The paragraph names an advantage of the topic and gives a reason that explains why it is an advantage (who benefits and how). An advantage with no reason ('it is good') is not_yet, and so is a reason that only repeats the advantage in other words. Questions for this item ask who benefits and in what way. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "disadvantage",
+          "name": "A disadvantage with a reason",
+          "kind": "idea",
+          "move": "because",
+          "text": "The paragraph names a disadvantage of the topic and gives a reason that explains why it is a disadvantage (who suffers and how). A disadvantage with no reason ('it is bad') is not_yet, and so is a reason that only repeats the disadvantage in other words. Questions for this item ask who suffers and in what way. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "signals",
+          "name": "Clear signal words",
+          "kind": "language",
+          "text": "The two sides are marked with clear signal words (One advantage is, On the other hand, However, A disadvantage is that, although, while) so a reader can tell where the advantage ends and the disadvantage begins. A paragraph with no signals, or with wrong punctuation such as a comma before 'however', is not_yet."
+        },
+        {
+          "id": "judgement",
+          "name": "Say which matters more",
+          "kind": "idea",
+          "move": "weigh",
+          "text": "The last part says which side matters more (or which is stronger) and gives a short reason. A last sentence that only repeats that there are good and bad points ('So there are advantages and disadvantages') is not_yet. Questions for this item ask which side would matter more to a typical person, and why. Never ask for a number, a date or a real name."
+        }
+      ],
+      "model": {
+        "topic": "Studying online",
+        "text": "Studying online has clear benefits and drawbacks. One advantage is that students can learn from home, which saves them the time and money they would spend on travelling. On the other hand, it is harder to stay focused without a teacher in the room, because it is easy to open another tab or answer a message. Overall, the problem of focus matters more, because students who cannot concentrate learn very little, however much time they save.",
+        "highlight": [
+          "One advantage is that",
+          "On the other hand",
+          "Overall"
+        ]
+      },
+      "task": "Write a short paragraph (60-110 words) about {topic}. Explain one advantage and one disadvantage, each with a reason, and say which matters more.",
+      "topics": [
+        "studying abroad",
+        "a part-time job while studying",
+        "living in a small village",
+        "working for a big company",
+        "paying by card instead of cash"
+      ],
+      "patterns": [
+        "gerund_infinitive",
+        "missing_article",
+        "overused_i_think"
+      ]
+    },
+    {
+      "id": "b2-problem-solution",
+      "stage": 3,
+      "title": "Explain a problem and suggest a solution",
+      "canDo": "I can explain a problem and why it happens, suggest a solution, and say how it would help.",
+      "tip": "Use four steps: say what the problem is and who it hurts, say why it happens, suggest one solution that deals with the cause, and say how it would help. Be exact: not 'Litter is a problem' but 'Litter spoils the grass in the park, so children cannot play there safely.' A solution should match the cause: if the cause is cars, the solution is about cars. End with the result: 'If ..., ... would ...'.",
+      "whenToUse": "When you are asked to write about a problem and what to do about it. It also works for your own plans, for example a change you want at school or work.",
+      "usefulLanguage": [
+        "The main problem is that ...",
+        "This happens because ...",
+        "One solution is to ...",
+        "If ..., ... would ...",
+        "This would help because ...",
+        "As a result, ..."
+      ],
+      "checklist": [
+        {
+          "id": "problem",
+          "name": "Name the problem clearly",
+          "kind": "idea",
+          "text": "The paragraph names a specific problem clearly: who is affected and in what way. A general statement that only names the topic ('Pollution is bad', 'Traffic is a problem') is not_yet. Questions for this item ask who suffers from it, and what they cannot do or must do because of it. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "cause",
+          "name": "Say why it happens",
+          "kind": "idea",
+          "move": "because",
+          "text": "The paragraph says why the problem happens (a cause), not only that it exists. A cause that only restates the problem in other words ('There is traffic because there are too many cars causing traffic') is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what leads to the problem. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "solution",
+          "name": "A solution that fits",
+          "kind": "idea",
+          "text": "The paragraph suggests a solution that fits the cause, so it would act on what causes the problem. A solution that does not fit ('build more hospitals' for traffic) or that is only an empty wish ('people should be more careful') is not_yet. Questions for this item ask who should do what to change the cause. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "result",
+          "name": "Say how it would help",
+          "kind": "idea",
+          "move": "chain",
+          "text": "The paragraph says how the solution would help: the steps from the solution to the problem getting smaller (If ..., then ..., so ...). 'This would help everyone' is not_yet. Each step must be something that could really happen; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what would change first, and what that would lead to. Never ask for a number, a date or a real name."
+        }
+      ],
+      "model": {
+        "topic": "Crowded buses in the morning",
+        "text": "Crowded buses are a daily problem for commuters, because many passengers have to stand and arrive tired. This happens because most people start work at about the same time, so the buses fill up together. One solution is for employers to allow flexible start times. If workers could start at seven or ten, the same buses would carry fewer passengers at once. As a result, people would find a seat more easily and start the day calmer.",
+        "highlight": [
+          "This happens because",
+          "One solution is",
+          "If workers could start at seven or ten"
+        ]
+      },
+      "task": "Write a short paragraph (60-110 words) about {topic}. Explain the problem and why it happens, suggest a solution, and say how it would help.",
+      "topics": [
+        "too much traffic near schools",
+        "food waste at home",
+        "young people who cannot find work",
+        "plastic on beaches",
+        "not enough doctors in small towns"
+      ],
+      "patterns": [
+        "conditional_form",
+        "collocation_error",
+        "missing_subject"
+      ]
+    },
+    {
+      "id": "b2-argue-opinion",
+      "stage": 4,
+      "title": "Argue your opinion with two reasons",
+      "canDo": "I can argue for my opinion in one paragraph with two different reasons and an example.",
+      "tip": "In one paragraph: 1) say your opinion, 2) give a first reason and explain it, 3) give a second, different reason and explain it, 4) add an example for one of the reasons, 5) end with your opinion again, in new words. After each reason ask yourself 'why?', and after each claim ask 'for example?'. Use words that guide the reader: The first reason is, Another reason is, For example, For these reasons. Do not write 'I think' in every sentence.",
+      "whenToUse": "Whenever you are asked for your opinion in a paragraph. It uses everything you have learned so far.",
+      "usefulLanguage": [
+        "In my view, ...",
+        "The first reason is that ...",
+        "Another reason is that ...",
+        "For example, ...",
+        "This means that ...",
+        "For these reasons, ..."
+      ],
+      "checklist": [
+        {
+          "id": "position",
+          "name": "State your opinion first",
+          "kind": "idea",
+          "move": "point",
+          "text": "The first sentence (or the first two) states the writer's opinion clearly, so the reader knows the side from the start. A topic announcement or 'There are two sides' is not_yet. Questions for this item ask what the learner thinks and what they would say if a friend asked them."
+        },
+        {
+          "id": "two-reasons",
+          "name": "Two different reasons, each explained",
+          "kind": "idea",
+          "move": "because",
+          "text": "There are two different reasons, and each is explained: it says why or how the reason supports the opinion (who it helps, what changes). A second reason that only repeats the first in other words is not_yet, and so is a reason with no explanation ('It is good for everyone'). Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what would happen, or who would be affected, because of the reason. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "example",
+          "name": "An example for one reason",
+          "kind": "idea",
+          "move": "picture",
+          "text": "At least one reason is supported by an example a reader can picture: a typical person, place or moment (a real case, a clearly typical case or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). 'Many people' or 'some students' is not_yet. Questions for this item ask the learner to picture ONE typical person or moment they can imagine: who it is, what exactly they do, see or feel, where or at what moment. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "order",
+          "name": "Guide the reader",
+          "kind": "language",
+          "text": "The paragraph guides the reader with order and linking words (The first reason is, Another reason is, For example, Because of this, For these reasons) so it reads as one argument, not a list of separate sentences. Ideas that jump around with no signals, or the same linking word used every time, is not_yet."
+        },
+        {
+          "id": "close",
+          "name": "Come back to your opinion",
+          "kind": "idea",
+          "move": "what_follows",
+          "text": "The last sentence comes back to the opinion in new words and says what follows (a result or a recommendation). A last sentence that copies the first one almost word for word, or ends with a new argument, is not_yet. Questions for this item ask what the learner wants the reader to accept or do after reading. Never ask for a number, a date or a real name."
+        }
+      ],
+      "model": {
+        "topic": "A later start to the school day",
+        "text": "Secondary schools should start later in the morning. The first reason is that teenagers need more sleep than adults, and many of them find it hard to fall asleep early. If lessons begin at nine instead of eight, they are more awake and can concentrate better, so their marks are likely to improve. Another reason is safety. Students who travel in the dark, on busy roads, are at greater risk than those who travel in daylight. For example, a fifteen-year-old who walks to school at seven on a winter morning has to cross a main road when the traffic is heavy and the light is poor. For these reasons, a later start would make school days healthier and safer for teenagers.",
+        "highlight": [
+          "The first reason is that",
+          "Another reason is",
+          "For example",
+          "For these reasons"
+        ]
+      },
+      "task": "Write one paragraph (110-170 words) about {topic}. Say whether you are for or against it, give two different reasons and one example.",
+      "topics": [
+        "cooking lessons at school",
+        "free entry to museums",
+        "a ban on smoking in parks",
+        "school trips abroad",
+        "a tax on sugary drinks"
+      ],
+      "patterns": [
+        "overused_i_think",
+        "repetitive_sentence_openers",
+        "comma_splice"
+      ]
+    },
+    {
+      "id": "b2-other-view",
+      "stage": 4,
+      "title": "Mention the other view, then answer it",
+      "canDo": "I can give the opposite view fairly and then explain why my view is still stronger.",
+      "tip": "Good writers show that they know the other side. First give your view. Then say what people on the other side think, and why: 'Some people argue that ...'. Be fair: use their best reason, not a silly one. Then answer it with a reason of your own: 'However, ... because ...'. End by coming back to your view. 'But they are wrong' is not an answer; a reason is.",
+      "whenToUse": "When you give an opinion on something that people see in different ways. It makes your opinion stronger, because the reader sees that you have thought about the other side.",
+      "usefulLanguage": [
+        "Some people argue that ...",
+        "Others believe that ...",
+        "It is true that ..., but ...",
+        "However, ...",
+        "Despite this, ...",
+        "On the other hand, ..."
+      ],
+      "checklist": [
+        {
+          "id": "position",
+          "name": "Make your view clear",
+          "kind": "idea",
+          "move": "point",
+          "text": "The writer's own view is clear (it is stated, not hidden) and it stays the same to the end. 'There are many opinions on this' with no view is not_yet. Questions for this item ask what the learner really thinks."
+        },
+        {
+          "id": "other-view",
+          "name": "Give the other view fairly",
+          "kind": "idea",
+          "move": "other_side",
+          "text": "The paragraph gives the opposite view fairly: it says what people who disagree think and why they think so, in a way they would accept. A weak, silly or unfair version of the other side ('only fools believe this') is not_yet, and so is an other view with no reason ('some people disagree'). Questions for this item ask what a thoughtful person on the other side would say, and why. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "answer",
+          "name": "Answer it with a reason",
+          "kind": "idea",
+          "move": "other_side",
+          "text": "The other view is answered with a reason: the writer says why their own view is still stronger, using a reason or a well-known fact, not just 'but this is wrong' or 'I disagree'. An objection that is named and never answered is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask why the other side's reason is weaker, or where it stops being true. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "linkers",
+          "name": "Words for the other side",
+          "kind": "language",
+          "text": "Words that mark the other side and the answer are used and are correct: Some people argue that, It is true that, However, Although, On the other hand, Despite this. Wrong punctuation (a comma before 'however' instead of a full stop) or a missing signal, so a reader cannot tell where the other view starts, is not_yet."
+        }
+      ],
+      "model": {
+        "topic": "Self-service checkouts",
+        "text": "Shops should keep some staffed tills, even if self-service checkouts are cheaper to run. Some people argue that the machines are better for customers, because they are quick and there are fewer queues at busy times. It is true that a customer with only two or three items can finish in a minute. However, this advantage is small for people who need help. An elderly customer, for example, may not know how to scan an item and may feel embarrassed in front of a queue, while a cashier can solve the problem calmly. In addition, if all the tills disappear, shops will employ fewer people. For these reasons, self-service checkouts are useful, but they should not replace staff completely.",
+        "highlight": [
+          "Some people argue that",
+          "It is true that",
+          "However"
+        ]
+      },
+      "task": "Write one paragraph (110-170 words) about {topic}. Say what you think, give the opposite view fairly, and explain why your view is still stronger.",
+      "topics": [
+        "tipping in restaurants",
+        "uniforms at work",
+        "video games for children",
+        "shops that no longer take cash",
+        "reality TV shows"
+      ],
+      "patterns": [
+        "overused_i_think",
+        "comma_splice",
+        "word_order"
+      ]
+    },
+    {
+      "id": "b2-formal-style",
+      "stage": 4,
+      "title": "Write in a formal style",
+      "canDo": "I can write a paragraph in a calm, formal style, with full forms and no chatty words.",
+      "tip": "A formal paragraph sounds calm and polite. Do not use chatty words (kids, stuff, a bunch of, super, gonna), short forms (don't, it's, can't) or exclamation marks. Use neutral words instead: children, things, a number of, do not, it is, cannot. Keep a clear point and a reason: formal style is not empty style. Do not use 'you' for people in general; say 'people'. Keep 'I' for your own opinion and use it only a few times.",
+      "whenToUse": "When you write to a council, a school, a company or a newspaper, in an essay, or in any text where you want the reader to take you seriously.",
+      "usefulLanguage": [
+        "It would be helpful if ...",
+        "It is important that ...",
+        "A number of ...",
+        "I would like to suggest that ...",
+        "In addition, ...",
+        "Therefore, ..."
+      ],
+      "checklist": [
+        {
+          "id": "no-informal",
+          "name": "No chatty words",
+          "kind": "language",
+          "text": "No chatty or very informal words or phrases (kids, stuff, guys, gonna, wanna, okay, a bunch of, loads of, super, really, pretty as an adverb, totally, awesome, cool). Neutral words are used instead (children, things, a number of). Any such word is not_yet."
+        },
+        {
+          "id": "full-forms",
+          "name": "Full forms, not short forms",
+          "kind": "language",
+          "text": "No short forms (don't, it's, can't, we're, isn't): full forms are used (do not, it is, cannot). Any short form is not_yet. A possessive 's ('the council's plan') is fine."
+        },
+        {
+          "id": "neutral-tone",
+          "name": "A calm, neutral tone",
+          "kind": "language",
+          "text": "The tone is calm and neutral: no exclamation marks, no 'you know', no tricks such as questions to the reader, no 'you' for people in general, no strong or emotional words ('terrible', 'awful', 'amazing', 'disgusting'). 'I' is acceptable for an opinion but should be rare. Any of these is not_yet."
+        },
+        {
+          "id": "argument",
+          "name": "Still a clear point",
+          "kind": "idea",
+          "move": "point",
+          "text": "Even in a formal style the paragraph still has a clear point (an opinion or a request) with at least one reason that explains it. A paragraph that is polite but says nothing, or only lists polite phrases, is not_yet. Questions for this item ask what the writer wants to happen, and why it would help. Never ask for a number, a date or a real name."
+        }
+      ],
+      "model": {
+        "topic": "Better lighting in the park",
+        "text": "The town council should improve the lighting in the park. At present, several paths are very dark after sunset, and a number of residents have said that they do not feel safe walking there. This is a serious problem, because people who avoid the park lose a valuable place to relax and exercise. Better lighting would also help older visitors, who cannot easily see uneven ground in poor light. The cost of new lamps would not be high, since modern lamps use little electricity. I would therefore like to suggest that the council begin with the main path, which is used by most visitors. This simple change would make the park safer and more welcoming for everyone.",
+        "highlight": [
+          "a number of",
+          "do not",
+          "would therefore like to suggest"
+        ]
+      },
+      "task": "Write one paragraph (110-170 words) in a formal style, as if you were writing to the local council, about {topic}. Say what you want and why.",
+      "topics": [
+        "better cycle paths in your town",
+        "more sports facilities for young people",
+        "more public toilets in the city centre",
+        "cleaner streets in your town",
+        "help for new residents"
+      ],
+      "patterns": [
+        "register_slip",
+        "overused_i_think",
+        "missing_subject"
+      ]
+    },
+    {
+      "id": "b2-essay-intro",
+      "stage": 5,
+      "title": "Start an essay and give your view",
+      "canDo": "I can open an essay by introducing the topic in my own words and giving my view.",
+      "tip": "An introduction has two jobs: it introduces the topic in your own words, and it gives your view. Start with why the question matters, using something real: a change, a typical situation or a well-known fact. Do not copy the question, and do not start with 'Nowadays ... is very important'. Then give your view in one clear sentence and, if you can, say what your main reasons will be. Last, make sure the rest of the essay does what the introduction promised. Write four paragraphs: an introduction, two body paragraphs and a conclusion.",
+      "whenToUse": "At the start of every essay. Some writers write it last, after they know their main points.",
+      "usefulLanguage": [
+        "In recent years, ...",
+        "It is often said that ...",
+        "Some people believe that ...",
+        "In my view, ...",
+        "I will argue that ...",
+        "There are two main reasons for this."
+      ],
+      "checklist": [
+        {
+          "id": "context",
+          "name": "Introduce the topic in your own words",
+          "kind": "idea",
+          "text": "The introduction introduces the topic in the writer's own words and says why it matters or what the issue is. Copying the question, or opening with an empty sentence ('Nowadays technology is very important'), is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask why the topic matters to ordinary people today, or what is happening that makes people ask this question. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "view",
+          "name": "Give your view",
+          "kind": "idea",
+          "move": "point",
+          "text": "One clear sentence in the introduction states the writer's view on the question. 'There are two sides' or 'It depends' with no view is not_yet. Questions for this item ask what the learner thinks, and what they would say first if someone asked them."
+        },
+        {
+          "id": "delivers",
+          "name": "The essay does what you said",
+          "kind": "idea",
+          "text": "The essay does what the introduction promised: when the introduction gives a view and names the main reasons or direction, the body paragraphs develop them in the same order, and the view does not change. A body that argues something different from the introduction, or that ignores a main point named there, is not_yet."
+        }
+      ],
+      "model": {
+        "topic": "Should tourists pay to visit famous sights?",
+        "text": "In many popular cities, crowds of tourists now queue for hours outside famous churches, castles and museums. Some people say that visitors should pay to enter, while others believe that these places belong to everyone. In my view, tourists should pay, because the money protects the sights and also helps the people who live around them.\n\nThe first reason is that old buildings cost a lot to look after. Thousands of visitors walking through the same rooms wear down the floors, and the walls need regular cleaning and repair. Entry fees give the owners an income to pay for this work, so the building stays open for future visitors.\n\nThe second reason is fairness to local residents. Crowds make the streets noisy and push up prices in nearby shops. If tourists pay a fee, part of it can be spent on services such as cleaning and transport, which residents use every day.\n\nIn conclusion, a modest fee is a fair way to protect famous sights and support the people who live near them. Visitors get a better experience, and the sights last longer.",
+        "highlight": [
+          "In many popular cities",
+          "In my view, tourists should pay"
+        ]
+      },
+      "task": "Write a short essay (160-230 words): {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your introduction.",
+      "topics": [
+        "Should students have to learn a foreign language at school?",
+        "Is it better to live alone or with other people?",
+        "Should all young people learn first aid?",
+        "Do young people spend too much money on clothes?",
+        "Should children help with housework?"
+      ],
+      "patterns": [
+        "overused_i_think",
+        "missing_article",
+        "word_order"
+      ]
+    },
+    {
+      "id": "b2-essay-body",
+      "stage": 5,
+      "title": "Write clear body paragraphs",
+      "canDo": "I can write body paragraphs that each have one main idea, explained and supported, and linked to each other.",
+      "tip": "Each body paragraph has ONE main idea. Start it with a sentence that says that idea (a topic sentence), then explain it with a reason and add an example. Do not mix two ideas in one paragraph, and do not repeat an idea in two paragraphs. Link the paragraphs: start the second one with a word or phrase that connects it to the first (Another reason is that ..., In addition, However, ...). Keep coming back to your view.",
+      "whenToUse": "In the middle of every essay. Plan your body paragraphs before you write: one idea for each.",
+      "usefulLanguage": [
+        "The first reason is that ...",
+        "Another important point is that ...",
+        "For example, ...",
+        "As a result, ...",
+        "On the other hand, ...",
+        "In addition to this, ..."
+      ],
+      "checklist": [
+        {
+          "id": "one-idea",
+          "name": "One main idea per paragraph",
+          "kind": "idea",
+          "text": "Each body paragraph is about ONE main idea, and the ideas are different from each other. A paragraph that mixes two ideas, or two paragraphs that make the same point, is not_yet. Questions for this item ask what the one thing is that the paragraph wants the reader to understand."
+        },
+        {
+          "id": "topic-sentences",
+          "name": "Each paragraph opens with its idea",
+          "kind": "idea",
+          "move": "point",
+          "text": "Each body paragraph opens with a sentence that states its main idea (a point). A paragraph that opens with a label ('Now I will talk about money') or a small detail instead of its idea is not_yet."
+        },
+        {
+          "id": "support",
+          "name": "Each idea explained and supported",
+          "kind": "idea",
+          "move": "because",
+          "text": "In each body paragraph the main idea is explained and supported with a reason, an explanation or a typical example that adds new information and is not the idea repeated. A paragraph that is only a claim, or only a list of examples with no explanation, is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask why the idea is true and what a typical person or moment would show it. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "links",
+          "name": "Link the paragraphs",
+          "kind": "language",
+          "text": "The paragraphs are linked to each other and to the writer's view: linking words or phrases at the start of a paragraph (The first reason is, Another reason is, In addition, However) and reference words (this, such) make the essay read as one argument. Paragraphs that start in the same way with no link, or that jump from one idea to another, are not_yet. Linking words are punctuated correctly."
+        }
+      ],
+      "model": {
+        "topic": "Is it better to rent a flat or to buy one?",
+        "text": "Many young adults ask themselves whether to rent a flat or to buy one. In my view, buying is the better choice for most people, because it gives security and can save money in the long run.\n\nThe first reason is that buying gives security. A person who owns a flat cannot be told to leave by a landlord, so they can plan their life with confidence. For example, a family with two children can stay near the same school for many years instead of moving each time a contract ends.\n\nAnother reason is that buying can cost less over time. Rent is money that never comes back, whereas the money paid for a flat slowly becomes something the owner keeps. After some years, a buyer may even pay less each month than a tenant in the same area.\n\nFor these reasons, buying is usually the sensible option for people who plan to stay in one place. Renting is still better for those who may change jobs soon.",
+        "highlight": [
+          "The first reason is that",
+          "Another reason is that"
+        ]
+      },
+      "task": "Write a short essay (160-230 words): {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your body paragraphs.",
+      "topics": [
+        "Is it better to travel alone or with friends?",
+        "Should supermarkets give unsold food to charities?",
+        "Is it better to work in an office or at home?",
+        "Should sport be part of every school day?",
+        "Is reading books better than watching films?"
+      ],
+      "patterns": [
+        "repetitive_sentence_openers",
+        "comma_splice",
+        "pronoun_reference"
+      ]
+    },
+    {
+      "id": "b2-essay-conclusion",
+      "stage": 5,
+      "title": "End your essay clearly",
+      "canDo": "I can end an essay by summing up my main points in new words and giving my final answer.",
+      "tip": "A good conclusion does three things: it signals the end (In conclusion, To sum up, Overall), it sums up your main points in new words, and it gives your final answer to the question. Do not copy your introduction, and do not add a new reason: the conclusion is not the place for new ideas. Two or three sentences are enough. You can end with a short last thought: what should happen, or what the result will be.",
+      "whenToUse": "At the end of every essay, on any topic.",
+      "usefulLanguage": [
+        "In conclusion, ...",
+        "To sum up, ...",
+        "Overall, ...",
+        "All in all, ...",
+        "For these reasons, ...",
+        "Taking everything into account, ..."
+      ],
+      "checklist": [
+        {
+          "id": "sums-up",
+          "name": "Sum up in new words",
+          "kind": "idea",
+          "move": "what_follows",
+          "text": "The conclusion sums up the main points in new words, in one or two sentences. A conclusion that copies the introduction or the body almost word for word, or that lists the points in the same words, is not_yet. Questions for this item ask what the two most important points were, in the learner's own new words, and what follows from them. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "answers",
+          "name": "Give your final answer",
+          "kind": "idea",
+          "move": "point",
+          "text": "The conclusion gives the writer's final answer to the question clearly, and it agrees with the view in the introduction. A missing answer, a vague one ('it depends') with no reason, or a view that differs from the introduction is not_yet. Questions for this item ask what the learner's final answer is, in one sentence."
+        },
+        {
+          "id": "no-new",
+          "name": "No new argument at the end",
+          "kind": "idea",
+          "text": "No new argument, example or evidence appears for the first time in the conclusion. A new reason or a new example in the last paragraph is not_yet."
+        },
+        {
+          "id": "signal",
+          "name": "Signal the end",
+          "kind": "language",
+          "text": "The end is signalled with a suitable phrase (In conclusion, To sum up, Overall, All in all, For these reasons) that is used correctly, with a comma. A missing signal, or an unsuitable one ('At last', 'Finally' as the only signal), is not_yet."
+        }
+      ],
+      "model": {
+        "topic": "Should all children learn to play a musical instrument?",
+        "text": "Music is part of daily life for almost everyone, so it is natural to ask whether every child should learn an instrument. In my view, they should, because music teaches useful habits and brings children together.\n\nThe first benefit is the habit of practice. A child who learns the guitar discovers that small, regular efforts bring real progress. For example, a boy who cannot play a simple tune in the first week may play it well after a month of short daily practice, and this teaches him to be patient.\n\nThe second benefit is working with others. In a school band or choir, every child must listen to the rest of the group and play their own part at the right moment. Because of this, children learn to cooperate and make friends in other classes. A concert at the end of the year gives the whole group a goal to work towards.\n\nIn conclusion, learning an instrument teaches children patience and cooperation. For these reasons, every child should have the chance to learn one.",
+        "highlight": [
+          "In conclusion",
+          "For these reasons",
+          "every child should have the chance"
+        ]
+      },
+      "task": "Write a short essay (160-230 words): {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your conclusion.",
+      "topics": [
+        "Should people use their cars less?",
+        "Should shops close on Sundays?",
+        "Are celebrities good role models for young people?",
+        "Should people get a day off on their birthday?",
+        "Is it important to keep traditional festivals?"
+      ],
+      "patterns": [
+        "word_form",
+        "tense_error",
+        "overused_i_think"
+      ]
+    }
+  ]
+}
