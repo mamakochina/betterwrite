@@ -323,3 +323,142 @@ Nothing in section 6 breaks a golden rule. These three follow from the framework
 - **Data.** The local database stops on 18 Oct (66 tries, 20 votes). I could not see live coach answers of 21-22 Oct, the live votes, or any hint or coach text from the model beyond the 7 hint texts saved in votes. The coach lines I rated are code templates quoted in `test/coach.test.js`, not live model output. Five Not helpful votes is too few for a rate.
 - **Ratings.** One rater, my own rubric; borderline cases (H05 or D05) could go either way. The pieces were picked to cover many skills and both levels, not at random.
 - **Test texts were edited between runs on 22 Oct** (`controlling-idea-3-answered`, `hedging-6-phrase-wrong`), so apparent changes of verdict between those runs are not evidence of instability, and I did not use them.
+
+
+---
+
+## 10. Full texts and live data (added later on 2026-10-22)
+
+Added by a second helper session. Sections 1 to 9 above are unchanged. Two limits named in section 9 were lifted: most of the papers could be read in full, and I read a read-only copy of the live database. The full-text check is in `SOURCES-CHECK.md`; this section keeps only what changes this report. Still not read: Ellis 2009, Kang and Han's results, Bitchener and Knoch, the full Sheen paper.
+
+### 10.1 What the full texts change in sections 2, 3, 6 and 7
+
+Corrections to the earlier text:
+
+- **Shute (section 2).** The "to avoid" list is now confirmed from the paper's own Table 3 (RER pp. 178-179), no longer second-hand, and the "to do" list from Table 2. Missing from section 2 and useful: **Table 5**, which matches help to the learner: a learner new to a task needs immediate, directive help and scaffolding; one who is not new does better with hints, cues and plain verification. That is the evidence for S9 and N6, and the reason R2 should not be a default.
+- **Hattie and Timperley (section 3.1).** "The strongest mix balances task, process and self-regulation" is not what the paper says: feedback that moves from task to process to regulation works best, and too much feedback inside one level can hurt (p. 91). New and relevant: when the learner lacks the knowledge, more instruction beats more feedback (p. 91); simpler feedback beat richer feedback in a study the paper cites (p. 92); praise tied to process or effort is not the praise the paper warns against (pp. 96-97).
+- **Timing (section 3.2).** The "Match" for "immediate for hard tasks" rests on Shute alone. Hattie p. 98 reports delayed feedback working better on difficult items. The evidence is mixed.
+- **Aljaafreh and Lantolf (sections 2 and 3.5).** The levels are no longer unconfirmed: 13 levels, 0 to 12 (list in SOURCES-CHECK 3.5; Figure I, p. 471). In the scale an example of the correct pattern is the last resort (12) and clues come first (9); the app's language ladder shows an example (Another topic) before a clue (Partial frame).
+- **Lyster (sections 2, 3.6, M3).** In Lyster and Ranta a "clarification request" is a teacher move, not a learner's "I don't understand", so it is not support for M3 (Nicol principle 4 is). The "adult lab learners gained about equally" line is from Lyster's 2004 review of other studies (pp. 403-404), not his data. His 2004 prompts beat recasts on top of nine hours of teaching the rule, which fits "prompts need the form to be known".
+- **Written corrective feedback (sections 2, 3.4).** Kang and Han: only the abstract and the figures relayed by Lim and Renandya 2020 (g about 0.54; larger effects at higher proficiency). Direct versus indirect: no significant difference in Lim and Renandya, with the direct point estimate higher overall. Their finding that proficiency is the strongest moderator is confirmed. Sheen 2007 (abstract): direct correction plus a rule explanation beat direct correction alone at the delayed test.
+
+Effect on each proposal (details in SOURCES-CHECK section 4):
+
+- **Strengthened:** M1 (keep the list short), M2, M4, M5, S1, S2, S4, S8, S9, S13, S16, N6, R3.
+- **Changed:** M3 (keep it, but as a short lesson, and drop the Lyster reason); S7 (the example-before-clue order); S14 (add a "which point first?" step after the result, because self-assessment with the feedback in hand found more errors than before it); R1 (narrowed to supplying the missing pattern, not the corrected sentence); R2 (weakened as a default, fine as an adaptive rule).
+- **Neutral or consistent:** S3, S5, S6, S10, S11, S12, S15, N1 to N5, N7.
+
+### 10.2 How the live data was read
+
+- A copy of `/data/betterwrite.db` was fetched with `fly ssh sftp get` (file last written 2026-10-22 08:58 UTC; no WAL file) and opened read-only with `node:sqlite`. **Every query had `user_id = 1`** (AYB, the owner); no other profile's writing was read. The copy was deleted when I finished.
+- Rows used from 2026-10-19 to 2026-10-22: 54 task tries (`task_attempts`, 7 of them passed), 15 Think first checks, 63 `check` log rows, 806 `coach` action rows, 29 hint presses, 50 `quality` rows, 11 `error` rows and 4 votes. Votes before 19 Oct were used only for the all-time vote count.
+- What the database does not hold: hint texts (only the ones attached to a vote), the dialogue of a coach point that was restarted (6 `coach_state_reset` rows), and the dialogue of the 21 Oct tries before the chat format (#114, #116 have point data but no turns).
+- I cannot tell from the database which release was running at each time. CLAUDE.md records coach fixes made and deployed on 22 Oct; the newest saved dialogues (#119 at 04:15, #122 at 07:13 UTC) may or may not have run under all of them.
+
+### 10.3 Ratings of 41 live pieces
+
+Same rubric as section 4 (S N A O H P E T; Fail = a ✗ in S, N, A, H or T; Partial = no Fail but a ✗ in O, P or E or two or more ~; Pass = the rest). One rater. The pieces are not a random sample: LC01 to LC27 are most turns of tries #117 to #119 and the key turns of #118, #120, #121 and #122 (the trial the owner called terrible); LF01 to LF10 are the four voted pieces plus six fast-check reasons from the tries where verdicts flipped or that were clean; LT01 to LT04 are the Think first checks that were followed by a task check within five minutes. Ids are live ids (`task_attempts.id`, `usage_log.id`, `think_checks.id`) and do not match the local ids of section 4. E (empty praise) applies to none of them.
+
+| # | Piece | Source | S N A O H P E T | Overall | Why |
+|---|---|---|---|---|---|
+| LC01 | Coach opening line: 'enhances the urban environment' does not say what exactly changes yet. + tail '..., so now ___' | try #117 | ✓ ✓ ✓ ✓ ~ ✓ · ✓ | Pass | Quotes the words and names the gap; shows the frame on turn one (show-first by design). |
+| LC02 | Question after two 'I don't know': 'How do trees change the air that people breathe in the city?' | try #117 | ✓ ~ ✓ ✓ ✓ ✓ · ✓ | Pass | Hands over the word 'air', which the learner had twice said they could not find; fair at that rung. |
+| LC03 | 'Not yet: 'The air quality is much better' gives the result, but not what the trees do to the air.' + '..., which means ___' | try #117 | ✓ ✓ ✓ ✓ ✓ ✓ · ✓ | Pass | Quotes, names the missing part, gives the next move. |
+| LC04 | 'That works.' for '...enhances the urban environment, so now the air is fresher.' | try #117, then #119 | ✓ ✓ ✓ ✓ ✓ ✓ · ✗ | Fail | The next full check (#119, same words) marked this item not yet: 'a reader cannot see why the air is fresher'. |
+| LC05 | 'Not yet: 'few respiratory ilnesses' is not right. Use 'fewer' because you can count illnesses.' | try #117 | ✓ ✓ ✓ ✓ ~ ✓ · ✓ | Pass | Gives the right word (direct correction of a language slip). |
+| LC06 | 'Your text has no example a reader can picture yet. Add one new sentence:' + 'For example, ___' | try #118 | ~ ✓ ✓ ✓ ✓ ✓ · ✓ | Pass | Nothing to quote (the example is missing). |
+| LC07 | 'Not yet: 'citizens who live in places with trees' names no one and no place... Who is one typical person living near trees?' | try #118 | ✓ ✓ ✓ ✓ ✓ ✓ · ✓ | Pass | Quote, reason, one small question. |
+| LC08 | 'Not yet: that is not who exactly it happens to yet. What is one typical situation you can imagine?' (after 'my dad who lives in London...') | try #118 | ✗ ✗ ~ ✓ ✓ ✓ · ✗ | Fail | The learner had just named a person; the line quotes nothing and denies it. |
+| LC09 | 'What exactly do they notice or feel when they breathe?' (after 'I don't know') | try #118 | ~ ✓ ✓ ✓ ✓ ~ · ✓ | Partial | 'They' points back to 'citizens', which the learner had already replaced by 'my dad'. |
+| LC10 | 'Not yet: 'reports better breathing' does not show what he does or feels, or when... What does your dad do outside among the trees?' | try #118 | ✓ ✓ ✓ ✓ ✓ ✓ · ✓ | Pass | Quote, reason, question in the learner's own story; the next check agreed. |
+| LC11 | 'That works.' for '...reports better breathing while walking in the streets' | try #118 | ✓ ✓ ✓ ✓ ✓ ✓ · ✓ | Pass | The in-try full check also marked the example met. |
+| LC12 | 'Your sentence does not say what exactly changes yet.' (no frame, no quote) | try #119 | ✗ ~ ✗ ✓ ✓ ✓ · ✓ | Fail | The learner cannot tell which sentence, and has to press 'I don't know' to get any help. |
+| LC13 | 'How do trees help the air become fresher?' (after 'I don't know' to the question before) | try #119 | ✓ ✓ ✓ ✓ ✓ ✓ · ✓ | Pass | Smaller question, in the learner's own word 'fresher'. |
+| LC14 | 'Yes: that is what exactly changes. Put it in the gap.' for 'by sucking polution' | try #119 | ~ ✓ ✓ ✓ ✓ ✓ · ✓ | Pass | Right on the idea; the next lines then reject the sentence made from it (see LC15). |
+| LC15 | 'Not yet: in 'the air is fresher by sucking pollution', it sounds like the air sucks the pollution, not the trees.' | try #119 | ✓ ✓ ✓ ✓ ✓ ✓ · ~ | Pass | True point, but it rejects the shape the coach's own question invited; the learner ended on a joined 'fresherbecause'. |
+| LC16 | 'That works.' for '...the air is fresherbecause trees suck pollution.' | try #119 | ✓ ✓ ✓ ✓ ✓ ✓ · ~ | Pass | Accepts a missing space and an informal verb; the full check (#120) accepted the logic but called the verb informal. |
+| LC17 | 'the city will have better air quality' does not say a new result yet. + '..., which means ___' | try #120 | ✓ ✓ ✓ ✓ ~ ✓ · ~ | Partial | Matches check #120, but the same two sentences passed this item in #119 and #121. |
+| LC18 | 'Your sentence says how that leads to the next step (...) but not what exactly changes.' | try #121 | ✓ ✗ ~ ✓ ✓ ✓ · ✗ | Fail | The text does say what changes ('because trees suck pollution'); the check's real complaint was repetition. |
+| LC19 | 'Your sentence says who exactly it happens to but not what exactly happens to them.' | try #122 | ✗ ✓ ~ ✓ ✓ ✓ · ✓ | Fail | Template with no quote; the learner must guess which sentence. |
+| LC20 | 'After the example there is no sentence saying what 'he breathes better' proves about your point or why.' | try #122 | ✓ ✓ ~ ✓ ✓ ✓ · ✓ | Pass | Quote and reason; no frame yet. |
+| LC21 | 'Yes: that is the why. Write it into your text.' for 'that they provide fresher air' | try #122 | ~ ✓ ✓ ✓ ✓ ✓ · ✗ | Fail | The next turn rejects the sentence made from that very answer. |
+| LC22 | 'Not yet: 'because the trees provide fresher air' repeats 'the air is cleaner'... What does your dad's experience show about trees in the city?' | try #122 | ✓ ✓ ✗ ✓ ✗ ✓ · ✗ | Fail | Asks again the question the learner had just answered (and got a 'Yes' for); third time in the chat. |
+| LC23 | 'Not yet: that says 'his lungs will be clearer' again. How does breathing better air help prevent allergies?' | try #122 | ~ ✗ ✗ ✓ ✗ ✓ · ✗ | Fail | The quote is the coach's paraphrase, not the learner's words; the new question goes back to the first sentence. |
+| LC24 | 'Not yet: that says 'less pollution causes fewer allergies' again. Which part is missing? Pick one:' | try #122 | ✗ ✗ ~ ✓ ~ ✓ · ✗ | Fail | The quoted sentence is invented; the learner wrote 'less polution?'. |
+| LC25 | Reply to 'I don't understand': 'When you repeat the same idea... 'The book is interesting because...'' | try #122 | ✗ ✗ ✗ ✓ ✗ ~ · ✗ | Fail | Explains nothing about the learner's sentence; the example does not show the fault it names. |
+| LC26 | Model on another topic ('Public libraries'... 'anyone can walk in and ask for help') + the same question again | try #122 | ✓ ~ ~ ✓ ✓ ✓ · ~ | Partial | Showing the move is the right rung, but it is glued to the same question for a fourth time. |
+| LC27 | 'This one is hard to find alone. You can see the C1 version now: it closes this task...' | try #122 | · · ✓ ✓ ✓ ✓ · ✓ | Pass | Honest and ends the loop; consistent with the final full check (comment not yet). |
+| LF01 | accuracy: ''household budget' is a singular countable noun with no 'a' or 'the'...' / 'add an article or make it plural' | vote #173 | ✓ ~ ✓ ✓ ✓ ✓ · ~ | Partial | Learner voted 'got it wrong'. A bare 'household budget' is arguable, so the rule is stated too absolutely. |
+| LF02 | other issue 'Wrong verb tense': ''put' is past simple...' / 'Change 'put' to the present simple form that goes with the singular subject' | vote #174 | ✓ ✓ ~ ✓ ~ ~ · ~ | Partial | 'put' looks the same in past and present and the note does not say so or name the form; voted 'I don't understand'. |
+| LF03 | hint, rung 1: 'How do rural people get food if fewer shops are open?' | vote #244 | ~ ~ ~ ✓ ✓ ✓ · ✓ | Partial | Points at a different gap from the reason ('why fewer shops hurt rural areas most'); voted 'I don't understand'. |
+| LF04 | logical not yet: reason + 'Stop treating 'buying more' and 'leaving more reviews' as two results of confidence; add a step...' | vote #344 | ✓ ✓ ~ ✓ ~ ✓ · ✓ | Partial | Correct but abstract; voted 'I don't understand'. |
+| LF05 | summary: 'Write about small shops competing online, not older people, and make your last sentence explain...' | try #115 | ✓ ✓ ✓ ~ ✓ ✓ · ✓ | Pass | Correct for the topic the task had (the learner had switched topic). |
+| LF06 | accuracy: ''now' is placed before 'can', but an adverb like 'now' takes a different position with 'can'.' | try #116 | ✓ ~ ✗ ✓ ✗ ✓ · ✗ | Fail | Same text, 2 minutes earlier (#115): accuracy met and 'now can call' only a Good-to-fix note; the rule is vague. |
+| LF07 | specific-example: ''better breathing' does not show what your dad feels...' + 3 questions | try #122 | ✓ ✓ ✓ ✓ ✓ ✓ · ✓ | Pass | The learner's rewrite was marked met by the in-try check. |
+| LF08 | accuracy: ''a better air quality' is wrong: 'air quality' is uncountable, so it cannot take 'a'.' | try #122 | ✓ ✓ ✓ ✓ ✓ ✓ · ✓ | Pass | Rule, place and action. |
+| LF09 | chain: ''better air quality' says the same as 'the air is fresher', so it is not a new result.' | try #120 | ✓ ✓ ✓ ✓ ✓ ✓ · ✗ | Fail | The same second sentence was a new result in #119 and in #121. |
+| LF10 | logical: ''As a result' presents 'better air quality' as a new result, but it repeats 'the air is fresher'.' | try #121 | ✓ ✓ ~ ✓ ✓ ✓ · ~ | Partial | The same objection was filed under 'chain' in #120; a repeat is a chain problem, not a skipped step. |
+| LT01 | Think first said Ready for the trees plan ('enhances the urban environment' > 'better air quality' > 'less respiratory ilnesses') | think check #15 | · · · · · · · ✗ | Fail | Task check #117, 3 minutes later: the first step is too general to show a change. |
+| LT02 | Think first said Ready for the reviews plan ('buyers learn more...' > 'buyers buy the product') | think check #7 | · · · · · · · ✗ | Fail | Task check #102, 3 minutes later: 'learning more could also stop a purchase'. |
+| LT03 | Not ready: ''Help buyers make rational decisions' is too general; it does not say what happens or changes first.' | think check #8 | ✓ ✓ ✓ ✓ ✓ ✓ · ✓ | Pass | Quote, reason, what to change. |
+| LT04 | Think first said Ready for '...they buy more and leave more reviews' | think check #9 | · · · · · · · ✗ | Fail | Task check #107, 2 minutes later: confidence explains buying, not reviewing (logical not yet). |
+
+**Totals.** 41 pieces: **18 Pass, 8 Partial, 15 Fail.** By group: coach lines 14 / 3 / 10 (of 27); fast check, hints and voted pieces 3 / 5 / 2 (of 10); Think first 1 / 0 / 3 (of 4). By criterion (✓ / ~ / ✗, pieces where it applies): S 26/6/5 of 37; N 26/6/5 of 37; A 23/10/5 of 38; O 37/1/0 of 38; H 28/6/4 of 38; P 35/3/0 of 38; E none; T 21/7/13 of 41.
+
+**What the ratings say.**
+
+- The weak criterion moved. In section 4 the failure was T once in 56 pieces; here **T fails in 13 of 41**, and it is the cause of 13 of the 15 Fails (the other two are S, LC12 and LC19). Nine of the 13 are an answer that contradicts another answer about the same words: a coach "That works" or "Yes" that the next judge rejects (LC04, LC21, LC22), a coach line that disagrees with the check it follows (LC18), a fast check that gives opposite verdicts on the same sentence (LF06, LF09), and a Think first "Ready" that the task check rejects minutes later (LT01, LT02, LT04). Four are statements that are false about the learner's text: a denial that the learner named a person (LC08), two quoted sentences the learner never wrote (LC23, LC24), and an explanation with the wrong example (LC25).
+- What still works: the first line of a coach point (LC01, LC03, LC07, LC10, LC20) and the small questions asked in the learner's own story (LC13) are as good as the best pieces in section 4. The fast-check reasons that name the words and the rule are good when they are consistent (LF07, LF08).
+- Where it breaks is the loop. In try #122 the same question ("what does your dad's experience show about trees in the city?") is asked four times in one chat (LC21 to LC26) while three different judges disagree; the coach quotes sentences the learner never wrote (LC23, LC24); and the "I don't understand" reply explains a made-up book example, not the learner's sentence (LC25). Tries #117 and #119 ended with "That works" on every point they opened; #122 ended after 20 calls with "this one is hard to find alone".
+- All four voted pieces (LF01 to LF04) are Partial: two are abstract explanations (LF02, LF04), one is a hint that points at a different gap from the reason (LF03), one is a rule stated more absolutely than the English allows (LF01). This repeats section 4: the abstract steps fail, the concrete ones help.
+
+### 10.4 Votes, by reason and where
+
+The owner's profile has 15 votes in total on the live server: **6 Helpful, 9 Not helpful (8 "I don't understand", 1 "I think it got it wrong")**. That matches the "8 of 9" in COACH-MODE.md. Section 5 of this report counted 15 Helpful and 5 Not helpful in a local copy; the 5 Not helpful are the same votes, but the live Helpful count is 6, so the local Helpful count cannot be right for the owner's profile (I cannot tell whether it held other profiles or test rows). The Not helpful share is therefore higher than section 5 suggested: 9 of 15, not 5 of 20.
+
+| Where | Helpful | Not helpful: don't understand | Not helpful: got it wrong |
+|---|---|---|---|
+| Today, a "What to fix" item | 2 | 3 | 1 |
+| Today, a hint | 2 | 2 | 0 |
+| Free write, a note | 1 | 1 | 0 |
+| Free write, a hint | 1 | 2 | 0 |
+| Fix it together (coach chat), Think first, Learn | no vote buttons or none cast | | |
+
+Since 19 Oct there are only four votes, **all Not helpful**: #173 accuracy on "household budget" (got it wrong), #174 "Wrong verb tense" on "put" (don't understand), #244 a rung-1 idea hint (don't understand), #344 a "link is missing" reason (don't understand). Not one is on the coach chat, where the 22 Oct trial happened. Hint presses in the same days: 29 (rung 1: 10, rung 2: 10, rung 3: 6, rung 4: 2, rung 5: 1), 16 of them inside the coach chat.
+
+### 10.5 Where the coach and the next full check disagreed
+
+| Try | The coach said | The next full check said | Agree? |
+|---|---|---|---|
+| #114 (21 Oct 14:03) | comment point done: "helped him out of his loneliness but also given him a sense of belonging" now explains why | #115 (14:25): comment not yet; those words "repeat your first point's benefit without saying why a phone call causes it" | No. Then the coach at #116 told him to delete the same words ("delete these words and keep only the reason why"). |
+| #117 (22 Oct 01:11) | c-logical done: "...enhances the urban environment, so now the air is fresher." | #119: logical not yet: "'enhances the urban environment' does not say what trees do" | No |
+| #118 | specific-example done ("while walking in the streets") | the in-try full check: specific-example met | Yes |
+| #119 (04:15) | c-logical done: "...the air is fresherbecause trees suck pollution." | #120: logical met; #121 (the same words with the space put back): logical not yet | Once yes, once no |
+| #122 (07:13) | specific-example done ("says he breathes better") | the in-try full check: specific-example met | Yes |
+| #122 | comment: "Yes: that is the why. Write it into your text." twice (for "that they provide fresher air" and "which, in turns make him healthier") | the coach's own sentence judge said "Not yet" to both sentences, and the in-try full check said comment not yet | No, twice |
+| #117 | slips (article, "fewer") done | #119: accuracy met | Yes |
+
+Of the five idea points the coach called done, three were confirmed by the next full check, two were not, and one confirmed result flipped one try later.
+
+### 10.6 Other findings from the live rows
+
+- **Verdicts that flip on the same words.** In 29 pairs of consecutive tries (116 item comparisons) 28 verdicts changed, mostly because the learner changed the text. In five the sentence holding the earlier quote did not change at all. Two cleaner cases: **#115 and #116 are the same text** (two minutes apart, different task ids because the topic changed back): accuracy was met in #115, with "now can call" only a Good-to-fix note, and not yet in #116 on "now can call". **#120 and #121 differ by one space** ("fresherbecause" and "fresher because"): "chain" went from not yet to met and "logical" from met to not yet. This is the evidence M2 and S1 asked for; the same-text shortcut did not apply because the task ids differ.
+- **Think first versus the task check.** Five plans were marked Ready (checks #7, #9, #11, #14, #15). The first task check after them found an idea item not yet in four (#102, #107, #112, #117); the fifth (#109) agreed on the idea items. The Think first changes of 21 and 22 Oct (CLAUDE.md) aim at exactly this; I cannot tell from the database which of these checks ran under which release.
+- **Passes.** Before the chat format 45 tries gave 7 passes. Since #114, 9 tries on the two pilot skills gave none. That is too few tries to say the chat is worse; it does show no gain yet.
+- **Coach action log.** 743 of 806 rows are the `start` loop of 21 Oct (already fixed). The other 63: 14 "I don't know", 29 sentence checks (9 correct, 13 not right yet, 4 unchanged, 3 almost), 15 answers (5 yes, 8 no, 2 unclear), 3 explain, 2 direction.
+- **Errors the learner saw.** Four coach calls on 21 Oct 14:28 to 14:30 and one hint on 20 Oct failed with "Could not make a safe hint. Try again."; 14 hint questions were rejected, all for being more than 12 words, and one fast check was rejected for a quote that was not in the text (20 Oct). The 21 Oct "nothing ends in an error" change targets the first group.
+
+### 10.7 What this adds to sections 6 and 7
+
+Nothing in section 6 is reversed by the live data. It adds numbers to M2 (verdict flips, 10.6), M4 (no votes on the coach chat, 10.4) and M3 (the one live "explain" reply was off the point, LC25, so the new button needs a quality check first). Six findings are not in sections 6 and 7; they are for the manager to accept or not.
+
+- **F1. One standard for "Yes".** The coach's answer judge says "Yes: that is the why" to short answers that its own sentence judge and the full check then reject (LC21, and the second "Yes" in #122). Make the "Yes" say only "Good idea, now write it" until the sentence passes, or run the answer through the sentence standard.
+- **F2. Quotes must be the learner's words.** The 21 Oct note says every word shown as the learner's is really in the sentence. LC23 and LC24 show the coach's rewording inside quotation marks ("that says 'less pollution causes fewer allergies' again"). Check quotes with code before showing them.
+- **F3. Stop repeating a question.** The same question was asked four times in #122. After the second "Not yet" on the same point, ask a different kind of question or offer the model; a code check on repeated question text is enough.
+- **F4. The explain reply must be about the learner's sentence.** Require it to quote at least one of the learner's words and to carry no example that does not show the named fault (LC25).
+- **F5. Spaces and verdict repeatability.** Normalise spacing before the check and before the same-text shortcut, and flag two lower-case words glued together ("fresherbecause") as a small thing instead of accepting it. Then do S1 on the verdicts: an item whose quoted sentence has not changed keeps its verdict.
+- **F6. A light-weight vote on coach turns and on Think first.** M4 covers the chat; Think first has no vote buttons either, and 3 of its 4 rated pieces here were Fails.
+
+### 10.8 Limits of this section
+
+One rater, my own rubric; borderline pieces (LC14 to LC16, LF01) could go either way. The sample is the trial, not a random draw, so the Fail share (15 of 41) describes that trial, not the app in general. The database holds only the last saved version of each dialogue; restarted points lost their turns. Four votes since 19 Oct are too few for a rate. The copy `live.db` was deleted from the scratchpad after the analysis.
