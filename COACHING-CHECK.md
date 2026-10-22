@@ -1,5 +1,7 @@
 # Coaching check: BetterWrite against feedback research
 
+**Status (2026-10-22, applied by a coding session; the manager's decisions win over the text below).** Applied: M1, M2 (the code part: `verdict_flip` rows; the real-AI flip-rate run is still to do), M3 + F4, M4 + F6, M5, S1 + F5, S2, S3, S4, S5, S6 + S16, S8, S10, S11 (content only), S12, S13, N1, N2, F1, F2, F3. Skipped on purpose: S7, S9, S14, S15, N3-N7. R1 is narrowed to giving the pattern once on another topic (S13; "See an example" already does it for checklist items); "Show the right words" was NOT added to checklist items. R2 and R3 are kept as they are. SKILLS-CHECK C1-S4 and C1-S5 were reverted (see SOURCES-CHECK.md). Where the code differs from this report: S1 keeps only checklist items (never accuracy or on topic) and only when the sentence before the quote is the same too; the glued-words rule (F5) is a quiet note, not a block; S2 groups by overlapping quotes (shared run of 3 words that is at least 60% of the shorter quote) and only items of the same kind.
+
 Date: 2026-10-22. Written by a helper session for the manager. Read-only check: no code, curriculum or test file was changed, no real-AI call was made (every AI output below was already saved in `test-results/` or `data/betterwrite.db`).
 
 ## Plain summary

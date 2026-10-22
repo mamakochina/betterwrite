@@ -1,5 +1,7 @@
 # Sources check: the full texts against SKILLS-CHECK.md and COACHING-CHECK.md
 
+**Status (2026-10-22, applied by a coding session).** C1-S4 (round-off item) and C1-S5 (a hedge must name a degree or scope) were reverted: `c1-controlling-idea` has no round-off item and its tip no longer asks for one; `c1-hedging` "hedged" accepts a modal (may, might, could) again, because the CEFR names modality as the C1 tool, and degree and scope words are named as good examples, not required (`hedging-8-bare-may` now expects a pass). C1-M1 (the new accuracy line) is KEPT on the Cambridge evidence, not on the CEFR.
+
 Date: 2026-10-22. Written by a helper session for the manager. Read-only check: no code, curriculum, vocab or test file was changed, no real-AI call was made, and SKILLS-CHECK.md was not edited (another helper is editing it). Quotes are short phrases with page numbers; everything else is paraphrased.
 
 ## Plain summary
