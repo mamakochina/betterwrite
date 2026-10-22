@@ -1,0 +1,7 @@
+{
+  "skill": "c1-abstract-idea",
+  "topic": "Independence for teenagers",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic: it defines independence in own words, separates it from freedom with a reason, gives a case a reader can picture and draws the point, and uses exact nouns, so it must pass.",
+  "text": "By independence, I mean the ability to make decisions and accept their results, not simply being left alone. A teenager who may go out every night is free, but not necessarily independent, because freedom is permission, while independence is responsibility. Consider a student who plans her own revision timetable, finds it too ambitious in the first week and has to rework it: she learns to judge her limits and to own her choices. Independence, then, grows from choosing and correcting, not from being unsupervised."
+}

@@ -1,0 +1,7 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "Cheap flights",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It has three linked steps, varied links, and says how strong the last link is ('is likely to'), so it must pass.",
+  "text": "Budget airlines have made weekend trips abroad affordable for millions. As a result, old towns receive far more visitors than they were built for, so owners turn flats into holiday rentals, which in turn is likely to push up rents and drive residents out."
+}

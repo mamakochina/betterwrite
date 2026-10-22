@@ -2,6 +2,6 @@
   "skill": "c1-cause-chain",
   "topic": "a city planting more trees",
   "expect": "pass",
-  "why": "Three linked steps (trees, cooler streets, less air conditioning, lower bills and emissions) with varied links.",
-  "text": "When a city plants more trees along its streets, summer temperatures in those streets fall noticeably. As a result, residents rely less on air conditioning, which in turn reduces both their energy bills and the city's carbon emissions."
+  "why": "Three linked steps (trees, cooler streets, less air conditioning, lower bills and emissions) with varied links. The last link says how sure it is ('is likely to'): changed minimally on 2026-10-22, when the 'strength' item was added.",
+  "text": "When a city plants more trees along its streets, summer temperatures in those streets fall noticeably. As a result, residents rely less on air conditioning, which in turn is likely to reduce both their energy bills and the city's carbon emissions."
 }

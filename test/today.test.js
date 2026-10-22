@@ -185,11 +185,11 @@ test("the skill card sends short checklist names, not the texts written for the 
   }
 });
 
-test("the page: first day shows skill 1 of 19 with an unused topic and the topic in the task", () => {
+test("the page: first day shows skill 1 of 21 with an unused topic and the topic in the task", () => {
   const page = todayPage(curriculum, [], NOW);
   assert.strictEqual(page.kind, "learn");
   assert.strictEqual(page.position, 1);
-  assert.strictEqual(page.totalSkills, 19);
+  assert.strictEqual(page.totalSkills, 21);
   assert.strictEqual(page.stage.stage, 1);
   assert.strictEqual(page.topic, SKILLS[0].topics[0]);
   assert.ok(page.taskText.includes(page.topic));
@@ -201,7 +201,7 @@ test("the page: the ladder lists every stage and skill, with passed and secure m
   const attempts = [attempt(S1, true, at(9)), attempt(S1, true, at(10)), attempt(S2, true, at(10))];
   const page = todayPage(curriculum, attempts, NOW);
   assert.strictEqual(page.ladder.length, 5);
-  assert.deepStrictEqual(page.ladder.map((s) => s.skills.length), [6, 4, 3, 3, 3]);
+  assert.deepStrictEqual(page.ladder.map((s) => s.skills.length), [6, 5, 4, 3, 3]);
   assert.deepStrictEqual(page.ladder[0].skills.slice(0, 3), [
     { id: S1, title: SKILLS[0].title, passed: true, secure: true, freeWriting: 0 },
     { id: S2, title: SKILLS[1].title, passed: true, secure: false, freeWriting: 0 },

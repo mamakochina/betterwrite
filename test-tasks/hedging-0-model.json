@@ -1,0 +1,7 @@
+{
+  "skill": "c1-hedging",
+  "topic": "Video games",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. 'may' and 'in some cases' (a scope) soften the claim, so it must pass.",
+  "text": "Fast-paced video games may, in some cases, improve players' ability to switch quickly between tasks."
+}

@@ -67,7 +67,7 @@
       "name": "Short essay",
       "words": [
         220,
-        300
+        280
       ],
       "shape": "a short essay (4-5 paragraphs)"
     }
@@ -133,7 +133,7 @@
       "stage": 1,
       "title": "Make a careful claim (hedging)",
       "canDo": "I can make a claim that is not stronger than I can show, so a careful reader agrees with it.",
-      "tip": "A big claim like 'Social media destroys friendships' is easy to attack, because it is not always true. Make it softer with one small word: 'Heavy social media use may weaken some friendships.' Useful softeners: may, could, tend to, often, many, in some cases. One or two are enough; with too many, your sentence says nothing. This is called hedging.",
+      "tip": "A big claim like 'Social media destroys friendships' is easy to attack, because it is not always true. Make it softer with one small word: 'Heavy social media use may weaken some friendships.' Useful softeners: may, could, tend to, often, many, in some cases. A bare 'may' is a start, but a careful writer also says how far the claim reaches: 'in many cases', 'to some extent', 'a significant minority', 'it is likely that'. One or two softeners are enough; with too many, your sentence says nothing. This is called hedging.",
       "whenToUse": "Every time you give an opinion or say something about a big group (people, young people, companies). Ask yourself: is this true always, for everyone? If not, make it softer.",
       "usefulLanguage": [
         "may / might / could",
@@ -142,6 +142,7 @@
         "it is likely that",
         "to some extent",
         "in many cases",
+        "a significant minority of ...",
         "appears to"
       ],
       "checklist": [
@@ -155,7 +156,7 @@
           "id": "hedged",
           "name": "Make the claim softer",
           "kind": "language",
-          "text": "The claim is softened with at least one hedge (a modal like may/could, 'tend to', 'arguably', 'to some extent', 'in many cases')."
+          "text": "The claim is softened in a way that fits what the writer can show: at least one hedge that names a degree or scope ('in many cases', 'to some extent', 'a significant minority', 'it is likely that', 'tend to'), not only a bare 'may' or 'could'."
         },
         {
           "id": "not-overhedged",
@@ -188,21 +189,21 @@
       "stage": 1,
       "title": "Admit a point, then make yours (concession)",
       "canDo": "I can say that the other side has one good point and still make my own point, in one sentence.",
-      "tip": "First give the point you accept, starting with Although, While or Admittedly. Then give your own point, which should be the stronger one: 'Although online classes save time, they make it harder to stay motivated.' Readers trust you more when you are fair to the other side. This is called a concession.",
+      "tip": "First give a point from the other side, and be fair: say what is really good about it and why. Then give your own point, which must be the stronger one. Try an opener that is more than a plain 'Although': 'Admittedly, online classes save hours of travel, but they make it harder to stay motivated.' 'Granted, ...' and 'Much as ...' work in the same way. Readers trust you more when you are fair to the other side. This is called a concession.",
       "whenToUse": "When a topic has two sides and you want to show that you know the other side. It works well before your main reason, or as the first sentence of an argument.",
       "usefulLanguage": [
-        "While it is true that ..., ...",
-        "Although ..., ...",
         "Admittedly, ..., but ...",
-        "Despite the fact that ..., ...",
-        "Even though ..., ..."
+        "Granted, ..., but ...",
+        "While it is true that ..., ...",
+        "Much as ..., ...",
+        "Even if ..., ..."
       ],
       "checklist": [
         {
           "id": "concedes",
           "name": "Accept one point from the other side",
           "kind": "idea",
-          "text": "One part of the sentence fairly accepts a point from the other side."
+          "text": "One part of the sentence states a real point from the other side fairly: it says what is good or true about it and why, so a person on that side would agree. A vague nod ('some people like it') or a weak point that is easy to dismiss is not_yet."
         },
         {
           "id": "counters",
@@ -212,15 +213,15 @@
         },
         {
           "id": "linked",
-          "name": "Join them with although or while",
+          "name": "Use a strong concession opener",
           "kind": "language",
-          "text": "The two parts are joined in one sentence with a correct concession word (while, although, admittedly ... but, despite the fact that)."
+          "text": "The concession uses a C1 form, not only a plain 'Although ..., ...' or a bare 'but': for example 'Admittedly, ..., but ...', 'Granted, ...', 'While it is true that ..., ...', 'Much as ..., ...' or 'Even if ..., ...'. A plain 'Although ..., ...' or 'but' alone is not_yet. The two parts are joined correctly in one sentence."
         }
       ],
       "model": {
         "topic": "Homework for young children",
-        "text": "While homework can teach young children some independence, it often takes time away from play, which matters just as much for their development.",
-        "highlight": ["While"]
+        "text": "Admittedly, homework teaches children to plan their own time, but it also takes time away from play, which matters just as much.",
+        "highlight": ["Admittedly", "but"]
       },
       "task": "Write ONE sentence about {topic} that admits a point from the other side and then makes your own point.",
       "topics": [
@@ -401,15 +402,16 @@
       "stage": 2,
       "title": "Link back with this + a noun",
       "canDo": "I can link a sentence to the one before by summing up its idea in a few words, like 'this change' or 'such worries'.",
-      "tip": "Do not start your next sentence with a bare 'This', and do not repeat the same words. Sum up the last idea with this, these or such + a noun: 'Many banks are closing their branches. This trend hits older customers hardest.' Useful nouns: trend, change, shift, approach, problem, decision, concern. To move forward, ask: 'and what follows from this?' and write that.",
+      "tip": "Do not start your next sentence with a bare 'This', and do not repeat the same words. Sum up the last idea with this, these or such + a noun: 'Many banks are closing their branches. This trend hits older customers hardest.' Useful nouns: trend, change, shift, approach, problem, decision, concern. Do not use 'this + noun' every time: mix it with other ways to point back, such as 'which' after a comma ('..., which is why older people struggle'), 'doing so' for an action you just named ('Banks save money by closing branches. Doing so ...'), or 'the latter' for the second of two things you named. To move forward, ask: 'and what follows from this?' and write that.",
       "whenToUse": "Whenever your next sentence talks about the idea you have just written. It is the easiest way to move from one sentence to the next in any paragraph.",
       "usefulLanguage": [
         "This trend / shift / development ...",
         "Such an approach ...",
         "These concerns ...",
-        "This decision ...",
         "The problem with this ...",
-        "Such changes ..."
+        "..., which is why ...",
+        "Doing so ...",
+        "The latter ..."
       ],
       "checklist": [
         {
@@ -429,12 +431,18 @@
           "name": "Move the idea forward",
           "kind": "idea",
           "text": "The sentences do not just repeat the same key words; each one moves the idea forward. A sentence that only says the previous idea again in other words is not_yet: it must add a new point, reason or result."
+        },
+        {
+          "id": "refer-two-ways",
+          "name": "Refer back in two ways",
+          "kind": "language",
+          "text": "Across the sentences, at least two different ways of referring back are used (for example this/such + noun, 'which', 'the latter', 'doing so', a pronoun for a person or group). Only 'this + noun' every time is not_yet."
         }
       ],
       "model": {
         "topic": "Cashless payments",
-        "text": "Many cafés in my city no longer accept cash. This shift is convenient for most customers, but it shuts out people who do not have a bank card. Such exclusion is easy to overlook when almost everyone around you pays by phone.",
-        "highlight": ["This shift", "Such exclusion"]
+        "text": "Many cafés in my city no longer accept cash. This shift is convenient for most customers, but it shuts out people without a bank card, which is easy to overlook when almost everyone around you pays by phone.",
+        "highlight": ["This shift", "which is easy to overlook"]
       },
       "task": "Write 2-3 linked sentences about {topic}. Link back to an earlier idea with this / these / such + a summary noun.",
       "topics": [
@@ -455,15 +463,17 @@
       "stage": 2,
       "title": "Explain a chain of causes and effects",
       "canDo": "I can explain how one thing leads to another, and then to another, with different linking words.",
-      "tip": "Show the steps: A causes B, and B then causes C. 'Rents keep rising, which forces young people to live further out. As a result, they spend hours travelling to work.' Use different linking words, not only 'because' and 'so': which means that, as a result, this leads to, therefore. Make sure each step really causes the next one. After each step, ask: 'and then what happens?'",
+      "tip": "Show the steps: A causes B, and B then causes C. 'Rents keep rising, which forces young people to live further out. As a result, they spend hours travelling to work.' Use different linking words, not only 'because' and 'so': which means that, as a result, this leads to, therefore. Make sure each step really causes the next one. Also show how sure you are about at least one link: 'largely due to', 'partly because', 'may lead to', 'is likely to'. Not every cause always works, and a careful writer says so. After each step, ask: 'and then what happens?'",
       "whenToUse": "When you explain why something happens or what will happen next. It fits almost every topic about money, health, work, cities or the environment.",
       "usefulLanguage": [
         "As a result, ...",
         "This, in turn, ...",
         "..., which means that ...",
-        "Consequently, ...",
         "..., leading to ...",
-        "owing / due to + noun"
+        "owing / due to + noun",
+        "largely due to ...",
+        "partly because ...",
+        "is likely to ..."
       ],
       "checklist": [
         {
@@ -489,12 +499,18 @@
           "text": "Each step follows logically from the one before: A really makes B more likely, and nothing important is skipped between two steps. Each step must be something that really happens in life, said in plain words; an invented study, figure, place or date presented as fact is not needed and must not be rewarded.",
           "examples": ["Streets got darker after ten, **so fewer people walked home**, and the corner shop lost its evening trade.","The library cut its hours, **so students had nowhere quiet to work**, and their marks slipped."],
           "exampleShape": "the first change, the middle step a reader needs, then the result"
+        },
+        {
+          "id": "strength",
+          "name": "Say how strong the cause is",
+          "kind": "language",
+          "text": "At least one step says how strong or how certain the link is ('largely due to', 'may lead to', 'partly because', 'is likely to'). Every step stated as certain, with no word of degree or likelihood, is not_yet."
         }
       ],
       "model": {
         "topic": "Cheap flights",
-        "text": "Budget airlines have made weekend trips abroad affordable for millions. As a result, old towns receive far more visitors than they were built for, so owners turn flats into holiday rentals, which in turn pushes up rents and drives residents out.",
-        "highlight": ["As a result", "which in turn"],
+        "text": "Budget airlines have made weekend trips abroad affordable for millions. As a result, old towns receive far more visitors than they were built for, so owners turn flats into holiday rentals, which in turn is likely to push up rents and drive residents out.",
+        "highlight": ["As a result", "which in turn", "is likely to"],
         "thinking": ["Start: cheap flights, weekend trips for millions", "Then: old towns get far more visitors than they were built for", "Then: owners turn flats into holiday rentals (how exactly? tourists pay more per night than tenants)", "Then (optional): fewer flats for residents, rents rise, residents move out"]
       },
       "think": {
@@ -643,6 +659,66 @@
       "patterns": [
         "repetitive_sentence_openers",
         "comma_splice"
+      ]
+    },
+    {
+      "id": "c1-punctuation",
+      "stage": 2,
+      "title": "Punctuate long sentences so they are easy to read",
+      "canDo": "I can use commas, semicolons and colons so a long sentence is easy to follow.",
+      "tip": "A long sentence needs small marks so the reader can follow it. Put a comma after an opening phrase ('In many homes, ...'), around extra information you could take out ('The plan, which started in May, ...') and between the items of a list. A semicolon (;) joins two complete sentences that belong together: 'The bus was late; we missed the start.' A colon (:) comes after a complete sentence and introduces an explanation, an example or a list: 'The reason is simple: it is cheap.' Never put a comma between a subject and its verb, and never join two full sentences with only a comma.",
+      "whenToUse": "Whenever a sentence gets long, or two sentences are very close in meaning. Read the sentence aloud: where you take a breath, a mark often belongs.",
+      "usefulLanguage": [
+        "The reason is simple: ...",
+        "The consequence is clear: ...",
+        "...; however, ...",
+        "...; by contrast, ...",
+        "...; moreover, ..."
+      ],
+      "checklist": [
+        {
+          "id": "joins",
+          "name": "Use a semicolon or colon right",
+          "kind": "language",
+          "text": "At least one semicolon or colon is used correctly. A semicolon joins two complete sentences that are closely linked in meaning. A colon comes after a complete sentence and introduces an explanation, an example or a list. Two complete sentences joined by only a comma (a comma splice), or a semicolon or colon after an incomplete group of words, is not_yet."
+        },
+        {
+          "id": "commas",
+          "name": "Put commas where they help",
+          "kind": "language",
+          "text": "Commas are used correctly: after an opening phrase or clause ('In the city, ...', 'Although it is cheap, ...'), around extra information that could be taken out ('..., which started in May, ...') and between the items of a list of three or more. There is no comma between a subject and its verb. A comma that splits a subject from its verb, or a missing comma that makes a sentence hard to read, is not_yet."
+        },
+        {
+          "id": "long",
+          "name": "Write one long sentence",
+          "kind": "language",
+          "text": "At least one sentence is long enough to need punctuation inside it (about 20 words or more, with more than one clause or idea). A text of only short sentences that need no punctuation inside them is not_yet."
+        },
+        {
+          "id": "point",
+          "name": "Make one clear point",
+          "kind": "idea",
+          "move": "point",
+          "text": "The sentences make one clear point about the topic, a claim that someone could disagree with, and the semicolon or colon links ideas that really belong together. A list of facts with no point, or two sentences joined by a semicolon only because they share a topic, is not_yet. Questions for this item ask what the writer's one point about the topic is, and how the second part adds to it. Never ask for a number, a date or a real name."
+        }
+      ],
+      "model": {
+        "topic": "Breakfast in busy families",
+        "text": "In many homes, the day begins with a phone, not a conversation; the habit seems harmless, but it takes the quiet time that once belonged to breakfast. The cost is easy to see: families who share no morning time slowly drift apart.",
+        "highlight": ["In many homes,", "conversation;", "see:"]
+      },
+      "task": "Write 2-3 sentences about {topic}. Make at least one sentence long, and use at least one semicolon or colon correctly.",
+      "topics": [
+        "library opening hours",
+        "noisy neighbours",
+        "weekend jobs for teenagers",
+        "street food markets",
+        "cycling to work"
+      ],
+      "patterns": [
+        "comma_splice",
+        "word_order",
+        "relative_clause_error"
       ]
     },
     {
@@ -818,6 +894,69 @@
         "missing_article",
         "subject_verb_agreement",
         "conditional_form"
+      ]
+    },
+    {
+      "id": "c1-abstract-idea",
+      "stage": 3,
+      "title": "Explain an abstract idea clearly",
+      "canDo": "I can explain an abstract idea: say what I mean by a key word, show how it differs from a similar idea, and link it to a real case.",
+      "tip": "Big words like fairness, success or privacy mean different things to different people, so say what you mean. First, say it in your own words, not like a dictionary: 'By independence, I mean the ability to make decisions and accept their results.' Next, separate it from a word people mix it up with, and say why they differ: 'Freedom is permission, while independence is responsibility.' Then give one case a reader can picture, and say what the case shows. Use exact nouns (responsibility, trust, privacy), not 'things' or 'aspects'.",
+      "whenToUse": "When your topic is a big word like fairness, success, privacy or trust, and your reader might understand it differently from you. It helps in any argument that depends on one key word.",
+      "usefulLanguage": [
+        "By ..., I mean ...",
+        "... is not the same as ...",
+        "... is best understood as ...",
+        "In other words, ...",
+        "Take, for example, ...",
+        "This shows that ..."
+      ],
+      "checklist": [
+        {
+          "id": "define",
+          "name": "Say what the word means",
+          "kind": "idea",
+          "move": "point",
+          "text": "The paragraph says exactly what the key word means in this text, in the writer's own words: not a dictionary copy and not a vague phrase ('it is about being good') that fits anything. A copied or vague definition is not_yet. Questions for this item ask what the word means to the writer here, and what is true of it that is not true of other things. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "distinguish",
+          "name": "Show how it differs from a similar idea",
+          "kind": "idea",
+          "move": "limit",
+          "text": "It separates the key idea from a similar or often-confused idea (for example fairness and equality) and gives the reason why they are not the same. Naming the other idea without saying how it differs, or saying they differ without a reason, is not_yet. Questions for this item ask which idea people mix it up with, and when the two would lead to different results. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "case",
+          "name": "Show it in a case, then draw the point",
+          "kind": "idea",
+          "move": "picture",
+          "text": "A case a reader can picture (who, where, what happened; a real case, a clearly typical case or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) is followed by a sentence that draws the general point from it. A vague case ('in some places, some people'), or a case with no lesson drawn from it, is not_yet. Questions for this item ask who is in the case and what exactly happens, and what the case shows about the idea. Never ask for a number, a date or a real name."
+        },
+        {
+          "id": "precise",
+          "name": "Use exact nouns",
+          "kind": "language",
+          "text": "Abstract nouns are used precisely and correctly (for example responsibility, trust, privacy, independence), with the right form, article and verb partners. A vague placeholder ('things', 'aspects', 'factors', 'stuff') where an exact noun fits, or a wrong word form (success / succeed, trust / trusting), is not_yet."
+        }
+      ],
+      "model": {
+        "topic": "Independence for teenagers",
+        "text": "By independence, I mean the ability to make decisions and accept their results, not simply being left alone. A teenager who may go out every night is free, but not necessarily independent, because freedom is permission, while independence is responsibility. Consider a student who plans her own revision timetable, finds it too ambitious in the first week and has to rework it: she learns to judge her limits and to own her choices. Independence, then, grows from choosing and correcting, not from being unsupervised.",
+        "highlight": ["By independence, I mean", "freedom is permission, while independence is responsibility", "Consider a student", "Independence, then,"]
+      },
+      "task": "Write a short paragraph (80-130 words) on this idea: {topic}. Say exactly what the key word means, show how it differs from a similar idea, and use one case a reader can picture.",
+      "topics": [
+        "fairness at work",
+        "what success means",
+        "privacy online",
+        "trust in a neighbourhood",
+        "having enough free time"
+      ],
+      "patterns": [
+        "missing_article",
+        "word_form",
+        "pronoun_reference"
       ]
     },
     {
@@ -1063,7 +1202,7 @@
         "text": "In recent years, many local councils have cut library budgets, arguing that e-books and online databases can now do the same job for a fraction of the cost. This raises the question of whether the physical library still deserves public money. This essay argues that it does, because libraries guarantee equal access to information and remain one of the few free public spaces in most towns.\n\nThe first reason is access. Digital services assume every user owns a reliable device, has a stable connection and knows how to search effectively. For many older residents, low-income families and recent migrants, none of these can be taken for granted. A library, by contrast, offers computers and printers and, crucially, staff who can help people use them.\n\nBeyond access to information, libraries offer something no website can: a quiet, warm space anyone may use free. Students without a desk at home revise there, parents bring young children to reading sessions, and isolated people find a reason to leave the house. Replacing this with an app would save money only by moving the cost elsewhere, into weaker exam results and greater loneliness.\n\nAdmittedly, digital services are valuable, and libraries should expand them. Yet they work best as an addition to the building, not a replacement.\n\nIn short, closing libraries in the name of efficiency would widen the very inequalities that public services exist to reduce.",
         "highlight": ["In recent years", "This raises the question of whether", "This essay argues that it does"]
       },
-      "task": "Write a short essay (220-300 words) for your tutor: {topic} Focus on your introduction.",
+      "task": "Write a short essay (220-280 words) for your tutor: {topic} Focus on your introduction.",
       "topics": [
         "Should governments tax sugary drinks?",
         "Is it better to live in a city or in the countryside?",
@@ -1124,7 +1263,7 @@
         "text": "Top footballers and basketball players now earn more in a week than many nurses earn in a year, and the gap keeps growing. Critics see this as proof that society values entertainment over essential work. I believe athletes' pay reflects how the sports market works rather than a moral failure, and that the comparison with other professions is misleading.\n\nThe main reason is the enormous income elite sport generates. Broadcasting deals, sponsorship and ticket sales bring billions into the leading leagues, and the players are the reason fans pay. If clubs did not pass much of that money to the players, it would simply go to owners and shareholders instead.\n\nThis market logic also explains why comparing athletes with nurses or teachers is unfair. Their pay is set mainly by public budgets, not by global audiences. The real issue, therefore, is not what athletes earn but how little governments choose to spend on public services, a political decision rather than a sporting one.\n\nThat said, very few athletes ever reach these heights. Most professionals in smaller sports earn modest wages, and careers often end in their early thirties. Focusing on a handful of superstars therefore gives a distorted picture of the profession.\n\nOverall, huge salaries at the top are a symptom of the commercial power of sport. If they make us uncomfortable, the more useful question is why essential workers are paid so little.",
         "highlight": ["The main reason is", "This market logic also explains why", "That said"]
       },
-      "task": "Write a short essay (220-300 words) for your tutor: {topic} Focus on your body paragraphs and how they link.",
+      "task": "Write a short essay (220-280 words) for your tutor: {topic} Focus on your body paragraphs and how they link.",
       "topics": [
         "Should all young people do a year of community service?",
         "Is tourism good for developing countries?",
@@ -1191,7 +1330,7 @@
         "text": "As ready meals and food delivery apps become part of everyday life, fewer young people learn to cook at home. Many educators therefore argue that cooking should become a compulsory school subject. I believe that it should, provided it is taught as a practical life skill rather than as an occasional treat.\n\nThe strongest argument is health. Children who can prepare simple meals from fresh ingredients are less dependent on processed food, which is often high in salt, sugar and fat. Habits formed early tend to last, so a few hours of cooking each term could bring benefits that continue well into adulthood.\n\nCooking also connects naturally with other subjects. Measuring ingredients uses maths, following a recipe practises careful reading, and planning a meal on a budget teaches basic money skills. Cooking lessons therefore need not take time from the core curriculum; they can reinforce it.\n\nThe main obstacle is practical. Many schools lack suitable kitchens, and teachers would need training. These costs are real, but they could be reduced by sharing facilities between schools or by starting with simple dishes.\n\nIn conclusion, cooking deserves a regular place in the timetable because it protects children's health and builds skills they will use every day. Schools that teach children to feed themselves well are not adding one more subject; they are preparing a generation to rely less on convenience food and more on itself.",
         "highlight": ["In conclusion", "are not adding one more subject"]
       },
-      "task": "Write a short essay (220-300 words) for your tutor: {topic} Focus on your conclusion.",
+      "task": "Write a short essay (220-280 words) for your tutor: {topic} Focus on your conclusion.",
       "topics": [
         "Should the retirement age be raised?",
         "Should people pay more for products that harm the environment?",

@@ -16,7 +16,8 @@
       "distractors": [
         "reluctant",
         "adjacent"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-beneficial",
@@ -30,7 +31,8 @@
       "distractors": [
         "harmful",
         "cautious"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-detrimental",
@@ -44,7 +46,8 @@
       "distractors": [
         "positive",
         "punctual"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-crucial",
@@ -58,7 +61,8 @@
       "distractors": [
         "tentative",
         "redundant"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-demonstrate",
@@ -76,7 +80,8 @@
       "distractors": [
         "postpone",
         "resemble"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-facilitate",
@@ -93,7 +98,8 @@
       "distractors": [
         "hesitate",
         "sprinkle"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-obtain",
@@ -110,7 +116,8 @@
       "distractors": [
         "inhabit",
         "exceed"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-contend",
@@ -127,7 +134,8 @@
       "distractors": [
         "sketch",
         "wander"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-obstacle",
@@ -142,7 +150,8 @@
       "distractors": [
         "anthem",
         "curtain"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-sufficient",
@@ -170,7 +179,8 @@
       "distractors": [
         "scarce",
         "nearby"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-a-great-deal-of",
@@ -185,7 +195,8 @@
       "distractors": [
         "in front of",
         "in spite of"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-demanding",
@@ -200,7 +211,8 @@
       "distractors": [
         "pleasant",
         "routine"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-straightforward",
@@ -229,7 +241,8 @@
       "distractors": [
         "gradual",
         "temporary"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-initiate",
@@ -250,7 +263,8 @@
       "distractors": [
         "cancel",
         "complete"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-require",
@@ -267,7 +281,8 @@
       "distractors": [
         "avoid",
         "prevent"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-attempt",
@@ -284,7 +299,8 @@
       "distractors": [
         "skip",
         "ignore"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-examine",
@@ -301,7 +317,8 @@
       "distractors": [
         "welcome",
         "ignore"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-establish",
@@ -318,7 +335,8 @@
       "distractors": [
         "question",
         "forget"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-assert",
@@ -335,7 +353,8 @@
       "distractors": [
         "deny",
         "hope"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-address",
@@ -400,7 +419,8 @@
       "distractors": [
         "budget",
         "weather"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-compelling",
@@ -414,7 +434,8 @@
       "distractors": [
         "weak",
         "private"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-evident",
@@ -442,7 +463,8 @@
       "distractors": [
         "thorough",
         "reliable"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-affluent",
@@ -521,7 +543,8 @@
       "distractors": [
         "disappear",
         "compete"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-resemble",
@@ -569,7 +592,8 @@
       "distractors": [
         "a surplus of",
         "a report on"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-primary",
@@ -583,7 +607,8 @@
       "distractors": [
         "minor",
         "private"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-renowned",
@@ -643,7 +668,8 @@
       "distractors": [
         "much",
         "extremely"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-constantly",
@@ -730,7 +756,8 @@
       "distractors": [
         "cause",
         "process"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-intricate",
@@ -744,7 +771,8 @@
       "distractors": [
         "open",
         "unusual"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-affordable",
@@ -772,7 +800,8 @@
       "distractors": [
         "large",
         "careless"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-resolve",
@@ -806,7 +835,8 @@
       "distractors": [
         "continue",
         "plan"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-reject",
@@ -873,7 +903,8 @@
       "distractors": [
         "distort",
         "overlook"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-mitigate",
@@ -890,7 +921,8 @@
       "distractors": [
         "aggravate",
         "illustrate"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-hinder",
@@ -925,7 +957,8 @@
       "distractors": [
         "neglect",
         "forbid"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-imply",
@@ -942,7 +975,8 @@
       "distractors": [
         "infer",
         "regret"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-emphasise",
@@ -1012,7 +1046,8 @@
       "distractors": [
         "prevent",
         "compare"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-stem-from",
@@ -1118,7 +1153,8 @@
       "distractors": [
         "ignore",
         "forget"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-speculate",
@@ -1170,7 +1206,8 @@
       "distractors": [
         "conceal",
         "deny"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-refute",
@@ -1181,13 +1218,14 @@
         "denying"
       ],
       "c1": "refute",
-      "meaning": "prove that a claim is wrong",
+      "meaning": "show with evidence that a claim is wrong",
       "example": "Her lawyers can refute the accusations with clear evidence.",
-      "weakSentence": "Her lawyers can deny the accusations with clear evidence.",
+      "weakSentence": "Her lawyers can deny the accusations by showing clear evidence.",
       "distractors": [
         "endorse",
         "accept"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-substantiate",
@@ -1204,7 +1242,8 @@
       "distractors": [
         "fabricate",
         "question"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-hypothesise",
@@ -1221,7 +1260,8 @@
       "distractors": [
         "forget",
         "deny"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-reveal",
@@ -1238,7 +1278,8 @@
       "distractors": [
         "ignore",
         "invent"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-contradict",
@@ -1289,7 +1330,8 @@
       "distractors": [
         "simplify",
         "conceal"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-jeopardise",
@@ -1359,7 +1401,8 @@
       "distractors": [
         "celebrate",
         "sponsor"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-bolster",
@@ -1429,7 +1472,8 @@
       "distractors": [
         "sharpen",
         "hoard"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-validate",
@@ -1479,7 +1523,8 @@
       "distractors": [
         "amplify",
         "sharpen"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-account-for",
@@ -1496,7 +1541,8 @@
       "distractors": [
         "ignore",
         "outnumber"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-allude-to",
@@ -1530,7 +1576,8 @@
       "distractors": [
         "overhear",
         "exchange"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-endorse",
@@ -1565,7 +1612,8 @@
       "distractors": [
         "verify",
         "disregard"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-enhance",
@@ -1582,7 +1630,8 @@
       "distractors": [
         "dissect",
         "exhale"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-restrict",
@@ -1653,7 +1702,8 @@
       "distractors": [
         "deposit",
         "conceal"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-acquire",
@@ -1688,7 +1738,8 @@
       "distractors": [
         "surrender",
         "stall"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-regulate",
@@ -1740,7 +1791,8 @@
       "distractors": [
         "discharge",
         "dismantle"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-enforce",
@@ -1809,7 +1861,8 @@
       "distractors": [
         "demolish",
         "obscure"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-diminish",
@@ -1843,7 +1896,8 @@
       "distractors": [
         "neglect",
         "outsource"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-cultivate",
@@ -1931,7 +1985,8 @@
       "distractors": [
         "hoard",
         "bequeath"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-mobilise",
@@ -1982,7 +2037,8 @@
       "distractors": [
         "transcribe",
         "postulate"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-boost",
@@ -2017,7 +2073,8 @@
       "distractors": [
         "suppress",
         "deplete"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-curtail",
@@ -2051,7 +2108,8 @@
       "distractors": [
         "conceal",
         "fabricate"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-overhaul",
@@ -2068,7 +2126,8 @@
       "distractors": [
         "inspect",
         "publish"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-reconcile",
@@ -2103,7 +2162,8 @@
       "distractors": [
         "award",
         "bestow"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-reform",
@@ -2188,7 +2248,8 @@
       "distractors": [
         "ceremonial",
         "hereditary"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-ample",
@@ -2202,7 +2263,8 @@
       "distractors": [
         "faint",
         "fragile"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-negligible",
@@ -2217,7 +2279,8 @@
       "distractors": [
         "unanimous",
         "exuberant"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-trivial",
@@ -2261,7 +2324,8 @@
       "distractors": [
         "optional",
         "ornamental"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-pivotal",
@@ -2275,7 +2339,8 @@
       "distractors": [
         "trivial",
         "hostile"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-inadequate",
@@ -2304,7 +2369,8 @@
       "distractors": [
         "tranquil",
         "fragrant"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-viable",
@@ -2318,7 +2384,8 @@
       "distractors": [
         "fictional",
         "mournful"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-controversial",
@@ -2332,7 +2399,8 @@
       "distractors": [
         "indispensable",
         "immaculate"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-inevitable",
@@ -2376,7 +2444,8 @@
       "distractors": [
         "superficial",
         "tranquil"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-drastic",
@@ -2390,7 +2459,8 @@
       "distractors": [
         "ornate",
         "lenient"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-severe",
@@ -2404,7 +2474,8 @@
       "distractors": [
         "trivial",
         "lucid"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-mild",
@@ -2418,7 +2489,8 @@
       "distractors": [
         "bitter",
         "sovereign"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-adverse",
@@ -2446,7 +2518,8 @@
       "distractors": [
         "superficial",
         "dormant"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-daunting",
@@ -2517,7 +2590,8 @@
       "distractors": [
         "transient",
         "durable"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-meticulous",
@@ -2531,7 +2605,8 @@
       "distractors": [
         "casual",
         "ambiguous"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-impeccable",
@@ -2545,7 +2620,8 @@
       "distractors": [
         "sporadic",
         "reluctant"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-superior",
@@ -2632,7 +2708,8 @@
       "distractors": [
         "permanent",
         "tangible"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-abundant",
@@ -2646,7 +2723,8 @@
       "distractors": [
         "meagre",
         "vague"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-scarce",
@@ -2660,7 +2738,8 @@
       "distractors": [
         "abundant",
         "trivial"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-dismal",
@@ -2679,12 +2758,13 @@
     {
       "id": "up-exorbitant",
       "weak": [
-        "expensive"
+        "too expensive",
+        "very expensive"
       ],
       "c1": "exorbitant",
       "meaning": "much too high, far more than is fair",
       "example": "The hotel charged exorbitant prices for drinks in the lobby.",
-      "weakSentence": "The hotel charged expensive prices for drinks in the lobby.",
+      "weakSentence": "The hotel charged very expensive prices for drinks in the lobby.",
       "distractors": [
         "reasonable",
         "unanimous"
@@ -2702,7 +2782,8 @@
       "distractors": [
         "central",
         "hereditary"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-obsolete",
@@ -2788,7 +2869,8 @@
       "distractors": [
         "obsolete",
         "lenient"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-rigorous",
@@ -2802,7 +2884,8 @@
       "distractors": [
         "casual",
         "ambiguous"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-reluctant",
@@ -2844,7 +2927,8 @@
       "distractors": [
         "unanimous",
         "flexible"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-diverse",
@@ -2858,7 +2942,8 @@
       "distractors": [
         "dense",
         "stable"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-biased",
@@ -2872,7 +2957,8 @@
       "distractors": [
         "lengthy",
         "shallow"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-cautious",
@@ -2886,7 +2972,8 @@
       "distractors": [
         "generous",
         "fluent"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-resilient",
@@ -2915,7 +3002,8 @@
       "distractors": [
         "idealistic",
         "moral"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-outspoken",
@@ -2929,7 +3017,8 @@
       "distractors": [
         "reserved",
         "bashful"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-ambivalent",
@@ -2943,7 +3032,8 @@
       "distractors": [
         "confident",
         "adamant"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-indifferent",
@@ -2999,7 +3089,8 @@
       "distractors": [
         "abstract",
         "ancient"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-subtle",
@@ -3013,7 +3104,8 @@
       "distractors": [
         "jagged",
         "fragile"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-negligent",
@@ -3027,7 +3119,8 @@
       "distractors": [
         "cheerful",
         "buoyant"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-eccentric",
@@ -3041,7 +3134,8 @@
       "distractors": [
         "punctual",
         "hesitant"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-considerably",
@@ -3055,7 +3149,8 @@
       "distractors": [
         "rarely",
         "dutifully"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-increasingly",
@@ -3069,7 +3164,8 @@
       "distractors": [
         "hastily",
         "accidentally"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-merely",
@@ -3098,7 +3194,8 @@
       "distractors": [
         "previously",
         "gloomily"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-notably",
@@ -3112,7 +3209,8 @@
       "distractors": [
         "reportedly",
         "similarly"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-virtually",
@@ -3126,7 +3224,8 @@
       "distractors": [
         "cheerfully",
         "gloomily"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-gradually",
@@ -3159,12 +3258,13 @@
     {
       "id": "up-overwhelmingly",
       "weak": [
-        "mostly"
+        "by a large majority",
+        "by a huge majority"
       ],
       "c1": "overwhelmingly",
       "meaning": "by a very large majority",
       "example": "Voters overwhelmingly supported the proposal in the local referendum.",
-      "weakSentence": "Voters mostly supported the proposal in the local referendum.",
+      "weakSentence": "Voters supported the proposal by a large majority in the local referendum.",
       "distractors": [
         "narrowly",
         "casually"
@@ -3182,7 +3282,8 @@
       "distractors": [
         "hopefully",
         "ceaselessly"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-abruptly",
@@ -3238,7 +3339,8 @@
       "distractors": [
         "occasionally",
         "punctually"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-genuinely",
@@ -3369,7 +3471,8 @@
       "distractors": [
         "allowance",
         "tribute"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-incentive",
@@ -3458,7 +3561,8 @@
       "distractors": [
         "stipend",
         "anthem"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-milestone",
@@ -3532,17 +3636,19 @@
       "distractors": [
         "merit",
         "lantern"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-inequality",
       "weak": [
-        "unfairness"
+        "gap between rich and poor",
+        "difference between rich and poor"
       ],
       "c1": "inequality",
       "meaning": "a situation where some people have much less than others",
       "example": "Growing inequality in income worries many economists across the developed world.",
-      "weakSentence": "Growing unfairness in income worries many economists across the developed world.",
+      "weakSentence": "The gap between rich and poor in income worries many economists across the developed world.",
       "distractors": [
         "mortgage",
         "contract"
@@ -3575,7 +3681,8 @@
       "distractors": [
         "vacancy",
         "apprentice"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-grievance",
@@ -3589,7 +3696,8 @@
       "distractors": [
         "cathedral",
         "bulletin"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-trajectory",
@@ -3723,7 +3831,8 @@
       "distractors": [
         "souvenir",
         "bystander"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-contingency",
@@ -3767,7 +3876,8 @@
       "distractors": [
         "fragrance",
         "hymn"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-anomaly",
@@ -3796,7 +3906,8 @@
       "distractors": [
         "anthem",
         "catalogue"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-precedent",
@@ -3840,7 +3951,8 @@
       "distractors": [
         "precinct",
         "sermon"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-turmoil",
@@ -3854,7 +3966,8 @@
       "distractors": [
         "vineyard",
         "cartel"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-predicament",
@@ -3868,7 +3981,8 @@
       "distractors": [
         "sermon",
         "sprocket"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-adversity",
@@ -3882,7 +3996,8 @@
       "distractors": [
         "tributary",
         "cartel"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-convey",
@@ -4069,7 +4184,8 @@
       "distractors": [
         "discard",
         "memorise"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-settle",
@@ -4086,7 +4202,8 @@
       "distractors": [
         "multiply",
         "inherit"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-determine",
@@ -4303,7 +4420,8 @@
       "distractors": [
         "capable of",
         "independent of"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-alongside",
@@ -4317,7 +4435,8 @@
       "distractors": [
         "despite",
         "unlike"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-despite",
@@ -4331,7 +4450,8 @@
       "distractors": [
         "throughout",
         "unlike"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-dispose-of",
@@ -4422,7 +4542,8 @@
       "distractors": [
         "hibernate",
         "rotate"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-hastily",
@@ -4436,7 +4557,8 @@
       "distractors": [
         "steadily",
         "vaguely"
-      ]
+      ],
+      "underline": false
     },
     {
       "id": "up-undoubtedly",
@@ -4450,7 +4572,8 @@
       "distractors": [
         "rarely",
         "scarcely"
-      ]
+      ],
+      "underline": false
     }
   ]
 }

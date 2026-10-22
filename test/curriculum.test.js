@@ -38,15 +38,24 @@ test("the real files load with no problems", () => {
   assert.ok(Object.keys(topicWords.topics).length > 0);
 });
 
-test("the real curriculum has 19 skills: 6, 4, 3, 3, 3 per stage", () => {
+test("the real C1 curriculum has 21 skills: 6, 5, 4, 3, 3 per stage (punctuation and abstract idea were added on 22 Oct)", () => {
   const perStage = [1, 2, 3, 4, 5].map((n) => REAL.curriculum.skills.filter((s) => s.stage === n).length);
-  assert.deepStrictEqual(perStage, [6, 4, 3, 3, 3]);
+  assert.deepStrictEqual(perStage, [6, 5, 4, 3, 3]);
+  const ids = REAL.curriculum.skills.map((s) => s.id);
+  assert.strictEqual(ids[ids.indexOf("c1-contrast-linkers") + 1], "c1-punctuation", "punctuation is the last skill of stage 2");
+  assert.strictEqual(ids[ids.indexOf("c1-problem-solution") + 1], "c1-abstract-idea", "abstract idea is the last skill of stage 3");
 });
 
-test("the real word bank has 95 phrases in 12 groups, and 95 topics have words", () => {
+test("the real C1 stage 5 is 220-280 words, and the level check stays 220-300", () => {
+  assert.deepStrictEqual(REAL.curriculum.stages[4].words, [220, 280]);
+  assert.deepStrictEqual(REAL.curriculum.levelCheck.words, [220, 300]);
+  for (const skill of REAL.curriculum.skills.filter((s) => s.stage === 5)) assert.ok(skill.task.includes("(220-280 words)"), skill.id);
+});
+
+test("the real word bank has 95 phrases in 12 groups, and 105 topics have words", () => {
   assert.strictEqual(REAL.coreWords.items.length, 95);
   assert.strictEqual(REAL.coreWords.groups.length, 12);
-  assert.strictEqual(Object.keys(REAL.topicWords.topics).length, 95);
+  assert.strictEqual(Object.keys(REAL.topicWords.topics).length, 105);
 });
 
 // ---- Curriculum checks ----
@@ -487,6 +496,51 @@ test("no checklist item tells the question writer to ask for a number, a date or
   assert.ok(example.text.includes("Never ask for a real name, number or date they would have to know or look up."));
 });
 
+// ---- Batch 2 of the skills check (22 Oct): new and changed items and skills ----
+
+test("22 Oct batch 2: the new items are in the C1 curriculum, as language items where Think first and the coach must not be affected", () => {
+  const skill = (id) => REAL.curriculum.skills.find((s) => s.id === id);
+  const item = (skillId, itemId) => skill(skillId).checklist.find((i) => i.id === itemId);
+  assert.strictEqual(item("c1-summary-nouns", "refer-two-ways").kind, "language");
+  assert.strictEqual(item("c1-summary-nouns", "refer-two-ways").name, "Refer back in two ways");
+  // The cause-chain "strength" item is a language item and its think rows did not change.
+  assert.strictEqual(item("c1-cause-chain", "strength").kind, "language");
+  assert.strictEqual(item("c1-cause-chain", "strength").name, "Say how strong the cause is");
+  assert.deepStrictEqual(skill("c1-cause-chain").think.rows.map((r) => r.id), ["start", "then1", "then2", "then3"]);
+  assert.deepStrictEqual(skill("c1-cause-chain").checklist.filter((i) => i.kind === "idea").map((i) => i.id), ["chain", "logical"]);
+  assert.match(item("c1-hedging", "hedged").text, /names a degree or scope/);
+  assert.match(item("c1-concession", "linked").text, /C1 form/);
+  // The new skills.
+  assert.deepStrictEqual(skill("c1-punctuation").checklist.map((i) => [i.id, i.kind, i.move]), [["joins", "language", undefined], ["commas", "language", undefined], ["long", "language", undefined], ["point", "idea", "point"]]);
+  assert.deepStrictEqual(skill("c1-abstract-idea").checklist.map((i) => [i.id, i.kind, i.move]), [["define", "idea", "point"], ["distinguish", "idea", "limit"], ["case", "idea", "picture"], ["precise", "language", undefined]]);
+  assert.match(skill("c1-punctuation").task, /semicolon or colon/);
+  assert.deepStrictEqual(skill("c1-punctuation").patterns, ["comma_splice", "word_order", "relative_clause_error"]);
+  assert.deepStrictEqual(skill("c1-abstract-idea").patterns, ["missing_article", "word_form", "pronoun_reference"]);
+  // The core "examples" group is linked to the new abstract idea skill.
+  assert.ok(REAL.coreWords.groups.find((g) => g.id === "examples").skills.includes("c1-abstract-idea"));
+});
+
+test("22 Oct batch 2: the skill cards teach what is now judged, and the models show it", () => {
+  const skill = (id) => REAL.curriculum.skills.find((s) => s.id === id);
+  const has = (skillId, text) => assert.ok(skill(skillId).usefulLanguage.some((u) => u.toLowerCase().includes(text)), skillId + ": " + text);
+  for (const text of ["largely due to", "partly because", "is likely to"]) has("c1-cause-chain", text);
+  for (const text of ["the latter", "doing so", "which"]) has("c1-summary-nouns", text);
+  for (const text of ["in many cases", "to some extent", "tend to", "significant minority"]) has("c1-hedging", text);
+  for (const text of ["admittedly", "granted", "while it is true that", "much as", "even if"]) has("c1-concession", text);
+  // A plain "Although" or "Despite the fact that" is no longer offered as the goal of the concession skill.
+  assert.ok(!skill("c1-concession").usefulLanguage.some((u) => /^(although|despite|even though)/i.test(u)));
+  // The tip says the new point; each model meets it and its highlight is in the model text.
+  assert.match(skill("c1-cause-chain").tip, /how sure you are/);
+  assert.match(skill("c1-summary-nouns").tip, /doing so/);
+  assert.match(skill("c1-hedging").tip, /how far the claim reaches/);
+  assert.match(skill("c1-concession").tip, /Admittedly/);
+  assert.match(skill("c1-cause-chain").model.text, /is likely to/);
+  assert.match(skill("c1-summary-nouns").model.text, /This shift[\s\S]*which/);
+  assert.match(skill("c1-concession").model.text, /^Admittedly,[\s\S]*but/);
+  assert.ok(skill("c1-cause-chain").model.highlight.includes("is likely to"));
+  assert.ok(skill("c1-summary-nouns").model.highlight.includes("which is easy to overlook"));
+});
+
 // ---- Every level that has files (C1 and B2), read from the real files (22 Oct) ----
 
 const REAL_LEVELS = CURRICULUM_LEVELS.filter((level) => fs.existsSync(path.join(ROOT, "curriculum", `${level}.json`)));
@@ -517,15 +571,18 @@ for (const level of REAL_LEVELS) {
     assert.strictEqual(loaded.curriculum.level, level);
   });
 
-  test(`${level}: 19 skills, 6, 4, 3, 3, 3 per stage, and 95 task topics with 6 words each`, () => {
+  // C1 has two more skills than B2 since 22 Oct (punctuation, abstract idea): 21 skills and 105 task topics.
+  const SKILLS_PER_STAGE = level === "C1" ? [6, 5, 4, 3, 3] : [6, 4, 3, 3, 3];
+  const SKILL_COUNT = SKILLS_PER_STAGE.reduce((a, b) => a + b, 0);
+  test(`${level}: ${SKILL_COUNT} skills, ${SKILLS_PER_STAGE.join(", ")} per stage, and ${SKILL_COUNT * 5} task topics with 6 words each`, () => {
     const { curriculum, topicWords } = realOf(level);
-    assert.strictEqual(curriculum.skills.length, 19);
+    assert.strictEqual(curriculum.skills.length, SKILL_COUNT);
     const perStage = [1, 2, 3, 4, 5].map((n) => curriculum.skills.filter((s) => s.stage === n).length);
-    assert.deepStrictEqual(perStage, [6, 4, 3, 3, 3]);
+    assert.deepStrictEqual(perStage, SKILLS_PER_STAGE);
     const topics = curriculum.skills.flatMap((s) => s.topics);
-    assert.strictEqual(topics.length, 95);
-    assert.strictEqual(new Set(topics).size, 95, "no task topic is used twice");
-    assert.strictEqual(Object.keys(topicWords.topics).length, 95);
+    assert.strictEqual(topics.length, SKILL_COUNT * 5);
+    assert.strictEqual(new Set(topics).size, SKILL_COUNT * 5, "no task topic is used twice");
+    assert.strictEqual(Object.keys(topicWords.topics).length, SKILL_COUNT * 5);
     for (const topic of topics) assert.strictEqual(topicWords.topics[topic]?.length, 6, topic);
   });
 
@@ -588,20 +645,22 @@ test("B2: no B2 stronger word is also a stronger word of the C1 Learn list", () 
   }
 });
 
-test("B2: a Learn word that is underlined has no weak form inside a core phrase or useful language of the ladder", () => {
-  // The blue underline marks a weak word while I write. A weak form that sits inside a phrase the
-  // course teaches would mark words the course itself asks me to write.
-  const { curriculum, coreWords, upgradeWords } = realOf("B2");
-  const taught = [...coreWords.items.map((i) => i.phrase), ...curriculum.skills.flatMap((s) => s.usefulLanguage)].map(wordsOf);
-  for (const item of upgradeWords.items) {
-    if (item.underline === false) continue;
-    for (const weak of item.weak) {
-      const part = wordsOf(weak);
-      const hit = taught.find((whole) => containsWords(whole, part));
-      assert.ok(!hit, `${item.id}: the weak form "${weak}" is inside "${hit && hit.join(" ")}"`);
+for (const level of ["B2", "C1"]) {
+  test(`${level}: a Learn word that is underlined has no weak form inside a core phrase or useful language of the ladder`, () => {
+    // The blue underline marks a weak word while I write. A weak form that sits inside a phrase the
+    // course teaches would mark words the course itself asks me to write. (C1: checked on 22 Oct, batch 2.)
+    const { curriculum, coreWords, upgradeWords } = realOf(level);
+    const taught = [...coreWords.items.map((i) => i.phrase), ...curriculum.skills.flatMap((s) => s.usefulLanguage)].map(wordsOf);
+    for (const item of upgradeWords.items) {
+      if (item.underline === false) continue;
+      for (const weak of item.weak) {
+        const part = wordsOf(weak);
+        const hit = taught.find((whole) => containsWords(whole, part));
+        assert.ok(!hit, `${item.id}: the weak form "${weak}" is inside "${hit && hit.join(" ")}"`);
+      }
     }
-  }
-});
+  });
+}
 
 test("B2: every value of the skeleton in B2-PLAN.md is still in curriculum/B2.json", () => {
   const plan = fs.readFileSync(path.join(ROOT, "B2-PLAN.md"), "utf8");

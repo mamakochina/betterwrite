@@ -11,7 +11,10 @@ const { pickTryToUse, findPhraseUses } = require("../word-bank");
 const db = require("../db");
 
 const { upgradeWords, coreWords } = loadCurriculum();
-const FIRST = upgradeWords.items[0];
+// A list word that gets the blue underline and that no other test here uses: the first items of the list have "underline": false
+// since the audit of 22 Oct ("substantial"), and the tests below use the items 1 to 10 and the first underlined ones after them.
+const FIRST = upgradeWords.items.filter((i) => i.underline !== false).at(-1);
+const ROUND_FIRST = upgradeWords.items[0];
 
 let baseUrl;
 
@@ -31,11 +34,11 @@ test("GET /api/learn gives a round of 5 words with everything the games need", a
   assert.strictEqual(page.round.length, 5);
   assert.deepStrictEqual(page.counts, { total: upgradeWords.items.length, learned: 0, learning: 0, new: upgradeWords.items.length });
   const word = page.round[0];
-  assert.strictEqual(word.id, FIRST.id);
+  assert.strictEqual(word.id, ROUND_FIRST.id);
   assert.ok(word.gap.text.includes("___") && !word.gap.text.includes(FIRST.c1));
   assert.strictEqual(word.distractors.length, 2);
   assert.ok(word.weakMark, "the weak word is marked in the weak sentence");
-  assert.ok(FIRST.weak.includes(word.weakSentence.slice(word.weakMark.start, word.weakMark.end).toLowerCase()));
+  assert.ok(ROUND_FIRST.weak.includes(word.weakSentence.slice(word.weakMark.start, word.weakMark.end).toLowerCase()));
   assert.strictEqual(word.status, "new");
   assert.strictEqual(word.kind, "new", "the page says why the word is in the round");
 });

@@ -1,0 +1,9 @@
+{
+  "skill": "c1-punctuation",
+  "topic": "library opening hours",
+  "expect": [
+    "joins"
+  ],
+  "why": "Two comma splices: complete sentences joined by only a comma ('..., working people cannot visit', '..., this would give'). There is no correct semicolon or colon, so 'joins' is not yet.",
+  "text": "Many libraries close at five o'clock, working people cannot visit them after work. The council should keep the main library open until nine, this would give families a quiet place to study in the evening."
+}

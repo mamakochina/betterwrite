@@ -1,0 +1,7 @@
+{
+  "skill": "c1-punctuation",
+  "topic": "Breakfast in busy families",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic: an opening-phrase comma, a semicolon between two complete linked sentences, a colon after a complete sentence, one long sentence and one clear point, so it must pass.",
+  "text": "In many homes, the day begins with a phone, not a conversation; the habit seems harmless, but it takes the quiet time that once belonged to breakfast. The cost is easy to see: families who share no morning time slowly drift apart."
+}

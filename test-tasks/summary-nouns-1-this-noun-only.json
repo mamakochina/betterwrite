@@ -1,0 +1,9 @@
+{
+  "skill": "c1-summary-nouns",
+  "topic": "self-checkout machines",
+  "expect": [
+    "refer-two-ways"
+  ],
+  "why": "Every link back is 'this + a noun' ('This change', 'This saving', 'this decision'): the nouns fit and each sentence moves the idea forward, but there is only one way of referring back, so 'refer-two-ways' is not yet (added 2026-10-22).",
+  "text": "Many supermarkets now rely on self-checkout machines. This change saves shops money on staff. This saving has encouraged more chains to remove their staffed tills, and this decision leaves older shoppers with no one to ask for help."
+}

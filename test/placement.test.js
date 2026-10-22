@@ -30,11 +30,11 @@ function answer(yesIds) {
 
 const attemptsFor = (yesIds) => placementAttempts(curriculum, answer(yesIds), { taskId: "abc", topic: TOPIC, text: TEXT, date: DAY1 });
 
-test("placement judges the 13 skills of stages 1-3 only, in file order", () => {
+test("placement judges the 15 skills of stages 1-3 only, in file order (13 until 22 Oct, when punctuation and abstract idea were added)", () => {
   const skills = placementSkills(curriculum);
-  assert.strictEqual(skills.length, 13);
+  assert.strictEqual(skills.length, 15);
   assert.ok(skills.every((s) => s.stage <= 3));
-  assert.deepStrictEqual(skills.map((s) => s.id), SKILLS.slice(0, 13).map((s) => s.id));
+  assert.deepStrictEqual(skills.map((s) => s.id), SKILLS.slice(0, 15).map((s) => s.id));
 });
 
 test("placement can be taken only once, and only before the ladder is started", () => {
@@ -47,7 +47,7 @@ test("placement can be taken only once, and only before the ladder is started", 
 test("only a 'yes' with a quote counts as shown, and never a stage 4 or 5 skill", () => {
   const result = answer([SKILLS[0].id, SKILLS[2].id]);
   result.skills.find((s) => s.id === SKILLS[2].id).evidence = " ";
-  result.skills.push({ id: SKILLS[14].id, shown: "yes", evidence: "A paragraph", reason: "Stage 4." });
+  result.skills.push({ id: SKILLS[16].id, shown: "yes", evidence: "A paragraph", reason: "Stage 4." });
   assert.deepStrictEqual(shownSkills(curriculum, result), [SKILLS[0].id]);
   assert.deepStrictEqual(shownSkills(curriculum, null), []);
 });
@@ -88,11 +88,11 @@ test("on the placement day the current skill comes first; the next day a shown s
   assert.strictEqual(tomorrow.skillId, SKILLS[0].id);
 });
 
-test("stages 4-5 are never skipped: showing all 13 skills starts me at the first stage 4 skill", () => {
+test("stages 4-5 are never skipped: showing all 15 skills starts me at the first stage 4 skill", () => {
   const all = placementSkills(curriculum).map((s) => s.id);
   const ladder = getLadder(SKILLS, attemptsFor(all), new Date(DAY1));
-  assert.strictEqual(ladder.current, SKILLS[13].id);
-  assert.strictEqual(SKILLS[13].stage, 4);
+  assert.strictEqual(ladder.current, SKILLS[15].id);
+  assert.strictEqual(SKILLS[15].stage, 4);
 });
 
 test("the placement page: open, closed, skipped and done", () => {
@@ -107,6 +107,6 @@ test("the placement page: open, closed, skipped and done", () => {
   assert.strictEqual(page.band, "solid B2");
   assert.deepStrictEqual(page.shown.map((s) => s.id), [SKILLS[0].id]);
   assert.strictEqual(page.shown[0].title, SKILLS[0].title);
-  assert.strictEqual(page.notShown.length, 12);
+  assert.strictEqual(page.notShown.length, 14);
   assert.deepStrictEqual(page.start, { id: SKILLS[1].id, title: SKILLS[1].title });
 });

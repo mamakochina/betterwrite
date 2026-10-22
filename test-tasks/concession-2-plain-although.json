@@ -1,0 +1,9 @@
+{
+  "skill": "c1-concession",
+  "topic": "online degrees",
+  "expect": [
+    "linked"
+  ],
+  "why": "A fair concession (saves hours of travel) and a clear own point, but the form is only a plain 'Although ..., ...'. The skill now asks for a C1 form (Admittedly ... but, Granted, While it is true that, Much as, Even if), so the form item is not yet (changed 2026-10-22).",
+  "text": "Although online degrees save students hours of travel every week, they make it harder to build friendships and stay motivated."
+}

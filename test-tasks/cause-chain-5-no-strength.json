@@ -1,0 +1,9 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "rising food prices",
+  "expect": [
+    "strength"
+  ],
+  "why": "Three logical steps with different links ('As a result', 'which in turn'), but every step is stated as certain: no 'largely', 'may', 'partly' or 'is likely to'. The new 'strength' item (a language item, added 2026-10-22) is not yet.",
+  "text": "Food prices rise sharply when fuel becomes more expensive. As a result, families buy cheaper products, which in turn cuts the income of local farmers who sell quality food."
+}

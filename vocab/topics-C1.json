@@ -2471,6 +2471,266 @@
         "phrase": "stimulate regional development",
         "meaning": "help areas outside big cities to grow"
       }
+    ],
+    "library opening hours": [
+      {
+        "phrase": "extend opening hours",
+        "meaning": "keep a place open for more hours"
+      },
+      {
+        "phrase": "cater to working families",
+        "meaning": "give working families what they need"
+      },
+      {
+        "phrase": "scale back evening opening",
+        "meaning": "reduce the hours a place is open at night"
+      },
+      {
+        "phrase": "serve as a community hub",
+        "meaning": "be a place where local people meet and get help"
+      },
+      {
+        "phrase": "operate on a shoestring budget",
+        "meaning": "run with very little money"
+      },
+      {
+        "phrase": "a lifeline for the isolated",
+        "meaning": "the one help that lonely people depend on"
+      }
+    ],
+    "noisy neighbours": [
+      {
+        "phrase": "disturb the peace",
+        "meaning": "make it hard for others to rest or relax"
+      },
+      {
+        "phrase": "tolerate everyday noise",
+        "meaning": "accept normal sounds from other homes"
+      },
+      {
+        "phrase": "a constant source of friction",
+        "meaning": "a thing that keeps causing arguments"
+      },
+      {
+        "phrase": "lodge a complaint",
+        "meaning": "make an official complaint"
+      },
+      {
+        "phrase": "strain relations between neighbours",
+        "meaning": "make the bond between people next door worse"
+      },
+      {
+        "phrase": "live cheek by jowl",
+        "meaning": "live very close together"
+      }
+    ],
+    "weekend jobs for teenagers": [
+      {
+        "phrase": "gain work experience",
+        "meaning": "learn how work is done by doing a job"
+      },
+      {
+        "phrase": "learn the value of money",
+        "meaning": "understand how hard money is to earn"
+      },
+      {
+        "phrase": "juggle work and study",
+        "meaning": "manage a job and school at the same time"
+      },
+      {
+        "phrase": "build a sense of responsibility",
+        "meaning": "learn to be someone others can depend on"
+      },
+      {
+        "phrase": "eat into study time",
+        "meaning": "take away time needed for school work"
+      },
+      {
+        "phrase": "gain financial independence",
+        "meaning": "begin to pay for their own needs"
+      }
+    ],
+    "street food markets": [
+      {
+        "phrase": "draw crowds",
+        "meaning": "attract many visitors"
+      },
+      {
+        "phrase": "showcase local cuisine",
+        "meaning": "show the best food of an area"
+      },
+      {
+        "phrase": "lower the barrier to entry",
+        "meaning": "make it easier to start a business"
+      },
+      {
+        "phrase": "breathe new life into a neighbourhood",
+        "meaning": "make a quiet area lively again"
+      },
+      {
+        "phrase": "raise hygiene concerns",
+        "meaning": "cause worry about cleanliness"
+      },
+      {
+        "phrase": "leave streets littered with waste",
+        "meaning": "leave rubbish all over the roads"
+      }
+    ],
+    "cycling to work": [
+      {
+        "phrase": "cut commuting costs",
+        "meaning": "spend less money on travelling to work"
+      },
+      {
+        "phrase": "boost physical fitness",
+        "meaning": "make the body stronger and healthier"
+      },
+      {
+        "phrase": "ease congestion",
+        "meaning": "make roads less crowded"
+      },
+      {
+        "phrase": "dedicated cycle lanes",
+        "meaning": "paths or road space kept for bicycles only"
+      },
+      {
+        "phrase": "put cyclists at risk",
+        "meaning": "make cyclists likely to be hurt"
+      },
+      {
+        "phrase": "shrink the carbon footprint",
+        "meaning": "cut the harm done to the climate"
+      }
+    ],
+    "fairness at work": [
+      {
+        "phrase": "level the playing field",
+        "meaning": "give everyone the same chance"
+      },
+      {
+        "phrase": "be rewarded on merit",
+        "meaning": "get pay or promotion for ability and effort"
+      },
+      {
+        "phrase": "close the pay gap",
+        "meaning": "remove the difference in pay between groups"
+      },
+      {
+        "phrase": "show favouritism",
+        "meaning": "treat some people better without good reason"
+      },
+      {
+        "phrase": "make decisions transparent",
+        "meaning": "make sure everyone can see how choices are made"
+      },
+      {
+        "phrase": "undermine trust in management",
+        "meaning": "slowly weaken belief in the bosses"
+      }
+    ],
+    "what success means": [
+      {
+        "phrase": "define success on personal terms",
+        "meaning": "decide for yourself what success is"
+      },
+      {
+        "phrase": "equate success with wealth",
+        "meaning": "think that success and money are the same"
+      },
+      {
+        "phrase": "a sense of fulfilment",
+        "meaning": "a deep feeling of being satisfied with life"
+      },
+      {
+        "phrase": "pursue worthwhile goals",
+        "meaning": "work towards aims that matter"
+      },
+      {
+        "phrase": "live up to expectations",
+        "meaning": "do as well as others hope"
+      },
+      {
+        "phrase": "a narrow view of achievement",
+        "meaning": "a way of seeing success that leaves out a lot"
+      }
+    ],
+    "privacy online": [
+      {
+        "phrase": "safeguard personal data",
+        "meaning": "protect private information"
+      },
+      {
+        "phrase": "harvest user data",
+        "meaning": "collect large amounts of information about users"
+      },
+      {
+        "phrase": "leave a digital footprint",
+        "meaning": "leave a trace of what was done online"
+      },
+      {
+        "phrase": "give informed consent",
+        "meaning": "agree after really understanding"
+      },
+      {
+        "phrase": "intrude on private life",
+        "meaning": "enter personal life without permission"
+      },
+      {
+        "phrase": "be vulnerable to data breaches",
+        "meaning": "be at risk when stored data is stolen"
+      }
+    ],
+    "trust in a neighbourhood": [
+      {
+        "phrase": "a close-knit community",
+        "meaning": "a group of people who know and support each other"
+      },
+      {
+        "phrase": "look out for one another",
+        "meaning": "care about each other's safety"
+      },
+      {
+        "phrase": "erode trust",
+        "meaning": "slowly make trust weaker"
+      },
+      {
+        "phrase": "rely on neighbours in a crisis",
+        "meaning": "depend on people nearby when things go wrong"
+      },
+      {
+        "phrase": "a transient population",
+        "meaning": "people who stay only for a short time"
+      },
+      {
+        "phrase": "break down social barriers",
+        "meaning": "remove what keeps groups apart"
+      }
+    ],
+    "having enough free time": [
+      {
+        "phrase": "strike a healthy balance",
+        "meaning": "find a good mix of work and rest"
+      },
+      {
+        "phrase": "squeeze in leisure activities",
+        "meaning": "find a little time for hobbies"
+      },
+      {
+        "phrase": "be time-poor",
+        "meaning": "have too little spare time"
+      },
+      {
+        "phrase": "unwind after work",
+        "meaning": "relax after a hard day"
+      },
+      {
+        "phrase": "pursue a hobby",
+        "meaning": "spend time on an activity for pleasure"
+      },
+      {
+        "phrase": "encroach on personal time",
+        "meaning": "slowly take over time meant for rest"
+      }
     ]
   }
 }

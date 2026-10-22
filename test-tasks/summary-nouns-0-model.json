@@ -1,0 +1,7 @@
+{
+  "skill": "c1-summary-nouns",
+  "topic": "Cashless payments",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic. It refers back two ways ('This shift', then 'which'), each sentence moves the idea forward, so it must pass.",
+  "text": "Many cafés in my city no longer accept cash. This shift is convenient for most customers, but it shuts out people without a bank card, which is easy to overlook when almost everyone around you pays by phone."
+}

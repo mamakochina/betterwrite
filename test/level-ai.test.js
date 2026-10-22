@@ -81,7 +81,7 @@ test("the placement prompt lists every stage 1-3 skill with its checklist, and n
   assert.ok(!prompt.includes(curriculum.accuracy));
 });
 
-test("the placement schema only allows the 13 placement skill ids", () => {
+test("the placement schema only allows the 15 placement skill ids", () => {
   const ids = buildPlacementSchema(curriculum).properties.skills.items.properties.id.enum;
   assert.deepStrictEqual(ids, placementSkills(curriculum).map((s) => s.id));
 });

@@ -1,0 +1,9 @@
+{
+  "skill": "c1-abstract-idea",
+  "topic": "fairness at work",
+  "expect": [
+    "distinguish"
+  ],
+  "why": "A definition in own words and a case a reader can picture with the point drawn from it, with exact nouns, but the paragraph never separates fairness from a similar idea (equality, favour, luck). 'distinguish' is not yet.",
+  "text": "By fairness at work, I mean that employees are judged on the quality of what they do, not on who they know. Consider a warehouse supervisor who gives the best shifts to his friends while workers with better records get the worst ones: the workers lose trust in the system and stop trying. Fairness, then, depends on clear rules that are applied to everyone in the same way, because people accept difficult decisions when they can see the reason for them."
+}
