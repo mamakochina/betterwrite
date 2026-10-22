@@ -2,9 +2,9 @@
 // The API answers are faked, so the AI is never called.
 const { test, expect } = require("@playwright/test");
 
-// The setup screen is skipped once a profile exists, so save one first (these tests are not about setup).
+// The setup screen is skipped once a profile exists, so save one first (these tests are not about setup). It is C1 because target B2 now gets the B2 ladder, and these tests are about the C1 content (B2 has e2e/b2.spec.js).
 test.beforeEach(async ({ request }) => {
-  await request.put("/api/profile", { data: JSON.stringify({ targetLevel: "B2", goal: "General" }) });
+  await request.put("/api/profile", { data: JSON.stringify({ targetLevel: "C1", goal: "General" }) });
 });
 
 const FAKE_BLUEPRINT = {
