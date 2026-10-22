@@ -134,8 +134,8 @@
     ],
     "online banking": [
       {
-        "phrase": "check your balance",
-        "meaning": "see how much money you have"
+        "phrase": "check the balance",
+        "meaning": "see how much money is in an account"
       },
       {
         "phrase": "transfer money in seconds",
@@ -774,12 +774,12 @@
         "meaning": "people are angry or nervous together"
       },
       {
-        "phrase": "damage your health",
-        "meaning": "harm your body or mind over time"
+        "phrase": "damage health over time",
+        "meaning": "harm the body or mind slowly"
       },
       {
-        "phrase": "follow you home",
-        "meaning": "keep affecting you after work ends"
+        "phrase": "carry stress home",
+        "meaning": "keep feeling stress after work ends"
       }
     ],
     "living with your parents as an adult": [
@@ -930,12 +930,12 @@
         "meaning": "a feeling of pride after doing a task well"
       },
       {
-        "phrase": "improve your mood",
-        "meaning": "make you feel happier"
+        "phrase": "lift the mood",
+        "meaning": "make people feel happier"
       },
       {
-        "phrase": "keep your mind active",
-        "meaning": "make your brain work and stay sharp"
+        "phrase": "keep the mind active",
+        "meaning": "make the brain work and stay sharp"
       }
     ],
     "kindness to strangers": [
@@ -1008,18 +1008,18 @@
         "meaning": "going to bed and waking up at the same time"
       },
       {
-        "phrase": "affect your health",
-        "meaning": "change how healthy you are"
+        "phrase": "weaken the immune system",
+        "meaning": "make the body worse at fighting illness"
       },
       {
-        "phrase": "boost your memory",
-        "meaning": "help you remember things better"
+        "phrase": "improve memory",
+        "meaning": "help people remember things better"
       }
     ],
     "pets and health": [
       {
-        "phrase": "keep you company",
-        "meaning": "stay with you so you feel less alone"
+        "phrase": "provide company",
+        "meaning": "be there so a person is not alone"
       },
       {
         "phrase": "reduce stress",
@@ -1090,8 +1090,8 @@
         "meaning": "make people produce less work"
       },
       {
-        "phrase": "harm your health",
-        "meaning": "make your body or mind ill"
+        "phrase": "a risk to health",
+        "meaning": "something that could make people ill"
       }
     ],
     "very cheap clothes": [
@@ -1152,8 +1152,8 @@
         "meaning": "tell the owner of the flat about a problem"
       },
       {
-        "phrase": "keep you awake",
-        "meaning": "stop you from sleeping"
+        "phrase": "disturb sleep",
+        "meaning": "wake people up or stop them sleeping"
       },
       {
         "phrase": "thin walls",
@@ -1238,8 +1238,8 @@
         "meaning": "a story that keeps you interested"
       },
       {
-        "phrase": "keep you hooked",
-        "meaning": "make you want to keep watching"
+        "phrase": "keep viewers hooked",
+        "meaning": "make people want to keep watching"
       },
       {
         "phrase": "binge-watch",
@@ -1294,8 +1294,8 @@
         "meaning": "a class taught in real time online"
       },
       {
-        "phrase": "fit around your job",
-        "meaning": "leave time for you to do your work too"
+        "phrase": "fit around work",
+        "meaning": "can be done in the time left after work"
       },
       {
         "phrase": "save travel time",
@@ -1308,8 +1308,8 @@
         "meaning": "use up the energy you get from food"
       },
       {
-        "phrase": "boost your mood",
-        "meaning": "make you feel happier"
+        "phrase": "improve mental health",
+        "meaning": "help people feel calm and positive"
       },
       {
         "phrase": "fresh air",
@@ -1334,16 +1334,16 @@
         "meaning": "help each other when life is hard"
       },
       {
-        "phrase": "share your problems",
-        "meaning": "talk about what worries you"
+        "phrase": "share worries",
+        "meaning": "talk about what makes a person worried"
       },
       {
         "phrase": "a sense of belonging",
         "meaning": "the feeling of being part of a group"
       },
       {
-        "phrase": "cheer you up",
-        "meaning": "make you feel happier when you are sad"
+        "phrase": "cheer people up",
+        "meaning": "make sad people feel happier"
       },
       {
         "phrase": "a good influence on",
@@ -1412,8 +1412,8 @@
         "meaning": "stop using phones and computers for a while"
       },
       {
-        "phrase": "recharge your batteries",
-        "meaning": "rest and get your energy back"
+        "phrase": "feel refreshed",
+        "meaning": "feel full of energy again"
       },
       {
         "phrase": "a green space",
@@ -1428,13 +1428,13 @@
         "meaning": "makes you feel relaxed and less stressed"
       },
       {
-        "phrase": "clear your head",
-        "meaning": "stop thinking about your worries"
+        "phrase": "clear the mind",
+        "meaning": "stop thinking about worries"
       }
     ],
     "studying abroad": [
       {
-        "phrase": "broaden your horizons",
+        "phrase": "broaden horizons",
         "meaning": "learn about new places, people and ideas"
       },
       {
@@ -1464,16 +1464,16 @@
         "meaning": "do both well at the same time"
       },
       {
-        "phrase": "manage your time",
-        "meaning": "plan your hours so you can do everything"
+        "phrase": "manage time well",
+        "meaning": "plan hours so everything gets done"
       },
       {
         "phrase": "a steady income",
         "meaning": "money that comes in regularly"
       },
       {
-        "phrase": "affect your grades",
-        "meaning": "make your school results worse"
+        "phrase": "harm academic results",
+        "meaning": "make school or university results worse"
       },
       {
         "phrase": "gain work experience",
@@ -1486,8 +1486,8 @@
     ],
     "living in a small village": [
       {
-        "phrase": "rely on your neighbours",
-        "meaning": "depend on the people who live near you"
+        "phrase": "rely on neighbours",
+        "meaning": "depend on the people who live near"
       },
       {
         "phrase": "feel isolated",
@@ -1606,8 +1606,8 @@
         "meaning": "eat food from an earlier meal"
       },
       {
-        "phrase": "plan your meals",
-        "meaning": "decide what you will eat before shopping"
+        "phrase": "plan meals ahead",
+        "meaning": "decide what to eat before shopping"
       },
       {
         "phrase": "save money",
@@ -2126,12 +2126,12 @@
         "meaning": "a person to talk to when you come back"
       },
       {
-        "phrase": "have your own routine",
-        "meaning": "do things when you want to"
+        "phrase": "make independent decisions",
+        "meaning": "decide things without asking others"
       },
       {
-        "phrase": "suit your lifestyle",
-        "meaning": "fit the way you live"
+        "phrase": "suit different lifestyles",
+        "meaning": "fit the way different people live"
       }
     ],
     "Should all young people learn first aid?": [
@@ -2214,8 +2214,8 @@
     ],
     "Is it better to travel alone or with friends?": [
       {
-        "phrase": "set your own pace",
-        "meaning": "do things at the speed you want"
+        "phrase": "set the pace",
+        "meaning": "decide how fast or slow a trip goes"
       },
       {
         "phrase": "share the costs",
@@ -2396,8 +2396,8 @@
     ],
     "Are celebrities good role models for young people?": [
       {
-        "phrase": "copy their behaviour",
-        "meaning": "do the same things that famous people do"
+        "phrase": "copy celebrities",
+        "meaning": "do the same things as famous people"
       },
       {
         "phrase": "set a bad example",
@@ -2460,8 +2460,8 @@
         "meaning": "a feeling of belonging to a group"
       },
       {
-        "phrase": "lose its meaning",
-        "meaning": "stop being important to people"
+        "phrase": "become too commercial",
+        "meaning": "become more about money than tradition"
       },
       {
         "phrase": "attract tourists",
