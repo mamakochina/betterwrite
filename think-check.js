@@ -37,6 +37,26 @@ const MAX_NOTE_CHARS = 200; // a note is short; a longer one is cut
 const MAX_ARROW_QUESTIONS = 2;
 const MAX_REASON_WORDS = 20;
 
+// A step that must name a real change (needsChange in the curriculum) but ends in a LABEL: a verb
+// that only says "it gets better or worse" and a vague thing ('enhances the urban environment',
+// 'improves their life', 'has an impact on health'). On 22 Oct the plan "planting trees enhances the
+// urban environment" was Ready here, then the task check failed that step. Code marks such a note
+// unclear, so Think first and the check agree. Plain code, no AI.
+const LABEL_VERB = "(?:enhanc|improv|benefit|affect|impact|help|boost|harm|damag|worsen)\\w*";
+const VAGUE_THING = "(?:environment|life|lives|quality of life|society|health|well-?being|world|community|communities|situation|things|everything|city|cities|people|area|place|places)";
+const VAGUE_WORDS = "(?:(?:the|their|our|his|her|its|people's|urban|local|public|daily|everyday|overall|general|whole|natural|living|physical|mental)\\s+){0,3}";
+const LABEL_ENDING = new RegExp(
+  "\\b(?:" + LABEL_VERB + "|(?:has|have|had) (?:a|an) (?:\\w+ )?(?:impact|effect|influence) on)\\s+" + VAGUE_WORDS + VAGUE_THING + "\\s*[.!?]?\\s*$",
+  "i"
+);
+const BETTER_ENDING = /\bmakes? (?:\w+ ){0,2}(?:life|lives|things|everything|the city|the world) (?:better|worse)\s*[.!?]?\s*$/i;
+
+// The label at the end of a note ("enhances the urban environment"), or "".
+function labelOnly(note) {
+  const found = String(note).match(LABEL_ENDING) || String(note).match(BETTER_ENDING);
+  return found ? found[0].trim().replace(/[.!?]+$/, "") : "";
+}
+
 // What each fault means, in plain words for the prompt.
 const FAULT_MEANINGS = {
   jump: "a real step is missing between the two notes: an ordinary reader cannot see HOW the first leads to the second, or the first could just as easily lead to the opposite or to nothing, so the step that decides it is missing (examples: 'the bridge closes' -> 'the shop owner moves abroad' needs a step in between; 'people read more about a hotel' -> 'they book it': reading more can also make them book another one)",
@@ -103,7 +123,7 @@ ${faults}
 
 For EVERY note, return a row with:
 - n: the note's number.
-- verdict: "ok" when the note answers the question of its step with something exact enough to judge, or "unclear" when it is empty of meaning, off the task, too general to judge as a step ('things get better', 'it helps the environment', 'it has an impact on people'), or does not do the job of its step. A step that asks what changes or what it causes needs something that happens or changes (people start doing something, a number rises or falls), not a label or an opinion: 'electric cars as a good choice' is an opinion, not a change. Never report one problem twice: when the problem is how the note follows from the note before (a repeat, a jump, an example nobody can picture, a comment that does not prove the point), it goes on that arrow only and the row stays "ok". "unclear" is for a problem inside the note itself.
+- verdict: "ok" when the note answers the question of its step with something exact enough to judge, or "unclear" when it is empty of meaning, off the task, too general to judge as a step ('things get better', 'it helps the environment', 'it has an impact on people', 'planting trees enhances the urban environment', 'it improves their life': each only says that something gets better, not what changes), or does not do the job of its step. A step that asks what changes or what it causes needs something that happens or changes (people start doing something, a number rises or falls), not a label or an opinion: 'electric cars as a good choice' is an opinion, not a change. Never report one problem twice: when the problem is how the note follows from the note before (a repeat, a jump, an example nobody can picture, a comment that does not prove the point), it goes on that arrow only and the row stays "ok". "unclear" is for a problem inside the note itself.
 - reason: for "unclear", ONE sentence of at most ${MAX_REASON_WORDS} words saying what the note lacks, quoting their words. For "ok", an empty string.
 
 The question rule. The questions lead to the missing thought without giving it:
@@ -181,13 +201,19 @@ function checkThinkAnswer(answer, skill, filled, level) {
 
   const rows = filled.map((f, i) => {
     const found = rowList.find((r) => r && r.n === i + 1);
-    const unclear = Boolean(found) && found.verdict === "unclear";
+    let unclear = Boolean(found) && found.verdict === "unclear";
     let reason = "";
     if (unclear) {
       reason = typeof found.reason === "string" ? plainWords(found.reason.trim(), mine, level).text : "";
       if (reason === "") reason = "This note does not say enough to follow your idea.";
     }
     if (!found) tidied.push("rows[" + (i + 1) + "]: no verdict, counted as fine");
+    const label = skill.think.rows[f.index] && skill.think.rows[f.index].needsChange ? labelOnly(f.note) : "";
+    if (!unclear && label) {
+      unclear = true;
+      reason = "‘" + label + "’ only says it gets better or worse. Say what exactly changes: what people do, have or feel.";
+      tidied.push("rows[" + (i + 1) + "]: a label where a change is needed, marked unclear by code: " + JSON.stringify(label));
+    }
     return { index: f.index, id: f.id, note: f.note, ok: !unclear, reason };
   });
 
@@ -317,6 +343,7 @@ async function handleThink(body, curriculum, askModel, userId = currentUserId())
 module.exports = {
   checkThinking,
   checkThinkAnswer,
+  labelOnly,
   filledNotes,
   thinkSystem,
   thinkSchema,

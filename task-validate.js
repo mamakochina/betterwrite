@@ -191,8 +191,8 @@ function validateC1Version(c1, text) {
 
 // Fixes the small things in a valid fast check, in place. Returns a list of notes saying what was
 // removed and why (empty when nothing was). Run it after validateTaskCheck().
-// - An other issue about the same words as a short "not yet" quote is dropped: one slip is one
-//   item in "What to fix", never two.
+// - An other issue about the same words as a short "not yet" quote of a language item or accuracy
+//   is dropped: one slip is one item in "What to fix", never two (an idea item's quote is no slip).
 // - Thinking questions are kept only on a "not yet" idea item, and only the simple ones
 //   (tidyQuestions()); a missing "questions" is fine. Faults only where they fit (tidyFaults()).
 // - A grammar word in any text I read (reasons, titles, the summary) is swapped for plain words
@@ -203,7 +203,7 @@ function validateC1Version(c1, text) {
 function tidyTaskCheck(result, text, level, skill) {
   const notes = [];
   result.other_issues = result.other_issues.filter((issue, i) => {
-    const same = sameSlip(issue.quote, result.verdicts, text);
+    const same = sameSlip(issue.quote, result.verdicts, text, skill);
     if (same) notes.push("other_issues[" + i + "] dropped, the same slip as " + same + ": " + JSON.stringify(issue.quote));
     return !same;
   });
@@ -302,12 +302,17 @@ function wordRange(quote, text) {
   return null;
 }
 
-// The id of a "not yet" verdict whose short quote shares words with this quote, or null.
-function sameSlip(quote, verdicts, text) {
+// The id of a "not yet" verdict whose short quote shares words with this quote, or null. Only a
+// LANGUAGE item or accuracy can be the same slip: an idea item's quote shows where a thought is
+// missing, not a slip, so a grammar point on the same words is a second, real problem (2026-10-22:
+// "a better air quality" and "less ... illnesses" were dropped this way and never shown). skill =
+// the checked skill (without it, every item counts, as before).
+function sameSlip(quote, verdicts, text, skill) {
   const mine = wordRange(quote, text);
   if (!mine) return null;
   for (const v of verdicts) {
     if (v.verdict !== "not_yet") continue;
+    if (skill && v.id !== ACCURACY_ID && isIdeaItem(skill, v.id)) continue;
     const theirs = wordRange(v.evidence, text);
     if (!theirs || theirs[1] - theirs[0] + 1 > MAX_PINPOINT_WORDS) continue;
     if (mine[0] <= theirs[1] && theirs[0] <= mine[1]) return v.id;

@@ -235,8 +235,24 @@ test("a mistake I did not fix in the next try is not saved twice", () => {
   const result = { mistakes: [{ pattern: "tense_error", sentence: "I go there last year." }], correct_uses: [] };
   saveTaskEvents(1, "task-1", result);
   assert.strictEqual(saveTaskEvents(1, "task-1", result), 0);
-  // A new task is a new session, so the same mistake counts again there.
-  assert.strictEqual(saveTaskEvents(1, "task-2", result), 1);
+});
+
+test("the same sentence used again in a new task is not counted again; a new sentence with the same slip is (2026-10-22)", () => {
+  clear();
+  // The trees text: checked on the cause chain, then put into the example task the same morning.
+  const sentence = "As result, the city will have a better air quality, leading to less respiratory ilnesses.";
+  const result = {
+    mistakes: [{ pattern: "missing_article", sentence, words: "As result" }, { pattern: "spelling", sentence, words: "ilnesses" }],
+    correct_uses: [],
+  };
+  assert.strictEqual(saveTaskEvents(1, "task-1", result), 2);
+  assert.strictEqual(saveTaskEvents(1, "task-2", result), 0);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM events WHERE pattern = 'missing_article'").get().n, 1);
+  // A different sentence with the same slip is new writing: it counts.
+  assert.strictEqual(saveTaskEvents(1, "task-3", { mistakes: [{ pattern: "missing_article", sentence: "As result, rents rise." }], correct_uses: [] }), 1);
+  // A sentence already saved from Free write is not counted again in a task either.
+  saveAnalysisEvents(1, { band: "solid B2", mistakes: [{ pattern: "tense_error", sentence: "I go there last year." }], correct_uses: [] });
+  assert.strictEqual(saveTaskEvents(1, "task-4", { mistakes: [{ pattern: "tense_error", sentence: "I go there last year." }], correct_uses: [] }), 0);
 });
 
 test("a correct use of a pattern I got wrong earlier in the same task is not saved", () => {
@@ -308,7 +324,7 @@ test("wrong words survive an export and an import", () => {
   assert.deepStrictEqual(getLedger(1)[0].exampleMarks, [{ start: 3, end: 16, fix: "discuss" }]);
 });
 
-test("one sentence is listed once, and its count says how often it counted (a task and Free write count separately)", () => {
+test("one sentence is listed once, and its count says how often it counted (once in tasks, once in Free write)", () => {
   clear();
   const mistake = { pattern: "discuss_about", sentence: "We discuss about it.", words: "discuss about", fix: "discuss" };
   const result = { mistakes: [mistake], correct_uses: [] };
@@ -316,9 +332,9 @@ test("one sentence is listed once, and its count says how often it counted (a ta
   saveTaskEvents(1, "task-2", result);
   for (let i = 0; i < 3; i++) saveAnalysisEvents(1, { band: "solid B1", mistakes: [mistake], correct_uses: [] });
   const row = getLedger(1)[0];
-  assert.strictEqual(row.errors, 3); // 2 task tries on different tasks, and Free write once
+  assert.strictEqual(row.errors, 2); // the second task with the same sentence adds nothing; Free write once
   assert.deepStrictEqual(row.examples, ["We discuss about it."]);
-  assert.deepStrictEqual(row.exampleCounts, [3]);
+  assert.deepStrictEqual(row.exampleCounts, [2]);
 });
 
 test("the right words are kept only with real wrong words, and only when they change something", () => {

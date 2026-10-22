@@ -223,7 +223,8 @@ function checkCurriculum(curriculum) {
 }
 
 // Think first (optional): "think" has rows { id, label, ask, example } (optional: true for a row that may stay
-// empty; backToPoint: true for a row whose job is to say the point again) and an optional "arrow" (the small text on each arrow between two rows), and the model then needs "thinking": one short note for every row that is not optional (a note for an optional row is allowed).
+// empty; backToPoint: true for a row whose job is to say the point again; needsChange: true for a row that must name a
+// real change, so a label like 'enhances the environment' is not enough there) and an optional "arrow" (the small text on each arrow between two rows), and the model then needs "thinking": one short note for every row that is not optional (a note for an optional row is allowed).
 function checkThink(skill, label, problems) {
   if (skill.think === undefined) {
     if (skill.model && skill.model.thinking !== undefined) problems.push(`${label}: the model has "thinking" but the skill has no "think" rows`);
@@ -241,6 +242,7 @@ function checkThink(skill, label, problems) {
     checkTextFields(row, ["id", "label", "ask", "example"], rowLabel, problems);
     if (ids.has(row.id)) problems.push(`${rowLabel}: the id "${row.id}" is used twice`);
     if (row.backToPoint !== undefined && typeof row.backToPoint !== "boolean") problems.push(`${rowLabel}: "backToPoint" should be true or false`);
+    if (row.needsChange !== undefined && typeof row.needsChange !== "boolean") problems.push(`${rowLabel}: "needsChange" should be true or false`);
     ids.add(row.id);
   });
   const needed = rows.filter((row) => !row.optional).length;

@@ -81,7 +81,7 @@ test("open a point, I don't know, then an answer: the small model fills the slot
   assert.strictEqual(opened.status, 200);
   const first = opened.data.coach.points[0].turns;
   assert.strictEqual(first.length, 1, "one coach bubble, no question in the first turn");
-  assert.strictEqual(first[0].text, "Your sentence does not yet say what changed or the why. Start with what changed.");
+  assert.strictEqual(first[0].text, "‘gave him reminiscence’ does not say what changed yet.");
   assert.strictEqual(first[0].ending.added, " a sense of ___");
   assert.strictEqual(opened.data.coach.points[0].state.examples.items.length, 2);
   await call("POST", "/api/today/coach", { taskId: "open-1", key: "c-comment", action: "dont_know" });

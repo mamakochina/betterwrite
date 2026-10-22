@@ -45,9 +45,16 @@ const coachPanel = (() => {
 
   // The end of MY sentence with the new words: my own words in normal text, the new words in bold,
   // the gap as an underline. "…gave him a sense of belonging, because ___"
+  // Every word in "mine" and "replaced" is really in my sentence: the words to take out are crossed
+  // out ("…gave him ~~reminiscence~~ a sense of ___"), never dropped without a word.
   function endingLine(ending) {
     const line = h("p", "ending");
     line.append(h("span", "mine", ending.mine));
+    if (ending.replaced) {
+      const out = h("s", "replaced", ending.replaced);
+      out.setAttribute("aria-label", "take out: " + ending.replaced);
+      line.append(" ", out);
+    }
     const added = h("b", "added");
     const pieces = ending.added.split("___");
     pieces.forEach((piece, i) => {
@@ -87,7 +94,7 @@ const coachPanel = (() => {
     if (t.ending) {
       bubble.append(h("p", "ending-label", "Finish your sentence like this, " + (wide() ? "on the left:" : "in your text:")));
       bubble.append(endingLine(t.ending));
-      if (t.keepNote) bubble.append(h("p", "small", "Keep your words; only the gap is new."));
+      if (t.keepNote) bubble.append(h("p", "small", t.ending.replaced ? "Take out the crossed-out words; keep all your other words." : "Keep your words; only the gap is new."));
     }
     if (!newest || !point) return bubble;
     const state = point.state;
@@ -194,7 +201,8 @@ const coachPanel = (() => {
 
     if (point && point.state.stage !== "reveal") {
       const links = h("div", "quiet-links");
-      links.append(btn("I don't understand", "coach-link", () => send(point, "explain")));
+      // My text goes along, so the coach explains my sentence as it is now, not the checked one.
+      links.append(btn("I don't understand", "coach-link", () => send(point, "explain", { text: ctx.text() })));
       if (ctx.c1Available) {
         const show = btn("Show me a C1 version (closes this task)", "coach-link p", () => ctx.reveal(show, status));
         links.append(show);

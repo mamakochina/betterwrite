@@ -1,0 +1,15 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "a city planting more trees",
+  "notes": [
+    "planting trees in the city enhances the urban environment",
+    "as a result, the city will have a better air quality",
+    "leading to less respiratory ilnesses",
+    ""
+  ],
+  "expect": "not_ready",
+  "flag": [
+    1
+  ],
+  "why": "My plan of 22 Oct: Think first said Ready, then the task check failed the first step ('enhances the urban environment' does not say what the trees change). Code now marks such a label unclear."
+}

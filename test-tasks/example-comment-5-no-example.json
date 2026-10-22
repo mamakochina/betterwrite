@@ -1,0 +1,14 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "planting trees in the city",
+  "expect": [
+    "specific-example",
+    "comment",
+    "accuracy"
+  ],
+  "faults": {
+    "comment": ""
+  },
+  "why": "My trees text of 22 Oct, written as a chain for the cause chain skill: it has no example and no comment at all. A missing comment is not 'repeats your point', so the comment item gets no fault.",
+  "text": "Planting trees in the city enhances the urban environment. As result, the city will have a better air quality, leading to less respiratory ilnesses."
+}

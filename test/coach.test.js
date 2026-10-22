@@ -7,7 +7,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { loadCurriculum } = require("../curriculum");
 const {
-  coachView, coachPoints, canCoach, runCoach, editedSentence, seeTheMove, isHabit, usedFrame, frameTemplate, frameAnchor, frameAction, cutReply, FRAME_KINDS_BY_MOVE, ITEM_PARTS, endingFor,
+  coachView, coachPoints, canCoach, runCoach, editedSentence, seeTheMove, isHabit, usedFrame, frameTemplate, frameAnchor, frameAction, cutReply, FRAME_KINDS_BY_MOVE, ITEM_PARTS, endingFor, leadLine,
   FRAMES, DIRECTIONS, RUNG_NAMES, MAX_COACH_CALLS, LAST_RUNG,
 } = require("../coach");
 const { questionProblem } = require("../think-questions");
@@ -367,7 +367,7 @@ test("the main habit line comes once per task, on the first point only", async (
 
 // The chat of the first point as short lines: "coach: …" / "you: …", an ending as "[…mine + added]".
 function chat(s, key = "c-comment") {
-  return s.view().points.find((p) => p.key === key).turns.map((t) => t.who + ": " + t.text + (t.ending ? " [" + t.ending.mine + t.ending.added + "]" : "") + (t.keepNote ? " (keep note)" : ""));
+  return s.view().points.find((p) => p.key === key).turns.map((t) => t.who + ": " + t.text + (t.ending ? " [" + t.ending.mine + (t.ending.replaced ? " ~~" + t.ending.replaced + "~~" : "") + t.ending.added + "]" : "") + (t.keepNote ? " (keep note)" : ""));
 }
 const LIVE = WRITING.replace("This suggests that technology has not only improved his life but also gave him reminiscence.", "This suggests that technology helped him out of his loneliness but also gave him a sense of belonging.");
 const LIVE_LAST = "This suggests that technology helped him out of his loneliness but also gave him a sense of belonging.";
@@ -382,7 +382,7 @@ test("a point opens with ONE coach sentence and the end of MY sentence with the 
   const { askModel } = fakeModel({});
   await s.step(askModel, { key: "c-comment", action: "start" });
   assert.deepStrictEqual(chat(s), [
-    "coach: Your sentence does not yet say what changed or the why. Start with what changed. […his life but also gave him a sense of ___] (keep note)",
+    "coach: ‘gave him reminiscence’ does not say what changed yet. […his life but also gave him ~~reminiscence~~ a sense of ___] (keep note)",
   ]);
   assert.strictEqual(s.state().question, "");
   assert.strictEqual(s.state().examples.items.length, 2, "kept for 'See an example', not in the bubble");
@@ -410,7 +410,8 @@ test("the frame anchor: a few words at the end may be replaced (with one listed 
   const others = coachPoints(SKILL, curriculum, withVerbPoint()).filter((p) => p.kind === "language");
   const anchor = frameAnchor(LAST, comment, "feeling", { replace: "gave him reminiscence", lead: "given him" }, others);
   assert.deepStrictEqual(anchor, { keep: "This suggests that technology has not only improved his life but also", replace: "gave him reminiscence", lead: "given him", end: true, add: false });
-  assert.deepStrictEqual(endingFor(LAST, { frameKind: "feeling", anchor }), { mine: "…his life but also given him", added: " a sense of ___" });
+  // "given" is not my word: my real words stay as they are (crossed out), and "given him" is new and bold.
+  assert.deepStrictEqual(endingFor(LAST, { frameKind: "feeling", anchor }), { mine: "…his life but also", replaced: "gave him reminiscence", added: " given him a sense of ___" });
   const plain = coachPoints(SKILL, curriculum, grandfatherResult());
   assert.strictEqual(frameAnchor(LAST, plain[0], "feeling", { replace: "gave him reminiscence", lead: "given him" }, plain.filter((p) => p.kind === "language")).lead, "gave him");
   assert.strictEqual(frameAnchor(LAST, comment, "feeling", { replace: "gave him reminiscence", lead: "given him closeness" }, others).lead, "");
@@ -706,4 +707,201 @@ test("start never answers with nothing: a point with parts but no coach line is 
   const t = session(grandfatherResult());
   t.ctx.result.verdicts[2].verdict = "met";
   await assert.rejects(t.step(fakeModel({}).askModel, { key: "c-accuracy", action: "start" }), (e) => e.status === 409);
+});
+
+// ---- The trees tries (22 Oct, the live app on d1113c5): the coach asked for a city and a number,
+// added a second "for instance ___", called new words "left from before" and built a broken frame ----
+
+const TREES = "Planting trees in the city enhances the urban environment. As result, the city will have a better air quality, leading to less respiratory ilnesses.";
+const TREES_LAST = "As result, the city will have a better air quality, leading to less respiratory ilnesses.";
+
+// The fast check's answer for the trees text on the example skill (try 118).
+function treesExampleResult() {
+  return {
+    verdicts: [
+      { id: "point", verdict: "met", evidence: "Planting trees in the city enhances the urban environment.", reason: "A clear claim.", fault: "", questions: [] },
+      {
+        id: "specific-example", verdict: "not_yet", evidence: "the city will have a better air quality", reason: "This is a general future result, with nothing a reader can picture.", fault: "vague_example",
+        questions: ["Which city or street planted the trees?", "What exactly changed there afterwards?"],
+      },
+      { id: "comment", verdict: "not_yet", evidence: "leading to less respiratory ilnesses", reason: "Nothing says what an example proves.", fault: "", questions: [] },
+      { id: "accuracy", verdict: "not_yet", evidence: "As result", reason: "'As result' needs a small word before 'result'.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [],
+    small_things: [],
+    summary: "Not yet.",
+  };
+}
+const TREES_PARTS = { parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "Which city and how many trees were planted?", frame: "example", replace: "", lead: "" };
+
+test("trees: a missing example is ONE new sentence after mine, never a tail on a sentence about illnesses", async () => {
+  const s = session(treesExampleResult(), SKILL, TREES);
+  const { askModel } = fakeModel({ coach_parts: [TREES_PARTS] });
+  await s.step(askModel, { key: "c-specific-example", action: "start" });
+  assert.deepStrictEqual(chat(s, "c-specific-example"), [
+    "coach: Your text has no example a reader can picture yet. Add one new sentence: […quality, leading to less respiratory ilnesses. For example, ___] (keep note)",
+  ]);
+  assert.strictEqual(s.state("c-specific-example").anchor.newSentence, true);
+});
+
+test("trees: a question that asks for a city or a number is never asked, by the model or from the check's list", async () => {
+  const s = session(treesExampleResult(), SKILL, TREES);
+  const { askModel, calls } = fakeModel({ coach_parts: [TREES_PARTS, { ...TREES_PARTS, question: "How many trees were planted there?" }] });
+  await s.step(askModel, { key: "c-specific-example", action: "dont_know" });
+  const parts = calls.filter((c) => c.purpose === "coach_parts");
+  assert.strictEqual(parts.length, 2, "the fact question was rejected once, then the second one too");
+  assert.ok(parts[0].system.includes("Never ask for a fact the learner would have to know or look up"));
+  assert.match(parts[1].user, /Your question was rejected \(asks for a fact/);
+  // The check's own list has "Which city or street planted the trees?": skipped too.
+  const asked = s.state("c-specific-example").question;
+  assert.strictEqual(asked, "What exactly changed there afterwards?");
+  assert.strictEqual(questionProblem(asked), "");
+});
+
+test("trees: the example direction tells the model what it means, so 'what exactly' never becomes 'which illness'", async () => {
+  const s = session(treesExampleResult(), SKILL, TREES);
+  const { askModel, calls } = fakeModel({
+    coach_parts: [{ ...TREES_PARTS, question: "Who lives on a street with new trees?" }],
+    coach_ask_yourself: [{ hint: "What does one neighbour notice first?" }],
+    coach_direction: [{ question: "What exactly does she do on her walk?" }],
+  });
+  await s.step(askModel, { key: "c-specific-example", action: "dont_know" });
+  await s.step(askModel, { key: "c-specific-example", action: "dont_know" });
+  await s.step(askModel, { key: "c-specific-example", action: "dont_know" });
+  assert.deepStrictEqual(s.state("c-specific-example").directions, ["who it happens to", "what they do or see", "the moment"]);
+  await s.step(askModel, { key: "c-specific-example", action: "direction", direction: "what they do or see" });
+  const direction = calls.find((c) => c.purpose === "coach_direction");
+  assert.ok(direction.user.includes("The direction the learner chose: what they do or see (it means: What exactly does that person do or see?)"));
+});
+
+test("trees: the new example sentence is what the judge reads (the same model as the full check, with my whole text)", async () => {
+  const s = session(treesExampleResult(), SKILL, TREES);
+  const { askModel, calls } = fakeModel({ coach_check: [{ outcome: "yes", leftover: "", present: "", feedback: "'a nurse who cycles past the new trees' is one person a reader can picture." }] });
+  await s.step(askModel, { key: "c-specific-example", action: "start" });
+  // Nothing added yet: code says where the sentence goes, no call.
+  const same = await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: TREES });
+  assert.strictEqual(same.outcome, "same");
+  assert.strictEqual(same.feedback, "Add your new sentence right after ‘…to less respiratory ilnesses’, then check.");
+  const added = TREES + " For example, a nurse who cycles past the new trees every morning no longer needs her inhaler.";
+  const right = await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: added });
+  const judge = calls.find((c) => c.purpose === "coach_check");
+  assert.strictEqual(judge.model, "claude-sonnet-5-5");
+  assert.ok(judge.user.includes("<before>" + TREES_LAST + "</before>"));
+  assert.ok(judge.user.includes("<original></original>\n<new>For example, a nurse who cycles past the new trees every morning no longer needs her inhaler.</new>"));
+  assert.ok(judge.user.includes("<text>" + added + "</text>"));
+  assert.strictEqual(right.outcome, "correct");
+  assert.strictEqual(right.from, "", "an added sentence is all new");
+});
+
+test("trees: an example put into the old sentence is judged there; a 'not yet' never starts with praise and never asks for 'for instance' twice", async () => {
+  const s = session(treesExampleResult(), SKILL, TREES);
+  const { askModel } = fakeModel({
+    coach_check: [{ outcome: "not_yet", leftover: "", present: "", feedback: "You added people and a detail about trees, which is good. Say who one of these people is and what they do." }],
+    coach_language: [{ outcome: "still_there", feedback: "'As result' still needs a small word." }],
+  });
+  await s.step(askModel, { key: "c-specific-example", action: "start" });
+  const tail = TREES.replace("ilnesses.", "illnesses, for instance citizens who live in places with trees, report better breathing.");
+  const reply = await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: tail });
+  assert.strictEqual(reply.outcome, "error");
+  const last = s.view().points.find((p) => p.key === "c-specific-example").turns.at(-1);
+  assert.strictEqual(last.text, "Not yet: say who one of these people is and what they do.");
+  assert.strictEqual(last.ending, null, "my sentence already has 'for instance': no second one");
+});
+
+test("trees: words I just added to answer the coach are never 'left from before' (the 'almost' becomes a plain not yet)", async () => {
+  const s = session(treesExampleResult(), SKILL, TREES);
+  const { askModel } = fakeModel({
+    coach_check: [{ outcome: "almost", leftover: "like cold and allergy", present: "", feedback: "Almost. Remove 'like cold and allergy'—you already named the illnesses." }],
+    coach_language: [{ outcome: "still_there", feedback: "'As result' still needs a small word." }],
+  });
+  await s.step(askModel, { key: "c-specific-example", action: "start" });
+  const edited = TREES.replace("ilnesses.", "illnesses like cold and allergy, for instance citizens who live in places with trees, report better breathing.");
+  const reply = await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: edited });
+  assert.strictEqual(reply.outcome, "error");
+  assert.strictEqual(reply.leftover, "");
+  const last = chat(s, "c-specific-example").at(-1);
+  assert.strictEqual(last, "coach: Not yet: your sentence does not say who exactly it happens to yet.");
+  assert.ok(!/left from before|remove/i.test(last));
+});
+
+test("trees: the judge is told the coach's last question, so its answer is never a leftover", async () => {
+  const s = session(treesExampleResult(), SKILL, TREES);
+  const { askModel, calls } = fakeModel({ coach_parts: [{ ...TREES_PARTS, question: "Who lives on a street with new trees?" }], coach_check: [{ outcome: "not_yet", leftover: "", present: "", feedback: "Say what she does." }] });
+  await s.step(askModel, { key: "c-specific-example", action: "dont_know" });
+  await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: TREES + " For example, my neighbour." });
+  assert.ok(calls.find((c) => c.purpose === "coach_check").user.includes("The coach's last question to the learner: \"Who lives on a street with new trees?\" (words that answer it are new words, never a leftover)"));
+});
+
+test("trees, cause chain: the opening quotes my words in plain English, and no frame takes the place of my verb", async () => {
+  const result = {
+    verdicts: [
+      { id: "chain", verdict: "met", evidence: "leading to less respiratory ilnesses", reason: "ok" },
+      { id: "varied", verdict: "met", evidence: "leading to", reason: "ok" },
+      { id: "logical", verdict: "not_yet", evidence: "enhances the urban environment", reason: "'enhances the urban environment' does not say what trees change.", fault: "jump", questions: ["What do the trees do to the air?"] },
+      { id: "accuracy", verdict: "not_yet", evidence: "As result", reason: "'As result' needs 'a'." },
+    ],
+    on_topic: { verdict: "met", reason: "ok" },
+  };
+  const s = session(result, CHAIN, TREES);
+  const { askModel } = fakeModel({ coach_parts: [{ parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What exactly do trees change in the air?", frame: "result", replace: "enhances the urban environment", lead: "" }] });
+  await s.step(askModel, { key: "c-logical", action: "start" });
+  assert.deepStrictEqual(chat(s, "c-logical"), [
+    "coach: ‘enhances the urban environment’ does not say what exactly changes yet. […the city enhances the urban environment, which means ___] (keep note)",
+  ]);
+  assert.ok(!chat(s, "c-logical")[0].includes("which leaves them"));
+  assert.ok(!/link between steps|missing step/.test(chat(s, "c-logical")[0]));
+});
+
+test("only a feeling frame after my own verb may replace my last words", () => {
+  const sentence = "Planting trees in the city enhances the urban environment.";
+  const point = { key: "c-logical", quote: "enhances the urban environment", move: "chain" };
+  assert.strictEqual(frameAnchor(sentence, point, "result", { replace: "enhances the urban environment", lead: "" }, []).add, true);
+  const grandfather = { key: "c-comment", quote: "gave him reminiscence", move: "so_what" };
+  const anchor = frameAnchor(LAST, grandfather, "feeling", { replace: "gave him reminiscence", lead: "gave him" }, []);
+  assert.strictEqual(anchor.add, false);
+  assert.strictEqual(anchor.lead, "gave him");
+  // A feeling frame with none of my words before it is added after my words instead.
+  assert.strictEqual(frameAnchor(LAST, grandfather, "feeling", { replace: "gave him reminiscence", lead: "" }, []).add, true);
+});
+
+test("\"I don't understand\" explains my sentence as it is now, with what the coach last said about it (21 Oct: gave / given)", async () => {
+  const result = grandfatherResult();
+  result.verdicts[2].verdict = "met";
+  result.verdicts[3].verdict = "met";
+  result.other_issues = [{ pattern: "tense_error", title: "Verb form after 'has'", quote: "also gave", explanation: "'has not only improved' needs 'given' after 'but also', not 'gave'." }];
+  const s = session(result);
+  const rewritten = WRITING.replace("has not only improved his life but also gave him reminiscence", "helped him out of his loneliness but also given him a sense of belonging");
+  const { askModel, calls } = fakeModel({
+    coach_language: [{ outcome: "still_there", feedback: "'given' does not match 'helped': use the same form as 'helped'." }],
+    coach_explain: [{ answer: "Both verbs tell one story in the past, so they take the same form." }],
+  });
+  await s.step(askModel, { key: "o-0", action: "check_sentence", text: rewritten });
+  await s.step(askModel, { key: "o-0", action: "explain", text: rewritten });
+  const explain = calls.find((c) => c.purpose === "coach_explain");
+  assert.ok(explain.user.includes("<sentence>This suggests that technology helped him out of his loneliness but also given him a sense of belonging.</sentence>"));
+  assert.ok(explain.user.includes("'given' does not match 'helped'"));
+  assert.ok(!explain.user.includes("<sentence>" + LAST));
+});
+
+test("the coach only shows MY real words as mine: an ending that is not a piece of my sentence is never shown (22 Oct: 'Planting trees in the city which leaves them ___')", () => {
+  const sentence = "Planting trees in the city enhances the urban environment.";
+  // The anchor of the live try: my verb phrase cut out, a frame glued on.
+  const live = { keep: "Planting trees in the city", replace: "enhances the urban environment", lead: "", end: true, add: false };
+  // A chat saved with that anchor now shows ALL my words, with the new words after them.
+  const ending = endingFor(sentence, { frameKind: "result", anchor: live });
+  assert.deepStrictEqual(ending, { mine: "…the city enhances the urban environment", added: ", which means ___" });
+  // An anchor whose words are not in my sentence at all: the new words go after ALL my words.
+  const wrong = { keep: "Planting many trees in our city", replace: "makes it nicer", lead: "", end: true, add: false };
+  assert.deepStrictEqual(endingFor(sentence, { frameKind: "result", anchor: wrong }), { mine: "…the city enhances the urban environment", added: ", which means ___" });
+  // In every case, what is shown as mine (and crossed out) is really in my sentence.
+  for (const e of [ending, endingFor(sentence, { frameKind: "result", anchor: wrong }), endingFor(LAST, { frameKind: "feeling", anchor: { keep: "This suggests that technology has not only improved his life but also", replace: "gave him reminiscence", lead: "gave him", end: true, add: false } })]) {
+    const shown = (e.mine.replace(/^…/, "") + " " + (e.replaced || "")).trim();
+    assert.ok((" " + sentence + " " + LAST + " ").replace(/[.,]/g, "").includes(shown.replace(/[.,]/g, "")), shown);
+  }
+});
+
+test("the verdict line says 'your steps ARE good' (22 Oct: 'Your steps is good.')", () => {
+  assert.strictEqual(leadLine(CHAIN, { verdicts: [{ id: "chain", verdict: "met" }, { id: "logical", verdict: "not_yet" }] }, 4, true), "Your steps are good. Four things to fix, one at a time. You write every word; I only ask.");
+  assert.strictEqual(leadLine(SKILL, { verdicts: [{ id: "point", verdict: "met" }] }, 1, true), "Your point is good. One thing to fix. You write every word; I only ask.");
 });

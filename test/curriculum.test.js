@@ -456,3 +456,23 @@ test("a think row's backToPoint must be true or false", () => {
   assertProblem(checkCurriculum(c), '"backToPoint" should be true or false');
   assert.strictEqual(skillOf(curriculumCopy(), "c1-example-comment").think.rows[3].backToPoint, true);
 });
+
+test("a think row's needsChange must be true or false; the change rows of the pilot skills have it", () => {
+  const c = curriculumCopy();
+  skillOf(c, "c1-cause-chain").think.rows[0].needsChange = "yes";
+  assertProblem(checkCurriculum(c), '"needsChange" should be true or false');
+  const marked = (id) => skillOf(curriculumCopy(), id).think.rows.filter((r) => r.needsChange).map((r) => r.id);
+  assert.deepStrictEqual(marked("c1-cause-chain"), ["start", "then1", "then2", "then3"]);
+  assert.deepStrictEqual(marked("c1-example-comment"), ["shows"], "the point and the point-again rows may be general");
+});
+
+test("no checklist item tells the question writer to ask for a number, a date or a real name (22 Oct)", () => {
+  for (const skill of curriculumCopy().skills) {
+    for (const item of skill.checklist) {
+      const ask = (item.text.match(/Questions for this item[^.]*\./) || [""])[0];
+      assert.ok(!/how much|how many|which city|what year/i.test(ask), skill.id + " / " + item.id + ": " + ask);
+    }
+  }
+  const example = skillOf(curriculumCopy(), "c1-example-comment").checklist.find((i) => i.id === "specific-example");
+  assert.ok(example.text.includes("Never ask for a real name, number or date they would have to know or look up."));
+});

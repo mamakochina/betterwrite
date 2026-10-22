@@ -146,13 +146,26 @@ function pickTaskEvents(result, knownErrorPatterns, earlier = []) {
   return { errors, corrects };
 }
 
+// True when this exact sentence is already saved from real writing in ANOTHER session (another task,
+// or free writing) with the same pattern and outcome. The same text put into a new task (2026-10-22:
+// the trees text on the cause chain, then on the example skill) must not count "As result" twice.
+function alreadySavedElsewhere(userId, sessionId, outcome, pattern, sentence) {
+  return !!db
+    .prepare("SELECT 1 FROM events WHERE user_id = ? AND source IN ('task', 'free_writing') AND session_id != ? AND outcome = ? AND pattern = ? AND sentence = ? LIMIT 1")
+    .get(userId, sessionId, outcome, pattern, sentence);
+}
+
 // Called after each task try. Saves its mistakes and correct uses (see pickTaskEvents) as
-// "task" events. The session id is the task id. Returns the number of events saved.
+// "task" events, except a sentence already saved from another task or from free writing for the
+// same pattern (alreadySavedElsewhere). The session id is the task id. Returns the number of events saved.
 function saveTaskEvents(userId, taskId, result) {
   const earlier = db
     .prepare("SELECT pattern, sentence, outcome FROM events WHERE user_id = ? AND session_id = ? AND source = 'task'")
     .all(userId, taskId);
-  const { errors, corrects } = pickTaskEvents(result, patternsWithErrors(userId), earlier);
+  const picked = pickTaskEvents(result, patternsWithErrors(userId), earlier);
+  const fresh = (outcome) => (entry) => !alreadySavedElsewhere(userId, taskId, outcome, entry.pattern, entry.sentence);
+  const errors = picked.errors.filter(fresh("error"));
+  const corrects = picked.corrects.filter(fresh("correct"));
   const date = new Date().toISOString();
   const insert = db.prepare(INSERT_EVENT);
   for (const mistake of errors) insert.run(userId, mistake.pattern, mistake.sentence, "error", taskId, "task", date, cleanWords(mistake.words, mistake.sentence), cleanFix(mistake.fix, mistake.words, mistake.sentence));

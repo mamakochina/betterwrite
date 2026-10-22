@@ -6,7 +6,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
 const { loadCurriculum } = require("../curriculum");
-const { checkThinking, checkThinkAnswer, filledNotes, thinkSystem, thinkSchema, handleThink, getLastThinkCheck, MAX_THINK_CHECKS_PER_TASK } = require("../think-check");
+const { checkThinking, checkThinkAnswer, filledNotes, labelOnly, thinkSystem, thinkSchema, handleThink, getLastThinkCheck, MAX_THINK_CHECKS_PER_TASK } = require("../think-check");
 const { saveAttempt } = require("../task-store");
 
 const { curriculum } = loadCurriculum();
@@ -100,6 +100,25 @@ test("an unclear row stops ready, with a plain reason", () => {
   assert.strictEqual(out.ready, false);
   assert.strictEqual(out.toFix, 1);
   assert.ok(out.rows[1].reason.length > 0);
+});
+
+test("a label where a change is needed is unclear by code, even when the model said ok (22 Oct: the trees plan was Ready, the check said not yet)", () => {
+  const trees = ["planting trees in the city enhances the urban environment", "as a result, the city will have a better air quality", "leading to less respiratory ilnesses", ""];
+  const filled = filledNotes(CHAIN, trees);
+  // The real answer of 22 Oct: every row ok, every arrow clear.
+  const out = checkThinkAnswer({ rows: okRows(3), arrows: [clear(1), clear(2)] }, CHAIN, filled, level);
+  assert.strictEqual(out.ready, false);
+  assert.strictEqual(out.toFix, 1);
+  assert.strictEqual(out.rows[0].ok, false);
+  assert.strictEqual(out.rows[0].reason, "‘enhances the urban environment’ only says it gets better or worse. Say what exactly changes: what people do, have or feel.");
+  assert.ok(out.tidied.some((t) => t.includes("a label where a change is needed")));
+  // A real change is never a label, and the point and back-to-point rows may be general.
+  assert.strictEqual(labelOnly("the city plants more trees, which give shade"), "");
+  assert.strictEqual(labelOnly("apps help people find jobs"), "");
+  assert.strictEqual(labelOnly("so technology has improved their life"), "improved their life");
+  const grandfather = ["technology has improved the quality of life for older people", "my grandfather can call his son in the USA", "before, he went years without hearing his voice, so the calls end his loneliness", "so technology has improved their life"];
+  const kept = checkThinkAnswer({ rows: okRows(4), arrows: [clear(1), clear(2), clear(3)] }, EXAMPLE, filledNotes(EXAMPLE, grandfather), level);
+  assert.strictEqual(kept.ready, true, "the point and the point-again rows are not change rows");
 });
 
 test("toFix counts notes: an arrow fault and an unclear row on the same note are one note to fix", () => {

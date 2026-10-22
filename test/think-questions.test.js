@@ -16,9 +16,22 @@ test("the rule text says what makes a question simple and what the answers must 
 });
 
 test("a simple open question is fine, also after one short word", () => {
-  for (const question of ["Which player did they see?", "At what moment?", "In which town?", "Why does that help them improve?", "How much did it cost?"]) {
+  for (const question of ["Which player did they see?", "At what moment?", "In which room?", "Why does that help them improve?", "How much did it cost?"]) {
     assert.strictEqual(questionProblem(question), "", question);
   }
+});
+
+test("a question that asks for a fact the learner would have to look up is a problem (2026-10-22)", () => {
+  // The real questions that got "I don't know" three times on the trees text.
+  for (const question of ["Which city and how many trees were planted?", "How much better does the air quality become for people living there?", "Which city or street planted the trees?", "What year did it start?", "Which study shows this?", "What percentage of people drive?"]) {
+    assert.strictEqual(questionProblem(question), "asks for a fact (a number, a real name or a date)", question);
+  }
+  // A typical person or moment is fine, and so is a plain "how much" about their own story.
+  for (const question of ["Who is one person living on that street?", "What does she notice on her way to work?", "Where does it happen?", "How much did it cost?"]) {
+    assert.strictEqual(questionProblem(question), "", question);
+  }
+  const rule = questionRule({ thing: "item", goal: "x" });
+  assert.ok(rule.includes("Never ask for a fact the learner would have to know or look up") && rule.includes("'Which city planted the trees?'"));
 });
 
 test("too long, two in one, no question mark, yes/no and empty are problems", () => {
@@ -46,10 +59,10 @@ test("the leak check is optional: without a text only the form is checked", () =
 test("tidyQuestionList keeps the good ones in order, tidies spaces, cuts at the maximum and notes every drop", () => {
   const notes = [];
   const kept = tidyQuestionList(
-    ["  Which city   do you mean?", "Is it big?", "At what moment?", "Why does that matter?", "Who feels it most?"],
+    ["  Which friend   do you mean?", "Is it big?", "At what moment?", "Why does that matter?", "Who feels it most?"],
     { label: "issues[0].questions", notes }
   );
-  assert.deepStrictEqual(kept, ["Which city do you mean?", "At what moment?", "Why does that matter?"]);
+  assert.deepStrictEqual(kept, ["Which friend do you mean?", "At what moment?", "Why does that matter?"]);
   assert.strictEqual(MAX_QUESTIONS, 3);
   assert.strictEqual(notes.length, 2);
   assert.ok(notes[0].startsWith("issues[0].questions: dropped, not an open question"));

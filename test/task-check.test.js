@@ -530,12 +530,12 @@ test("questions: the schema asks for them and the prompt names the idea items an
 
 test("questions: simple ones on a not-yet idea item are kept, tidied, at most 3", () => {
   const { questions, notes } = tidyQuestions("claim", [
-    "Which city do you mean?",
+    "Which friend do you mean?",
     "  At what   moment? ",
     "Why does that matter?",
     "Who feels it most?",
   ]);
-  assert.deepStrictEqual(questions, ["Which city do you mean?", "At what moment?", "Why does that matter?"]);
+  assert.deepStrictEqual(questions, ["Which friend do you mean?", "At what moment?", "Why does that matter?"]);
   assert.strictEqual(notes.length, 1, "the fourth is dropped with a note");
   assert.ok(notes[0].includes("more than 3"));
 });
@@ -546,9 +546,9 @@ test("questions: too long, two in one, yes/no and not-a-question are dropped", (
     "Which city? At what moment?", // two questions
     "Is the example specific enough?", // yes/no
     "Tell me which city you mean.", // no question mark
-    "Which city do you mean?", // fine
+    "Which friend do you mean?", // fine
   ]);
-  assert.deepStrictEqual(questions, ["Which city do you mean?"]);
+  assert.deepStrictEqual(questions, ["Which friend do you mean?"]);
   assert.strictEqual(notes.length, 4);
   assert.ok(notes.every((n) => n.startsWith("verdicts[")));
 });
@@ -800,6 +800,35 @@ test("tidy: an other issue on the same words as a short not-yet quote is dropped
   long.other_issues = [issue];
   tidyTaskCheck(long, text);
   assert.strictEqual(long.other_issues.length, 1);
+});
+
+test("tidy: a grammar slip inside an IDEA item's quote is a second, real problem and is kept (22 Oct: two slips were hidden)", () => {
+  const example = curriculum.skills.find((s) => s.id === "c1-example-comment");
+  const trees = "Planting trees in the city enhances the urban environment. As result, the city will have a better air quality, leading to less respiratory ilnesses.";
+  const answer = {
+    verdicts: [
+      { id: "point", verdict: "met", evidence: "Planting trees in the city enhances the urban environment.", reason: "A clear claim.", fault: "", questions: [] },
+      { id: "specific-example", verdict: "not_yet", evidence: "the city will have a better air quality", reason: "A general result, nothing to picture.", fault: "vague_example", questions: [] },
+      { id: "comment", verdict: "not_yet", evidence: "leading to less respiratory ilnesses", reason: "Nothing says what an example proves.", fault: "", questions: [] },
+      { id: "accuracy", verdict: "not_yet", evidence: "As result", reason: "'As result' needs a small word.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [
+      { pattern: "uncountable_noun", title: "'a' before 'air quality'", quote: "a better air quality", explanation: "'air quality' takes no 'a'." },
+      { pattern: "other", title: "'less' with a plural", quote: "less respiratory ilnesses", explanation: "'illnesses' can be counted, so 'less' is the wrong word." },
+      { pattern: "missing_article", title: "Missing small word", quote: "As result", explanation: "Same slip as accuracy." },
+    ],
+    summary: "Not yet.",
+  };
+  const notes = tidyTaskCheck(answer, trees, { targetLevel: "C1" }, example);
+  assert.deepStrictEqual(answer.other_issues.map((i) => i.quote), ["a better air quality", "less respiratory ilnesses"]);
+  assert.ok(notes.some((n) => n.includes("the same slip as accuracy")), "the accuracy slip is still one item, never two");
+});
+
+test("the prompt asks for a fault only when the writing tries the move (no 'repeats your point' for a missing comment)", () => {
+  const system = buildTaskSystemPrompt(curriculum, curriculum.skills.find((s) => s.id === "c1-example-comment"), curriculum.stages[1]);
+  assert.ok(system.includes("when the writing does not try the move at all"));
+  assert.ok(system.includes("a comment item on a text with no comment is never \"restates_point\""));
 });
 
 test("the prompt asks for each slip to be reported once", () => {

@@ -17,6 +17,11 @@ const RECORDS_MODEL = HINT_MODEL;
 // The model for "Think first" (judging the logic of my notes). The small model missed repeats, so it starts as the mid model.
 const THINK_MODEL = TASK_MODEL;
 
+// The model that judges my rewritten sentence of an IDEA point in "Fix it together" (its "That works"
+// ends the point). The same model as the full check: on 21 Oct the small model said "That works" to a
+// comment the full check then called a repeat. Language points and the coach's questions stay small.
+const COACH_JUDGE_MODEL = TASK_MODEL;
+
 // How hard the task model thinks. "medium" is enough for short texts and keeps checks cheap.
 const TASK_EFFORT = "medium";
 
@@ -67,4 +72,4 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const STRENGTHS = ["low", "solid", "high"];
 const BANDS = LEVELS.flatMap((level) => STRENGTHS.map((s) => s + " " + level));
 
-module.exports = { THINK_MODEL, RECORDS_MODEL, HINT_MODEL, TOPIC_MODEL, TASK_MODEL, TASK_EFFORT, MODEL, EFFORT, CACHE_WRITE_PRICE, CACHE_READ_PRICE, PROVIDER_PRICE_FACTOR, MONTHLY_BUDGET_USD, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };
+module.exports = { THINK_MODEL, COACH_JUDGE_MODEL, RECORDS_MODEL, HINT_MODEL, TOPIC_MODEL, TASK_MODEL, TASK_EFFORT, MODEL, EFFORT, CACHE_WRITE_PRICE, CACHE_READ_PRICE, PROVIDER_PRICE_FACTOR, MONTHLY_BUDGET_USD, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };

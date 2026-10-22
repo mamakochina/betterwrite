@@ -500,10 +500,10 @@
       "think": {
         "arrow": "how exactly?",
         "rows": [
-          { "id": "start", "label": "Where it starts", "ask": "What happens or changes first?", "example": "The town library closes." },
-          { "id": "then1", "label": "What it causes", "ask": "What does that lead to?", "example": "Children have no quiet place to study." },
-          { "id": "then2", "label": "What comes next", "ask": "And what does that lead to next?", "example": "Their school marks fall." },
-          { "id": "then3", "label": "One more result", "ask": "What does that lead to after that? (optional)", "example": "Fewer of them go to university.", "optional": true }
+          { "id": "start", "label": "Where it starts", "ask": "What happens or changes first?", "example": "The town library closes.", "needsChange": true },
+          { "id": "then1", "label": "What it causes", "ask": "What does that lead to?", "example": "Children have no quiet place to study.", "needsChange": true },
+          { "id": "then2", "label": "What comes next", "ask": "And what does that lead to next?", "example": "Their school marks fall.", "needsChange": true },
+          { "id": "then3", "label": "One more result", "ask": "What does that lead to after that? (optional)", "example": "Fewer of them go to university.", "needsChange": true, "optional": true }
         ]
       },
       "task": "Write 2-3 sentences explaining a chain of causes and effects about {topic}.",
@@ -550,7 +550,7 @@
           "name": "Give a specific example",
           "kind": "idea",
           "move": "picture",
-          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where, when or how much (a real case, a clearly typical case such as 'a cook at the end of a late shift', or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A general one ('many things', 'some people had a problem') is not_yet. Questions for this item ask who, what exactly, where, when or how much.",
+          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where, when or how much (a real case, a clearly typical case such as 'a cook at the end of a late shift', or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A general one ('many things', 'some people had a problem') is not_yet. Questions for this item ask the learner to picture ONE typical person or moment they can imagine: who it is, what exactly they do, see or feel, where or at what moment. Never ask for a real name, number or date they would have to know or look up.",
           "examples": ["For instance, **a nurse on the night shift now cycles forty minutes** since the last bus was cut.","For example, **a ten-year-old on our street taught herself chess** from free videos."],
           "exampleShape": "who, where or when + what exactly they did"
         },
@@ -574,7 +574,7 @@
         "rows": [
           { "id": "point", "label": "Your point", "ask": "What is your point about the topic?", "example": "Cooking at home teaches patience." },
           { "id": "example", "label": "Your example", "ask": "One moment a reader can picture: who, where, what happened?", "example": "My aunt burnt her first three loaves, then got the fourth right." },
-          { "id": "shows", "label": "Why it proves your point", "ask": "Why does this moment prove your point?", "example": "Rushing burnt the bread, and only waiting and watching worked, so she had to be patient." },
+          { "id": "shows", "label": "Why it proves your point", "ask": "Why does this moment prove your point?", "example": "Rushing burnt the bread, and only waiting and watching worked, so she had to be patient.", "needsChange": true },
           { "id": "link", "label": "Your point again", "ask": "What is your point again, in a few words?", "example": "So cooking at home taught her patience.", "backToPoint": true }
         ]
       },

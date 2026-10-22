@@ -5550,6 +5550,7 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
 .coach .ending-label { font: 600 13px/1.4 var(--ui) !important; color: var(--pencil) !important; }
 .coach .ending { font: 400 17px/1.6 var(--text) !important; padding: 8px 10px; background: var(--y-tint); border-radius: var(--r-chip); }
 .coach .ending .added { font-family: var(--display); font-weight: 700; }
+.coach .ending .replaced { color: var(--p-strong); text-decoration-color: var(--p-strong); }
 .coach .ending .gap { display: inline-block; min-width: 90px; height: 1em; border-bottom: 3px solid var(--ink); vertical-align: baseline; margin-left: 2px; }
 .coach .bubble-links { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 18px; }
 .coach .see-example > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 600 14px/1.4 var(--ui); color: var(--b-strong); list-style: none; }

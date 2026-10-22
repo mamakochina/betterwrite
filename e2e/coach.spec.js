@@ -178,12 +178,14 @@ test("moment A: after a not yet, the coach says ONE sentence and shows the end o
   await expect(page.locator(".coach .steps-row")).toHaveCount(0);
   await expect(page.locator(".coach-habit")).toHaveText("This is your main habit again: say the exact change, not a general result.");
   await expect(page.locator(".coach .bubble.coach-says")).toHaveCount(1);
-  await expect(newest(page).locator(".say")).toHaveText("Your sentence does not yet say what changed or the why. Start with what changed.");
+  await expect(newest(page).locator(".say")).toHaveText("‘gave him reminiscence’ does not say what changed yet.");
   await expect(newest(page).locator(".ending-label")).toHaveText(testInfo.project.name === "phone" ? "Finish your sentence like this, in your text:" : "Finish your sentence like this, on the left:");
   await expect(newest(page).locator(".ending .mine")).toHaveText("…his life but also gave him");
+  // My word that the new words take the place of is shown crossed out, never dropped (2026-10-22).
+  await expect(newest(page).locator(".ending s.replaced")).toHaveText("reminiscence");
   await expect(newest(page).locator(".ending .added")).toHaveText(" a sense of ");
   await expect(newest(page).locator(".ending .gap")).toHaveCount(1);
-  await expect(newest(page)).toContainText("Keep your words; only the gap is new.");
+  await expect(newest(page)).toContainText("Take out the crossed-out words; keep all your other words.");
   await expect(newest(page).locator(".see-example")).not.toHaveAttribute("open", "");
   await expect(newest(page).getByRole("button", { name: "I don't know" })).toBeVisible();
   await expect(page.locator(".coach")).not.toContainText("Frame");
