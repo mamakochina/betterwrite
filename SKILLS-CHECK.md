@@ -1,5 +1,7 @@
 # Skills check: B2 and C1 against the CEFR and Cambridge marked essays
 
+**Status (2026-10-22):** the manager approved part of this report and a session applied it. Applied: C1-M1 and B2-M1 (new accuracy lines), C1-M2 / B2-M2 (level check and placement prompt: band guide and examiner rule; band check re-run on the 8 official essays after two prompt rounds: 4 of 8 within one step instead of 1 of 8, the average 1.6 steps low instead of 3.0, the order still right; the target of 6 of 8 was not reached, and the Free write analysis, measured only, is 1 of 8), C1-S3 (contrast linkers), C1-S4 (round-off item), C1-S6 and B2-S1 as a vocabulary-range item on the formal-style skills (`c1-formal-register` precise words, `b2-formal-style` less common words, because the argue skills already have 5 items), C1-S7 and B2-S2 (reader in the tasks, B2 argue and stage 5 only), C1-S8 (formal register list), C1-S9 (C1 core phrases 65 to 95, two new groups), B2-S3 applied without removing phrases (60 to 85, the missing linkers added), B2-N1 (`b2-if-result` accepts unless, provided that, as long as and the third conditional), B2-N4 (B2 stage 5 and level check 140-220 words). Skipped by the manager: C1-S1, C1-S2, C1-S5, C1-N1, C1-N3, C1-N4, C1-N5, B2-N2, B2-N3, B2-N5 (B2-S4 and C1-N2 need no change). The text below is the original report and is not edited.
+
 Date: 2026-10-22. Written by a helper session for the manager. No curriculum, vocab, code or test file was changed.
 The temporary Cambridge sample files were deleted after the run (they were never committed).
 

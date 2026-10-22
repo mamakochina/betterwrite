@@ -45,7 +45,7 @@ One essay (220-300 words) on one of the level check questions in `curriculum/C1.
 
 ## B2 samples
 
-A sample with `"level": "B2"` is checked with the B2 curriculum (`curriculum/B2.json`): its placement paragraph is 110-170 words and its essay 160-230 words, and `topic` / `question` are copied from that file. The bands that count as right are written the same way. The B2 samples are `placement-4-b2-solid-b1`, `placement-5-b2-solid-b2`, `level-4-b2-solid-b1` and `level-5-b2-solid-b2`.
+A sample with `"level": "B2"` is checked with the B2 curriculum (`curriculum/B2.json`): its placement paragraph is 110-170 words and its essay 140-220 words, and `topic` / `question` are copied from that file. The bands that count as right are written the same way. The B2 samples are `placement-4-b2-solid-b1`, `placement-5-b2-solid-b2`, `level-4-b2-solid-b1` and `level-5-b2-solid-b2`.
 
 ## Running them
 
