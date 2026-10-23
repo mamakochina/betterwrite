@@ -7,8 +7,8 @@ const path = require("node:path");
 const { test, expect } = require("@playwright/test");
 const pinnedTabBar = fs.readFileSync(path.join(__dirname, "screenshot.css"), "utf8");
 
-const ARTICLES = { title: "Articles (a, an, the)", rule: "a/an = one, not known yet. the = both of us know which one. No article for plurals or uncountables in general." };
-const PREPOSITIONS = { title: "Fixed prepositions", rule: "depend on, interested in, good at, afraid of, married to, arrive at/in." };
+const ARTICLES = { title: "Articles (a, an, the)", rule: "Use a or an for one thing the reader does not know yet. Use the when the reader knows which one. Use no word before plurals or things you can't count, when you talk in general.", find: "a mistake with a, an or the" };
+const PREPOSITIONS = { title: "Fixed prepositions", rule: "Some words always take the same small word after them: depend on, interested in, good at, afraid of. Learn them as pairs.", find: "a mistake with a small word like in, on or at" };
 
 // A warm-up shaped like the server's (daily-warmup-store.js view()): a rule-based sentence, a rote form
 // shown for the first time (the wrong words marked, the right words given) and a "write a new sentence" item.
@@ -50,7 +50,7 @@ const RIGHT_3 = {
 
 // A sentence with two tagged mistakes (this item's, and another with saved right words): the right version has both
 // fixes, and a third mistake with no saved fix gets the quiet line. As the server sends it.
-const UNCOUNTABLE = { title: "Uncountable nouns (information, advice)", rule: "No a/an and no -s. Use much, a lot of, some, little or a great deal of." };
+const UNCOUNTABLE = { title: "Uncountable nouns (information, advice)", rule: "Words like information and advice never take a, an or -s. Use much, some or a lot of. To count them, say a piece of advice.", find: "a mistake with a word you can't count" };
 const MULTI_SENTENCE = "He go to the shop and buy informations about prices.";
 const MULTI = {
   id: "w-2",
@@ -144,14 +144,16 @@ test("the card is the first thing after the journey card: a top row, then the fi
   await expect(card(page).locator(":scope > h2, :scope > .dw-rule, :scope > a")).toHaveCount(0);
   // The sentence has its own title, rule and grammar fix.
   await expect(card(page).locator(".dw-item .dw-title")).toHaveText("Articles (a, an, the)");
-  await expect(card(page).locator(".dw-item .dw-rule")).toHaveText("Rule: " + ARTICLES.rule);
-  await expect(card(page).locator(".dw-item").getByRole("link", { name: /Grammar fix for this/ })).toHaveAttribute("href", "fix.html?pattern=missing_article");
-  await expect(card(page).locator(".dw-step")).toHaveText("Sentence 1 of 3 · Find the slip");
+  await expect(card(page).locator(".dw-item .dw-rule")).toHaveText(ARTICLES.rule);
+  await expect(card(page).locator(".dw-item").getByRole("link", { name: /Learn this rule/ })).toHaveAttribute("href", "fix.html?pattern=missing_article");
+  await expect(card(page).locator(".dw-step")).toHaveText("Sentence 1 of 3");
+  // What to look for, in plain words: the kind of mistake, never where it is.
+  await expect(card(page).locator(".dw-lead")).toHaveText("This sentence has a mistake with a, an or the. Find it.");
   await expect(card(page).locator(".dw-sentence")).toHaveText("She bought car yesterday.");
   // The slip is named (the title) but not located: nothing in the sentence is marked.
   await expect(card(page).locator(".dw-sentence mark")).toHaveCount(0);
   await expect(card(page).locator(".dw-fixline")).toHaveCount(0);
-  await expect(card(page).getByLabel("Type the whole sentence again with the slip fixed")).toHaveValue("");
+  await expect(card(page).getByLabel("Write the sentence again, fixed")).toHaveValue("");
   await expect(card(page).locator("#dw-answer")).toHaveAttribute("rows", "2");
   // The task below is still there.
   await expect(page.locator("#skill-title")).not.toBeEmpty();
@@ -207,7 +209,7 @@ test("an empty answer is not sent", async ({ page }) => {
 test("a right answer: Right, then the right version, then the next sentence", async ({ page }) => {
   const sent = await setUp(page, { answers: { 1: { json: { item: RIGHT_1, warmup: after(RIGHT_1) } } } });
   await page.goto("/");
-  await card(page).getByLabel("Type the whole sentence again with the slip fixed").fill("She bought a car yesterday.");
+  await card(page).getByLabel("Write the sentence again, fixed").fill("She bought a car yesterday.");
   await card(page).getByRole("button", { name: "Check" }).click();
 
   await expect(card(page).locator(".dw-verdict")).toHaveText("Right.");
@@ -221,11 +223,12 @@ test("a right answer: Right, then the right version, then the next sentence", as
   await expect(card(page).locator("p.sr-only")).toHaveText("Right.");
   await expect(card(page).getByRole("button", { name: "Next sentence" })).toBeFocused();
   await card(page).getByRole("button", { name: "Next sentence" }).click();
-  await expect(card(page).locator(".dw-step")).toHaveText("Sentence 2 of 3 · Fix the slip");
+  await expect(card(page).locator(".dw-step")).toHaveText("Sentence 2 of 3");
+  await expect(card(page).locator(".dw-lead")).toHaveText("This sentence has a mistake with a small word like in, on or at. It is marked below.");
   // The next sentence is about another pattern: its own title, rule and grammar fix come with it.
   await expect(card(page).locator(".dw-title")).toHaveText("Fixed prepositions");
-  await expect(card(page).locator(".dw-rule")).toHaveText("Rule: " + PREPOSITIONS.rule);
-  await expect(card(page).getByRole("link", { name: /Grammar fix for this/ })).toHaveAttribute("href", "fix.html?pattern=wrong_preposition");
+  await expect(card(page).locator(".dw-rule")).toHaveText(PREPOSITIONS.rule);
+  await expect(card(page).getByRole("link", { name: /Learn this rule/ })).toHaveAttribute("href", "fix.html?pattern=wrong_preposition");
   await expect(card(page).locator("#dw-answer")).toBeFocused();
   await expect(card(page).locator("p.sr-only")).toHaveText("");
   await expectNoSideScroll(page);
@@ -238,15 +241,15 @@ test("a rote form shows the wrong and the right words the first time; a wrong an
   });
   await page.goto("/");
   // Reloaded half way: the first sentence not answered yet comes up, and the card says which one it is.
-  await expect(card(page).locator(".dw-step")).toHaveText("Sentence 2 of 3 · Fix the slip");
+  await expect(card(page).locator(".dw-step")).toHaveText("Sentence 2 of 3");
   // It names its own kind of slip, its rule and the grammar fix for that rule.
   await expect(card(page).locator(".dw-title")).toHaveText("Fixed prepositions");
   await expect(card(page).locator(".dw-rule")).toContainText("depend on, interested in");
-  await expect(card(page).getByRole("link", { name: /Grammar fix for this/ })).toHaveAttribute("href", "fix.html?pattern=wrong_preposition");
+  await expect(card(page).getByRole("link", { name: /Learn this rule/ })).toHaveAttribute("href", "fix.html?pattern=wrong_preposition");
   await expect(card(page).locator(".dw-sentence mark.dw-wrong")).toHaveText("depend of");
   await expect(card(page).locator(".dw-fixline")).toHaveText("The right words: depend on");
 
-  await card(page).getByLabel("Type the whole sentence again with the slip fixed").fill("I depend from my family.");
+  await card(page).getByLabel("Write the sentence again, fixed").fill("I depend from my family.");
   await card(page).getByRole("button", { name: "Check" }).click();
   await expect(card(page).locator(".dw-verdict")).toHaveText("Not yet. 'depend from' is not the usual word partner.");
   await expect(card(page).locator(".dw-verdict")).toHaveClass(/warn/);
@@ -264,12 +267,12 @@ test("a sentence with two tagged mistakes: the right version has both fixes, and
   await expect(card(page).locator(".dw-sentence mark.dw-wrong")).toHaveText("informations");
   await expect(card(page).locator(".dw-fixline")).toHaveText("The right words: information");
   // Only this item's mistake is fixed: that is accepted, and the right version shows the other fix too.
-  await card(page).getByLabel("Type the whole sentence again with the slip fixed").fill("He go to the shop and buy information about prices.");
+  await card(page).getByLabel("Write the sentence again, fixed").fill("He go to the shop and buy information about prices.");
   await card(page).getByRole("button", { name: "Check" }).click();
   await expect(card(page).locator(".dw-verdict")).toHaveText("Right.");
   await expect(card(page).locator(".dw-right")).toHaveText("He goes to the shop and buy information about prices.");
   await expect(card(page).locator(".dw-right mark")).toHaveText(["He goes", "information"]);
-  await expect(card(page).locator(".dw-more")).toHaveText("This sentence has another slip that is not fixed here.");
+  await expect(card(page).locator(".dw-more")).toHaveText("This sentence has other mistakes too. You can fix them as well.");
   expect(sent.answers).toEqual([{ id: "w-2", n: 1, answer: "He go to the shop and buy information about prices." }]);
   await expectNoSideScroll(page);
 });
@@ -280,7 +283,7 @@ test("the page tells the server it drew the card, once per warm-up, and only the
   await expect(card(page)).toBeVisible();
   await expect.poll(() => sent.seen).toEqual([{ id: "w-1" }]);
   // Typing in the card sends nothing more.
-  await card(page).getByLabel("Type the whole sentence again with the slip fixed").fill("x");
+  await card(page).getByLabel("Write the sentence again, fixed").fill("x");
   await page.waitForTimeout(200);
   expect(sent.seen).toHaveLength(1);
 });
@@ -319,8 +322,8 @@ test("the last sentence ends with Finish, and the card folds to one line with th
     answers: { 3: { json: { item: RIGHT_3, warmup: done } } },
   });
   await page.goto("/");
-  await expect(card(page).locator(".dw-step")).toHaveText("Sentence 3 of 3 · Write a new sentence");
-  await expect(card(page).locator(".dw-lead")).toHaveText("Write a new sentence of your own that follows the rule above.");
+  await expect(card(page).locator(".dw-step")).toHaveText("Sentence 3 of 3");
+  await expect(card(page).locator(".dw-lead")).toHaveText("Write a new sentence of your own that follows this rule.");
   await expect(card(page).locator(".dw-prompt")).toHaveText(WARMUP.items[2].prompt);
   await expect(card(page).getByLabel("Your sentence")).toBeVisible();
   await card(page).getByLabel("Your sentence").fill("I bought a laptop last week.");
@@ -363,10 +366,10 @@ test("a check that could not be done keeps my answer and can be sent again", asy
     },
   });
   await page.goto("/");
-  await card(page).getByLabel("Type the whole sentence again with the slip fixed").fill("She bought a car yesterday.");
+  await card(page).getByLabel("Write the sentence again, fixed").fill("She bought a car yesterday.");
   await card(page).getByRole("button", { name: "Check" }).click();
   await expect(card(page).locator(".dw-status")).toContainText("could not be checked just now");
-  await expect(card(page).getByLabel("Type the whole sentence again with the slip fixed")).toHaveValue("She bought a car yesterday.");
+  await expect(card(page).getByLabel("Write the sentence again, fixed")).toHaveValue("She bought a car yesterday.");
   await expect(card(page).getByRole("button", { name: "Check" })).toBeEnabled();
   await card(page).getByRole("button", { name: "Check" }).click();
   await expect(card(page).locator(".dw-verdict")).toHaveText("Right.");
@@ -399,10 +402,10 @@ test("a warm-up that was skipped loads folded", async ({ page }) => {
 test("the card is keyboard friendly: the textarea has a label, and Skip today is reachable", async ({ page }) => {
   await setUp(page);
   await page.goto("/");
-  await card(page).getByLabel("Type the whole sentence again with the slip fixed").focus();
+  await card(page).getByLabel("Write the sentence again, fixed").focus();
   await expect(card(page).locator("#dw-answer")).toBeFocused();
   await page.keyboard.press("Shift+Tab");
-  await expect(card(page).getByRole("link", { name: /Grammar fix for this/ })).toBeFocused();
+  await expect(card(page).getByRole("link", { name: /Learn this rule/ })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(card(page).getByRole("button", { name: "Skip today" })).toBeFocused();
 });
@@ -423,7 +426,7 @@ for (const scheme of ["light", "dark"]) {
       await setUp(page, { warmup: after(RIGHT_1) });
       await page.goto("/");
       await expect(card(page).locator(".dw-fixline")).toBeVisible();
-      await card(page).getByLabel("Type the whole sentence again with the slip fixed").fill("I depend on my family.");
+      await card(page).getByLabel("Write the sentence again, fixed").fill("I depend on my family.");
       await page.evaluate(() => document.activeElement.blur()); // no focus ring or caret in the picture
       await snap(page, testInfo, "daily-warmup-open-" + scheme);
     });
@@ -431,7 +434,7 @@ for (const scheme of ["light", "dark"]) {
     test("a wrong answer with the right version", async ({ page }, testInfo) => {
       await setUp(page, { warmup: after(RIGHT_1), answers: { 2: { json: { item: WRONG_2, warmup: after(RIGHT_1, WRONG_2) } } } });
       await page.goto("/");
-      await card(page).getByLabel("Type the whole sentence again with the slip fixed").fill("I depend from my family.");
+      await card(page).getByLabel("Write the sentence again, fixed").fill("I depend from my family.");
       await card(page).getByRole("button", { name: "Check" }).click();
       await expect(card(page).locator(".dw-verdict")).toBeVisible();
       await page.evaluate(() => document.activeElement.blur());
@@ -441,7 +444,7 @@ for (const scheme of ["light", "dark"]) {
     test("a right version with two fixes and another slip left", async ({ page }, testInfo) => {
       await setUp(page, { warmup: MULTI, answers: { 1: { json: { item: MULTI_DONE.items[0], warmup: MULTI_DONE } } } });
       await page.goto("/");
-      await card(page).getByLabel("Type the whole sentence again with the slip fixed").fill("He go to the shop and buy information about prices.");
+      await card(page).getByLabel("Write the sentence again, fixed").fill("He go to the shop and buy information about prices.");
       await card(page).getByRole("button", { name: "Check" }).click();
       await expect(card(page).locator(".dw-more")).toBeVisible();
       await page.evaluate(() => document.activeElement.blur());

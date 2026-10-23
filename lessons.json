@@ -1,6 +1,7 @@
 {
   "discuss_about": {
     "title": "discuss (no \"about\")",
+    "warmup": {"find":"a mistake with “discuss”","rule":"Put the topic straight after “discuss”, with no “about”: we discussed the plan."},
     "lesson": {
       "when": "Use this when you say what two or more people talk over: \"discuss\" already means \"talk about\".",
       "pattern": "discuss + the topic (no preposition).",
@@ -32,6 +33,7 @@
   },
   "missing_article": {
     "title": "articles (a, an, the)",
+    "warmup": {"find":"a mistake with a, an or the","rule":"Use a or an for one thing the reader does not know yet. Use the when the reader knows which one. Use no word before plurals or things you can't count, when you talk in general."},
     "lesson": {
       "when": "Use this before a singular countable noun (car, idea, door). It needs a/an/the, or a word like my or this.",
       "pattern": "a/an = one, not known yet. the = both of us know which one. No article for plurals or uncountables in general.",
@@ -63,6 +65,7 @@
   },
   "subject_verb_agreement": {
     "title": "subject-verb agreement",
+    "warmup": {"find":"a mistake where the verb does not match its subject","rule":"After he, she, it or one thing, the verb takes -s: she works. After I, you, we, they or many people, it does not: they work. The same goes for is/are and has/have."},
     "lesson": {
       "when": "Use this whenever a verb has a subject. The verb must match the subject, not the word next to it.",
       "pattern": "he/she/it/one thing + verb-s. I/you/we/they/people + plain verb. Is/are and has/have follow the same idea.",
@@ -94,6 +97,7 @@
   },
   "overused_i_think": {
     "title": "giving an opinion without \"I think\"",
+    "warmup": {"find":"an opinion that starts with “I think”","rule":"Give your opinion without “I think”: start with “In my view” or “Arguably”, or simply say your point and give a reason."},
     "lesson": {
       "when": "Use this when you give your view more than once. \"I think\" at the start of sentence after sentence sounds simple. C1 writers vary how they show a view.",
       "pattern": "In my view, ... / Arguably, ... / It seems clear that ... / It could be argued that ... Or state the point and give a reason.",
@@ -125,6 +129,7 @@
   },
   "repetitive_sentence_openers": {
     "title": "varied sentence openings",
+    "warmup": {"find":"sentences that all start the same way","rule":"Start your sentences in different ways: with a linking phrase (As a result, ...), a time or place (In many cities, ...), or “This” and a noun (This change ...)."},
     "lesson": {
       "when": "Use this when several sentences in a row start the same way (\"The ... The ... The ...\"). Varied openings make writing flow and show how ideas connect.",
       "pattern": "Open with a linking phrase (As a result, ...), a time or place phrase (In many cities, ...), a clause (Although ..., / When ...,) or This + noun (This change ...).",
@@ -156,6 +161,7 @@
   },
   "wrong_preposition": {
     "title": "fixed prepositions",
+    "warmup": {"find":"a mistake with a small word like in, on or at","rule":"Some words always take the same small word after them: depend on, interested in, good at, afraid of. Learn them as pairs."},
     "lesson": {
       "when": "Use this after verbs, adjectives and nouns that need one fixed preposition. These are not logical, so learn them as pairs.",
       "pattern": "depend on, interested in, good at, afraid of, married to, arrive at/in.",
@@ -187,6 +193,7 @@
   },
   "tense_error": {
     "title": "verb tense",
+    "warmup": {"find":"a mistake with the time of the verb","rule":"For a finished time (yesterday, last year, in 2020), use the past: I went. For a time that runs up to now (for, since, so far), use have + verb: I have lived here since 2020."},
     "lesson": {
       "when": "Use this when the time of the action is clear. The verb form must match that time.",
       "pattern": "Finished time (yesterday, last year, in 2020): past simple. Time up to now (for, since, so far): present perfect.",
@@ -218,6 +225,7 @@
   },
   "comma_splice": {
     "title": "joining two sentences (no comma splice)",
+    "warmup": {"find":"two sentences joined only by a comma","rule":"A comma cannot join two full sentences. Use a full stop, a semicolon, or a joining word such as and, but, so or because. Put a full stop or a semicolon before “however” and “therefore”."},
     "lesson": {
       "when": "Use this when you put two full sentences, each with its own subject and verb, side by side. A comma alone cannot join them.",
       "pattern": "Use a full stop, a semicolon, or a joining word: and, but, so, because, although. \"However\" and \"therefore\" need a full stop or a semicolon before them.",
@@ -249,6 +257,7 @@
   },
   "word_order": {
     "title": "word order",
+    "warmup": {"find":"words in the wrong order","rule":"A question inside a sentence keeps normal order: I don't know where he lives. Words like often and always go before the main verb but after “be”: People often forget. She is always late."},
     "lesson": {
       "when": "Use this when a question sits inside a sentence (I wonder what ...), and when you place words like often, always and rarely.",
       "pattern": "A question inside a sentence keeps normal order: subject, then verb. Often, always and rarely go before the main verb but after \"be\": People often forget. She is always late.",
@@ -280,6 +289,7 @@
   },
   "collocation_error": {
     "title": "word partnerships (collocations)",
+    "warmup": {"find":"a word that does not go with its partner","rule":"Some words always go together, so learn them as pairs: make a decision, do research, pay attention, take a risk, heavy traffic."},
     "lesson": {
       "when": "Use this when two words usually go together. English has fixed partners: we make a decision but do research. They are not logical, so learn them in pairs.",
       "pattern": "make a mistake, a decision, progress; do research, harm, damage; pay attention; heavy rain, heavy traffic; take a risk; a strong argument.",
@@ -311,6 +321,7 @@
   },
   "word_form": {
     "title": "word forms (economic or economical)",
+    "warmup": {"find":"the wrong form of a word","rule":"Use a noun after a, the or of (the development of), an adjective before a noun (a successful plan), and an adverb with a verb (grow quickly)."},
     "lesson": {
       "when": "Use this when an idea has a word family: a noun, a verb, an adjective and an adverb. The word's job in the sentence decides its form.",
       "pattern": "After a, the or of: a noun (the development of). Before a noun: an adjective (a successful plan). With a verb: an adverb (grow quickly).",
@@ -342,6 +353,7 @@
   },
   "uncountable_noun": {
     "title": "uncountable nouns (information, advice)",
+    "warmup": {"find":"a mistake with a word you can't count","rule":"Words like information and advice never take a, an or -s. Use much, some or a lot of. To count them, say a piece of advice."},
     "lesson": {
       "when": "Use this with nouns that English treats as a mass, not as separate things: information, advice, research, equipment, furniture, evidence, knowledge, progress.",
       "pattern": "No a/an and no -s. Use much, a lot of, some, little or a great deal of. To count them: a piece of advice, an item of equipment.",
@@ -373,6 +385,7 @@
   },
   "gerund_infinitive": {
     "title": "-ing or to + verb",
+    "warmup": {"find":"a mistake with -ing or to + verb","rule":"Some verbs take -ing after them: enjoy swimming, avoid waiting. Others take to + verb: decide to go, hope to win. Learn them with their verb."},
     "lesson": {
       "when": "Use this when a verb is followed by another verb. Some verbs take -ing, some take to + verb, and you have to learn which.",
       "pattern": "+ -ing: enjoy, avoid, consider, suggest, keep, mind, look forward to. + to: decide, want, hope, plan, refuse, manage, afford, tend.",
@@ -404,6 +417,7 @@
   },
   "relative_clause_error": {
     "title": "who, which, that, whose, where",
+    "warmup": {"find":"a mistake with who, which, that, whose or where","rule":"Use who for people, which for things, where for places and whose for “belonging to”. Do not repeat the person or thing after it: the book that I read (not “that I read it”)."},
     "lesson": {
       "when": "Use this when you add information about a noun with who, which, that, whose or where.",
       "pattern": "who = people, which = things, that = people or things (no comma), whose = belonging to, where = places. The relative word replaces it, him or them: do not repeat them.",
@@ -435,6 +449,7 @@
   },
   "pronoun_reference": {
     "title": "clear it, this and they",
+    "warmup": {"find":"an “it”, “this” or “they” that is not clear","rule":"If “this” or “it” could mean more than one thing, add a noun: this decision, this problem. Use “they” only for a clear plural."},
     "lesson": {
       "when": "Use this when it, this, they or which points back to something. The reader must know at once what the word means.",
       "pattern": "If \"this\" could mean several things, add a noun: this decision, this problem, these costs. Use \"it\" for one clear thing and \"they\" for a clear plural.",
@@ -466,6 +481,7 @@
   },
   "missing_subject": {
     "title": "it and there as subjects",
+    "warmup": {"find":"a sentence without “it” or “there” at the start","rule":"An English sentence needs a subject. Say “It is important to rest”, not “Is important to rest”, and “There are many problems”, not “Are many problems”."},
     "lesson": {
       "when": "Use this when a sentence seems to need no subject. English sentences always need one, even an empty one: it or there.",
       "pattern": "It is + adjective + to ... (It is important to rest). There is / There are + noun (There are many problems). It for weather, time and distance.",
@@ -497,6 +513,7 @@
   },
   "conditional_form": {
     "title": "if sentences (conditionals)",
+    "warmup": {"find":"a mistake in an if sentence","rule":"Something possible: if + present, will (If it rains, we will stay). Something imagined: if + past, would (If I had time, I would help)."},
     "lesson": {
       "when": "Use this when you write about a possible, an imagined or an unreal past situation with \"if\".",
       "pattern": "Possible: If + present, will. Imagined: If + past, would. Unreal past: If + had + past participle, would have + past participle.",
@@ -528,6 +545,7 @@
   },
   "passive_form": {
     "title": "the passive (is made, was built)",
+    "warmup": {"find":"a mistake with is made, was built and similar","rule":"To say what is done to something, use a form of be + the past form of the verb: is made, was built, has been shown, will be decided."},
     "lesson": {
       "when": "Use this when the action matters more than who did it, as in formal and academic writing: the bridge was built, decisions are made.",
       "pattern": "be (in the right tense) + past participle: is made, was built, has been shown, will be decided, can be seen.",
@@ -559,6 +577,7 @@
   },
   "register_slip": {
     "title": "formal words in formal writing",
+    "warmup": {"find":"an everyday word in formal writing","rule":"In formal writing, choose the formal word: children, not kids; many or much, not a lot of; do not, not don't."},
     "lesson": {
       "when": "Use this in essays, reports and formal emails. Chatty words that are fine with friends sound careless there.",
       "pattern": "kids → children; a lot of → many, much, a great deal of; get → obtain, become, receive; stuff → items, issues; don't → do not.",
@@ -590,6 +609,7 @@
   },
   "spelling": {
     "title": "spelling of common words",
+    "warmup": {"find":"a spelling mistake","rule":"Look closely at the word: double letters, silent letters and endings that look alike are where mistakes hide."},
     "lesson": {
       "when": "Use this when you know a word but spell it wrongly. A spell checker does not always catch it.",
       "pattern": "Learn the tricky letters of each word: double letters, silent letters and look-alike endings.",

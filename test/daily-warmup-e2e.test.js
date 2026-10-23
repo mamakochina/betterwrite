@@ -18,8 +18,8 @@ const LESSONS = require("../lessons.json");
 
 const DAY = 24 * 60 * 60 * 1000;
 const { curriculum } = loadCurriculum();
-const ARTICLES = { title: "Articles (a, an, the)", rule: LESSONS.missing_article.lesson.pattern };
-const PREPOSITIONS = { title: "Fixed prepositions", rule: LESSONS.wrong_preposition.lesson.pattern };
+const ARTICLES = { title: "Articles (a, an, the)", rule: LESSONS.missing_article.warmup.rule, find: LESSONS.missing_article.warmup.find };
+const PREPOSITIONS = { title: "Fixed prepositions", rule: LESSONS.wrong_preposition.warmup.rule, find: LESSONS.wrong_preposition.warmup.find };
 let baseUrl;
 
 // The fake AI. warmupAi.judgeAnswers judges an old sentence, ai.askModel judges "write a new sentence".

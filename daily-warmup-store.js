@@ -34,7 +34,7 @@ const rowOf = (userId, id) => db.prepare("SELECT * FROM daily_warmups WHERE user
 // (also after the answer), so the page can say "Fix the slip" instead of "Find the slip".
 function itemView(item) {
   const entry = LESSONS[item.pattern];
-  const view = { n: item.n, kind: item.kind, pattern: item.pattern, title: capitalize(entry.title), rule: entry.lesson.pattern, answered: Boolean(item.answeredAt) };
+  const view = { n: item.n, kind: item.kind, pattern: item.pattern, title: capitalize(entry.title), rule: (entry.warmup && entry.warmup.rule) || entry.lesson.pattern, find: (entry.warmup && entry.warmup.find) || "a mistake", answered: Boolean(item.answeredAt) };
   if (item.kind === "own") view.prompt = entry.quiz.own;
   else view.sentence = item.sentence;
   if (item.kind === "find" && item.showFix) view.showFix = true;

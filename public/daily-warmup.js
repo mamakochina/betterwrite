@@ -94,14 +94,11 @@ const dailyWarmup = (() => {
     skipButton.hidden = data.state !== "open";
     announce.textContent = "";
     body.replaceChildren();
-    // A rote form shown for the first time already has its slip marked: there is nothing to find.
-    const what = item.kind === "own" ? "Write a new sentence" : item.showFix ? "Fix the slip" : "Find the slip";
-    body.append(h("p", "dw-step", "Sentence " + n + " of " + data.total + " · " + what));
+    body.append(h("p", "dw-step", "Sentence " + n + " of " + data.total));
     // This sentence's own kind of slip, its rule and the grammar fix for it (the sentences of one warm-up can
     // be about different patterns). The slip is named, never located.
-    const rule = h("p", "dw-rule");
-    rule.append(h("b", "", "Rule: "), item.rule);
-    const link = h("a", "dw-lesson", "Grammar fix for this: lesson and questions");
+    const rule = h("p", "dw-rule", item.rule);
+    const link = h("a", "dw-lesson", "Learn this rule (short lesson)");
     link.href = "fix.html?pattern=" + encodeURIComponent(item.pattern);
     body.append(h("h2", "dw-title", item.title), rule, link);
     if (item.answered) drawResult(item);
@@ -111,6 +108,8 @@ const dailyWarmup = (() => {
 
   function drawQuestion(item) {
     if (item.kind === "find") {
+      // What to look for, in plain words. A rote form shown for the first time already has its mistake marked.
+      body.append(h("p", "dw-lead", "This sentence has " + item.find + ". " + (item.showFix ? "It is marked below." : "Find it.")));
       body.append(sentenceWithMarks("dw-sentence", item.sentence, item.mark ? [item.mark] : [], "dw-wrong"));
       if (item.fix) {
         // A rote form (a preposition, a word partner, a spelling ...) shows the right words the first time.
@@ -120,10 +119,10 @@ const dailyWarmup = (() => {
       }
     } else {
       // The rule is above, under this sentence's own heading.
-      body.append(h("p", "dw-lead", "Write a new sentence of your own that follows the rule above."), h("p", "dw-prompt", item.prompt));
+      body.append(h("p", "dw-lead", "Write a new sentence of your own that follows this rule."), h("p", "dw-prompt", item.prompt));
     }
 
-    const label = h("label", "dw-ask", item.kind === "own" ? "Your sentence" : "Type the whole sentence again with the slip fixed");
+    const label = h("label", "dw-ask", item.kind === "own" ? "Your sentence" : "Write the sentence again, fixed");
     const answer = h("textarea", "dw-answer");
     answer.id = "dw-answer";
     answer.rows = 2;
@@ -148,7 +147,7 @@ const dailyWarmup = (() => {
     if (item.rightVersion) {
       body.append(h("p", "dw-right-label", "The right version"), sentenceWithMarks("dw-right", item.rightVersion, item.rightMarks, "dw-fixed"));
       // The right version has every fix that was saved for the sentence. Another slip with no saved fix is still in it.
-      if (item.moreSlips) body.append(h("p", "dw-more", "This sentence has another slip that is not fixed here."));
+      if (item.moreSlips) body.append(h("p", "dw-more", "This sentence has other mistakes too. You can fix them as well."));
     }
     const following = openItem(item.n);
     const next = button(following ? "Next sentence" : "Finish", "btn dw-check", () => (following ? showItem(following.n, true) : paint(true)));
