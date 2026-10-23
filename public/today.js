@@ -697,6 +697,7 @@ function mergeSameWords(list) {
       continue;
     }
     first.also = [...(first.also || []), point.name];
+    first.alsoKeys = [...(first.alsoKeys || []), point.key]; // the practice offer may belong to this item
     if (point.why && !/^same problem as/i.test(point.why) && point.why !== first.why) first.why = [first.why, point.why].filter(Boolean).join(" ");
   }
   return out;
@@ -798,6 +799,7 @@ function drawHints(body, item) {
     status.textContent = "";
     try {
       const data = await api("/api/today/hint", { taskId, rung });
+      applyPractice(item, data.practice); // hint 2 can make this item stuck: the offer shows at once
       const hint = make("li");
       hint.tabIndex = -1;
       // The server names the rung (an idea item has other hints than a language item).
@@ -820,6 +822,64 @@ function drawHints(body, item) {
     }
   });
   body.append(list, hintButton, status);
+}
+
+// ---- Practice in the "What to fix" list (a skill without "Fix it together") ----
+// The server says which items are stuck (still not yet on the 2nd try, or after hint 2) and sends the offers as
+// check.practice: [{ key, move, title, state, setId }]. A stuck item shows one quiet line and the button
+// "Practise it now (5 min)"; a practice I started and did not finish has "Carry on your practice"; after a Ready
+// practice the item says what to do now. The server does the thinking (move-practice.js); the page only draws it.
+// The words are the manager's (test/move-practice-offer.test.js keeps them the same as move-practice.js).
+const PRACTICE_LINE = "Stuck on this? Practise it for 5 minutes.";
+const PRACTICE_BUTTON = "Practise it now (5 min)";
+const PRACTICE_AFTER = "You practised this move. Now fix your sentence.";
+
+// The offer of an entry of the list: its own item's, or the other item's when two items share the entry.
+function practiceFor(item, offers) {
+  const keys = [item.key, ...(item.alsoKeys || [])];
+  return (Array.isArray(offers) ? offers : []).find((offer) => keys.includes(offer.key)) || null;
+}
+
+// A hint answer can bring a new offer (hint 2): the item shows it at once.
+function applyPractice(item, offers) {
+  if (!Array.isArray(offers) || !item.practiceSlot) return;
+  item.practice = practiceFor(item, offers);
+  drawPractice(item.practiceSlot, item);
+}
+
+function drawPractice(slot, item) {
+  const offer = item.practice;
+  slot.textContent = "";
+  slot.hidden = !offer;
+  slot.classList.toggle("is-after", Boolean(offer) && offer.state === "ready");
+  if (!offer) return;
+  if (offer.state === "ready") {
+    slot.append(make("p", "pr-today-line", PRACTICE_AFTER));
+  } else if (offer.state === "carry_on") {
+    const carry = make("a", "pr-today-link", "Carry on your practice");
+    carry.href = "practice.html?set=" + offer.setId;
+    slot.append(carry);
+  } else {
+    const status = make("p", "pr-today-status");
+    status.setAttribute("role", "status");
+    const go = button(PRACTICE_BUTTON, "btn quiet", () => startPractice(offer, go, status));
+    slot.append(make("p", "pr-today-line", PRACTICE_LINE), go, status);
+  }
+}
+
+// "Practise it now": my edit of the text is kept first (it comes back with the task, like in Fix it together), the
+// server makes the set for this item (one model call, about 15 to 30 seconds), then the Practice page opens on step 1.
+async function startPractice(offer, go, status) {
+  go.disabled = true;
+  status.textContent = "Making your practice… this usually takes 15 to 30 seconds.";
+  saveEditNow();
+  try {
+    const data = await api("/api/moves/start", { move: offer.move, taskId, key: offer.key });
+    window.location.href = "practice.html?set=" + data.setId;
+  } catch (error) {
+    go.disabled = false;
+    status.textContent = error.message;
+  }
 }
 
 // One item in "What to fix", always in the same order: its number, a plain title, a tag
@@ -867,6 +927,13 @@ function drawItem(list, item) {
   fillAdvice(advice, item);
   node.loadFix = () => loadFix(advice, item);
   if (item.hints) drawHints(rest, item);
+  // Practice for the thinking moves: a stuck item offers 5 minutes of it (skills without "Fix it together").
+  // The item with the hints gets the place even when it has no offer yet: hint 2 can bring one.
+  if (item.practice || item.hints) {
+    item.practiceSlot = make("div", "pr-today");
+    rest.append(item.practiceSlot);
+    drawPractice(item.practiceSlot, item);
+  }
   // "Helpful" / "Not helpful" (not on the small things: code wrote those, not the AI).
   // After a "Not helpful" the example opens at once (COACHING-CHECK S6): three Not helpful votes in a
   // row were followed by a Helpful vote on an example.
@@ -1698,6 +1765,7 @@ function drawFeedback(check, previous = null) {
     ...blocking.map((t) => ({ key: "s-" + t.id, name: t.title, met: false, quote: "", why: "", fix: t.howToFix, example: "" })),
   ].map((item) => ({ ...item, needed: true }));
   const fixList = [...toFix, ...others.map((item) => ({ ...item, needed: false }))].map((item, i) => ({ ...item, n: i + 1 }));
+  for (const item of fixList) item.practice = practiceFor(item, check.practice); // a stuck item offers practice
   // Before the fix list: what I changed since my last try, and what I did well.
   if (previous) {
     const changes = changesSinceLastTry(previous, draft.value, fixList);
@@ -2151,7 +2219,7 @@ async function load() {
   // A task I started today comes back as I left it: checked, with its feedback and hints.
   const open = page.open;
   if (open && open.result) {
-    showChecked({ passed: false, result: open.result, wordNote: null, triesLeft: open.triesLeft, hintItem: open.hintItem, c1Available: open.c1Available, coach: open.coach || null, coachMode: page.coachMode });
+    showChecked({ passed: false, result: open.result, wordNote: null, triesLeft: open.triesLeft, hintItem: open.hintItem, c1Available: open.c1Available, coach: open.coach || null, coachMode: page.coachMode, practice: open.practice || [] });
   } else {
     showWriting();
   }

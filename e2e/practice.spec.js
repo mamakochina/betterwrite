@@ -8,7 +8,7 @@
 process.env.BETTERWRITE_DB = ":memory:"; // coach.js logs through the database: never the real one here
 
 const { test, expect } = require("@playwright/test");
-const { loadCurriculum } = require("../curriculum");
+const { loadCurriculum, loadLevels } = require("../curriculum");
 const { todayPage } = require("../today");
 const { coachView, COACH_RULES } = require("../coach");
 const mp = require("../move-practice");
@@ -61,7 +61,8 @@ const HOME = {
 
 // Fakes /api/moves, /api/moves/set, /api/moves/start and /api/moves/answer with the real run rules.
 // answers = the answers already given (true / false for each, in order); from = the open task, or null.
-async function fakePractice(page, { answers = [], from = null, home = HOME } = {}) {
+// set = the set the fake serves (the C1 one, or a B2 one); targetLevel = the profile the page sees.
+async function fakePractice(page, { answers = [], from = null, home = HOME, set = SET, targetLevel = "C1" } = {}) {
   const state = {
     answers: answers.map((correct) => ({ correct, step: "x", easier: false, answer: "x", line: "", question: "" })),
     seen: false,
@@ -69,7 +70,7 @@ async function fakePractice(page, { answers = [], from = null, home = HOME } = {
     posts: [],
   };
   const reply = () => {
-    const run = state.answers.length > 0 || state.seen ? mp.replay(SET, state.answers) : mp.emptyRun();
+    const run = state.answers.length > 0 || state.seen ? mp.replay(set, state.answers) : mp.emptyRun();
     const newest = state.answers[state.answers.length - 1];
     const last = !run.ended && run.wrong > 0 && newest && !newest.correct ? { answer: newest.answer, line: newest.line, question: newest.question } : null;
     const proof = [];
@@ -79,9 +80,9 @@ async function fakePractice(page, { answers = [], from = null, home = HOME } = {
         if (right) proof.push({ step: mp.STEP_NAMES[step], text: right.answer });
       }
     }
-    return { setId: 7, move: "so_what", title: mp.MOVE_INFO.so_what.title, status: mp.setStatus(run), source: "tailored", view: mp.runView(SET, run), last, proof, from };
+    return { setId: 7, move: set.move, title: mp.MOVE_INFO[set.move].title, status: mp.setStatus(run), source: "tailored", view: mp.runView(set, run), last, proof, from };
   };
-  await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
+  await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel, goal: "General" } } }));
   await page.route("**/api/moves", (route) => route.fulfill({ json: home }));
   await page.route(/\/api\/moves\/set/, (route) => {
     if (new URL(route.request().url()).searchParams.get("seen") === "1") state.seen = true;
@@ -94,12 +95,12 @@ async function fakePractice(page, { answers = [], from = null, home = HOME } = {
   await page.route("**/api/moves/answer", (route) => {
     const body = JSON.parse(route.request().postData());
     state.posts.push(body);
-    const run = mp.replay(SET, state.answers);
-    const cur = mp.currentOf(SET, run);
+    const run = mp.replay(set, state.answers);
+    const cur = mp.currentOf(set, run);
     let result;
     let saved;
     if (cur.kind === "spot") {
-      const picked = mp.spotResult(cur.item, body.choice, SET.move);
+      const picked = mp.spotResult(cur.item, body.choice, set.move);
       result = { kind: "choice", correct: picked.correct, rightIndex: picked.rightIndex, line: picked.line };
       saved = { step: cur.step, easier: cur.easier, answer: String(body.choice), correct: picked.correct, line: picked.line, question: "" };
     } else {
@@ -304,12 +305,254 @@ test("a set that is not there is a calm message, and the back button works", asy
   await expect(page.locator("#stage")).toBeHidden();
 });
 
-test("B2 has no practice yet: a calm line, nothing to start", async ({ page }) => {
-  await fakePractice(page, { home: { available: false, level: "B2", minutes: 5, madeForYou: null, moves: [], past: [], current: null } });
+// ---- Practice for a B2 learner ----
+
+// The fixed B2 practice for "say what your example proves", served as a set (the real rules run on it).
+const B2 = loadLevels().B2.curriculum;
+const B2_PRACTICE = mp.loadMovePractice(B2).moves.so_what;
+const B2_SET = {
+  move: "so_what",
+  source: "fixed",
+  see: { examples: B2_PRACTICE.see.slice(0, 2).map((e) => e.text), pair: null },
+  spot: B2_PRACTICE.spot.map(({ point, example, options }) => ({ point, example, options })),
+  finish: B2_PRACTICE.finish.map(({ point, example }) => ({ point, example })),
+  fix: [{ example: "A neighbour helped many people last year.", sentence: "This shows that kindness is good.", hints: B2_PRACTICE.hints }],
+  write: B2_PRACTICE.write.map(({ point, example }) => ({ point, example })),
+  hints: B2_PRACTICE.hints,
+};
+const B2_HOME = {
+  available: true, level: "B2", minutes: 5,
+  madeForYou: { move: "so_what", title: "Say what your example proves", status: null, line: "This point stopped 3 of your 4 tries on this skill.", setId: null, action: "start", label: "Start the practice", skill: "b2-example" },
+  moves: [
+    { move: "picture", title: "Give a specific example", status: null, line: "Nothing has stopped you here yet.", setId: null, action: "start", label: "Start the practice" },
+    { move: "chain", title: "Each step leads to the next", status: null, line: "Nothing has stopped you here yet.", setId: null, action: "start", label: "Start the practice" },
+  ],
+  past: [],
+  current: null,
+};
+
+test("a B2 learner sees Made for you and a practice step in B2 words, with no C1 anywhere", async ({ page }, testInfo) => {
+  const fake = await fakePractice(page, { set: B2_SET, home: B2_HOME, targetLevel: "B2" });
   await page.goto("/practice.html");
-  await expect(page.locator("#page-message")).toHaveText("There is no practice for B2 yet. It comes later.");
+  await expect(page.locator("#made")).toBeVisible();
+  await expect(page.locator("#made-title")).toHaveText("Say what your example proves");
+  await expect(page.locator("#made-why")).toHaveText("This point stopped 3 of your 4 tries on this skill.");
+  await expect(page.locator("#others details.row")).toHaveCount(2);
+  await expect(page.locator("main")).not.toContainText("C1");
+  expect(await noSideways(page)).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: "e2e-output/practice/b2-home-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+
+  await page.getByRole("button", { name: "Start the practice" }).click();
+  expect(fake.starts).toEqual([{ move: "so_what" }]);
+  // 1 See it: the two B2 examples, the part that does the job in bold.
+  await expect(page.locator(".pr-count")).toHaveText("Step 1 of 5");
+  await expect(page.locator("#stage .learn-slip .pr-text")).toHaveCount(2);
+  await expect(page.locator("#stage .learn-slip .pr-text").nth(0)).toContainText("My uncle cycles to work and is never late.");
+  await expect(page.locator("#stage .learn-slip .pr-text b").nth(0)).toHaveText("This shows that bikes can beat traffic.");
+  await expect(page.locator(".pr-shape")).toHaveText("The shape: This shows that …");
+  await expect(page.locator("main")).not.toContainText("C1");
+  expect(await noSideways(page)).toBe(true);
+  await page.screenshot({ path: "e2e-output/practice/b2-see-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+
+  // 2 Spot it: B2 options, the right one is marked after a wrong choice.
+  await next(page, "Next: Spot it").click();
+  await expect(page.locator(".pr-count")).toHaveText("Step 2 of 5");
+  await expect(page.locator("#stage .learn-slip")).toContainText(B2_SET.spot[0].point);
+  await expect(page.locator(".pr-option")).toHaveText(B2_SET.spot[0].options.map((o) => o.text));
+  await page.locator(".pr-option").nth(wrongIndex(B2_SET.spot[0])).click();
+  await expect(page.locator(".pr-option.wrong")).toHaveCount(1);
+  await expect(page.locator(".pr-option.right")).toHaveText("This shows that shops can make people feel at home.");
+  await expect(page.locator(".learn-feedback")).toContainText("That says the point again.");
+  expect(await noSideways(page)).toBe(true);
+  await page.screenshot({ path: "e2e-output/practice/b2-spot-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+
+  // 3 Finish it: the B2 point and example, the start of the sentence fixed.
+  await next(page, "Next: Finish it").click();
+  await expect(page.locator(".pr-prefix")).toHaveText("This shows that");
+  await expect(page.locator("#stage .learn-slip")).toContainText(B2_SET.finish[0].point);
+  await page.locator(".pr-fill").fill("it shows that a quick run can wake the whole day");
+  await next(page, "Check my comment").click();
+  await expect(page.locator(".pr-coach .say")).toHaveText("That works: it says what the example shows.");
+  await next(page, "Next: Fix yours").click();
+  await expect(page.locator(".pr-slip-weak .pr-text")).toHaveText("This shows that kindness is good.");
+  await expect(page.locator("main")).not.toContainText("C1");
+});
+
+test("a level with no practice content shows a calm line and nothing to start", async ({ page }) => {
+  await fakePractice(page, { home: { available: false, level: "A2", minutes: 5, madeForYou: null, moves: [], past: [], current: null } });
+  await page.goto("/practice.html");
+  await expect(page.locator("#page-message")).toHaveText("There is no practice for A2 yet. It comes later.");
   await expect(page.locator("#made")).toBeHidden();
   await expect(page.locator("#others details")).toHaveCount(0);
+});
+
+// ---- The offer in "What to fix" of a skill without Fix it together (a B2 skill) ----
+
+const B2_SKILL = B2.skills.find((s) => s.id === "b2-example"); // point, specific-example (picture), shows (so_what)
+const B2_TASK_TEXT = "Kindness is good for a street. A neighbour helped many people last year. This shows that kindness is good.";
+const B2_TOPIC = "the value of hobbies";
+const B2_START = new Date(2026, 9, 23, 9);
+
+function b2Result(notYet = ["specific-example", "shows"], hintRungs = null) {
+  const quote = { "specific-example": "A neighbour helped many people last year", shows: "kindness is good" };
+  const reason = { "specific-example": "A reader cannot picture who helped, or how.", shows: "This only says the point again." };
+  const fix = { "specific-example": "Say who the neighbour is and what exactly they did.", shows: "Say what the neighbour's help shows that your point does not." };
+  const verdicts = [...B2_SKILL.checklist.map((i) => i.id), "accuracy"].map((id) =>
+    notYet.includes(id)
+      ? { id, verdict: "not_yet", evidence: quote[id], reason: reason[id], how_to_fix: fix[id], example: "", fault: "", questions: ["What did the neighbour's help show you?"] }
+      : { id, verdict: "met", evidence: "Kindness is good for a street", reason: "A plain reason.", fault: "", questions: [], how_to_fix: "", example: "" }
+  );
+  return { verdicts, on_topic: { verdict: "met", reason: "You stay on the topic." }, other_issues: [], small_things: [], summary: "The comment only says the point again.", ...(hintRungs ? { hint_rungs: hintRungs } : {}) };
+}
+
+// The tries of the task as the server keeps them (oldest first); n = how many; the newest try read lastText.
+function b2Tries(n, hintRungs = null, lastText = B2_TASK_TEXT) {
+  return Array.from({ length: n }, (_, i) => ({
+    id: i + 1, taskId: "task-b2", skillId: B2_SKILL.id, topic: B2_TOPIC, text: i === n - 1 ? lastText : B2_TASK_TEXT, passed: false, revealed: false, practice: false,
+    result: b2Result(["specific-example", "shows"], i === n - 1 ? hintRungs : null), date: new Date(2026, 9, 23, 9, i).toISOString(),
+  }));
+}
+
+// The Today page of a B2 learner with the open task (as GET /api/today sends it): the real rules decide the offers.
+function b2Page({ tries = 2, hintRungs = null, sets = [], lastText = B2_TASK_TEXT } = {}) {
+  const list = b2Tries(tries, hintRungs, lastText);
+  const page = todayPage(B2, list, new Date(2026, 9, 23, 15));
+  const last = list[list.length - 1];
+  const practice = mp.outsideOffers({ skill: B2_SKILL, tries: list, hintRungs: last.result.hint_rungs || {}, sets });
+  if (practice.length > 0) page.open.practice = practice;
+  delete page.open.result.hint_rungs; // the server's notes never go to the page
+  return { ...page, words: { saved: [], suggested: [], topicWords: [], tryToUse: [] }, grammarFix: null, thinkCheck: null, focus: null };
+}
+
+async function fakeB2Today(page, options = {}) {
+  const state = { options, hints: [], checks: [] };
+  await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "B2", goal: "General" } } }));
+  await page.route("**/api/today", (route) => route.fulfill({ json: b2Page(state.options) }));
+  return state;
+}
+
+const listOffer = (page, key) => page.locator('.item[data-k="' + key + '"] .pr-today');
+
+test("the 2nd try that is still not yet: a stuck item shows one quiet line and the button, in the What to fix list", async ({ page }, testInfo) => {
+  const fake = await fakePractice(page, { set: B2_SET, targetLevel: "B2", from: { taskId: "task-b2", topic: B2_TOPIC } });
+  await fakeB2Today(page);
+  await page.goto("/");
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  const first = listOffer(page, "c-specific-example");
+  await expect(first.locator(".pr-today-line")).toHaveText("Stuck on this? Practise it for 5 minutes.");
+  await expect(first.getByRole("button", { name: "Practise it now (5 min)" })).toBeVisible();
+  // Number 2 is folded until I open it; its offer is there (the same words).
+  await page.locator('.item[data-k="c-shows"] .item-toggle').click();
+  await expect(listOffer(page, "c-shows").locator(".pr-today-line")).toHaveText("Stuck on this? Practise it for 5 minutes.");
+  // The items that are not a practice move have no offer (the point is met here).
+  await expect(page.locator(".pr-today")).toHaveCount(2);
+  await expect(page.locator("main")).not.toContainText("Show me a C1 version");
+  expect(await noSideways(page)).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  await first.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "e2e-output/practice/b2-list-offer-" + testInfo.project.name + ".png", animations: "disabled" });
+
+  // "Practise it now" asks the server for a set for THIS item of THIS task and opens the Practice page.
+  await first.getByRole("button", { name: "Practise it now (5 min)" }).click();
+  await expect(page).toHaveURL(/practice\.html\?set=7$/);
+  expect(fake.starts).toEqual([{ move: "picture", taskId: "task-b2", key: "c-specific-example" }]);
+  await expect(page.locator(".pr-count")).toHaveText("Step 1 of 5");
+});
+
+test("the 1st try shows no offer; hint 1 neither; hint 2 on that item makes it appear at once", async ({ page }) => {
+  await fakePractice(page, { set: B2_SET, targetLevel: "B2" });
+  const fake = await fakeB2Today(page, { tries: 1 });
+  await page.route("**/api/today/hint", (route) => {
+    const body = JSON.parse(route.request().postData());
+    fake.hints.push(body);
+    // The server keeps the highest rung with the try; from rung 2 the item is stuck and the answer carries the offer.
+    fake.options = { tries: 1, hintRungs: { "specific-example": body.rung } };
+    const answer = { rung: body.rung, hint: body.rung === 1 ? "Who is the neighbour in your example?" : "Say who helped and what they did.", lastRung: false, name: body.rung === 1 ? "Ask yourself" : "Name the missing step", itemId: "specific-example" };
+    const practice = b2Page(fake.options).open.practice;
+    return route.fulfill({ json: practice ? { ...answer, practice } : answer });
+  });
+  await page.goto("/");
+  await expect(page.locator(".pr-today")).toHaveCount(1); // the hint item has its (hidden, empty) place
+  await expect(page.locator(".pr-today:visible")).toHaveCount(0);
+  await page.getByRole("button", { name: "Get a hint" }).click();
+  await expect(page.locator(".hints li")).toHaveCount(1);
+  await expect(page.locator(".pr-today:visible")).toHaveCount(0); // hint 1 is not enough
+  await page.getByRole("button", { name: "Next hint" }).click();
+  await expect(page.locator(".hints li")).toHaveCount(2);
+  await expect(listOffer(page, "c-specific-example").locator(".pr-today-line")).toBeVisible();
+  await expect(listOffer(page, "c-specific-example").getByRole("button", { name: "Practise it now (5 min)" })).toBeVisible();
+  expect(fake.hints.map((h) => h.rung)).toEqual([1, 2]);
+  // A reload brings it back (the server kept the rung).
+  await page.reload();
+  await expect(listOffer(page, "c-specific-example").getByRole("button", { name: "Practise it now (5 min)" })).toBeVisible();
+});
+
+test("a practice I started shows Carry on, and after Ready the item says what to do now; neither has the button", async ({ page }) => {
+  await fakePractice(page, { set: B2_SET, targetLevel: "B2" });
+  const fake = await fakeB2Today(page, { sets: [{ id: 7, pointKey: "c-shows", status: "started" }] });
+  await page.goto("/");
+  await expect(listOffer(page, "c-specific-example").getByRole("button", { name: "Practise it now (5 min)" })).toBeVisible();
+  await page.locator('.item[data-k="c-shows"] .item-toggle').click();
+  await expect(page.getByRole("link", { name: "Carry on your practice" })).toHaveAttribute("href", "practice.html?set=7");
+  await expect(listOffer(page, "c-shows").getByRole("button")).toHaveCount(0);
+  fake.options = { sets: [{ id: 7, pointKey: "c-shows", status: "ready" }] };
+  await page.reload();
+  await page.locator('.item[data-k="c-shows"] .item-toggle').click();
+  await expect(listOffer(page, "c-shows").locator(".pr-today-line")).toHaveText("You practised this move. Now fix your sentence.");
+  await expect(listOffer(page, "c-shows").getByRole("button")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Carry on your practice" })).toHaveCount(0);
+  await expect(page.locator(".bubble")).toHaveCount(0); // it is the normal list, not the coach
+});
+
+test("a check answer with an offer draws it, and my edit is kept for the trip to the Practice page and back", async ({ page }) => {
+  await fakePractice(page, { set: B2_SET, targetLevel: "B2", from: { taskId: "task-b2", topic: B2_TOPIC } });
+  // Today starts at the first try, already checked; the second check (its text is the one I send) carries the offers,
+  // and from then on the server's Today page is the page of two tries.
+  const checked = B2_TASK_TEXT + " It matters.";
+  const list = b2Tries(2, null, checked);
+  let sent = false;
+  await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "B2", goal: "General" } } }));
+  await page.route("**/api/today", (route) => route.fulfill({ json: sent ? b2Page({ tries: 2, lastText: checked }) : b2Page({ tries: 1 }) }));
+  await page.route("**/api/today/check", (route) => {
+    sent = true;
+    return route.fulfill({ json: { taskId: "task-b2", tries: 2, triesLeft: 3, passed: false, passDays: 0, secure: false, wordNote: null, c1Available: true, hintItem: "specific-example", coachMode: false, coach: null, result: b2Result(), practice: mp.outsideOffers({ skill: B2_SKILL, tries: list }) } });
+  });
+  await page.goto("/");
+  await expect(page.locator(".pr-today:visible")).toHaveCount(0);
+  await page.locator("#annotated").fill(checked);
+  await page.locator("#check").click();
+  await expect(page.locator(".count-try")).toHaveText("Try 2 of 5");
+  await expect(listOffer(page, "c-specific-example").getByRole("button", { name: "Practise it now (5 min)" })).toBeVisible();
+  // The edit of the checked text is kept when I leave for the Practice page, and comes back with the task.
+  await page.locator("#annotated").fill(checked + " Really.");
+  await listOffer(page, "c-specific-example").getByRole("button", { name: "Practise it now (5 min)" }).click();
+  await expect(page).toHaveURL(/practice\.html\?set=7$/);
+  const record = JSON.parse(await page.evaluate(() => localStorage.getItem("betterwrite-today-edit")));
+  expect(record).toEqual({ taskId: "task-b2", base: checked, text: checked + " Really." });
+  // Back to the task: my edit is in the text, its marks sit on their words, the Check button shows, the offer waits.
+  await page.goto("/");
+  await expect(page.locator("#annotated")).toContainText("It matters. Really.");
+  expect(await page.evaluate(() => document.getElementById("draft").value)).toBe(checked + " Really.");
+  await expect(page.locator("#annotated mark").first()).toHaveText("A neighbour helped many people last year");
+  await expect(page.locator("#check")).toBeVisible();
+  await expect(listOffer(page, "c-specific-example").getByRole("button", { name: "Practise it now (5 min)" })).toBeVisible();
+});
+
+test("the offer fits a phone: the button is full width, nothing scrolls sideways", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "the phone size is the point");
+  await fakePractice(page, { set: B2_SET, targetLevel: "B2" });
+  await fakeB2Today(page);
+  await page.goto("/");
+  const button = listOffer(page, "c-specific-example").getByRole("button", { name: "Practise it now (5 min)" });
+  await expect(button).toBeVisible();
+  const [wide, inner] = await page.evaluate(() => {
+    const b = document.querySelector('.item[data-k="c-specific-example"] .pr-today .btn');
+    return [b.getBoundingClientRect().width, b.parentElement.getBoundingClientRect().width];
+  });
+  expect(Math.abs(wide - inner)).toBeLessThanOrEqual(1);
+  expect(await noSideways(page)).toBe(true);
+  expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
 });
 
 // ---- The coach's offer on a stuck point ----

@@ -32,6 +32,13 @@ test("the quiet line, the button and the line after a Ready practice are the man
   assert.strictEqual(mp.AFTER_LINE, "You practised this move. Now fix your sentence on the left.", "the coach keeps its own line (the text is on the left there)");
 });
 
+test("the Today page draws the same words as move-practice.js (the page is plain browser code, so the words are copied there)", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const page = fs.readFileSync(path.join(__dirname, "..", "public", "today.js"), "utf8");
+  for (const text of [mp.OUTSIDE_LINE, mp.OUTSIDE_BUTTON, mp.AFTER_LINE_TODAY]) assert.ok(page.includes(JSON.stringify(text)), text);
+});
+
 // ---- How long an item has been not yet ----
 
 test("notYetRun counts the newest tries in a row in which the item is not yet", () => {
