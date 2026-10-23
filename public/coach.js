@@ -345,6 +345,8 @@ const coachPanel = (() => {
   async function startPractice(point) {
     if (busy) return;
     busy = true;
+    // Keep my edit of the text first: the task comes back with it when I return (today.js, restoreEdit()).
+    if (ctx.saveEdit) ctx.saveEdit();
     ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = true));
     status.textContent = "Making your practice… this usually takes 15 to 30 seconds.";
     try {

@@ -42,6 +42,15 @@ let closed = false; // the task on screen is closed (last try used, or I asked f
 // check can say what I changed since then. Kept on this page only, not after a reload.
 let lastChecked = null;
 let coaching = false; // the feedback on screen is "Fix it together" (coach mode, public/coach.js)
+// My edit of the checked text, kept in this browser while I am away (for example on the Practice page): the
+// task comes back with my words in the editable text and its marks drawn on them. One record, for the one open
+// task: { taskId, base (the text the check read), text (my edit) }. Kept apart for each profile like the Free
+// write draft (profile-menu.js). Storage can be blocked, so every read and write is in try/catch: the page
+// then works as before and the edit is just not kept.
+const EDIT_KEY = "betterwrite-today-edit" + (window.profileKeySuffix ? window.profileKeySuffix() : "");
+const EDIT_PAUSE_MS = 300;
+let editTimer = null;
+let editRestored = false; // the text on screen is an edit that came back after I was away: the Check button shows
 // A passed skill I picked from the ladder to practise (from the address: ?skill=<id>), or null.
 const practiceId = new URLSearchParams(window.location.search).get("skill");
 
@@ -1417,6 +1426,7 @@ async function reveal(revealButton, status) {
     draft.value = mine;
     closed = true;
     coaching = false;
+    clearEdit(); // the task is over: no edit to keep
     coachPanel.clear();
     feedback.textContent = "";
     removeRevise();
@@ -1560,6 +1570,63 @@ annotated.addEventListener("input", () => {
   draft.value = annotated.innerText.replace(/\n$/, "");
   el("check").hidden = false;
   updateCount();
+  scheduleSaveEdit();
+});
+
+// ---- My edit while I am away (the record is described at EDIT_KEY, at the top) ----
+
+// Keeps my edit of the checked text, or drops the record when I changed it back to what the check read.
+// Does nothing when no checked text is open for editing, so a page that did not load a task never
+// throws away a record that has not come back yet.
+function saveEditNow() {
+  clearTimeout(editTimer);
+  try {
+    if (taskId === null || !lastChecked || !annotated.classList.contains("can-edit")) return;
+    if (draft.value !== lastChecked.text) localStorage.setItem(EDIT_KEY, JSON.stringify({ taskId, base: lastChecked.text, text: draft.value }));
+    else localStorage.removeItem(EDIT_KEY);
+  } catch {
+    // No storage: the page still works, the edit is just not kept.
+  }
+}
+
+function scheduleSaveEdit() {
+  clearTimeout(editTimer);
+  editTimer = setTimeout(saveEditNow, EDIT_PAUSE_MS);
+}
+
+function clearEdit() {
+  clearTimeout(editTimer);
+  try {
+    localStorage.removeItem(EDIT_KEY);
+  } catch {
+    // No storage: nothing to clear.
+  }
+}
+
+// Called where the checked text is drawn (lastChecked is set): when I left this task with an edit (a record
+// for this task, made on THIS checked text), it goes back into the text, so the marks are drawn on it and
+// the Check button shows as after any edit. A record of another task or of an older check is dropped.
+function restoreEdit() {
+  let record = null;
+  try {
+    record = JSON.parse(localStorage.getItem(EDIT_KEY));
+  } catch {
+    return;
+  }
+  if (!record) return;
+  const usable = record.taskId === taskId && record.base === lastChecked.text && typeof record.text === "string" && record.text.trim() !== "" && record.text !== lastChecked.text;
+  if (!usable) {
+    clearEdit();
+    return;
+  }
+  draft.value = record.text;
+  editRestored = true;
+}
+
+// Leaving the page (a link, the Practice page, a closed tab) or hiding it on a phone saves the last words.
+window.addEventListener("pagehide", saveEditNow);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") saveEditNow();
 });
 
 // The feedback under the composer.
@@ -1705,6 +1772,7 @@ function drawFeedback(check, previous = null) {
     revise.id = "revise";
     el("check").after(revise);
     makeEditable(word);
+    restoreEdit(); // an edit I made before I went away comes back; the underlines are drawn on it below
     const buttons = [];
     const status = make("p", "reveal-status");
     status.setAttribute("role", "status");
@@ -1850,6 +1918,7 @@ function drawCoach(check) {
   // My edits so far come back after a reload (the server keeps the text of my last sentence check).
   if (view.text && view.text !== checkedText) draft.value = view.text;
   lastChecked = { text: checkedText, items: [] };
+  restoreEdit(); // an edit I made before I went away (for example to practise) is newer than the server's
   makeEditable(word);
   const note = make("p", "coach-foot-note");
   note.id = "coach-note";
@@ -1864,7 +1933,12 @@ function drawCoach(check) {
     container,
     api,
     taskId: () => taskId,
-    text: () => draft.value,
+    // The coach sends my text to the server: what I have kept in this browser is that very text.
+    text: () => {
+      saveEditNow();
+      return draft.value;
+    },
+    saveEdit: saveEditNow, // "Practise it now" keeps my edit before it leaves for the Practice page
     notes: thinkNotes,
     word,
     checkLabel: () => el("check").textContent,
@@ -1900,7 +1974,9 @@ function showChecked(check, previous = null) {
   draft.hidden = true;
   upgradeLayer.replaceChildren();
   annotated.hidden = false;
-  el("check").hidden = !coaching; // in "Fix it together" it stays, waiting until every point is done
+  // In "Fix it together" it stays, waiting until every point is done; it also shows when my edit of the checked
+  // text came back after I was away (as it does after any edit).
+  el("check").hidden = !coaching && !editRestored;
   // The example and tips stay as they are (open on arrival): I can still close them myself.
   // Step 1 of the skill card: "read this" only while I can still write; after a check the card
   // is what I am practising.
@@ -1975,6 +2051,8 @@ el("check").addEventListener("click", async () => {
     }
     taskId = check.taskId;
     tries = check.tries;
+    clearEdit(); // this text has been checked: an edit kept from before is no longer an edit of anything
+    editRestored = false;
     drawTask(el("task").textContent);
     showChecked(check, check.reused ? null : previous);
     // Same text as the last check: the server showed the saved result (no try used).
@@ -2047,6 +2125,9 @@ async function load() {
   passed = false;
   closed = false;
   lastChecked = null;
+  editRestored = false;
+  // A kept edit belongs to a checked task that is still open; with no such task there is nothing to keep.
+  if (!page.open || !page.open.result) clearEdit();
 
   const word = piece();
   const [min, max] = page.stage.words;

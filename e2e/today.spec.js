@@ -233,6 +233,60 @@ test("not yet: my checked text is editable in place, the highlights stay, and a 
   expect(sent[0].text).toBe(TEXT + " Really.");
 });
 
+test("not yet: my edit is kept in this browser and comes back after a reload with its marks; a new check drops it", async ({ page }) => {
+  const answer = checkAnswer({ passed: false });
+  const sent = await setUp(page, answer);
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await editAtEnd(page);
+  const kept = () => page.evaluate(() => localStorage.getItem("betterwrite-today-edit"));
+  await expect.poll(async () => JSON.parse((await kept()) || "{}").text).toBe(TEXT + " Really."); // after a short pause in typing
+  expect(JSON.parse(await kept())).toEqual({ taskId: "task-1", base: TEXT, text: TEXT + " Really." });
+
+  // The server would send the task as I left it (the faked check saved nothing, so the test builds that answer).
+  const real = await (await page.request.get("/api/today")).json();
+  const open = { taskId: "task-1", topic: real.topic, tries: 1, triesLeft: 4, text: TEXT, result: answer.result, c1Available: true, hintItem: "noun-phrase" };
+  await page.route("**/api/today", (route) => route.fulfill({ json: { ...real, open } }));
+  await page.reload();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(page.locator("#annotated")).toHaveClass(/can-edit/);
+  await expect(page.locator("#annotated")).toContainText(TEXT + " Really.");
+  await expect(page.locator("#annotated mark.bad")).toHaveText("Online shopping");
+  await expect(page.locator("#annotated mark.flag")).toHaveText("every town");
+  await expect(page.locator("#draft")).toHaveValue(TEXT + " Really.");
+  await expect(page.locator("#check")).toBeVisible(); // it comes back with my edit, as after any edit
+  await expect(page.locator("#count")).toContainText("Try 2 of 5");
+
+  // The next check reads my restored text, and once it is checked the kept edit is gone.
+  await page.locator("#check").click();
+  await expect(page.locator("#wait")).toBeHidden(); // the check has run
+  await expect(page.locator("#check")).toBeHidden(); // the new result is drawn: it hides again until my next edit
+  expect(sent.at(-1).text).toBe(TEXT + " Really.");
+  expect(await kept()).toBeNull();
+  await page.reload();
+  await expect(page.locator("#annotated")).toContainText(TEXT);
+  await expect(page.locator("#draft")).toHaveValue(TEXT); // the task as the server has it: nothing is put back
+  await expect(page.locator("#check")).toBeHidden();
+});
+
+test("not yet: a task that is closed (I asked for the C1 version) drops the kept edit", async ({ page }) => {
+  const answer = checkAnswer({ passed: false });
+  await setUp(page, answer);
+  await page.route("**/api/today/reveal", (route) => route.fulfill({ json: { c1Version: C1_VERSION } }));
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await editAtEnd(page);
+  const kept = () => page.evaluate(() => localStorage.getItem("betterwrite-today-edit"));
+  await expect.poll(kept).not.toBeNull();
+  await page.getByRole("button", { name: "Show me a C1 version" }).click();
+  await expect(page.locator(".c1-version")).toBeVisible();
+  expect(await kept()).toBeNull();
+});
+
 test("not yet: one What to fix list, points met, highlights, then revise my own text", async ({ page }) => {
   const sent = await setUp(page, checkAnswer({ passed: false }));
   await page.goto("/");

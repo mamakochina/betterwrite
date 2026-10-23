@@ -437,6 +437,81 @@ test("a practice I started and did not finish: no new offer, a link to carry on;
   await expect(done.getByRole("button", { name: "Show me the answer" })).toHaveCount(0);
 });
 
+// ---- My edit survives a visit to the Practice page ----
+
+// Today keeps my edit of the checked text in this browser (today.js: EDIT_KEY) while I am away.
+const EDIT_KEY = "betterwrite-today-edit";
+const kept = (page) => page.evaluate((key) => localStorage.getItem(key), EDIT_KEY);
+const draftValue = (page) => page.evaluate(() => document.getElementById("draft").value);
+const EDITED = TEXT.replace("last year", "two years ago") + " It changed me.";
+
+test("an edit I made before pressing Practise it now is still there, with its marks, when I come back to the task", async ({ page }) => {
+  await fakePractice(page, { from: { taskId: "task-1", topic: TOPIC } });
+  await fakeToday(page);
+  await page.goto("/");
+  await page.locator("#annotated").fill(EDITED);
+  await offer(page).getByRole("button", { name: "Practise it now (5 min)" }).click();
+  await expect(page).toHaveURL(/practice\.html\?set=7$/);
+  expect(JSON.parse(await kept(page))).toEqual({ taskId: "task-1", base: TEXT, text: EDITED });
+
+  // Back to the task: the text is my edit, the marks sit on their words again, and the Check button shows as
+  // after any edit (here waiting for the points, as in Fix it together).
+  await page.goto("/");
+  await expect(page.locator("#annotated")).toHaveClass(/can-edit/);
+  await expect(page.locator("#annotated")).toContainText("It changed me.");
+  expect(await draftValue(page)).toBe(EDITED);
+  await expect(page.locator("#annotated mark")).toHaveText("everyday habits can vary significantly across cultures");
+  await expect(page.locator("#check")).toBeVisible();
+  await expect(page.locator(".count-try")).toHaveText("Try 2 of 5");
+  await expect(page.locator(".pr-offer")).toBeVisible(); // the offer waits: I may still choose
+
+  // I can go on editing, and the kept edit follows my last words.
+  await page.locator("#annotated").fill(EDITED + " Really.");
+  await expect.poll(async () => JSON.parse((await kept(page)) || "{}").text).toBe(EDITED + " Really.");
+  // Changing it back to what the check read drops the record.
+  await page.locator("#annotated").fill(TEXT);
+  await expect.poll(() => kept(page)).toBeNull();
+});
+
+test("an edit kept for another task, or for an older check, is not put back, and the record is dropped", async ({ page }) => {
+  await fakeToday(page);
+  for (const record of [{ taskId: "task-9", base: TEXT, text: EDITED }, { taskId: "task-1", base: TEXT + " Older.", text: EDITED }, { taskId: "task-1", base: TEXT, text: "  " }, { taskId: "task-1", base: TEXT, text: TEXT }]) {
+    await page.goto("/");
+    await page.evaluate(([key, value]) => localStorage.setItem(key, value), [EDIT_KEY, JSON.stringify(record)]);
+    await page.reload();
+    await expect(page.locator("#annotated")).toContainText("Travelling not only broadens");
+    expect(await draftValue(page), JSON.stringify(record)).toBe(TEXT);
+    expect(await kept(page)).toBeNull();
+    await expect(page.locator(".count-try")).toHaveText("Try 1 of 5");
+  }
+  // Not even JSON: ignored, and the page still works.
+  await page.evaluate(([key]) => localStorage.setItem(key, "{not json"), [EDIT_KEY]);
+  await page.reload();
+  expect(await draftValue(page)).toBe(TEXT);
+  await expect(page.locator("#annotated mark")).toHaveText("everyday habits can vary significantly across cultures");
+});
+
+test("when this browser blocks storage, Today and Practise it now still work (the edit is just not kept)", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new Error("storage is blocked"); } });
+  });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await fakePractice(page, { from: { taskId: "task-1", topic: TOPIC } });
+  await fakeToday(page);
+  await page.goto("/");
+  await page.locator("#annotated").fill(EDITED);
+  await expect(page.locator(".count-try")).toHaveText("Try 2 of 5");
+  await offer(page).getByRole("button", { name: "Practise it now (5 min)" }).click();
+  await expect(page).toHaveURL(/practice\.html\?set=7$/);
+  await expect(page.locator(".pr-count")).toHaveText("Step 1 of 5");
+  await page.goto("/");
+  await expect(page.locator("#annotated")).toContainText("Travelling not only broadens");
+  expect(await draftValue(page)).toBe(TEXT); // nothing was kept: the checked text, as before
+  await expect(page.locator("#annotated mark")).toHaveText("everyday habits can vary significantly across cultures");
+  expect(errors).toEqual([]);
+});
+
 // ---- The nav ----
 
 test("Practice sits right after Learn on every page, and eight tabs fit on a phone", async ({ page }, testInfo) => {
