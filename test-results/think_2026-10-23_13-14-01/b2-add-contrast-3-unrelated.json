@@ -1,0 +1,33 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "id": "first",
+      "note": "Living near an airport is noisy.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 1,
+      "id": "next",
+      "note": "My uncle has a red car.",
+      "ok": true,
+      "reason": ""
+    }
+  ],
+  "arrows": [
+    {
+      "fromIndex": 0,
+      "toIndex": 1,
+      "from": "Living near an airport is noisy.",
+      "to": "My uncle has a red car.",
+      "status": "no_link",
+      "questions": [
+        "What else is true about living near an airport?",
+        "What good or bad thing does it bring to daily life?"
+      ]
+    }
+  ],
+  "ready": false,
+  "toFix": 1
+}

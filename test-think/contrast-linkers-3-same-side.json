@@ -1,0 +1,13 @@
+{
+  "skill": "c1-contrast-linkers",
+  "topic": "living alone",
+  "notes": [
+    "Living alone gives you freedom to plan your own day.",
+    "Living alone also means you can keep the flat as tidy as you like."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2
+  ],
+  "why": "The second note is another good point on the same side. Nothing goes the other way, so a contrast linker would join two ideas that do not contrast."
+}

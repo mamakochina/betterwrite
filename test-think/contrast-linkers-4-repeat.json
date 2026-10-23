@@ -1,0 +1,13 @@
+{
+  "skill": "c1-contrast-linkers",
+  "topic": "mass tourism",
+  "notes": [
+    "Mass tourism brings money to small towns.",
+    "Tourists spend a lot of money in small towns."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2
+  ],
+  "why": "The second note says the first again in other words: it adds no new idea."
+}

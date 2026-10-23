@@ -1,0 +1,9 @@
+{
+  "skill": "c1-contrast-linkers",
+  "topic": "living alone",
+  "expect": [
+    "contrast"
+  ],
+  "why": "The second sentence adds another good point on the same side (In addition): nothing goes the other way, so the contrast item is not yet (added 2026-10-23, COACH-SPREAD slice 1).",
+  "text": "Living alone gives you the freedom to plan your own day. In addition, you can keep the flat as tidy as you like."
+}

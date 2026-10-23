@@ -1,0 +1,75 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "cause-result",
+        "verdict": "met",
+        "evidence": "they stay with their parents for years, which means that they often start a family later",
+        "reason": "High rents lead to living at home, and that leads to starting a family later.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "exact-result",
+        "verdict": "met",
+        "evidence": "they stay with their parents for years",
+        "reason": "Says what young people do differently: they live with parents and delay having a family.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "linkers",
+        "verdict": "met",
+        "evidence": "As a result, they stay",
+        "reason": "Correct 'Because of' + noun, then 'As a result,' with comma.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "which means that they often start a family later",
+        "reason": "No slip gets in the way; 'which means that' joins the parts of the sentence correctly.",
+        "fault": "",
+        "questions": []
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The writing is about high rents and what they cause for young people."
+    },
+    "other_issues": [],
+    "summary": "'Because of high rents' to 'start a family later' gives three clear, correctly linked steps.",
+    "small_things": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "collocation_error",
+        "sentence": "Because of high rents, many young people cannot afford a flat of their own."
+      },
+      {
+        "pattern": "word_order",
+        "sentence": "As a result, they stay with their parents for years, which means that they often start a family later."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "c1_version": {
+      "text": "Because of high rents, many young people cannot afford a flat of their own. As a result, they stay with their parents for years, which means that they often start a family later, because many couples want a place of their own before having children.",
+      "changes": [
+        {
+          "from": "start a family later",
+          "to": "start a family later, because many couples want a place of their own before having children",
+          "why": "Optional: this new idea explains why living with parents delays a family; write your own reason here.",
+          "adds_idea": true
+        }
+      ]
+    }
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.03260673,
+  "cacheReadTokens": 511,
+  "ms": 9748,
+  "outputTokens": 544
+}

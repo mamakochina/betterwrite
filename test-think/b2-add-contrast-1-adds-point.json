@@ -1,0 +1,12 @@
+{
+  "skill": "b2-add-contrast",
+  "level": "B2",
+  "topic": "electric scooters",
+  "notes": [
+    "Electric scooters are cheap and easy to park.",
+    "They are quick for short trips in the city.",
+    ""
+  ],
+  "expect": "ready",
+  "why": "The second note adds a new point on the same side: a real link at B2 (In addition)."
+}

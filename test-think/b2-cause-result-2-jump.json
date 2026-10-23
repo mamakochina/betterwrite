@@ -1,0 +1,16 @@
+{
+  "skill": "b2-cause-result",
+  "level": "B2",
+  "topic": "cheap flights",
+  "notes": [
+    "Flights get cheaper.",
+    "More people travel.",
+    "The government builds a new hospital.",
+    ""
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3
+  ],
+  "why": "Note 3 does not follow from note 2: a reader cannot see how more travel leads to a hospital."
+}

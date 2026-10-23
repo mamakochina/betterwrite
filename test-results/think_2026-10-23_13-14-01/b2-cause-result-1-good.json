@@ -1,0 +1,45 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "id": "start",
+      "note": "Workers stay at the office until eight every night.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 1,
+      "id": "then1",
+      "note": "They have no energy to cook, so they buy fast food.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 2,
+      "id": "then2",
+      "note": "They eat badly and slowly gain weight.",
+      "ok": true,
+      "reason": ""
+    }
+  ],
+  "arrows": [
+    {
+      "fromIndex": 0,
+      "toIndex": 1,
+      "from": "Workers stay at the office until eight every night.",
+      "to": "They have no energy to cook, so they buy fast food.",
+      "status": "clear",
+      "questions": []
+    },
+    {
+      "fromIndex": 1,
+      "toIndex": 2,
+      "from": "They have no energy to cook, so they buy fast food.",
+      "to": "They eat badly and slowly gain weight.",
+      "status": "clear",
+      "questions": []
+    }
+  ],
+  "ready": true,
+  "toFix": 0
+}

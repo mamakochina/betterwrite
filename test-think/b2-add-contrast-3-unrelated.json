@@ -1,0 +1,15 @@
+{
+  "skill": "b2-add-contrast",
+  "level": "B2",
+  "topic": "living near an airport",
+  "notes": [
+    "Living near an airport is noisy.",
+    "My uncle has a red car.",
+    ""
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2
+  ],
+  "why": "The second note has no link to the first: it neither adds a point nor goes the other way."
+}

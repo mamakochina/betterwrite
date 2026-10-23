@@ -1,0 +1,15 @@
+{
+  "skill": "b2-add-contrast",
+  "level": "B2",
+  "topic": "big supermarkets",
+  "notes": [
+    "Big supermarkets are very cheap.",
+    "Big supermarkets have low prices.",
+    ""
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2
+  ],
+  "why": "The second note says the first again in other words."
+}

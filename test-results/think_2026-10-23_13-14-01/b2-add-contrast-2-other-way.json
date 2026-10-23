@@ -1,0 +1,30 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "id": "first",
+      "note": "Working in a team makes difficult jobs easier.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 1,
+      "id": "next",
+      "note": "It can be slow when people do not agree.",
+      "ok": true,
+      "reason": ""
+    }
+  ],
+  "arrows": [
+    {
+      "fromIndex": 0,
+      "toIndex": 1,
+      "from": "Working in a team makes difficult jobs easier.",
+      "to": "It can be slow when people do not agree.",
+      "status": "clear",
+      "questions": []
+    }
+  ],
+  "ready": true,
+  "toFix": 0
+}

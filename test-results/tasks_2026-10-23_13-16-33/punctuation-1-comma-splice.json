@@ -1,0 +1,77 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "joins",
+        "verdict": "not_yet",
+        "evidence": "five o'clock, working people",
+        "reason": "A comma alone joins two full sentences here, and the second sentence has the same problem at 'nine, this would'.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "commas",
+        "verdict": "not_yet",
+        "evidence": "five o'clock, working people",
+        "reason": "Same problem as joins.",
+        "fault": "",
+        "questions": [],
+        "same_as": "joins"
+      },
+      {
+        "id": "long",
+        "verdict": "met",
+        "evidence": "The council should keep the main library open until nine, this would give families a quiet place to study in the evening",
+        "reason": "Twenty-two words with two ideas, so it needs punctuation inside.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "point",
+        "verdict": "met",
+        "evidence": "The council should keep the main library open until nine",
+        "reason": "Gives a debatable claim, supported by the early closing time.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "would give families a quiet place to study in the evening",
+        "reason": "No other slip; 'would give families a quiet place' is formed correctly.",
+        "fault": "",
+        "questions": []
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "Both sentences are about library closing time and the council keeping the main library open until nine."
+    },
+    "other_issues": [],
+    "summary": "Only a comma joins full sentences in 'five o'clock, working people' and 'nine, this would'.",
+    "small_things": [],
+    "mistakes": [
+      {
+        "pattern": "comma_splice",
+        "sentence": "Many libraries close at five o'clock, working people cannot visit them after work.",
+        "words": "close at five o'clock, working people cannot",
+        "fix": "close at five o'clock; working people cannot"
+      },
+      {
+        "pattern": "comma_splice",
+        "sentence": "The council should keep the main library open until nine, this would give families a quiet place to study in the evening.",
+        "words": "open until nine, this would",
+        "fix": "open until nine; this would"
+      }
+    ],
+    "correct_uses": [],
+    "phrase_uses": [],
+    "word_upgrade": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.0469260175,
+  "cacheReadTokens": 1702,
+  "ms": 25330,
+  "outputTokens": 1043
+}

@@ -1,0 +1,88 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "cause-result",
+        "verdict": "met",
+        "evidence": "many young people cannot afford a flat of their own. As a result, they stay with their parents for years",
+        "reason": "Links high rents, living with parents, and a later family.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "exact-result",
+        "verdict": "met",
+        "evidence": "they stay with their parents for years, which means that they often start a famly later",
+        "reason": "Names who changes what: young people stay at home, start families later.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "linkers",
+        "verdict": "met",
+        "evidence": "As a result, they stay with their parents for years, which means that",
+        "reason": "Three different links, all correct, with a comma after 'As a result'.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "which means that they often start",
+        "reason": "Only one spelling slip, and the 'which means that' part of the sentence is built correctly.",
+        "fault": "",
+        "questions": []
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The writing is about high rents and what they lead to for young people."
+    },
+    "other_issues": [
+      {
+        "pattern": "spelling",
+        "title": "Spelling",
+        "quote": "famly",
+        "explanation": "'famly' is missing the letter 'i' after 'fam'."
+      }
+    ],
+    "summary": "Your chain 'Because of high rents' to 'As a result, they stay with their parents' to 'start a famly later' meets B2.",
+    "small_things": [],
+    "mistakes": [
+      {
+        "pattern": "spelling",
+        "sentence": "As a result, they stay with their parents for years, which means that they often start a famly later.",
+        "words": "famly",
+        "fix": "family"
+      }
+    ],
+    "correct_uses": [
+      {
+        "pattern": "tense_error",
+        "sentence": "Because of high rents, many young people cannot afford a flat of their own."
+      },
+      {
+        "pattern": "collocation_error",
+        "sentence": "As a result, they stay with their parents for years, which means that they often start a famly later."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [],
+    "c1_version": {
+      "text": "Because of high rents, many young people cannot afford a flat of their own. As a result, they stay with their parents for years, which means that they often start a family later.",
+      "changes": [
+        {
+          "from": "a famly later",
+          "to": "a family later",
+          "why": "The word 'family' needs the letter 'i' after 'fam', so the spelling is now correct."
+        }
+      ]
+    }
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0339295775,
+  "cacheReadTokens": 570,
+  "ms": 9797,
+  "outputTokens": 661
+}

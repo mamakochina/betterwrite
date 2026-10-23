@@ -1,0 +1,60 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "id": "point",
+      "note": "Sleep helps students learn.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 1,
+      "id": "example",
+      "note": "A student who sleeps five hours before an exam forgets half the lesson.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 2,
+      "id": "shows",
+      "note": "So tired students learn less, and sleep helps them remember.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 3,
+      "id": "link",
+      "note": "So sleep helps students learn.",
+      "ok": true,
+      "reason": ""
+    }
+  ],
+  "arrows": [
+    {
+      "fromIndex": 0,
+      "toIndex": 1,
+      "from": "Sleep helps students learn.",
+      "to": "A student who sleeps five hours before an exam forgets half the lesson.",
+      "status": "clear",
+      "questions": []
+    },
+    {
+      "fromIndex": 1,
+      "toIndex": 2,
+      "from": "A student who sleeps five hours before an exam forgets half the lesson.",
+      "to": "So tired students learn less, and sleep helps them remember.",
+      "status": "clear",
+      "questions": []
+    },
+    {
+      "fromIndex": 2,
+      "toIndex": 3,
+      "from": "So tired students learn less, and sleep helps them remember.",
+      "to": "So sleep helps students learn.",
+      "status": "clear",
+      "questions": []
+    }
+  ],
+  "ready": true,
+  "toFix": 0
+}

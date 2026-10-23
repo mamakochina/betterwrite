@@ -1,0 +1,75 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "cause-result",
+        "verdict": "not_yet",
+        "evidence": "it has an impact on people and on society",
+        "reason": "Only 'employees are very tired' is a real step; 'it has an impact on people and on society' is not.",
+        "fault": "jump",
+        "questions": [
+          "What do tired employees stop doing at home?",
+          "Who is affected when they stop doing it?"
+        ],
+        "answer": "As a result, they have no energy to cook or play with their children."
+      },
+      {
+        "id": "exact-result",
+        "verdict": "not_yet",
+        "evidence": "it has an impact on people and on society",
+        "reason": "'an impact on people and on society' does not say who does what differently after being tired.",
+        "fault": "jump",
+        "questions": [],
+        "same_as": "cause-result"
+      },
+      {
+        "id": "linkers",
+        "verdict": "met",
+        "evidence": "As a result,",
+        "reason": "'Because of' + noun and 'As a result,' with a comma are correct.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "Because of long working hours, employees are very tired when they get home.",
+        "reason": "No slip gets in the way of the meaning.",
+        "fault": "",
+        "questions": []
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The writing is about long working hours and how they make employees tired."
+    },
+    "other_issues": [],
+    "summary": "Add a real second step after 'As a result', instead of 'it has an impact'.",
+    "small_things": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "tense_error",
+        "sentence": "Because of long working hours, employees are very tired when they get home."
+      },
+      {
+        "pattern": "wrong_preposition",
+        "sentence": "As a result, it has an impact on people and on society."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "impact on",
+        "to": "affect",
+        "meaning": "have a strong effect on something or someone"
+      }
+    ]
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.044062005,
+  "cacheReadTokens": 1573,
+  "ms": 19296,
+  "outputTokens": 1020
+}

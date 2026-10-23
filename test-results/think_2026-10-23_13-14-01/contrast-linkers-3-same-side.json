@@ -1,0 +1,33 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "id": "first",
+      "note": "Living alone gives you freedom to plan your own day.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 1,
+      "id": "other",
+      "note": "Living alone also means you can keep the flat as tidy as you like.",
+      "ok": true,
+      "reason": ""
+    }
+  ],
+  "arrows": [
+    {
+      "fromIndex": 0,
+      "toIndex": 1,
+      "from": "Living alone gives you freedom to plan your own day.",
+      "to": "Living alone also means you can keep the flat as tidy as you like.",
+      "status": "no_contrast",
+      "questions": [
+        "What is the downside of having nobody else at home?",
+        "How does that affect your freedom or your flat?"
+      ]
+    }
+  ],
+  "ready": false,
+  "toFix": 1
+}

@@ -644,7 +644,8 @@
             "Night trains are cheap and green. **That said, they take far longer.**",
             "Cities are loud and busy. **In contrast, villages are quiet.**"
           ],
-          "exampleShape": "one idea, then a linking word and the idea that goes the other way, or limits it"
+          "exampleShape": "one idea, then a linking word and the idea that goes the other way, or limits it",
+          "faults": []
         },
         {
           "id": "linker",

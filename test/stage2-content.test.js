@@ -202,3 +202,23 @@ test("the loader refuses broken Think first fields, in plain words", () => {
   assert.match(broken((s) => s.checklist.find((i) => i.id === "relationship").examples.push("A third **example**.")).join("\n"), /"examples" should list 2 short examples/);
   assert.match(broken((s) => (s.checklist.find((i) => i.id === "linker").examples = ["a **b**", "c **d**"])).join("\n"), /only an idea item has "examples"/);
 });
+
+test("the contrast items carry no thinking-fault tag: the task check never tags them 'unanswered' (it would feed the wrong habit to Your focus)", () => {
+  const { faultsForItem } = require("../reasoning");
+  const { buildTaskSystemPrompt } = require("../task-prompt");
+  const { tidyTaskCheck } = require("../task-validate");
+  for (const [level, id, itemId] of [["C1", "c1-contrast-linkers", "contrast"], ["B2", "b2-add-contrast", "relationship"]]) {
+    const s = skill(level, id);
+    const item = s.checklist.find((i) => i.id === itemId);
+    assert.deepStrictEqual(item.faults, []);
+    assert.deepStrictEqual(faultsForItem(item), []);
+    const stage = levels[level].stages.find((st) => st.stage === s.stage);
+    const prompt = buildTaskSystemPrompt(levels[level], s, stage, { targetLevel: level });
+    assert.doesNotMatch(prompt, /Thinking faults \(for a not_yet idea item, pick the one that fits\)/, id + ": no fault block for a skill whose only idea item has none");
+  }
+  // Another skill with the same move keeps its tag list (concession: unanswered).
+  assert.deepStrictEqual(faultsForItem(skill("C1", "c1-concession").checklist.find((i) => i.id === "concedes")).map((f) => f.id), ["unanswered"]);
+  // The two plan-only faults are never offered to the task check.
+  assert.ok(!/no_contrast|no_link/.test(buildTaskSystemPrompt(levels.C1, skill("C1", "c1-concession"), levels.C1.stages[0], { targetLevel: "C1" })));
+  assert.strictEqual(typeof tidyTaskCheck, "function");
+});

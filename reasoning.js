@@ -102,8 +102,11 @@ const RELATIONS = ["cause", "contrast", "add"];
 const relationOf = (skill) => (skill.think && RELATIONS.includes(skill.think.relation) ? skill.think.relation : "cause");
 
 // The faults a checklist item may show: those of its `move`; an idea item without a move may show
-// any fault.
+// any fault. An item can list its own in `faults` (ids; an empty list = no fault tag at all): the contrast
+// items of stage 2 do, because the only fault of their move ("unanswered": the other side is named but never
+// answered) is not what goes wrong there, and a wrong tag would feed the wrong habit to "Your focus".
 function faultsForItem(item) {
+  if (Array.isArray(item.faults)) return item.faults.map(faultById).filter(Boolean);
   return item.move ? FAULTS.filter((fault) => fault.move === item.move) : FAULTS;
 }
 

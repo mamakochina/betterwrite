@@ -1,0 +1,7 @@
+{
+  "skill": "c1-contrast-linkers",
+  "topic": "Open-plan offices",
+  "expect": "pass",
+  "why": "The skill's own model text on its model topic: the second sentence limits the first with That said, a full stop before and a comma after, so it must pass (added 2026-10-23, COACH-SPREAD slice 1).",
+  "text": "Open-plan offices make it easier for colleagues to share ideas and ask quick questions. That said, the constant noise can make it hard to concentrate on tasks that need deep focus."
+}

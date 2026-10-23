@@ -186,6 +186,10 @@ function checkCurriculum(curriculum, level = LEVEL) {
         if (!ITEM_KINDS.includes(item.kind)) problems.push(`${itemLabel}: "kind" should be "idea" or "language"`);
         if (item.move !== undefined && !isMove(item.move)) problems.push(`${itemLabel}: "move" "${item.move}" is not a thinking move in reasoning.js`);
         if (item.examples !== undefined || item.exampleShape !== undefined) checkItemExamples(item, skill, itemLabel, problems);
+        if (item.faults !== undefined) {
+          if (item.kind !== "idea") problems.push(`${itemLabel}: only an idea item has "faults"`);
+          if (!Array.isArray(item.faults) || !item.faults.every((id) => isFault(id))) problems.push(`${itemLabel}: "faults" should be a list of fault ids from reasoning.js (an empty list means no fault tag)`);
+        }
         if (itemIds.has(item.id)) problems.push(`${itemLabel}: the id "${item.id}" is used twice`);
         // The task check judges the level's accuracy line under this id, so a checklist item can't use it.
         if (item.id === ACCURACY_ID) problems.push(`${itemLabel}: the id "${ACCURACY_ID}" is kept for the accuracy line`);

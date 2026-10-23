@@ -1,0 +1,33 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "id": "first",
+      "note": "Mass tourism brings money to small towns.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 1,
+      "id": "other",
+      "note": "Tourists spend a lot of money in small towns.",
+      "ok": true,
+      "reason": ""
+    }
+  ],
+  "arrows": [
+    {
+      "fromIndex": 0,
+      "toIndex": 1,
+      "from": "Mass tourism brings money to small towns.",
+      "to": "Tourists spend a lot of money in small towns.",
+      "status": "repeat",
+      "questions": [
+        "Who in the town does not get this money?",
+        "What problem do the tourists bring with them?"
+      ]
+    }
+  ],
+  "ready": false,
+  "toFix": 1
+}

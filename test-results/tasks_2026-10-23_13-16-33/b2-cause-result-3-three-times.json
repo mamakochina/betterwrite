@@ -1,0 +1,83 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "cause-result",
+        "verdict": "met",
+        "evidence": "they stays with their parents for years, which means that they often starts a family later",
+        "reason": "Rents lead to staying with parents, and that leads to later families.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "exact-result",
+        "verdict": "met",
+        "evidence": "they often starts a family later",
+        "reason": "Says exactly what young people do differently: start a family later.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "linkers",
+        "verdict": "met",
+        "evidence": "As a result,",
+        "reason": "Different links used correctly, with a comma after 'As a result'.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "accuracy",
+        "verdict": "not_yet",
+        "evidence": "they stays",
+        "reason": "Three slips, and they are the same kind, which is not allowed: a verb does not match its subject in 'they stays', 'they often starts' and 'This also change'.",
+        "fault": "",
+        "questions": []
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "The writing explains how high rents affect where young people live and when they start a family."
+    },
+    "other_issues": [],
+    "summary": "Make each verb match its subject: 'they stays', 'they often starts', 'This also change'.",
+    "small_things": [],
+    "mistakes": [
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "As a result, they stays with their parents for years, which means that they often starts a family later.",
+        "words": "they stays",
+        "fix": "they stay"
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "As a result, they stays with their parents for years, which means that they often starts a family later.",
+        "words": "they often starts",
+        "fix": "they often start"
+      },
+      {
+        "pattern": "subject_verb_agreement",
+        "sentence": "This also change how their parents plan their lives.",
+        "words": "This also change",
+        "fix": "This also changes"
+      }
+    ],
+    "correct_uses": [
+      {
+        "pattern": "tense_error",
+        "sentence": "Because of high rents, many young people cannot afford a flat of their own."
+      },
+      {
+        "pattern": "word_order",
+        "sentence": "As a result, they stays with their parents for years, which means that they often starts a family later."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": []
+  },
+  "passed": false,
+  "wordNote": null,
+  "costUsd": 0.028173885000000003,
+  "cacheReadTokens": 645,
+  "ms": 14337,
+  "outputTokens": 744
+}

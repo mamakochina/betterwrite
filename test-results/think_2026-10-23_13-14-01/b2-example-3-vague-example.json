@@ -1,0 +1,66 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "id": "point",
+      "note": "Hobbies make people happy.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 1,
+      "id": "example",
+      "note": "Many people have hobbies and enjoy them.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 2,
+      "id": "shows",
+      "note": "So hobbies make people happy.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 3,
+      "id": "link",
+      "note": "So hobbies are good.",
+      "ok": false,
+      "reason": "\"Hobbies are good\" is vaguer than your first note; it should come back to hobbies making people happy."
+    }
+  ],
+  "arrows": [
+    {
+      "fromIndex": 0,
+      "toIndex": 1,
+      "from": "Hobbies make people happy.",
+      "to": "Many people have hobbies and enjoy them.",
+      "status": "vague_example",
+      "questions": [
+        "Who is one person you can picture with a hobby?",
+        "What exactly do they do at that moment?"
+      ]
+    },
+    {
+      "fromIndex": 1,
+      "toIndex": 2,
+      "from": "Many people have hobbies and enjoy them.",
+      "to": "So hobbies make people happy.",
+      "status": "restates_point",
+      "questions": [
+        "What changes for your person after doing the hobby?",
+        "What does this moment show that your point did not?"
+      ]
+    },
+    {
+      "fromIndex": 2,
+      "toIndex": 3,
+      "from": "So hobbies make people happy.",
+      "to": "So hobbies are good.",
+      "status": "clear",
+      "questions": []
+    }
+  ],
+  "ready": false,
+  "toFix": 3
+}

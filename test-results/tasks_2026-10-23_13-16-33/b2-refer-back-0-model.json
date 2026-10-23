@@ -1,0 +1,81 @@
+{
+  "result": {
+    "verdicts": [
+      {
+        "id": "refer",
+        "verdict": "met",
+        "evidence": "This service is cheap, and it helps residents",
+        "reason": "'This service' and 'it' point back to the bikes instead of repeating them.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "clear-reference",
+        "verdict": "met",
+        "evidence": "Such schemes also reduce air pollution",
+        "reason": "'Such schemes' clearly points to the bike rental idea in the first sentence.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "moves-on",
+        "verdict": "met",
+        "evidence": "it helps residents avoid traffic jams",
+        "reason": "After 'This service', it adds a new result: fewer traffic jams.",
+        "fault": "",
+        "questions": []
+      },
+      {
+        "id": "accuracy",
+        "verdict": "met",
+        "evidence": "because fewer short journeys are made by car",
+        "reason": "The passive 'are made by car' and the 'because' part of the sentence are formed correctly.",
+        "fault": "",
+        "questions": []
+      }
+    ],
+    "on_topic": {
+      "verdict": "met",
+      "reason": "All three sentences describe bike-sharing: renting bikes, their cost and their effect on traffic and pollution."
+    },
+    "other_issues": [],
+    "summary": "'This service' and 'Such schemes' point back to the bikes, and each adds a new point.",
+    "small_things": [],
+    "mistakes": [],
+    "correct_uses": [
+      {
+        "pattern": "pronoun_reference",
+        "sentence": "This service is cheap, and it helps residents avoid traffic jams."
+      },
+      {
+        "pattern": "relative_clause_error",
+        "sentence": "Such schemes also reduce air pollution, because fewer short journeys are made by car."
+      }
+    ],
+    "phrase_uses": [],
+    "word_upgrade": [
+      {
+        "from": "cheap",
+        "to": "affordable",
+        "meaning": "not expensive, reasonable in price"
+      }
+    ],
+    "c1_version": {
+      "text": "Many cities now offer bikes that people can rent for a few minutes. This service is cheap, and it helps residents avoid traffic jams, because a bike can pass cars that are stuck in a queue. Such schemes also reduce air pollution, because fewer short journeys are made by car.",
+      "changes": [
+        {
+          "from": "avoid traffic jams",
+          "to": "avoid traffic jams, because a bike can pass cars that are stuck in a queue",
+          "why": "Optional: This new reason shows how bikes avoid jams. It is a new idea, so write your own.",
+          "adds_idea": true
+        }
+      ]
+    }
+  },
+  "passed": true,
+  "wordNote": null,
+  "costUsd": 0.0217913725,
+  "cacheReadTokens": 377,
+  "ms": 3958,
+  "outputTokens": 353
+}

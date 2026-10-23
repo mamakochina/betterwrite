@@ -1,0 +1,16 @@
+{
+  "skill": "b2-cause-result",
+  "level": "B2",
+  "topic": "fast food",
+  "notes": [
+    "Fast food gets more popular.",
+    "More people eat fast food.",
+    "More people eat fast food every day.",
+    ""
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2
+  ],
+  "why": "Note 2 says the first again in other words, and note 3 again: no new step."
+}

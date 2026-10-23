@@ -1,0 +1,48 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "id": "start",
+      "note": "Flights get cheaper.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 1,
+      "id": "then1",
+      "note": "More people travel.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 2,
+      "id": "then2",
+      "note": "The government builds a new hospital.",
+      "ok": true,
+      "reason": ""
+    }
+  ],
+  "arrows": [
+    {
+      "fromIndex": 0,
+      "toIndex": 1,
+      "from": "Flights get cheaper.",
+      "to": "More people travel.",
+      "status": "clear",
+      "questions": []
+    },
+    {
+      "fromIndex": 1,
+      "toIndex": 2,
+      "from": "More people travel.",
+      "to": "The government builds a new hospital.",
+      "status": "wrong_direction",
+      "questions": [
+        "What happens to the places people travel to?",
+        "What does that change for people who live there?"
+      ]
+    }
+  ],
+  "ready": false,
+  "toFix": 1
+}

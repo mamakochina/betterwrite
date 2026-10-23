@@ -1,0 +1,30 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "id": "first",
+      "note": "Free university education removes money worries for students.",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "index": 1,
+      "id": "other",
+      "note": "Taxpayers have to pay for it, and not every taxpayer has a child at university.",
+      "ok": true,
+      "reason": ""
+    }
+  ],
+  "arrows": [
+    {
+      "fromIndex": 0,
+      "toIndex": 1,
+      "from": "Free university education removes money worries for students.",
+      "to": "Taxpayers have to pay for it, and not every taxpayer has a child at university.",
+      "status": "clear",
+      "questions": []
+    }
+  ],
+  "ready": true,
+  "toFix": 0
+}

@@ -1,0 +1,29 @@
+b2-add-contrast-0-model | FAILED: The AI's answer was not valid JSON. Try again.
+b2-cause-result-0-model | expected pass | got pass | OK | fast check 9.7 s, 544 output tokens | B2 version: 1 change | no upgrade | $0.0326 | cached tokens read: 511
+b2-cause-result-1-impact | expected not yet (exact-result) | got not yet (cause-result, exact-result) | OK | fast check 19.3 s, 1020 output tokens | no B2 version asked (not a pass) | upgrade: impact on -> affect | $0.0441 | cached tokens read: 1573
+  cause-result fault: jump
+  questions for cause-result: "What do tired employees stop doing at home?" "Who is affected when they stop doing it?"
+  hidden answer for cause-result: "As a result, they have no energy to cook or play with their children." (would be shown as a new sentence)
+  exact-result fault: jump
+  questions for exact-result: none
+  hidden answer for exact-result: none
+b2-cause-result-2-one-slip | expected pass | got pass | OK | fast check 9.8 s, 661 output tokens | B2 version: 1 change | no upgrade | $0.0339 | cached tokens read: 570
+b2-cause-result-3-three-times | expected not yet (accuracy) | got not yet (accuracy) | OK | fast check 14.3 s, 744 output tokens | no B2 version asked (not a pass) | no upgrade | $0.0282 | cached tokens read: 645
+b2-example-0-model | expected pass | got pass | OK | fast check 4.1 s, 369 output tokens | B2 version: 1 change | upgrade: easier -> more manageable | $0.0408 | cached tokens read: 1271
+b2-example-1-repeats | expected not yet (shows) | got not yet (shows) | OK | fast check 15.8 s, 892 output tokens | no B2 version asked (not a pass) | upgrade: very important -> essential | $0.0440 | cached tokens read: 1587
+  shows fault: restates_point
+  questions for shows: "What does the student's brain need during the night?" "Why does that matter for what he studied?"
+  hidden answer for shows: "This shows that sleep is important for students, because the brain needs rest at night to keep what it learned." (would be shown in place of one of my sentences)
+b2-refer-back-0-model | expected pass | got pass | OK | fast check 4.0 s, 353 output tokens | B2 version: 1 change | upgrade: cheap -> affordable | $0.0218 | cached tokens read: 377
+contrast-linkers-0-model | expected pass | got pass | OK | fast check 9.2 s, 494 output tokens | C1 version: 1 change | upgrade: hard -> difficult or challenging | $0.0441 | cached tokens read: 1329
+contrast-linkers-1-same-side | expected not yet (contrast) | got not yet (contrast, linker) | OK | fast check 21.3 s, 967 output tokens | no C1 version asked (not a pass) | upgrade: freedom -> autonomy | $0.0427 | cached tokens read: 1567
+  contrast fault: unanswered
+  questions for contrast: "What is the downside of having the flat to yourself?" "When does that downside feel strongest?" "What is missing for you at that moment?"
+  hidden answer for contrast: "However, the flat can feel very quiet and lonely when nobody is there to talk to." (would be shown as a new sentence)
+punctuation-0-model | expected pass | got pass | OK | fast check 8.7 s, 651 output tokens | C1 version: 1 change | no upgrade | $0.0485 | cached tokens read: 1367
+punctuation-1-comma-splice | expected not yet (joins) | got not yet (joins, commas) | OK | fast check 25.3 s, 1043 output tokens | no C1 version asked (not a pass) | no upgrade | $0.0469 | cached tokens read: 1702
+summary-nouns-0-model | expected pass | got pass | OK | fast check 16.1 s, 615 output tokens | C1 version: 1 change | upgrade: shuts out -> excludes | $0.0393 | cached tokens read: 1291
+summary-nouns-1-this-noun-only | expected not yet (refer-two-ways) | got not yet (refer-two-ways) | OK | fast check 10.8 s, 660 output tokens | no C1 version asked (not a pass) | no upgrade | $0.0359 | cached tokens read: 1397
+
+13 of 14 as expected.
+Total cost (estimate): $0.503

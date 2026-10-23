@@ -1,0 +1,16 @@
+{
+  "skill": "b2-example",
+  "level": "B2",
+  "topic": "pets and health",
+  "notes": [
+    "Pets are good for people's health.",
+    "My neighbour walks his dog every morning.",
+    "So pets are good for people's health.",
+    "So pets are good for health."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3
+  ],
+  "why": "Note 3 says the point again and adds nothing about what the example shows (the dog walks)."
+}

@@ -1,0 +1,10 @@
+{
+  "skill": "c1-contrast-linkers",
+  "topic": "using AI to write",
+  "notes": [
+    "Using AI to write is fast.",
+    "It saves time only when the writer already knows what to say."
+  ],
+  "expect": "ready",
+  "why": "The second note limits the first: a point that is still true, with a limit (the 'That said' case)."
+}

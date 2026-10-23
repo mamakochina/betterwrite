@@ -453,7 +453,8 @@
             "Cycling to school keeps children fit. **In addition, it teaches them to be independent.**",
             "Ferries are a calm way to travel. **However, they are slow and often late.**"
           ],
-          "exampleShape": "one idea, then a linking word and a new point, or the other side"
+          "exampleShape": "one idea, then a linking word and a new point, or the other side",
+          "faults": []
         },
         {
           "id": "linker",
