@@ -3724,6 +3724,12 @@ button.chip.saved:hover {
 .btn.slim { padding: 6px 14px; font-size: 14px; margin-top: 6px; }
 .upgrade .btn.quiet { color: var(--v-strong); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--v-strong) 40%, transparent); }
 .btn[aria-disabled="true"] { cursor: default; color: var(--pencil); }
+/* "Goes with" (the word upgrade here and the Word bank below): the phrase a stronger word is normally
+   used in, because a word is learned best with its usual partners. Small and quiet: a violet label
+   (words), the phrase in Literata like the other English examples. */
+.upgrade .upgrade-goes { font-size: var(--fs-small); color: var(--pencil); }
+.goes-label { font-family: var(--ui); font-weight: 700; color: var(--v-strong); }
+.goes-phrase { display: inline-block; max-width: 100%; font-family: var(--text); font-size: 14px; color: var(--ink); } /* a phrase is not split across two lines unless it is longer than one */
 
 /* The Word bank page. Each phrase is one card: the phrase (highlighted in violet), its
    status, what it means, an example, then what moves it on and my own sentences with it.
@@ -3808,6 +3814,7 @@ button.chip.saved:hover {
 .bank-more { justify-self: start; margin-top: 4px; }
 .bank-row .bank-from { font-size: var(--fs-small); color: var(--pencil); }
 .bank-row .bank-learn { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--fs-small); color: var(--pencil); }
+.bank-row .bank-partners { font-size: var(--fs-small); color: var(--pencil); }
 .status-pill {
   flex: none;
   white-space: nowrap;

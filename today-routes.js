@@ -17,6 +17,8 @@
 // and "grammarFix": the one recurring mistake to offer a short grammar fix for, or null
 // (grammar-fix.js; the page shows it once today's task is finished), and "focus": my main
 // thinking habit with my own sentences next to their C1 words, or null (focus.js, code only).
+// A word upgrade in a result (the check's answer, or a task left open) carries `partners` ("Goes with":
+// phrases the stronger word is normally used in) when it is a Learn list word that has them.
 // Code decides what a check means (pass, secure, tries left, what comes next) and which item
 // gets the hints. The AI only judges and words the hints.
 // The C1 version of my writing is only written once I may see it: after a pass, after my last try,
@@ -54,7 +56,7 @@ const { LESSONS } = require("./practice");
 const { checkDailyLimit } = require("./cost-guard");
 const { dailyWarmupFor } = require("./daily-warmup-store");
 const { squash } = require("./validate");
-const { findPhraseUses, todayWords } = require("./word-bank");
+const { findPhraseUses, todayWords, partnerLookup, upgradeWithPartners } = require("./word-bank");
 const { logUsage, logRouteError } = require("./usage-log");
 const { summariseTaskCheck } = require("./check-summary");
 const { getBank, savePhraseUses, getOwnTopicWords, savePhrase } = require("./word-bank-store");
@@ -82,6 +84,20 @@ function safeWarmup(userId) {
 
 // "C1 version" or "B2 version": the rewriting of my text at the level I am learning (the pages say it too).
 const versionName = (curriculum) => curriculum.level + " version";
+
+// "Goes with": the word upgrade of a try reaches the page with the phrases its stronger word is normally
+// used in, when it is a word of the Learn list of my level and the list has them (word-bank.js). The
+// page only draws them. The saved try is not changed, so the list can grow later. Anything else is
+// sent exactly as it is. content = { upgradeWords, ... }.
+function withPartners(result, content) {
+  if (!result || !Array.isArray(result.word_upgrade) || result.word_upgrade.length === 0) return result;
+  const partnersOf = partnerLookup(content.upgradeWords ? content.upgradeWords.items : []);
+  const upgrades = result.word_upgrade.map((upgrade) => upgradeWithPartners(upgrade, partnersOf));
+  return upgrades.some((upgrade, i) => upgrade !== result.word_upgrade[i]) ? { ...result, word_upgrade: upgrades } : result;
+}
+
+// The answer of a check as the page gets it: its result goes through withPartners().
+const answerForPage = (answer, content) => ({ ...answer, result: withPartners(answer.result, content) });
 
 // Practice is only for a skill I have passed (picked from the ladder).
 function checkPractice(curriculum, attempts, skillId) {
@@ -234,7 +250,7 @@ async function check(sent, curriculum, ai, content) {
     const last = tries[tries.length - 1];
     if (typeof body.text === "string" && last.result && squash(normaliseSpacing(body.text)) === squash(normaliseSpacing(last.text))) {
       logUsage(currentUserId(), "action", "reused", { skillId: skill.id, taskId, where: "task" });
-      return checkAnswer(curriculum, skill, taskId, last.text, last.result, last.passed, { reused: true });
+      return answerForPage(checkAnswer(curriculum, skill, taskId, last.text, last.result, last.passed, { reused: true }), content);
     }
   }
 
@@ -309,11 +325,14 @@ async function check(sent, curriculum, ai, content) {
   }
 
   // What the pass means comes from the ladder, after saving this try.
-  return checkAnswer(curriculum, skill, taskId, body.text, result, passed, {
-    ...(helpedPass ? { helpedPass: true } : {}),
-    // The text as it was checked, when tidying its spacing changed it: the page shows this one.
-    ...(body.text !== typed ? { text: body.text } : {}),
-  });
+  return answerForPage(
+    checkAnswer(curriculum, skill, taskId, body.text, result, passed, {
+      ...(helpedPass ? { helpedPass: true } : {}),
+      // The text as it was checked, when tidying its spacing changed it: the page shows this one.
+      ...(body.text !== typed ? { text: body.text } : {}),
+    }),
+    content
+  );
 }
 
 // How many answers the coach showed on all tries of this task (coach.js, store.answers; a store
@@ -705,6 +724,8 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
         const practiceId = new URL(request.url, "http://localhost").searchParams.get("skill");
         if (practiceId !== null) checkPractice(curriculum, attempts, practiceId);
         const page = todayPage(curriculum, attempts, new Date(), practiceId, getSkillUseCounts(currentUserId()));
+        // A task left open comes back with its checked result: the word upgrade goes with its partner phrases.
+        if (page.open) page.open.result = withPartners(page.open.result, content);
         // A task left in the middle of "Fix it together" comes back at the same point.
         if (page.open && page.coachMode) {
           page.open.coach = coachFor(curriculum, findSkill(curriculum, page.skill.id), page.open.result, taskState(attempts, page.open.taskId), page.open.text);

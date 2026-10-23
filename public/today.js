@@ -1357,7 +1357,8 @@ function drawRewrite(changes, mine, list) {
 }
 
 // The word upgrade, a quiet note at the end of the verdict: the plain word from my text, a C1
-// word for it, its meaning, and "Save to word bank".
+// word for it, its meaning, one phrase it goes with (when the server sent some: a Learn list
+// word has `partners`, word-bank.js), and "Save to word bank".
 function drawUpgrade(upgrade) {
   const box = make("div", "upgrade");
   const words = make("p", "upgrade-words");
@@ -1381,7 +1382,14 @@ function drawUpgrade(upgrade) {
       showSaveNote(status, error.message, true);
     }
   });
-  box.append(words, meaning, save, status);
+  box.append(words, meaning);
+  const partner = Array.isArray(upgrade.partners) ? upgrade.partners.find((p) => typeof p === "string" && p !== "") : "";
+  if (partner) {
+    const goes = make("p", "upgrade-goes");
+    goes.append(make("span", "goes-label", "Goes with: "), make("span", "goes-phrase", partner));
+    box.append(goes);
+  }
+  box.append(save, status);
   return box;
 }
 

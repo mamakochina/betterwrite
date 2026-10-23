@@ -1,5 +1,6 @@
 // The web routes for the word bank. server.js hands requests to handleWordBankRoute().
-//   GET  /api/words        -> the word bank page: my phrases with status, and the core list (no AI)
+//   GET  /api/words        -> the word bank page: my phrases with status ("partners": the phrases a Learn
+//                             list word goes with), and the core list (no AI)
 //   POST /api/words/save   -> saves one phrase to my bank (no AI)
 //   POST /api/words/topic  -> the 6 "Words for this topic" (no AI for a curriculum topic;
 //                             one small-model call the first time for my own topic)
@@ -8,7 +9,7 @@
 // phrase up there, so the meaning and example always come from our own files.
 const { AnalysisError } = require("./analyze");
 const { checkOwnTopic } = require("./ladder");
-const { bankPage, phraseKey } = require("./word-bank");
+const { bankPage, phraseKey, partnerLookup } = require("./word-bank");
 const { savePhrase, getBank, getOwnTopicWords, fillUpgradeFrom } = require("./word-bank-store");
 const { getAttempts } = require("./task-store");
 const { wordsForTopic, builtInWords } = require("./topic-words");
@@ -122,7 +123,9 @@ function handleWordBankRoute(request, response, urlPath, readBody, content, ai) 
       if (isGet) {
         fillUpgradeFrom(currentUserId(), getAttempts(currentUserId())); // old upgrades: find the words they replaced, once
         // level = "C1" or "B2": the core list is this level's ("Core B2 phrases"), my phrases are all mine.
-        const page = bankPage(getBank(currentUserId()), content.curriculum, content.coreWords, learnStatusOf(currentUserId(), content.upgradeWords.items));
+        // A phrase that is a Learn list word of this level also gets the phrases it goes with (`partners`).
+        const listItems = content.upgradeWords.items;
+        const page = bankPage(getBank(currentUserId()), content.curriculum, content.coreWords, learnStatusOf(currentUserId(), listItems), partnerLookup(listItems));
         sendJson(response, 200, { level: content.curriculum.level, ...page });
         return;
       }

@@ -1078,6 +1078,61 @@ test("the word upgrade sits at the end of the verdict and can be saved", async (
   expect(saves).toEqual([{ source: "upgrade", taskId: "task-1", phrase: "numerous" }]);
 });
 
+// ---- Goes with: the phrase a stronger word is normally used in ----
+// The server adds `partners` to a word upgrade whose stronger word is a Learn list word that has them
+// (word-bank.js, today-routes.js). The check is faked here, so these tests give the partners themselves.
+function passAnswerWithPartners(partners) {
+  const answer = passAnswer();
+  answer.result.word_upgrade = [{ ...answer.result.word_upgrade[0], partners }];
+  return answer;
+}
+
+async function checkAndPass(page, answer) {
+  await setUp(page, answer);
+  await page.goto("/");
+  await openTopicMenu(page);
+  await page.getByRole("button", { name: "Different topic" }).click();
+  await page.locator("#draft").fill(PASS_TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+}
+
+test("the word upgrade shows the first phrase its stronger word goes with, under the meaning", async ({ page }) => {
+  await checkAndPass(page, passAnswerWithPartners(["on numerous occasions", "numerous studies"]));
+  const upgrade = page.locator(".verdict-box .upgrade");
+  await expect(upgrade.locator(".upgrade-goes")).toHaveText("Goes with: on numerous occasions"); // one phrase, the first
+  await expect(upgrade.locator(".upgrade-goes .goes-label")).toHaveText("Goes with:");
+  // The words, the meaning, the phrase it goes with, then the save button.
+  await expect(upgrade.locator(":scope > *")).toHaveClass([/upgrade-words/, /small/, /upgrade-goes/, /btn/, /chip-status/]);
+  await expect(upgrade.getByRole("button", { name: "Save to word bank" })).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
+for (const [name, partners] of [["no partners", undefined], ["an empty list of partners", []], ["partners that are not text", [null, ""]]]) {
+  test("a word upgrade with " + name + " has no 'Goes with' line (it looks as before)", async ({ page }) => {
+    await checkAndPass(page, partners === undefined ? passAnswer() : passAnswerWithPartners(partners));
+    const upgrade = page.locator(".verdict-box .upgrade");
+    await expect(upgrade.locator(".upgrade-words")).toHaveText("Word upgrade: many → numerous");
+    await expect(upgrade.locator(".upgrade-goes")).toHaveCount(0);
+    await expect(upgrade.locator(":scope > *")).toHaveClass([/upgrade-words/, /small/, /btn/, /chip-status/]);
+  });
+}
+
+for (const scheme of ["light", "dark"]) {
+  test.describe(scheme + " screenshots, Goes with", () => {
+    test.use({ colorScheme: scheme });
+
+    test("the verdict with a word upgrade that goes with a phrase", async ({ page }, testInfo) => {
+      await checkAndPass(page, passAnswerWithPartners(["on numerous occasions", "numerous studies"]));
+      await page.locator("#check").blur();
+      await page.evaluate(() => document.fonts.ready);
+      const verdict = page.locator(".verdict-box");
+      await verdict.screenshot({ path: "e2e-output/today-goes-with-" + scheme + "-" + testInfo.project.name + ".png", animations: "disabled" });
+      await expect(verdict).toHaveScreenshot("today-goes-with-" + scheme + ".png", { animations: "disabled" });
+    });
+  });
+}
+
 // GET /api/today from the real server (empty database), with skill 1 marked as passed.
 // With ?skill=<id> the page asks for a practice task: the answer is turned into one.
 async function withPassedSkill(page) {

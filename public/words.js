@@ -1,5 +1,6 @@
 // The Word bank page, in two parts chosen with a switch at the top: "My phrases" (each a folded
-// row: phrase, meaning, two dots and status; opened: example, status line, where from, my own
+// row: phrase, meaning, two dots and status; opened: example, "Goes with" (a Learn list word's
+// usual partner phrases), status line, where from, my own
 // sentences; Owned phrases last; filter tabs All / Saved / Tried / Owned) and "Phrases to learn"
 // (the core list to save from).
 // The server decides every status (word-bank.js); this file only draws what GET /api/words sends.
@@ -55,6 +56,17 @@ function drawEntry(entry) {
 
   const body = make("div", "bank-body");
   if (entry.example) body.append(make("p", "bank-example", entry.example));
+  // "Goes with": the phrases a Learn list word is normally used in (the server sends `partners` only
+  // for a word of the Learn list that has some), so the word is learned with its usual partners.
+  if (Array.isArray(entry.partners) && entry.partners.length > 0) {
+    const goes = make("p", "bank-partners");
+    goes.append(make("span", "goes-label", "Goes with: "));
+    entry.partners.forEach((partner, i) => {
+      if (i > 0) goes.append(" · ");
+      goes.append(make("span", "goes-phrase", partner)); // each phrase stays in one piece when it fits a line
+    });
+    body.append(goes);
+  }
   body.append(make("p", "bank-progress", statusLine(entry)));
   body.append(make("p", "bank-from", entry.upgradeFrom || entry.source === "learn" ? entry.from : "From: " + entry.from));
   if (entry.learn) {
