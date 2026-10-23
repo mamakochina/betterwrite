@@ -12,6 +12,7 @@ const { saveAttempt } = require("../task-store");
 const { listUsage } = require("../usage-log");
 const { loadCurriculum } = require("../curriculum");
 const { buildReport, reportToMarkdown } = require("../usage-report");
+const { COACH_RULES } = require("../coach");
 
 const { curriculum } = loadCurriculum();
 const SKILL = curriculum.skills.find((s) => s.id === "c1-cause-chain");
@@ -26,7 +27,7 @@ const reports = () => listUsage(1, SINCE).filter((r) => r.kind === "report");
 // A coach point as coach.js saves it: the chat of the first idea point.
 const POINT_STATE = {
   stage: "ask", rung: 1, misses: 0, pool: [], asked: [], question: "", line: "", parts: null, missing: 0, directions: null, direction: "", answer: "",
-  frameKind: "", anchor: null, feedback: "", explained: [], rules: 4,
+  frameKind: "", anchor: null, feedback: "", explained: [], rules: COACH_RULES,
   turns: [
     { who: "coach", text: "‘The air is fresher’ does not say what exactly changes yet." },
     { who: "you", text: "I don't know." },

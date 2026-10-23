@@ -75,6 +75,22 @@ const coachPanel = (() => {
     return line;
   }
 
+  // The shown answer, in quotes. When it takes the place of one of my sentences, it is my sentence plus a
+  // small piece: the words that are not in my sentence are bold (answer-diff.js). A new sentence has no
+  // sentence of mine to compare with, so it stays plain; the line under it says where it goes.
+  function answerText(answer) {
+    const p = h("p", "answer-text");
+    p.append("“");
+    if (answer.replaces) {
+      answerPieces(answer.sentence, answer.replaces).forEach((piece, i) => {
+        if (i > 0) p.append(" ");
+        p.append(piece.added ? h("b", "", piece.text) : piece.text);
+      });
+    } else p.append(answer.sentence);
+    p.append("”");
+    return p;
+  }
+
   // One coach bubble. newest = the last coach bubble of the chat: full strength, with its links.
   // key / turn = the point it belongs to and its place in that point's lines: the folded "Rate this"
   // vote at the end of the bubble tells the problem log which line helped (COACHING-CHECK M4).
@@ -104,7 +120,7 @@ const coachPanel = (() => {
     }
     // "Show me the answer": the sentence, why it works, and what it means for the pass.
     if (t.answer) {
-      bubble.append(h("p", "answer-text", "“" + t.answer.sentence + "”"));
+      bubble.append(answerText(t.answer));
       if (t.answer.why) bubble.append(h("p", "small", t.answer.why));
       // Up to `free` answers on a task, a pass still counts; after that it does not (the server decides).
       const free = Number.isInteger(t.free) ? t.free : 2;

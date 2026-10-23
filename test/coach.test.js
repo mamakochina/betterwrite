@@ -8,8 +8,10 @@ const assert = require("node:assert");
 const { loadCurriculum } = require("../curriculum");
 const {
   coachView, coachPoints, canCoach, runCoach, editedSentence, seeTheMove, isHabit, usedFrame, frameTemplate, frameAnchor, sameFullCheck, cutReply, FRAME_KINDS_BY_MOVE, ITEM_PARTS, endingFor, leadLine,
-  FRAMES, DIRECTIONS, RUNG_NAMES, MAX_COACH_CALLS, LAST_RUNG, isStuck,
+  FRAMES, DIRECTIONS, RUNG_NAMES, MAX_COACH_CALLS, LAST_RUNG, isStuck, COACH_RULES,
+  answerProblem, MIN_KEPT_SHARE, MAX_NEW_WORDS, MAX_NEW_SENTENCE_WORDS,
 } = require("../coach");
+const { listUsage } = require("../usage-log");
 const { questionProblem } = require("../think-questions");
 const { findSmallThings } = require("../small-things");
 const { GuidedFixError } = require("../guided-fix");
@@ -1014,7 +1016,7 @@ test("a chat saved under the old rules is not replayed: the live trees chat of 2
   await s.step(askModel, { key: "c-logical", action: "start" });
   assert.deepStrictEqual(chat(s, "c-logical"), ["coach: ‘enhances the urban environment’ does not say what exactly changes yet. […the city enhances the urban environment, which means ___]"]);
   assert.strictEqual(s.ctx.result.coach.calls, 3, "the old calls are kept");
-  assert.strictEqual(s.state("c-logical").rules, 4);
+  assert.strictEqual(s.state("c-logical").rules, COACH_RULES);
   // A point that was done under the old rules stays done.
   const done = JSON.parse(JSON.stringify(result));
   done.coach.points["c-logical"].stage = "done";
@@ -1373,11 +1375,11 @@ test("Show me the answer uses the check's own hidden answer (its questions were 
   assert.strictEqual(reply.answer.sentence, result.verdicts[2].answer);
   assert.ok(!calls.some((c) => c.purpose === "coach_answer_shown"), "no call: the check's answer");
   // After a not-yet check on a new text, the answer comes from that newest full check.
-  const t = session(grandfatherResult(), SKILL, WRITING, [checked({ comment: { verdict: "not_yet", evidence: "made him feel ok", reason: "'feel ok' says nothing exact.", answer: "This suggests that the calls have made him feel close to his son again, because he hears his voice every week.", questions: ["What changed for him?"] } })]);
+  const t = session(grandfatherResult(), SKILL, WRITING, [checked({ comment: { verdict: "not_yet", evidence: "made him feel ok", reason: "'feel ok' says nothing exact.", answer: "This suggests that technology has not only improved his life but also made him feel close to his son again.", questions: ["What changed for him?"] } })]);
   await t.step(askModel, { key: "c-comment", action: "check_sentence", text: WRITING.replace("gave him reminiscence", "made him feel ok") });
   await t.step(askModel, { key: "c-comment", action: "check_sentence", text: WRITING.replace("gave him reminiscence", "made him feel okay") });
   const second = await t.step(askModel, { key: "c-comment", action: "show_answer" });
-  assert.strictEqual(second.answer.sentence, "This suggests that the calls have made him feel close to his son again, because he hears his voice every week.");
+  assert.strictEqual(second.answer.sentence, "This suggests that technology has not only improved his life but also made him feel close to his son again.");
 });
 
 // ---- Live tries 123 and 124 (22 Oct, evening): "the coach does not know the skill; the paragraph keeps getting bigger" ----
@@ -1489,7 +1491,7 @@ test("Show me the answer: the check's own answer that cannot go in without a rep
   const result = grandfatherResult();
   result.verdicts[2].answer = "Technology has improved the quality of life for older people, and this suggests that technology has not only improved his life but also given him closeness.";
   const s = session(result);
-  const { askModel, calls } = fakeModel({ coach_answer_shown: [{ sentence: "Talking to his son every week has made him feel close to his family again, because he no longer waits years for news.", replaces: "", why: "It says what the calls changed for him." }] });
+  const { askModel, calls } = fakeModel({ coach_answer_shown: [{ sentence: "The calls have made him feel close to his family again, because he no longer waits years for news.", replaces: "", why: "It says what the calls changed for him." }] });
   await s.step(askModel, { key: "c-comment", action: "dont_know" });
   await s.step(askModel, { key: "c-comment", action: "dont_know" });
   const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
@@ -1512,4 +1514,152 @@ test("a comment that is missing: the opening says to add ONE new sentence after 
   assert.match(line, /^coach: Your example has no comment after it yet\. Add one new sentence after it: \[…breathing while walking in the streets\. This shows that ___ because ___\.\]/);
   assert.match(line, /\{This task is 2-3 sentences and you have three\. ‘As a result, the city will…’ does no job for this skill: take it out to make room\.\}$/);
   assert.ok(!/says what changed/.test(line), "'better breathing' is the example, not a comment");
+});
+
+// ---- The shown answer is MY sentence plus a small piece (23 Oct) ----
+// My live tries 22-23 Oct: the hidden and the shown answers were showcase sentences two levels above a B2
+// learner ("This showed me that something as ordinary as eating follows local custom, so travel makes us
+// question habits we assumed were universal, ..."). Code now checks every shown answer (answerProblem()).
+
+const TRAVEL = "Travelling not only broadens our understanding of the world but also exposes us to different cultures and traditions. For example, when I travelled to China last year, I discovered that chopsticks are commonly used for eating, which was unfamiliar to me at the time. This experience helped me realise that everyday habits can vary significantly across cultures. Ultimately, travelling broadens our horizons by challenging our assumptions and giving us a deeper appreciation of the diverse ways in which people live.";
+const TRAVEL_EXAMPLE = "For example, when I travelled to China last year, I discovered that chopsticks are commonly used for eating, which was unfamiliar to me at the time.";
+const TRAVEL_COMMENT = "This experience helped me realise that everyday habits can vary significantly across cultures.";
+// My own comment sentence plus a small piece (7 new words), and a showcase sentence of the kind that went wrong.
+const SMALL_STEP = "This experience helped me realise that everyday habits can vary significantly across cultures, because each place develops its own customs.";
+const SHOWCASE = "This showed me that something as ordinary as eating follows local custom, so travel makes us question habits we assumed were universal.";
+const NEW_SENTENCE = "A small habit like eating with chopsticks shows how different daily life can be in another country.";
+const LONG_NEW_SENTENCE = "A small habit like eating with chopsticks shows how different daily life can be in another country, and why travelling makes us question what we thought was normal everywhere.";
+
+// The fast check's answer for the travel text, with the comment not yet and `answer` as its hidden answer.
+function travelResult(answer = "") {
+  return {
+    verdicts: [
+      { id: "point", verdict: "met", evidence: "Travelling not only broadens our understanding of the world", reason: "A clear point.", fault: "", questions: [] },
+      { id: "specific-example", verdict: "met", evidence: "when I travelled to China last year, I discovered that chopsticks are commonly used for eating", reason: "The writer, a place, a time and what they noticed.", fault: "", questions: [] },
+      {
+        id: "comment", verdict: "not_yet", evidence: "everyday habits can vary significantly across cultures", reason: "'everyday habits can vary' does not say why the chopsticks matter.", fault: "restates_point",
+        questions: ["What did the chopsticks show you about habits?", "Why do habits differ between places?"], ...(answer ? { answer } : {}),
+      },
+      { id: "accuracy", verdict: "met", evidence: "Ultimately, travelling broadens our horizons", reason: "Controlled.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [],
+    small_things: [],
+    summary: "Not yet.",
+  };
+}
+
+// A session on the travel text where I am stuck on the comment (two "I don't know"), ready to ask for the answer.
+async function stuckOnTravel(answer, writtenAnswers) {
+  const s = session(travelResult(answer), SKILL, TRAVEL);
+  const model = fakeModel({ coach_answer_shown: writtenAnswers });
+  await s.step(model.askModel, { key: "c-comment", action: "dont_know" });
+  await s.step(model.askModel, { key: "c-comment", action: "dont_know" });
+  assert.strictEqual(s.view().points.find((p) => p.key === "c-comment").stuck, true);
+  return { s, ...model };
+}
+
+test("answerProblem: a shown answer is my own sentence plus a small piece, or ONE short new sentence", () => {
+  const rewrite = { replaces: TRAVEL_COMMENT };
+  const added = { after: TRAVEL_EXAMPLE };
+  assert.strictEqual(answerProblem(SMALL_STEP, rewrite), "", "all 13 of my words kept, 7 new ones");
+  assert.strictEqual(answerProblem(NEW_SENTENCE, added), "", "a new sentence of 17 words");
+  // The showcase sentence keeps 4 of my 13 words (at least 8 are needed) ...
+  assert.strictEqual(answerProblem(SHOWCASE, rewrite), "it keeps only 4 of the 13 words of the sentence it replaces: keep at least 8, in the same order");
+  // ... and as a new sentence it is 22 words, two over the limit.
+  assert.strictEqual(answerProblem(SHOWCASE, added), "a new sentence has at most 20 words, this one has 22");
+  assert.strictEqual(answerProblem(LONG_NEW_SENTENCE, added), "a new sentence has at most 20 words, this one has 29");
+  // My sentence kept whole, but 15 new words on top: at most 12.
+  assert.strictEqual(
+    answerProblem("This experience helped me realise that everyday habits can vary significantly across cultures, because every community slowly builds its own tools, manners, rules and customs over many generations.", rewrite),
+    "it adds or replaces 15 words: at most 12"
+  );
+  // Exactly the limits are fine: 12 new words on my 13, a new sentence of 20 words.
+  assert.strictEqual(answerProblem("This experience helped me realise that everyday habits can vary significantly across cultures, because each place builds its own tools, manners and rules.", rewrite), "");
+  assert.strictEqual(answerProblem("A small habit like eating with chopsticks shows how different daily life can be in another country, which surprised me.", added), "");
+  assert.match(answerProblem("Too short.", added), /fewer than 3 words/);
+  assert.strictEqual(MIN_KEPT_SHARE, 0.6);
+  assert.strictEqual(MAX_NEW_WORDS, 12);
+  assert.strictEqual(MAX_NEW_SENTENCE_WORDS, 20);
+});
+
+test("Show me the answer: the check's own-sentence answer (my sentence plus a small piece) is shown at once, with no AI call", async () => {
+  const { s, askModel, calls } = await stuckOnTravel(SMALL_STEP, [{ sentence: "never used", replaces: "", why: "" }]);
+  const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  assert.strictEqual(reply.answer.sentence, SMALL_STEP);
+  assert.strictEqual(reply.answer.replaces, TRAVEL_COMMENT);
+  assert.strictEqual(reply.answer.where, "Put it in place of your sentence ‘This experience helped me realise that…’.");
+  assert.ok(!calls.some((c) => c.purpose === "coach_answer_shown"), "no call: the check's answer");
+});
+
+test("Show me the answer: the check's showcase answer is not shown; the task model writes my sentence plus a small piece, and the rejection is logged", async () => {
+  const written = { sentence: SMALL_STEP, replaces: TRAVEL_COMMENT, why: "It adds the reason: each place has its own customs." };
+  const { s, askModel, calls } = await stuckOnTravel(SHOWCASE, [written]);
+  const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  assert.strictEqual(calls.filter((c) => c.purpose === "coach_answer_shown").length, 1, "the hidden answer was too big, so the task model wrote one");
+  assert.strictEqual(reply.answer.sentence, SMALL_STEP);
+  assert.strictEqual(reply.answer.replaces, TRAVEL_COMMENT);
+  assert.strictEqual(reply.answer.why, written.why);
+  const rejected = listUsage(1, "2000-01-01T00:00:00.000Z").filter((r) => r.name === "coach_rejected" && r.details.purpose === "coach_answer_from_check").at(-1);
+  assert.match(rejected.details.problem, /a new sentence has at most 20 words, this one has 22/);
+});
+
+test("Show me the answer: the task model's prompt says my words, 60%, at most 12 new words, plain words and 20 words for a new sentence", async () => {
+  const { s, askModel, calls } = await stuckOnTravel("", [{ sentence: SMALL_STEP, replaces: TRAVEL_COMMENT, why: "It adds the reason." }]);
+  await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  const system = calls.find((c) => c.purpose === "coach_answer_shown").system;
+  assert.match(system, /THEIR OWN sentence with the smallest change/);
+  assert.match(system, /the lowest C1 band is enough/);
+  assert.match(system, /keep at least 60% of its words in the same order, and add or replace at most 12 words/);
+  assert.match(system, /plain words a B2 learner knows: no rare, literary or showy words/);
+  assert.match(system, /ONE new sentence of at most 20 plain words/);
+  assert.match(system, /The <language> rules at the end are for the "why" line only/);
+  assert.ok(!/at most 35 words|in natural C1 English, honest/.test(system), "the showcase wording is gone");
+});
+
+test("Show me the answer: a showcase answer from the task model is asked for once more, told why; the second one is shown", async () => {
+  const { s, askModel, calls } = await stuckOnTravel("", [
+    { sentence: SHOWCASE, replaces: TRAVEL_COMMENT, why: "It makes the lesson sharper." },
+    { sentence: SMALL_STEP, replaces: TRAVEL_COMMENT, why: "It adds the reason." },
+  ]);
+  const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  const written = calls.filter((c) => c.purpose === "coach_answer_shown");
+  assert.strictEqual(written.length, 2, "one retry");
+  assert.ok(!written[0].user.includes("was rejected"));
+  assert.match(written[1].user, /Your sentence was rejected \(it keeps only 4 of the 13 words of the sentence it replaces: keep at least 8, in the same order\)\. Write it again by the rules: keep their own words/);
+  assert.strictEqual(reply.answer.sentence, SMALL_STEP);
+  assert.strictEqual(s.ctx.result.coach.answers, 1);
+});
+
+test("Show me the answer: two answers that are not my sentence plus a small piece are the error, and nothing is counted or shown", async () => {
+  const { s, askModel, calls } = await stuckOnTravel("", [{ sentence: SHOWCASE, replaces: TRAVEL_COMMENT, why: "x" }, { sentence: LONG_NEW_SENTENCE, replaces: "", why: "x" }]);
+  await assert.rejects(s.step(askModel, { key: "c-comment", action: "show_answer" }), (e) => e.status === 502 && /could not write the answer just now/.test(e.message));
+  assert.strictEqual(calls.filter((c) => c.purpose === "coach_answer_shown").length, 2);
+  assert.strictEqual(s.ctx.result.coach.answers, 0);
+  assert.strictEqual(s.state().shown, null);
+});
+
+test("Show me the answer: when the part is missing entirely, one short new sentence goes right after the sentence the point is about", async () => {
+  const { s, askModel } = await stuckOnTravel(NEW_SENTENCE, []);
+  const reply = await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  assert.strictEqual(reply.answer.sentence, NEW_SENTENCE);
+  assert.strictEqual(reply.answer.replaces, undefined);
+  assert.strictEqual(reply.answer.after.startsWith("This experience helped me realise"), true);
+  assert.match(reply.answer.where, /^Add it as a new sentence right after ‘…/);
+});
+
+test("COACH_RULES: a chat opened under the rules before 23 Oct starts again (the old hidden answers and the stricter notes), a done point stays done", async () => {
+  const s = session();
+  const { askModel } = fakeModel({});
+  await s.step(askModel, { key: "c-comment", action: "start" });
+  const saved = s.ctx.result.coach.points["c-comment"];
+  assert.strictEqual(saved.rules, COACH_RULES);
+  assert.ok(s.view().points[0].turns.length > 0);
+  saved.rules = COACH_RULES - 1;
+  assert.deepStrictEqual(s.view().points[0].turns, [], "an old line is not replayed");
+  await s.step(askModel, { key: "c-comment", action: "start" });
+  assert.strictEqual(s.state().rules, COACH_RULES);
+  s.ctx.result.coach.points["c-comment"].stage = "done";
+  s.ctx.result.coach.points["c-comment"].rules = COACH_RULES - 1;
+  assert.strictEqual(s.state().stage, "done");
 });

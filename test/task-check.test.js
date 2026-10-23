@@ -525,7 +525,8 @@ test("questions: the schema asks for them and the prompt names the idea items an
   assert.ok(system.includes('if the learner writes their answers into the text, the item becomes "met"'));
   assert.ok(system.includes("in the order they would be written in the text, and never ask about something the item does not need"));
   assert.ok(system.includes("each question asks for exactly one of those pieces and no other"));
-  assert.ok(system.includes("only repeats an earlier idea in other words is \"not_yet\""));
+  // A sentence that adds meaning is not a repeat; only one that says the same idea again with no new meaning is not yet (23 Oct).
+  assert.ok(system.includes("Only a sentence that says the same idea again, with no new meaning, is \"not_yet\""));
   // A skill with no idea item says so, so the AI writes no questions at all.
   const languageOnly = { ...skill, checklist: skill.checklist.map((item) => ({ ...item, kind: "language" })) };
   assert.ok(buildTaskSystemPrompt(curriculum, languageOnly, stage).includes("Idea items (the others are language): none"));

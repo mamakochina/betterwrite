@@ -1,0 +1,7 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "technology helping older people",
+  "expect": "pass",
+  "why": "The owner's live try (22-23 Oct). The point is clear, the example is a typical person doing something (my grandfather now calls his son in the USA on a mobile phone, where before he went years without contact), and the comment says what changed for him (out of loneliness, a sense of belonging) in words the point did not have. Two slips ('now can call', and 'helped ... but also' without 'not only') are within the accuracy line's two for a paragraph. At the lowest C1 band it should pass; 'because' is not required.",
+  "text": "Technology has improved the quality of life for older people. For instance, my grandfather now can call his son in the USA using a mobile phone, whereas before he used to go years without ever contacting his son. This suggests that technology helped him out of his loneliness but also gave him a sense of belonging."
+}
