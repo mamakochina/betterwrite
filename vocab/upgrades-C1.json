@@ -1,6 +1,6 @@
 {
   "level": "C1",
-  "about": "Weak words and the C1 words that can replace them, written by Claude. Used by the Learn words games and the blue underline.",
+  "about": "Weak words and the C1 words that can replace them, written by Claude. Used by the Learn words games and the blue underline. Each word also has \"partners\": 2 or 3 whole phrases in which the stronger word keeps its most common partner words (at least one is word for word in the example).",
   "items": [
     {
       "id": "up-substantial",
@@ -13,6 +13,11 @@
       "meaning": "large in size, amount or importance",
       "example": "The company reported a substantial increase in profits.",
       "weakSentence": "The company reported a big increase in profits.",
+      "partners": [
+        "a substantial increase",
+        "a substantial amount",
+        "substantial evidence"
+      ],
       "distractors": [
         "reluctant",
         "adjacent"
@@ -28,6 +33,11 @@
       "meaning": "good for you or helpful",
       "example": "Regular exercise is beneficial for both your mind and body.",
       "weakSentence": "Regular exercise is good for both your mind and body.",
+      "partners": [
+        "beneficial for",
+        "a beneficial effect",
+        "mutually beneficial"
+      ],
       "distractors": [
         "harmful",
         "cautious"
@@ -43,6 +53,11 @@
       "meaning": "harmful, causing damage",
       "example": "Lack of sleep has a detrimental effect on memory.",
       "weakSentence": "Lack of sleep has a bad effect on memory.",
+      "partners": [
+        "a detrimental effect",
+        "detrimental to health",
+        "potentially detrimental"
+      ],
       "distractors": [
         "positive",
         "punctual"
@@ -58,6 +73,11 @@
       "meaning": "extremely important, needed for success",
       "example": "Clear planning is crucial to the success of any project.",
       "weakSentence": "Clear planning is important to the success of any project.",
+      "partners": [
+        "play a crucial role",
+        "a crucial factor",
+        "crucial to the success"
+      ],
       "distractors": [
         "tentative",
         "redundant"
@@ -77,6 +97,11 @@
       "meaning": "prove something by showing it clearly",
       "example": "The results demonstrate that the new method works well.",
       "weakSentence": "The results show that the new method works well.",
+      "partners": [
+        "the results demonstrate",
+        "clearly demonstrate",
+        "demonstrate the importance of"
+      ],
       "distractors": [
         "postpone",
         "resemble"
@@ -95,6 +120,11 @@
       "meaning": "make something easier or help it happen",
       "example": "Shared online documents facilitate teamwork across different departments.",
       "weakSentence": "Shared online documents help teamwork across different departments.",
+      "partners": [
+        "facilitate communication",
+        "facilitate the process",
+        "facilitate teamwork"
+      ],
       "distractors": [
         "hesitate",
         "sprinkle"
@@ -113,6 +143,11 @@
       "meaning": "get something, often after some effort",
       "example": "Students must obtain a permit before they can enter the lab.",
       "weakSentence": "Students must get a permit before they can enter the lab.",
+      "partners": [
+        "obtain a permit",
+        "obtain permission",
+        "obtain information"
+      ],
       "distractors": [
         "inhabit",
         "exceed"
@@ -131,6 +166,10 @@
       "meaning": "state firmly that something is true",
       "example": "Many economists contend that taxes should be lower for families.",
       "weakSentence": "Many economists think that taxes should be lower for families.",
+      "partners": [
+        "economists contend that",
+        "critics contend that"
+      ],
       "distractors": [
         "sketch",
         "wander"
@@ -147,6 +186,11 @@
       "meaning": "something that blocks your way",
       "example": "Lack of money is a serious obstacle for many young families.",
       "weakSentence": "Lack of money is a serious problem for many young families.",
+      "partners": [
+        "a serious obstacle",
+        "overcome obstacles",
+        "an obstacle to progress"
+      ],
       "distractors": [
         "anthem",
         "curtain"
@@ -162,6 +206,11 @@
       "meaning": "as much as is needed",
       "example": "Ten minutes is sufficient time to check your answers.",
       "weakSentence": "Ten minutes is enough time to check your answers.",
+      "partners": [
+        "sufficient time",
+        "sufficient evidence",
+        "sufficient funds"
+      ],
       "distractors": [
         "vertical",
         "hostile"
@@ -174,8 +223,13 @@
       ],
       "c1": "numerous",
       "meaning": "a large number of",
-      "example": "The city has numerous parks where families can relax.",
-      "weakSentence": "The city has many parks where families can relax.",
+      "example": "The river has flooded the town on numerous occasions.",
+      "weakSentence": "The river has flooded the town on many occasions.",
+      "partners": [
+        "on numerous occasions",
+        "numerous studies",
+        "numerous examples"
+      ],
       "distractors": [
         "scarce",
         "nearby"
@@ -192,6 +246,11 @@
       "meaning": "a large amount of",
       "example": "She spent a great deal of time learning to play the violin.",
       "weakSentence": "She spent a lot of time learning to play the violin.",
+      "partners": [
+        "a great deal of time",
+        "a great deal of effort",
+        "a great deal of money"
+      ],
       "distractors": [
         "in front of",
         "in spite of"
@@ -208,6 +267,11 @@
       "meaning": "needing a lot of effort or skill",
       "example": "Learning a second language is a demanding task for most adults.",
       "weakSentence": "Learning a second language is a hard task for most adults.",
+      "partners": [
+        "a demanding task",
+        "physically demanding",
+        "a demanding job"
+      ],
       "distractors": [
         "pleasant",
         "routine"
@@ -221,8 +285,13 @@
       ],
       "c1": "straightforward",
       "meaning": "simple and clear, with no complications",
-      "example": "The instructions for assembling the desk are straightforward.",
-      "weakSentence": "The instructions for assembling the desk are easy.",
+      "example": "The instructions for assembling the desk are relatively straightforward.",
+      "weakSentence": "The instructions for assembling the desk are relatively easy.",
+      "partners": [
+        "relatively straightforward",
+        "a straightforward process",
+        "a straightforward answer"
+      ],
       "distractors": [
         "confusing",
         "unusual"
@@ -238,6 +307,11 @@
       "meaning": "happening very quickly",
       "example": "Mobile phones brought a rapid change in how people communicate.",
       "weakSentence": "Mobile phones brought a fast change in how people communicate.",
+      "partners": [
+        "rapid growth",
+        "rapid change",
+        "rapid progress"
+      ],
       "distractors": [
         "gradual",
         "temporary"
@@ -260,6 +334,11 @@
       "meaning": "start something, especially in a formal way",
       "example": "The council will initiate a review of local bus routes next year.",
       "weakSentence": "The council will start a review of local bus routes next year.",
+      "partners": [
+        "initiate a review",
+        "initiate legal action",
+        "initiate talks"
+      ],
       "distractors": [
         "cancel",
         "complete"
@@ -278,6 +357,11 @@
       "meaning": "need something or have to have it",
       "example": "Most jobs in this field require careful planning and patience.",
       "weakSentence": "Most jobs in this field need careful planning and patience.",
+      "partners": [
+        "require careful planning",
+        "require further research",
+        "require immediate action"
+      ],
       "distractors": [
         "avoid",
         "prevent"
@@ -294,8 +378,13 @@
       ],
       "c1": "attempt",
       "meaning": "make an effort to do something",
-      "example": "Many students attempt the exam twice before they pass.",
-      "weakSentence": "Many students try the exam twice before they pass.",
+      "example": "Many students attempt to solve the problem without any help.",
+      "weakSentence": "Many students try to solve the problem without any help.",
+      "partners": [
+        "attempt to solve",
+        "attempt to explain",
+        "attempt to avoid"
+      ],
       "distractors": [
         "skip",
         "ignore"
@@ -312,8 +401,13 @@
       ],
       "c1": "examine",
       "meaning": "look at something closely to learn about it",
-      "example": "Doctors examine each patient carefully before they suggest a treatment.",
-      "weakSentence": "Doctors look at each patient carefully before they suggest a treatment.",
+      "example": "Doctors carefully examine each patient before they suggest a treatment.",
+      "weakSentence": "Doctors carefully look at each patient before they suggest a treatment.",
+      "partners": [
+        "carefully examine",
+        "examine the evidence",
+        "examine the issue"
+      ],
       "distractors": [
         "welcome",
         "ignore"
@@ -332,6 +426,11 @@
       "meaning": "discover or prove that something is true",
       "example": "Researchers need more data to establish the cause of the problem.",
       "weakSentence": "Researchers need more data to find out the cause of the problem.",
+      "partners": [
+        "establish the cause",
+        "establish the facts",
+        "establish a link"
+      ],
       "distractors": [
         "question",
         "forget"
@@ -350,6 +449,11 @@
       "meaning": "state something firmly as true",
       "example": "Critics assert that the new law is unfair to small businesses.",
       "weakSentence": "Critics say that the new law is unfair to small businesses.",
+      "partners": [
+        "critics assert that",
+        "assert the right to",
+        "assert authority"
+      ],
       "distractors": [
         "deny",
         "hope"
@@ -368,6 +472,11 @@
       "meaning": "try to solve a problem",
       "example": "The manager must address the complaints from customers this week.",
       "weakSentence": "The manager must deal with the complaints from customers this week.",
+      "partners": [
+        "address the issue",
+        "address the needs",
+        "address the complaints"
+      ],
       "distractors": [
         "forward",
         "delay"
@@ -385,6 +494,11 @@
       "meaning": "study a problem carefully to find the truth",
       "example": "Police will investigate the cause of the fire on Monday.",
       "weakSentence": "Police will look into the cause of the fire on Monday.",
+      "partners": [
+        "investigate the cause",
+        "investigate the possibility",
+        "thoroughly investigate"
+      ],
       "distractors": [
         "ignore",
         "report"
@@ -399,8 +513,13 @@
       ],
       "c1": "tolerate",
       "meaning": "accept something unpleasant without complaining",
-      "example": "Few people will tolerate constant noise late at night.",
-      "weakSentence": "Few people will put up with constant noise late at night.",
+      "example": "Most people will not tolerate constant noise late at night.",
+      "weakSentence": "Most people will not put up with constant noise late at night.",
+      "partners": [
+        "will not tolerate",
+        "tolerate criticism",
+        "tolerate differences"
+      ],
       "distractors": [
         "enjoy",
         "create"
@@ -416,6 +535,11 @@
       "meaning": "one part or side of something",
       "example": "Comfort is an important aspect that many travellers consider first.",
       "weakSentence": "Comfort is an important thing that many travellers consider first.",
+      "partners": [
+        "an important aspect",
+        "every aspect of",
+        "different aspects of"
+      ],
       "distractors": [
         "budget",
         "weather"
@@ -431,6 +555,11 @@
       "meaning": "strong and convincing, hard to ignore",
       "example": "The author gives a compelling reason to change the policy.",
       "weakSentence": "The author gives an interesting reason to change the policy.",
+      "partners": [
+        "compelling evidence",
+        "a compelling argument",
+        "a compelling reason"
+      ],
       "distractors": [
         "weak",
         "private"
@@ -446,6 +575,11 @@
       "meaning": "easy to see or understand",
       "example": "It was evident from her tone that she was angry.",
       "weakSentence": "It was obvious from her tone that she was angry.",
+      "partners": [
+        "clearly evident",
+        "become evident",
+        "evident from"
+      ],
       "distractors": [
         "hidden",
         "surprising"
@@ -458,8 +592,13 @@
       ],
       "c1": "flawed",
       "meaning": "having mistakes or faults",
-      "example": "The study was flawed because it used a very small sample.",
-      "weakSentence": "The study was wrong because it used a very small sample.",
+      "example": "The study was fundamentally flawed because it used a very small sample.",
+      "weakSentence": "The study was fundamentally wrong because it used a very small sample.",
+      "partners": [
+        "fundamentally flawed",
+        "a flawed argument",
+        "flawed assumptions"
+      ],
       "distractors": [
         "thorough",
         "reliable"
@@ -475,6 +614,11 @@
       "meaning": "having a lot of money",
       "example": "Affluent families often send their children to private schools.",
       "weakSentence": "Rich families often send their children to private schools.",
+      "partners": [
+        "affluent families",
+        "an affluent society",
+        "an affluent neighbourhood"
+      ],
       "distractors": [
         "poor",
         "local"
@@ -489,6 +633,11 @@
       "meaning": "because of something",
       "example": "Owing to heavy rain, the match was cancelled on Sunday.",
       "weakSentence": "Because of heavy rain, the match was cancelled on Sunday.",
+      "partners": [
+        "owing to heavy rain",
+        "owing to a lack of",
+        "owing to the fact that"
+      ],
       "distractors": [
         "in spite of",
         "instead of"
@@ -506,6 +655,11 @@
       "meaning": "become worse over time",
       "example": "Without repairs, the old bridge will deteriorate gradually over time.",
       "weakSentence": "Without repairs, the old bridge will get worse gradually over time.",
+      "partners": [
+        "deteriorate rapidly",
+        "deteriorate gradually",
+        "deteriorate further"
+      ],
       "distractors": [
         "improve",
         "expand"
@@ -523,6 +677,11 @@
       "meaning": "become smaller or less in number",
       "example": "Experts expect sales of paper maps to decline further this year.",
       "weakSentence": "Experts expect sales of paper maps to go down further this year.",
+      "partners": [
+        "decline sharply",
+        "decline in popularity",
+        "decline further"
+      ],
       "distractors": [
         "rise",
         "stabilise"
@@ -540,6 +699,10 @@
       "meaning": "begin or come from a place or source",
       "example": "Many popular English words originate from Latin and Greek.",
       "weakSentence": "Many popular English words come from Latin and Greek.",
+      "partners": [
+        "originate from",
+        "originate in"
+      ],
       "distractors": [
         "disappear",
         "compete"
@@ -556,8 +719,13 @@
       ],
       "c1": "resemble",
       "meaning": "be similar to someone or something",
-      "example": "Some modern houses resemble old factories with their large windows.",
+      "example": "Some modern houses closely resemble old factories with their large windows.",
       "weakSentence": "Some modern houses look like old factories with their large windows.",
+      "partners": [
+        "closely resemble",
+        "resemble each other",
+        "vaguely resemble"
+      ],
       "distractors": [
         "contrast",
         "replace"
@@ -573,8 +741,13 @@
       ],
       "c1": "eliminate",
       "meaning": "remove something completely",
-      "example": "New filters can eliminate most of the dust in the air.",
-      "weakSentence": "New filters can get rid of most of the dust in the air.",
+      "example": "New filters can completely eliminate the dust in the air.",
+      "weakSentence": "New filters can completely get rid of the dust in the air.",
+      "partners": [
+        "completely eliminate",
+        "eliminate the risk",
+        "eliminate the need for"
+      ],
       "distractors": [
         "increase",
         "measure"
@@ -589,6 +762,11 @@
       "meaning": "not enough of something",
       "example": "There is a shortage of nurses in many rural areas.",
       "weakSentence": "There is a lack of nurses in many rural areas.",
+      "partners": [
+        "a shortage of nurses",
+        "a severe shortage of",
+        "a chronic shortage of"
+      ],
       "distractors": [
         "a surplus of",
         "a report on"
@@ -604,6 +782,11 @@
       "meaning": "most important or first",
       "example": "Cost is the primary reason why many families move house.",
       "weakSentence": "Cost is the main reason why many families move house.",
+      "partners": [
+        "the primary reason",
+        "the primary purpose",
+        "a primary concern"
+      ],
       "distractors": [
         "minor",
         "private"
@@ -619,6 +802,11 @@
       "meaning": "known and admired by many people",
       "example": "The city is renowned for its museums and its old cathedral.",
       "weakSentence": "The city is famous for its museums and its old cathedral.",
+      "partners": [
+        "is renowned for",
+        "internationally renowned",
+        "a renowned expert"
+      ],
       "distractors": [
         "unknown",
         "forgotten"
@@ -631,8 +819,13 @@
       ],
       "c1": "hazardous",
       "meaning": "likely to cause harm or injury",
-      "example": "Working with chemicals can be hazardous if safety rules are ignored.",
-      "weakSentence": "Working with chemicals can be dangerous if safety rules are ignored.",
+      "example": "Working with hazardous chemicals can cause injury if safety rules are ignored.",
+      "weakSentence": "Working with dangerous chemicals can cause injury if safety rules are ignored.",
+      "partners": [
+        "hazardous waste",
+        "hazardous chemicals",
+        "hazardous to health"
+      ],
       "distractors": [
         "safe",
         "routine"
@@ -646,8 +839,13 @@
       ],
       "c1": "repeatedly",
       "meaning": "many times, one after another",
-      "example": "Ben forgot his keys repeatedly at the start of the year.",
-      "weakSentence": "Ben forgot his keys again and again at the start of the year.",
+      "example": "The company has repeatedly failed to keep its promises.",
+      "weakSentence": "The company has failed to keep its promises again and again.",
+      "partners": [
+        "repeatedly failed to",
+        "repeatedly warned",
+        "repeatedly told"
+      ],
       "distractors": [
         "once",
         "calmly"
@@ -665,6 +863,11 @@
       "meaning": "to a small or limited degree",
       "example": "The film was somewhat longer than the critics had expected.",
       "weakSentence": "The film was a bit longer than the critics had expected.",
+      "partners": [
+        "somewhat different",
+        "somewhat surprising",
+        "somewhat longer"
+      ],
       "distractors": [
         "much",
         "extremely"
@@ -678,8 +881,13 @@
       ],
       "c1": "constantly",
       "meaning": "again and again, without stopping",
-      "example": "Phones send alerts constantly, which can make it hard to focus.",
-      "weakSentence": "Phones send alerts all the time, which can make it hard to focus.",
+      "example": "The market is constantly changing, which makes it hard to plan.",
+      "weakSentence": "The market is changing all the time, which makes it hard to plan.",
+      "partners": [
+        "constantly changing",
+        "constantly evolving",
+        "constantly updated"
+      ],
       "distractors": [
         "rarely",
         "occasionally"
@@ -693,8 +901,13 @@
       ],
       "c1": "currently",
       "meaning": "at this time, now",
-      "example": "Currently, the team is testing a new version of the app.",
-      "weakSentence": "At the moment, the team is testing a new version of the app.",
+      "example": "The new version of the app is currently under review.",
+      "weakSentence": "The new version of the app is at the moment under review.",
+      "partners": [
+        "currently under review",
+        "currently available",
+        "currently working on"
+      ],
       "distractors": [
         "previously",
         "eventually"
@@ -708,8 +921,13 @@
       ],
       "c1": "predominantly",
       "meaning": "mostly, for the most part",
-      "example": "The island is predominantly covered by forest and wetland.",
-      "weakSentence": "The island is mostly covered by forest and wetland.",
+      "example": "The region is predominantly rural, with few large towns.",
+      "weakSentence": "The region is mostly rural, with few large towns.",
+      "partners": [
+        "predominantly rural",
+        "predominantly male",
+        "a predominantly young population"
+      ],
       "distractors": [
         "partially",
         "rarely"
@@ -722,8 +940,13 @@
       ],
       "c1": "ultimately",
       "meaning": "finally, after everything else",
-      "example": "Ultimately, the decision rests with the head of the department.",
-      "weakSentence": "In the end, the decision rests with the head of the department.",
+      "example": "The head of the department is ultimately responsible for the decision.",
+      "weakSentence": "In the end, the head of the department is responsible for the decision.",
+      "partners": [
+        "ultimately responsible",
+        "ultimately depend on",
+        "ultimately lead to"
+      ],
       "distractors": [
         "initially",
         "temporarily"
@@ -736,8 +959,13 @@
       ],
       "c1": "typically",
       "meaning": "in the usual way",
-      "example": "Most people typically sleep for seven or eight hours.",
-      "weakSentence": "Most people usually sleep for seven or eight hours.",
+      "example": "University courses typically last three or four years.",
+      "weakSentence": "University courses usually last three or four years.",
+      "partners": [
+        "typically last",
+        "typically involve",
+        "typically associated with"
+      ],
       "distractors": [
         "rarely",
         "seldom"
@@ -753,6 +981,11 @@
       "meaning": "what happens at the end of something",
       "example": "The outcome of the vote surprised almost everyone in the room.",
       "weakSentence": "The result of the vote surprised almost everyone in the room.",
+      "partners": [
+        "the outcome of",
+        "a positive outcome",
+        "determine the outcome"
+      ],
       "distractors": [
         "cause",
         "process"
@@ -768,6 +1001,11 @@
       "meaning": "having many small connected parts",
       "example": "The clock has an intricate design with hundreds of tiny gears.",
       "weakSentence": "The clock has a complicated design with hundreds of tiny gears.",
+      "partners": [
+        "an intricate design",
+        "intricate details",
+        "an intricate web of"
+      ],
       "distractors": [
         "open",
         "unusual"
@@ -783,6 +1021,11 @@
       "meaning": "not expensive, within what people can pay",
       "example": "Affordable housing is a major concern for young workers in the city.",
       "weakSentence": "Cheap housing is a major concern for young workers in the city.",
+      "partners": [
+        "affordable housing",
+        "affordable prices",
+        "affordable healthcare"
+      ],
       "distractors": [
         "expensive",
         "temporary"
@@ -797,6 +1040,11 @@
       "meaning": "not very large or great",
       "example": "The company made a modest profit despite the difficult year.",
       "weakSentence": "The company made a small profit despite the difficult year.",
+      "partners": [
+        "a modest increase",
+        "modest growth",
+        "a modest profit"
+      ],
       "distractors": [
         "large",
         "careless"
@@ -815,6 +1063,11 @@
       "meaning": "find a solution to a problem",
       "example": "The two sides hope to resolve the dispute before the summer.",
       "weakSentence": "The two sides hope to fix the dispute before the summer.",
+      "partners": [
+        "resolve the dispute",
+        "resolve the issue",
+        "resolve a conflict"
+      ],
       "distractors": [
         "escalate",
         "avoid"
@@ -830,8 +1083,13 @@
       ],
       "c1": "abandon",
       "meaning": "stop doing something and leave it",
-      "example": "Many climbers abandon the climb when the weather turns bad.",
-      "weakSentence": "Many climbers give up the climb when the weather turns bad.",
+      "example": "The company decided to abandon the idea after weeks of debate.",
+      "weakSentence": "The company decided to give up the idea after weeks of debate.",
+      "partners": [
+        "abandon the idea",
+        "abandon a plan",
+        "abandon hope"
+      ],
       "distractors": [
         "continue",
         "plan"
@@ -848,8 +1106,13 @@
       ],
       "c1": "reject",
       "meaning": "say no to an offer or idea",
-      "example": "The committee will reject any proposal that costs too much.",
-      "weakSentence": "The committee will turn down any proposal that costs too much.",
+      "example": "The committee will reject a proposal if it costs too much.",
+      "weakSentence": "The committee will turn down a proposal if it costs too much.",
+      "partners": [
+        "reject a proposal",
+        "reject an offer",
+        "firmly reject"
+      ],
       "distractors": [
         "approve",
         "discuss"
@@ -864,8 +1127,13 @@
       ],
       "c1": "postpone",
       "meaning": "move something to a later time",
-      "example": "The organisers decided to postpone the concert because of the storm.",
-      "weakSentence": "The organisers decided to put off the concert because of the storm.",
+      "example": "The organisers decided to postpone the meeting because of the storm.",
+      "weakSentence": "The organisers decided to put off the meeting because of the storm.",
+      "partners": [
+        "postpone the meeting",
+        "postpone a decision",
+        "postpone indefinitely"
+      ],
       "distractors": [
         "advertise",
         "rehearse"
@@ -883,6 +1151,11 @@
       "meaning": "organise and do an activity",
       "example": "Researchers will conduct a survey of parents across the region.",
       "weakSentence": "Researchers will carry out a survey of parents across the region.",
+      "partners": [
+        "conduct a survey",
+        "conduct research",
+        "conduct an investigation"
+      ],
       "distractors": [
         "answer",
         "complete"
@@ -898,8 +1171,13 @@
       ],
       "c1": "reinforce",
       "meaning": "make an idea or habit stronger",
-      "example": "Regular practice can reinforce the lessons learned in class.",
-      "weakSentence": "Regular practice can strengthen the lessons learned in class.",
+      "example": "Films like this can reinforce stereotypes about older people.",
+      "weakSentence": "Films like this can strengthen stereotypes about older people.",
+      "partners": [
+        "reinforce stereotypes",
+        "reinforce the message",
+        "reinforce the idea that"
+      ],
       "distractors": [
         "distort",
         "overlook"
@@ -916,8 +1194,13 @@
       ],
       "c1": "mitigate",
       "meaning": "make something less harmful or serious",
-      "example": "Better public transport could mitigate traffic congestion in crowded cities.",
-      "weakSentence": "Better public transport could ease traffic congestion in crowded cities.",
+      "example": "Better public transport could mitigate the effects of traffic in crowded cities.",
+      "weakSentence": "Better public transport could ease the effects of traffic in crowded cities.",
+      "partners": [
+        "mitigate the effects of",
+        "mitigate the risk",
+        "mitigate climate change"
+      ],
       "distractors": [
         "aggravate",
         "illustrate"
@@ -936,6 +1219,11 @@
       "meaning": "make something harder or slower to happen",
       "example": "Lack of funding can hinder scientific research across many universities.",
       "weakSentence": "Lack of funding can slow scientific research across many universities.",
+      "partners": [
+        "hinder progress",
+        "hinder scientific research",
+        "hinder economic growth"
+      ],
       "distractors": [
         "enhance",
         "reward"
@@ -954,6 +1242,11 @@
       "meaning": "help something grow, spread or happen",
       "example": "Public parks can promote healthy habits among local residents.",
       "weakSentence": "Public parks can encourage healthy habits among local residents.",
+      "partners": [
+        "promote healthy habits",
+        "promote awareness",
+        "promote economic growth"
+      ],
       "distractors": [
         "neglect",
         "forbid"
@@ -972,6 +1265,11 @@
       "meaning": "show something without saying it directly",
       "example": "Her silence may imply that she disagrees with the plan.",
       "weakSentence": "Her silence may suggest that she disagrees with the plan.",
+      "partners": [
+        "does not necessarily imply",
+        "seem to imply",
+        "imply that"
+      ],
       "distractors": [
         "infer",
         "regret"
@@ -990,6 +1288,11 @@
       "meaning": "give something special importance",
       "example": "The report will emphasise the need for clearer rules.",
       "weakSentence": "The report will stress the need for clearer rules.",
+      "partners": [
+        "emphasise the importance of",
+        "emphasise the need for",
+        "strongly emphasise"
+      ],
       "distractors": [
         "dismiss",
         "measure"
@@ -1008,6 +1311,11 @@
       "meaning": "accept that something is true",
       "example": "The minister must acknowledge that the policy has failed.",
       "weakSentence": "The minister must admit that the policy has failed.",
+      "partners": [
+        "acknowledge that",
+        "acknowledge the importance of",
+        "widely acknowledged"
+      ],
       "distractors": [
         "dispute",
         "regret"
@@ -1025,6 +1333,11 @@
       "meaning": "make something start suddenly",
       "example": "Sudden price rises can trigger protests in poor areas.",
       "weakSentence": "Sudden price rises can cause protests in poor areas.",
+      "partners": [
+        "trigger protests",
+        "trigger a reaction",
+        "trigger a crisis"
+      ],
       "distractors": [
         "prevent",
         "ignore"
@@ -1043,6 +1356,11 @@
       "meaning": "be one of the causes of something",
       "example": "Poor sleep can contribute to weight gain and stress.",
       "weakSentence": "Poor sleep can lead to weight gain and stress.",
+      "partners": [
+        "contribute to the problem",
+        "contribute to climate change",
+        "contribute to weight gain"
+      ],
       "distractors": [
         "prevent",
         "compare"
@@ -1059,8 +1377,13 @@
       ],
       "c1": "stem from",
       "meaning": "have a cause in something",
-      "example": "Many health problems stem from poor diet and lack of exercise.",
-      "weakSentence": "Many health problems result from poor diet and lack of exercise.",
+      "example": "Many health problems stem from a lack of exercise and poor diet.",
+      "weakSentence": "Many health problems result from a lack of exercise and poor diet.",
+      "partners": [
+        "stem from a lack of",
+        "stem from the fact that",
+        "stem from poverty"
+      ],
       "distractors": [
         "prevent",
         "contrast"
@@ -1076,8 +1399,13 @@
       ],
       "c1": "advocate",
       "meaning": "publicly recommend or argue for something",
-      "example": "Many economists advocate higher taxes on luxury goods.",
-      "weakSentence": "Many economists support higher taxes on luxury goods.",
+      "example": "Many economists strongly advocate higher taxes on luxury goods.",
+      "weakSentence": "Many economists strongly support higher taxes on luxury goods.",
+      "partners": [
+        "strongly advocate",
+        "advocate the use of",
+        "advocate reform"
+      ],
       "distractors": [
         "abolish",
         "forget"
@@ -1096,6 +1424,11 @@
       "meaning": "state firmly that something is true",
       "example": "Critics maintain that the reform will increase inequality.",
       "weakSentence": "Critics claim that the reform will increase inequality.",
+      "partners": [
+        "critics maintain that",
+        "firmly maintain that",
+        "maintain the view that"
+      ],
       "distractors": [
         "forget",
         "admire"
@@ -1114,6 +1447,11 @@
       "meaning": "say that something is wrong or doubtful",
       "example": "Several scientists dispute the claim that coffee causes cancer.",
       "weakSentence": "Several scientists challenge the claim that coffee causes cancer.",
+      "partners": [
+        "dispute the claim",
+        "dispute the findings",
+        "hotly disputed"
+      ],
       "distractors": [
         "confirm",
         "rehearse"
@@ -1130,8 +1468,13 @@
       ],
       "c1": "evaluate",
       "meaning": "study something carefully and decide its value",
-      "example": "Teachers should evaluate students' progress through regular feedback.",
-      "weakSentence": "Teachers should judge students' progress through regular feedback.",
+      "example": "Teachers should evaluate the effectiveness of their lessons through regular feedback.",
+      "weakSentence": "Teachers should judge the effectiveness of their lessons through regular feedback.",
+      "partners": [
+        "evaluate the effectiveness of",
+        "evaluate the impact of",
+        "critically evaluate"
+      ],
       "distractors": [
         "invent",
         "decorate"
@@ -1148,8 +1491,13 @@
       ],
       "c1": "scrutinise",
       "meaning": "look at something very carefully for mistakes",
-      "example": "Journalists must scrutinise official statements before publishing them.",
-      "weakSentence": "Journalists must check official statements before publishing them.",
+      "example": "Journalists must scrutinise the evidence before publishing a story.",
+      "weakSentence": "Journalists must check the evidence before publishing a story.",
+      "partners": [
+        "scrutinise the evidence",
+        "closely scrutinised",
+        "scrutinise every detail"
+      ],
       "distractors": [
         "ignore",
         "forget"
@@ -1168,6 +1516,11 @@
       "meaning": "form an idea without having proof",
       "example": "Historians speculate that the empire collapsed because of disease.",
       "weakSentence": "Historians guess that the empire collapsed because of disease.",
+      "partners": [
+        "historians speculate that",
+        "speculate about the future",
+        "widely speculated"
+      ],
       "distractors": [
         "prove",
         "forget"
@@ -1185,6 +1538,11 @@
       "meaning": "decide after studying evidence",
       "example": "Researchers conclude that the drug is safe for children.",
       "weakSentence": "Researchers find that the drug is safe for children.",
+      "partners": [
+        "researchers conclude that",
+        "safely conclude that",
+        "reasonable to conclude"
+      ],
       "distractors": [
         "doubt",
         "overlook"
@@ -1203,6 +1561,11 @@
       "meaning": "be a sign that something is true",
       "example": "Recent figures from the ministry indicate that unemployment is falling.",
       "weakSentence": "Recent figures from the ministry show that unemployment is falling.",
+      "partners": [
+        "indicate that",
+        "clearly indicate",
+        "indicate a need for"
+      ],
       "distractors": [
         "conceal",
         "deny"
@@ -1221,6 +1584,11 @@
       "meaning": "show with evidence that a claim is wrong",
       "example": "Her lawyers can refute the accusations with clear evidence.",
       "weakSentence": "Her lawyers can deny the accusations by showing clear evidence.",
+      "partners": [
+        "refute the accusations",
+        "refute the claim",
+        "refute an argument"
+      ],
       "distractors": [
         "endorse",
         "accept"
@@ -1239,6 +1607,11 @@
       "meaning": "provide evidence that shows something is true",
       "example": "Only solid scientific evidence can substantiate the claim made here.",
       "weakSentence": "Only solid scientific evidence can prove the claim made here.",
+      "partners": [
+        "substantiate the claim",
+        "substantiate the allegations",
+        "substantiate an argument"
+      ],
       "distractors": [
         "fabricate",
         "question"
@@ -1257,6 +1630,11 @@
       "meaning": "suggest an idea to test later",
       "example": "Scientists hypothesise that the species evolved in cold climates.",
       "weakSentence": "Scientists suppose that the species evolved in cold climates.",
+      "partners": [
+        "scientists hypothesise that",
+        "it is hypothesised that",
+        "hypothesise about"
+      ],
       "distractors": [
         "forget",
         "deny"
@@ -1273,8 +1651,13 @@
       ],
       "c1": "reveal",
       "meaning": "make something hidden known",
-      "example": "The survey can reveal hidden problems in local schools.",
-      "weakSentence": "The survey can uncover hidden problems in local schools.",
+      "example": "The survey can reveal the extent of the problems in local schools.",
+      "weakSentence": "The survey can uncover the extent of the problems in local schools.",
+      "partners": [
+        "reveal the extent of",
+        "reveal the truth",
+        "reveal a pattern"
+      ],
       "distractors": [
         "ignore",
         "invent"
@@ -1293,6 +1676,11 @@
       "meaning": "say the opposite of what another source says",
       "example": "The new data can contradict earlier findings about the drug.",
       "weakSentence": "The new data can clash with earlier findings about the drug.",
+      "partners": [
+        "directly contradict",
+        "contradict earlier findings",
+        "contradict each other"
+      ],
       "distractors": [
         "overlook",
         "forgive"
@@ -1310,6 +1698,11 @@
       "meaning": "make a bad situation worse",
       "example": "Poor planning can exacerbate the problem of traffic.",
       "weakSentence": "Poor planning can worsen the problem of traffic.",
+      "partners": [
+        "exacerbate the problem",
+        "exacerbate tensions",
+        "further exacerbate"
+      ],
       "distractors": [
         "solve",
         "ignore"
@@ -1325,8 +1718,13 @@
       ],
       "c1": "compound",
       "meaning": "make a problem even worse",
-      "example": "Rising debt can compound the financial problems of small firms.",
-      "weakSentence": "Rising debt can add to the financial problems of small firms.",
+      "example": "Rising debt can compound the problem for many small firms.",
+      "weakSentence": "Rising debt can add to the problem for many small firms.",
+      "partners": [
+        "compound the problem",
+        "compound the difficulties",
+        "compounded by the fact that"
+      ],
       "distractors": [
         "simplify",
         "conceal"
@@ -1345,6 +1743,11 @@
       "meaning": "put something good at risk of being lost",
       "example": "Rising costs could jeopardise the future of small farms.",
       "weakSentence": "Rising costs could threaten the future of small farms.",
+      "partners": [
+        "jeopardise the future of",
+        "jeopardise the safety of",
+        "seriously jeopardise"
+      ],
       "distractors": [
         "enhance",
         "applaud"
@@ -1362,6 +1765,11 @@
       "meaning": "help something good grow slowly",
       "example": "Good teachers can foster curiosity in young children.",
       "weakSentence": "Good teachers can develop curiosity in young children.",
+      "partners": [
+        "foster a sense of",
+        "foster creativity",
+        "foster curiosity"
+      ],
       "distractors": [
         "suppress",
         "obstruct"
@@ -1380,6 +1788,11 @@
       "meaning": "keep something bad under control",
       "example": "New rules can curb the spread of misleading advertising.",
       "weakSentence": "New rules can limit the spread of misleading advertising.",
+      "partners": [
+        "curb the spread of",
+        "curb inflation",
+        "curb emissions"
+      ],
       "distractors": [
         "expand",
         "applaud"
@@ -1398,6 +1811,11 @@
       "meaning": "officially change a decision to the opposite",
       "example": "The court may overturn the decision on appeal.",
       "weakSentence": "The court may reverse the decision on appeal.",
+      "partners": [
+        "overturn the decision",
+        "overturn a ruling",
+        "overturn a conviction"
+      ],
       "distractors": [
         "celebrate",
         "sponsor"
@@ -1416,6 +1834,11 @@
       "meaning": "make something stronger or more secure",
       "example": "Extra training can bolster the confidence of new staff.",
       "weakSentence": "Extra training can boost the confidence of new staff.",
+      "partners": [
+        "bolster the confidence of",
+        "bolster the economy",
+        "bolster morale"
+      ],
       "distractors": [
         "drain",
         "misjudge"
@@ -1431,8 +1854,13 @@
       ],
       "c1": "revise",
       "meaning": "change an opinion or plan after new facts",
-      "example": "The scientists may revise their theory after the new experiments.",
-      "weakSentence": "The scientists may change their theory after the new experiments.",
+      "example": "The scientists may revise the theory after the new experiments.",
+      "weakSentence": "The scientists may change the theory after the new experiments.",
+      "partners": [
+        "revise a forecast",
+        "revise an estimate",
+        "revise the theory"
+      ],
       "distractors": [
         "forget",
         "celebrate"
@@ -1451,6 +1879,11 @@
       "meaning": "make a false belief or fear disappear",
       "example": "Clear evidence can dispel the myth that vaccines are unsafe.",
       "weakSentence": "Clear evidence can remove the myth that vaccines are unsafe.",
+      "partners": [
+        "dispel the myth",
+        "dispel doubts",
+        "dispel fears"
+      ],
       "distractors": [
         "measure",
         "celebrate"
@@ -1469,6 +1902,11 @@
       "meaning": "make something work less well",
       "example": "Lack of sleep can impair memory and judgement.",
       "weakSentence": "Lack of sleep can harm memory and judgement.",
+      "partners": [
+        "impair memory",
+        "impair judgement",
+        "impair the ability to"
+      ],
       "distractors": [
         "sharpen",
         "hoard"
@@ -1485,8 +1923,13 @@
       ],
       "c1": "validate",
       "meaning": "prove that something is correct or true",
-      "example": "Only a larger study can validate these early results.",
-      "weakSentence": "Only a larger study can confirm these early results.",
+      "example": "Only a larger study can validate the results of the pilot.",
+      "weakSentence": "Only a larger study can confirm the results of the pilot.",
+      "partners": [
+        "validate the results",
+        "validate a hypothesis",
+        "validate a claim"
+      ],
       "distractors": [
         "ignore",
         "fabricate"
@@ -1504,6 +1947,11 @@
       "meaning": "stop someone from doing something by making them afraid",
       "example": "Harsh penalties may deter people from breaking the law.",
       "weakSentence": "Harsh penalties may discourage people from breaking the law.",
+      "partners": [
+        "deter people from",
+        "deter crime",
+        "deter investors"
+      ],
       "distractors": [
         "attract",
         "reward"
@@ -1520,6 +1968,10 @@
       "meaning": "reduce the bad effect of something",
       "example": "The tax cut may neutralise the effect of higher prices.",
       "weakSentence": "The tax cut may offset the effect of higher prices.",
+      "partners": [
+        "neutralise the effect of",
+        "neutralise the threat"
+      ],
       "distractors": [
         "amplify",
         "sharpen"
@@ -1538,6 +1990,11 @@
       "meaning": "be the reason for a part of something",
       "example": "Rising costs account for most of the increase in prices.",
       "weakSentence": "Rising costs explain most of the increase in prices.",
+      "partners": [
+        "account for most of",
+        "account for the fact that",
+        "account for a large proportion"
+      ],
       "distractors": [
         "ignore",
         "outnumber"
@@ -1554,8 +2011,13 @@
       ],
       "c1": "allude to",
       "meaning": "mention something indirectly",
-      "example": "The speech may allude to the failures of the past.",
-      "weakSentence": "The speech may hint at the failures of the past.",
+      "example": "The speech may allude to the fact that earlier plans failed.",
+      "weakSentence": "The speech may hint at the fact that earlier plans failed.",
+      "partners": [
+        "allude to the fact that",
+        "allude to the possibility of",
+        "indirectly allude to"
+      ],
       "distractors": [
         "boast",
         "forgive"
@@ -1573,6 +2035,11 @@
       "meaning": "agree to do a large piece of work",
       "example": "The team will undertake a review of the system.",
       "weakSentence": "The team will start a review of the system.",
+      "partners": [
+        "undertake a review",
+        "undertake research",
+        "undertake a task"
+      ],
       "distractors": [
         "overhear",
         "exchange"
@@ -1591,6 +2058,11 @@
       "meaning": "say publicly that you support something",
       "example": "Many experts endorse the plan for a new metro line.",
       "weakSentence": "Many experts back the plan for a new metro line.",
+      "partners": [
+        "fully endorse",
+        "endorse the plan",
+        "endorse a candidate"
+      ],
       "distractors": [
         "condemn",
         "forfeit"
@@ -1609,6 +2081,11 @@
       "meaning": "accept something as true without checking",
       "example": "Critics presume that the reform will fail without new funding.",
       "weakSentence": "Critics assume that the reform will fail without new funding.",
+      "partners": [
+        "presumed innocent",
+        "reasonable to presume",
+        "presume that"
+      ],
       "distractors": [
         "verify",
         "disregard"
@@ -1625,8 +2102,13 @@
       ],
       "c1": "enhance",
       "meaning": "make something better or stronger",
-      "example": "Regular practice can enhance your fluency in spoken English.",
-      "weakSentence": "Regular practice can improve your fluency in spoken English.",
+      "example": "Regular practice can greatly enhance fluency in spoken English.",
+      "weakSentence": "Regular practice can greatly improve fluency in spoken English.",
+      "partners": [
+        "greatly enhance",
+        "enhance the quality of",
+        "enhance the experience"
+      ],
       "distractors": [
         "dissect",
         "exhale"
@@ -1645,6 +2127,11 @@
       "meaning": "set a limit on what is allowed",
       "example": "The city will restrict parking in the centre during the festival.",
       "weakSentence": "The city will limit parking in the centre during the festival.",
+      "partners": [
+        "restrict access",
+        "restrict the use of",
+        "restrict parking"
+      ],
       "distractors": [
         "relocate",
         "reclaim"
@@ -1661,8 +2148,13 @@
       ],
       "c1": "implement",
       "meaning": "start using a plan or system",
-      "example": "The school will implement a new reading programme next term.",
-      "weakSentence": "The school will introduce a new reading programme next term.",
+      "example": "The school will implement a new policy on homework next term.",
+      "weakSentence": "The school will introduce a new policy on homework next term.",
+      "partners": [
+        "implement a new policy",
+        "implement changes",
+        "implement a strategy"
+      ],
       "distractors": [
         "suspend",
         "bury"
@@ -1679,8 +2171,13 @@
       ],
       "c1": "accommodate",
       "meaning": "have enough room for people or things",
-      "example": "The new library can accommodate five hundred students at once.",
-      "weakSentence": "The new library can fit five hundred students at once.",
+      "example": "The new library can accommodate up to five hundred students at once.",
+      "weakSentence": "The new library can fit up to five hundred students at once.",
+      "partners": [
+        "accommodate up to",
+        "accommodate the needs of",
+        "accommodate a request"
+      ],
       "distractors": [
         "generate",
         "illustrate"
@@ -1699,6 +2196,11 @@
       "meaning": "give a share of money or time to someone",
       "example": "The council will allocate extra funds to rural schools next year.",
       "weakSentence": "The council will assign extra funds to rural schools next year.",
+      "partners": [
+        "allocate resources",
+        "allocate extra funds",
+        "allocate time"
+      ],
       "distractors": [
         "deposit",
         "conceal"
@@ -1717,6 +2219,11 @@
       "meaning": "gain a skill or knowledge over time",
       "example": "Young children acquire language faster than most adults do.",
       "weakSentence": "Young children learn language faster than most adults do.",
+      "partners": [
+        "acquire knowledge",
+        "acquire new skills",
+        "acquire language"
+      ],
       "distractors": [
         "discard",
         "ration"
@@ -1733,8 +2240,13 @@
       ],
       "c1": "sustain",
       "meaning": "keep something going for a long time",
-      "example": "The team cannot sustain this pace for much longer.",
-      "weakSentence": "The team cannot keep up this pace for much longer.",
+      "example": "The team cannot sustain momentum for much longer.",
+      "weakSentence": "The team cannot keep up momentum for much longer.",
+      "partners": [
+        "sustain growth",
+        "sustain momentum",
+        "sustain interest"
+      ],
       "distractors": [
         "surrender",
         "stall"
@@ -1753,6 +2265,11 @@
       "meaning": "control something by setting rules",
       "example": "The government must regulate the prices of basic foods.",
       "weakSentence": "The government must control the prices of basic foods.",
+      "partners": [
+        "regulate the market",
+        "regulate the prices",
+        "strictly regulated"
+      ],
       "distractors": [
         "abolish",
         "publicise"
@@ -1769,8 +2286,13 @@
       ],
       "c1": "adapt",
       "meaning": "change to suit a new situation",
-      "example": "Teachers must adapt their methods to suit each new group of students.",
-      "weakSentence": "Teachers must adjust their methods to suit each new group of students.",
+      "example": "Teachers must adapt quickly to each new group of students.",
+      "weakSentence": "Teachers must adjust quickly to each new group of students.",
+      "partners": [
+        "adapt to change",
+        "adapt quickly",
+        "adapt to the environment"
+      ],
       "distractors": [
         "dominate",
         "ignore"
@@ -1788,6 +2310,11 @@
       "meaning": "collect facts and put them together in one place",
       "example": "The team will compile data on student attendance across all schools.",
       "weakSentence": "The team will gather data on student attendance across all schools.",
+      "partners": [
+        "compile data",
+        "compile a list",
+        "compile a report"
+      ],
       "distractors": [
         "discharge",
         "dismantle"
@@ -1804,8 +2331,13 @@
       ],
       "c1": "enforce",
       "meaning": "make sure people obey a rule",
-      "example": "The police will enforce the new speed limits from next month.",
-      "weakSentence": "The police will apply the new speed limits from next month.",
+      "example": "The police will strictly enforce the new speed limits from next month.",
+      "weakSentence": "The police will strictly apply the new speed limits from next month.",
+      "partners": [
+        "strictly enforce",
+        "enforce the law",
+        "enforce a ban"
+      ],
       "distractors": [
         "revoke",
         "propose"
@@ -1824,6 +2356,11 @@
       "meaning": "give things out to many people",
       "example": "The charity will distribute food parcels to families in need.",
       "weakSentence": "The charity will hand out food parcels to families in need.",
+      "partners": [
+        "distribute food",
+        "distribute leaflets",
+        "evenly distributed"
+      ],
       "distractors": [
         "retrieve",
         "concentrate"
@@ -1841,6 +2378,11 @@
       "meaning": "make something happen faster",
       "example": "Digital tools can accelerate the spread of new ideas.",
       "weakSentence": "Digital tools can speed up the spread of new ideas.",
+      "partners": [
+        "accelerate the process",
+        "accelerate growth",
+        "accelerate the spread of"
+      ],
       "distractors": [
         "isolate",
         "fragment"
@@ -1856,8 +2398,13 @@
       ],
       "c1": "restore",
       "meaning": "bring something back to its earlier good state",
-      "example": "The council plans to restore the original reading room of the library.",
-      "weakSentence": "The council plans to bring back the original reading room of the library.",
+      "example": "The new policy aims to restore public confidence in the banks.",
+      "weakSentence": "The new policy aims to bring back public confidence in the banks.",
+      "partners": [
+        "restore public confidence",
+        "restore order",
+        "restore balance"
+      ],
       "distractors": [
         "demolish",
         "obscure"
@@ -1876,6 +2423,11 @@
       "meaning": "make something smaller or weaker",
       "example": "Technology will diminish the need for manual labour in factories.",
       "weakSentence": "Technology will lessen the need for manual labour in factories.",
+      "partners": [
+        "diminish the need for",
+        "diminish the importance of",
+        "diminishing returns"
+      ],
       "distractors": [
         "undergo",
         "nurture"
@@ -1891,8 +2443,13 @@
       ],
       "c1": "prioritise",
       "meaning": "decide what matters most and deal with it first",
-      "example": "The school should prioritise reading skills in the first year.",
-      "weakSentence": "The school should focus on reading skills in the first year.",
+      "example": "The school should prioritise the needs of new students in the first year.",
+      "weakSentence": "The school should focus on the needs of new students in the first year.",
+      "partners": [
+        "prioritise tasks",
+        "prioritise the needs of",
+        "prioritise safety"
+      ],
       "distractors": [
         "neglect",
         "outsource"
@@ -1911,6 +2468,11 @@
       "meaning": "help a quality or relationship grow over time",
       "example": "Good managers cultivate trust within their teams over time.",
       "weakSentence": "Good managers develop trust within their teams over time.",
+      "partners": [
+        "cultivate relationships",
+        "cultivate trust",
+        "cultivate a habit of"
+      ],
       "distractors": [
         "suppress",
         "dismiss"
@@ -1929,6 +2491,11 @@
       "meaning": "come across something, often a problem",
       "example": "Students often encounter difficulties when they begin university.",
       "weakSentence": "Students often meet difficulties when they begin university.",
+      "partners": [
+        "encounter difficulties",
+        "encounter problems",
+        "encounter resistance"
+      ],
       "distractors": [
         "overlook",
         "abolish"
@@ -1947,6 +2514,11 @@
       "meaning": "watch something over time to check it",
       "example": "Teachers monitor students' progress through regular written tests.",
       "weakSentence": "Teachers watch students' progress through regular written tests.",
+      "partners": [
+        "closely monitor",
+        "monitor the situation",
+        "monitor students' progress"
+      ],
       "distractors": [
         "confine",
         "derive"
@@ -1965,6 +2537,11 @@
       "meaning": "make a process simpler and faster",
       "example": "The new software will streamline the approval process for invoices.",
       "weakSentence": "The new software will simplify the approval process for invoices.",
+      "partners": [
+        "streamline the approval process",
+        "streamline operations",
+        "streamline procedures"
+      ],
       "distractors": [
         "complicate",
         "overstate"
@@ -1982,6 +2559,11 @@
       "meaning": "give part of your work to someone else",
       "example": "Good leaders delegate tasks to people they trust.",
       "weakSentence": "Good leaders hand over tasks to people they trust.",
+      "partners": [
+        "delegate tasks",
+        "delegate responsibility",
+        "delegate authority"
+      ],
       "distractors": [
         "hoard",
         "bequeath"
@@ -1998,8 +2580,13 @@
       ],
       "c1": "mobilise",
       "meaning": "gather people together to act for a cause",
-      "example": "The union aims to mobilise thousands of workers for the strike.",
-      "weakSentence": "The union aims to rally thousands of workers for the strike.",
+      "example": "The union aims to mobilise support for the strike among workers.",
+      "weakSentence": "The union aims to rally support for the strike among workers.",
+      "partners": [
+        "mobilise support",
+        "mobilise resources",
+        "mobilise public opinion"
+      ],
       "distractors": [
         "disband",
         "reassure"
@@ -2015,8 +2602,13 @@
       ],
       "c1": "recruit",
       "meaning": "find and employ new people",
-      "example": "The firm plans to recruit twenty graduates this autumn.",
-      "weakSentence": "The firm plans to hire twenty graduates this autumn.",
+      "example": "The firm plans to recruit new staff this autumn.",
+      "weakSentence": "The firm plans to hire new staff this autumn.",
+      "partners": [
+        "recruit new staff",
+        "recruit volunteers",
+        "recruit graduates"
+      ],
       "distractors": [
         "dismiss",
         "reprimand"
@@ -2032,8 +2624,13 @@
       ],
       "c1": "verify",
       "meaning": "check that something is true or correct",
-      "example": "Please verify your identity before you submit the form.",
-      "weakSentence": "Please check your identity before you submit the form.",
+      "example": "Banks must verify the identity of every new customer.",
+      "weakSentence": "Banks must check the identity of every new customer.",
+      "partners": [
+        "verify the identity of",
+        "verify the accuracy of",
+        "independently verify"
+      ],
       "distractors": [
         "transcribe",
         "postulate"
@@ -2052,6 +2649,11 @@
       "meaning": "give something a sudden push upward",
       "example": "Free training could boost the productivity of small firms.",
       "weakSentence": "Free training could increase the productivity of small firms.",
+      "partners": [
+        "boost the productivity of",
+        "boost the economy",
+        "boost sales"
+      ],
       "distractors": [
         "reduce",
         "measure"
@@ -2070,6 +2672,11 @@
       "meaning": "cause activity or growth to start",
       "example": "Lower interest rates could stimulate spending and investment.",
       "weakSentence": "Lower interest rates could encourage spending and investment.",
+      "partners": [
+        "stimulate economic growth",
+        "stimulate demand",
+        "stimulate spending"
+      ],
       "distractors": [
         "suppress",
         "deplete"
@@ -2087,6 +2694,11 @@
       "meaning": "reduce or limit something",
       "example": "The government must curtail the use of plastic bags.",
       "weakSentence": "The government must cut back on the use of plastic bags.",
+      "partners": [
+        "curtail the use of",
+        "curtail spending",
+        "severely curtailed"
+      ],
       "distractors": [
         "expand",
         "inflate"
@@ -2105,6 +2717,11 @@
       "meaning": "show something in a book, film or picture",
       "example": "The novel can depict daily life in a fishing village.",
       "weakSentence": "The novel can show daily life in a fishing village.",
+      "partners": [
+        "vividly depict",
+        "accurately depict",
+        "depict daily life"
+      ],
       "distractors": [
         "conceal",
         "fabricate"
@@ -2123,6 +2740,11 @@
       "meaning": "change something completely to make it work better",
       "example": "The government plans to overhaul the tax system next year.",
       "weakSentence": "The government plans to rebuild the tax system next year.",
+      "partners": [
+        "completely overhaul",
+        "overhaul the tax system",
+        "a major overhaul of"
+      ],
       "distractors": [
         "inspect",
         "publish"
@@ -2141,6 +2763,11 @@
       "meaning": "end an argument and be friendly again",
       "example": "The two sides hope to reconcile their differences before the election.",
       "weakSentence": "The two sides hope to settle their differences before the election.",
+      "partners": [
+        "reconcile their differences",
+        "reconcile conflicting views",
+        "reconcile work and family"
+      ],
       "distractors": [
         "exaggerate",
         "squander"
@@ -2157,8 +2784,13 @@
       ],
       "c1": "withhold",
       "meaning": "refuse to give something for now",
-      "example": "The company may withhold part of the payment until the work is checked.",
-      "weakSentence": "The company may hold back part of the payment until the work is checked.",
+      "example": "The company may withhold payment until the work is checked.",
+      "weakSentence": "The company may hold back payment until the work is checked.",
+      "partners": [
+        "withhold information",
+        "withhold payment",
+        "withhold consent"
+      ],
       "distractors": [
         "award",
         "bestow"
@@ -2177,6 +2809,11 @@
       "meaning": "change a system or law to make it better",
       "example": "Parliament will reform the rules on working hours.",
       "weakSentence": "Parliament will change the rules on working hours.",
+      "partners": [
+        "reform the system",
+        "reform the rules",
+        "radically reform"
+      ],
       "distractors": [
         "ignore",
         "ratify"
@@ -2195,6 +2832,11 @@
       "meaning": "keep something and not lose it",
       "example": "Companies must retain skilled staff to stay competitive.",
       "weakSentence": "Companies must keep skilled staff to stay competitive.",
+      "partners": [
+        "retain skilled staff",
+        "retain customers",
+        "retain control"
+      ],
       "distractors": [
         "dismiss",
         "relocate"
@@ -2213,6 +2855,11 @@
       "meaning": "try to persuade politicians to change a law",
       "example": "Business groups will lobby ministers for lower taxes.",
       "weakSentence": "Business groups will push ministers for lower taxes.",
+      "partners": [
+        "lobby the government",
+        "lobby ministers",
+        "lobby for change"
+      ],
       "distractors": [
         "defer",
         "appease"
@@ -2231,6 +2878,10 @@
       "meaning": "add to something to make it more complete",
       "example": "Students supplement their income by tutoring younger children.",
       "weakSentence": "Students top up their income by tutoring younger children.",
+      "partners": [
+        "supplement their income",
+        "supplement the diet"
+      ],
       "distractors": [
         "deplete",
         "forfeit"
@@ -2245,6 +2896,11 @@
       "meaning": "large enough to be noticed or to matter",
       "example": "The new tax brought a significant change to family budgets.",
       "weakSentence": "The new tax brought a large change to family budgets.",
+      "partners": [
+        "a significant impact",
+        "a significant change",
+        "statistically significant"
+      ],
       "distractors": [
         "ceremonial",
         "hereditary"
@@ -2260,6 +2916,11 @@
       "meaning": "more than enough",
       "example": "The hotel had ample parking for all the guests.",
       "weakSentence": "The hotel had enough parking for all the guests.",
+      "partners": [
+        "ample time",
+        "ample opportunity",
+        "ample parking"
+      ],
       "distractors": [
         "faint",
         "fragile"
@@ -2274,8 +2935,13 @@
       ],
       "c1": "negligible",
       "meaning": "so small that it can be ignored",
-      "example": "The effect of the change on profits was negligible.",
-      "weakSentence": "The effect of the change on profits was tiny.",
+      "example": "The change had a negligible effect on profits.",
+      "weakSentence": "The change had a tiny effect on profits.",
+      "partners": [
+        "a negligible effect",
+        "virtually negligible",
+        "negligible risk"
+      ],
       "distractors": [
         "unanimous",
         "exuberant"
@@ -2291,6 +2957,11 @@
       "meaning": "not important or valuable",
       "example": "Please do not worry about such trivial details during the interview.",
       "weakSentence": "Please do not worry about such unimportant details during the interview.",
+      "partners": [
+        "trivial details",
+        "a trivial matter",
+        "far from trivial"
+      ],
       "distractors": [
         "ferocious",
         "spacious"
@@ -2306,6 +2977,11 @@
       "meaning": "found in many places or among many people",
       "example": "The flu caused widespread concern across the whole country.",
       "weakSentence": "The flu caused general concern across the whole country.",
+      "partners": [
+        "widespread use",
+        "widespread support",
+        "widespread concern"
+      ],
       "distractors": [
         "hostile",
         "stubborn"
@@ -2321,6 +2997,11 @@
       "meaning": "very necessary, essential for success or life",
       "example": "Clean water is vital for the health of every community.",
       "weakSentence": "Clean water is necessary for the health of every community.",
+      "partners": [
+        "play a vital role",
+        "vital for",
+        "a vital part of"
+      ],
       "distractors": [
         "optional",
         "ornamental"
@@ -2336,6 +3017,11 @@
       "meaning": "a turning point that changes what happens next",
       "example": "The 1989 agreement was a pivotal moment in the country's history.",
       "weakSentence": "The 1989 agreement was a key moment in the country's history.",
+      "partners": [
+        "play a pivotal role",
+        "a pivotal moment",
+        "a pivotal figure"
+      ],
       "distractors": [
         "trivial",
         "hostile"
@@ -2351,6 +3037,11 @@
       "meaning": "not good enough for what is needed",
       "example": "The school has inadequate funding for new science equipment.",
       "weakSentence": "The school has poor funding for new science equipment.",
+      "partners": [
+        "inadequate funding",
+        "woefully inadequate",
+        "inadequate training"
+      ],
       "distractors": [
         "adjacent",
         "ceremonial"
@@ -2364,8 +3055,13 @@
       ],
       "c1": "feasible",
       "meaning": "possible to do in practice",
-      "example": "Building a new bridge is feasible if the government agrees to fund it.",
-      "weakSentence": "Building a new bridge is possible if the government agrees to fund it.",
+      "example": "Building a new bridge is financially feasible if the government agrees to fund it.",
+      "weakSentence": "Building a new bridge is financially possible if the government agrees to fund it.",
+      "partners": [
+        "financially feasible",
+        "technically feasible",
+        "a feasible option"
+      ],
       "distractors": [
         "tranquil",
         "fragrant"
@@ -2381,6 +3077,11 @@
       "meaning": "able to work and succeed in practice",
       "example": "Solar power is now a viable option for many farms.",
       "weakSentence": "Solar power is now a realistic option for many farms.",
+      "partners": [
+        "a viable option",
+        "economically viable",
+        "a viable alternative"
+      ],
       "distractors": [
         "fictional",
         "mournful"
@@ -2396,6 +3097,11 @@
       "meaning": "causing strong disagreement among people",
       "example": "The plan to close the old factory remains highly controversial among local residents.",
       "weakSentence": "The plan to close the old factory remains highly debated among local residents.",
+      "partners": [
+        "highly controversial",
+        "a controversial issue",
+        "a controversial decision"
+      ],
       "distractors": [
         "indispensable",
         "immaculate"
@@ -2409,8 +3115,13 @@
       ],
       "c1": "inevitable",
       "meaning": "certain to happen and impossible to stop",
-      "example": "Some delays are inevitable when a large building project begins.",
-      "weakSentence": "Some delays are certain when a large building project begins.",
+      "example": "Some delays are almost inevitable when a large building project begins.",
+      "weakSentence": "Some delays are almost certain when a large building project begins.",
+      "partners": [
+        "almost inevitable",
+        "an inevitable consequence",
+        "it is inevitable that"
+      ],
       "distractors": [
         "reluctant",
         "hazy"
@@ -2426,6 +3137,11 @@
       "meaning": "clear and real, so you can measure it",
       "example": "The training programme produced tangible results within a single year.",
       "weakSentence": "The training programme produced real results within a single year.",
+      "partners": [
+        "tangible results",
+        "tangible benefits",
+        "tangible evidence"
+      ],
       "distractors": [
         "vague",
         "hereditary"
@@ -2441,6 +3157,11 @@
       "meaning": "very great, deep and lasting",
       "example": "Learning a second language had a profound effect on her career.",
       "weakSentence": "Learning a second language had a deep effect on her career.",
+      "partners": [
+        "a profound effect",
+        "profound changes",
+        "profound implications"
+      ],
       "distractors": [
         "superficial",
         "tranquil"
@@ -2456,6 +3177,11 @@
       "meaning": "sudden and extreme, with strong effects",
       "example": "The company made drastic cuts to its staff after the crisis.",
       "weakSentence": "The company made extreme cuts to its staff after the crisis.",
+      "partners": [
+        "drastic measures",
+        "drastic cuts",
+        "drastic changes"
+      ],
       "distractors": [
         "ornate",
         "lenient"
@@ -2471,6 +3197,11 @@
       "meaning": "very bad or very strong",
       "example": "The region suffered severe flooding after weeks of heavy rain.",
       "weakSentence": "The region suffered serious flooding after weeks of heavy rain.",
+      "partners": [
+        "severe weather",
+        "severe flooding",
+        "severe consequences"
+      ],
       "distractors": [
         "trivial",
         "lucid"
@@ -2484,8 +3215,13 @@
       ],
       "c1": "mild",
       "meaning": "not strong, severe or harsh",
-      "example": "The doctor said the infection was mild and would heal in days.",
-      "weakSentence": "The doctor said the infection was slight and would heal in days.",
+      "example": "The patient had only mild symptoms and recovered in a few days.",
+      "weakSentence": "The patient had only slight symptoms and recovered in a few days.",
+      "partners": [
+        "mild symptoms",
+        "a mild climate",
+        "a mild form of"
+      ],
       "distractors": [
         "bitter",
         "sovereign"
@@ -2501,6 +3237,11 @@
       "meaning": "bad for something, causing harm",
       "example": "Heavy rain can have adverse effects on the harvest.",
       "weakSentence": "Heavy rain can have harmful effects on the harvest.",
+      "partners": [
+        "adverse effects",
+        "adverse weather",
+        "an adverse reaction"
+      ],
       "distractors": [
         "beneficial",
         "sophisticated"
@@ -2515,6 +3256,11 @@
       "meaning": "very wide, affecting almost everything",
       "example": "The new law brought sweeping changes to the education system.",
       "weakSentence": "The new law brought broad changes to the education system.",
+      "partners": [
+        "sweeping changes",
+        "sweeping reforms",
+        "a sweeping generalisation"
+      ],
       "distractors": [
         "superficial",
         "dormant"
@@ -2530,6 +3276,11 @@
       "meaning": "making you feel nervous about how hard something is",
       "example": "The sheer size of the exam paper seemed daunting to the students.",
       "weakSentence": "The sheer size of the exam paper seemed frightening to the students.",
+      "partners": [
+        "a daunting task",
+        "a daunting prospect",
+        "seemed daunting"
+      ],
       "distractors": [
         "adjacent",
         "ornate"
@@ -2544,6 +3295,11 @@
       "meaning": "so strong or skilled that it is hard to beat",
       "example": "The team faced a formidable opponent in the final match.",
       "weakSentence": "The team faced a strong opponent in the final match.",
+      "partners": [
+        "a formidable opponent",
+        "a formidable challenge",
+        "a formidable reputation"
+      ],
       "distractors": [
         "hesitant",
         "frivolous"
@@ -2559,6 +3315,11 @@
       "meaning": "needing great effort, very tiring",
       "example": "Climbing the mountain was an arduous journey for the whole group.",
       "weakSentence": "Climbing the mountain was a tiring journey for the whole group.",
+      "partners": [
+        "an arduous journey",
+        "an arduous task",
+        "long and arduous"
+      ],
       "distractors": [
         "effortless",
         "ornate"
@@ -2573,6 +3334,11 @@
       "meaning": "so long and dull that it annoys you",
       "example": "Checking every line of the long report was tedious work.",
       "weakSentence": "Checking every line of the long report was boring work.",
+      "partners": [
+        "tedious work",
+        "a tedious task",
+        "tedious and time-consuming"
+      ],
       "distractors": [
         "lucrative",
         "inherent"
@@ -2587,6 +3353,11 @@
       "meaning": "very complicated and hard to follow",
       "example": "The contract had a convoluted structure that confused most readers.",
       "weakSentence": "The contract had a complicated structure that confused most readers.",
+      "partners": [
+        "a convoluted process",
+        "a convoluted plot",
+        "a convoluted structure"
+      ],
       "distractors": [
         "transient",
         "durable"
@@ -2602,6 +3373,11 @@
       "meaning": "very careful about every small detail",
       "example": "She kept meticulous records of every payment the club received.",
       "weakSentence": "She kept careful records of every payment the club received.",
+      "partners": [
+        "meticulous planning",
+        "meticulous attention to detail",
+        "meticulous records"
+      ],
       "distractors": [
         "casual",
         "ambiguous"
@@ -2617,6 +3393,11 @@
       "meaning": "so good that nothing could be better",
       "example": "The hotel staff gave impeccable service to every guest.",
       "weakSentence": "The hotel staff gave perfect service to every guest.",
+      "partners": [
+        "impeccable service",
+        "impeccable taste",
+        "impeccable timing"
+      ],
       "distractors": [
         "sporadic",
         "reluctant"
@@ -2632,6 +3413,11 @@
       "meaning": "better in quality than others",
       "example": "The second model offered superior performance at a lower price.",
       "weakSentence": "The second model offered better performance at a lower price.",
+      "partners": [
+        "superior quality",
+        "superior performance",
+        "far superior to"
+      ],
       "distractors": [
         "flimsy",
         "adjacent"
@@ -2647,6 +3433,11 @@
       "meaning": "not good, only average in quality",
       "example": "The film received mediocre reviews, although the actors were talented.",
       "weakSentence": "The film received average reviews, although the actors were talented.",
+      "partners": [
+        "mediocre reviews",
+        "mediocre results",
+        "mediocre at best"
+      ],
       "distractors": [
         "exuberant",
         "lucid"
@@ -2662,6 +3453,11 @@
       "meaning": "probably not true or honest",
       "example": "The company's dubious claims about its products attracted many complaints.",
       "weakSentence": "The company's doubtful claims about its products attracted many complaints.",
+      "partners": [
+        "dubious claims",
+        "ethically dubious",
+        "of dubious quality"
+      ],
       "distractors": [
         "punctual",
         "hereditary"
@@ -2676,6 +3472,11 @@
       "meaning": "likely to be true, easy to believe",
       "example": "Her explanation for the delay sounded plausible to the manager.",
       "weakSentence": "Her explanation for the delay sounded believable to the manager.",
+      "partners": [
+        "a plausible explanation",
+        "perfectly plausible",
+        "sounded plausible"
+      ],
       "distractors": [
         "irrelevant",
         "sceptical"
@@ -2690,6 +3491,11 @@
       "meaning": "lasting a long time without breaking",
       "example": "The workers chose durable materials for the new office floor.",
       "weakSentence": "The workers chose strong materials for the new office floor.",
+      "partners": [
+        "durable materials",
+        "durable goods",
+        "extremely durable"
+      ],
       "distractors": [
         "fragile",
         "hostile"
@@ -2703,8 +3509,13 @@
       ],
       "c1": "transient",
       "meaning": "lasting only for a short time",
-      "example": "The rise in prices was transient, and they soon fell again.",
-      "weakSentence": "The rise in prices was temporary, and they soon fell again.",
+      "example": "The rise in prices was a transient phenomenon, and they soon fell again.",
+      "weakSentence": "The rise in prices was a temporary phenomenon, and they soon fell again.",
+      "partners": [
+        "a transient phenomenon",
+        "the transient nature of",
+        "a transient population"
+      ],
       "distractors": [
         "permanent",
         "tangible"
@@ -2720,6 +3531,11 @@
       "meaning": "existing in large amounts",
       "example": "The region has abundant rainfall during the spring months.",
       "weakSentence": "The region has plentiful rainfall during the spring months.",
+      "partners": [
+        "abundant rainfall",
+        "abundant evidence",
+        "in abundant supply"
+      ],
       "distractors": [
         "meagre",
         "vague"
@@ -2733,8 +3549,13 @@
       ],
       "c1": "scarce",
       "meaning": "not available in enough amounts",
-      "example": "Clean drinking water is scarce in some parts of the world.",
-      "weakSentence": "Clean drinking water is rare in some parts of the world.",
+      "example": "Clean drinking water is a scarce resource in some parts of the world.",
+      "weakSentence": "Clean drinking water is a rare resource in some parts of the world.",
+      "partners": [
+        "a scarce resource",
+        "increasingly scarce",
+        "become scarce"
+      ],
       "distractors": [
         "abundant",
         "trivial"
@@ -2748,8 +3569,13 @@
       ],
       "c1": "dismal",
       "meaning": "very bad, grey and depressing",
-      "example": "The weather was dismal, so the outdoor event was cancelled.",
-      "weakSentence": "The weather was gloomy, so the outdoor event was cancelled.",
+      "example": "Dismal weather forced the organisers to cancel the outdoor event.",
+      "weakSentence": "Gloomy weather forced the organisers to cancel the outdoor event.",
+      "partners": [
+        "a dismal failure",
+        "dismal weather",
+        "a dismal performance"
+      ],
       "distractors": [
         "cheerful",
         "sophisticated"
@@ -2765,6 +3591,11 @@
       "meaning": "much too high, far more than is fair",
       "example": "The hotel charged exorbitant prices for drinks in the lobby.",
       "weakSentence": "The hotel charged very expensive prices for drinks in the lobby.",
+      "partners": [
+        "exorbitant prices",
+        "exorbitant fees",
+        "exorbitant rents"
+      ],
       "distractors": [
         "reasonable",
         "unanimous"
@@ -2779,6 +3610,11 @@
       "meaning": "not central, on the edge of something",
       "example": "That issue is peripheral to the main question of the study.",
       "weakSentence": "That issue is secondary to the main question of the study.",
+      "partners": [
+        "peripheral to",
+        "a peripheral issue",
+        "a peripheral role"
+      ],
       "distractors": [
         "central",
         "hereditary"
@@ -2794,6 +3630,11 @@
       "meaning": "no longer used because something newer exists",
       "example": "The old computers became obsolete after the new system arrived.",
       "weakSentence": "The old computers became outdated after the new system arrived.",
+      "partners": [
+        "became obsolete",
+        "render obsolete",
+        "obsolete technology"
+      ],
       "distractors": [
         "essential",
         "lucid"
@@ -2808,6 +3649,11 @@
       "meaning": "directly connected to the subject being discussed",
       "example": "The judge asked only pertinent questions about the case.",
       "weakSentence": "The judge asked only relevant questions about the case.",
+      "partners": [
+        "pertinent questions",
+        "pertinent information",
+        "particularly pertinent"
+      ],
       "distractors": [
         "irrelevant",
         "ornate"
@@ -2822,6 +3668,11 @@
       "meaning": "short and clear, with no extra words",
       "example": "Her report was concise and clear, so the board read it quickly.",
       "weakSentence": "Her report was short and clear, so the board read it quickly.",
+      "partners": [
+        "concise and clear",
+        "a concise summary",
+        "a concise explanation"
+      ],
       "distractors": [
         "verbose",
         "intrusive"
@@ -2837,6 +3688,11 @@
       "meaning": "clear and easy to understand",
       "example": "The lawyer gave a lucid explanation of the complicated contract.",
       "weakSentence": "The lawyer gave a clear explanation of the complicated contract.",
+      "partners": [
+        "a lucid explanation",
+        "lucid prose",
+        "a lucid account"
+      ],
       "distractors": [
         "vague",
         "hostile"
@@ -2852,6 +3708,11 @@
       "meaning": "not producing the result that is wanted",
       "example": "The old treatment was ineffective against the new strain of the virus.",
       "weakSentence": "The old treatment was useless against the new strain of the virus.",
+      "partners": [
+        "ineffective against",
+        "largely ineffective",
+        "completely ineffective"
+      ],
       "distractors": [
         "adequate",
         "lenient"
@@ -2866,6 +3727,11 @@
       "meaning": "very advanced, complex and clever",
       "example": "The software uses sophisticated methods to detect fraud in payments.",
       "weakSentence": "The software uses advanced methods to detect fraud in payments.",
+      "partners": [
+        "increasingly sophisticated",
+        "sophisticated technology",
+        "sophisticated methods"
+      ],
       "distractors": [
         "obsolete",
         "lenient"
@@ -2881,6 +3747,11 @@
       "meaning": "very strict and very thorough",
       "example": "The scientists followed rigorous procedures to check every result.",
       "weakSentence": "The scientists followed strict procedures to check every result.",
+      "partners": [
+        "rigorous procedures",
+        "rigorous testing",
+        "rigorous standards"
+      ],
       "distractors": [
         "casual",
         "ambiguous"
@@ -2896,6 +3767,11 @@
       "meaning": "not wanting to do something",
       "example": "Many employees were reluctant to accept the new working hours.",
       "weakSentence": "Many employees were unwilling to accept the new working hours.",
+      "partners": [
+        "reluctant to accept",
+        "reluctant to admit",
+        "increasingly reluctant"
+      ],
       "distractors": [
         "adjacent",
         "eligible"
@@ -2910,6 +3786,11 @@
       "meaning": "doubting that something is true or good",
       "example": "Many teachers remain sceptical about the value of online exams.",
       "weakSentence": "Many teachers remain doubtful about the value of online exams.",
+      "partners": [
+        "remain sceptical about",
+        "deeply sceptical",
+        "a sceptical view"
+      ],
       "distractors": [
         "hopeful",
         "jovial"
@@ -2924,6 +3805,11 @@
       "meaning": "fair and not favouring one side",
       "example": "The judge must remain impartial when deciding the case.",
       "weakSentence": "The judge must remain neutral when deciding the case.",
+      "partners": [
+        "remain impartial",
+        "impartial advice",
+        "an impartial observer"
+      ],
       "distractors": [
         "unanimous",
         "flexible"
@@ -2939,6 +3825,11 @@
       "meaning": "made up of many different kinds",
       "example": "The city has a diverse population of people from many countries.",
       "weakSentence": "The city has a mixed population of people from many countries.",
+      "partners": [
+        "a diverse population",
+        "a diverse range of",
+        "culturally diverse"
+      ],
       "distractors": [
         "dense",
         "stable"
@@ -2952,8 +3843,13 @@
       ],
       "c1": "biased",
       "meaning": "unfairly favouring one side or view",
-      "example": "The survey was biased because it only asked people in the city.",
-      "weakSentence": "The survey was unfair because it only asked people in the city.",
+      "example": "The survey used a biased sample because it only asked people in the city.",
+      "weakSentence": "The survey used an unfair sample because it only asked people in the city.",
+      "partners": [
+        "a biased sample",
+        "biased against",
+        "politically biased"
+      ],
       "distractors": [
         "lengthy",
         "shallow"
@@ -2969,6 +3865,11 @@
       "meaning": "careful to avoid danger or risk",
       "example": "Investors remain cautious after the recent fall in share prices.",
       "weakSentence": "Investors remain careful after the recent fall in share prices.",
+      "partners": [
+        "remain cautious",
+        "a cautious approach",
+        "cautious optimism"
+      ],
       "distractors": [
         "generous",
         "fluent"
@@ -2984,6 +3885,11 @@
       "meaning": "able to recover quickly from problems",
       "example": "Small businesses proved resilient during the difficult economic crisis.",
       "weakSentence": "Small businesses proved strong during the difficult economic crisis.",
+      "partners": [
+        "proved resilient",
+        "remarkably resilient",
+        "a resilient economy"
+      ],
       "distractors": [
         "fragile",
         "punctual"
@@ -2999,6 +3905,11 @@
       "meaning": "dealing with problems in a practical way",
       "example": "The government took a pragmatic approach to the housing shortage.",
       "weakSentence": "The government took a practical approach to the housing shortage.",
+      "partners": [
+        "a pragmatic approach",
+        "a pragmatic solution",
+        "pragmatic considerations"
+      ],
       "distractors": [
         "idealistic",
         "moral"
@@ -3014,6 +3925,11 @@
       "meaning": "saying what you think openly",
       "example": "The minister was outspoken about the failures of the education system.",
       "weakSentence": "The minister was direct about the failures of the education system.",
+      "partners": [
+        "an outspoken critic",
+        "outspoken about",
+        "an outspoken supporter"
+      ],
       "distractors": [
         "reserved",
         "bashful"
@@ -3029,6 +3945,11 @@
       "meaning": "having mixed feelings about something",
       "example": "Parents are ambivalent about allowing their children to use social media.",
       "weakSentence": "Parents are unsure about allowing their children to use social media.",
+      "partners": [
+        "ambivalent about",
+        "ambivalent feelings",
+        "an ambivalent attitude"
+      ],
       "distractors": [
         "confident",
         "adamant"
@@ -3044,6 +3965,11 @@
       "meaning": "not caring or showing interest",
       "example": "Many young voters seem indifferent when elections come round.",
       "weakSentence": "Many young voters seem uninterested when elections come round.",
+      "partners": [
+        "seem indifferent",
+        "indifferent to",
+        "completely indifferent"
+      ],
       "distractors": [
         "eloquent",
         "frantic"
@@ -3058,6 +3984,11 @@
       "meaning": "unfriendly and ready to fight or argue",
       "example": "The new manager received a hostile reaction from the staff.",
       "weakSentence": "The new manager received an unfriendly reaction from the staff.",
+      "partners": [
+        "a hostile reaction",
+        "a hostile environment",
+        "openly hostile"
+      ],
       "distractors": [
         "lucrative",
         "lukewarm"
@@ -3070,8 +4001,13 @@
       ],
       "c1": "gullible",
       "meaning": "too ready to believe what people say",
-      "example": "Older people can be gullible when they receive unexpected phone calls.",
+      "example": "Older people can be too gullible when they receive unexpected phone calls.",
       "weakSentence": "Older people can be too trusting when they receive unexpected phone calls.",
+      "partners": [
+        "too gullible",
+        "gullible enough",
+        "gullible people"
+      ],
       "distractors": [
         "generous",
         "vigorous"
@@ -3086,6 +4022,11 @@
       "meaning": "belonging to the present time",
       "example": "Contemporary art often challenges the ideas of older generations.",
       "weakSentence": "Modern art often challenges the ideas of older generations.",
+      "partners": [
+        "contemporary art",
+        "contemporary society",
+        "contemporary culture"
+      ],
       "distractors": [
         "abstract",
         "ancient"
@@ -3101,6 +4042,11 @@
       "meaning": "small and not easy to notice",
       "example": "There is a subtle difference between shyness and social anxiety.",
       "weakSentence": "There is a slight difference between shyness and social anxiety.",
+      "partners": [
+        "a subtle difference",
+        "subtle changes",
+        "a subtle hint"
+      ],
       "distractors": [
         "jagged",
         "fragile"
@@ -3116,6 +4062,11 @@
       "meaning": "not taking proper care of something",
       "example": "The company was negligent in checking the safety of its products.",
       "weakSentence": "The company was careless in checking the safety of its products.",
+      "partners": [
+        "grossly negligent",
+        "criminally negligent",
+        "negligent in"
+      ],
       "distractors": [
         "cheerful",
         "buoyant"
@@ -3129,8 +4080,13 @@
       ],
       "c1": "eccentric",
       "meaning": "unusual and different from most people",
-      "example": "The professor was eccentric, but his students admired his teaching.",
-      "weakSentence": "The professor was strange, but his students admired his teaching.",
+      "example": "The professor's eccentric behaviour amused his students, who admired his teaching.",
+      "weakSentence": "The professor's strange behaviour amused his students, who admired his teaching.",
+      "partners": [
+        "eccentric behaviour",
+        "slightly eccentric",
+        "eccentric habits"
+      ],
       "distractors": [
         "punctual",
         "hesitant"
@@ -3146,6 +4102,11 @@
       "meaning": "by a large amount",
       "example": "Prices have risen considerably since the start of the year.",
       "weakSentence": "Prices have risen a lot since the start of the year.",
+      "partners": [
+        "vary considerably",
+        "considerably higher",
+        "risen considerably"
+      ],
       "distractors": [
         "rarely",
         "dutifully"
@@ -3161,6 +4122,11 @@
       "meaning": "more and more over time",
       "example": "Employers are increasingly interested in candidates with digital skills.",
       "weakSentence": "Employers are more and more interested in candidates with digital skills.",
+      "partners": [
+        "increasingly important",
+        "increasingly difficult",
+        "increasingly interested in"
+      ],
       "distractors": [
         "hastily",
         "accidentally"
@@ -3174,8 +4140,13 @@
       ],
       "c1": "merely",
       "meaning": "only, and nothing more",
-      "example": "The report is merely a summary of the existing research.",
-      "weakSentence": "The report is only a summary of the existing research.",
+      "example": "The report is not merely a summary of the existing research.",
+      "weakSentence": "The report is not only a summary of the existing research.",
+      "partners": [
+        "not merely",
+        "merely because",
+        "merely a matter of"
+      ],
       "distractors": [
         "frequently",
         "eventually"
@@ -3191,6 +4162,11 @@
       "meaning": "as a result of this",
       "example": "Wages stayed low, and consequently many families struggled to pay rent.",
       "weakSentence": "Wages stayed low, and as a result many families struggled to pay rent.",
+      "partners": [
+        "and consequently",
+        "consequently, it is",
+        "consequently, there is a need"
+      ],
       "distractors": [
         "previously",
         "gloomily"
@@ -3204,8 +4180,13 @@
       ],
       "c1": "notably",
       "meaning": "especially, in a way that stands out",
-      "example": "Several countries, notably Japan, have aged faster than expected.",
+      "example": "Several countries, most notably Japan, have aged faster than expected.",
       "weakSentence": "Several countries, especially Japan, have aged faster than expected.",
+      "partners": [
+        "most notably",
+        "notably absent",
+        "notably different"
+      ],
       "distractors": [
         "reportedly",
         "similarly"
@@ -3219,8 +4200,13 @@
       ],
       "c1": "virtually",
       "meaning": "almost, or in almost every way",
-      "example": "The old factory is virtually empty since the company moved abroad.",
-      "weakSentence": "The old factory is almost empty since the company moved abroad.",
+      "example": "The old factory has been virtually empty since the company moved abroad.",
+      "weakSentence": "The old factory has been almost empty since the company moved abroad.",
+      "partners": [
+        "virtually impossible",
+        "virtually all",
+        "virtually empty"
+      ],
       "distractors": [
         "cheerfully",
         "gloomily"
@@ -3236,6 +4222,11 @@
       "meaning": "slowly, over a long period",
       "example": "Public opinion has gradually shifted towards supporting renewable energy.",
       "weakSentence": "Public opinion has slowly shifted towards supporting renewable energy.",
+      "partners": [
+        "gradually increase",
+        "gradually become",
+        "gradually shifted"
+      ],
       "distractors": [
         "suddenly",
         "tirelessly"
@@ -3248,8 +4239,13 @@
       ],
       "c1": "deliberately",
       "meaning": "on purpose, after thinking about it",
-      "example": "The manager deliberately delayed the announcement until after the holidays.",
-      "weakSentence": "The manager purposely delayed the announcement until after the holidays.",
+      "example": "The manager gave a deliberately vague answer to the question.",
+      "weakSentence": "The manager gave a purposely vague answer to the question.",
+      "partners": [
+        "deliberately vague",
+        "deliberately misleading",
+        "deliberately ignore"
+      ],
       "distractors": [
         "accidentally",
         "hastily"
@@ -3265,6 +4261,11 @@
       "meaning": "by a very large majority",
       "example": "Voters overwhelmingly supported the proposal in the local referendum.",
       "weakSentence": "Voters supported the proposal by a large majority in the local referendum.",
+      "partners": [
+        "overwhelmingly positive",
+        "overwhelmingly in favour of",
+        "overwhelmingly supported"
+      ],
       "distractors": [
         "narrowly",
         "casually"
@@ -3279,6 +4280,11 @@
       "meaning": "seemingly, as shown on the surface",
       "example": "The meeting was ostensibly about budgets, but it was really about jobs.",
       "weakSentence": "The meeting was apparently about budgets, but it was really about jobs.",
+      "partners": [
+        "ostensibly about",
+        "ostensibly designed to",
+        "ostensibly independent"
+      ],
       "distractors": [
         "hopefully",
         "ceaselessly"
@@ -3294,6 +4300,11 @@
       "meaning": "suddenly and without warning",
       "example": "The talks ended abruptly when one delegate walked out of the room.",
       "weakSentence": "The talks ended suddenly when one delegate walked out of the room.",
+      "partners": [
+        "ended abruptly",
+        "stopped abruptly",
+        "abruptly changed"
+      ],
       "distractors": [
         "smoothly",
         "publicly"
@@ -3308,6 +4319,11 @@
       "meaning": "mostly, for the most part",
       "example": "The problem is largely caused by a lack of funding for schools.",
       "weakSentence": "The problem is mainly caused by a lack of funding for schools.",
+      "partners": [
+        "largely due to",
+        "largely unchanged",
+        "largely caused by"
+      ],
       "distractors": [
         "legally",
         "loudly"
@@ -3322,6 +4338,11 @@
       "meaning": "quickly and without delay",
       "example": "The government responded swiftly to the criticism from the public.",
       "weakSentence": "The government responded quickly to the criticism from the public.",
+      "partners": [
+        "responded swiftly",
+        "acted swiftly",
+        "moved swiftly"
+      ],
       "distractors": [
         "lazily",
         "gloomily"
@@ -3336,6 +4357,11 @@
       "meaning": "every time, without exception",
       "example": "Public transport is invariably crowded during the morning rush hour.",
       "weakSentence": "Public transport is always crowded during the morning rush hour.",
+      "partners": [
+        "invariably lead to",
+        "invariably the case",
+        "invariably crowded"
+      ],
       "distractors": [
         "occasionally",
         "punctually"
@@ -3351,6 +4377,11 @@
       "meaning": "truly and sincerely",
       "example": "The volunteers genuinely wanted to help the families affected by the flood.",
       "weakSentence": "The volunteers truly wanted to help the families affected by the flood.",
+      "partners": [
+        "genuinely interested",
+        "genuinely believe",
+        "genuinely wanted"
+      ],
       "distractors": [
         "grudgingly",
         "lazily"
@@ -3365,6 +4396,11 @@
       "meaning": "in a very striking and big way",
       "example": "Life in the village changed dramatically after the new road opened.",
       "weakSentence": "Life in the village changed greatly after the new road opened.",
+      "partners": [
+        "changed dramatically",
+        "increased dramatically",
+        "dramatically different"
+      ],
       "distractors": [
         "slightly",
         "gently"
@@ -3379,6 +4415,11 @@
       "meaning": "something that happens because of an earlier action",
       "example": "The sudden price rise is a direct consequence of the currency crisis.",
       "weakSentence": "The sudden price rise is a direct effect of the currency crisis.",
+      "partners": [
+        "a direct consequence",
+        "unintended consequences",
+        "serious consequences"
+      ],
       "distractors": [
         "reputation",
         "vocabulary"
@@ -3394,6 +4435,11 @@
       "meaning": "a general direction in which something is changing",
       "example": "The survey reveals a clear trend in online shopping among younger adults.",
       "weakSentence": "The survey reveals a clear pattern in online shopping among younger adults.",
+      "partners": [
+        "a growing trend",
+        "a clear trend",
+        "an upward trend"
+      ],
       "distractors": [
         "hierarchy",
         "blueprint"
@@ -3409,6 +4455,11 @@
       "meaning": "a disadvantage or problem that comes with something",
       "example": "A major drawback of the plan is that it depends on volunteers.",
       "weakSentence": "A major disadvantage of the plan is that it depends on volunteers.",
+      "partners": [
+        "a major drawback",
+        "the main drawback",
+        "a potential drawback"
+      ],
       "distractors": [
         "threshold",
         "footnote"
@@ -3423,6 +4474,11 @@
       "meaning": "the thing that matters most and needs attention first",
       "example": "Protecting the local environment should be our top priority.",
       "weakSentence": "Protecting the local environment should be our main goal.",
+      "partners": [
+        "top priority",
+        "a high priority",
+        "give priority to"
+      ],
       "distractors": [
         "penalty",
         "sentiment"
@@ -3438,6 +4494,11 @@
       "meaning": "a big difference, often one that is unfair",
       "example": "The disparity between rich and poor regions has grown over the decade.",
       "weakSentence": "The gap between rich and poor regions has grown over the decade.",
+      "partners": [
+        "the disparity between",
+        "a growing disparity",
+        "income disparities"
+      ],
       "distractors": [
         "proximity",
         "vacancy"
@@ -3453,6 +4514,11 @@
       "meaning": "a new plan to solve a problem or improve things",
       "example": "The council launched a new initiative to reduce traffic in the centre.",
       "weakSentence": "The council launched a new plan to reduce traffic in the centre.",
+      "partners": [
+        "take the initiative",
+        "launch an initiative",
+        "a new initiative"
+      ],
       "distractors": [
         "sediment",
         "vineyard"
@@ -3468,6 +4534,11 @@
       "meaning": "something that makes it hard to succeed",
       "example": "Lack of funding remains the biggest hurdle to the project's success.",
       "weakSentence": "Lack of funding remains the biggest barrier to the project's success.",
+      "partners": [
+        "the biggest hurdle",
+        "overcome a hurdle",
+        "a major hurdle"
+      ],
       "distractors": [
         "allowance",
         "tribute"
@@ -3483,6 +4554,11 @@
       "meaning": "something that encourages you to do something",
       "example": "Higher pay gives staff a strong incentive to stay in their jobs.",
       "weakSentence": "Higher pay gives staff a strong reason to stay in their jobs.",
+      "partners": [
+        "a strong incentive",
+        "financial incentives",
+        "provide an incentive"
+      ],
       "distractors": [
         "hazard",
         "curiosity"
@@ -3498,6 +4574,11 @@
       "meaning": "a way of seeing or judging something",
       "example": "Living abroad gave her a useful perspective on her own culture.",
       "weakSentence": "Living abroad gave her a useful view on her own culture.",
+      "partners": [
+        "a fresh perspective",
+        "from the perspective of",
+        "a useful perspective"
+      ],
       "distractors": [
         "landmark",
         "warrant"
@@ -3513,6 +4594,11 @@
       "meaning": "a chance that something good will happen",
       "example": "The prospect of a stable job attracted many graduates to the firm.",
       "weakSentence": "The chance of a stable job attracted many graduates to the firm.",
+      "partners": [
+        "the prospect of",
+        "career prospects",
+        "poor prospects"
+      ],
       "distractors": [
         "verdict",
         "ballot"
@@ -3528,6 +4614,11 @@
       "meaning": "a rule or action that stops something bad happening",
       "example": "Independent audits are a useful safeguard against financial fraud.",
       "weakSentence": "Independent audits are a useful measure against financial fraud.",
+      "partners": [
+        "safeguard against",
+        "adequate safeguards",
+        "legal safeguards"
+      ],
       "distractors": [
         "quota",
         "vintage"
@@ -3543,6 +4634,11 @@
       "meaning": "something heavy to carry, such as a worry or cost",
       "example": "The rising cost of care places a heavy burden on families.",
       "weakSentence": "The rising cost of care places a heavy load on families.",
+      "partners": [
+        "a heavy burden",
+        "a financial burden",
+        "ease the burden"
+      ],
       "distractors": [
         "dividend",
         "tribunal"
@@ -3558,6 +4654,11 @@
       "meaning": "a strong angry reaction from many people",
       "example": "The unpopular tax sparked a fierce backlash from voters.",
       "weakSentence": "The unpopular tax sparked fierce criticism from voters.",
+      "partners": [
+        "a fierce backlash",
+        "face a backlash",
+        "backlash against"
+      ],
       "distractors": [
         "stipend",
         "anthem"
@@ -3573,6 +4674,11 @@
       "meaning": "an important event that shows progress",
       "example": "Opening the first school was a major milestone for the village.",
       "weakSentence": "Opening the first school was a major stage for the village.",
+      "partners": [
+        "a major milestone",
+        "reach a milestone",
+        "mark a milestone"
+      ],
       "distractors": [
         "invoice",
         "harbour"
@@ -3586,8 +4692,13 @@
       ],
       "c1": "stakeholder",
       "meaning": "a person or group with an interest in a plan",
-      "example": "Every stakeholder in the project was invited to the planning meeting.",
-      "weakSentence": "Every party in the project was invited to the planning meeting.",
+      "example": "A key stakeholder in the project was invited to the planning meeting.",
+      "weakSentence": "A key party in the project was invited to the planning meeting.",
+      "partners": [
+        "a key stakeholder",
+        "consult stakeholders",
+        "stakeholder engagement"
+      ],
       "distractors": [
         "sibling",
         "vessel"
@@ -3603,6 +4714,11 @@
       "meaning": "something that happens and can be observed in society or nature",
       "example": "Urban loneliness has become a growing social phenomenon in large cities.",
       "weakSentence": "Urban loneliness has become a growing social trend in large cities.",
+      "partners": [
+        "a growing social phenomenon",
+        "a natural phenomenon",
+        "a global phenomenon"
+      ],
       "distractors": [
         "bankruptcy",
         "pavilion"
@@ -3618,6 +4734,11 @@
       "meaning": "a hard choice between two bad options",
       "example": "Many parents face a painful dilemma about work and family.",
       "weakSentence": "Many parents face a painful choice about work and family.",
+      "partners": [
+        "face a dilemma",
+        "an ethical dilemma",
+        "a painful dilemma"
+      ],
       "distractors": [
         "bequest",
         "sonnet"
@@ -3633,6 +4754,11 @@
       "meaning": "a clear difference between two things that should match",
       "example": "There is a clear discrepancy between the official figures and the survey results.",
       "weakSentence": "There is a clear difference between the official figures and the survey results.",
+      "partners": [
+        "a glaring discrepancy",
+        "explain the discrepancy",
+        "discrepancy between"
+      ],
       "distractors": [
         "merit",
         "lantern"
@@ -3647,8 +4773,13 @@
       ],
       "c1": "inequality",
       "meaning": "a situation where some people have much less than others",
-      "example": "Growing inequality in income worries many economists across the developed world.",
-      "weakSentence": "The gap between rich and poor in income worries many economists across the developed world.",
+      "example": "Many economists worry about the growing income inequality across the developed world.",
+      "weakSentence": "Many economists worry about the growing gap between rich and poor across the developed world.",
+      "partners": [
+        "income inequality",
+        "social inequality",
+        "reduce inequality"
+      ],
       "distractors": [
         "mortgage",
         "contract"
@@ -3661,8 +4792,13 @@
       ],
       "c1": "paradigm",
       "meaning": "a whole way of thinking or working in a field",
-      "example": "The new technology offers a fresh paradigm for how we work.",
-      "weakSentence": "The new technology offers a fresh model for how we work.",
+      "example": "Online learning offers a new paradigm for how students study.",
+      "weakSentence": "Online learning offers a new model for how students study.",
+      "partners": [
+        "a paradigm shift",
+        "a new paradigm",
+        "the dominant paradigm"
+      ],
       "distractors": [
         "sculpture",
         "lagoon"
@@ -3678,6 +4814,11 @@
       "meaning": "general agreement among a group of people",
       "example": "The committee reached a consensus after a long debate.",
       "weakSentence": "The committee reached an agreement after a long debate.",
+      "partners": [
+        "reached a consensus",
+        "a broad consensus",
+        "scientific consensus"
+      ],
       "distractors": [
         "vacancy",
         "apprentice"
@@ -3693,6 +4834,11 @@
       "meaning": "a formal complaint about unfair treatment",
       "example": "The workers filed a formal grievance about unpaid overtime.",
       "weakSentence": "The workers filed a formal complaint about unpaid overtime.",
+      "partners": [
+        "a formal grievance",
+        "a legitimate grievance",
+        "air grievances"
+      ],
       "distractors": [
         "cathedral",
         "bulletin"
@@ -3706,8 +4852,13 @@
       ],
       "c1": "trajectory",
       "meaning": "the way something develops over time",
-      "example": "The company's trajectory has been upward since the merger.",
-      "weakSentence": "The company's path has been upward since the merger.",
+      "example": "The company has been on an upward trajectory since the merger.",
+      "weakSentence": "The company has been on an upward path since the merger.",
+      "partners": [
+        "an upward trajectory",
+        "a downward trajectory",
+        "career trajectory"
+      ],
       "distractors": [
         "parliament",
         "orchard"
@@ -3721,8 +4872,13 @@
       ],
       "c1": "momentum",
       "meaning": "a growing force that keeps something moving forward",
-      "example": "The campaign gained real momentum after the first big rally.",
-      "weakSentence": "The campaign gained real speed after the first big rally.",
+      "example": "The campaign will gain momentum after the first big rally.",
+      "weakSentence": "The campaign will gain speed after the first big rally.",
+      "partners": [
+        "gain momentum",
+        "lose momentum",
+        "build momentum"
+      ],
       "distractors": [
         "fortress",
         "anthology"
@@ -3738,6 +4894,11 @@
       "meaning": "a push that makes something start or speed up",
       "example": "The report provided an impetus for the debate on climate policy.",
       "weakSentence": "The report provided a push for the debate on climate policy.",
+      "partners": [
+        "provided an impetus for",
+        "fresh impetus",
+        "gain impetus"
+      ],
       "distractors": [
         "estuary",
         "carnival"
@@ -3751,8 +4912,13 @@
       ],
       "c1": "ideology",
       "meaning": "a set of political or social beliefs",
-      "example": "The party's ideology has shaped its policies on education for decades.",
-      "weakSentence": "The party's belief has shaped its policies on education for decades.",
+      "example": "Political ideology has shaped the party's policies on education for decades.",
+      "weakSentence": "Political belief has shaped the party's policies on education for decades.",
+      "partners": [
+        "political ideology",
+        "a dominant ideology",
+        "a religious ideology"
+      ],
       "distractors": [
         "cargo",
         "lantern"
@@ -3768,6 +4934,11 @@
       "meaning": "a group of people sharing an age or background",
       "example": "This product targets a younger demographic of shoppers.",
       "weakSentence": "This product targets a younger group of shoppers.",
+      "partners": [
+        "a key demographic",
+        "the target demographic",
+        "a younger demographic"
+      ],
       "distractors": [
         "mineral",
         "bulletin"
@@ -3781,8 +4952,13 @@
       ],
       "c1": "constituency",
       "meaning": "the area and voters that an elected person represents",
-      "example": "The candidate spent weeks visiting every corner of her constituency.",
-      "weakSentence": "The candidate spent weeks visiting every corner of her district.",
+      "example": "The candidate spent weeks visiting every corner of her local constituency.",
+      "weakSentence": "The candidate spent weeks visiting every corner of her local district.",
+      "partners": [
+        "local constituency",
+        "represent a constituency",
+        "a marginal constituency"
+      ],
       "distractors": [
         "dormitory",
         "guideline"
@@ -3798,6 +4974,11 @@
       "meaning": "the logical reasons for doing something",
       "example": "The government did not explain the rationale behind the new law.",
       "weakSentence": "The government did not explain the reason behind the new law.",
+      "partners": [
+        "the rationale behind",
+        "the rationale for",
+        "a clear rationale"
+      ],
       "distractors": [
         "inventory",
         "turbulence"
@@ -3813,6 +4994,11 @@
       "meaning": "a basic idea or statement that an argument depends on",
       "example": "The whole argument rests on a false premise about human nature.",
       "weakSentence": "The whole argument rests on a false assumption about human nature.",
+      "partners": [
+        "a false premise",
+        "on the premise that",
+        "the basic premise"
+      ],
       "distractors": [
         "mortgage",
         "turbine"
@@ -3828,6 +5014,11 @@
       "meaning": "something you need to have before you can do something else",
       "example": "Basic arithmetic is a prerequisite for the advanced statistics course.",
       "weakSentence": "Basic arithmetic is a requirement for the advanced statistics course.",
+      "partners": [
+        "a prerequisite for",
+        "an essential prerequisite",
+        "an absolute prerequisite"
+      ],
       "distractors": [
         "souvenir",
         "bystander"
@@ -3841,8 +5032,13 @@
       ],
       "c1": "contingency",
       "meaning": "a plan for something bad that might happen",
-      "example": "The team prepared a contingency for a sudden power cut.",
-      "weakSentence": "The team prepared a backup for a sudden power cut.",
+      "example": "The team prepared a contingency plan for a sudden power cut.",
+      "weakSentence": "The team prepared a backup plan for a sudden power cut.",
+      "partners": [
+        "a contingency plan",
+        "contingency planning",
+        "a contingency fund"
+      ],
       "distractors": [
         "gallery",
         "pastime"
@@ -3858,6 +5054,11 @@
       "meaning": "legal responsibility for harm or damage caused",
       "example": "The insurance policy covers the company's liability for accidents on site.",
       "weakSentence": "The insurance policy covers the company's responsibility for accidents on site.",
+      "partners": [
+        "legal liability",
+        "accept liability",
+        "liability for"
+      ],
       "distractors": [
         "vintage",
         "orchestra"
@@ -3873,6 +5074,11 @@
       "meaning": "a weak point that can be attacked or harmed",
       "example": "The report exposed a serious vulnerability in the bank's computer system.",
       "weakSentence": "The report exposed a serious weakness in the bank's computer system.",
+      "partners": [
+        "a serious vulnerability",
+        "exploit a vulnerability",
+        "vulnerability to"
+      ],
       "distractors": [
         "fragrance",
         "hymn"
@@ -3888,6 +5094,11 @@
       "meaning": "something that is different from what is normal",
       "example": "The sudden drop in sales was an anomaly in an otherwise strong year.",
       "weakSentence": "The sudden drop in sales was an exception in an otherwise strong year.",
+      "partners": [
+        "a statistical anomaly",
+        "an apparent anomaly",
+        "an anomaly in"
+      ],
       "distractors": [
         "alliance",
         "orchard"
@@ -3901,8 +5112,13 @@
       ],
       "c1": "hypothesis",
       "meaning": "an idea that you test to see if it is true",
-      "example": "The scientists tested their hypothesis with a series of careful experiments.",
-      "weakSentence": "The scientists tested their theory with a series of careful experiments.",
+      "example": "The scientists ran careful experiments to test a hypothesis.",
+      "weakSentence": "The scientists ran careful experiments to test a theory.",
+      "partners": [
+        "test a hypothesis",
+        "a working hypothesis",
+        "the null hypothesis"
+      ],
       "distractors": [
         "anthem",
         "catalogue"
@@ -3918,6 +5134,11 @@
       "meaning": "an earlier case that guides decisions made later",
       "example": "The court's ruling set a precedent for similar cases in the future.",
       "weakSentence": "The court's ruling set an example for similar cases in the future.",
+      "partners": [
+        "set a precedent",
+        "a dangerous precedent",
+        "legal precedent"
+      ],
       "distractors": [
         "vaccine",
         "pasture"
@@ -3933,6 +5154,11 @@
       "meaning": "something from the past that still affects people now",
       "example": "The war left a painful legacy that shaped the nation for decades.",
       "weakSentence": "The war left a painful inheritance that shaped the nation for decades.",
+      "partners": [
+        "a lasting legacy",
+        "leave a legacy",
+        "a painful legacy"
+      ],
       "distractors": [
         "dessert",
         "gallery"
@@ -3946,8 +5172,13 @@
       ],
       "c1": "upheaval",
       "meaning": "a sudden big change that upsets how things work",
-      "example": "The reforms caused a huge upheaval in the way schools were run.",
-      "weakSentence": "The reforms caused a huge disruption in the way schools were run.",
+      "example": "The reforms caused major upheaval in the way schools were run.",
+      "weakSentence": "The reforms caused major disruption in the way schools were run.",
+      "partners": [
+        "political upheaval",
+        "major upheaval",
+        "a period of upheaval"
+      ],
       "distractors": [
         "precinct",
         "sermon"
@@ -3963,6 +5194,11 @@
       "meaning": "a state of great confusion and trouble",
       "example": "The country was in turmoil after the sudden change of government.",
       "weakSentence": "The country was in chaos after the sudden change of government.",
+      "partners": [
+        "in turmoil",
+        "political turmoil",
+        "emotional turmoil"
+      ],
       "distractors": [
         "vineyard",
         "cartel"
@@ -3978,6 +5214,11 @@
       "meaning": "a difficult and unpleasant situation",
       "example": "The family found itself in a predicament after losing their home.",
       "weakSentence": "The family found itself in trouble after losing their home.",
+      "partners": [
+        "in a predicament",
+        "a difficult predicament",
+        "a financial predicament"
+      ],
       "distractors": [
         "sermon",
         "sprocket"
@@ -3993,6 +5234,11 @@
       "meaning": "difficult things that happen and make life hard",
       "example": "She showed great courage and calm in the face of adversity.",
       "weakSentence": "She showed great courage and calm in the face of hardship.",
+      "partners": [
+        "in the face of adversity",
+        "overcome adversity",
+        "times of adversity"
+      ],
       "distractors": [
         "tributary",
         "cartel"
@@ -4011,6 +5257,11 @@
       "meaning": "make an idea or feeling clear to someone",
       "example": "The speaker failed to convey the urgency of the climate crisis.",
       "weakSentence": "The speaker failed to get across the urgency of the climate crisis.",
+      "partners": [
+        "convey a message",
+        "convey a sense of",
+        "convey the urgency"
+      ],
       "distractors": [
         "dismiss",
         "forecast"
@@ -4028,6 +5279,11 @@
       "meaning": "keep doing something even when it is hard",
       "example": "Many researchers persist with their studies despite limited funding.",
       "weakSentence": "Many researchers keep on with their studies despite limited funding.",
+      "partners": [
+        "persist with",
+        "persist in",
+        "problems persist"
+      ],
       "distractors": [
         "surrender",
         "retire"
@@ -4043,8 +5299,13 @@
       ],
       "c1": "constitute",
       "meaning": "be the parts that form a whole",
-      "example": "Small businesses constitute most of the employers in this region.",
-      "weakSentence": "Small businesses make up most of the employers in this region.",
+      "example": "Small businesses constitute the majority of employers in this region.",
+      "weakSentence": "Small businesses make up the majority of employers in this region.",
+      "partners": [
+        "constitute the majority of",
+        "constitute a threat",
+        "constitute a breach of"
+      ],
       "distractors": [
         "neglect",
         "measure"
@@ -4062,6 +5323,11 @@
       "meaning": "bring a subject up for discussion",
       "example": "Several members raise concerns about the cost of the project.",
       "weakSentence": "Several members bring up concerns about the cost of the project.",
+      "partners": [
+        "raise concerns",
+        "raise the issue",
+        "raise questions"
+      ],
       "distractors": [
         "suppress",
         "endorse"
@@ -4079,6 +5345,11 @@
       "meaning": "accept a duty or responsibility",
       "example": "She agreed to assume responsibility for the budget.",
       "weakSentence": "She agreed to take on responsibility for the budget.",
+      "partners": [
+        "assume responsibility",
+        "assume control",
+        "assume the role of"
+      ],
       "distractors": [
         "resign",
         "discard"
@@ -4094,8 +5365,13 @@
       ],
       "c1": "accumulate",
       "meaning": "gather or collect over time",
-      "example": "Waste will accumulate quickly if the city does not act.",
-      "weakSentence": "Waste will build up quickly if the city does not act.",
+      "example": "Waste will accumulate over time if the city does not act.",
+      "weakSentence": "Waste will build up over time if the city does not act.",
+      "partners": [
+        "accumulate wealth",
+        "accumulate knowledge",
+        "accumulate over time"
+      ],
       "distractors": [
         "evaporate",
         "mature"
@@ -4111,8 +5387,13 @@
       ],
       "c1": "submit",
       "meaning": "give work to be judged",
-      "example": "Students must submit their essays before the end of term.",
-      "weakSentence": "Students must hand in their essays before the end of term.",
+      "example": "Students must submit a report before the end of term.",
+      "weakSentence": "Students must hand in a report before the end of term.",
+      "partners": [
+        "submit an application",
+        "submit a proposal",
+        "submit a report"
+      ],
       "distractors": [
         "memorise",
         "forget"
@@ -4130,6 +5411,11 @@
       "meaning": "look at something again to check it",
       "example": "The board will review the budget before the annual meeting.",
       "weakSentence": "The board will go over the budget before the annual meeting.",
+      "partners": [
+        "review the evidence",
+        "review the budget",
+        "regularly review"
+      ],
       "distractors": [
         "disrupt",
         "overspend"
@@ -4147,6 +5433,11 @@
       "meaning": "destroy something completely",
       "example": "Vaccines can eradicate the disease in many countries.",
       "weakSentence": "Vaccines can wipe out the disease in many countries.",
+      "partners": [
+        "eradicate poverty",
+        "eradicate the disease",
+        "eradicate corruption"
+      ],
       "distractors": [
         "quantify",
         "ignore"
@@ -4162,8 +5453,13 @@
       ],
       "c1": "identify",
       "meaning": "recognise and name something exactly",
-      "example": "Teachers can identify struggling students in the first few weeks.",
-      "weakSentence": "Teachers can pick out struggling students in the first few weeks.",
+      "example": "Teachers can identify the problem within the first few weeks.",
+      "weakSentence": "Teachers can pick out the problem within the first few weeks.",
+      "partners": [
+        "identify the problem",
+        "identify the cause",
+        "clearly identify"
+      ],
       "distractors": [
         "sponsor",
         "conceal"
@@ -4181,6 +5477,11 @@
       "meaning": "study the parts of something in detail",
       "example": "Economists analyse the data before they publish their forecasts.",
       "weakSentence": "Economists break down the data before they publish their forecasts.",
+      "partners": [
+        "analyse the data",
+        "analyse the situation",
+        "carefully analyse"
+      ],
       "distractors": [
         "discard",
         "memorise"
@@ -4197,8 +5498,13 @@
       ],
       "c1": "settle",
       "meaning": "reach an agreement and end a problem",
-      "example": "The two parties hope to settle their disagreement before the summer.",
-      "weakSentence": "The two parties hope to sort out their disagreement before the summer.",
+      "example": "The two parties hope to settle the dispute before the summer.",
+      "weakSentence": "The two parties hope to sort out the dispute before the summer.",
+      "partners": [
+        "settle the dispute",
+        "settle out of court",
+        "settle the matter"
+      ],
       "distractors": [
         "multiply",
         "inherit"
@@ -4217,6 +5523,11 @@
       "meaning": "find out the exact facts",
       "example": "Researchers will determine the cause of the outbreak next month.",
       "weakSentence": "Researchers will figure out the cause of the outbreak next month.",
+      "partners": [
+        "determine the cause",
+        "determine the extent of",
+        "determine whether"
+      ],
       "distractors": [
         "neglect",
         "celebrate"
@@ -4234,6 +5545,11 @@
       "meaning": "invent a plan or method",
       "example": "The team will devise a new method for recycling plastic.",
       "weakSentence": "The team will come up with a new method for recycling plastic.",
+      "partners": [
+        "devise a plan",
+        "devise a strategy",
+        "devise a new method"
+      ],
       "distractors": [
         "dismantle",
         "surrender"
@@ -4248,8 +5564,13 @@
       ],
       "c1": "propose",
       "meaning": "suggest a plan for others to consider",
-      "example": "The government may propose a higher tax on sugary drinks.",
-      "weakSentence": "The government may put forward a higher tax on sugary drinks.",
+      "example": "The government may propose a ban on sugary drinks.",
+      "weakSentence": "The government may put forward a ban on sugary drinks.",
+      "partners": [
+        "propose a solution",
+        "propose changes",
+        "propose a ban"
+      ],
       "distractors": [
         "refute",
         "withdraw"
@@ -4265,8 +5586,13 @@
       ],
       "c1": "generate",
       "meaning": "produce or create something",
-      "example": "The reform could generate lasting change in public health.",
-      "weakSentence": "The reform could bring about lasting change in public health.",
+      "example": "The reform could generate economic growth in poorer regions.",
+      "weakSentence": "The reform could bring about economic growth in poorer regions.",
+      "partners": [
+        "generate revenue",
+        "generate jobs",
+        "generate economic growth"
+      ],
       "distractors": [
         "prevent",
         "ignore"
@@ -4284,6 +5610,11 @@
       "meaning": "start or carry on with a plan",
       "example": "The council may proceed with the housing plan next spring.",
       "weakSentence": "The council may go ahead with the housing plan next spring.",
+      "partners": [
+        "proceed with caution",
+        "proceed as planned",
+        "proceed with"
+      ],
       "distractors": [
         "resemble",
         "dismiss"
@@ -4299,8 +5630,13 @@
       ],
       "c1": "oppose",
       "meaning": "be strongly against something",
-      "example": "Many doctors oppose the new policy on advertising.",
-      "weakSentence": "Many doctors speak out against the new policy on advertising.",
+      "example": "Many doctors strongly oppose the new policy on advertising.",
+      "weakSentence": "Many doctors strongly speak out against the new policy on advertising.",
+      "partners": [
+        "strongly oppose",
+        "oppose the idea",
+        "oppose the introduction of"
+      ],
       "distractors": [
         "endorse",
         "measure"
@@ -4318,6 +5654,11 @@
       "meaning": "become stronger or more serious",
       "example": "Police may intensify patrols in the city centre this winter.",
       "weakSentence": "Police may step up patrols in the city centre this winter.",
+      "partners": [
+        "intensify efforts",
+        "intensify pressure",
+        "intensify patrols"
+      ],
       "distractors": [
         "relax",
         "abbreviate"
@@ -4333,8 +5674,13 @@
       ],
       "c1": "dilute",
       "meaning": "make something weaker by adding to it",
-      "example": "The lobby groups hope to dilute the new climate law.",
-      "weakSentence": "The lobby groups hope to water down the new climate law.",
+      "example": "The lobby groups hope to dilute the impact of the new climate law.",
+      "weakSentence": "The lobby groups hope to water down the impact of the new climate law.",
+      "partners": [
+        "dilute the impact of",
+        "dilute the message",
+        "dilute with water"
+      ],
       "distractors": [
         "strengthen",
         "clarify"
@@ -4352,6 +5698,11 @@
       "meaning": "develop a plan step by step",
       "example": "The committee will formulate a plan to reduce household waste.",
       "weakSentence": "The committee will draw up a plan to reduce household waste.",
+      "partners": [
+        "formulate a strategy",
+        "formulate a plan",
+        "formulate a response"
+      ],
       "distractors": [
         "abolish",
         "celebrate"
@@ -4367,8 +5718,13 @@
       ],
       "c1": "discontinue",
       "meaning": "stop making or providing something",
-      "example": "The company will discontinue the old product line next spring.",
-      "weakSentence": "The company will phase out the old product line next spring.",
+      "example": "The company will discontinue production of the old model next spring.",
+      "weakSentence": "The company will phase out production of the old model next spring.",
+      "partners": [
+        "discontinue production",
+        "discontinue a product",
+        "discontinue treatment"
+      ],
       "distractors": [
         "expand",
         "revive"
@@ -4386,6 +5742,11 @@
       "meaning": "give the main points in short form",
       "example": "The chairman will summarise the main findings in his closing remarks.",
       "weakSentence": "The chairman will sum up the main findings in his closing remarks.",
+      "partners": [
+        "summarise the main findings",
+        "briefly summarise",
+        "summarise the argument"
+      ],
       "distractors": [
         "dismiss",
         "neglect"
@@ -4401,8 +5762,13 @@
       ],
       "c1": "impede",
       "meaning": "make something slower or harder",
-      "example": "Heavy snow could impede the delivery of food to remote villages.",
-      "weakSentence": "Heavy snow could hold up the delivery of food to remote villages.",
+      "example": "Poor roads can impede progress in remote villages.",
+      "weakSentence": "Poor roads can hold up progress in remote villages.",
+      "partners": [
+        "impede progress",
+        "impede access",
+        "severely impede"
+      ],
       "distractors": [
         "expedite",
         "itemise"
@@ -4415,8 +5781,13 @@
       ],
       "c1": "responsible for",
       "meaning": "having the job of looking after something",
-      "example": "The manager is responsible for the safety of the team.",
-      "weakSentence": "The manager is in charge of the safety of the team.",
+      "example": "The manager is directly responsible for the safety of the team.",
+      "weakSentence": "The manager is directly in charge of the safety of the team.",
+      "partners": [
+        "directly responsible for",
+        "held responsible for",
+        "legally responsible for"
+      ],
       "distractors": [
         "capable of",
         "independent of"
@@ -4430,8 +5801,13 @@
       ],
       "c1": "alongside",
       "meaning": "together with something else",
-      "example": "Employers increasingly value communication skills alongside technical knowledge.",
-      "weakSentence": "Employers increasingly value communication skills as well as technical knowledge.",
+      "example": "Schools now teach digital skills alongside traditional subjects.",
+      "weakSentence": "Schools now teach digital skills as well as traditional subjects.",
+      "partners": [
+        "alongside traditional",
+        "work alongside",
+        "exist alongside"
+      ],
       "distractors": [
         "despite",
         "unlike"
@@ -4447,6 +5823,11 @@
       "meaning": "without being stopped by something",
       "example": "The team finished the project despite the delays.",
       "weakSentence": "The team finished the project in spite of the delays.",
+      "partners": [
+        "despite the fact that",
+        "despite the delays",
+        "despite being"
+      ],
       "distractors": [
         "throughout",
         "unlike"
@@ -4463,8 +5844,13 @@
       ],
       "c1": "dispose of",
       "meaning": "get rid of something in a proper way",
-      "example": "Councils must dispose of old chemicals safely and responsibly.",
-      "weakSentence": "Councils must get rid of old chemicals safely and responsibly.",
+      "example": "Councils must dispose of waste safely and responsibly.",
+      "weakSentence": "Councils must get rid of waste safely and responsibly.",
+      "partners": [
+        "dispose of waste",
+        "safely dispose of",
+        "dispose of the evidence"
+      ],
       "distractors": [
         "consume",
         "exhibit"
@@ -4479,6 +5865,11 @@
       "meaning": "at the end, after a long time",
       "example": "The project eventually succeeded after several years of setbacks.",
       "weakSentence": "The project succeeded in the end after several years of setbacks.",
+      "partners": [
+        "eventually lead to",
+        "eventually become",
+        "eventually succeeded"
+      ],
       "distractors": [
         "immediately",
         "frequently"
@@ -4493,6 +5884,11 @@
       "meaning": "and also, adding one more point",
       "example": "The hotel was costly and, moreover, its rooms were small.",
       "weakSentence": "The hotel was costly and, on top of that, its rooms were small.",
+      "partners": [
+        "and, moreover",
+        "moreover, it is",
+        "moreover, there is"
+      ],
       "distractors": [
         "however",
         "otherwise"
@@ -4507,6 +5903,11 @@
       "meaning": "at the start",
       "example": "The scheme initially struggled to attract funding from investors.",
       "weakSentence": "The scheme at first struggled to attract funding from investors.",
+      "partners": [
+        "initially planned",
+        "initially thought",
+        "initially struggled"
+      ],
       "distractors": [
         "reluctantly",
         "comfortably"
@@ -4520,8 +5921,13 @@
       ],
       "c1": "detest",
       "meaning": "dislike something very strongly",
-      "example": "Many workers detest the constant noise in the office.",
-      "weakSentence": "Many workers can't stand the constant noise in the office.",
+      "example": "Many workers absolutely detest the constant noise in the office.",
+      "weakSentence": "Many workers absolutely can't stand the constant noise in the office.",
+      "partners": [
+        "absolutely detest",
+        "detest each other",
+        "detest being"
+      ],
       "distractors": [
         "appreciate",
         "overlook"
@@ -4539,6 +5945,11 @@
       "meaning": "stop working properly",
       "example": "The machine may malfunction if it overheats during use.",
       "weakSentence": "The machine may go wrong if it overheats during use.",
+      "partners": [
+        "begin to malfunction",
+        "malfunctioning equipment",
+        "may malfunction"
+      ],
       "distractors": [
         "hibernate",
         "rotate"
@@ -4552,8 +5963,13 @@
       ],
       "c1": "hastily",
       "meaning": "quickly and without enough care",
-      "example": "She packed her bags hastily before the train left.",
-      "weakSentence": "She packed her bags in a hurry before the train left.",
+      "example": "The wedding was hastily arranged, with only a few guests.",
+      "weakSentence": "The wedding was arranged in a hurry, with only a few guests.",
+      "partners": [
+        "hastily arranged",
+        "hastily convened",
+        "act hastily"
+      ],
       "distractors": [
         "steadily",
         "vaguely"
@@ -4569,6 +5985,11 @@
       "meaning": "certainly, without any doubt",
       "example": "Remote working will undoubtedly change the way offices are designed.",
       "weakSentence": "Remote working will change the way offices are designed, no doubt.",
+      "partners": [
+        "will undoubtedly",
+        "undoubtedly true",
+        "undoubtedly one of the"
+      ],
       "distractors": [
         "rarely",
         "scarcely"

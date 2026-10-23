@@ -86,7 +86,7 @@ function topicWords(c) {
   return { level: "B2", topics };
 }
 
-// 30 Learn words, each with 2 wrong options.
+// 30 Learn words, each with 2 wrong options and 2 partner phrases (one is in the example).
 function upgradeWords() {
   return {
     level: "B2",
@@ -99,6 +99,7 @@ function upgradeWords() {
         meaning: "a strong word " + n,
         example: "This is a strongword" + n + " example.",
         weakSentence: "This is a weakword" + n + " example.",
+        partners: ["a strongword" + n + " example", "strongword" + n + " choices"],
         distractors: ["wrongone" + n, "wrongtwo" + n],
       };
     }),

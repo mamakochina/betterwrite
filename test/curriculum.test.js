@@ -6,6 +6,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { loadCurriculum, checkCurriculum, checkCoreWords, checkTopicWords, checkUpgradeWords, CurriculumError, CURRICULUM_LEVELS, MODEL_WORD_CAPS } = require("../curriculum");
+const { findPhrase } = require("../word-bank");
+const { stem } = require("../task-validate");
 
 const ROOT = path.join(__dirname, "..");
 const readReal = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
@@ -390,6 +392,77 @@ test("upgrade words: weak words are lower case and never the C1 word", () => {
   assertProblem(problems, "the stronger word is also a weak word");
 });
 
+// ---- Partner phrases ("partners" in vocab/upgrades-<level>.json: the stronger word with its common partners) ----
+// A copy of the C1 list with one item found by its stronger word.
+const upgradeItem = (list, c1) => list.items.find((i) => i.c1 === c1);
+
+test("upgrade words: partners must be a list of 2 or 3 phrases", () => {
+  const u = upgradeWordsCopy();
+  delete u.items[0].partners;
+  u.items[1].partners = ["a beneficial effect"];
+  u.items[2].partners = ["a detrimental effect", "detrimental to health", "a detrimental impact", "detrimental to society"];
+  u.items[3].partners = "play a crucial role";
+  u.items[4].partners = ["clearly demonstrate", ""];
+  const problems = checkUpgradeWords(u);
+  assert.strictEqual(problems.filter((p) => p.includes('"partners" should list 2 or 3 partner phrases')).length, 5);
+  assertProblem(problems, "upgrade word up-substantial: \"partners\" should list");
+});
+
+test("upgrade words: a partner phrase has 2 to 5 words", () => {
+  const u = upgradeWordsCopy();
+  u.items[0].partners = ["a substantial increase", "substantial", "a substantial increase in profits last year"];
+  const problems = checkUpgradeWords(u);
+  assertProblem(problems, 'partner "substantial": should have 2 to 5 words, found 1');
+  assertProblem(problems, "should have 2 to 5 words, found 7");
+  assert.strictEqual(problems.length, 2);
+});
+
+test("upgrade words: a partner phrase holds the stronger word", () => {
+  const u = upgradeWordsCopy();
+  upgradeItem(u, "dispute").partners = ["dispute the claim", "hotly disputed", "a big argument"];
+  const problems = checkUpgradeWords(u);
+  assertProblem(problems, 'partner "a big argument": does not hold the stronger word "dispute"');
+  assert.strictEqual(problems.length, 1);
+});
+
+test("upgrade words: a partner phrase may hold a simple form of the stronger word (-s, -ed, -ing, -ly, y to ies)", () => {
+  const u = upgradeWordsCopy();
+  upgradeItem(u, "substantial").partners = ["a substantial increase", "substantially higher", "substantial amounts"];
+  upgradeItem(u, "mitigate").partners = ["mitigate the effects", "mitigated the damage", "mitigating the risk"];
+  upgradeItem(u, "stem from").partners = ["stem from a lack of", "stems from poverty", "stemming from the fact"];
+  upgradeItem(u, "primary").partners = ["the primary reason", "primarily responsible", "a primary concern"];
+  upgradeItem(u, "prospect").partners = ["the prospect of", "career prospects", "poor prospects"];
+  assert.deepStrictEqual(checkUpgradeWords(u), []);
+});
+
+test("upgrade words: a partner phrase is never in the list twice, whatever the capitals", () => {
+  const u = upgradeWordsCopy();
+  const [first, second] = u.items[0].partners;
+  u.items[0].partners = [first, first.toUpperCase(), second];
+  const problems = checkUpgradeWords(u);
+  assertProblem(problems, "is in the list twice");
+  assert.strictEqual(problems.length, 1);
+});
+
+test("upgrade words: a partner phrase has no placeholder word (someone, something, one's, you, your)", () => {
+  const u = upgradeWordsCopy();
+  u.items[0].partners = ["a substantial increase", "give someone a substantial increase", "substantial changes to your"];
+  const problems = checkUpgradeWords(u);
+  assertProblem(problems, 'has the placeholder word "someone"');
+  assertProblem(problems, 'has the placeholder word "your"');
+  assert.strictEqual(problems.length, 2);
+});
+
+test("upgrade words: at least one partner phrase is word for word in the example (capitals do not matter)", () => {
+  const u = upgradeWordsCopy();
+  // The example of "substantial" is "The company reported a substantial increase in profits."
+  u.items[0].partners = ["a substantial amount", "substantial evidence"];
+  assertProblem(checkUpgradeWords(u), 'none of the "partners" is word for word in the example');
+  u.items[0].example = "A Substantial Increase in profits was reported.";
+  u.items[0].partners = ["a substantial increase", "substantial evidence"];
+  assert.deepStrictEqual(checkUpgradeWords(u), []);
+});
+
 // ---- Thinking moves and Think first frames (reasoning.js) ----
 const skillOf = (curriculum, id) => curriculum.skills.find((s) => s.id === id);
 
@@ -662,6 +735,48 @@ for (const level of ["B2", "C1"]) {
         const hit = taught.find((whole) => containsWords(whole, part));
         assert.ok(!hit, `${item.id}: the weak form "${weak}" is inside "${hit && hit.join(" ")}"`);
       }
+    }
+  });
+}
+
+// ---- Partner phrases on the real files of both levels (slice 2 of the proven-method plan) ----
+
+// What makes a partner phrase different from the other phrases of its Learn word: its words without the
+// stronger word and without small words (a, the, of, to ...). A partner that is only a small word
+// ("evident FROM") counts by that word.
+const SMALL_WORDS = new Set("a an the of to in on for with by at from and or as is are be been being was were it its this that these those into than over about up out not no".split(" "));
+function partnerWordsOf(phrase, stronger) {
+  const c1Stems = new Set(wordsOf(stronger).map(stem));
+  const others = wordsOf(phrase).filter((w) => !c1Stems.has(stem(w)));
+  for (const skipped of [SMALL_WORDS, new Set(["a", "an", "the"]), new Set()]) {
+    const left = others.filter((w) => !skipped.has(w));
+    if (left.length > 0) return left;
+  }
+  return [];
+}
+
+for (const level of REAL_LEVELS) {
+  test(`${level}: every Learn word has 2 or 3 partner phrases, and the word bank can find the stronger word in each`, () => {
+    const { upgradeWords } = realOf(level);
+    assert.deepStrictEqual(checkUpgradeWords(upgradeWords, level), []);
+    for (const item of upgradeWords.items) {
+      assert.ok(Array.isArray(item.partners) && item.partners.length >= 2 && item.partners.length <= 3, item.id);
+      for (const phrase of item.partners) {
+        assert.ok(findPhrase(item.c1, phrase), `${item.id}: the word bank does not find "${item.c1}" in "${phrase}"`);
+      }
+    }
+  });
+
+  test(`${level}: the partner phrases of one Learn word differ in their partner word`, () => {
+    for (const item of realOf(level).upgradeWords.items) {
+      const sets = item.partners.map((phrase) => new Set(partnerWordsOf(phrase, item.c1)));
+      sets.forEach((set, i) => {
+        assert.ok(set.size > 0, `${item.id}: "${item.partners[i]}" has no partner word`);
+        for (let j = i + 1; j < sets.length; j++) {
+          const shared = [...set].filter((w) => sets[j].has(w));
+          assert.deepStrictEqual(shared, [], `${item.id}: "${item.partners[i]}" and "${item.partners[j]}" share ${shared.join(", ")}`);
+        }
+      });
     }
   });
 }

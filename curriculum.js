@@ -42,6 +42,14 @@ const MAX_MODEL_HIGHLIGHTS = 4; // key words marked in a model text on the skill
 const PLACEMENT_TOPICS = 3; // the placement check: I choose one of 3 topics
 const MIN_LEVEL_QUESTIONS = 6; // the level check: enough questions that each check can be new
 const MIN_UPGRADE_WORDS = 30; // vocab/upgrades-<level>.json: enough words for many rounds of 5
+// vocab/upgrades-<level>.json: each word also lists 2 or 3 partner phrases of 2 to 5 words, the stronger word
+// with its most common partners ("a substantial increase"), so Learn can teach the whole phrase.
+const MIN_PARTNERS = 2;
+const MAX_PARTNERS = 3;
+const MIN_PARTNER_WORDS = 2;
+const MAX_PARTNER_WORDS = 5;
+// A partner phrase never holds these: the word bank could never find "someone" or "your" in a learner's text.
+const PARTNER_PLACEHOLDERS = ["someone", "someone's", "something", "one's", "you", "your"];
 
 // An error that carries the full list of problems.
 class CurriculumError extends Error {
@@ -391,10 +399,67 @@ function hasPhrase(text, phrase) {
   return new RegExp("(^|[^A-Za-z])" + escaped + "(?![A-Za-z])", "i").test(text);
 }
 
+// The words of a text, lower case, with ' or - inside a word ("long-term").
+// Same rule as wordsOf() in word-bank.js (kept here so this file needs no other code).
+function lowerWords(text) {
+  return String(text).toLowerCase().replace(/[’‘]/g, "'").match(/[a-z]+(?:['-][a-z]+)*/g) || [];
+}
+
+// A word and its simple forms: "mitigate" -> mitigates, mitigated, mitigating; "stem" -> stemmed,
+// stemming; "primary" -> primarily; "substantial" -> substantially.
+function simpleForms(word) {
+  const forms = new Set([word, word + "s", word + "es", word + "d", word + "ed", word + "ing", word + "ly"]);
+  const last = word[word.length - 1];
+  forms.add(word + last + "ed").add(word + last + "ing"); // a doubled last letter
+  if (word.endsWith("e")) forms.add(word.slice(0, -1) + "ing");
+  if (word.endsWith("y")) for (const end of ["ies", "ied", "ily"]) forms.add(word.slice(0, -1) + end);
+  return forms;
+}
+
+// Does the phrase hold the stronger word (one word or several) next to each other, each as itself
+// or a simple form? "a substantial increase" holds "substantial"; "disputed" is a form of "dispute".
+function holdsWord(phrase, stronger) {
+  const words = lowerWords(phrase);
+  const wanted = lowerWords(stronger);
+  if (wanted.length === 0) return false;
+  for (let i = 0; i + wanted.length <= words.length; i++) {
+    if (wanted.every((w, k) => simpleForms(w).has(words[i + k]))) return true;
+  }
+  return false;
+}
+
+// Checks the partner phrases of one Learn word: 2 or 3 phrases of 2 to 5 words, each with the stronger
+// word (or a simple form of it), none twice, no placeholder word, and at least one word for word in
+// the example. (That the phrases differ in their partner word is checked on the real files in
+// test/curriculum.test.js.)
+function checkPartners(item, label, problems) {
+  const partners = item.partners;
+  if (!Array.isArray(partners) || partners.length < MIN_PARTNERS || partners.length > MAX_PARTNERS || !partners.every(isText)) {
+    problems.push(`${label}: "partners" should list ${MIN_PARTNERS} or ${MAX_PARTNERS} partner phrases`);
+    return;
+  }
+  const seen = new Set();
+  for (const phrase of partners) {
+    const where = `${label}, partner "${phrase}"`;
+    const count = countWords(phrase);
+    if (count < MIN_PARTNER_WORDS || count > MAX_PARTNER_WORDS) {
+      problems.push(`${where}: should have ${MIN_PARTNER_WORDS} to ${MAX_PARTNER_WORDS} words, found ${count}`);
+    }
+    if (isText(item.c1) && !holdsWord(phrase, item.c1)) problems.push(`${where}: does not hold the stronger word "${item.c1}"`);
+    const placeholder = lowerWords(phrase).find((w) => PARTNER_PLACEHOLDERS.includes(w));
+    if (placeholder) problems.push(`${where}: has the placeholder word "${placeholder}"`);
+    if (seen.has(sameText(phrase))) problems.push(`${where}: is in the list twice`);
+    seen.add(sameText(phrase));
+  }
+  if (isText(item.example) && !partners.some((phrase) => hasPhrase(item.example, phrase))) {
+    problems.push(`${label}: none of the "partners" is word for word in the example`);
+  }
+}
+
 // Checks vocab/upgrades-<level>.json (the Learn words list): each stronger word once, with the weak
 // words it replaces, a meaning, an example with the stronger word, the same sentence with a weak
-// word, and 2 wrong options for the games. The key that holds the stronger word is called "c1" in
-// every level's file (a name from history).
+// word, 2 wrong options for the games and 2 or 3 partner phrases. The key that holds the stronger
+// word is called "c1" in every level's file (a name from history).
 function checkUpgradeWords(upgradeWords, level = LEVEL) {
   const problems = [];
   if (!upgradeWords || typeof upgradeWords !== "object") return ["upgrade words: the file is not a JSON object"];
@@ -426,6 +491,7 @@ function checkUpgradeWords(upgradeWords, level = LEVEL) {
     if (isText(item.c1) && isText(item.example) && !hasPhrase(item.example, item.c1)) {
       problems.push(`${label}: "example" does not hold the stronger word "${item.c1}"`);
     }
+    checkPartners(item, label, problems);
     if (item.underline !== undefined && item.underline !== false) problems.push(`${label}: "underline" can only be false (leave it out otherwise)`);
     const distractors = Array.isArray(item.distractors) ? item.distractors : [];
     if (distractors.length !== 2 || !distractors.every(isText)) {
