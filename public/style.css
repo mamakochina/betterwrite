@@ -4795,6 +4795,14 @@ main.page > .band-check { margin: 4px 0 0; } /* the last thing on the page */
 .learn-word { margin: 0 0 var(--s-3); font-size: var(--fs-title); line-height: 1.2; }
 .learn-word .weak { color: var(--pencil); text-decoration: line-through; text-decoration-thickness: 1px; }
 .learn-word .strong { color: var(--v-strong); }
+/* "Goes with: a substantial increase · a substantial amount": the whole phrases a word lives in, on the
+   meet card and under every answer (only for a word that has partners). Violet is the colour of words;
+   the phrases are language, so they are in the reading font. */
+.learn-goes { margin: 0; font-size: 15px; line-height: 1.5; color: var(--pencil); }
+.learn-goes .learn-label { margin-right: 2px; }
+/* A phrase wraps to the next line as one piece; only a phrase longer than the line breaks inside. */
+.learn-partner { display: inline-block; max-width: 100%; font-family: var(--text); font-weight: 600; color: var(--v-strong); vertical-align: top; }
+.learn-match-note .learn-goes { display: block; margin-top: var(--s-1); }
 
 /* Choices: 48px buttons in a tidy grid. A flat edge at the bottom makes them feel like keys. */
 .learn-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s-3); margin-bottom: var(--s-5); }

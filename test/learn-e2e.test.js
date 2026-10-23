@@ -5,6 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { server, ai } = require("../server");
 const { loadCurriculum } = require("../curriculum");
+const { answerOf } = require("../learn-words");
 const { saveAnswer, getAnswers } = require("../learn-store");
 const { getBank, savePhrase } = require("../word-bank-store");
 const { pickTryToUse, findPhraseUses } = require("../word-bank");
@@ -80,7 +81,8 @@ test("a word upgrade saved from a check is also found for the underline", async 
 test("right on 2 different days: learned, saved in the word bank, and found for the underline", async () => {
   const yesterday = new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString();
   saveAnswer(1, FIRST.id, "gap", true, yesterday);
-  const data = await (await post("/api/learn/answer", { wordId: FIRST.id, game: "gap", answer: FIRST.c1.toUpperCase() })).json();
+  // (the answer to a gap is the whole partner phrase for a word with partners, else the C1 word)
+  const data = await (await post("/api/learn/answer", { wordId: FIRST.id, game: "gap", answer: answerOf(FIRST, "gap").toUpperCase() })).json();
   assert.strictEqual(data.correct, true);
   assert.strictEqual(data.status, "learned");
   assert.strictEqual(data.justLearned, true);

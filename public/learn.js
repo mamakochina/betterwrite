@@ -69,6 +69,25 @@ function weakOf(word) {
   return word.weak[0] || "";
 }
 
+// "Goes with: a substantial increase · a substantial amount": the whole phrases the C1 word is used
+// in (violet: words). A word with no partners (a Word bank word never has any) gives null, so
+// nothing is drawn. tag "span" is for a line that is already inside a paragraph (the Match pairs note).
+// The dot after a phrase is joined to it with a no-break space, so a line never starts with a dot.
+function goesWith(word, tag = "p") {
+  const partners = word.partners || [];
+  if (partners.length === 0) return null;
+  const line = make(tag, "learn-goes");
+  line.append(make("span", "learn-label", "Goes with:"));
+  partners.forEach((phrase, i) => line.append(i === 0 ? " " : "\u00a0· ", make("span", "learn-partner", phrase)));
+  return line;
+}
+
+// "2 words", "1 word": how long the phrase to type is.
+const wordsText = (count) => count + (count === 1 ? " word" : " words");
+
+// “substantial” means: large in size, amount or importance.
+const meansLine = (word) => "“" + word.c1 + "” means: " + word.meaning + ".";
+
 let learn = null; // the last answer of GET /api/learn
 let results = null; // this play: { right, total, counted, byWord: { wordId: where the word is now }, words: [c1 words] }
 // What is on screen now. kind "practice" = today's practice; "all" = the ten games in a row;
@@ -123,20 +142,24 @@ async function postAnswer(wordId, game, answer, practice) {
   return data;
 }
 
-// The box after an answer: right or not, what the word means, and the word in a sentence.
-// say = { lead, text, exampleLabel } to change the words for a game.
+// The box after an answer: right or not, what the word means, the word in a sentence, and the
+// phrases it goes with (when it has any).
+// say = { lead, text, exampleLabel, mark } to change the words for a game (mark = the part of the
+// example to highlight, instead of the C1 word).
 function feedbackLine(data, word, say = {}) {
   const game = gameInfo(say.game);
   const box = make("div", "learn-feedback " + (data.correct ? "right" : "wrong"));
   const head = make("p", "learn-fb-head");
-  head.append(make("strong", "", say.lead || (data.correct ? "Correct." : "Not this time.")), " ", make("span", "", say.text || "“" + word.c1 + "” means: " + word.meaning + "."));
+  head.append(make("strong", "", say.lead || (data.correct ? "Correct." : "Not this time.")), " ", make("span", "", say.text || meansLine(word)));
   box.append(head);
   const example = data.example || word.example;
   if (example) {
-    const sentence = sentenceWithMark(example, c1Span({ c1: word.c1, example }), "learn-sentence small");
+    const sentence = sentenceWithMark(example, say.mark || c1Span({ c1: word.c1, example }), "learn-sentence small");
     sentence.prepend(make("span", "learn-label", (say.exampleLabel || "Example") + ": "));
     box.append(sentence);
   }
+  const goes = goesWith(word);
+  if (goes) box.append(goes);
   if (data.notes && data.notes.length > 0) box.append(make("p", "learn-note", data.notes.join(" ")));
   if (data.practice) {
     box.append(make("p", "learn-note", "Second chance: this answer is not saved. It only helps you remember."));
@@ -300,6 +323,8 @@ async function playMeet(round, opts = {}) {
     title.append(make("span", "strong", word.c1));
     card.append(title, make("p", "learn-meaning", word.meaning));
     if (word.example) card.append(sentenceWithMark(word.example, c1Span(word), "learn-sentence"));
+    const goes = goesWith(word);
+    if (goes) card.append(goes);
     stage.append(card);
     session.flow.done += 1;
     const last = i === round.length - 1;
@@ -407,7 +432,9 @@ async function playMatch(round, opts = {}) {
             done.disabled = true;
           }
           const now = wordNow(word);
-          feedback.replaceChildren("Yes. “" + word.c1 + "” means: " + word.meaning + ". ", journeyTag(now.journey, now.correctDays));
+          feedback.replaceChildren("Yes. " + meansLine(word) + " ", journeyTag(now.journey, now.correctDays));
+          const goes = goesWith(word, "span");
+          if (goes) feedback.append(goes);
           chosen = null;
           left -= 1;
           if (left === 0) resolve();
@@ -542,7 +569,8 @@ function drawBuild(word, stage, send) {
 }
 
 // ---- Games 6 and 7: type the word (fill the gap, say it from memory) ----
-// config = { game, prompt, slip: { label, text } or null, hint, label }
+// config = { game, prompt, slip: { label, text } or null, hint, label, say(data) (optional: the words
+// and the highlight of the feedback, see feedbackLine) }
 function drawType(word, stage, send, config) {
   stage.append(make("p", "learn-prompt", config.prompt));
   if (config.slip) stage.append(slip(config.slip.label, config.slip.text, null));
@@ -570,7 +598,7 @@ function drawType(word, stage, send, config) {
         const data = await send(input.value);
         input.classList.add(data.correct ? "right" : "wrong");
         submit.hidden = true; // the answer is in: Next takes its place below
-        feedback.replaceChildren(feedbackLine(data, word, { game: config.game }));
+        feedback.replaceChildren(feedbackLine(data, word, { game: config.game, ...(config.say ? config.say(data) : {}) }));
         resolve(data);
       } catch (error) {
         reject(error);
@@ -579,7 +607,19 @@ function drawType(word, stage, send, config) {
   });
 }
 
+// A word with partners hides the whole phrase of the example (gap.words says how long it is): I type
+// the phrase, and the feedback highlights it in the example. Otherwise only the C1 word is hidden.
 function drawGap(word, stage, send) {
+  if (word.gap.words > 0) {
+    return drawType(word, stage, send, {
+      game: "gap",
+      prompt: levelName("Type the missing phrase. The C1 word in it means: ", learn.level) + word.meaning + ".",
+      slip: { label: "The sentence", text: word.gap.text },
+      hint: wordsText(word.gap.words),
+      label: "The missing phrase. It has " + wordsText(word.gap.words) + ".",
+      say: (data) => ({ mark: word.gap.mark, text: data.correct ? "" : "The phrase is “" + data.answer + "”. " + meansLine(word) }),
+    });
+  }
   return drawType(word, stage, send, {
     game: "gap",
     prompt: levelName("Type the C1 word that fits. Clue: ", learn.level) + word.meaning + ".",
@@ -595,14 +635,17 @@ function lettersText(c1) {
   return parts.length === 1 ? parts[0] + " letters" : parts.length + " words: " + parts.join(" + ") + " letters";
 }
 
+// A word with partners also shows one of them with the C1 word hidden ("a ___ amount"); I may type
+// the word or the whole phrase.
 function drawRecall(word, stage, send) {
   const weak = word.weak[0];
+  const withPartner = Boolean(word.recallGap);
   return drawType(word, stage, send, {
     game: "recall",
     prompt: levelName("Which C1 word means “", learn.level) + word.meaning + "”?" + (weak ? " It can replace “" + weak + "”." : ""),
-    slip: null,
-    hint: lettersText(word.c1),
-    label: levelName("The C1 word. It has ", learn.level) + lettersText(word.c1) + ".",
+    slip: withPartner ? { label: "It goes with", text: word.recallGap } : null,
+    hint: lettersText(word.c1) + (withPartner ? ", or the phrase" : ""),
+    label: levelName("The C1 word. It has ", learn.level) + lettersText(word.c1) + "." + (withPartner ? " You can also type the whole phrase." : ""),
   });
 }
 

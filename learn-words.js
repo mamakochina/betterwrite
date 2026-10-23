@@ -17,9 +17,14 @@
 // stays with me.
 // A list word goes into my word bank on its first saved answer (so Today and Free write find it
 // and suggest it); every word I have started (practising or learned) gets the blue underline.
+// A list word may also have "partners": whole phrases that go with the C1 word ("a substantial
+// increase"). A phrase is learned best as one unit, so with partners "Fill the gap" hides the whole
+// phrase and "Say it from memory" shows one with a gap (see "Partners" below). A word with no
+// partners plays exactly as before.
 const { dayOf } = require("./ladder");
 const { findPhrase, phraseSpans } = require("./word-bank");
 const { findWeakWords } = require("./public/upgrade-hints");
+const { stem } = require("./task-validate");
 
 const LEARNED_DAYS = 2; // right answers (in a game that counts) on this many different days make a word learned
 const ROUND_SIZE = 5; // words in one round
@@ -68,6 +73,104 @@ function sameText(a, b) {
       .replace(/\s+/g, " ")
       .replace(/^[\s.,;!?]+|[\s.,;!?]+$/g, "");
   return clean(a) === clean(b);
+}
+
+// ---- Partners: whole phrases that go with the C1 word ----
+// An item of vocab/upgrades-<level>.json may have `partners`: 2 or 3 whole phrases that hold the C1
+// word, for example substantial -> ["a substantial increase", "a substantial amount"]. At least one
+// of them stands, word for word, in the example sentence. With partners:
+//   fill the gap   hides the WHOLE phrase of the example and asks for the phrase,
+//   say it from memory   shows a partner with the C1 word hidden ("a ___ amount") and accepts the
+//                  C1 word alone or a whole partner.
+// Capitals, spaces, punctuation and an -s, -ed or -ing ending on the C1 word do not matter in an
+// answer. Only phrases that really hold the C1 word count; an item with no usable partners plays as
+// before.
+
+// The words of a text with their place: letters, with ' or - inside a word, in lower case.
+function wordsWithPlace(text) {
+  const straight = String(text).replace(/[\u2018\u2019]/g, "'"); // one character for one, so the places stay right
+  return [...straight.matchAll(/[A-Za-z]+(?:['-][A-Za-z]+)*/g)].map((m) => ({ word: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length }));
+}
+
+// Where the C1 word (one word or a phrase like "contribute to") stands in a phrase: { start, end } or
+// null. Its words must be next to each other (only spaces between them); an -s, -ed or -ing ending
+// is fine ("mitigating" for "mitigate").
+function findStrong(c1, phrase) {
+  const wanted = wordsWithPlace(c1).map((w) => stem(w.word));
+  if (wanted.length === 0) return null;
+  const text = String(phrase);
+  const words = wordsWithPlace(text);
+  for (let i = 0; i + wanted.length <= words.length; i++) {
+    const fits = wanted.every((stemmed, k) => stem(words[i + k].word) === stemmed && (k === 0 || /^\s+$/.test(text.slice(words[i + k - 1].end, words[i + k].start))));
+    if (fits) return { start: words[i].start, end: words[i + wanted.length - 1].end };
+  }
+  return null;
+}
+
+// Where a phrase stands in a text, word for word: { start, end } or null. Capitals and the kind of
+// space (a line break too) do not matter; the words and the punctuation between them must be the
+// same ("and, moreover," is not "and moreover"); it must not start or end inside a word.
+function findWords(text, phrase) {
+  const straight = (s) => String(s).replace(/[\u2018\u2019]/g, "'"); // one character for one, so the places stay right
+  const pieces = straight(phrase).trim().split(/\s+/).filter(Boolean);
+  if (pieces.length === 0) return null;
+  const first = /^[A-Za-z]/.test(pieces[0]) ? "(?<![A-Za-z])" : "";
+  const last = /[A-Za-z]$/.test(pieces[pieces.length - 1]) ? "(?![A-Za-z])" : "";
+  const regex = new RegExp(first + pieces.map((piece) => piece.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+") + last, "i");
+  const found = regex.exec(straight(text));
+  return found ? { start: found.index, end: found.index + found[0].length } : null;
+}
+
+// The partners of an item that can be used: text only, spaces tidied, no repeats, and each one holds
+// the C1 word. No `partners`, an empty list or a list of the wrong kind means none.
+function partnersOf(item) {
+  const list = Array.isArray(item.partners) ? item.partners : [];
+  const kept = [];
+  for (const raw of list) {
+    if (typeof raw !== "string") continue;
+    const phrase = raw.trim().replace(/\s+/g, " ");
+    if (phrase !== "" && findStrong(item.c1, phrase) !== null && !kept.some((k) => k.toLowerCase() === phrase.toLowerCase())) kept.push(phrase);
+  }
+  return kept;
+}
+
+// The partner that stands in the example sentence (word for word, any capitals): the first one in
+// the list that does. { phrase, start, end } with the place in the example, or null.
+function gapPartner(item) {
+  if (typeof item.example !== "string") return null;
+  for (const phrase of partnersOf(item)) {
+    const place = findWords(item.example, phrase);
+    if (place) return { phrase, ...place };
+  }
+  return null;
+}
+
+// Is the typed answer this phrase? Capitals, spaces and punctuation do not matter, and the C1 word
+// may have an -s, -ed or -ing ending. Every other word must be exactly the same, in the same order.
+function samePhrase(answer, phrase, c1) {
+  const typed = wordsWithPlace(answer).map((w) => w.word);
+  const wanted = wordsWithPlace(phrase).map((w) => w.word);
+  if (typed.length === 0 || typed.length !== wanted.length) return false;
+  const strong = new Set(wordsWithPlace(c1).map((w) => stem(w.word)));
+  return wanted.every((word, i) => typed[i] === word || (strong.has(stem(word)) && stem(typed[i]) === stem(word)));
+}
+
+// "Say it from memory": one partner with the C1 word hidden ("a ___ amount"), or null when the item
+// has no partners. It is a partner the gap did not use, so I meet two of them; else the first one.
+function recallGapOf(item) {
+  const list = partnersOf(item);
+  if (list.length === 0) return null;
+  const used = gapPartner(item);
+  const phrase = list.find((p) => !used || p !== used.phrase) || list[0];
+  const place = findStrong(item.c1, phrase);
+  return phrase.slice(0, place.start) + "___" + phrase.slice(place.end);
+}
+
+// The right answer the page shows after an answer: the hidden phrase for "fill the gap" with
+// partners, the C1 word otherwise.
+function answerOf(item, game) {
+  const hidden = game === "gap" ? gapPartner(item) : null;
+  return hidden ? hidden.phrase : item.c1;
 }
 
 // answers = [{ game, correct, date }] for one word.
@@ -264,6 +367,8 @@ function buildIsRight(item, answer) {
 // of the tapped word in the weak sentence, which must be inside the weak word. build: the words
 // in the order the learner built them, which must be the example sentence. rewrite and own: the
 // learner's sentence (for own, only the code check: the route then asks the small model).
+// With partners (see above): gap is the whole phrase that the example sentence has, and recall is
+// the C1 word or any whole partner.
 function checkAnswer(item, game, answer) {
   if (!GAMES.includes(game)) throw new Error("Unknown game: " + game);
   if (typeof answer !== "string") return false;
@@ -276,11 +381,31 @@ function checkAnswer(item, game, answer) {
     const place = /^\d+$/.test(answer.trim()) ? Number(answer) : -1;
     return findWeakWords(item.weakSentence, [{ weak: item.weak, c1: item.c1 }]).some((w) => place >= w.start && place < w.end);
   }
+  if (game === "gap") {
+    const hidden = gapPartner(item);
+    if (hidden) return samePhrase(answer, hidden.phrase, item.c1);
+  }
+  if (game === "recall") {
+    const partners = partnersOf(item);
+    if (partners.length > 0) return [item.c1, ...partners].some((phrase) => samePhrase(answer, phrase, item.c1));
+  }
   return sameText(answer, item.c1); // pick, gap, recall
 }
 
-// The example sentence with the C1 word replaced by a gap: { text, firstLetter }.
+// The example sentence with the C1 word replaced by a gap: { text, firstLetter }. With partners the
+// whole partner phrase of the example is the gap, and the answer also says how many words it has
+// and where it stands: { text, firstLetter, words, mark: { start, end } }.
 function gapOf(item) {
+  const hidden = gapPartner(item);
+  if (hidden) {
+    const example = String(item.example);
+    return {
+      text: example.slice(0, hidden.start) + "___" + example.slice(hidden.end),
+      firstLetter: wordsWithPlace(hidden.phrase)[0].word[0],
+      words: wordsWithPlace(hidden.phrase).length,
+      mark: { start: hidden.start, end: hidden.end },
+    };
+  }
   const words = item.c1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
   const regex = new RegExp("(^|[^A-Za-z])" + words + "(?![A-Za-z])", "i");
   const text = String(item.example || "").replace(regex, (match, before) => before + "___");
@@ -320,5 +445,8 @@ module.exports = {
   pickRound,
   checkAnswer,
   gapOf,
+  partnersOf,
+  recallGapOf,
+  answerOf,
   startedUpgrades,
 };
