@@ -178,8 +178,10 @@ test("Practice: a B2 profile gets the B2 practice from the real server, in B2 wo
   await page.goto("/practice.html");
   await expect(page.locator("h1")).toHaveText("Practice");
   await expect(page.locator("#page-message")).toBeHidden(); // not "There is no practice for B2 yet"
-  await expect(page.locator("#others-title")).toHaveText("The three moves");
-  await expect(page.locator("#others details.row")).toHaveCount(3);
+  await expect(page.locator("#others-title")).toHaveText("The moves");
+  await expect(page.locator("#others details.row")).toHaveCount(8); // B2 has eight moves: no "limit" item on its ladder
+  await expect(page.locator("#others details.row .pr-title").nth(3)).toHaveText("Make a clear point");
+  await expect(page.locator("main")).not.toContainText("Say when it is not true");
   await expect(page.locator("main")).not.toContainText("C1");
   await expectNoSideScroll(page);
 

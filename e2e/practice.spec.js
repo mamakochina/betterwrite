@@ -389,6 +389,139 @@ test("a level with no practice content shows a calm line and nothing to start", 
   await expect(page.locator("#others details")).toHaveCount(0);
 });
 
+// ---- The six moves added later: one with a given point and what they say, one that gives only a topic ----
+
+// The fixed practice of a new move on a ladder, served as a set (the real rules run on it; Fix yours has no sentence
+// of mine here, so it is skipped).
+function fixedSet(ladder, move) {
+  const part = mp.loadMovePractice(ladder).moves[move];
+  return {
+    move,
+    source: "fixed",
+    see: { examples: part.see.slice(0, 2).map((e) => e.text), pair: null },
+    spot: part.spot.map(({ point, example, options }) => ({ point, example, options })),
+    finish: part.finish.map(({ point, example }) => ({ point, example })),
+    fix: [],
+    write: part.write.map(({ point, example }) => ({ point, example })),
+    hints: part.hints,
+  };
+}
+const homeOf = (level, titles) => ({
+  available: true, level, minutes: 5, madeForYou: null,
+  moves: Object.entries(titles).map(([move, title]) => ({ move, title, status: null, line: "Nothing has stopped you here yet.", setId: null, action: "start", label: "Start the practice" })),
+  past: [], current: null,
+});
+const NINE_TITLES = {
+  so_what: "Say what your example proves", picture: "Give a specific example", chain: "Each step leads to the next", point: "Make a clear point", because: "Give a real reason",
+  other_side: "Answer the other side", limit: "Say when it is not true", weigh: "Say which matters more", what_follows: "End with what follows",
+};
+
+test("the Practice page lists the nine moves of C1 and the eight of B2 (no limit) with plain names", async ({ page }) => {
+  await fakePractice(page, { home: homeOf("C1", NINE_TITLES) });
+  await page.goto("/practice.html");
+  await expect(page.locator("#made")).toBeHidden();
+  await expect(page.locator("#others-title")).toHaveText("The moves");
+  await expect(page.locator("#others details.row .pr-title")).toHaveText(Object.values(NINE_TITLES));
+  expect(await noSideways(page)).toBe(true);
+  const { limit, ...eight } = NINE_TITLES;
+  const b2 = await page.context().newPage();
+  await fakePractice(b2, { home: homeOf("B2", eight), targetLevel: "B2" });
+  await b2.goto("/practice.html");
+  await expect(b2.locator("#others details.row .pr-title")).toHaveText(Object.values(eight));
+  await expect(b2.locator("main")).not.toContainText("Say when it is not true");
+  await expect(b2.locator("main")).not.toContainText("C1");
+  await b2.close();
+});
+
+test("a new move with a given view and what they say: See it, Spot it and Finish it show their own words (C1)", async ({ page }, testInfo) => {
+  const set = fixedSet(CURRICULUM, "other_side");
+  const fake = await fakePractice(page, { set, home: homeOf("C1", NINE_TITLES) });
+  await page.goto("/practice.html");
+  await page.locator("#others details.row").nth(5).locator("summary").click();
+  await expect(page.locator("#others details.row").nth(5).locator(".pr-title")).toHaveText("Answer the other side");
+  await page.locator("#others details.row").nth(5).getByRole("button", { name: "Start the practice" }).click();
+  expect(fake.starts).toEqual([{ move: "other_side" }]);
+
+  // 1 See it: the two examples with the answer in bold, the shape in the move's own words.
+  await expect(page.locator(".pr-count")).toHaveText("Step 1 of 5");
+  await expect(page.locator(".learn-prompt")).toHaveText("A good answer gives a reason, not only a no.");
+  await expect(page.locator("#stage .learn-slip .pr-text")).toHaveCount(2);
+  await expect(page.locator("#stage .learn-slip .pr-text b").first()).toHaveText("But in rush hour they often arrive first.");
+  await expect(page.locator(".pr-shape")).toHaveText("The shape: Some say …, but … (a reason).");
+  await expect(page.locator(".learn-meaning")).toHaveText("Stronger: say why your view is still better.");
+  expect(await noSideways(page)).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: "e2e-output/practice/other-side-see-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+
+  // 2 Spot it: the given view and what they say have their own labels; a wrong choice says why.
+  await next(page, "Next: Spot it").click();
+  await expect(page.locator(".pr-count")).toHaveText("Step 2 of 5");
+  await expect(page.locator(".learn-prompt")).toHaveText("Which answer gives a real reason?");
+  await expect(page.locator("#stage .learn-slip-label")).toHaveText(["Your view", "Their view"]);
+  await expect(page.locator("#stage .learn-slip .pr-text")).toHaveText([set.spot[0].point, set.spot[0].example]);
+  await expect(page.locator(".pr-option")).toHaveText(set.spot[0].options.map((o) => o.text));
+  await page.locator(".pr-option").nth(wrongIndex(set.spot[0])).click();
+  await expect(page.locator(".pr-option.wrong")).toHaveCount(1);
+  await expect(page.locator(".pr-option.right")).toHaveText(set.spot[0].options.find((o) => o.kind === "move").text);
+  await expect(page.locator(".learn-feedback")).toContainText("That says your view again: it does not answer them.");
+  expect(await noSideways(page)).toBe(true);
+  await page.screenshot({ path: "e2e-output/practice/other-side-spot-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+
+  // 3 Finish it: the start of the sentence is "But", the button names what is checked.
+  await next(page, "Next: Finish it").click();
+  await expect(page.locator(".pr-prefix")).toHaveText("But");
+  await expect(page.locator("#stage .learn-slip-label")).toHaveText(["Your view", "Their view"]);
+  await expect(page.getByRole("button", { name: "Check my answer" })).toBeVisible();
+  await expect(page.locator(".pr-fill")).toHaveAttribute("data-ph", "your answer, with a reason");
+  expect(await noSideways(page)).toBe(true);
+});
+
+test("a new move that gives only a topic: the card says Topic with no Example, and the sentence starts 'I think that' (C1 point)", async ({ page }, testInfo) => {
+  const set = fixedSet(CURRICULUM, "point");
+  await fakePractice(page, { set, home: homeOf("C1", NINE_TITLES) });
+  await page.goto("/practice.html");
+  await page.locator("#others details.row").nth(3).locator("summary").click();
+  await page.locator("#others details.row").nth(3).getByRole("button", { name: "Start the practice" }).click();
+  await expect(page.locator(".learn-prompt")).toHaveText("A good point is one someone could disagree with.");
+  await expect(page.locator(".pr-shape")).toHaveText("The shape: Topic: … Point: what you think about it.");
+  await expect(page.locator("#stage .learn-slip .pr-text b").first()).toHaveText("Point: night buses should be free.");
+  expect(await noSideways(page)).toBe(true);
+  await page.screenshot({ path: "e2e-output/practice/point-see-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+
+  await next(page, "Next: Spot it").click();
+  await expect(page.locator(".learn-prompt")).toHaveText("Which sentence makes a clear point?");
+  await expect(page.locator("#stage .learn-slip-label")).toHaveText(["Topic"]);
+  await expect(page.locator("#stage .learn-slip .pr-text")).toHaveText([set.spot[0].point]);
+  await page.locator(".pr-option").nth(rightIndex(set.spot[0])).click();
+  await expect(page.locator(".pr-option.right")).toHaveCount(1);
+  await expect(page.locator(".learn-feedback")).toContainText("Correct.");
+  await expect(page.locator(".learn-feedback")).toContainText("It makes a point someone could disagree with.");
+  expect(await noSideways(page)).toBe(true);
+  await page.screenshot({ path: "e2e-output/practice/point-spot-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });
+
+  await next(page, "Next: Finish it").click();
+  await expect(page.locator(".pr-prefix")).toHaveText("I think that");
+  await expect(page.locator("#stage .learn-slip-label")).toHaveText(["Topic"]);
+  await expect(page.getByRole("button", { name: "Check my sentence" })).toBeVisible();
+});
+
+test("a B2 learner's new move (weigh): B2 words, the two sides labelled, no C1 anywhere", async ({ page }) => {
+  const set = fixedSet(B2, "weigh");
+  await fakePractice(page, { set, home: homeOf("B2", { weigh: "Say which matters more" }), targetLevel: "B2" });
+  await page.goto("/practice.html");
+  await page.locator("#others details.row").first().locator("summary").click();
+  await page.getByRole("button", { name: "Start the practice" }).click();
+  await expect(page.locator(".pr-shape")).toHaveText("The shape: A is good, but B matters more, because …");
+  await expect(page.locator("#stage .learn-slip .pr-text b").first()).toHaveText("Overall, speed matters more: you can rest later.");
+  await next(page, "Next: Spot it").click();
+  await expect(page.locator("#stage .learn-slip-label")).toHaveText(["The two sides"]);
+  await expect(page.locator(".pr-option")).toHaveText(set.spot[0].options.map((o) => o.text));
+  await page.locator(".pr-option").nth(wrongIndex(set.spot[0])).click();
+  await expect(page.locator(".learn-feedback")).toContainText("That only repeats the two sides: no choice.");
+  await expect(page.locator("main")).not.toContainText("C1");
+  expect(await noSideways(page)).toBe(true);
+});
+
 // ---- The offer in "What to fix" of a skill without Fix it together (a B2 skill) ----
 
 const B2_SKILL = B2.skills.find((s) => s.id === "b2-example"); // point, specific-example (picture), shows (so_what)
