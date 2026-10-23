@@ -71,6 +71,7 @@ function publicResult(fullResult, state) {
   const copy = { ...result };
   if (Array.isArray(result.verdicts)) copy.verdicts = withoutAnswers(result.verdicts);
   delete copy.c1_version;
+  delete copy.step_up; // the one-step-up version exists only after a pass, but it is held back the same way
   if (result.coach && result.coach.checked && result.coach.checked.result) {
     copy.coach = { ...result.coach, checked: { ...result.coach.checked, result: { ...result.coach.checked.result, verdicts: withoutAnswers(result.coach.checked.result.verdicts) } } };
   }

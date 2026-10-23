@@ -241,4 +241,5 @@ async function checkTaskRecords(input, createMessage = callTheApi) {
   return { records: { mistakes: records.mistakes, correct_uses: records.correct_uses, phrase_uses: records.phrase_uses, word_upgrade: records.word_upgrade }, costUsd: cost };
 }
 
-module.exports = { checkTask, writeTaskC1, checkTaskRecords, buildRequest, buildC1Request, buildRecordsRequest, thinkNotesOf, MAX_TASK_WORDS };
+// ask(), callTheApi() and MAX_EXTRA_TOKENS are shared with task-stepup.js (the one-step-up version).
+module.exports = { checkTask, writeTaskC1, checkTaskRecords, buildRequest, buildC1Request, buildRecordsRequest, thinkNotesOf, MAX_TASK_WORDS, ask, callTheApi, MAX_EXTRA_TOKENS };

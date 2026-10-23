@@ -236,6 +236,7 @@ main.page > h1,
 .did-well > .label,
 .changed > .label,
 .c1-version > h2,
+.c1-version > .c1-panel > h2,
 .fix-offer > h2,
 .start-card > h2,
 section.where > h2,
@@ -3548,7 +3549,33 @@ body[data-stage="5"] .annotated {
   color: var(--g-strong) !important;
   font-weight: 700;
 }
-.feedback .c1-version > h2 { margin: 2px 0 0 -4px; }
+.feedback .c1-version > h2,
+.feedback .c1-version > .c1-panel > h2 { margin: 2px 0 0 -4px; }
+/* After a pass the card has two tabs: "Optional polish" and the one-step-up version (task-stepup.js).
+   They are real buttons in a tab list: 44px tall, the open one green like the card, a clear focus ring.
+   Only the open panel shows. The one-step-up panel starts with where my text stands (a green line), then
+   the same side-by-side and changes as the C1 version; its changes have a "save to word bank" chip. */
+.c1-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--s-3); }
+button.c1-tab,
+button.c1-tab:hover {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--r-btn);
+  background: transparent;
+  color: var(--pencil);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  font: 700 14px/1.2 var(--ui);
+}
+button.c1-tab:hover { background: var(--g-tint); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--g-strong); }
+button.c1-tab[aria-selected="true"],
+button.c1-tab[aria-selected="true"]:hover { background: var(--g-tint); color: var(--g-strong); box-shadow: inset 0 0 0 2px var(--g-strong); }
+button.c1-tab:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
+.c1-panel[hidden] { display: none; }
+.stepup-band { margin: 0 0 4px; font: 600 15px/1.5 var(--ui); color: var(--g-strong); }
+.stepup-why { margin: 0 0 var(--s-3); }
+.changes .stepup-chip { grid-column: 2; margin-top: 4px; }
+.changes .stepup-chip:empty { display: none; }
+.changes .stepup-chip .chip-status { margin-top: 4px; }
 .compare {
   display: grid;
   grid-template-columns: 1fr 1fr;

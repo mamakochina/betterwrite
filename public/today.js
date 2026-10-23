@@ -1212,11 +1212,27 @@ function drawMetRow(points, shownAbove = []) {
 // The C1 version of my writing: "Yours" with the changed parts struck through, the C1 version
 // with the new parts marked, both with numbers, then the numbered list of changes.
 // c1 = { text, changes: [{ from, to, why }] }; mine = the writing that was checked.
-function drawC1(c1, mine, label, withRewrite = true) {
+// tabs = true after a pass: the card gets two tabs, "Optional polish" (this version) and the one-step-up
+// version (addStepUpTabs()). Without tabs the card is as it always was.
+function drawC1(c1, mine, label, withRewrite = true, tabs = false) {
   const box = make("section", "c1-version");
   box.setAttribute("aria-label", lv("A C1 version of your writing"));
-  box.append(make("p", "label", label), make("h2", "", lv("How a C1 writer might write it")));
+  const panel = tabs ? make("div", "c1-panel") : box;
+  if (!tabs) box.append(make("p", "label", label));
+  panel.append(make("h2", "", lv("How a C1 writer might write it")), ...drawComparison(c1, mine, { rightLabel: lv("C1 version"), withRewrite }));
+  if (tabs) addStepUpTabs(box, panel, label, mine);
+  return box;
+}
 
+// The side-by-side of my writing and a better version, the numbered list of changes, and "Rewrite it
+// yourself". Returns the nodes to append: [compare, changes?, rewrite?]. Shared by the C1 version and
+// the one-step-up version.
+// version = { text, changes: [{ from, to, why }] }; rightLabel = the small label over the better text.
+// stepUp = true for the one-step-up version: its changes get a "save to word bank" chip instead of the
+// Helpful buttons, and its rewrite is judged against it (version "stepup").
+function drawComparison(version, mine, { rightLabel, withRewrite = true, stepUp = false }) {
+  const c1 = version;
+  const nodes = [];
   // Numbered in the order the changes appear in my writing.
   const changes = (Array.isArray(c1.changes) ? c1.changes : [])
     .map((change, index) => ({ ...change, index, at: findSpan(mine, change.from) })) // index = its place in the saved C1 version
@@ -1253,9 +1269,9 @@ function drawC1(c1, mine, label, withRewrite = true) {
   const better = make("div", "version c1");
   const betterText = make("p", "t");
   fillMarked(betterText, c1.text, numbered(c1.text, "to", "ins"));
-  better.append(make("p", "small", lv("C1 version")), betterText);
+  better.append(make("p", "small", rightLabel), betterText);
   compare.append(yours, better);
-  box.append(compare);
+  nodes.push(compare);
 
   if (changes.length > 0) {
     const list = make("ol", "changes");
@@ -1269,15 +1285,124 @@ function drawC1(c1, mine, label, withRewrite = true) {
       if (change.adds_idea === true) li.append(make("span", "new-idea", "New idea: write your own"));
       li.append(make("p", "", change.why || ""));
       // "Helpful" / "Not helpful" only for the task on screen (the server finds the change in its
-      // newest try); an old try in the history has no task to point at.
-      if (withRewrite && taskId) feedbackButtons(li, { where: "c1_change", taskId, changeIndex: change.index });
+      // newest try); an old try in the history has no task to point at. The one-step-up version has none.
+      if (stepUp) li.append(stepUpChip(change.to));
+      else if (withRewrite && taskId) feedbackButtons(li, { where: "c1_change", taskId, changeIndex: change.index });
       list.append(li);
     }
-    box.append(list);
+    nodes.push(list);
     // "Rewrite it yourself" belongs to the task on screen; an old try in the history has none.
-    if (withRewrite) box.append(drawRewrite(changes, mine, list));
+    if (withRewrite) nodes.push(drawRewrite(changes, mine, list, stepUp ? "stepup" : ""));
   }
-  return box;
+  return nodes;
+}
+
+// ---- The one-step-up version (task-stepup.js): the second tab of the C1 version card after a pass ----
+
+// A "save to word bank" chip for the new words of a change of the one-step-up version (source "stepup":
+// the server only saves a "to" of a version it wrote for a try that passed). Words that are too long to
+// be a phrase get no chip.
+const MAX_CHIP_WORDS = 8;
+function stepUpChip(words) {
+  const row = make("div", "stepup-chip");
+  if (String(words).trim().split(/\s+/).length > MAX_CHIP_WORDS) return row;
+  const status = make("p", "chip-status");
+  status.setAttribute("role", "status");
+  row.append(saveChip(words, { source: "stepup", taskId, phrase: words }, status), status);
+  return row;
+}
+
+const upperFirst = (word) => word.charAt(0).toUpperCase() + word.slice(1);
+
+// What the second tab is called: the band the version shows ("Solid C1 version"). The band is only known
+// once the model has judged my text, so until the tab is opened it has a name that is always true; a first
+// guess ("Solid") was wrong in both real tries, where a solid text was shown the high version.
+const STEP_UP_TAB_CLOSED = "One step up";
+const stepUpTabName = (band) => lv(upperFirst(band) + " C1 version");
+
+// The content of the second tab, as nodes: where my text stands, the version and its changes.
+// stepUp = { myBand, band, touches, bandReason, text, changes }.
+function drawStepUp(stepUp, mine) {
+  const intro = make("p", "stepup-band");
+  intro.append(
+    stepUp.touches
+      ? lv("Your text already reads as high C1, so this version only makes one or two small touches.")
+      : lv("Your text reads as " + stepUp.myBand + " C1. This version shows " + stepUp.band + " C1: one small step up."),
+  );
+  const nodes = [intro];
+  if (stepUp.bandReason) nodes.push(make("p", "small stepup-why", stepUp.bandReason));
+  nodes.push(make("h2", "", stepUp.touches ? lv("Two small touches, still high C1") : lv("One step up: how " + stepUp.band + " C1 might look")));
+  nodes.push(...drawComparison(stepUp, mine, { rightLabel: stepUpTabName(stepUp.band), stepUp: true }));
+  return nodes;
+}
+
+// The two tabs of the card after a pass: "Optional polish" (the C1 version, already drawn in `polish`) and
+// the one-step-up version, written only when I open its tab (POST /api/today/stepup; the server saves it
+// with the try, so opening it again costs nothing). The tabs use manual activation: the arrow keys move
+// between them, Enter or Space opens one, so passing over the second tab never makes an AI call.
+let c1TabCount = 0;
+function addStepUpTabs(box, polish, label, mine) {
+  const n = ++c1TabCount;
+  const forTask = taskId;
+  const list = make("div", "c1-tabs");
+  list.setAttribute("role", "tablist");
+  list.setAttribute("aria-label", lv("Two versions of your writing"));
+  const step = make("div", "c1-panel");
+  const parts = [
+    { key: "polish", name: label, panel: polish },
+    { key: "step", name: STEP_UP_TAB_CLOSED, panel: step },
+  ];
+  for (const part of parts) {
+    part.tab = button(part.name, "c1-tab");
+    part.tab.id = "c1-tab-" + n + "-" + part.key;
+    part.tab.setAttribute("role", "tab");
+    part.tab.setAttribute("aria-controls", "c1-panel-" + n + "-" + part.key);
+    part.panel.id = "c1-panel-" + n + "-" + part.key;
+    part.panel.setAttribute("role", "tabpanel");
+    part.panel.setAttribute("aria-labelledby", part.tab.id);
+  }
+  const [polishPart, stepPart] = parts;
+  let state = "closed"; // closed, loading, done
+
+  const fetchStep = () => {
+    state = "loading";
+    const line = make("p", "c1-loading", lv("Writing your next-step version…"));
+    line.setAttribute("role", "status");
+    step.replaceChildren(line);
+    api("/api/today/stepup", { taskId: forTask })
+      .then((data) => {
+        if (!box.isConnected) return; // a newer check or "Next skill" replaced this card
+        state = "done";
+        stepPart.tab.textContent = stepUpTabName(data.stepUp.band);
+        step.replaceChildren(...drawStepUp(data.stepUp, mine));
+      })
+      .catch((error) => {
+        state = "closed";
+        line.textContent = error.message + " ";
+        line.append(button("Try again", "linkbtn", fetchStep));
+      });
+  };
+  const open = (part) => {
+    for (const p of parts) {
+      const on = p === part;
+      p.tab.setAttribute("aria-selected", String(on));
+      p.tab.tabIndex = on ? 0 : -1;
+      p.panel.hidden = !on;
+    }
+    if (part === stepPart && state === "closed") fetchStep();
+  };
+  for (const part of parts) part.tab.addEventListener("click", () => open(part));
+  list.addEventListener("keydown", (event) => {
+    const at = parts.findIndex((p) => p.tab === document.activeElement);
+    const to = { ArrowRight: (at + 1) % parts.length, ArrowLeft: (at + parts.length - 1) % parts.length, Home: 0, End: parts.length - 1 }[event.key];
+    if (at === -1 || to === undefined) return;
+    event.preventDefault();
+    parts[to].tab.focus();
+  });
+  list.append(polishPart.tab, stepPart.tab);
+  open(polishPart);
+  box.append(list, polish, step);
+  box.classList.add("has-tabs");
 }
 
 // Does a text hold a phrase? Capitals and the spaces between words do not matter.
@@ -1291,15 +1416,17 @@ function hasPhrase(text, phrase) {
 // "Check my rewrite": code (no AI, free) ticks each numbered change that is now in my rewrite,
 // then the small model gives two short lines: what works, and what still needs work.
 // Practice only: nothing is saved and it never changes my progress.
-function drawRewrite(changes, mine, list) {
+// version = "" for the C1 version, "stepup" for the one-step-up version (the server judges the rewrite against it).
+function drawRewrite(changes, mine, list, version = "") {
   const box = make("div", "rewrite");
   const open = button("Rewrite it yourself", "btn quiet");
   const area = make("div", "rewrite-area");
   area.hidden = true;
   const label = make("label", "small", "Write it again with the changes. This is practice: it is not saved and does not change your progress.");
-  label.htmlFor = "rewrite-text";
+  const textId = version ? "rewrite-text-" + version : "rewrite-text"; // both versions can be on the page: ids must differ
+  label.htmlFor = textId;
   const text = make("textarea");
-  text.id = "rewrite-text";
+  text.id = textId;
   text.rows = 3;
   text.value = mine;
   const compare = button("Check my rewrite", "btn");
@@ -1339,7 +1466,7 @@ function drawRewrite(changes, mine, list) {
     compare.textContent = "Reading your rewrite...";
     review.textContent = "";
     try {
-      const data = await api("/api/today/rewrite", { taskId, text: text.value });
+      const data = await api("/api/today/rewrite", { taskId, text: text.value, ...(version ? { version } : {}) });
       const good = make("p");
       good.append(make("b", "", "What works: "), data.good);
       const fix = make("p");
@@ -1486,7 +1613,8 @@ function viewClosedButton() {
 // The C1 version after a pass or my last try: written in its own call right after the check (the
 // server starts it at once), so this card asks for it and shows a quiet line until it is there.
 // onReady(node, c1) = optional, adds to the card once it is drawn (the coach's "You got here yourself").
-function c1Later(mine, label, onReady = null) {
+// tabs = true after a pass: the card gets its second tab, the one-step-up version (drawC1()).
+function c1Later(mine, label, onReady = null, tabs = false) {
   const box = make("section", "c1-version c1-waiting");
   box.setAttribute("aria-label", lv("A C1 version of your writing"));
   const line = make("p", "c1-loading", lv("Writing a C1 version of your text…"));
@@ -1496,7 +1624,7 @@ function c1Later(mine, label, onReady = null) {
     line.textContent = lv("Writing a C1 version of your text…");
     api("/api/today/c1", { taskId })
       .then((data) => {
-        const node = drawC1(data.c1Version, mine, label);
+        const node = drawC1(data.c1Version, mine, label, true, tabs);
         if (onReady) onReady(node, data.c1Version);
         box.replaceWith(node);
       })
@@ -1778,11 +1906,12 @@ function drawFeedback(check, previous = null) {
     feedback.append(result.c1_version ? drawC1(result.c1_version, draft.value, "Optional polish") : c1Later(draft.value, "Optional polish"));
   } else if (check.passed) {
     const gotHere = check.coachMode ? addGotHere : null;
+    // Only a pass gets the card's second tab, the one-step-up version (not a pass the coach helped with).
     if (result.c1_version) {
-      const c1 = drawC1(result.c1_version, draft.value, "Optional polish");
+      const c1 = drawC1(result.c1_version, draft.value, "Optional polish", true, true);
       if (gotHere) gotHere(c1, result.c1_version);
       feedback.append(c1);
-    } else feedback.append(c1Later(draft.value, "Optional polish", gotHere));
+    } else feedback.append(c1Later(draft.value, "Optional polish", gotHere, true));
   }
 
   // 2. What to fix: first the points that stop the pass, in the skill's order (so number 1 is
