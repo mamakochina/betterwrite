@@ -4,18 +4,21 @@
 //   POST /api/words/save   -> saves one phrase to my bank (no AI)
 //   POST /api/words/topic  -> the 6 "Words for this topic" (no AI for a curriculum topic;
 //                             one small-model call the first time for my own topic)
+//   POST /api/words/more   -> "More words": 6 new words for the same topic (one small-model call
+//                             the first time a set is made, free after; more-topic-words.js)
 // A phrase can only be saved from a place the app showed it: the core list, a skill card's
 // useful language, the words for a topic, or a check's word upgrade. The server looks the
 // phrase up there, so the meaning and example always come from our own files.
 const { AnalysisError } = require("./analyze");
 const { checkOwnTopic } = require("./ladder");
 const { bankPage, phraseKey, partnerLookup } = require("./word-bank");
-const { savePhrase, getBank, getOwnTopicWords, fillUpgradeFrom } = require("./word-bank-store");
+const { savePhrase, getBank, getOwnTopicWords, getMoreTopicWords, fillUpgradeFrom } = require("./word-bank-store");
 const { getAttempts } = require("./task-store");
 const { wordsForTopic, builtInWords } = require("./topic-words");
+const { moreWordsForTopic, MAX_MORE_SETS } = require("./more-topic-words");
 const { wordStatus } = require("./learn-words");
 const { getAnswers } = require("./learn-store");
-const { logRouteError } = require("./usage-log");
+const { logRouteError, logUsage } = require("./usage-log");
 const { currentUserId } = require("./people");
 
 
@@ -52,7 +55,9 @@ function findSavable(body, { curriculum, coreWords, topicWords }) {
 
   if (body.source === "topic") {
     if (typeof body.topic !== "string") throw notFound();
-    const words = builtInWords(topicWords, body.topic) || getOwnTopicWords(currentUserId(), body.topic) || [];
+    // The first 6 words, then every "More words" set made for this topic at this level.
+    const first = builtInWords(topicWords, body.topic) || getOwnTopicWords(currentUserId(), body.topic) || [];
+    const words = [...first, ...getMoreTopicWords(currentUserId(), curriculum.level, body.topic).flat()];
     const word = words.find((w) => w.phrase === body.phrase);
     if (!word) throw notFound();
     return coreEntry(coreWords, word.phrase) || { phrase: word.phrase, meaning: word.meaning, source: "topic", topic: body.topic };
@@ -92,24 +97,43 @@ function save(body, content) {
   return { phrase: entry.phrase, alreadySaved };
 }
 
+// The topic as the app uses it: a curriculum topic as it is, my own topic checked and tidied.
+function topicName(body, topicWords) {
+  if (typeof body.topic !== "string") throw new AnalysisError("Send a topic.", 400);
+  if (builtInWords(topicWords, body.topic)) return body.topic;
+  const own = checkOwnTopic(body.topic);
+  if (own.error) throw new AnalysisError(own.error, 400);
+  return own.topic;
+}
+
+// Each word with whether it is in my word bank already.
+function withSaved(words) {
+  const saved = new Set(getBank(currentUserId()).map((e) => phraseKey(e.phrase)));
+  return words.map((w) => ({ ...w, saved: saved.has(phraseKey(w.phrase)) }));
+}
+
 // POST /api/words/topic { topic, free? } -> { topic, words: [{ phrase, meaning, saved }] }
 // free: true never calls the model (the "Words that could do this job" chips under a vocabulary point,
 // COACHING-CHECK S4): a curriculum topic gives its words, my own topic gives them only when they were
 // written and saved before, else an empty list.
 async function topic(body, { curriculum, topicWords }, ai) {
-  if (typeof body.topic !== "string") throw new AnalysisError("Send a topic.", 400);
-  let name = body.topic;
-  if (!builtInWords(topicWords, name)) {
-    const own = checkOwnTopic(name);
-    if (own.error) throw new AnalysisError(own.error, 400);
-    name = own.topic;
-  }
+  const name = topicName(body, topicWords);
   const words = body.free === true && !builtInWords(topicWords, name) ? getOwnTopicWords(currentUserId(), name) || [] : await wordsForTopic(topicWords, name, ai.askModel, currentUserId(), curriculum);
-  const saved = new Set(getBank(currentUserId()).map((e) => phraseKey(e.phrase)));
-  return { topic: name, words: words.map((w) => ({ ...w, saved: saved.has(phraseKey(w.phrase)) })) };
+  return { topic: name, words: withSaved(words) };
 }
 
-const POST_ROUTES = { "/api/words/save": save, "/api/words/topic": topic };
+// POST /api/words/more { topic, set } -> { topic, set, last, words: [{ phrase, meaning, saved }] }
+// set = the set wanted: 1 to MAX_MORE_SETS for new words, 0 for the first 6 again. The answer's set
+// is the one given (a set that would skip one gives the next new set instead); last = no newer set.
+async function more(body, { curriculum, topicWords }, ai) {
+  const name = topicName(body, topicWords);
+  if (!Number.isInteger(body.set) || body.set < 0 || body.set > MAX_MORE_SETS) throw new AnalysisError("Send a set from 0 to " + MAX_MORE_SETS + ".", 400);
+  const { set, last, words } = await moreWordsForTopic(topicWords, name, body.set, ai.askModel, currentUserId(), curriculum);
+  logUsage(currentUserId(), "action", "more_words", { topic: name, set });
+  return { topic: name, set, last, words: withSaved(words) };
+}
+
+const POST_ROUTES = { "/api/words/save": save, "/api/words/topic": topic, "/api/words/more": more };
 
 // Returns true if the request was for one of our routes (and has been answered).
 // content = { curriculum, coreWords, topicWords }; ai holds { askModel }.

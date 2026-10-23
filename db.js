@@ -256,6 +256,24 @@ db.exec(`
   )
 `);
 
+// "More words" under "Words for this topic" (more-topic-words.js): each extra set of 6 new words
+// the small model wrote for a topic, per level (C1 or B2), so going back to a set costs nothing.
+// set_no = 1 for the first extra set (the first 6 words are not in this table). words is JSON
+// text: [{ phrase, meaning }].
+db.exec(`
+  CREATE TABLE IF NOT EXISTS more_topic_words (
+    id        INTEGER PRIMARY KEY,
+    user_id   INTEGER NOT NULL REFERENCES users(user_id),
+    level     TEXT NOT NULL,
+    topic_key TEXT NOT NULL,
+    topic     TEXT NOT NULL,
+    set_no    INTEGER NOT NULL,
+    words     TEXT NOT NULL,
+    date      TEXT NOT NULL,
+    UNIQUE (user_id, level, topic_key, set_no)
+  )
+`);
+
 // "Check my plan" on Free write (plan-check.js): my last draft checked against the paragraph
 // plan, and the result, so the same text gets it back without a call. One row per user.
 db.exec(`

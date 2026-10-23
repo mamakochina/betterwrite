@@ -1,9 +1,9 @@
 // "Start here: get ready to write" on the Free write page: today's topic ("Different topic",
 // "My own topic"), a question and 3 ideas for the topic (the small model, once per topic), the
 // plan of a C1 paragraph (6 steps, with how much to write; "Check my plan" is plan-check.js),
-// 6 words for the topic (save chips, word-chips.js). The help is three numbered tabs: 1 Ideas,
-// 2 Plan, 3 Words. Only the selected one shows, so all three are in view on arrival. Ideas is
-// selected first (write.html).
+// 6 words for the topic (save chips, word-chips.js; "More words" for new ones, more-words.js).
+// The help is three numbered tabs: 1 Ideas, 2 Plan, 3 Words. Only the selected one shows, so all
+// three are in view on arrival. Ideas is selected first (write.html).
 // Everything from the server is added as plain text, never as HTML.
 // Wrapped in one function, so its names never clash with script.js on the same page.
 (() => {
@@ -181,21 +181,21 @@
     }
   }
 
+  // "More words" under the list: 6 new words for the same topic (more-words.js).
+  const moreWords = moreWordsButton({ button: el("fw-more-words"), list: el("fw-words"), status: el("fw-words-status"), api });
+
   async function loadWords(asked) {
     const list = el("fw-words");
     const status = el("fw-words-status");
     list.textContent = "";
+    moreWords.stop();
     status.textContent = "Finding words…";
     try {
       const data = await api("/api/words/topic", { topic: asked });
       if (asked !== topic) return;
       status.textContent = "";
-      for (const word of data.words) {
-        if (word.saved) savedPhrases.add(phraseKey(word.phrase));
-        const li = make("li");
-        li.append(saveChip(word.phrase, { source: "topic", topic: data.topic, phrase: word.phrase }, status), make("span", "meaning", word.meaning));
-        list.append(li);
-      }
+      drawTopicWordList(list, data, status);
+      moreWords.start(data.topic);
     } catch (error) {
       console.error("Before you write: no words for this topic:", error.message);
       if (asked === topic) status.textContent = "No words for this topic just now. Write without them, or try a different topic.";

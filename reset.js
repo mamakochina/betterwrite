@@ -21,6 +21,7 @@ const TABLES = [
   "skill_uses", // ladder skills shown in Free write
   "word_bank",
   "own_topic_words",
+  "more_topic_words", // "More words" sets for a topic
   "topic_ideas",
   "plan_checks", // my last "Check my plan" on Free write
   "reasoning_events", // thinking faults found by the task check

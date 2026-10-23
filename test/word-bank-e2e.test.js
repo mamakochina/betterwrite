@@ -19,6 +19,7 @@ let baseUrl;
 let apiCalls = 0;
 let smallCalls = 0;
 let smallAnswer = null; // what the fake small model answers next
+let smallRequest = null; // what it was asked last
 
 // The bank phrases the check was sent, read from the user message.
 function bankPhrases(content) {
@@ -64,8 +65,9 @@ const SIX = ["urban farming", "food miles", "a rooftop garden", "local produce",
 test.before(async () => {
   ai.checkTask = (input) => checkTask(input, async (request) => fakeCreateMessage(request));
   ai.checkTaskRecords = (input) => checkTaskRecords(input, async (request) => fakeCreateMessage(request));
-  ai.askModel = async () => {
+  ai.askModel = async (request) => {
     smallCalls++;
+    smallRequest = request;
     return smallAnswer;
   };
   await new Promise((resolve) => server.listen(0, resolve));
@@ -174,6 +176,17 @@ test("a bad small-model answer saves nothing, and a too long topic never calls t
   const tooLong = await post("/api/words/topic", { topic: "x".repeat(81) });
   assert.strictEqual(tooLong.status, 400);
   assert.strictEqual(smallCalls, 3);
+});
+
+test("my own topic: the model is asked for 8 words, so one placeholder phrase still leaves 6", async () => {
+  const before = smallCalls;
+  smallAnswer = { words: [{ phrase: "put someone at ease", meaning: "make a person relaxed" }, ...SIX, { phrase: "a quiet carriage", meaning: "a train coach where people keep quiet" }] };
+  const { status, data } = await post("/api/words/topic", { topic: "sleeper trains" });
+  assert.strictEqual(status, 200);
+  assert.strictEqual(smallCalls, before + 1);
+  assert.ok(smallRequest.system.includes("Exactly 8 items"));
+  assert.strictEqual(smallRequest.purpose, "topic_words");
+  assert.deepStrictEqual(data.words.map((w) => w.phrase), SIX.map((w) => w.phrase), "the placeholder phrase is dropped, the first 6 good ones are kept");
 });
 
 test("the Today page gets my saved phrases and up to 2 try-to-use phrases for its skill", async () => {

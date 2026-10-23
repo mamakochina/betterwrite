@@ -248,6 +248,27 @@ test("topic words: empty, doubled, too long or too few are problems", () => {
   assert.deepStrictEqual(checkTopicWords({ words: "no" }).problems.length > 0, true);
 });
 
+test("topic words: a phrase with one's, someone or something is dropped (my text could never match it)", () => {
+  const words = [word("put someone at ease"), word("take something for granted"), word("broaden one's horizons"), ...six()];
+  const checked = checkTopicWords({ words });
+  assert.deepStrictEqual(checked.problems, []);
+  assert.deepStrictEqual(checked.words, six());
+  // "something" inside another word is fine.
+  assert.deepStrictEqual(checkTopicWords({ words: [word("a someday plan"), ...six()] }).words[0].phrase, "a someday plan");
+});
+
+test("topic words for More words: a word already shown is dropped, also with another article or 'to'", () => {
+  const shown = ["Urban farming", "the food miles", "to grow your own"];
+  const words = [word("urban farming"), word("a food miles"), word("grow your own"), ...["curb emissions", "a green belt", "foster pride", "rewild a park", "a shared plot", "reclaim land"].map((p) => word(p))];
+  const checked = checkTopicWords({ words }, { shown });
+  assert.deepStrictEqual(checked.problems, []);
+  assert.deepStrictEqual(checked.words.map((w) => w.phrase), ["curb emissions", "a green belt", "foster pride", "rewild a park", "a shared plot", "reclaim land"]);
+  // Too few new ones left: a problem, so nothing is saved.
+  const few = checkTopicWords({ words: six() }, { shown: six().map((w) => w.phrase) });
+  assert.deepStrictEqual(few.words, []);
+  assert.ok(few.problems.some((p) => p.includes("already shown")), few.problems.join(" | "));
+});
+
 // ---- What the pages get ----
 
 test("todayWords: the saved phrase keys and the try-to-use phrases for the skill", () => {
