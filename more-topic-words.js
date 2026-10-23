@@ -11,7 +11,7 @@
 const { AnalysisError } = require("./analyze");
 const { checkTopicWords } = require("./word-bank");
 const { getMoreTopicWords, saveMoreTopicWords } = require("./word-bank-store");
-const { wordsForTopic, topicWordsPrompt, TOPIC_WORDS_SCHEMA } = require("./topic-words");
+const { wordsForTopic, topicWordsPrompt, TOPIC_WORDS_SCHEMA, TOPIC_WORDS_ASKED } = require("./topic-words");
 const { getProfile } = require("./profile");
 const { languageRules, contentLevel, levelBelow } = require("./reader-level");
 const { TOPIC_MODEL } = require("./config");
@@ -19,7 +19,7 @@ const { logUsage } = require("./usage-log");
 const { currentUserId } = require("./people");
 
 const MAX_MORE_SETS = 4; // extra sets of 6 words per topic, after the first 6
-const MORE_WORDS_ASKED = 8; // the model writes 8, code keeps the first 6 new ones (a repeat can be dropped)
+const MORE_WORDS_ASKED = TOPIC_WORDS_ASKED; // the model writes 8, code keeps the first 6 good new ones (a repeat can be dropped)
 
 // Which set to give when set "asked" is wanted and "made" extra sets are saved: never a set
 // number that skips one (the next new set is made + 1), never more than MAX_MORE_SETS.
