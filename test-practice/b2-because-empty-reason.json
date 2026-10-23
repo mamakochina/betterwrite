@@ -1,0 +1,34 @@
+{
+  "name": "b2-because-empty-reason",
+  "level": "B2",
+  "about": "A B2 learner whose reason only says the opinion again ('Cars are bad because they are not good for the planet.'): the practice for giving a real reason. One closed task and the task that is still open (its hidden answer must never reach the practice). The judge is at the lowest band of B2.",
+  "move": "because",
+  "item": { "skillId": "b2-opinion-reason", "itemId": "reason" },
+  "fault": "no_reason",
+  "tries": [
+    {
+      "taskId": "closed-b2-2",
+      "topic": "cars in cities",
+      "closed": true,
+      "text": "Cars are bad because they are not good for the planet.",
+      "evidence": "they are not good for the planet",
+      "questions": ["What happens to the air when many cars drive?"]
+    },
+    {
+      "taskId": "open-b2-2",
+      "topic": "mobile phones for children",
+      "closed": false,
+      "text": "Children should not have phones because phones are bad for them.",
+      "evidence": "phones are bad for them",
+      "hidden": "Late-night screens keep children awake, so they are tired at school.",
+      "questions": ["What do children do with phones at night?"]
+    }
+  ],
+  "expect": { "source": "tailored", "minKept": 6, "pair": true },
+  "judge": [
+    { "name": "finish-good", "step": "finish", "given": { "point": "Cinema tickets cost too much.", "frame": "The reason is that" }, "answer": "a family must pay a lot just for one film", "expect": "right" },
+    { "name": "finish-empty", "step": "finish", "given": { "point": "Cinema tickets cost too much.", "frame": "The reason is that" }, "answer": "it is not good for people", "expect": "not_yet" },
+    { "name": "write-good", "step": "write", "given": { "point": "Quiet mornings help me think." }, "answer": "nobody phones me early, so my mind can follow one idea", "expect": "right" },
+    { "name": "write-empty", "step": "write", "given": { "point": "Quiet mornings help me think." }, "answer": "because it is important for everyone", "expect": "not_yet" }
+  ]
+}

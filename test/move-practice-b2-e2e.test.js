@@ -130,12 +130,14 @@ const count = (table) => db.prepare("SELECT COUNT(*) AS n FROM " + table + " WHE
 
 // ---- A B2 profile on the Practice page ----
 
-test("a B2 profile has practice: the page is available in B2, the three moves, nothing Made for you yet", async () => {
+test("a B2 profile has practice: the page is available in B2, the eight moves (no limit), nothing Made for you yet", async () => {
   assert.strictEqual((await chooseTarget("B2")).status, 200);
   const { status, data } = await call("GET", "/api/moves");
   assert.strictEqual(status, 200);
   assert.deepStrictEqual([data.available, data.level, data.madeForYou], [true, "B2", null]);
-  assert.deepStrictEqual(data.moves.map((m) => [m.move, m.status, m.label]), [["so_what", null, "Start the practice"], ["picture", null, "Start the practice"], ["chain", null, "Start the practice"]]);
+  assert.deepStrictEqual(data.moves.map((m) => [m.move, m.status, m.label]), mp.movesFor(require("../server").allLevels.B2.curriculum).map((move) => [move, null, "Start the practice"]));
+  assert.deepStrictEqual(data.moves.map((m) => m.move), ["so_what", "picture", "chain", "point", "because", "other_side", "weigh", "what_follows"], "B2 has no limit item, so no limit practice");
+  assert.strictEqual((await call("POST", "/api/moves/start", { move: "limit" })).status, 400, "and a start for it is refused");
 });
 
 test("Made for you counts the B2 tries: the move whose item stopped most of them", async () => {
@@ -144,7 +146,7 @@ test("Made for you counts the B2 tries: the move whose item stopped most of them
   assert.strictEqual(data.madeForYou.move, "so_what");
   assert.strictEqual(data.madeForYou.skill, B2_SKILL);
   assert.strictEqual(data.madeForYou.line, "This point stopped 3 of your 3 tries on this skill.");
-  assert.deepStrictEqual(data.moves.map((m) => m.move), ["picture", "chain"]);
+  assert.deepStrictEqual(data.moves.map((m) => m.move), ["picture", "chain", "point", "because", "other_side", "weigh", "what_follows"]);
 });
 
 let setId;
@@ -198,7 +200,7 @@ test("the answers are judged at the lowest band of B2; three right answers make 
 
 // ---- The offer in the "What to fix" list of a skill without the coach ----
 
-test("the first try: nothing is offered; the second try that is still not yet offers the items of the three moves", async () => {
+test("the first try: nothing is offered; the second try that is still not yet offers the idea items of the moves", async () => {
   saveB2Try("b2-task-1", ["specific-example", "shows"]);
   const first = await call("GET", "/api/today");
   assert.strictEqual(first.data.skill.id, B2_SKILL);
@@ -289,7 +291,7 @@ test("what the start route refuses for a point of the list: not stuck, not that 
   assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "c-shows" }), 409, "one try and no hint: not stuck yet");
   saveB2Try("b2-fresh", ["shows", "specific-example"]);
   assert.strictEqual(await stuck({ move: "chain", taskId: "b2-fresh", key: "c-shows" }), 400, "the item trains another move");
-  assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "c-point" }), 400, "its move has no practice");
+  assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "c-point" }), 400, "the item trains `point`, not so_what");
   assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "c-accuracy" }), 400);
   assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "c-nope" }), 400);
   assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "shows" }), 400);

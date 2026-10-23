@@ -308,20 +308,20 @@ test("the contrast item of c1-contrast-linkers: the coach writes the weak second
   assert.deepStrictEqual(done.frame, { phrase: "That said, ...", meaning: "Turns the idea the other way." }, "the frame I used (a new one: not the 'However,' of the sentence I wrote again) is saved to the word bank");
 });
 
-test("the practice offer is made for so_what, picture and chain only: a stuck point on another move gets none, and nothing breaks", async () => {
-  // A stuck other_side point (two "I don't know"s): no offer.
+test("the practice offer is made for every move: a stuck other_side point gets it as its newest bubble, and the same state still works for a comment", async () => {
+  // A stuck other_side point (two "I don't know"s): the offer (the practice for answering the other side).
   const skill = skillOf(c1, "c1-contrast-linkers");
   const s = session(c1, skill, contrastResult(), CONTRAST_TEXT, { coach_parts: [PARTS_TURN], coach_examples: [EXAMPLES], coach_ask_yourself: [{ hint: "What do workers lose in an open room?" }] });
   for (const action of ["start", "dont_know", "dont_know", "dont_know"]) await s.step({ key: "c-contrast", action });
   let point = s.view().points[0];
   assert.strictEqual(point.stuck, true);
-  assert.strictEqual(point.practice, undefined);
-  assert.ok(!point.turns.some((t) => t.offer));
-  assert.strictEqual(shouldOffer({ move: "other_side", stuck: true, practice: undefined }), false);
-  assert.strictEqual(shouldOffer({ move: "point", stuck: true, practice: undefined }), false);
-  assert.strictEqual(shouldOffer({ move: "because", stuck: true, practice: undefined }), false);
-  // "Keep trying the task" has nothing to turn down there.
-  await assert.rejects(s.step({ key: "c-contrast", action: "practice_keep" }), /no practice to turn down/);
+  assert.deepStrictEqual(point.practice, { offer: true, move: "other_side", title: "Answer the other side" });
+  assert.ok(point.turns.some((t) => t.offer));
+  for (const move of ["other_side", "point", "because", "limit", "weigh", "what_follows"]) assert.strictEqual(shouldOffer({ move, stuck: true, practice: undefined }), true, move);
+  assert.strictEqual(shouldOffer({ move: "no_such_move", stuck: true, practice: undefined }), false);
+  // "Keep trying the task" turns it down.
+  await s.step({ key: "c-contrast", action: "practice_keep" });
+  assert.strictEqual(s.view().points[0].practice, undefined);
   // A move with practice still gets its offer in the same state.
   const comment = skillOf(c1, "c1-example-comment");
   const text = "Technology has improved the quality of life for older people. For instance, my grandfather now can call his son in USA using a mobile phone. This suggests that technology has not only improved his life but also gave him reminiscence.";

@@ -1,0 +1,34 @@
+{
+  "name": "b2-what-follows-repeats",
+  "level": "B2",
+  "about": "A B2 learner whose last sentence copies the first one ('In conclusion, I think cities need more bike lanes.'): the practice for ending with what follows. One closed task and the task that is still open (its hidden answer must never reach the practice). The judge is at the lowest band of B2.",
+  "move": "what_follows",
+  "item": { "skillId": "b2-argue-opinion", "itemId": "close" },
+  "fault": "",
+  "tries": [
+    {
+      "taskId": "closed-b2-3",
+      "topic": "bike lanes",
+      "closed": true,
+      "text": "I think cities need more bike lanes. They are safe and cheap. In conclusion, I think cities need more bike lanes.",
+      "evidence": "In conclusion, I think cities need more bike lanes",
+      "questions": ["What should happen next because of this?"]
+    },
+    {
+      "taskId": "open-b2-3",
+      "topic": "homework in the holidays",
+      "closed": false,
+      "text": "Children should not do homework in the holidays. Holidays are for rest. So, children should not do homework in the holidays.",
+      "evidence": "So, children should not do homework in the holidays.",
+      "hidden": "Teachers should plan lessons so that no work waits for the break.",
+      "questions": ["Who needs to act, and how?"]
+    }
+  ],
+  "expect": { "source": "tailored", "minKept": 6, "pair": true },
+  "judge": [
+    { "name": "finish-good", "step": "finish", "given": { "point": "Bus fares rose this year.", "example": "Some workers now walk to their jobs.", "frame": "This means that" }, "answer": "bus companies will lose more passengers", "expect": "right" },
+    { "name": "finish-repeat", "step": "finish", "given": { "point": "Bus fares rose this year.", "example": "Some workers now walk to their jobs.", "frame": "This means that" }, "answer": "bus fares are higher than they were", "expect": "not_yet" },
+    { "name": "write-good", "step": "write", "given": { "point": "Winters are getting warmer.", "example": "Skiing towns see less snow." }, "answer": "ski towns will need new ways to earn money, such as summer walks", "expect": "right" },
+    { "name": "write-general", "step": "write", "given": { "point": "Winters are getting warmer.", "example": "Skiing towns see less snow." }, "answer": "life will be different in the future", "expect": "not_yet" }
+  ]
+}

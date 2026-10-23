@@ -152,7 +152,7 @@ test("\"Show me the answer\" on a B2 point: a hidden answer that keeps too few o
 
 const OFFICES = "Open-plan offices help colleagues talk. However, many offices have desks.";
 
-test("a new C1 skill (c1-contrast-linkers): the coach writes the weak second sentence again in its place; the offer is not made for the other side", async () => {
+test("a new C1 skill (c1-contrast-linkers): the coach writes the weak second sentence again in its place; a stuck point is offered the other-side practice", async () => {
   assert.strictEqual((await chooseTarget("C1")).status, 200);
   save("c1-open", "c1-contrast-linkers", "open-plan offices", OFFICES, {
     contrast: { evidence: "However, many offices have desks.", reason: "'However, many offices have desks' does not go against the first sentence.", questions: ["What do workers lose in an open room?"] },
@@ -174,24 +174,25 @@ test("a new C1 skill (c1-contrast-linkers): the coach writes the weak second sen
   assert.deepStrictEqual(point.turns[0].ending, { mine: "…Open-plan offices help colleagues talk.", replaced: "However, many offices have desks.", added: " However, ___", replacesSentence: true });
   assert.strictEqual(point.state.examples.source, "curriculum", "the item has its own two examples");
   assert.strictEqual(point.state.examples.items.length, 2);
-  // Stuck (two "I don't know"s): "Show me the answer" is offered, but practice is not: other_side has none.
+  // Stuck (two "I don't know"s): "Show me the answer" is offered, and so is practice for answering the other side.
   await call("POST", "/api/today/coach", { taskId: "c1-open", key: "c-contrast", action: "dont_know" });
   const stuck = await call("POST", "/api/today/coach", { taskId: "c1-open", key: "c-contrast", action: "dont_know" });
   const after = stuck.data.coach.points[0];
   assert.strictEqual(after.stuck, true);
-  assert.strictEqual(after.practice, undefined);
-  assert.ok(!after.turns.some((t) => t.offer));
+  assert.deepStrictEqual(after.practice, { offer: true, move: "other_side", title: "Answer the other side" });
+  assert.ok(after.turns.some((t) => t.offer));
+  // A practice for a move the point is not on is refused; the right move is allowed (the set is made by the route tests).
+  const wrongMove = await call("POST", "/api/moves/start", { move: "point", taskId: "c1-open", key: "c-contrast" });
+  assert.strictEqual(wrongMove.status, 400);
+  assert.match(wrongMove.data.error, /no practice/);
+  // "Keep trying the task" turns the offer down.
   const keep = await call("POST", "/api/today/coach", { taskId: "c1-open", key: "c-contrast", action: "practice_keep" });
-  assert.strictEqual(keep.status, 409);
-  const startPractice = await call("POST", "/api/moves/start", { move: "other_side", taskId: "c1-open", key: "c-contrast" });
-  assert.strictEqual(startPractice.status, 400);
-  assert.match(startPractice.data.error, /no practice for that move/);
-  const pointMove = await call("POST", "/api/moves/start", { move: "point", taskId: "c1-open", key: "c-contrast" });
-  assert.strictEqual(pointMove.status, 400);
-  // The Practice page still works and lists only the three moves.
+  assert.strictEqual(keep.status, 200);
+  assert.strictEqual(keep.data.coach.points[0].practice, undefined);
+  // The Practice page lists every move of the C1 ladder.
   const moves = await call("GET", "/api/moves");
   assert.strictEqual(moves.status, 200);
-  assert.deepStrictEqual(moves.data.moves.map((m) => m.move).sort(), ["chain", "picture", "so_what"]);
+  assert.deepStrictEqual(moves.data.moves.map((m) => m.move).sort(), ["because", "chain", "limit", "other_side", "picture", "point", "so_what", "weigh", "what_follows"]);
 });
 
 // ---- Stage 1 and stage 3 skills still have no coach ----

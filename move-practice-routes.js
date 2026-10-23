@@ -97,7 +97,7 @@ function home(content) {
     level: curriculum.level,
     minutes: MINUTES,
     madeForYou: made ? { ...moveRow(made.move, shared), line: made.line, skill: made.skillId } : null,
-    moves: mp.PRACTICE_MOVES.filter((move) => !made || move !== made.move).map((move) => moveRow(move, shared)),
+    moves: mp.movesFor(curriculum).filter((move) => !made || move !== made.move).map((move) => moveRow(move, shared)),
     past,
     current: current ? { setId: current.id, move: current.move, title: mp.MOVE_INFO[current.move].title } : null,
   };
@@ -151,7 +151,7 @@ async function start(body, content, ai) {
   const curriculum = content.curriculum;
   const data = mp.loadMovePractice(curriculum);
   if (!data) throw new AnalysisError("There is no practice for " + curriculum.level + " yet.", 409);
-  if (!mp.PRACTICE_MOVES.includes(body.move)) throw new AnalysisError("There is no practice for that move.", 400);
+  if (!mp.movesFor(curriculum).includes(body.move)) throw new AnalysisError("There is no practice for that move.", 400);
   const attempts = getAttempts(userId);
   let item;
   let fault = "";

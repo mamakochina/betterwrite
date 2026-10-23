@@ -1,5 +1,5 @@
 // Tests for the practice offer OUTSIDE "Fix it together" (move-practice.js): for every skill without the
-// coach (all B2 skills, and the C1 skills outside the two pilots) an idea item of one of the three moves that
+// coach (all B2 skills, and the C1 skills outside the two pilots) an idea item of one of the nine moves that
 // is still "not yet" on the 2nd try of the same task, or after hint 2 on that item, gets one quiet line and
 // "Practise it now (5 min)" in the "What to fix" list. Pure code: no database, no AI.
 const test = require("node:test");
@@ -81,13 +81,14 @@ test("the first try: nothing is offered yet, whatever is not yet", () => {
   assert.deepStrictEqual(mp.outsideOffers({ skill: IF_RESULT, tries: [tryOf(IF_RESULT, ["follows", "exact-result", "verb-forms"])] }), []);
 });
 
-test("still not yet on the 2nd try: the idea items of the three moves get the offer, in the skill's order", () => {
+test("still not yet on the 2nd try: the idea items of the moves get the offer, in the skill's order", () => {
   const tries = [tryOf(EXAMPLE, ["point", "specific-example", "shows"]), tryOf(EXAMPLE, ["point", "specific-example", "shows"])];
   const offers = mp.outsideOffers({ skill: EXAMPLE, tries });
   assert.deepStrictEqual(offers, [
+    { key: "c-point", itemId: "point", move: "point", title: "Make a clear point", state: "offer", setId: null },
     { key: "c-specific-example", itemId: "specific-example", move: "picture", title: "Give a specific example", state: "offer", setId: null },
     { key: "c-shows", itemId: "shows", move: "so_what", title: "Say what your example proves", state: "offer", setId: null },
-  ], "the `point` item has a move without practice, so it gets nothing");
+  ]);
   const chain = mp.outsideOffers({ skill: IF_RESULT, tries: [tryOf(IF_RESULT, ["follows", "verb-forms"]), tryOf(IF_RESULT, ["follows", "exact-result", "verb-forms"])] });
   assert.deepStrictEqual(keys(chain), ["c-follows"], "exact-result was met on try 1, so it has been not yet once; verb-forms is a language item");
   assert.strictEqual(chain[0].move, "chain");
@@ -104,7 +105,7 @@ test("after hint 2 on an item the offer comes on the 1st try; hint 1, or hint 2 
   assert.deepStrictEqual(keys(mp.outsideOffers({ skill: EXAMPLE, tries: first, hintRungs: { shows: 2 } })), ["c-shows"]);
   assert.deepStrictEqual(keys(mp.outsideOffers({ skill: EXAMPLE, tries: first, hintRungs: { "specific-example": 3 } })), ["c-specific-example"]);
   assert.deepStrictEqual(mp.outsideOffers({ skill: EXAMPLE, tries: first, hintRungs: { shows: 1 } }), []);
-  assert.deepStrictEqual(mp.outsideOffers({ skill: EXAMPLE, tries: [tryOf(EXAMPLE, ["point"])], hintRungs: { point: 4, accuracy: 4 } }), [], "hints on an item whose move has no practice offer nothing");
+  assert.deepStrictEqual(keys(mp.outsideOffers({ skill: EXAMPLE, tries: [tryOf(EXAMPLE, ["point"])], hintRungs: { point: 4, accuracy: 4 } })), ["c-point"], "hint 4 on a `point` item offers the point practice; the accuracy line is never offered");
   assert.deepStrictEqual(mp.outsideOffers({ skill: EXAMPLE, tries: first, hintRungs: { shows: 2 }, sets: [] }).length, 1);
   assert.deepStrictEqual(mp.outsideOffers({ skill: IF_RESULT, tries: [tryOf(IF_RESULT, ["verb-forms"])], hintRungs: { "verb-forms": 4 } }), [], "a language item is never offered practice");
 });
@@ -141,12 +142,27 @@ test("the newest set of a point counts when there are several", () => {
   assert.deepStrictEqual(mp.outsideOffers({ skill: EXAMPLE, tries, sets }).map((o) => [o.state, o.setId]), [["ready", 9]]);
 });
 
-test("a skill with no idea item of the three moves never gets an offer", () => {
+test("a skill with no idea item never gets an offer (a skill of language items only)", () => {
   const passive = skillOf(B2, "b2-passive"); // language items only
   const tries = [tryOf(passive, ["passive", "fits"]), tryOf(passive, ["passive", "fits"])];
   assert.deepStrictEqual(mp.outsideOffers({ skill: passive, tries, hintRungs: { passive: 4 } }), []);
-  const joined = skillOf(B2, "b2-joined-ideas"); // a `because` idea item, no practice move
-  assert.deepStrictEqual(mp.outsideOffers({ skill: joined, tries: [tryOf(joined, ["two-ideas"]), tryOf(joined, ["two-ideas"])] }), []);
+});
+
+test("the six moves added later are offered the same way, on both ladders", () => {
+  const offerOf = (skill, itemId) => mp.outsideOffers({ skill, tries: [tryOf(skill, [itemId]), tryOf(skill, [itemId])] });
+  const joined = skillOf(B2, "b2-joined-ideas"); // `because`
+  assert.deepStrictEqual(offerOf(joined, "two-ideas").map((o) => [o.key, o.move, o.title, o.state]), [["c-two-ideas", "because", "Give a real reason", "offer"]]);
+  const otherView = skillOf(B2, "b2-other-view"); // other_side (other-view, answer)
+  assert.deepStrictEqual(offerOf(otherView, "answer").map((o) => [o.move, o.title]), [["other_side", "Answer the other side"]]);
+  const pros = skillOf(B2, "b2-pros-cons"); // weigh (judgement)
+  assert.deepStrictEqual(offerOf(pros, "judgement").map((o) => [o.move, o.title]), [["weigh", "Say which matters more"]]);
+  const argue = skillOf(B2, "b2-argue-opinion"); // what_follows (close)
+  assert.deepStrictEqual(offerOf(argue, "close").map((o) => [o.move, o.title]), [["what_follows", "End with what follows"]]);
+  const solution = skillOf(C1, "c1-problem-solution"); // point, because, limit (evaluation)
+  assert.deepStrictEqual(offerOf(solution, "evaluation").map((o) => [o.move, o.title]), [["limit", "Say when it is not true"]]);
+  assert.deepStrictEqual(mp.outsideOffers({ skill: solution, tries: [tryOf(solution, ["problem", "cause"])], hintRungs: { problem: 2, cause: 2 } }).map((o) => o.move), ["point", "because"], "hint 2 on two items offers both, in the skill's order");
+  const hedging = skillOf(C1, "c1-hedging"); // point (claim)
+  assert.deepStrictEqual(offerOf(hedging, "claim").map((o) => o.move), ["point"]);
 });
 
 test("the C1 skills outside the pilot get the offer too", () => {
@@ -171,12 +187,16 @@ test("the item a practice is about when nothing has stopped me yet is on the lea
   assert.deepStrictEqual(mp.itemForMove(B2, [], "chain"), { skillId: "b2-cause-result", itemId: "cause-result" });
   assert.deepStrictEqual(mp.itemForMove(C1, [], "so_what"), { skillId: "c1-example-comment", itemId: "comment" });
   for (const curriculum of [B2, C1]) {
-    for (const move of mp.PRACTICE_MOVES) {
+    for (const move of mp.movesFor(curriculum)) {
       const found = mp.itemForMove(curriculum, [], move);
       const item = skillOf(curriculum, found.skillId).checklist.find((i) => i.id === found.itemId);
       assert.strictEqual(item.move, move, curriculum.level + " " + move + ": the default item trains the move");
     }
   }
+  assert.deepStrictEqual(mp.itemForMove(C1, [], "limit"), { skillId: "c1-problem-solution", itemId: "evaluation" });
+  assert.deepStrictEqual(mp.itemForMove(C1, [], "other_side"), { skillId: "c1-counterargument", itemId: "rebuttal" });
+  assert.deepStrictEqual(mp.itemForMove(B2, [], "other_side"), { skillId: "b2-other-view", itemId: "answer" });
+  assert.strictEqual(mp.itemForMove(B2, [], "limit"), null, "B2 has no limit item, so no default item");
   // The item that stopped most of my tries wins over the default, on either ladder.
   const tries = [tryOf(IF_RESULT, ["exact-result"]), tryOf(IF_RESULT, ["exact-result"])];
   assert.deepStrictEqual(mp.itemForMove(B2, tries, "chain"), { skillId: "b2-if-result", itemId: "exact-result" });

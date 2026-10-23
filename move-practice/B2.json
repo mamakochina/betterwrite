@@ -1,6 +1,6 @@
 {
   "level": "B2",
-  "about": "Fixed practice for three thinking moves (so_what, picture, chain) for the B2 ladder. Written by Claude in plain words (A2 to B1). Each move has see (3 examples, 2 are shown), spot (4 items: a point, an example and 3 options), finish (4), write (4) and hints (2 questions for Fix yours). Every right answer meets the B2 checklist item of the move at the lowest band (low B2). The rules every text must follow are in move-practice.js and are checked by test/move-practice.test.js.",
+  "about": "Fixed practice for the thinking moves (so_what, picture, chain, point, because, other_side, weigh, what_follows) for the B2 ladder; B2 has no limit item, so it has no limit practice. Written by Claude in plain words (A2 to B1). Each move has see (3 examples, 2 are shown), spot (4 items: a point, an example and 3 options), finish (4), write (4) and hints (2 questions for Fix yours). Every right answer meets the B2 checklist item of the move at the lowest band (low B2). The rules every text must follow are in move-practice.js and are checked by test/move-practice.test.js.",
   "moves": {
     "so_what": {
       "see": [
@@ -187,6 +187,316 @@
         { "topic": "a power cut", "point": "A power cut hit our street last night.", "example": "" }
       ],
       "hints": ["What happens right after that?", "Why does that step lead to the next one?"]
+    },
+    "point": {
+      "see": [
+        { "topic": "pizza", "text": "Topic: pizza. **Point: pizza is the best party food.**" },
+        { "topic": "rainy days", "text": "Topic: rainy days. **Point: rainy days are good for baking.**" },
+        { "topic": "electric bikes", "text": "Topic: electric bikes. **Point: electric bikes should be cheaper.**" }
+      ],
+      "spot": [
+        {
+          "topic": "dogs in cafes",
+          "point": "Dogs in cafes",
+          "example": "",
+          "options": [
+            { "text": "Dogs should be welcome in cafes.", "kind": "move" },
+            { "text": "Dogs in cafes is a big subject.", "kind": "repeat" },
+            { "text": "Some cafes let dogs come in.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "mobile phones",
+          "point": "Mobile phones",
+          "example": "",
+          "options": [
+            { "text": "Mobile phones are a topic many people discuss.", "kind": "repeat" },
+            { "text": "Most people have a mobile phone.", "kind": "general" },
+            { "text": "Mobile phones should stay out of bedrooms.", "kind": "move" }
+          ]
+        },
+        {
+          "topic": "coffee",
+          "point": "Coffee",
+          "example": "",
+          "options": [
+            { "text": "Coffee comes from warm countries.", "kind": "general" },
+            { "text": "Coffee is better than tea.", "kind": "move" },
+            { "text": "Coffee is the subject of this text.", "kind": "repeat" }
+          ]
+        },
+        {
+          "topic": "quiet evenings",
+          "point": "Quiet evenings",
+          "example": "",
+          "options": [
+            { "text": "A quiet evening is better than a party.", "kind": "move" },
+            { "text": "Quiet evenings are a nice topic.", "kind": "repeat" },
+            { "text": "Many people stay in on weekdays.", "kind": "general" }
+          ]
+        }
+      ],
+      "finish": [
+        { "topic": "zoos", "point": "Zoos", "example": "" },
+        { "topic": "cheap flights", "point": "Cheap flights", "example": "" },
+        { "topic": "fast trains", "point": "Fast trains", "example": "" },
+        { "topic": "pets in flats", "point": "Pets in flats", "example": "" }
+      ],
+      "write": [
+        { "topic": "shopping malls", "point": "Shopping malls", "example": "" },
+        { "topic": "night buses", "point": "Night buses", "example": "" },
+        { "topic": "hot summers", "point": "Hot summers", "example": "" },
+        { "topic": "text messages", "point": "Text messages", "example": "" }
+      ],
+      "hints": ["What do you really think about it?", "Who might disagree with you?"]
+    },
+    "because": {
+      "see": [
+        { "topic": "tea at night", "text": "Tea is better than coffee at night. **The reason is that it has less caffeine.**" },
+        { "topic": "early trains", "text": "Early trains are quiet. **The reason is that few people use them.**" },
+        { "topic": "hot soup", "text": "Hot soup is great in winter. **The reason is that it warms you quickly.**" }
+      ],
+      "spot": [
+        {
+          "topic": "cold showers",
+          "point": "Cold showers wake you up.",
+          "example": "",
+          "options": [
+            { "text": "The reason is that cold water shocks the body.", "kind": "move" },
+            { "text": "The reason is that you feel awake.", "kind": "repeat" },
+            { "text": "The reason is that it is good.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "handwritten notes",
+          "point": "Handwritten notes feel kind.",
+          "example": "",
+          "options": [
+            { "text": "The reason is that they feel friendly.", "kind": "repeat" },
+            { "text": "The reason is that someone spent time on them.", "kind": "move" },
+            { "text": "The reason is that people like them.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "short videos",
+          "point": "Short videos are easy to enjoy.",
+          "example": "",
+          "options": [
+            { "text": "The reason is that they are popular.", "kind": "general" },
+            { "text": "The reason is that they are simple fun.", "kind": "repeat" },
+            { "text": "The reason is that you need little time.", "kind": "move" }
+          ]
+        },
+        {
+          "topic": "big breakfasts",
+          "point": "Big breakfasts help you work.",
+          "example": "",
+          "options": [
+            { "text": "The reason is that your body has energy until lunch.", "kind": "move" },
+            { "text": "The reason is that breakfast is important.", "kind": "general" },
+            { "text": "The reason is that they help you do your job.", "kind": "repeat" }
+          ]
+        }
+      ],
+      "finish": [
+        { "topic": "plants", "point": "Plants make a flat feel nicer.", "example": "" },
+        { "topic": "handwriting", "point": "Handwriting helps memory.", "example": "" },
+        { "topic": "public pools", "point": "Public pools should be cheap.", "example": "" },
+        { "topic": "cinema tickets", "point": "Cinema tickets cost too much.", "example": "" }
+      ],
+      "write": [
+        { "topic": "quiet mornings", "point": "Quiet mornings help me think.", "example": "" },
+        { "topic": "a tidy desk", "point": "A tidy desk saves time.", "example": "" },
+        { "topic": "helmets", "point": "Wearing a helmet is smart.", "example": "" },
+        { "topic": "cheap buses", "point": "Cheap buses help workers.", "example": "" }
+      ],
+      "hints": ["Why is your point true?", "What happens that shows it is true?"]
+    },
+    "other_side": {
+      "see": [
+        { "topic": "walking", "text": "Some say walking is slow. **But in busy streets it is often quicker.**" },
+        { "topic": "paper books", "text": "Some say paper books are dull. **But many people still love paper pages.**" },
+        { "topic": "tea", "text": "Critics say tea is boring. **But it comes in hundreds of flavours.**" }
+      ],
+      "spot": [
+        {
+          "topic": "cats and dogs",
+          "point": "Cats make better pets than dogs.",
+          "example": "Some say dogs are more loyal.",
+          "options": [
+            { "text": "But cats are calm and need less care.", "kind": "move" },
+            { "text": "But cats are still better pets.", "kind": "repeat" },
+            { "text": "But those people are wrong.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "cycling in towns",
+          "point": "Bikes are better than cars in towns.",
+          "example": "Some say bikes are not safe.",
+          "options": [
+            { "text": "But bikes are still better in towns.", "kind": "repeat" },
+            { "text": "But that is not true.", "kind": "general" },
+            { "text": "But bike lanes and slow traffic make cycling safer.", "kind": "move" }
+          ]
+        },
+        {
+          "topic": "clothes",
+          "point": "Students should choose their own clothes.",
+          "example": "Some say it causes arguments.",
+          "options": [
+            { "text": "But they just do not like change.", "kind": "general" },
+            { "text": "But clear rules about clothes can stop arguments.", "kind": "move" },
+            { "text": "But students should still choose their clothes.", "kind": "repeat" }
+          ]
+        },
+        {
+          "topic": "animals in zoos",
+          "point": "Zoos should close.",
+          "example": "Some say zoos protect rare animals.",
+          "options": [
+            { "text": "But most animals in zoos are not rare.", "kind": "move" },
+            { "text": "But that is a silly idea.", "kind": "general" },
+            { "text": "But zoos should still close.", "kind": "repeat" }
+          ]
+        }
+      ],
+      "finish": [
+        { "topic": "cinemas", "point": "Cinemas will not disappear.", "example": "Some say people prefer streaming at home." },
+        { "topic": "helping at home", "point": "Teenagers should help at home.", "example": "Some say they are too busy." },
+        { "topic": "city trees", "point": "Cities should have more trees.", "example": "Some say trees cost too much." },
+        { "topic": "morning study", "point": "Mornings are the best time to study.", "example": "Some say they work better at night." }
+      ],
+      "write": [
+        { "topic": "Sunday opening", "point": "Cafes should close on Sundays.", "example": "Some say workers need the hours." },
+        { "topic": "indoor cats", "point": "Cats should stay indoors.", "example": "Some say cats need to run outside." },
+        { "topic": "family dinners", "point": "Dinner should be eaten together.", "example": "Some say schedules make it hard." },
+        { "topic": "phones in class", "point": "Phones should stay out of class.", "example": "Some say phones help with homework." }
+      ],
+      "hints": ["What is their best reason?", "Why is your view still stronger?"]
+    },
+    "weigh": {
+      "see": [
+        { "topic": "cycling", "text": "Cycling is quick but tiring. **Overall, speed matters more: you can rest later.**" },
+        { "topic": "camping", "text": "Camping is cheap but tiring and wet. **Overall, comfort matters more: tired people are unhappy.**" },
+        { "topic": "cakes", "text": "Cakes are tasty but unhealthy. **Overall, health matters more: bodies cannot be replaced.**" }
+      ],
+      "spot": [
+        {
+          "topic": "trains",
+          "point": "Trains are slower but cheaper.",
+          "example": "",
+          "options": [
+            { "text": "Overall, cost matters more: most people can wait.", "kind": "move" },
+            { "text": "Overall, trains have good and bad points.", "kind": "repeat" },
+            { "text": "Overall, it depends on the person.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "big flats",
+          "point": "Big flats are roomy but costly.",
+          "example": "",
+          "options": [
+            { "text": "Overall, both sides matter about equally.", "kind": "general" },
+            { "text": "Overall, cost matters more, because bills never stop.", "kind": "move" },
+            { "text": "Overall, big flats have good and bad points.", "kind": "repeat" }
+          ]
+        },
+        {
+          "topic": "night shifts",
+          "point": "Night shifts pay well but hurt sleep.",
+          "example": "",
+          "options": [
+            { "text": "Overall, night work is good and bad.", "kind": "repeat" },
+            { "text": "Overall, nobody can say which is better.", "kind": "general" },
+            { "text": "Overall, sleep matters more, because health cannot be bought.", "kind": "move" }
+          ]
+        },
+        {
+          "topic": "online lessons",
+          "point": "Online lessons are easy but lonely.",
+          "example": "",
+          "options": [
+            { "text": "Overall, friends matter more, because lonely people give up.", "kind": "move" },
+            { "text": "Overall, it is a personal choice.", "kind": "general" },
+            { "text": "Overall, online lessons have two sides.", "kind": "repeat" }
+          ]
+        }
+      ],
+      "finish": [
+        { "topic": "mobile games", "point": "Mobile games are fun but take much time.", "example": "" },
+        { "topic": "a big garden", "point": "A big garden is lovely but needs work.", "example": "" },
+        { "topic": "eating out", "point": "Eating out is easy but expensive.", "example": "" },
+        { "topic": "flying", "point": "Flying is fast but bad for the air.", "example": "" }
+      ],
+      "write": [
+        { "topic": "pets", "point": "Pets give love but need care.", "example": "" },
+        { "topic": "a flat near work", "point": "A flat near work saves time but costs more.", "example": "" },
+        { "topic": "wearing a mask", "point": "Wearing a mask is safe but annoying.", "example": "" },
+        { "topic": "a summer job", "point": "A summer job gives money but takes free time.", "example": "" }
+      ],
+      "hints": ["Which side would matter more to you?", "Why is that side stronger?"]
+    },
+    "what_follows": {
+      "see": [
+        { "topic": "a bus line", "text": "Our road lost its last bus. **This means that older people must walk further.**" },
+        { "topic": "solar panels", "text": "Solar panels now cost half as much. **This means that more homes can afford them.**" },
+        { "topic": "bees", "text": "Bee numbers are falling fast. **This means that farmers must protect them.**" }
+      ],
+      "spot": [
+        {
+          "topic": "rents",
+          "point": "Rents went up again.",
+          "example": "Young people now share flats.",
+          "options": [
+            { "text": "This means that towns need cheaper homes.", "kind": "move" },
+            { "text": "This means that rents are very high.", "kind": "repeat" },
+            { "text": "This means that life is changing.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "home working",
+          "point": "More people work from home.",
+          "example": "Offices are half empty.",
+          "options": [
+            { "text": "This means that many people work at home.", "kind": "repeat" },
+            { "text": "This means that work is different now.", "kind": "general" },
+            { "text": "This means that firms need smaller offices.", "kind": "move" }
+          ]
+        },
+        {
+          "topic": "bus fares",
+          "point": "Bus fares rose this year.",
+          "example": "Some workers now walk to their jobs.",
+          "options": [
+            { "text": "This means that things are difficult.", "kind": "general" },
+            { "text": "This means that bus companies will lose passengers.", "kind": "move" },
+            { "text": "This means that bus tickets cost more.", "kind": "repeat" }
+          ]
+        },
+        {
+          "topic": "a bakery",
+          "point": "The only bakery in our village closed.",
+          "example": "Older people now travel far for bread.",
+          "options": [
+            { "text": "This means that the village needs a delivery service.", "kind": "move" },
+            { "text": "This means that times are hard.", "kind": "general" },
+            { "text": "This means that the bakery is gone.", "kind": "repeat" }
+          ]
+        }
+      ],
+      "finish": [
+        { "topic": "cheap flights", "point": "Flights got cheaper.", "example": "More people travel by plane." },
+        { "topic": "melting ice", "point": "Glaciers are melting.", "example": "Seas are rising each year." },
+        { "topic": "young drivers", "point": "Fewer teenagers learn to drive.", "example": "Many now use ride apps." },
+        { "topic": "delivery apps", "point": "Delivery apps are growing fast.", "example": "Small restaurants now rely on them." }
+      ],
+      "write": [
+        { "topic": "warm winters", "point": "Winters are getting warmer.", "example": "Skiing towns see less snow." },
+        { "topic": "bike sales", "point": "Bike sales are rising.", "example": "Many roads have no bike lanes." },
+        { "topic": "bottled water", "point": "Tap water is clean here.", "example": "Many people still buy bottled water." },
+        { "topic": "living alone", "point": "More people live alone.", "example": "Small homes are in demand." }
+      ],
+      "hints": ["What should happen next because of this?", "Who needs to act, and how?"]
     }
   }
 }

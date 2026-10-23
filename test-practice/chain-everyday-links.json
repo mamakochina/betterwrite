@@ -1,0 +1,35 @@
+{
+  "name": "chain-everyday-links",
+  "about": "The owner's live bug (23 Oct, practice_answers rows 14 and 15): the chain judge said 'so people took the stairs' was not yet for 'The lift in our building broke.' and asked why a broken lift makes people use the stairs. An obvious everyday link is RIGHT with no reason given (the logical item says a link a reader follows at once is met). The set part only needs to build; the point is the six judged answers: four everyday links are right (one with the doubled 'so' the frame causes, one that is the same step in other words must stay not yet) and one real jump that no reader can fill in stays not yet, so the bar did not turn soft. Run it twice: the small model varies.",
+  "move": "chain",
+  "item": { "skillId": "c1-cause-chain", "itemId": "logical" },
+  "fault": "jump",
+  "tries": [
+    {
+      "taskId": "closed-6",
+      "topic": "a closed swimming pool",
+      "closed": true,
+      "text": "Our town closed its swimming pool. As a result, the town will have a worse future.",
+      "evidence": "the town will have a worse future",
+      "questions": ["What do the children do instead?"]
+    },
+    {
+      "taskId": "open-6",
+      "topic": "shops open on Sundays",
+      "closed": false,
+      "text": "Many shops now open on Sundays. As a result, society will change a lot.",
+      "evidence": "society will change a lot",
+      "hidden": "Families shop together on Sundays, so the weekday queues are shorter.",
+      "questions": ["What do families do on a Sunday now?"]
+    }
+  ],
+  "expect": { "source": "tailored", "minKept": 6, "pair": null },
+  "judge": [
+    { "name": "lift-so-stairs", "step": "finish", "given": { "point": "The lift in our building broke.", "frame": "As a result," }, "answer": "so people took the stairs.", "expect": "right" },
+    { "name": "lift-had-to-take-stairs", "step": "finish", "given": { "point": "The lift in our building broke.", "frame": "As a result," }, "answer": "people had to take the stairs.", "expect": "right" },
+    { "name": "lift-same-thing-again", "step": "finish", "given": { "point": "The lift in our building broke.", "frame": "As a result," }, "answer": "people can no longer use it to travel between floors", "expect": "not_yet" },
+    { "name": "power-cut-candles", "step": "finish", "given": { "point": "The power went out in our street.", "frame": "As a result," }, "answer": "we lit candles", "expect": "right" },
+    { "name": "rain-match-cancelled", "step": "finish", "given": { "point": "It rained all day on Saturday.", "frame": "As a result," }, "answer": "the football match was cancelled", "expect": "right" },
+    { "name": "cycle-lane-jump", "step": "finish", "given": { "point": "The city built a new cycle lane.", "frame": "As a result," }, "answer": "the whole country's economy grew faster than ever before", "expect": "not_yet" }
+  ]
+}
