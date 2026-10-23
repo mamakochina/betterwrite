@@ -171,6 +171,47 @@ test("Level check: the page is the B2 level check, one essay of 140-220 words", 
   await expectNoSideScroll(page);
 });
 
+test("Practice: a B2 profile gets the B2 practice from the real server, in B2 words and with no C1", async ({ page }, testInfo) => {
+  // The real routes and the real B2 file: with no AI in this server the practice is the fixed B2 content ("a practice always works").
+  const b2 = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "move-practice", "B2.json"), "utf8")).moves;
+  await guestOnLevel(page, "B2");
+  await page.goto("/practice.html");
+  await expect(page.locator("h1")).toHaveText("Practice");
+  await expect(page.locator("#page-message")).toBeHidden(); // not "There is no practice for B2 yet"
+  await expect(page.locator("#others-title")).toHaveText("The three moves");
+  await expect(page.locator("#others details.row")).toHaveCount(3);
+  await expect(page.locator("main")).not.toContainText("C1");
+  await expectNoSideScroll(page);
+
+  // Start the first move: the fixed B2 examples, in B2 words, with the part that does the job in bold.
+  await page.locator("#others details.row").first().locator("summary").click();
+  await page.getByRole("button", { name: "Start the practice" }).first().click();
+  await expect(page.locator(".pr-count")).toHaveText("Step 1 of 5");
+  await expect(page.locator("#stage .learn-slip .pr-text")).toHaveCount(2);
+  await expect(page.locator("#stage .learn-slip .pr-text").nth(0)).toContainText(b2.so_what.see[0].text.split(" **")[0]);
+  await expect(page.locator("#stage .learn-slip .pr-text b").nth(0)).toHaveText(b2.so_what.see[0].text.match(/\*\*(.+)\*\*/)[1]);
+  await expect(page.locator("main")).not.toContainText("C1");
+  await expectNoSideScroll(page);
+
+  // Spot it: a choice checked by the server's own rules; the right option is one of the B2 options.
+  await page.getByRole("button", { name: "Next: Spot it" }).click();
+  await expect(page.locator(".pr-count")).toHaveText("Step 2 of 5");
+  const point = await page.locator("#stage .learn-slip .pr-text").first().textContent();
+  const item = b2.so_what.spot.find((s) => s.point === point);
+  expect(item, "the point on screen is a B2 Spot it item").toBeTruthy();
+  const right = item.options.find((o) => o.kind === "move").text;
+  await page.locator(".pr-option", { hasText: right }).click();
+  await expect(page.locator(".learn-feedback")).toContainText("Correct.");
+  await expect(page.locator(".pr-option.right")).toHaveText(right);
+  await expect(page.getByRole("button", { name: "Next: Finish it" })).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("C1");
+  await expectNoSideScroll(page);
+  await page.evaluate(() => document.fonts.ready);
+  const folder = path.join(__dirname, "..", "e2e-output", "b2");
+  fs.mkdirSync(folder, { recursive: true });
+  await page.screenshot({ path: path.join(folder, "practice-spot-" + page.viewportSize().width + ".png"), fullPage: true, animations: "disabled" });
+});
+
 test("Settings: choosing C1 again brings back the C1 skill card, and B2 comes back too", async ({ page }) => {
   await guestOnLevel(page, "B2");
   await page.goto("/");

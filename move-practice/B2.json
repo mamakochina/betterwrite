@@ -15,7 +15,7 @@
           "example": "The baker knows every customer by name.",
           "options": [
             { "text": "This shows that shops can make people feel at home.", "kind": "move" },
-            { "text": "This suggests that a bakery is good for a street.", "kind": "repeat" },
+            { "text": "This shows that a bakery is good for a street.", "kind": "repeat" },
             { "text": "This shows that shops are important to everyone.", "kind": "general" }
           ]
         },
@@ -24,7 +24,7 @@
           "point": "Starting work early suits me.",
           "example": "At seven the office is quiet, so I finish my report.",
           "options": [
-            { "text": "This suggests that early work suits me.", "kind": "repeat" },
+            { "text": "This shows that early work suits me.", "kind": "repeat" },
             { "text": "This shows that quiet time helps me focus.", "kind": "move" },
             { "text": "This shows that work is important in life.", "kind": "general" }
           ]
@@ -35,7 +35,7 @@
           "example": "While we chopped onions, Lena finally told us about her new job.",
           "options": [
             { "text": "This shows that cooking is important for everyone.", "kind": "general" },
-            { "text": "This suggests that cooking together helps friends talk.", "kind": "repeat" },
+            { "text": "This shows that cooking together helps friends talk.", "kind": "repeat" },
             { "text": "This shows that a shared task makes talking easier.", "kind": "move" }
           ]
         },
@@ -46,7 +46,7 @@
           "options": [
             { "text": "This shows that a party can make shy people relax.", "kind": "move" },
             { "text": "This shows that parties are good for everyone.", "kind": "general" },
-            { "text": "This suggests that parties bring people together.", "kind": "repeat" }
+            { "text": "This shows that parties bring people together.", "kind": "repeat" }
           ]
         }
       ],

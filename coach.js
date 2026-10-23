@@ -695,7 +695,7 @@ function coachView({ skill, curriculum, result, focus = null, settings = {}, wri
     const text = state && state.redo && typeof state.redo.text === "string" ? state.redo.text : writing;
     return typeof text !== "string" || !quote || containsWords(text, quote) ? quote : "";
   };
-  const practiceOn = loadMovePractice(curriculum) !== null; // C1 has practice content, B2 not yet
+  const practiceOn = loadMovePractice(curriculum) !== null; // C1 and B2 have practice content (a level with no file would have none)
   const points = list.map((point, i) => {
     const state = stateOf(store, point, result);
     const { itemText, ...shown } = withRedo(point, state); // the checklist text is written for the AI, not for me
