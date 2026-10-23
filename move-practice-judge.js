@@ -27,19 +27,21 @@ const MOVE_BARS = {
   picture:
     "An example is RIGHT when a reader can picture it: it says who, where, when or what exactly happened (a typical person or moment is enough; an invented study or figure is not needed). It is NOT YET when it only says the point again, or stays general ('many people', 'often', 'things').",
   chain:
-    "A step is RIGHT when it is a NEW result of the step before and really follows from it (the first makes the second more likely) so a reader can see how. It is NOT YET when it says the same idea in other words, when it does not follow, or when it is so general that it names no result.",
+    "A step is RIGHT when it is a NEW result of the step before that really happens in life. A link an ordinary reader follows at once is RIGHT with no reason given (for example 'the lift broke, so people took the stairs'): never ask why an everyday link happens. It is NOT YET only when it says the step before again in other words, does not follow from it, or names no result (it is so general that no result can be pictured).",
+  // The bars of the six moves added later: each says what a plain, everyday answer that does the move looks like, so the
+  // small model never asks for more than the move needs (the chain bar above was too hard on obvious steps, 23 Oct).
   point:
-    "A sentence is RIGHT when it makes a clear point about the topic: an opinion or claim that someone could disagree with. It is NOT YET when it only names or announces the topic ('This is about ...'), is a plain fact, or stays so vague that nobody could disagree ('X is important', 'X is a problem').",
+    "A sentence is RIGHT when it says what the writer thinks about the topic, in plain everyday words: an opinion or claim that someone could disagree with (for example 'Zoos do more harm than good'). It needs no reason, no hedge and no fancy words. It is NOT YET only when it just names or announces the topic ('This is about ...'), is a plain fact, or is so vague that nobody could disagree ('X is important', 'X is a problem').",
   because:
-    "A reason is RIGHT when it explains WHY the point is true with new information: what happens, who is affected or what it costs (a typical case or a well-known fact is enough; an invented study or figure is not needed). It is NOT YET when it only says the point again in other words, or is empty ('because it is important', 'because everyone knows it').",
+    "A reason is RIGHT when it says WHY the point is true with something new that happens or matters in everyday life (for example 'tired drivers react slowly'). A plain, familiar reason is enough: it needs no study, no figure and no second reason, and an everyday link a reader follows at once is never asked to be explained further. It is NOT YET only when it says the point again in other words, or is empty ('because it is important', 'because everyone knows it').",
   other_side:
-    "A sentence about the other side is RIGHT when it deals with them properly: it answers their view with a reason of its own (why the writer's view is still stronger, or where theirs stops being true), or it says what they think and why, in a way they would accept. It is NOT YET when it only says they are wrong, only says the writer's own view again, ignores their reason, or mocks them.",
+    "A sentence about the other side is RIGHT when it gives a plain reason of its own that answers their view (for example 'but a short break makes people work better'), or says what they think and why, in a way they would accept. One honest everyday reason is enough: it need not be proved and it need not beat their reason. It is NOT YET only when it says they are wrong with no reason, only says the writer's own view again, ignores what they said, or mocks them.",
   limit:
-    "A sentence is RIGHT when it names a real limit: a condition, a cost or a place where the idea stops being true, or what it needs in order to work. It is NOT YET when it only says why the idea works, or when its 'limit' is empty ('sometimes', 'in some cases', 'it depends').",
+    "A sentence is RIGHT when it names one real limit in plain words: a condition, a cost or a place where the idea stops being true, or what it needs in order to work (for example 'only true when buses come often'). A short everyday condition is enough. It is NOT YET only when it says why the idea works but names no limit, or when its 'limit' is empty ('sometimes', 'in some cases', 'in some places', 'it depends').",
   weigh:
-    "A sentence is RIGHT when it decides which side matters more (or is stronger) AND gives a short reason. It is NOT YET when it only repeats that there are good and bad sides, says 'it depends' or 'both matter equally', or names a side with no reason at all.",
+    "A sentence is RIGHT when it chooses one side as the one that matters more AND gives a short reason, in plain words (for example 'time matters more, because loneliness can be fixed'). The reason can be simple and need not be proved. It is NOT YET only when it just repeats that there are good and bad sides, says 'it depends' or 'both matter equally', or names a side with no reason at all.",
   what_follows:
-    "An ending is RIGHT when it says what follows from the points: a consequence, an implication or a recommendation, in new words. It is NOT YET when it says the first point again, brings a new argument that was not in the paragraph, or is only a general wish ('life will be different').",
+    "An ending is RIGHT when it says what follows from the points, in new words: a plain result, a consequence or something that should happen next (for example 'towns must build cheaper homes'). It need not be clever, long or proved, it need not follow from the last sentence alone (a result of the points together is enough), and an everyday consequence a reader follows at once is right. It is NOT YET only when it says the first point again in other words, brings in a new argument that was not in the paragraph, or is only a general wish ('life will be different').",
 };
 
 // What the page shows when the model's line cannot be used: plain, one short sentence, never an error.
@@ -63,10 +65,11 @@ What the learner was given is inside <given> tags and their answer inside <answe
 The move: ${MOVE_INFO[move].title}.
 The real check's own words for this point: ${itemText}
 In short: ${MOVE_BARS[move]}
+The short bar is what you judge by. Never ask for more than it needs, and never ask the learner to explain a link that an ordinary reader follows at once.
 
 When an example is given (the learner's own or the practice's), judge the answer against THAT example, and your line and question are about it: name what happens in it in a few of its words (for example 'the chopsticks'), never only the general topic.
 
-Judge ONLY the move. Ignore spelling, small grammar slips, capitals and the full stop, unless they hide the meaning.
+Judge ONLY the move. Ignore spelling, small grammar slips, capitals and the full stop, unless they hide the meaning. Ignore a doubled linking word at the start of the answer (for example 'As a result, so ...' or 'But however ...'): it is a small slip, not the move.
 
 Return:
 - verdict: "right" or "not_yet".
@@ -105,6 +108,31 @@ const SPOT_SCHEMA = {
 
 const squash = (text) => String(text).replace(/\s+/g, " ").trim();
 const sameWords = (a, b) => toWords(a).join(" ") === toWords(b).join(" ");
+
+// A Finish it answer is judged with the move's frame in front ("As a result, ..."), so a learner who types the linking
+// word again ("so people took the stairs") would give "As a result, so people took the stairs". That doubled word is a
+// small slip, not the move, so code takes it off before the model sees the answer (the prompt also says to ignore one).
+// The words each move's frame may be typed again with, longest first.
+const DOUBLED_LINKERS = {
+  so_what: ["this suggests that", "this shows that", "this proves that", "this means that"],
+  picture: ["for example", "for instance"],
+  chain: ["as a result", "and so", "therefore", "then", "thus", "so"],
+  point: ["in my opinion", "in my view", "i think that", "i think"],
+  because: ["the reason is that", "the reason is", "because"],
+  other_side: ["however", "but", "yet"],
+  limit: ["this is only true when", "only when", "when"],
+  weigh: ["all in all", "in the end", "overall"],
+  what_follows: ["that means that", "this means that", "this means", "therefore", "thus", "so"],
+};
+function stripDoubledLinker(move, answer) {
+  let text = answer;
+  for (let round = 0; round < 2; round++) {
+    const found = (DOUBLED_LINKERS[move] || []).find((phrase) => new RegExp("^" + phrase + "\\b[,;:]?\\s+\\S", "i").test(text));
+    if (!found) break;
+    text = text.replace(new RegExp("^" + found + "\\b[,;:]?\\s+", "i"), "");
+  }
+  return text;
+}
 
 // A question from code when the model's does not pass: the move's own plain question, by how many times
 // I was not yet on this step (so the next question is a different one).
@@ -156,7 +184,7 @@ function replyProblems(reply, mine) {
 // Throws a GuidedFixError (with a status) when the model cannot be reached or answers nothing usable.
 async function judgeAnswer(askModel, input) {
   const { move, itemText, step, given = {}, level, curriculum, userId, skillId } = input;
-  const answer = squash(input.answer);
+  const answer = step === "finish" ? stripDoubledLinker(move, squash(input.answer)) : squash(input.answer);
   const asked = Number(input.askedBefore) || 0;
   const count = wordsIn(answer);
   if (count > MAX_ANSWER_WORDS) throw new GuidedFixError("Keep it to one or two sentences (under " + MAX_ANSWER_WORDS + " words).", 400);
@@ -209,4 +237,4 @@ async function checkSpotItem(askModel, { move, itemText, item, level, curriculum
   return { ok, verdicts };
 }
 
-module.exports = { judgeAnswer, checkSpotItem, replyProblems, fallbackQuestion, FALLBACK_LINES, MOVE_BARS, JUDGE_SCHEMA, SPOT_SCHEMA, MIN_ANSWER_WORDS, MAX_ANSWER_WORDS, PURPOSE };
+module.exports = { judgeAnswer, checkSpotItem, replyProblems, fallbackQuestion, stripDoubledLinker, DOUBLED_LINKERS, FALLBACK_LINES, MOVE_BARS, JUDGE_SCHEMA, SPOT_SCHEMA, MIN_ANSWER_WORDS, MAX_ANSWER_WORDS, PURPOSE };

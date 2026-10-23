@@ -211,7 +211,7 @@ const OTHER_ITEM_TEXT = "The writer answers it with a specific reason, and their
 
 test("every move has its own bar, with the words of what the learner must do, and the bars differ", () => {
   const bars = new Set();
-  const words = { point: /disagree/, because: /WHY the point is true/, other_side: /other side/, limit: /limit/, weigh: /which side matters more/, what_follows: /what follows/ };
+  const words = { point: /disagree/, because: /WHY the point is true/, other_side: /other side/, limit: /limit/, weigh: /matters more/, what_follows: /what follows/ };
   for (const [move, pattern] of Object.entries(words)) {
     assert.match(judge.MOVE_BARS[move], pattern, move);
     assert.match(judge.MOVE_BARS[move], /RIGHT/);
@@ -299,6 +299,78 @@ test("a B2 learner's new move is judged at the lowest B2 band, with no C1 in the
   assert.match(ask.calls[0].system, /LOWEST band of B2/);
   assert.doesNotMatch(ask.calls[0].system, /C1/);
   assert.match(ask.calls[0].user, /The two sides: Pets give love but need care\./);
+});
+
+// ---- The bars say what a plain everyday answer looks like; a doubled linker is ignored (23 Oct, live bug) ----
+
+test("the chain bar says an ordinary link is right with no reason, and never asks why an everyday link happens", () => {
+  const bar = judge.MOVE_BARS.chain;
+  assert.match(bar, /A step is RIGHT when it is a NEW result of the step before that really happens in life\./);
+  assert.match(bar, /A link an ordinary reader follows at once is RIGHT with no reason given/);
+  assert.match(bar, /'the lift broke, so people took the stairs'/);
+  assert.match(bar, /never ask why an everyday link happens/);
+  assert.match(bar, /NOT YET only when it says the step before again in other words, does not follow from it, or names no result/);
+  assert.doesNotMatch(bar, /so a reader can see how/, "the old wording made the small model ask for the reason");
+});
+
+test("every bar has a plain example, a RIGHT part and a 'NOT YET only when' part, so the model never asks for more than the move needs", () => {
+  for (const move of require("../move-practice").PRACTICE_MOVES.filter((m) => !["so_what", "picture"].includes(m))) {
+    const bar = judge.MOVE_BARS[move];
+    assert.match(bar, /RIGHT when/, move);
+    assert.match(bar, /NOT YET only when/, move);
+    assert.match(bar, /\(for example '[^']+'\)/, move + ": says what an everyday answer looks like");
+    assert.match(bar, /plain|everyday|ordinary|simple/i, move);
+  }
+  assert.match(judge.MOVE_BARS.because, /never asked to be explained further/);
+  assert.match(judge.MOVE_BARS.point, /needs no reason, no hedge and no fancy words/);
+  assert.match(judge.MOVE_BARS.other_side, /One honest everyday reason is enough/);
+  assert.match(judge.MOVE_BARS.limit, /A short everyday condition is enough/);
+  assert.match(judge.MOVE_BARS.weigh, /The reason can be simple and need not be proved/);
+  assert.match(judge.MOVE_BARS.what_follows, /an everyday consequence a reader follows at once is right/);
+  assert.match(judge.MOVE_BARS.what_follows, /need not follow from the last sentence alone/);
+});
+
+test("both prompts carry the bar, and the answer prompt says to judge by it and to ignore a doubled linking word", async () => {
+  const ask = fakeAsk(right);
+  await judge.judgeAnswer(ask, input({ move: "chain", itemText: "x", given: { point: "The lift in our building broke.", frame: "As a result," }, answer: "so people took the stairs." }));
+  const { system } = ask.calls[0];
+  assert.ok(system.includes(judge.MOVE_BARS.chain));
+  assert.match(system, /The short bar is what you judge by\. Never ask for more than it needs, and never ask the learner to explain a link that an ordinary reader follows at once\./);
+  assert.match(system, /Ignore a doubled linking word at the start of the answer \(for example 'As a result, so \.\.\.' or 'But however \.\.\.'\): it is a small slip, not the move\./);
+  const spot = fakeAsk({ options: [{ verdict: "right" }, { verdict: "not_yet" }, { verdict: "not_yet" }] });
+  await judge.checkSpotItem(spot, spotInput({ move: "chain", itemText: "x", item: { point: "The gym raised its fees.", example: "", options: [{ text: "So many members quit.", kind: "move" }, { text: "So the gym costs more now.", kind: "repeat" }, { text: "So fitness changes in many ways.", kind: "general" }] } }));
+  assert.ok(spot.calls[0].system.includes(judge.MOVE_BARS.chain), "the Spot it check uses the same bar");
+});
+
+test("a doubled linking word that the frame causes is taken off before the model sees the answer", async () => {
+  const strip = judge.stripDoubledLinker;
+  assert.strictEqual(strip("chain", "so people took the stairs."), "people took the stairs.");
+  assert.strictEqual(strip("chain", "As a result, people took the stairs"), "people took the stairs");
+  assert.strictEqual(strip("chain", "so, as a result, people left"), "people left", "up to two");
+  assert.strictEqual(strip("chain", "people had to take the stairs."), "people had to take the stairs.", "nothing to take off");
+  assert.strictEqual(strip("chain", "sorry people left"), "sorry people left", "a word that only starts with the same letters stays");
+  assert.strictEqual(strip("chain", "so"), "so", "a lone linker is not an answer: it stays");
+  assert.strictEqual(strip("because", "because tired drivers react slowly"), "tired drivers react slowly");
+  assert.strictEqual(strip("other_side", "But a short break helps"), "a short break helps");
+  assert.strictEqual(strip("limit", "when buses come often"), "buses come often");
+  assert.strictEqual(strip("weigh", "Overall, time matters more"), "time matters more");
+  assert.strictEqual(strip("point", "I think zoos do harm"), "zoos do harm");
+  assert.strictEqual(strip("what_follows", "so towns must build homes"), "towns must build homes");
+  assert.strictEqual(strip("so_what", "this shows that order saves time"), "order saves time");
+  // The model gets the frame once, then the answer without the doubled word.
+  const ask = fakeAsk(right);
+  const result = await judge.judgeAnswer(ask, input({ move: "chain", itemText: "x", given: { point: "The lift in our building broke.", frame: "As a result," }, answer: "so people took the stairs." }));
+  assert.ok(ask.calls[0].user.includes("<answer>\nAs a result, people took the stairs.\n</answer>"), ask.calls[0].user);
+  assert.strictEqual(result.verdict, "right");
+  // Only a Finish it answer has a frame in front: a Write it answer is left as it is.
+  const write = fakeAsk(right);
+  await judge.judgeAnswer(write, input({ move: "chain", itemText: "x", step: "write", given: { point: "The lift in our building broke.", example: "" }, answer: "so people took the stairs." }));
+  assert.ok(write.calls[0].user.includes("<answer>\nso people took the stairs.\n</answer>"));
+  // After the word is taken off the answer is counted: too short is still a free nudge.
+  const short = fakeAsk(right);
+  const nudge = await judge.judgeAnswer(short, input({ move: "chain", itemText: "x", given: { point: "The lift broke.", frame: "As a result," }, answer: "so yes" }));
+  assert.deepStrictEqual([nudge.line, nudge.called], ["Write a full sentence.", false]);
+  assert.strictEqual(short.calls.length, 0);
 });
 
 // ---- The learner's own level: B2 is judged at the lowest B2 band, C1 as before ----

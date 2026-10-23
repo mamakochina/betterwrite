@@ -21,8 +21,8 @@ const fixtures = fs.readdirSync(FOLDER).filter((name) => name.endsWith(".json"))
 
 test("there is a C1 fixture for each of the first three moves and for two of the new ones, and B2 fixtures with good and weak answers", () => {
   const c1 = fixtures.filter((f) => levelOf(f) === "C1");
-  assert.deepStrictEqual(c1.map((f) => f.move).sort(), ["chain", "other_side", "picture", "so_what", "weigh"]);
-  const old = c1.filter((f) => ["chain", "picture", "so_what"].includes(f.move));
+  assert.deepStrictEqual(c1.map((f) => f.move).sort(), ["chain", "chain", "other_side", "picture", "so_what", "weigh"]);
+  const old = c1.filter((f) => ["chain", "picture", "so_what"].includes(f.move) && f.name !== "chain-everyday-links");
   assert.strictEqual(old.reduce((n, f) => n + f.judge.length, 0), 6, "six fixed answers for the judge on the first three moves");
   const b2 = fixtures.filter((f) => levelOf(f) === "B2");
   assert.deepStrictEqual(b2.map((f) => f.move).sort(), ["because", "chain", "so_what", "what_follows"]);
@@ -30,7 +30,8 @@ test("there is a C1 fixture for each of the first three moves and for two of the
   for (const f of fixtures) {
     const verdicts = f.judge.map((j) => j.expect);
     assert.ok(verdicts.includes("right") && verdicts.includes("not_yet"), f.name + ": a good and a weak answer");
-    assert.strictEqual(verdicts.filter((v) => v === "right").length, verdicts.filter((v) => v === "not_yet").length, f.name + ": as many good as weak answers");
+    // The everyday-links fixture (the owner's live bug, 23 Oct) is on purpose four right answers to two not yet: it checks that the bar is not too hard.
+    if (f.name !== "chain-everyday-links") assert.strictEqual(verdicts.filter((v) => v === "right").length, verdicts.filter((v) => v === "not_yet").length, f.name + ": as many good as weak answers");
   }
   // The new moves have two good and two weak answers each (Finish it, Write it or Fix yours).
   for (const f of fixtures.filter((x) => ["other_side", "weigh", "because", "what_follows"].includes(x.move))) assert.strictEqual(f.judge.length, 4, f.name);
