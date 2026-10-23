@@ -732,6 +732,7 @@ test("an edit kept for another task, or for an older check, is not put back, and
   // Not even JSON: ignored, and the page still works.
   await page.evaluate(([key]) => localStorage.setItem(key, "{not json"), [EDIT_KEY]);
   await page.reload();
+  await expect(page.locator("#annotated")).toContainText("Travelling not only broadens"); // wait for the task first: the read below raced the page load
   expect(await draftValue(page)).toBe(TEXT);
   await expect(page.locator("#annotated mark")).toHaveText("everyday habits can vary significantly across cultures");
 });
