@@ -148,6 +148,34 @@ test("a sentence that is too long, a try with no quote, a placement result and a
   assert.deepStrictEqual(own, []);
 });
 
+// The owner's live try (23 Oct): a 33-word example before the comment. It used to be dropped (it was over
+// the 24-word limit of the sentence I rewrite), so the page and the judge never saw the chopsticks.
+const TRAVEL_TEXT =
+  "Travelling is not only teaches us about the world, but also about cultures around us. For example, when i travelled to china last year, I learned that people here use chopsticks to eat, because before i did not know that there is a different form of eating. This suggests that tavelling did not only open my eyes to the world but also taught me about the culture.";
+const TRAVEL_COMMENT = "This suggests that tavelling did not only open my eyes to the world but also taught me about the culture.";
+const TRAVEL_EXAMPLE = "For example, when i travelled to china last year, I learned that people here use chopsticks to eat, because before i did not know that there is a different form of eating.";
+
+test("a long example before my comment is kept, so Fix yours shows it and the judge sees it", () => {
+  const travel = attempt({ taskId: "travel", text: TRAVEL_TEXT, result: { verdicts: verdicts("taught me about the culture") } });
+  const own = ps.ownSentences({ curriculum, attempts: [travel], move: "so_what", item: ITEM, open: new Set() });
+  assert.strictEqual(own[0].sentence, TRAVEL_COMMENT);
+  assert.strictEqual(own[0].before, TRAVEL_EXAMPLE);
+  const veryLong = "A. " + Array.from({ length: mp.MAX_OWN_CONTEXT_WORDS + 1 }, () => "word").join(" ") + ". " + TRAVEL_COMMENT;
+  assert.strictEqual(ps.sentenceBefore(veryLong, TRAVEL_COMMENT), "", "a sentence before of more than " + mp.MAX_OWN_CONTEXT_WORDS + " words is still left out");
+  assert.strictEqual(ps.sentenceBefore(TRAVEL_TEXT, "Travelling is not only teaches us about the world, but also about cultures around us."), "", "the first sentence has none");
+});
+
+test("a set saved without my example gets it back from my tries; a set that has it is not changed", () => {
+  const travel = attempt({ taskId: "travel", text: TRAVEL_TEXT });
+  const saved = { move: "so_what", fix: [{ example: "", sentence: TRAVEL_COMMENT, hints: [] }, { example: "", sentence: "Not in any text at all.", hints: [] }] };
+  const filled = ps.fillFixExamples(saved, [travel]);
+  assert.strictEqual(filled.fix[0].example, TRAVEL_EXAMPLE);
+  assert.strictEqual(filled.fix[1].example, "", "a sentence found in no try stays without one");
+  assert.strictEqual(saved.fix[0].example, "", "the saved set itself is not changed");
+  const whole = { move: "so_what", fix: [{ example: "Mine.", sentence: TRAVEL_COMMENT, hints: [] }] };
+  assert.strictEqual(ps.fillFixExamples(whole, [travel]), whole);
+});
+
 test("one sentence per task (its newest try), the same sentence only once, at most 4, the chosen item first", () => {
   const sameText = (taskId, date) => attempt({ taskId, date });
   const tries = [sameText("p", YESTERDAY), sameText("p", TODAY), sameText("q", YESTERDAY), sameText("r", YESTERDAY), sameText("s", YESTERDAY)];

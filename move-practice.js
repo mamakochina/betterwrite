@@ -47,6 +47,7 @@ const MAX_LINE_WORDS = 10;
 const MAX_OPTION_WORDS = 10;
 const MAX_COACH_LINE_WORDS = 15; // the judge's line
 const MAX_OWN_SENTENCE_WORDS = 24; // my own sentence in "You wrote" and "Fix yours": a longer one is left out
+const MAX_OWN_CONTEXT_WORDS = 50; // the sentence before it (my example, shown above "Fix yours" and given to the judge)
 
 // What each move is called, and the words the pages show for it. The page names are plain B1 words.
 // frame = the start of the sentence in Finish it. shape = the line under the See it examples.
@@ -602,7 +603,7 @@ function spotResult(item, choice, move) {
 module.exports = {
   PRACTICE_MOVES, STEPS, STEP_NAMES, WRITING_STEPS, MOVE_INFO, OPTION_KINDS,
   ITEMS_PER_ROUND, WRONG_BEFORE_EASIER, READY_RIGHT, MAX_ITEMS_PER_RUN, MIN_STOPPED, SPOT_ITEMS,
-  MAX_EXAMPLE_WORDS, MAX_EXAMPLE_SENTENCES, MAX_BOLD_WORDS, MAX_LINE_WORDS, MAX_OPTION_WORDS, MAX_COACH_LINE_WORDS, MAX_OWN_SENTENCE_WORDS,
+  MAX_EXAMPLE_WORDS, MAX_EXAMPLE_SENTENCES, MAX_BOLD_WORDS, MAX_LINE_WORDS, MAX_OPTION_WORDS, MAX_COACH_LINE_WORDS, MAX_OWN_SENTENCE_WORDS, MAX_OWN_CONTEXT_WORDS,
   END_MESSAGE, READY_MESSAGE, EASIER_LINE, OFFER_LINE, AFTER_LINE,
   DEFAULT_ITEMS, OUTSIDE_STUCK_TRIES, OUTSIDE_STUCK_HINT, OUTSIDE_LINE, OUTSIDE_BUTTON, AFTER_LINE_TODAY,
   MovePracticeError,

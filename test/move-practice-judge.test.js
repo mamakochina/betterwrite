@@ -51,6 +51,14 @@ test("a sentence that is too short, an unchanged sentence and the point again ar
   assert.strictEqual(ask.calls.length, 0, "none of the three reached the model");
 });
 
+test("Fix yours: the judge gets my example and is told to talk about it, not only the topic", async () => {
+  const ask = fakeAsk(right);
+  const example = "For example, when i travelled to china last year, I learned that people here use chopsticks to eat.";
+  await judge.judgeAnswer(ask, input({ step: "fix", given: { sentence: "This suggests that travelling taught me about the culture.", before: example }, answer: "This shows that I should appreciate other people's customs." }));
+  assert.match(ask.calls[0].user, /Their example before it: For example, when i travelled to china/);
+  assert.match(ask.calls[0].system, /judge the answer against THAT example, and your line and question are about it/);
+});
+
 test("an answer of more than 60 words is refused before any call", async () => {
   const ask = fakeAsk(right);
   const words = Array.from({ length: 61 }, (_, i) => "word" + i).join(" ");

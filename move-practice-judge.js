@@ -46,6 +46,8 @@ The move: ${MOVE_INFO[move].title}.
 The real check's own words for this point: ${itemText}
 In short: ${MOVE_BARS[move]}
 
+When an example is given (the learner's own or the practice's), judge the answer against THAT example, and your line and question are about it: name what happens in it in a few of its words (for example 'the chopsticks'), never only the general topic.
+
 Judge ONLY the move. Ignore spelling, small grammar slips, capitals and the full stop, unless they hide the meaning.
 
 Return:

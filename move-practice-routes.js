@@ -26,7 +26,7 @@ const { coachModeFor, taskState } = require("./today");
 const mp = require("./move-practice");
 const practiceStore = require("./move-practice-store");
 const { offersForTask } = require("./move-practice-offer");
-const { buildSet, openTaskIds } = require("./move-practice-set");
+const { buildSet, openTaskIds, fillFixExamples } = require("./move-practice-set");
 const { judgeAnswer } = require("./move-practice-judge");
 const { practicePoint, changePractice, rememberPractice, finishPractice } = require("./coach");
 
@@ -87,7 +87,7 @@ function home(content) {
     .filter((s) => s.status !== "started")
     .slice(0, MAX_PAST)
     .map((s) => {
-      const saved = practiceStore.getSet(userId, s.id);
+      const saved = loadSet(userId, s.id);
       const run = mp.replay({ ...saved.set, move: s.move }, practiceStore.getAnswers(userId, s.id));
       return { setId: s.id, move: s.move, title: mp.MOVE_INFO[s.move].title, date: dateLabel(s.finishedAt || s.createdAt), rights: run.rights, ready: s.status === "ready" };
     });
@@ -104,6 +104,12 @@ function home(content) {
 }
 
 // ---- One set ----
+
+// One of my sets, or null; a Fix yours item saved without my example gets it back from my tries.
+function loadSet(userId, id) {
+  const row = practiceStore.getSet(userId, id);
+  return row ? { ...row, set: fillFixExamples(row.set, getAttempts(userId)) } : null;
+}
 
 // What the page needs to draw a set now: the view of the run (no answers in it), and
 //   last   my last answer on the item on screen when it was a not-yet (a second try at the same item),
@@ -134,7 +140,7 @@ function setResponse(userId, row, curriculum, seen = false) {
 // GET /api/moves/set?id=
 function showSet(query, content) {
   const userId = currentUserId();
-  const row = practiceStore.getSet(userId, query.get("id"));
+  const row = loadSet(userId, query.get("id"));
   if (!row) throw new AnalysisError("That practice is not here. Go back to Practice.", 404);
   return setResponse(userId, row, content.curriculum, query.get("seen") === "1");
 }
@@ -169,7 +175,7 @@ async function start(body, content, ai) {
       const found = practicePoint(skill, curriculum, lastTry.result || {}, body.key);
       if (!found || found.point.move !== body.move) throw new AnalysisError("That point has no practice.", 400);
       const earlier = practiceStore.setForPoint(userId, body.taskId, body.key);
-      if (earlier) return setResponse(userId, practiceStore.getSet(userId, earlier.id), curriculum);
+      if (earlier) return setResponse(userId, loadSet(userId, earlier.id), curriculum);
       if (!mp.shouldOffer({ move: body.move, stuck: found.stuck, practice: found.practice })) throw new AnalysisError("Practice is offered when you are stuck on a point.", 409);
       item = { skillId: skill.id, itemId: body.key.slice(2) };
       fault = found.point.fault || "";
@@ -181,7 +187,7 @@ async function start(body, content, ai) {
         throw new AnalysisError("That point has no practice.", 400);
       }
       const earlier = practiceStore.setForPoint(userId, body.taskId, body.key);
-      if (earlier) return setResponse(userId, practiceStore.getSet(userId, earlier.id), curriculum);
+      if (earlier) return setResponse(userId, loadSet(userId, earlier.id), curriculum);
       if (taskState(attempts, body.taskId).triesLeft === 0) throw new AnalysisError("This task is over. Start the practice from the Practice page.", 409);
       const offer = offersForTask({ userId, curriculum, attempts, taskId: body.taskId }).find((o) => o.key === body.key);
       if (!offer || offer.state !== "offer") throw new AnalysisError("Practice is offered when you are stuck on a point.", 409);
@@ -209,14 +215,14 @@ async function start(body, content, ai) {
   const setId = practiceStore.createSet(userId, { move: body.move, skillId: built.skillId, itemId: built.itemId, taskId, pointKey, source: built.source, set: built.set });
   if (coachPath) updateAttemptResult(userId, lastTry.id, (result) => changePractice(result, pointKey, (state) => rememberPractice(state, setId)));
   logUsage(userId, "action", "practice_started", { skillId: built.skillId, taskId: taskId || undefined, move: body.move, setId, source: built.source, fromPoint: pointKey !== null, dropped: built.dropped.length });
-  return setResponse(userId, practiceStore.getSet(userId, setId), curriculum);
+  return setResponse(userId, loadSet(userId, setId), curriculum);
 }
 
 // POST /api/moves/answer { setId, choice | answer }
 async function answer(body, content, ai) {
   const userId = currentUserId();
   const curriculum = content.curriculum;
-  const row = practiceStore.getSet(userId, body.setId);
+  const row = loadSet(userId, body.setId);
   if (!row) throw new AnalysisError("That practice is not here. Go back to Practice.", 404);
   const set = { ...row.set, move: row.move, source: row.source };
   const answers = practiceStore.getAnswers(userId, row.id);
@@ -263,7 +269,7 @@ async function answer(body, content, ai) {
     const lastTry = tries[tries.length - 1];
     if (lastTry && lastTry.result) updateAttemptResult(userId, lastTry.id, (r) => changePractice(r, row.pointKey, finishPractice));
   }
-  return { result, ...setResponse(userId, practiceStore.getSet(userId, row.id), curriculum, true) };
+  return { result, ...setResponse(userId, loadSet(userId, row.id), curriculum, true) };
 }
 
 // Returns true if the request was for one of our routes (and has been answered).
