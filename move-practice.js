@@ -1,0 +1,529 @@
+// Practice for the thinking moves (the Practice page and the coach's step-down, 2026-10-23).
+// When I am stuck on a point of my own writing, the coach stops pushing the same task and offers a short
+// practice of the move behind that point: five small steps from easy to hard, then back to the task.
+// This file is the RULES, pure code (no database, no AI, no web page), so every rule has a test:
+//   - which point may get the offer (stuck, one of the three moves, once per point),
+//   - "Made for you": the move that stopped most of my tries on its skill (counted from my tries),
+//   - the five steps and when I am Ready (3 right in the three writing steps),
+//   - the text limits every practice text must follow (the owner, 23 Oct: simple, little text),
+//     checked on the fixed content (move-practice/<level>.json) and on every item the AI writes.
+// The AI writes and judges content (move-practice-set.js, move-practice-judge.js); code decides when to
+// offer practice, the order of the items and when I am ready. Practice never counts as a pass and never
+// changes progress, the ledger or the word bank (golden rule 1).
+const fs = require("node:fs");
+const path = require("node:path");
+const { isIdeaItem } = require("./ladder");
+const { questionProblem } = require("./think-questions");
+
+// The moves that have practice in this build (reasoning.js has the others).
+const PRACTICE_MOVES = ["so_what", "picture", "chain"];
+
+// The five steps. See it only shows; Spot it is a choice checked by code; the three writing steps are
+// judged by the practice judge.
+const STEPS = ["see", "spot", "finish", "fix", "write"];
+const STEP_NAMES = { see: "See it", spot: "Spot it", finish: "Finish it", fix: "Fix yours", write: "Write it" };
+const WRITING_STEPS = ["finish", "fix", "write"];
+
+// The run (one go through the steps). Numbers are constants, like every rule in the app.
+const ITEMS_PER_ROUND = 2; // a writing step shows up to 2 items; a right answer ends it
+const WRONG_BEFORE_EASIER = 2; // 2 wrong answers in a row on a step: one easier item, then the step again
+const READY_RIGHT = 3; // Ready = this many right answers, one in each writing step
+const MAX_ITEMS_PER_RUN = 12; // every item I answer counts (spot, easier, finish, fix, write)
+const MIN_STOPPED = 2; // "Made for you" only when a point stopped at least this many of my tries
+const SPOT_ITEMS = 4; // the Spot it item, and up to 3 easier ones
+const END_MESSAGE = "Good practice. One more round tomorrow.";
+const READY_MESSAGE = "3 right. You’re ready.";
+
+// Text limits (the owner, 23 Oct): an example is at most 2 short sentences and 20 words, the bold part
+// of it at most 8 words, one instruction line at most 10 words, a choice at most 10 words, and a coach
+// line is one short sentence. A point and an example given together are at most 20 words.
+const MAX_EXAMPLE_WORDS = 20;
+const MAX_EXAMPLE_SENTENCES = 2;
+const MAX_BOLD_WORDS = 8;
+const MAX_LINE_WORDS = 10;
+const MAX_OPTION_WORDS = 10;
+const MAX_COACH_LINE_WORDS = 15; // the judge's line
+const MAX_OWN_SENTENCE_WORDS = 24; // my own sentence in "You wrote" and "Fix yours": a longer one is left out
+
+// What each move is called, and the words the pages show for it. The page names are plain B1 words.
+// defaultItem = the checklist item the judge uses when the practice is not started from a point.
+// frame = the start of the sentence in Finish it. shape = the line under the See it examples.
+const MOVE_INFO = {
+  so_what: {
+    title: "Say what your example proves",
+    defaultItem: { skillId: "c1-example-comment", itemId: "comment" },
+    frame: "This shows that",
+    shape: "This shows that …",
+    lines: {
+      see: "A good comment says what the example shows.",
+      stronger: "Stronger: add why, with ‘because’.",
+      spot: "Which comment says what the example shows?",
+      finish: "Finish the comment: say what it shows.",
+      fix: "Rewrite your comment: say what the example shows.",
+      write: "Write the comment yourself.",
+    },
+    optionLines: { move: "It says what this moment shows.", repeat: "That says the point again.", general: "That is too general: it fits any example." },
+    questions: ["What does your example show that your point does not?", "What changed for the person in your example?"],
+  },
+  picture: {
+    title: "Give a specific example",
+    defaultItem: { skillId: "c1-example-comment", itemId: "specific-example" },
+    frame: "For example,",
+    shape: "For example, … (who, where, what)",
+    lines: {
+      see: "A good example is one you can picture.",
+      stronger: "Stronger: say who, where and what happened.",
+      spot: "Which example can you picture?",
+      finish: "Finish it with a specific example.",
+      fix: "Rewrite your example so we can picture it.",
+      write: "Write a specific example yourself.",
+    },
+    optionLines: { move: "You can picture it.", repeat: "That says the point again.", general: "That is too general: nobody can picture it." },
+    questions: ["Who exactly is in your example?", "Where does it happen?"],
+  },
+  chain: {
+    title: "Each step leads to the next",
+    defaultItem: { skillId: "c1-cause-chain", itemId: "logical" },
+    frame: "As a result,",
+    shape: "A, so B, so C.",
+    lines: {
+      see: "Each step leads to a new result.",
+      stronger: "Stronger: name the exact result.",
+      spot: "Which step follows from the first?",
+      finish: "Finish the chain: what happens next?",
+      fix: "Rewrite your step: what exactly happens next?",
+      write: "Write the next step yourself.",
+    },
+    optionLines: { move: "It is a new result that follows.", repeat: "That says the same thing again.", general: "That is too general: it names no result." },
+    questions: ["What happens right after that?", "Why does that step lead to the next one?"],
+  },
+};
+const EASIER_LINE = "Try an easier one first.";
+const OFFER_LINE = "This move is new for you, so let’s practise it for 5 minutes.";
+const AFTER_LINE = "You practised this move. Now fix your sentence on the left.";
+
+// The kinds of option in a Spot it item: the move done right, the point said again, and one that is too
+// general or off the point.
+const OPTION_KINDS = ["move", "repeat", "general"];
+
+// ---- Text rules ----
+
+const stripBold = (text) => String(text).replace(/\*\*/g, "");
+const wordsIn = (text) => stripBold(text).trim().split(/\s+/).filter(Boolean).length;
+// Short sentences: split after . ! or ? (the practice texts use no abbreviations with a full stop).
+const sentencesIn = (text) => stripBold(text).split(/(?<=[.!?])\s+/).filter((s) => s.trim() !== "").length;
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+
+// The words marked **like this** in an example (the part that does the job), or null when there is not
+// exactly one marked part.
+function boldOf(text) {
+  const found = [...String(text).matchAll(/\*\*([^*]+)\*\*/g)];
+  return found.length === 1 ? found[0][1].trim() : null;
+}
+
+// Words of a topic that would give the topic away: 5 letters or more, and not an everyday word. A
+// practice item may not use them (never a task topic of the skills that use the move).
+const COMMON_TOPIC_WORDS = new Set(["people", "small", "older", "helping", "teaches", "working", "should", "young", "means", "enough", "having", "their", "about", "which", "other", "better", "spend", "limit", "valuable", "public", "places", "much", "real", "banned"]);
+const stem = (word) => word.replace(/s$/, "");
+function significantWords(topic) {
+  return String(topic).toLowerCase().match(/[a-z]+/g)?.filter((w) => w.length >= 5 && !COMMON_TOPIC_WORDS.has(w)).map(stem) || [];
+}
+
+// The first topic this text clashes with ("" for none): the whole topic as a phrase, or one of its
+// significant words. topics = the task topics to keep away from.
+function topicClash(text, topics) {
+  const plain = " " + stripBold(text).toLowerCase().replace(/[^a-z\s-]/g, " ").replace(/\s+/g, " ") + " ";
+  const own = new Set(plain.match(/[a-z]+/g)?.map(stem) || []);
+  const phrases = topics.find((topic) => {
+    const phrase = String(topic).toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+    return phrase !== "" && plain.includes(" " + phrase + " ");
+  });
+  if (phrases) return phrases;
+  return topics.find((topic) => significantWords(topic).some((w) => own.has(w))) || "";
+}
+
+// Why one See it example cannot be used ("" when it is fine): at most 2 short sentences and 20 words, and
+// exactly one **marked** part of at most 8 words.
+function seeProblem(text) {
+  if (!isText(text)) return "it is empty";
+  const bold = boldOf(text);
+  if (bold === null) return "it needs exactly one **marked** part";
+  if (wordsIn(bold) > MAX_BOLD_WORDS) return "the marked part has " + wordsIn(bold) + " words (at most " + MAX_BOLD_WORDS + ")";
+  if (wordsIn(text) > MAX_EXAMPLE_WORDS) return "it has " + wordsIn(text) + " words (at most " + MAX_EXAMPLE_WORDS + ")";
+  if (sentencesIn(text) > MAX_EXAMPLE_SENTENCES) return "it has more than " + MAX_EXAMPLE_SENTENCES + " sentences";
+  return "";
+}
+
+// Why a Spot it, Finish it or Write it item cannot be used ("" when it is fine). kind = "spot", "finish" or
+// "write". The point and the example together are at most 20 words and 2 sentences; a Spot it item has
+// exactly 3 options (one of each kind), each one sentence of at most 10 words.
+function itemProblem(kind, item) {
+  if (!item || typeof item !== "object") return "it is empty";
+  if (!isText(item.point)) return "it has no point";
+  const example = isText(item.example) ? item.example : "";
+  if ((item.point + " " + example).includes("*")) return "it has stars in it";
+  const words = wordsIn(item.point + " " + example);
+  if (words > MAX_EXAMPLE_WORDS) return "the point and the example have " + words + " words together (at most " + MAX_EXAMPLE_WORDS + ")";
+  if (sentencesIn(item.point + " " + example) > MAX_EXAMPLE_SENTENCES) return "the point and the example are more than " + MAX_EXAMPLE_SENTENCES + " sentences";
+  if (kind !== "spot") return "";
+  const options = Array.isArray(item.options) ? item.options : [];
+  if (options.length !== OPTION_KINDS.length) return "it needs exactly " + OPTION_KINDS.length + " options";
+  for (const kindName of OPTION_KINDS) {
+    if (options.filter((o) => o && o.kind === kindName).length !== 1) return "it needs exactly one option of the kind " + kindName;
+  }
+  for (const option of options) {
+    if (!isText(option.text)) return "an option is empty";
+    if (option.text.includes("*")) return "an option has stars in it";
+    if (wordsIn(option.text) > MAX_OPTION_WORDS) return "an option has " + wordsIn(option.text) + " words (at most " + MAX_OPTION_WORDS + ")";
+    if (sentencesIn(option.text) !== 1) return "an option is not one sentence";
+  }
+  return "";
+}
+
+// Why a coach line (the judge's line, a bubble) is not one short sentence ("" when it is fine).
+function lineProblem(line, maxWords = MAX_COACH_LINE_WORDS) {
+  if (!isText(line)) return "it is empty";
+  if (sentencesIn(line) !== 1) return "it is not one sentence";
+  if (wordsIn(line) > maxWords) return "it has " + wordsIn(line) + " words (at most " + maxWords + ")";
+  return "";
+}
+
+// ---- The fixed content (move-practice/<level>.json) ----
+
+class MovePracticeError extends Error {
+  constructor(problems) {
+    super("The practice files have problems:\n- " + problems.join("\n- "));
+    this.problems = problems;
+  }
+}
+
+const FOLDER = path.join(__dirname, "move-practice");
+
+// The skills whose checklist has an idea item of this move, and all their task topics.
+function skillsForMove(curriculum, move) {
+  return curriculum.skills.filter((skill) => skill.checklist.some((item) => item.move === move && isIdeaItem(skill, item.id)));
+}
+function taskTopicsOf(curriculum, move) {
+  return skillsForMove(curriculum, move).flatMap((skill) => skill.topics);
+}
+
+// Every problem in the content of one level, as a list (empty when it is fine). The curriculum gives
+// the task topics the items must keep away from.
+function movePracticeProblems(content, curriculum) {
+  const problems = [];
+  if (!content || typeof content !== "object" || typeof content.moves !== "object" || content.moves === null) return ["the file has no moves"];
+  if (content.level !== curriculum.level) problems.push('level is "' + content.level + '", expected "' + curriculum.level + '"');
+  for (const move of Object.keys(content.moves)) if (!PRACTICE_MOVES.includes(move)) problems.push("unknown move " + move);
+  for (const move of PRACTICE_MOVES) {
+    const part = content.moves[move];
+    if (!part) {
+      problems.push("move " + move + " is missing");
+      continue;
+    }
+    const topics = taskTopicsOf(curriculum, move);
+    const at = (name, i) => move + "." + name + "[" + i + "]";
+    const seen = new Set();
+    const check = (label, texts, topic) => {
+      const clash = topicClash(texts.join(" ") + " " + (topic || ""), topics);
+      if (clash) problems.push(label + ': uses the task topic "' + clash + '"');
+    };
+    // See it: at least 2 examples (the page shows 2).
+    if (!Array.isArray(part.see) || part.see.length < 2) problems.push(move + ".see needs at least 2 examples");
+    (part.see || []).forEach((example, i) => {
+      const problem = seeProblem(example && example.text);
+      if (problem) problems.push(at("see", i) + ": " + problem);
+      else check(at("see", i), [example.text], example.topic);
+      if (!isText(example && example.topic)) problems.push(at("see", i) + ": it has no topic");
+    });
+    // Spot it, Finish it, Write it: at least 4 each.
+    for (const kind of ["spot", "finish", "write"]) {
+      if (!Array.isArray(part[kind]) || part[kind].length < SPOT_ITEMS) problems.push(move + "." + kind + " needs at least " + SPOT_ITEMS + " items");
+      (part[kind] || []).forEach((item, i) => {
+        const problem = itemProblem(kind, item);
+        if (problem) {
+          problems.push(at(kind, i) + ": " + problem);
+          return;
+        }
+        if (!isText(item.topic)) problems.push(at(kind, i) + ": it has no topic");
+        else if (seen.has(item.topic.toLowerCase())) problems.push(at(kind, i) + ': the topic "' + item.topic + '" is used twice in this move');
+        seen.add(String(item.topic).toLowerCase());
+        check(at(kind, i), [item.point, item.example || "", ...(item.options || []).map((o) => o.text)], item.topic);
+      });
+    }
+    // The questions behind the hint link of Fix yours follow the question rule.
+    if (!Array.isArray(part.hints) || part.hints.length < 2) problems.push(move + ".hints needs at least 2 questions");
+    (part.hints || []).forEach((question, i) => {
+      const problem = questionProblem(question);
+      if (problem) problems.push(at("hints", i) + ": " + problem);
+    });
+  }
+  return problems;
+}
+
+// The content of one level, or null when the level has no practice file (B2 has none yet). A broken file
+// throws a MovePracticeError with every problem, so the server stops at start instead of failing later.
+const cache = new Map();
+function loadMovePractice(curriculum) {
+  const level = curriculum.level;
+  if (cache.has(level)) return cache.get(level);
+  const file = path.join(FOLDER, level + ".json");
+  let content = null;
+  if (fs.existsSync(file)) {
+    content = JSON.parse(fs.readFileSync(file, "utf8"));
+    const problems = movePracticeProblems(content, curriculum);
+    if (problems.length > 0) throw new MovePracticeError(problems);
+  }
+  cache.set(level, content);
+  return content;
+}
+
+// ---- The offer: which point gets "Practise it now" ----
+
+// True when the coach offers practice on this point: it is stuck (coach.js isStuck()), its move has
+// practice, and I have not said "Keep trying the task" on it or started a practice for it already.
+// `practice` = the point's saved practice note ({ kept, setId }) or undefined.
+function shouldOffer({ move, stuck, practice }) {
+  if (stuck !== true || !PRACTICE_MOVES.includes(move)) return false;
+  return !(practice && (practice.kept === true || practice.setId));
+}
+
+// ---- "Made for you": which move stopped most of my tries ----
+
+// One row for every idea item of the level that trains a practice move: how many of my tries on its
+// skill that item stopped (a "not yet"), and how many tries I made on that skill. Counted from the saved
+// check of each try. attempts = my tries of THIS level, oldest first (task-store.js getAttempts()).
+function stoppedRows(curriculum, attempts) {
+  const rows = [];
+  for (const skill of curriculum.skills) {
+    const tries = attempts.filter((a) => a.skillId === skill.id && a.result && Array.isArray(a.result.verdicts) && !a.result.placement);
+    for (const item of skill.checklist) {
+      if (!PRACTICE_MOVES.includes(item.move) || !isIdeaItem(skill, item.id)) continue;
+      const stopped = tries.filter((a) => a.result.verdicts.some((v) => v.id === item.id && v.verdict === "not_yet")).length;
+      rows.push({ move: item.move, skillId: skill.id, skillTitle: skill.title, itemId: item.id, itemName: item.name, stopped, of: tries.length });
+    }
+  }
+  return rows;
+}
+
+// The best row of each move (the item that stopped most of my tries; the higher share, then the
+// curriculum's order, break a tie).
+function bestRows(rows) {
+  const best = {};
+  rows.forEach((row, order) => {
+    const current = best[row.move];
+    const share = row.of === 0 ? 0 : row.stopped / row.of;
+    if (!current || row.stopped > current.stopped || (row.stopped === current.stopped && share > current.share)) best[row.move] = { ...row, share, order };
+  });
+  return best;
+}
+
+// "This point stopped 10 of your 14 tries on this skill."
+const stoppedLine = (row) => "This point stopped " + row.stopped + " of your " + row.of + " tries on this skill.";
+
+// The move made for me: the one whose best item stopped the most of my tries, but only when that is at
+// least MIN_STOPPED tries. null when there is none yet. Ties go in the order of PRACTICE_MOVES.
+function madeForYou(curriculum, attempts) {
+  const best = bestRows(stoppedRows(curriculum, attempts));
+  let top = null;
+  for (const move of PRACTICE_MOVES) {
+    const row = best[move];
+    if (row && row.stopped >= MIN_STOPPED && (!top || row.stopped > top.stopped)) top = row;
+  }
+  return top ? { move: top.move, skillId: top.skillId, itemId: top.itemId, itemName: top.itemName, stopped: top.stopped, of: top.of, line: stoppedLine(top) } : null;
+}
+
+// The item a practice of this move is about when it is not started from a point: the item that stopped
+// most of my tries (even below MIN_STOPPED, but at least one), else the move's default item.
+function itemForMove(curriculum, attempts, move) {
+  const row = bestRows(stoppedRows(curriculum, attempts))[move];
+  if (row && row.stopped > 0) return { skillId: row.skillId, itemId: row.itemId };
+  const fallback = MOVE_INFO[move].defaultItem;
+  return curriculum.skills.some((s) => s.id === fallback.skillId) ? { ...fallback } : null;
+}
+
+// Where each move stands: "ready" (a run reached 3 right), "practising" (a set was started), or null.
+// sets = [{ move, status }] with status "started", "ended" or "ready".
+function moveStatuses(sets) {
+  const out = {};
+  for (const move of PRACTICE_MOVES) {
+    const mine = sets.filter((s) => s.move === move);
+    out[move] = mine.some((s) => s.status === "ready") ? "ready" : mine.length > 0 ? "practising" : null;
+  }
+  return out;
+}
+
+// ---- The run ----
+
+// A run is rebuilt from the answers I gave (move-practice-store.js keeps them), so the server holds no
+// state in memory and nothing can be tampered with. run = {
+//   step      the step on screen: "see", "spot", "finish", "fix", "write" or "done"
+//   items     items answered so far (at most MAX_ITEMS_PER_RUN)
+//   rights    writing steps answered right so far
+//   wrong     wrong answers in a row on this writing step
+//   round     1, or 2 after the easier item ("the step again")
+//   used      items used so far in each pool
+//   easier    true when the next item is an easier Spot it item
+//   ended, ready
+// }
+function emptyRun() {
+  return { step: "see", items: 0, rights: 0, wrong: 0, round: 1, used: { spot: 0, finish: 0, fix: 0, write: 0 }, easier: false, ended: false, ready: false };
+}
+
+// The writing steps this set has items for: Ready needs one right answer in each (at most READY_RIGHT).
+const writingSteps = (set) => WRITING_STEPS.filter((step) => Array.isArray(set[step]) && set[step].length > 0);
+const neededRights = (set) => Math.min(READY_RIGHT, writingSteps(set).length);
+
+// The item of a writing step I get next, or null when the step has none left. Fix yours uses my own
+// sentences, so when both were tried it comes round again (a second try at the same sentence).
+function poolItem(set, step, used) {
+  const pool = Array.isArray(set[step]) ? set[step] : [];
+  if (pool.length === 0) return null;
+  if (step === "fix") return { index: used % pool.length, item: pool[used % pool.length] };
+  return used < pool.length ? { index: used, item: pool[used] } : null;
+}
+
+// What I must answer now: { step, kind, index, item, easier } or null (See it only shows, and a run that
+// ended has nothing more). step = the step on screen, kind = the pool the item comes from (an easier item
+// is a Spot it item on a writing step).
+function currentOf(set, run) {
+  if (run.ended || run.step === "see" || run.step === "done") return null;
+  if (run.easier) {
+    const easier = poolItem(set, "spot", run.used.spot);
+    return easier ? { step: run.step, kind: "spot", index: easier.index, item: easier.item, easier: true } : null;
+  }
+  const kind = run.step;
+  const next = poolItem(set, kind, run.used[kind]);
+  return next ? { step: run.step, kind, index: next.index, item: next.item, easier: false } : null;
+}
+
+// The step after this one that has items (Fix yours may have none), or "done".
+function stepAfter(set, step) {
+  let at = STEPS.indexOf(step) + 1;
+  while (at < STEPS.length && ["finish", "fix", "write"].includes(STEPS[at]) && !poolItem(set, STEPS[at], 0)) at++;
+  return at < STEPS.length ? STEPS[at] : "done";
+}
+
+// See it is read: on to Spot it. (No answer to save.)
+function seen(run) {
+  return run.step === "see" ? { ...run, step: "spot" } : run;
+}
+
+// My answer to the current item, right or not: the new run. Pure: the old run is not changed.
+function answerItem(set, run, correct) {
+  const cur = currentOf(set, run);
+  if (!cur) throw new Error("There is no item to answer now.");
+  const next = { ...run, used: { ...run.used } };
+  next.items += 1;
+  next.used[cur.kind] += 1;
+  const goOn = () => {
+    next.step = stepAfter(set, cur.step);
+    next.wrong = 0;
+    next.round = 1;
+    next.easier = false;
+  };
+  if (cur.easier) {
+    // The easier item is only a warm-up: then the step comes again, with fresh items.
+    next.easier = false;
+    next.round = 2;
+    next.wrong = 0;
+  } else if (cur.step === "spot") {
+    goOn();
+  } else if (correct === true) {
+    next.rights += 1;
+    goOn();
+  } else {
+    next.wrong += 1;
+    const more = poolItem(set, cur.step, next.used[cur.step]) !== null;
+    if (next.wrong >= WRONG_BEFORE_EASIER) {
+      // 2 wrong in a row: one easier item (once), then the step again; after that the step ends.
+      if (next.round === 1 && poolItem(set, "spot", next.used.spot) !== null) next.easier = true;
+      else goOn();
+    } else if (!more) {
+      goOn();
+    }
+  }
+  if (next.step === "done" || next.items >= MAX_ITEMS_PER_RUN) {
+    next.step = "done";
+    next.easier = false;
+    next.ended = true;
+    next.ready = next.rights >= neededRights(set) && neededRights(set) > 0;
+  }
+  return next;
+}
+
+// The run after these answers, in order: [{ correct }]. Spot it and easier items are answered too.
+function replay(set, answers) {
+  let run = seen(emptyRun());
+  for (const answer of answers) run = answerItem(set, run, answer.correct === true);
+  return run;
+}
+
+// Where the set stands: "started", "ready" or "ended".
+const setStatus = (run) => (run.ended ? (run.ready ? "ready" : "ended") : "started");
+
+// ---- What the page shows ----
+
+// An item without its answers: a Spot it item has no option kinds. The page can draw it, and nothing in
+// it tells which option is right.
+function publicItem(cur, move) {
+  if (!cur) return null;
+  const info = MOVE_INFO[move];
+  const item = cur.item;
+  if (cur.kind === "spot") return { point: item.point, example: item.example || "", options: item.options.map((o) => o.text) };
+  if (cur.kind === "finish") return { point: item.point, example: item.example || "", frame: info.frame };
+  if (cur.kind === "fix") return { example: item.example || "", sentence: item.sentence };
+  return { point: item.point, example: item.example || "" };
+}
+
+// The five steps for the bar: { name, state: "done" | "now" | "later" }.
+function stepBar(run) {
+  const at = run.step === "done" ? STEPS.length : STEPS.indexOf(run.step);
+  return STEPS.map((step, i) => ({ step, name: STEP_NAMES[step], state: run.step === "done" || i < at ? "done" : i === at ? "now" : "later" }));
+}
+
+// Everything the page needs to draw the run now (no answers in it).
+function runView(set, run) {
+  const info = MOVE_INFO[set.move];
+  const cur = currentOf(set, run);
+  const stepNumber = run.step === "done" ? STEPS.length : STEPS.indexOf(run.step) + 1;
+  const view = {
+    move: set.move,
+    title: info.title,
+    step: run.step,
+    stepName: run.step === "done" ? "" : STEP_NAMES[run.step],
+    stepNumber,
+    count: run.ended ? (run.ready ? "All 5 steps done" : "That was the last one") : "Step " + stepNumber + " of " + STEPS.length,
+    bar: stepBar(run),
+    ended: run.ended,
+    ready: run.ready,
+    easier: Boolean(cur && cur.easier),
+    prompt: run.step === "done" ? "" : cur && cur.easier ? EASIER_LINE : info.lines[run.step],
+    item: publicItem(cur, set.move),
+    source: set.source,
+  };
+  if (run.step === "see") {
+    view.see = { examples: set.see.examples.slice(0, 2), shape: info.shape, stronger: info.lines.stronger, pair: set.see.pair || null };
+  }
+  if (run.ended) view.message = run.ready ? READY_MESSAGE : END_MESSAGE;
+  return view;
+}
+
+// The result of a Spot it choice, checked by code: { correct, rightIndex, kind, line }, or null when the
+// choice is not one of the options.
+function spotResult(item, choice, move) {
+  const picked = item.options[choice];
+  if (!picked) return null;
+  return { correct: picked.kind === "move", rightIndex: item.options.findIndex((o) => o.kind === "move"), kind: picked.kind, line: MOVE_INFO[move].optionLines[picked.kind] };
+}
+
+module.exports = {
+  PRACTICE_MOVES, STEPS, STEP_NAMES, WRITING_STEPS, MOVE_INFO, OPTION_KINDS,
+  ITEMS_PER_ROUND, WRONG_BEFORE_EASIER, READY_RIGHT, MAX_ITEMS_PER_RUN, MIN_STOPPED, SPOT_ITEMS,
+  MAX_EXAMPLE_WORDS, MAX_EXAMPLE_SENTENCES, MAX_BOLD_WORDS, MAX_LINE_WORDS, MAX_OPTION_WORDS, MAX_COACH_LINE_WORDS, MAX_OWN_SENTENCE_WORDS,
+  END_MESSAGE, READY_MESSAGE, EASIER_LINE, OFFER_LINE, AFTER_LINE,
+  MovePracticeError,
+  wordsIn, sentencesIn, boldOf, significantWords, topicClash, seeProblem, itemProblem, lineProblem,
+  skillsForMove, taskTopicsOf, movePracticeProblems, loadMovePractice,
+  shouldOffer, stoppedRows, bestRows, madeForYou, itemForMove, stoppedLine, moveStatuses,
+  emptyRun, neededRights, currentOf, seen, answerItem, replay, setStatus, publicItem, stepBar, runView, spotResult,
+};
