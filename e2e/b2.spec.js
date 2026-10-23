@@ -240,3 +240,133 @@ test("Settings: choosing C1 again brings back the C1 skill card, and B2 comes ba
   await expect(page.locator("#skill-title")).toHaveText("Join two ideas in one sentence");
   await expect(page.locator("#ladder .progress-line")).toHaveText("B2 Stage 1 of 5: SentenceSkill 1 of 19");
 });
+
+// ---- Think first and Fix it together on b2-example (COACH-SPREAD, slice 1) ----
+// The Today page of b2-example is built from the real code and the real B2 files; the AI is faked in the browser
+// and the coach steps run the real coach.js (see e2e/stage2-harness.js).
+const { setUpStage2 } = require("./stage2-harness");
+
+const SLEEP = "Sleep is very important for students because it affects how well they learn. For example, a student who goes to bed at midnight before an exam often forgets what he studied the day before. This shows that sleep is important for students.";
+const SLEEP_SHOWS = "This shows that sleep is important for students.";
+const SLEEP_FIXED = SLEEP.replace(SLEEP_SHOWS, "This shows that sleep is important for students, because tired students forget.");
+
+function sleepResult() {
+  return {
+    verdicts: [
+      { id: "point", verdict: "met", evidence: "Sleep is very important for students", reason: "A clear point.", fault: "", questions: [] },
+      { id: "specific-example", verdict: "met", evidence: "a student who goes to bed at midnight", reason: "A reader can picture it.", fault: "", questions: [] },
+      { id: "shows", verdict: "not_yet", evidence: SLEEP_SHOWS, reason: "It says the point again.", fault: "restates_point", questions: ["What happens to the student after he sleeps late?"] },
+      { id: "accuracy", verdict: "met", evidence: "he studied the day before", reason: "No mistakes.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [],
+    small_things: [],
+    word_upgrade: [],
+    summary: "Not yet.",
+  };
+}
+
+const SLEEP_MODEL = (request) => {
+  const answers = {
+    coach_parts: { parts: [{ ok: false, has: "" }], question: "What changed for the student?", frame: "result", replace: "", lead: "" },
+    coach_answer: { answered: "yes", says: "", question: "", after: "" },
+    coach_ask_yourself: { hint: "What does a tired student forget?" },
+  };
+  if (!answers[request.purpose]) throw new Error("No fake answer for " + request.purpose);
+  return answers[request.purpose];
+};
+const sleepFullCheck = async (text) => {
+  const result = sleepResult();
+  if (text.includes("tired students forget")) result.verdicts.forEach((v) => Object.assign(v, { verdict: "met", fault: "", questions: [] }));
+  return { result, passed: result.verdicts.every((v) => v.verdict === "met") };
+};
+
+test("a B2 learner: Think first, then Fix it together on b2-example, all in B2 words (never C1)", async ({ page }, testInfo) => {
+  const task = await setUpStage2(page, {
+    level: "B2", skillId: "b2-example", topic: "the importance of sleep", text: SLEEP, result: sleepResult(), model: SLEEP_MODEL, fullCheck: sleepFullCheck,
+    version: { text: SLEEP_FIXED, changes: [{ from: SLEEP_SHOWS, to: "This shows that sleep is important for students, because tired students forget.", why: "It says why." }] },
+    think: (body) => {
+      const filled = body.notes.map((n) => n.trim()).filter((n) => n !== "");
+      return {
+        rows: filled.map((n, i) => ({ index: i, id: "r" + i, note: n, ok: true, reason: "" })),
+        arrows: filled.slice(1).map((n, i) => ({ fromIndex: i, toIndex: i + 1, from: filled[i], to: n, status: "clear", questions: [] })),
+        ready: filled.length >= 3, toFix: 0, reused: false, checksLeft: 4,
+      };
+    },
+  });
+  await page.goto("/");
+  // Think first: its tab, its four steps in B2 words, and a skill card that names B2.
+  await expect(page.locator("#skill-title")).toHaveText("Support a point with an example");
+  await expect(page.getByRole("tablist")).toBeVisible();
+  await expect(page.locator("#tab-think")).toContainText("Think first");
+  if ((await page.locator("#tab-think").getAttribute("aria-selected")) !== "true") await page.locator("#tab-think").click();
+  await expect(page.locator("#think-panel")).toBeVisible();
+  await expect(page.locator(".t-q")).toHaveText(["What is your point about the topic?", "One moment a reader can picture: who, where, what happened?", "What does this moment show about your point?", "What is your point again, in a few words?"]);
+  await expect(page.locator(".t-eg").first()).toContainText("Reading before bed helps people relax.");
+  const notes = ["Sleep helps students learn.", "My brother stays up late and forgets his lesson.", "So he learns less when he sleeps late.", "So sleep helps students."];
+  for (let i = 0; i < notes.length; i++) await page.locator("#think-note-" + i).fill(notes[i]);
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator("#tab-think")).toContainText("Ready");
+  expect(task.thinkSent[0].skillId).toBe("b2-example");
+  expect(task.thinkSent[0].notes).toEqual(notes);
+
+  // Write and check: the Feedback tab becomes "Fix it together".
+  await page.locator("#draft").fill(SLEEP);
+  await page.locator("#check").click();
+  await expect(page.locator(".coach")).toBeVisible();
+  await expect(page.locator("#tab-feedback")).toContainText(testInfo.project.name === "phone" ? "Fix it" : "Fix it together");
+  await expect(page.locator("#tab-feedback")).toContainText("Not yet · 1 point");
+  await expect(page.locator(".coach .coach-head")).toHaveText("Point 1 of 1 · Say what it shows");
+  await expect(page.locator(".verdict-lead")).toContainText("One idea to add.");
+  await expect(page.locator(".coach .bubble.coach-says.newest .say")).toHaveText("‘This shows that sleep is important for students’ does not say what changed yet.");
+  await expect(page.locator(".coach .ending-label")).toContainText("Finish your sentence like this");
+  await expect(page.locator(".coach .ending .added")).toHaveText(", which means ");
+  // The version is called by the level.
+  await expect(page.locator(".coach").getByRole("button", { name: "Show me a B2 version (closes this task)" })).toBeVisible();
+  expect(await page.locator("#today-side").innerText()).not.toMatch(/\bC1\b/);
+
+  // "I don't know": the check's own question first, then a good answer: where the words go.
+  await page.locator(".coach .bubble.coach-says.newest").getByRole("button", { name: "I don't know" }).click();
+  await expect(page.locator(".coach .bubble.coach-says.newest .say")).toHaveText("What happens to the student after he sleeps late?");
+  await page.locator(".coach input.answer").fill("He forgets the lesson.");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.locator(".coach .bubble.coach-says.newest .say")).toHaveText("Good idea. Now write it in your sentence, in the gap.");
+
+  // Fix the text: the full check agrees, and the coach says B2.
+  await page.locator("#annotated").fill(SLEEP_FIXED);
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.locator(".coach")).toContainText("The point is done, and the full check agrees: your sentences meet B2 now.");
+  expect(await page.locator(".coach").innerText()).not.toMatch(/\bC1\b/);
+  await expectNoSideScroll(page);
+  const folder = path.join(__dirname, "..", "e2e-output", "b2");
+  fs.mkdirSync(folder, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: path.join(folder, "coach-" + testInfo.project.name + ".png"), fullPage: true, animations: "disabled" });
+});
+
+test("a B2 learner on a stage 2 skill without Think first (b2-refer-back) gets Fix it together but no tabs", async ({ page }) => {
+  const text = "The council built a cycle path. The council built a cycle path for the town. People are happy.";
+  const result = {
+    verdicts: [
+      { id: "refer", verdict: "met", evidence: "The council built a cycle path", reason: "Fine.", fault: "", questions: [] },
+      { id: "clear-reference", verdict: "met", evidence: "People", reason: "Fine.", fault: "", questions: [] },
+      { id: "moves-on", verdict: "not_yet", evidence: "The council built a cycle path for the town.", reason: "It says the first sentence again.", fault: "", questions: ["What happens because of the cycle path?"] },
+      { id: "accuracy", verdict: "met", evidence: "People are happy", reason: "No mistakes.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "On topic." }, other_issues: [], small_things: [], word_upgrade: [], summary: "Not yet.",
+  };
+  await setUpStage2(page, {
+    level: "B2", skillId: "b2-refer-back", topic: "a new shopping centre", text, result,
+    model: (request) => ({ coach_parts: { parts: [{ ok: false, has: "" }], question: "What happens next?", frame: "result", replace: "", lead: "" } })[request.purpose],
+    fullCheck: async () => ({ result, passed: false }),
+  });
+  await page.goto("/");
+  await expect(page.locator("#skill-title")).toHaveText("Refer back instead of repeating");
+  await expect(page.locator("#tab-think")).toBeHidden();
+  await page.locator("#draft").fill(text);
+  await page.locator("#check").click();
+  await expect(page.locator(".coach")).toBeVisible();
+  await expect(page.locator(".coach .coach-head")).toHaveText("Point 1 of 1 · Add something new");
+  await expect(page.locator(".coach .bubble.coach-says.newest .say")).toHaveText("Your sentence does not say a new point, reason or result yet.");
+  expect(await page.locator(".coach").innerText()).not.toMatch(/\bC1\b/);
+});
