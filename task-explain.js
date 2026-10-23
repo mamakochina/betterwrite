@@ -181,6 +181,7 @@ async function explainPoint(askModel, point, earlier = []) {
     writing: point.writing,
     explanation: point.reason || "",
     level: point.level,
+    content: point.content,
   };
   return explainWithFallback(askModel, {
     issue,

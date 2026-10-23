@@ -358,7 +358,7 @@ async function askCoach(askModel, { issue, question, earlier = [], revealed = fa
       ? "The learner has already seen the right sentence, so you may write it.\n"
       : "The learner has NOT seen the right sentence yet: never write the corrected sentence or the fixed words. Explain the rule and what to do instead.\n") +
     "<question>" + question.trim() + "</question>";
-  const system = COACH_SYSTEM + (extraRules ? "\n" + extraRules : "") + "\n\n" + languageRules(issue.level);
+  const system = COACH_SYSTEM + (extraRules ? "\n" + extraRules : "") + "\n\n" + languageRules(issue.level, issue.content);
   let gaveAway = false;
   let retry = "";
   for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
