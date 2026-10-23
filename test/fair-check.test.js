@@ -37,7 +37,7 @@ test("idea items: meaning the reader did not have is not a repeat; only the same
 });
 
 test("the hidden answer is the learner's own sentence plus the smallest change, in plain words (B2 words for C1)", () => {
-  assert.match(fast, /the learner's OWN sentence with the smallest change that makes this item met\. Keep their words: add or replace at most 12 words, and only in plain words a B2 learner knows \(no rare or showy words\)/);
+  assert.match(fast, /ONE sentence, the learner's OWN sentence with the smallest change that makes this item met \(when the item is about a link between two of their sentences, change only the one that needs it\)\. Keep their words: add or replace at most 12 words, and only in plain words a B2 learner knows \(no rare or showy words\)/);
   assert.match(fast, /Only when the part is missing entirely \(for example nothing after the example comments on it\): ONE new sentence of at most 20 plain words/);
   assert.ok(!fast.includes("at most 35 words"), "the showcase size is gone");
   assert.ok(!fast.includes("natural C1 English, honest"));
@@ -75,7 +75,10 @@ test("c1-example-comment: a more exact lesson with no 'because' is met; only the
   const comment = EXAMPLE.checklist.find((i) => i.id === "comment");
   assert.match(comment.text, /a sentence says what the example shows for the first point, in words that add something the first sentence did not say: a more exact lesson, what changed for the person, or a reason/);
   assert.match(comment.text, /'because' or 'once' makes it stronger but is not required, so a more exact lesson with no 'because' is met/);
-  assert.match(comment.text, /not_yet only when the comment says the first point again with no new meaning/);
+  // One comment is enough: a later sentence that only repeats the point (a weak ending) is not a missing comment.
+  // The live check flipped on this (23 Oct): it took the last, repeating sentence as THE comment.
+  assert.match(comment.text, /Look at every sentence after the example: one such comment is enough, even when a later sentence \(often the last\) only repeats the first point, because a weak ending is not a missing comment/);
+  assert.match(comment.text, /not_yet only when every sentence after the example just says the first point again with no new meaning/);
   assert.match(comment.text, /or when nothing after the example comments on it/);
   assert.ok(!/AND why or how/.test(comment.text), "the 'and why' is no longer demanded");
   // What was kept: the questions line, the move, the examples and their shape.
