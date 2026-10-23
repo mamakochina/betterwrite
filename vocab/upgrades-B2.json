@@ -386,12 +386,12 @@
       ],
       "c1": "harmful",
       "meaning": "causing damage or hurting people or things",
-      "example": "Too much screen time can be harmful for young children.",
-      "weakSentence": "Too much screen time can be bad for young children.",
+      "example": "Too much screen time can have harmful effects on young children.",
+      "weakSentence": "Too much screen time can have bad effects on young children.",
       "partners": [
         "harmful effects",
         "potentially harmful",
-        "harmful for"
+        "harmful to health"
       ],
       "distractors": [
         "harmless",
