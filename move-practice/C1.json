@@ -44,9 +44,9 @@
           "point": "A park makes a street feel safer.",
           "example": "After the park opened, children played outside until dark.",
           "options": [
-            { "text": "This shows that busy places feel safe.", "kind": "move" },
+            { "text": "This shows that parents feel safe letting children out.", "kind": "move" },
             { "text": "This shows that parks are good for everyone.", "kind": "general" },
-            { "text": "This suggests that parks make streets safer.", "kind": "repeat" }
+            { "text": "This shows that a park makes a street feel safer.", "kind": "repeat" }
           ]
         }
       ],
