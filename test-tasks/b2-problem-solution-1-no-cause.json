@@ -1,0 +1,9 @@
+{
+  "skill": "b2-problem-solution",
+  "topic": "too much traffic near schools",
+  "expect": [
+    "cause"
+  ],
+  "why": "A clear problem, a solution and its steps, but the paragraph never says why the problem happens. 'cause' is not yet.",
+  "text": "Too much traffic near schools is a serious problem for children and parents. Children cannot cross the road safely, and the air near the gate is dirty every morning. One solution is to close the road to cars for twenty minutes before school starts. If the road is closed, parents can walk with their children, so the street is quiet and the air is cleaner. As a result, children would arrive calmer and healthier."
+}

@@ -1,0 +1,12 @@
+{
+  "skill": "b2-other-view",
+  "level": "B2",
+  "topic": "online shops and high street shops",
+  "notes": [
+    "Online shops should not replace all high street shops.",
+    "Some people argue that online shopping is cheaper and easier, so shops are not needed.",
+    "However, shops give jobs to local people and let customers see things before they buy."
+  ],
+  "expect": "ready",
+  "why": "A view, the other view with its reason, and an answer with a reason."
+}

@@ -1,0 +1,17 @@
+{
+  "skill": "b2-essay-body",
+  "level": "B2",
+  "topic": "free city bikes",
+  "notes": [
+    "Free bikes are worth the cost to a city.",
+    "Bikes cost the city less than new roads.",
+    "Roads are expensive.",
+    "Riding is healthy.",
+    "Many people like it."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    5
+  ],
+  "why": "The second paragraph is only a claim and a feeling: no reason or example."
+}

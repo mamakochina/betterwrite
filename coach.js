@@ -112,6 +112,23 @@ const MORE_FRAMES = {
   limit: ["only when ___", "unless ___"], // when the idea stops being true
   weigh: ["On balance, ___ matters more because ___"], // which side is stronger, and why
   follows: ["This means that ___"], // what follows from all this: a new ending
+  // Short paragraphs (COACH-SPREAD, slice 2): a point, a problem and its cause, a solution, how it would help, a meaning, a difference.
+  claim: ["The key point is that ___"], // a clear point to open a paragraph
+  problem: ["The problem is that ___"], // a specific problem
+  cause: ["This happens because ___"], // why the problem happens
+  solve: ["One way to deal with this is to ___"], // a concrete solution
+  ifthen: ["If ___, then ___, so ___"], // how a solution would help, step by step
+  define: ["By ___, I mean ___"], // what a key word means in this text
+  distinguish: ["This is not the same as ___, because ___"], // how an idea differs from a similar one
+  // Full paragraphs (slice 3): a clear position.
+  position: ["In my view, ___"], // the side the writer takes
+  // Essays (slice 4): the parts of an introduction and a conclusion, and a paragraph that links back.
+  thesis: ["This essay argues that ___"], // the answer to the question, in one sentence
+  signpost: ["The first point is ___, and the second is ___"], // where the essay goes
+  context: ["In recent years, ___"], // a real situation that makes the question worth asking
+  link_back: ["Beyond ___, ___"], // a paragraph that starts by linking back to the one before
+  sum_up: ["To sum up, ___"], // the main points together
+  conclude: ["In conclusion, ___"], // the answer to the question, in new words
 };
 const MORE_FRAME_LEADS = {
   turn: "C1 writers often turn an idea round with:",
@@ -121,6 +138,20 @@ const MORE_FRAME_LEADS = {
   limit: "C1 writers often say when an idea stops being true with:",
   weigh: "C1 writers often say which side is stronger with:",
   follows: "C1 writers often say what follows with:",
+  claim: "C1 writers often open with a clear point like:",
+  problem: "C1 writers often name a problem with:",
+  cause: "C1 writers often give the cause with:",
+  solve: "C1 writers often suggest a solution with:",
+  ifthen: "C1 writers often show how a solution helps with:",
+  define: "C1 writers often say what a word means with:",
+  distinguish: "C1 writers often separate two ideas with:",
+  position: "C1 writers often state their side with:",
+  thesis: "C1 writers often state their answer with:",
+  signpost: "C1 writers often say where the essay goes with:",
+  context: "C1 writers often open with real context like:",
+  link_back: "C1 writers often link a paragraph back with:",
+  sum_up: "C1 writers often bring the points together with:",
+  conclude: "C1 writers often answer the question again with:",
 };
 const MORE_FRAME_MEANINGS = {
   turn: "Turns the idea the other way.",
@@ -130,11 +161,39 @@ const MORE_FRAME_MEANINGS = {
   limit: "Says when an idea stops being true.",
   weigh: "Says which side is stronger, and why.",
   follows: "Says what follows from the idea: a new ending.",
+  claim: "Opens with a clear point.",
+  problem: "Names a specific problem.",
+  cause: "Says why a problem happens.",
+  solve: "Suggests a concrete solution.",
+  ifthen: "Shows how a solution would help, step by step.",
+  define: "Says what a key word means in your text.",
+  distinguish: "Shows how an idea differs from a similar one.",
+  position: "States your side clearly.",
+  thesis: "States your answer to the essay question in one sentence.",
+  signpost: "Says which points the essay will make, in order.",
+  context: "Opens with a real situation that makes the question worth asking.",
+  link_back: "Starts a paragraph by linking back to the one before.",
+  sum_up: "Brings the main points together.",
+  conclude: "Gives the answer to the question again, in new words.",
 };
 const ALL_FRAMES = { ...FRAMES, ...MORE_FRAMES };
 // True when a skill has an idea item whose move uses the frames of the other moves (turn, limit, ...).
-const usesMoreFrames = (skill) => (skill.checklist || []).some((item) => (FRAME_KINDS_BY_MOVE[item.move] || []).some((kind) => kind in MORE_FRAMES));
-const NEW_SENTENCE_KINDS = ["proves", "turn", "add", "other_view", "answer", "weigh", "follows"]; // never added to the end of a sentence of mine
+const usesMoreFrames = (skill) =>
+  (skill.checklist || []).some(
+    (item) =>
+      (FRAME_KINDS_BY_MOVE[item.move] || []).some((kind) => kind in MORE_FRAMES) ||
+      Object.values(ITEM_PARTS[skill.id] || {}).flat().some((part) => (part.kinds || []).some((kind) => kind in MORE_FRAMES))
+  );
+const NEW_SENTENCE_KINDS = ["proves", "turn", "add", "other_view", "answer", "weigh", "follows", "claim", "problem", "cause", "solve", "ifthen", "define", "distinguish", "position", "thesis", "signpost", "context", "link_back", "sum_up", "conclude"]; // never added to the end of a sentence of mine
+// The kinds that, in a paragraph or an essay, take the PLACE of a weak sentence of mine (written again in its place)
+// instead of being added as one more sentence, so the text does not grow. Never a kind that adds a second piece
+// ("In addition, ___", "For example, ___", "This shows that ___"): the sentence before it is fine as it is.
+// A sentence that states the writer's own view ('In my view, ...', 'I think ...') is never written over to answer the other side or to
+// state another view: the new sentence is written next to it. (23 Oct, B2 other view: the coach replaced the writer's closing view
+// sentence with 'This ignores the fact that ___'.) The kinds that state a view themselves may still write it again.
+const OWN_VIEW = /\b(in my (view|opinion)|i (think|believe|feel|agree|disagree|would argue)|my (view|opinion)|to my mind)\b/i;
+const OWN_VIEW_GUARDED = ["answer", "other_view"];
+const IN_PLACE_KINDS = ["claim", "problem", "cause", "solve", "ifthen", "define", "distinguish", "position", "thesis", "signpost", "context", "link_back", "sum_up", "conclude", "answer", "other_view", "weigh", "follows"];
 // What each new kind is, for the part list the model reads (only the kinds the pilots do not use are described,
 // so the message a C1 pilot learner's point sends stays as it was).
 const KIND_HELP = {
@@ -144,7 +203,22 @@ const KIND_HELP = {
   answer: "a new sentence that answers the other side with a reason ('This ignores the fact that ...')",
   limit: "words added after the learner's own words that say when the idea stops being true ('..., but only when ...')",
   weigh: "a new sentence that says which side is stronger, and why ('On balance, ... matters more because ...')",
+  cut: "no new words: the sentence does not do its job here and should be changed or taken out",
   follows: "a new sentence that says what follows from the whole text, something new ('This means that ...')",
+  claim: "a first sentence that makes ONE clear point ('The key point is that ...')",
+  problem: "a sentence that names a specific problem ('The problem is that ...')",
+  cause: "a sentence that says why the problem happens ('This happens because ...')",
+  solve: "a sentence that suggests ONE concrete solution ('One way to deal with this is to ...')",
+  ifthen: "a sentence that shows step by step how the solution would help ('If ..., then ..., so ...')",
+  define: "a sentence that says what the key word means in the text ('By ..., I mean ...')",
+  distinguish: "a sentence that says how the idea differs from a similar one ('This is not the same as ..., because ...')",
+  position: "a first sentence that takes ONE clear side ('In my view, ...')",
+  thesis: "one sentence in the introduction that gives the answer to the essay question ('This essay argues that ...')",
+  signpost: "a sentence in the introduction that says which points the essay will make, in order ('The first point is ..., and the second is ...')",
+  context: "an opening sentence about a real situation that makes the question worth asking ('In recent years, ...')",
+  link_back: "the first sentence of a body paragraph, which starts by linking back to the paragraph before ('Beyond ..., ...')",
+  sum_up: "a sentence in the conclusion that brings the main points together ('To sum up, ...')",
+  conclude: "a sentence in the conclusion that gives the answer to the question again in new words ('In conclusion, ...')",
 };
 // The kinds of frame that fit an item's thinking move; the model may only choose among them, and
 // code falls back to the first one. A comment (so_what) names what the example did for someone (a
@@ -184,6 +258,10 @@ const LOGICAL_PARTS = [{ name: "What exactly changes", called: "what exactly cha
 const NEW_POINT_PARTS = [{ name: "A new point, reason or result", called: "a new point, reason or result", kinds: ["result", "change", "reason"] }];
 const CONTRAST_PARTS = [{ name: "What goes the other way", called: "what goes the other way", kinds: ["turn"] }];
 const RELATIONSHIP_PARTS = [{ name: "A new point, or what goes the other way", called: "a new point or what goes the other way", kinds: ["add", "turn"] }];
+// A part of an item: name, how a coach line calls it, the frame kinds that fit it, and optional extras (ask, cut).
+const part = (name, called, kinds, extra = {}) => ({ name, called, kinds, ...extra });
+// "cut" is not a frame: the sentence does not do its job and is changed or taken out (no new words to show).
+const CUT = "cut";
 const ITEM_PARTS = {
   "c1-example-comment": { point: POINT_PARTS, "specific-example": EXAMPLE_PARTS, comment: COMMENT_PARTS },
   "c1-cause-chain": { chain: CHAIN_PARTS, logical: LOGICAL_PARTS },
@@ -195,6 +273,136 @@ const ITEM_PARTS = {
   "b2-refer-back": { "moves-on": NEW_POINT_PARTS },
   "c1-contrast-linkers": { contrast: CONTRAST_PARTS },
   "b2-add-contrast": { relationship: RELATIONSHIP_PARTS },
+  // Short paragraphs (slice 2). `ask` = the plain question the coach asks when the check's own questions are used up
+  // (it says what THIS item needs, where the question of its move is more general). `cut` = a part that is not new
+  // words but a sentence to change or take out (the "cut" kind has no frame).
+  "c1-controlling-idea": {
+    "topic-sentence": [part("A clear point", "a clear point", ["claim"], { ask: "What do you think about the topic, in one sentence?" })],
+    unity: [part("How it backs up your point", "how it backs up your point", [CUT], { cut: "does not back up your point. Take it out, or change it so it does.", ask: "How does that sentence help your point?" })],
+    development: [part("A second, different support", "a second support", ["add", "example"], { ask: "What is a second reason or example, different from the first?" })],
+  },
+  "c1-counterargument": {
+    opposing: [part("What the other side thinks", "what the other side thinks", ["other_view"], { ask: "What would someone who disagrees with you say?" })],
+    fair: [part("Their reason", "their reason", ["reason"], { ask: "What is their best reason for thinking so?" })],
+    rebuttal: [part("Your answer, with a reason", "your answer with a reason", ["answer"], { ask: "What is your reason for disagreeing with them?" })],
+  },
+  "c1-problem-solution": {
+    problem: [part("A specific problem", "a specific problem", ["problem"], { ask: "Who has this problem, and what can they not do?" })],
+    cause: [part("Why it happens", "why it happens", ["cause"], { ask: "Why does this problem happen?" })],
+    solution: [part("A concrete solution", "a concrete solution", ["solve"], { ask: "What is one thing someone could do about that cause?" })],
+    evaluation: [part("How well it would work", "how well it would work", ["limit"], { ask: "What would the solution need, or cost, to work?" })],
+  },
+  "c1-abstract-idea": {
+    define: [part("What the word means", "what the word means", ["define"], { ask: "What does the key word mean here, in your own words?" })],
+    distinguish: [part("How it differs from a similar idea", "how it differs from a similar idea", ["distinguish"], { ask: "What similar idea is it not, and why?" })],
+    case: [
+      part("A case a reader can picture", "a case a reader can picture", ["example"], { ask: "Who is one person that shows this idea?" }),
+      part("The point the case shows", "the point it shows", ["proves"], { ask: "What does that case show about the idea?" }),
+    ],
+  },
+  "b2-main-idea": {
+    "topic-sentence": [part("The main idea", "the main idea", ["claim"], { ask: "What do you want the reader to understand about the topic?" })],
+    "on-topic": [part("How it backs up your idea", "how it backs up your idea", [CUT], { cut: "does not back up your main idea. Take it out, or change it so it does.", ask: "How does that sentence help your main idea?" })],
+    support: [part("A second, different support", "a second support", ["add", "example"], { ask: "What is a second reason or example, different from the first?" })],
+  },
+  "b2-pros-cons": {
+    advantage: [part("Why it is an advantage", "why it is an advantage", ["reason"], { ask: "Who gains from this, and how?" })],
+    disadvantage: [part("Why it is a problem", "why it is a problem", ["reason"], { ask: "Who suffers from this, and how?" })],
+    judgement: [part("Which side matters more", "which side matters more", ["weigh"], { ask: "Which side matters more to you, and why?" })],
+  },
+  "b2-problem-solution": {
+    problem: [part("A clear problem", "who has the problem", ["problem"], { ask: "Who has this problem, and what can they not do?" })],
+    cause: [part("Why it happens", "why it happens", ["cause"], { ask: "Why does this problem happen?" })],
+    solution: [part("A solution that fits", "a solution that fits the cause", ["solve"], { ask: "What is one thing someone could do about that cause?" })],
+    result: [part("How it would help", "how it would help", ["ifthen"], { ask: "What would change first if people used the solution?" })],
+  },
+  // Full paragraphs (slice 3).
+  "c1-developed-argument": {
+    position: [part("A clear position", "your position", ["position"], { ask: "What do you think about the topic, in one sentence?" })],
+    "two-reasons": [part("A second, different reason with support", "a second reason with support", ["add", "reason", "example"], { ask: "What is a second reason, different from the first?" })],
+    // One part: the other side's point and the answer sit in different sentences, and the model reads one sentence at a time.
+    // It picks the kind: the other side's point when the text has none, the answer when the point is there and not answered.
+    concession: [part("An answer to the other side", "an answer to the other side", ["other_view", "answer"], { ask: "What is your reason against what the other side says?" })],
+    conclusion: [part("What follows from your argument", "what follows from it", ["follows"], { ask: "What follows from your reasons, that you have not said yet?" })],
+  },
+  "c1-weigh-and-judge": {
+    "both-views": [part("The other view, with its reason", "the other view with its reason", ["other_view"], { ask: "What would someone with the other view say, and why?" })],
+    comparison: [part("Which reason is stronger, and why", "which reason is stronger", ["weigh"], { ask: "Which reason is stronger, and why?" })],
+    judgement: [part("A clear decision", "a clear decision", ["weigh"], { ask: "What is your decision, after comparing the two views?" })],
+  },
+  "c1-formal-register": {
+    argument: [part("A clear point with a reason", "a point with a reason", ["claim", "reason"], { ask: "What do you want the reader to accept, and why?" })],
+  },
+  "b2-argue-opinion": {
+    position: [part("Your opinion", "your opinion", ["position"], { ask: "What is your opinion about the topic, in one sentence?" })],
+    "two-reasons": [part("A second, different reason that is explained", "a second reason that is explained", ["add", "reason"], { ask: "What is a second reason, different from the first?" })],
+    example: [part("An example a reader can picture", "an example a reader can picture", ["example"], { ask: "Who is one person this happens to?" })],
+    close: [part("Your opinion again, and what follows", "what follows", ["follows"], { ask: "What do you want the reader to accept or do?" })],
+  },
+  "b2-other-view": {
+    position: [part("Your view", "your view", ["position"], { ask: "What do you really think about the topic?" })],
+    "other-view": [part("The other view, and why people hold it", "the other view and why people hold it", ["other_view"], { ask: "What would a thoughtful person on the other side say?" })],
+    answer: [part("Your answer, with a reason", "your answer with a reason", ["answer"], { ask: "Why is your view still stronger than theirs?" })],
+  },
+  "b2-formal-style": {
+    argument: [part("A clear point with a reason", "a point with a reason", ["claim", "reason"], { ask: "What do you want to happen, and why would it help?" })],
+  },
+  // Short essays (slice 4). The sentence of the essay that the check names sits in one paragraph: the lines name it.
+  "c1-essay-introduction": {
+    context: [part("Specific context", "specific context", ["context"], { ask: "What real development or situation raises this question?" })],
+    thesis: [part("Your answer in one sentence", "your answer in one sentence", ["thesis"], { ask: "What is your answer to the question, in one sentence?" })],
+    signpost: [part("Where the essay goes", "where the essay goes", ["signpost"], { ask: "What points will your essay make, in order?" })],
+    delivers: [part("A body that matches your plan", "a body that matches your plan", [CUT], { cut: "is not one of the points you promised in your introduction. Change this paragraph to match, or change the introduction.", ask: "Which point from your introduction does this paragraph develop?" })],
+  },
+  "c1-essay-paragraphing": {
+    "one-idea": [part("One idea in each paragraph", "one idea in each paragraph", [CUT], { cut: "mixes two ideas. Keep one idea in this paragraph, and give the other its own paragraph.", ask: "What is the one idea this paragraph is about?" })],
+    "topic-sentences": [part("A topic sentence", "a topic sentence", ["claim"], { ask: "What is the main point of this paragraph, in one sentence?" })],
+    transitions: [part("A link back to the paragraph before", "a link back to the paragraph before", ["link_back"], { ask: "How does this paragraph follow from the one before?" })],
+    support: [part("Support for the idea", "support for the idea", ["example", "reason"], { ask: "What example or explanation backs up this idea?" })],
+  },
+  "c1-essay-conclusion": {
+    answers: [part("Your answer, in new words", "your answer in new words", ["conclude"], { ask: "What is your answer to the question, in new words?" })],
+    synthesis: [part("The main points together", "the main points together", ["sum_up"], { ask: "What do your main points show, taken together?" })],
+    "final-thought": [part("A final thought", "a final thought", ["follows"], { ask: "What follows from everything you wrote?" })],
+    "no-new": [part("No new argument", "no new argument", [CUT], { cut: "brings a new argument into the conclusion. Take it out, or move it into a body paragraph.", ask: "Which body paragraph does this argument belong in?" })],
+  },
+  "b2-essay-intro": {
+    context: [part("The topic and why it matters", "the topic and why it matters", ["context"], { ask: "Why do people ask this question today?" })],
+    view: [part("Your view", "your view", ["position"], { ask: "What is your view on the question, in one sentence?" })],
+    delivers: [part("A body that matches your introduction", "a body that matches your introduction", [CUT], { cut: "is not one of the reasons you promised in your introduction. Change this paragraph to match, or change the introduction.", ask: "Which reason from your introduction does this paragraph develop?" })],
+  },
+  "b2-essay-body": {
+    "one-idea": [part("One idea in each paragraph", "one idea in each paragraph", [CUT], { cut: "mixes two ideas. Keep one idea in this paragraph, and give the other its own paragraph.", ask: "What is the one idea this paragraph is about?" })],
+    "topic-sentences": [part("A topic sentence", "a topic sentence", ["claim"], { ask: "What is the main idea of this paragraph, in one sentence?" })],
+    support: [part("Support for the idea", "support for the idea", ["example", "reason"], { ask: "What reason or example explains this idea?" })],
+  },
+  "b2-essay-conclusion": {
+    "sums-up": [part("The main points together", "the main points together", ["sum_up"], { ask: "What do your two main points show, taken together?" })],
+    answers: [part("Your final answer", "your final answer", ["conclude"], { ask: "What is your final answer to the question?" })],
+    "no-new": [part("No new argument", "no new argument", [CUT], { cut: "brings a new argument into the conclusion. Take it out, or move it into a body paragraph.", ask: "Which body paragraph does this argument belong in?" })],
+  },
+};
+// What the lead line calls a met part of an item whose move names it badly (three items of one move in a skill).
+const ITEM_WORDS = {
+  "c1-controlling-idea/topic-sentence": "your opening point", "c1-controlling-idea/unity": "your focus", "c1-controlling-idea/development": "your support",
+  "c1-counterargument/opposing": "your other view", "c1-counterargument/fair": "your fair reason", "c1-counterargument/rebuttal": "your answer",
+  "c1-problem-solution/problem": "your problem", "c1-problem-solution/cause": "your cause", "c1-problem-solution/solution": "your solution", "c1-problem-solution/evaluation": "your evaluation",
+  "c1-abstract-idea/define": "your meaning", "c1-abstract-idea/distinguish": "your difference", "c1-abstract-idea/case": "your case",
+  "b2-main-idea/topic-sentence": "your main idea", "b2-main-idea/on-topic": "your focus", "b2-main-idea/support": "your support",
+  "b2-pros-cons/advantage": "your advantage", "b2-pros-cons/disadvantage": "your disadvantage", "b2-pros-cons/judgement": "your judgement",
+  "b2-problem-solution/problem": "your problem", "b2-problem-solution/cause": "your cause", "b2-problem-solution/solution": "your solution", "b2-problem-solution/result": "your result",
+  "c1-developed-argument/position": "your position", "c1-developed-argument/two-reasons": "your reasoning", "c1-developed-argument/concession": "your answer", "c1-developed-argument/conclusion": "your ending",
+  "c1-weigh-and-judge/both-views": "your other view", "c1-weigh-and-judge/comparison": "your comparison", "c1-weigh-and-judge/judgement": "your decision",
+  "c1-formal-register/argument": "your point",
+  "b2-argue-opinion/position": "your opinion", "b2-argue-opinion/two-reasons": "your reasoning", "b2-argue-opinion/example": "your example", "b2-argue-opinion/close": "your close",
+  "b2-other-view/position": "your view", "b2-other-view/other-view": "your other view", "b2-other-view/answer": "your answer",
+  "b2-formal-style/argument": "your point",
+  "c1-essay-introduction/context": "your opening", "c1-essay-introduction/thesis": "your answer", "c1-essay-introduction/signpost": "your plan", "c1-essay-introduction/delivers": "your body",
+  "c1-essay-paragraphing/one-idea": "your focus", "c1-essay-paragraphing/topic-sentences": "your topic sentence", "c1-essay-paragraphing/transitions": "your link", "c1-essay-paragraphing/support": "your support",
+  "c1-essay-conclusion/answers": "your answer", "c1-essay-conclusion/synthesis": "your summary", "c1-essay-conclusion/final-thought": "your final thought", "c1-essay-conclusion/no-new": "your ending",
+  "b2-essay-intro/context": "your opening", "b2-essay-intro/view": "your view", "b2-essay-intro/delivers": "your body",
+  "b2-essay-body/one-idea": "your focus", "b2-essay-body/topic-sentences": "your topic sentence", "b2-essay-body/support": "your support",
+  "b2-essay-conclusion/sums-up": "your summary", "b2-essay-conclusion/answers": "your final answer", "b2-essay-conclusion/no-new": "your ending",
 };
 // An item with no entry in ITEM_PARTS has ONE part, named by its move (the item's own name is an instruction,
 // "Show a real contrast", which does not read after "does not say ... yet"). `called` is what the coach's lines
@@ -564,7 +772,7 @@ function leadLine(skill, result, points, sayI, writing) {
   for (const i of skill.checklist) {
     if (!isIdeaItem(skill, i.id)) continue;
     const verdict = (result.verdicts || []).find((v) => v.id === i.id && v.verdict === "met");
-    const words = MOVE_WORDS[i.move];
+    const words = ITEM_WORDS[skill.id + "/" + i.id] || MOVE_WORDS[i.move];
     if (!verdict || !words || metItems.some((m) => m.words === words)) continue;
     metItems.push({ words, quote: goodQuote(verdict.evidence, writing) });
   }
@@ -685,6 +893,10 @@ function roomLine(ctx, writing) {
     return has + " Make room: join two of your sentences, or put the new words in place of weaker ones.";
   }
   if (shape.words && countWords(writing) >= shape.words[1]) return "Your text has " + countWords(writing) + " words, the most for this task: put the new words in place of weaker ones.";
+  // A paragraph or an essay with only a little room left: a new sentence is about 15 to 20 words.
+  if (shape.sentences === null && shape.words && countWords(writing) + MAX_NEW_SENTENCE_WORDS > shape.words[1]) {
+    return "Your text has " + countWords(writing) + " words and this task allows " + shape.words[1] + ": keep the new sentence short, or put the new words in place of weaker ones.";
+  }
   return "";
 }
 
@@ -694,6 +906,61 @@ function placeOf(writing, sentence) {
   const sentences = splitSentences(writing);
   const index = sentence ? sentences.indexOf(sentence) : -1;
   return { index, total: sentences.length, last: index !== -1 && index === sentences.length - 1, before: index > 0 ? sentences[index - 1] : "" };
+}
+
+// The paragraphs of my text (a line break starts a new one): an essay has several, a paragraph task one.
+const paragraphsOf = (text) => String(text || "").split(/\r?\n+/).map((p) => p.trim()).filter(Boolean);
+const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
+
+// The paragraph of my text that holds a sentence, as { index (0-based), total, name: "second paragraph" } or null (a text
+// of one paragraph, or a sentence that is not in it). The last one is called "last paragraph".
+function paragraphOf(writing, sentence) {
+  const paragraphs = paragraphsOf(writing);
+  if (paragraphs.length < 2 || !sentence) return null;
+  const target = squash(sentence);
+  const index = paragraphs.findIndex((p) => squash(p).includes(target));
+  if (index === -1) return null;
+  const last = index === paragraphs.length - 1;
+  return { index, total: paragraphs.length, name: (last ? "last" : ORDINALS[index] || "") + " paragraph" };
+}
+// "in your second paragraph" for a text of several paragraphs, else "".
+const paragraphPhrase = (writing, sentence) => {
+  const found = paragraphOf(writing, sentence);
+  return found && found.name !== " paragraph" ? "in your " + found.name : "";
+};
+// The same, ready to go in front of "right after ...": "in your second paragraph, " or "".
+const inParagraph = (writing, sentence) => {
+  const phrase = paragraphPhrase(writing, sentence);
+  return phrase ? phrase + ", " : "";
+};
+
+// True for a paragraph or an essay: a stage with word limits and no sentence count.
+function isLong(ctx) {
+  const shape = shapeOf(ctx);
+  return shape.sentences === null && shape.words !== null;
+}
+
+// Where a sentence sits in my text, for the frame: placeOf() plus whether the task is a paragraph or an essay (`long`),
+// whether the sentence may be written again in its place (`replaceable`: no OTHER met idea point quotes it) and, in an
+// essay, the sentence before it only when it is in the same paragraph.
+function placeFor(ctx, point, sentence) {
+  const place = placeOf(ctx.writing, sentence);
+  const long = isLong(ctx);
+  if (!long) return place;
+  const found = paragraphOf(ctx.writing, sentence);
+  if (found) {
+    const first = splitSentences(paragraphsOf(ctx.writing)[found.index])[0];
+    if (first === sentence) place.before = "";
+  }
+  return { ...place, long, replaceable: replaceable(ctx, point, sentence), ownView: OWN_VIEW.test(String(sentence || "")) };
+}
+
+// True when no other met idea point of the newest check quotes this sentence: it is a weak try at this point's job (or
+// a sentence that does no job), so it may be written again in its place.
+function replaceable(ctx, point, sentence) {
+  if (!sentence) return false;
+  const verdicts = Array.isArray(newestResult(ctx).verdicts) ? newestResult(ctx).verdicts : [];
+  return !verdicts.some((v) => v.verdict === "met" && v.id !== ACCURACY_ID && v.evidence && isIdeaItem(ctx.skill, v.id) && "c-" + v.id !== point.key && (containsWords(sentence, v.evidence) || containsWords(v.evidence, sentence)));
 }
 
 // True when the point is a comment (move so_what) and my text has none: the check's words for it are
@@ -729,11 +996,19 @@ const WHERE_AS = {
 function whereLine(ctx, point, state, after) {
   const writing = ctx.writing;
   const sentence = state.sentence || findSentence(writing, point.quote);
+  // A sentence that does not do its job: the answer goes into it, or the sentence goes (the "cut" kind).
+  if (state.anchor && state.anchor.cut) {
+    return sentence ? "Use it to change ‘" + firstWords(sentence) + "’ so it does its job, or take that sentence out." : "";
+  }
+  // A sentence written again in its place: the answer goes where the crossed-out sentence is.
+  if (state.anchor && state.anchor.replacesSentence) {
+    return sentence ? "Write it in place of ‘" + firstWords(sentence) + "’, " + (paragraphPhrase(writing, sentence) || "in your text") + "." : "";
+  }
   if ((state.anchor && state.anchor.newSentence) || commentMissing(ctx, point, writing)) {
-    return sentence ? "Write it as a new sentence right after ‘" + lastWords(sentence) + "’." : "";
+    return sentence ? "Write it as a new sentence " + inParagraph(writing, sentence) + "right after ‘" + lastWords(sentence) + "’." : "";
   }
   const mine = typeof after === "string" ? after.trim().replace(/^['‘"“]+|['’"”.,]+$/g, "") : "";
-  if (mine && countWords(mine) <= MAX_AFTER_WORDS && containsWords(writing, mine)) return "Write it into your text right after ‘" + mine + "’" + (WHERE_AS[point.move] || "") + ".";
+  if (mine && countWords(mine) <= MAX_AFTER_WORDS && containsWords(writing, mine)) return "Write it into your text " + inParagraph(writing, findSentence(writing, mine)) + "right after ‘" + mine + "’" + (WHERE_AS[point.move] || "") + ".";
   return "";
 }
 const MAX_AFTER_WORDS = 6;
@@ -763,6 +1038,20 @@ const NEW_SENTENCE_FRAMES = {
   answer: "This ignores the fact that ___",
   weigh: "On balance, ___ matters more because ___",
   follows: "This means that ___",
+  claim: "The key point is that ___",
+  problem: "The problem is that ___",
+  cause: "This happens because ___",
+  solve: "One way to deal with this is to ___",
+  ifthen: "If ___, then ___, so ___",
+  define: "By ___, I mean ___",
+  distinguish: "This is not the same as ___, because ___",
+  position: "In my view, ___",
+  thesis: "This essay argues that ___",
+  signpost: "The first point is ___, and the second is ___",
+  context: "In recent years, ___",
+  link_back: "Beyond ___, ___",
+  sum_up: "To sum up, ___",
+  conclude: "In conclusion, ___",
 };
 const MAX_REPLACE_WORDS = 6; // longer "replace" words: the frame is added after my words instead
 const MAX_REPLACE_TEXT_SENTENCES = 3; // a whole sentence is only written again in its place in a text of at most this many sentences
@@ -789,6 +1078,10 @@ function hasFrameWords(sentence, kind) {
 // sentence or frame, or when my sentence already has the frame's words (then the coach's line says what is
 // still missing).
 function endingFor(sentence, state) {
+  const ending = endingForBase(sentence, state);
+  return ending && state.paragraph ? { ...ending, paragraph: state.paragraph } : ending;
+}
+function endingForBase(sentence, state) {
   if (!sentence || !state.frameKind) return null;
   const anchor = state.anchor;
   const words = (text) => text.replace(/\s*[.!?]+$/, "").split(/\s+/).filter(Boolean);
@@ -833,8 +1126,28 @@ const NEW_SENTENCE_OPENINGS = {
   answer: "Your text does not answer the other side yet. Add one new sentence:",
   weigh: "Your text does not say which side matters more yet. Add one new sentence:",
   follows: "Your ending has nothing new yet. Add one new sentence:",
+  claim: "Your text does not open with a clear point yet. Add one new sentence:",
+  problem: "Your text does not name the problem yet. Add one new sentence:",
+  cause: "Your text does not say why it happens yet. Add one new sentence:",
+  solve: "Your text does not suggest a solution yet. Add one new sentence:",
+  ifthen: "Your text does not say how it would help yet. Add one new sentence:",
+  define: "Your text does not say what the word means yet. Add one new sentence:",
+  distinguish: "Your text does not say how the idea differs yet. Add one new sentence:",
+  position: "Your text does not state your side yet. Add one new sentence:",
+  thesis: "Your introduction does not give your answer yet. Add one new sentence:",
+  signpost: "Your introduction does not say where the essay goes yet. Add one new sentence:",
+  context: "Your text does not open with real context yet. Add one new sentence:",
+  link_back: "Your paragraph does not link back yet. Add one new sentence:",
+  sum_up: "Your conclusion does not bring the points together yet. Add one new sentence:",
+  conclude: "Your conclusion does not answer the question yet. Add one new sentence:",
 };
-const REPLACE_JOBS = { turn: "go the other way", add: "add a new point", follows: "say anything new", answer: "answer the other side", weigh: "say which side matters more" };
+const REPLACE_JOBS = {
+  turn: "go the other way", add: "add a new point", follows: "say anything new", answer: "answer the other side", weigh: "say which side matters more",
+  other_view: "say what the other side thinks", claim: "make a clear point", problem: "name the problem", cause: "say why it happens", solve: "suggest a solution",
+  ifthen: "say how it would help", define: "say what the word means", distinguish: "show how it differs", position: "state your side",
+  thesis: "give your answer", signpost: "say where the essay goes", context: "open with real context", link_back: "link back to the paragraph before",
+  sum_up: "bring the points together", conclude: "answer the question again",
+};
 
 // The coach's opening sentence of an idea point, from the parts (code template, at most 20 words),
 // about ONE missing part, with my own words when they are short:
@@ -843,6 +1156,8 @@ const REPLACE_JOBS = { turn: "go the other way", add: "add a new point", follows
 function openingLine(state, quote = "") {
   const present = state.parts.filter((p) => p.ok);
   const missing = state.parts[state.missing] || state.parts[0];
+  // A sentence that does not do its job here: take it out or change it (no frame; the bubble quotes the sentence).
+  if (state.anchor && state.anchor.cut) return "This sentence" + (state.paragraph ? " in your " + state.paragraph : "") + " " + state.anchor.cut;
   if (state.anchor && state.anchor.newSentence) {
     if (state.frameKind === "proves") return "Your example has no comment after it yet. Add one new sentence after it:";
     return NEW_SENTENCE_OPENINGS[state.frameKind] || "Your text has no example a reader can picture yet. Add one new sentence:";
@@ -1033,7 +1348,10 @@ Return:
 - replace: the exact words of the sentence (copied letter for letter) that the new words take the place of, usually the words the check quoted; "" for "reason".
 - lead: the learner's own words from "replace" that stay right before the frame (like 'gave him'), or "". Keep their words exactly. You may change ONE small word so the frame fits ('gave' to 'given') ONLY when the message lists that word as a separate mistake already. Never put the learner's idea into lead.`;
 
-function partsSchema(kinds) {
+// withAttempt: in a paragraph or an essay the model also says whether the sentence is a weak try at this point's job (so it may
+// be written again in its place) or does another job (so it must stay). Never in the schema of a short text.
+const ATTEMPT_RULE = "- attempt: true when the sentence sits where the job of the FIRST part that is not ok belongs and is a weak try at it, so it can be written again in its place (for example a closing sentence that only says 'there are good and bad points' where the learner should say which side matters more, or an opening sentence that only announces the topic); false when the sentence does another job (for example it is the learner's own view, a reason or a different point) and must stay as it is. A sentence that states the learner's own view ('In my view', 'I think') is never a weak try at answering the other side: false. When every part is ok, or you are not sure, false.";
+function partsSchema(kinds, withAttempt = false) {
   return {
     type: "object",
     properties: {
@@ -1042,8 +1360,9 @@ function partsSchema(kinds) {
       frame: { type: "string", enum: kinds },
       replace: { type: "string" },
       lead: { type: "string" },
+      ...(withAttempt ? { attempt: { type: "boolean" } } : {}),
     },
-    required: ["parts", "question", "frame", "replace", "lead"],
+    required: ["parts", "question", "frame", "replace", "lead", ...(withAttempt ? ["attempt"] : [])],
     additionalProperties: false,
   };
 }
@@ -1129,8 +1448,11 @@ function frameAnchor(sentence, point, kind, reply, others, keepAll = false, plac
   // ("Prefer replacing to adding"); `place` = { index, total, last, before } from startPoint().
   if (NEW_SENTENCE_KINDS.includes(kind)) {
     const short = place.total <= MAX_REPLACE_TEXT_SENTENCES && place.index >= 1;
-    const replaces = short && (kind === "turn" || kind === "add" || (kind === "follows" && place.last));
-    if (!replaces) return { ...appended, newSentence: true };
+    const shortReplaces = short && (kind === "turn" || kind === "add" || (kind === "follows" && place.last));
+    // In a paragraph or an essay (place.long): a sentence that no other met point quotes, and whose job none of the
+    // point's parts has yet, is a weak try at this job: it is written again in its place, so the text does not grow.
+    const longReplaces = place.long === true && place.replaceable === true && !keepAll && place.index >= 0 && IN_PLACE_KINDS.includes(kind) && !(place.ownView === true && OWN_VIEW_GUARDED.includes(kind));
+    if (!shortReplaces && !longReplaces) return { ...appended, newSentence: true };
     return { keep: appended.keep, replace: sentence, lead: "", end: true, add: false, replacesSentence: true, before: place.before || "" };
   }
   if (kind === "reason" || keepAll) return appended;
@@ -1184,7 +1506,7 @@ const wasAsked = (state, question) => (Array.isArray(state.asked) ? state.asked 
 // questions of a different kind (ALT_QUESTIONS). "" when every one was asked: then the coach shows
 // the model line instead of asking again.
 function nextQuestion(point, state) {
-  const candidates = [unaskedFromPool(state), FALLBACK_QUESTIONS[point.move], ...(ALT_QUESTIONS[point.move] || []), FALLBACK_QUESTION];
+  const candidates = [unaskedFromPool(state), state.itemAsk, FALLBACK_QUESTIONS[point.move], ...(ALT_QUESTIONS[point.move] || []), FALLBACK_QUESTION];
   return candidates.find((q) => q && !wasAsked(state, q)) || "";
 }
 
@@ -1217,6 +1539,7 @@ async function startPoint(askModel, ctx, point, state) {
   const parts = partsFor(ctx.skill.id, point);
   const kinds = [...new Set(parts.flatMap((p) => p.kinds))];
   const others = languagePoints(ctx);
+  const withAttempt = Boolean(sentence) && isLong(ctx) && kinds.some((kind) => IN_PLACE_KINDS.includes(kind));
   const user =
     pointLines(ctx, point, sentence) +
     "The parts of this point, in order:\n" + parts.map((p, i) => (i + 1) + ". " + p.name + " (frame kinds: " + p.kinds.join(", ") + ")").join("\n") + "\n" +
@@ -1229,7 +1552,7 @@ async function startPoint(askModel, ctx, point, state) {
       let retry = "";
       let last = null;
       for (let attempt = 1; attempt <= 2; attempt++) {
-        const answer = await asCoach(askModel, "parts")({ system: PARTS_SYSTEM + "\n\n" + languageRules(ctx.level, ctx.curriculum), user: user + retry, schema: partsSchema(kinds) }, ctx.userId);
+        const answer = await asCoach(askModel, "parts")({ system: PARTS_SYSTEM + (withAttempt ? "\n" + ATTEMPT_RULE : "") + "\n\n" + languageRules(ctx.level, ctx.curriculum), user: user + retry, schema: partsSchema(kinds, withAttempt) }, ctx.userId);
         if (!answer || !Array.isArray(answer.parts)) throw new GuidedFixError("The coach could not read this point just now.", 502);
         last = answer;
         const problem = cardQuestionProblem(String(answer.question || ""), ctx, state);
@@ -1250,7 +1573,20 @@ async function startPoint(askModel, ctx, point, state) {
   state.missing = state.parts.findIndex((p) => !p.ok);
   const fits = parts[state.missing].kinds;
   state.frameKind = fits.includes(reply.frame) ? reply.frame : fits[0];
-  state.anchor = frameAnchor(sentence, point, state.frameKind, reply, others, state.parts.some((p) => p.ok), placeOf(ctx.writing, sentence));
+  const missingPart = parts[state.missing];
+  if (state.frameKind === CUT) {
+    // A sentence to change or take out: there are no new words to show.
+    state.frameKind = "";
+    state.anchor = { keep: sentence || "", replace: "", lead: "", end: true, add: false, cut: missingPart.cut || "does not do its job here. Take it out, or change it so it does." };
+  } else {
+    const place = placeFor(ctx, point, sentence);
+    // Written again in its place only when the model says the sentence is a weak try at this job (never a sentence that does another job).
+    if (place.long) place.replaceable = place.replaceable && reply.attempt === true;
+    state.anchor = frameAnchor(sentence, point, state.frameKind, reply, others, state.parts.some((p) => p.ok), place);
+  }
+  if (missingPart.ask) state.itemAsk = missingPart.ask;
+  const inEssay = paragraphOf(ctx.writing, sentence);
+  if (inEssay) state.paragraph = inEssay.name;
   // No comment yet (commentMissing()): every part is missing, and the comment is a NEW sentence after
   // the example, never words added to the example sentence.
   if (sentence && commentMissing(ctx, point, ctx.writing)) {
@@ -1278,7 +1614,7 @@ async function startPoint(askModel, ctx, point, state) {
   // A point from a full check opens with that check's own reason (the words it names are the ones
   // marked in my text), not a template about the parts: the one judge also says what is missing.
   if (state.redo && point.line) say(state, "coach", cutReply(point.line, 1, MAX_BUBBLE_WORDS), newSentence || (state.anchor && state.anchor.replacesSentence) ? { ending: endingFor(sentence, state), ...extra } : extra);
-  else say(state, "coach", openingLine(state, containsWords(ctx.writing, point.quote) ? point.quote : ""), { ending: endingFor(sentence, state), ...extra });
+  else say(state, "coach", openingLine(state, containsWords(ctx.writing, point.quote) ? point.quote : ""), { ending: endingFor(sentence, state), ...extra, ...(state.anchor && state.anchor.cut && sentence ? { quote: sentence } : {}) });
 }
 
 // ---- "See it done": two short examples of the move on other topics, then the shape ----
@@ -1425,6 +1761,11 @@ function seeTheMove(skill, point) {
 function modelNote(skill, point) {
   const notes = skill.model && Array.isArray(skill.model.thinking) ? skill.model.thinking : [];
   const rows = skill.think && Array.isArray(skill.think.rows) ? skill.think.rows : [];
+  if (rows.some((row) => row.item)) {
+    const id = point.key.slice(2);
+    const at = rows.findIndex((row, i) => [].concat(row.item || []).includes(id) && typeof notes[i] === "string" && notes[i] !== "");
+    return at === -1 ? "" : notes[at];
+  }
   if (rows.some((row) => row.move)) {
     const at = rows.findIndex((row, i) => row.move === point.move && typeof notes[i] === "string" && notes[i] !== "");
     return at === -1 ? "" : notes[at];
@@ -1480,7 +1821,7 @@ const REPEAT_RUN = 5; // words in a row the shown answer may not share with a se
 // replaces = the sentence the model says it rewrites (used only when it is really one of mine). An
 // answer that keeps half of one of my sentences in order, or shares 5 words in a row with it, is a
 // rewrite of that sentence; any other is a new sentence after the sentence the point is about.
-function placeAnswer(writing, pointSentence, sentence, replaces = "") {
+function placeAnswer(writing, pointSentence, sentence, replaces = "", wholeTarget = "") {
   const mine = splitSentences(writing);
   if (mine.length === 0) return null;
   const words = toWords(sentence);
@@ -1496,10 +1837,18 @@ function placeAnswer(writing, pointSentence, sentence, replaces = "") {
     if (bestShare >= 0.5) target = best;
     else if (shared.length === 1) target = shared[0];
   }
+  // The point's sentence is a weak try that is written again in its place (state.anchor.replacesSentence): a new
+  // sentence of the answer takes its place whole, so the weak one does not stay next to it.
+  let whole = false;
+  if (!target && wholeTarget && mine.includes(wholeTarget)) {
+    target = wholeTarget;
+    whole = true;
+  }
   if (mine.filter((s) => s !== target).some((s) => sharesRun(sentence, s))) return null;
-  if (target) return { replaces: target, where: "Put it in place of your sentence ‘" + firstWords(target) + "’." };
+  const near = (s) => paragraphPhrase(writing, s);
+  if (target) return { replaces: target, ...(whole ? { whole: true } : {}), where: "Put it in place of your sentence ‘" + firstWords(target) + "’" + (near(target) ? ", " + near(target) : "") + "." };
   const after = pointSentence && mine.includes(pointSentence) ? pointSentence : mine[mine.length - 1];
-  return { after, where: "Add it as a new sentence right after ‘" + lastWords(after) + "’." };
+  return { after, where: "Add it as a new sentence " + inParagraph(writing, after) + "right after ‘" + lastWords(after) + "’." };
 }
 
 // True when two texts share REPEAT_RUN words in a row, at least one of them a content word (a run of
@@ -1521,7 +1870,7 @@ function sharesRun(a, b) {
 function answerProblem(sentence, place) {
   const words = toWords(sentence);
   if (words.length < MIN_ANSWER_WORDS) return "it has fewer than " + MIN_ANSWER_WORDS + " words";
-  if (!place.replaces) {
+  if (!place.replaces || place.whole) {
     return words.length <= MAX_NEW_SENTENCE_WORDS ? "" : "a new sentence has at most " + MAX_NEW_SENTENCE_WORDS + " words, this one has " + words.length;
   }
   const mine = toWords(place.replaces);
@@ -1535,8 +1884,8 @@ function answerProblem(sentence, place) {
 // The shown answer with its place: { answer: { sentence, why, where, replaces? | after? } }, or
 // { problem } with the reason it cannot be shown: it would say again what a sentence of mine that stays
 // already says (placeAnswer()), or it is not my sentence plus a small piece (answerProblem()).
-function placed(ctx, point, answer) {
-  const place = placeAnswer(ctx.writing, findSentence(ctx.writing, point.quote), answer.sentence, answer.replaces);
+function placed(ctx, point, answer, wholeTarget = "") {
+  const place = placeAnswer(ctx.writing, findSentence(ctx.writing, point.quote), answer.sentence, answer.replaces, wholeTarget);
   if (!place) return { problem: "it repeats words of a sentence that stays" };
   const problem = answerProblem(answer.sentence, place);
   if (problem) return { problem };
@@ -1562,21 +1911,22 @@ function answerFromCheck(ctx, store, point, state) {
 // replaces | after } (placed() says where it goes). An answer that would repeat a sentence of mine
 // that stays, or that is not my own sentence plus a small piece (answerProblem()), is asked for once
 // more, told why; after that the coach shows the error.
-async function writeAnswer(askModel, ctx, point) {
+async function writeAnswer(askModel, ctx, point, wholeTarget = "") {
   const user =
     "<writing>\n" + ctx.writing + "\n</writing>\n" +
     "The learner's topic: " + ctx.topic + "\n" +
     skillLines(ctx) +
     "The point (what " + levelsOf(ctx).goal + " writing does): " + point.itemText + "\n" +
     "What the check says is missing: " + point.line + "\n" +
-    (point.quote ? "The words it is about: '" + point.quote + "'\n" : "");
+    (point.quote ? "The words it is about: '" + point.quote + "'\n" : "") +
+    (wholeTarget ? "The sentence '" + wholeTarget + "' does not do its job and is to be REPLACED: write ONE new sentence of at most " + MAX_NEW_SENTENCE_WORDS + " plain words that does the job in its place, on the learner's topic (copy that sentence into replaces). It may be quite different from it.\n" : "");
   let retry = "";
   for (let attempt = 1; attempt <= 2; attempt++) {
     const reply = await asCoach(askModel, "answer_shown")({ system: shownAnswerSystem(levelsOf(ctx)) + "\n\n" + languageRules(ctx.level, ctx.curriculum), user: user + retry, schema: SHOWN_ANSWER_SCHEMA, model: TASK_MODEL }, ctx.userId);
     const sentence = reply && typeof reply.sentence === "string" ? reply.sentence.trim() : "";
     const words = countWords(sentence);
     const why = reply && typeof reply.why === "string" ? cutReply(reply.why, 1, MAX_BUBBLE_WORDS) : "";
-    const result = placed(ctx, point, { sentence, why: why ? plainWords(why, ctx.writing, ctx.level).text : "", replaces: reply && reply.replaces });
+    const result = placed(ctx, point, { sentence, why: why ? plainWords(why, ctx.writing, ctx.level).text : "", replaces: reply && reply.replaces }, wholeTarget);
     if (result.answer) return result.answer;
     logUsage(ctx.userId, "quality", "coach_rejected", { skillId: ctx.skill.id, purpose: "coach_answer_shown", attempt, words, problem: result.problem });
     retry = "\n\nYour sentence was rejected (" + result.problem + "). Write it again by the rules: keep their own words and rewrite ONE of their sentences (copy it into replaces; keep at least 60% of its words in order and add or replace at most " + MAX_NEW_WORDS + "), or, only when the part is missing entirely, add ONE new sentence of at most " + MAX_NEW_SENTENCE_WORDS + " plain words that copies no words from the sentences that stay.";
@@ -1801,12 +2151,14 @@ async function runCoach(askModel, baseCtx, body) {
     // It is my sentence plus a small piece (answerProblem()): the check's answer from before the rules of
     // 23 Oct, or a showcase one, fails here and the task model writes the right size.
     const fromCheck = answerFromCheck(baseCtx, store, point, state);
-    const fromCheckPlaced = fromCheck ? placed({ ...ctx, writing: fromCheck.text }, point, { sentence: fromCheck.sentence, why: fromCheck.why }) : null;
+    // A weak sentence that is written again in its place (the ending showed it crossed out): the answer takes its place.
+    const wholeTarget = state.anchor && state.anchor.replacesSentence && typeof state.anchor.replace === "string" ? state.anchor.replace : "";
+    const fromCheckPlaced = fromCheck ? placed({ ...ctx, writing: fromCheck.text }, point, { sentence: fromCheck.sentence, why: fromCheck.why }, wholeTarget) : null;
     let answer = fromCheckPlaced && fromCheckPlaced.answer ? fromCheckPlaced.answer : null;
     if (fromCheckPlaced && !answer) logUsage(ctx.userId, "quality", "coach_rejected", { skillId: ctx.skill.id, purpose: "coach_answer_from_check", problem: fromCheckPlaced.problem });
     if (!answer) {
       store.calls++;
-      answer = await writeAnswer(askModel, ctx, point);
+      answer = await writeAnswer(askModel, ctx, point, wholeTarget);
     }
     state.shown = answer; // the shown answer has its own field: state.answer is mine (isStuck() reads shown)
     store.answers++;
@@ -2293,9 +2645,9 @@ async function checkSentence(askModel, ctx, point, state, text, store) {
       return {
         outcome: "same",
         feedback: wantsNew
-          ? "Add your new sentence right after ‘" + lastWords(old) + "’, then check."
+          ? "Add your new sentence " + inParagraph(here.writing, old) + "right after ‘" + lastWords(old) + "’, then check."
           : wantsInstead
-            ? "Write ‘" + firstWords(old) + "’ again in your text, then check."
+            ? "Write ‘" + firstWords(old) + "’ again " + (paragraphPhrase(here.writing, old) || "in your text") + ", then check."
             : "Nothing in your text has changed yet. Rewrite the sentence, then check.",
       };
     }
@@ -2358,6 +2710,11 @@ module.exports = {
   APPEND_FRAMES,
   startPoint,
   ITEM_PARTS,
+  ITEM_WORDS,
+  CUT,
+  IN_PLACE_KINDS,
+  paragraphOf,
+  placeFor,
   recheckOthers,
   sameFullCheck,
   isStuck,

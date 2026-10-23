@@ -372,3 +372,170 @@ test("a B2 learner on a stage 2 skill without Think first (b2-refer-back) gets F
   await expect(page.locator(".coach .bubble.coach-says.newest .say")).toHaveText("Your sentence does not say a new point, reason or result yet.");
   expect(await page.locator(".coach").innerText()).not.toMatch(/\bC1\b/);
 });
+
+// ---- Think first and Fix it together on a stage 3 skill of B2 (COACH-SPREAD, slice 2): b2-pros-cons ----
+
+const PROS = "Studying online has clear advantages and disadvantages. One advantage is that students can learn from home, so they save time and money on travel. On the other hand, it is harder to stay focused without a teacher in the room, because it is easy to open another tab or answer a message. Many students also miss talking to friends after class. So there are good and bad points about studying online.";
+const PROS_LAST = "So there are good and bad points about studying online.";
+const PROS_FIXED = PROS.replace(PROS_LAST, "Overall, focus matters more, because students who cannot concentrate learn very little.");
+
+function prosResult() {
+  return {
+    verdicts: [
+      { id: "advantage", verdict: "met", evidence: "One advantage is that students can learn from home, so they save time and money on travel.", reason: "Fine.", fault: "", questions: [] },
+      { id: "disadvantage", verdict: "met", evidence: "it is harder to stay focused without a teacher in the room, because it is easy to open another tab or answer a message", reason: "Fine.", fault: "", questions: [] },
+      { id: "signals", verdict: "met", evidence: "On the other hand,", reason: "Fine.", fault: "", questions: [] },
+      { id: "judgement", verdict: "not_yet", evidence: PROS_LAST, reason: "It does not say which side matters more.", fault: "no_comparison", questions: ["Which side matters more to you, and why?"] },
+      { id: "accuracy", verdict: "met", evidence: "Many students also miss", reason: "No mistakes.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [],
+    small_things: [],
+    word_upgrade: [],
+    summary: "Not yet.",
+  };
+}
+
+test("a B2 paragraph (advantages and disadvantages): a plan in B2 words, and the last sentence is written again with the weighing frame (never C1)", async ({ page }, testInfo) => {
+  const task = await setUpStage2(page, {
+    level: "B2", skillId: "b2-pros-cons", topic: "studying online", text: PROS, result: prosResult(),
+    model: (request) => ({
+      coach_parts: { parts: [{ ok: false, has: "" }], question: "Which side matters more to you, and why?", frame: "weigh", replace: "", lead: "", attempt: true },
+      coach_answer: { answered: "yes", says: "", question: "", after: "" },
+    })[request.purpose],
+    fullCheck: async (text) => {
+      const result = prosResult();
+      if (text.includes("focus matters more")) result.verdicts.forEach((v) => Object.assign(v, { verdict: "met", fault: "", questions: [] }));
+      return { result, passed: result.verdicts.every((v) => v.verdict === "met") };
+    },
+    version: { text: PROS_FIXED, changes: [] },
+    think: (body) => {
+      const filled = body.notes.map((n) => n.trim()).filter((n) => n !== "");
+      return {
+        rows: filled.map((n, i) => ({ index: i, id: "r" + i, note: n, ok: true, reason: "" })),
+        arrows: filled.slice(1).map((n, i) => ({ fromIndex: i, toIndex: i + 1, from: filled[i], to: n, status: "clear", questions: [] })),
+        ready: filled.length >= 3, toFix: 0, reused: false, checksLeft: 4,
+      };
+    },
+  });
+  await page.goto("/");
+  await expect(page.locator("#skill-title")).toHaveText("Give advantages and disadvantages");
+  await expect(page.locator("#tab-think")).toContainText("Think first");
+  if ((await page.locator("#tab-think").getAttribute("aria-selected")) !== "true") await page.locator("#tab-think").click();
+  await expect(page.locator(".t-q")).toHaveText(["What is one advantage, and why is it an advantage?", "What is one disadvantage, and why is it a problem?", "Which side matters more, and why?"]);
+  await expect(page.locator(".t-tests")).toContainText("Choice test");
+  const notes = ["Cafes are lively, so it is easy to feel inspired.", "Cafes are noisy, so it is hard to read.", "Noise matters more, because I cannot think."];
+  for (let i = 0; i < notes.length; i++) await page.locator("#think-note-" + i).fill(notes[i]);
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator("#tab-think")).toContainText("Ready");
+  await expect(page.locator(".t-plan .lw").first()).toContainText("On the other hand, ...");
+
+  await page.locator("#draft").fill(PROS);
+  await page.locator("#check").click();
+  await expect(page.locator(".coach")).toBeVisible();
+  await expect(page.locator(".coach .coach-head")).toHaveText("Point 1 of 1 · Say which matters more");
+  const bubble = page.locator(".coach .bubble.coach-says.newest");
+  await expect(bubble.locator(".say")).toHaveText("Your sentence does not say which side matters more yet. Write it again like this:");
+  await expect(bubble.locator(".ending s.replaced")).toHaveText(PROS_LAST);
+  await expect(bubble.locator(".ending .added")).toContainText("On balance,");
+  await expect(bubble.locator(".ending .gap")).toHaveCount(2);
+  await expect(page.locator(".coach").getByRole("button", { name: "Show me a B2 version (closes this task)" })).toBeVisible();
+  expect(await page.locator("#today-side").innerText()).not.toMatch(/\bC1\b/);
+  await bubble.getByRole("button", { name: "I don't know" }).click();
+  await expect(page.locator(".coach .bubble.coach-says.newest .say")).toHaveText("Which side matters more to you, and why?");
+  await page.locator(".coach input.answer").fill("focus matters more");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.locator(".coach .bubble.coach-says.newest .say")).toHaveText("Good idea. Write it in place of the crossed-out sentence, in the gap.");
+  await page.locator("#annotated").fill(PROS_FIXED);
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.locator(".coach")).toContainText("your paragraph meets B2 now");
+  expect(await page.locator(".coach").innerText()).not.toMatch(/\bC1\b/);
+  await expectNoSideScroll(page);
+  const folder = path.join(__dirname, "..", "e2e-output", "b2");
+  fs.mkdirSync(folder, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: path.join(folder, "coach-stage3-" + testInfo.project.name + ".png"), fullPage: true, animations: "disabled" });
+  expect(task.coachSteps.map((s) => s.action)).toEqual(["start", "dont_know", "answer", "check_sentence"]);
+});
+
+// ---- Think first and Fix it together on a stage 5 skill of B2 (COACH-SPREAD, slice 4): b2-essay-intro ----
+
+const TOURIST_MODEL = require("../curriculum").loadCurriculum(path.join(__dirname, ".."), "B2").curriculum.skills.find((s) => s.id === "b2-essay-intro").model.text;
+const TOURIST_PROMISED = "The second reason is fairness to local residents.";
+const TOURIST_ESSAY = TOURIST_MODEL.replace(TOURIST_PROMISED, "I like to travel by train in the summer.");
+const TOURIST_FIXED = TOURIST_MODEL;
+
+function touristResult() {
+  const met = (id, evidence) => ({ id, verdict: "met", evidence, reason: "Fine.", fault: "", questions: [] });
+  return {
+    verdicts: [
+      met("context", "In many popular cities, crowds of tourists now queue for hours outside famous churches, castles and museums."),
+      met("view", "In my view, tourists should pay, because the money protects the sights"),
+      { id: "delivers", verdict: "not_yet", evidence: "I like to travel by train in the summer.", reason: "This paragraph is not one of the reasons promised in the introduction.", fault: "", questions: ["Which reason from your introduction does this paragraph develop?"] },
+      met("links", "The first reason is"),
+      met("accuracy", "Crowds make the streets noisy"),
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [],
+    small_things: [],
+    word_upgrade: [],
+    summary: "Not yet.",
+  };
+}
+
+test("a B2 essay: an essay plan in B2 words, and a paragraph that is not a promised reason is named by its paragraph (never C1)", async ({ page }, testInfo) => {
+  const task = await setUpStage2(page, {
+    level: "B2", skillId: "b2-essay-intro", topic: "Should tourists pay to visit famous sights?", text: TOURIST_ESSAY, result: touristResult(),
+    model: (request) => ({
+      coach_parts: { parts: [{ ok: false, has: "" }], question: "Which reason from your introduction does this paragraph develop?", frame: "cut", replace: "", lead: "", attempt: true },
+      coach_answer: { answered: "yes", says: "", question: "", after: "" },
+    })[request.purpose],
+    fullCheck: async (text) => {
+      const result = touristResult();
+      if (text.includes("The second reason is fairness")) result.verdicts.forEach((v) => Object.assign(v, { verdict: "met", fault: "", questions: [] }));
+      return { result, passed: result.verdicts.every((v) => v.verdict === "met") };
+    },
+    version: { text: TOURIST_FIXED, changes: [] },
+    think: (body) => {
+      const filled = body.notes.map((n) => n.trim()).filter((n) => n !== "");
+      return {
+        rows: filled.map((n, i) => ({ index: i, id: "r" + i, note: n, ok: true, reason: "" })),
+        arrows: filled.slice(1).map((n, i) => ({ fromIndex: i, toIndex: i + 1, from: filled[i], to: n, status: "clear", questions: [] })),
+        ready: filled.length >= 5, toFix: 0, reused: false, checksLeft: 4,
+      };
+    },
+  });
+  await page.goto("/");
+  await expect(page.locator("#skill-title")).toHaveText("Start an essay and give your view");
+  await expect(page.locator("#tab-think")).toContainText("Think first");
+  if ((await page.locator("#tab-think").getAttribute("aria-selected")) !== "true") await page.locator("#tab-think").click();
+  await expect(page.locator(".t-q")).toHaveText(["What is the topic, in your own words, and why does it matter?", "What is your view on the question, in one sentence?", "What two reasons will you give, in order?", "What is the main idea of your first body paragraph?", "What is the main idea of your second body paragraph?"]);
+  await expect(page.locator(".t-tests")).toContainText("Promise test");
+  const notes = ["Cities have crowds of tourists.", "Tourists should pay.", "Protecting old buildings, and fairness to residents.", "Old buildings cost a lot to look after.", "Crowds make life hard for residents."];
+  for (let i = 0; i < notes.length; i++) await page.locator("#think-note-" + i).fill(notes[i]);
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator("#tab-think")).toContainText("Ready");
+  await expect(page.locator(".t-plan .lw").first()).toContainText("In my view, ...");
+
+  await page.locator("#draft").fill(TOURIST_ESSAY);
+  await page.locator("#check").click();
+  await expect(page.locator(".coach")).toBeVisible();
+  const bubble = page.locator(".coach .bubble.coach-says.newest");
+  await expect(bubble.locator(".say")).toContainText("This sentence in your third paragraph is not one of the reasons you promised in your introduction. Change this paragraph to match, or change the introduction.");
+  await expect(bubble.locator("q")).toHaveText("I like to travel by train in the summer.");
+  await expect(bubble.locator(".ending")).toHaveCount(0);
+  await expect(page.locator(".coach").getByRole("button", { name: "Show me a B2 version (closes this task)" })).toBeVisible();
+  expect(await page.locator("#today-side").innerText()).not.toMatch(/\bC1\b/);
+  await bubble.getByRole("button", { name: "I don't know" }).click();
+  await expect(page.locator(".coach .bubble.coach-says.newest .say")).toHaveText("Which reason from your introduction does this paragraph develop?");
+  await page.locator("#annotated").fill(TOURIST_FIXED);
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.locator(".coach")).toContainText("the full check agrees");
+  expect(await page.locator(".coach").innerText()).not.toMatch(/\bC1\b/);
+  await expectNoSideScroll(page);
+  const folder = path.join(__dirname, "..", "e2e-output", "b2");
+  fs.mkdirSync(folder, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: path.join(folder, "coach-stage5-" + testInfo.project.name + ".png"), fullPage: true, animations: "disabled" });
+  expect(task.coachSteps.map((s) => s.action)).toEqual(["start", "dont_know", "check_sentence"]);
+});

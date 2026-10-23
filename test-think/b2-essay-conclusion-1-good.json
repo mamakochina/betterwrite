@@ -1,0 +1,13 @@
+{
+  "skill": "b2-essay-conclusion",
+  "level": "B2",
+  "topic": "free city bikes",
+  "notes": [
+    "Free bikes are worth the cost to a city.",
+    "Bikes cost less than new roads.",
+    "Riding keeps people healthy, so clinics are less busy.",
+    "So free bikes are a good idea, and cities could start with the busiest streets."
+  ],
+  "expect": "ready",
+  "why": "The view, two points, and an ending that answers and says what follows."
+}

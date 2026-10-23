@@ -1,0 +1,12 @@
+{
+  "skill": "c1-problem-solution",
+  "topic": "getting home after a night shift",
+  "notes": [
+    "Many night-shift nurses cannot get home safely after work.",
+    "Buses stop at midnight and a taxi costs a day's pay.",
+    "Hospitals could run a cheap shared minibus after midnight.",
+    "It needs the hospital to pay, and staff who live far away would still need taxis."
+  ],
+  "expect": "ready",
+  "why": "A specific problem, a cause, a solution that acts on that cause, and a limit."
+}

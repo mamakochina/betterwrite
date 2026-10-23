@@ -1,0 +1,19 @@
+{
+  "skill": "b2-argue-opinion",
+  "level": "B2",
+  "topic": "teaching first aid at school",
+  "notes": [
+    "Schools should teach first aid.",
+    "It is good.",
+    "It is also useful.",
+    "Many people like it.",
+    "So I think schools should teach it."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2,
+    3,
+    4
+  ],
+  "why": "The reasons are not explained, and there is no example."
+}

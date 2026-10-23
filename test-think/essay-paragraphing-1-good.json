@@ -1,0 +1,14 @@
+{
+  "skill": "c1-essay-paragraphing",
+  "topic": "free city bikes",
+  "notes": [
+    "Free city bikes are worth the cost to a city.",
+    "The first reason is cost: bikes cost far less than the road space they replace.",
+    "A new road needs land and years of work, but a bike lane needs only paint.",
+    "Beyond the cost, riding keeps people healthier, which lowers pressure on clinics.",
+    "A daily ride works the heart, and healthier workers take fewer days off.",
+    ""
+  ],
+  "expect": "ready",
+  "why": "One idea per paragraph, each supported, the second linked to the first."
+}

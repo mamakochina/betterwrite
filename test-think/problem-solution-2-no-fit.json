@@ -1,0 +1,16 @@
+{
+  "skill": "c1-problem-solution",
+  "topic": "getting home after a night shift",
+  "notes": [
+    "Many night-shift nurses cannot get home safely after work.",
+    "Buses stop at midnight and a taxi costs a day's pay.",
+    "The government should build more hospitals.",
+    "It would help a lot."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3,
+    4
+  ],
+  "why": "More hospitals do not change the missing night buses, and 'it would help a lot' says no limit, cost or condition."
+}

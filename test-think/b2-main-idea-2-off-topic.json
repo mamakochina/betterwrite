@@ -1,0 +1,15 @@
+{
+  "skill": "b2-main-idea",
+  "level": "B2",
+  "topic": "keeping a pet",
+  "notes": [
+    "Keeping a pet teaches children to be responsible.",
+    "My cousin lives in Spain.",
+    "Pets are nice."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2
+  ],
+  "why": "The first support is about something else."
+}

@@ -1,0 +1,9 @@
+{
+  "skill": "c1-weigh-and-judge",
+  "topic": "Is it better to rent or to buy a home?",
+  "expect": [
+    "judgement"
+  ],
+  "why": "Both views have real reasons, but the paragraph never says which reason is stronger and ends with 'it depends on the person': no decision. 'judgement' is not yet (and probably 'comparison').",
+  "text": "People disagree about whether it is better to rent or to buy a home. Supporters of buying say that a mortgage is a form of saving: every payment builds something the owner keeps, and the home cannot be taken away when a landlord decides to sell. Supporters of renting say that a tenant is free to move for a better job without the cost and delay of selling a house, and that repairs are paid by the owner of the building rather than by the person who lives in it. Buyers also face risks that are easy to forget in a rising market, such as falling prices and rising interest. Tenants, for their part, face rents that can rise every year and the worry of being asked to leave. Both views are important, and each suits some people. In the end, it depends on the person and on the moment in their life, so nobody can say which choice is better for everyone."
+}

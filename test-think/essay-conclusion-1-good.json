@@ -1,0 +1,13 @@
+{
+  "skill": "c1-essay-conclusion",
+  "topic": "free city bikes",
+  "notes": [
+    "Free city bikes are worth the cost to a city.",
+    "Bikes cost the city far less than road space.",
+    "Riding keeps people healthier, so clinics are less busy.",
+    "So a free bike scheme is a sound use of public money.",
+    "Cities that start with a few stations could grow it into a habit."
+  ],
+  "expect": "ready",
+  "why": "The position, two points, an answer that follows, and a final thought that adds something new."
+}

@@ -1,0 +1,7 @@
+{
+  "skill": "c1-counterargument",
+  "topic": "Banning homework",
+  "expect": "pass",
+  "why": "The model text of the skill must pass its own checklist.",
+  "text": "Some argue that homework should be banned in primary schools because it adds stress to children's evenings and leaves less time for family life. There is some truth in this, since long, repetitive worksheets rarely teach much. However, this argument overlooks the value of short, well-designed tasks, such as reading aloud with a parent for fifteen minutes each evening. Tasks like these build habits that school time alone cannot. The answer, therefore, is better homework rather than none at all."
+}

@@ -1,0 +1,7 @@
+{
+  "skill": "c1-developed-argument",
+  "topic": "Free public transport",
+  "expect": "pass",
+  "why": "The model text of the skill must pass its own checklist.",
+  "text": "There are strong grounds for making public transport free in large cities. The most convincing reason is environmental: every journey that moves from a private car to a bus or tram reduces both emissions and congestion, and removing the fare gives people a daily reason to switch. Equally important is fairness. Low-income workers, who often live furthest from their jobs, spend a far larger share of their wages on fares than wealthier commuters do, so free travel would put money back where it is most needed. Admittedly, the cost would have to be covered by taxes, and critics fear that free services would become overcrowded and poorly maintained. Yet cities already spend heavily on roads and on treating the health effects of air pollution, and part of that money could be redirected to buses and trains. Ultimately, free transport is less a gift to passengers than an investment in a cleaner and fairer city."
+}

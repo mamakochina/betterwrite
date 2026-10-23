@@ -793,27 +793,99 @@
           "name": "Open with a clear point",
           "kind": "idea",
           "move": "point",
-          "text": "The first sentence makes a clear point (a controlling idea), not just a topic announcement."
+          "text": "The first sentence makes a clear point (a controlling idea), not just a topic announcement.",
+          "examples": ["**Public libraries matter more than ever**, because they give everyone the same chance to learn.","**Cooking is a life skill, not a luxury**, because it protects health and saves money."],
+          "exampleShape": "a first sentence that says what you think, not what you will write about",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "unity",
           "name": "Every sentence supports it",
           "kind": "idea",
           "move": "because",
-          "text": "Every other sentence supports or develops that point; none drifts to a different topic."
+          "text": "Every other sentence supports or develops that point; none drifts to a different topic.",
+          "examples": ["Public libraries matter more than ever. Many students without a quiet room at home **depend on them to study**.","Swimming keeps people fit. Even a short session **works the arms, the legs and the lungs**."],
+          "exampleShape": "your point, then a sentence that backs up that exact point",
+          "faults": []
         },
         {
           "id": "development",
           "name": "Support it with details",
           "kind": "idea",
           "move": "because",
-          "text": "The point is developed with at least two supporting details, reasons or examples. Each detail adds something new (a reason, a typical person or case, or a well-known fact; an invented study, figure or date presented as fact is not needed and must not be rewarded); a detail that repeats the point, or a general one ('it is good', 'many people'), does not count."
+          "text": "The point is developed with at least two supporting details, reasons or examples. Each detail adds something new (a reason, a typical person or case, or a well-known fact; an invented study, figure or date presented as fact is not needed and must not be rewarded); a detail that repeats the point, or a general one ('it is good', 'many people'), does not count.",
+          "examples": ["Walking to school helps children. **It builds fitness**, and **it teaches them to notice their street**.","Short films work well in class. **They fit one lesson**, and **they start a talk with a real story**."],
+          "exampleShape": "your point, then two different details, each one adding something new",
+          "faults": [
+            "no_reason",
+            "vague_example"
+          ]
         }
       ],
       "model": {
         "topic": "Why people keep pets",
         "text": "For many people who live alone, a pet provides a structure that their days would otherwise lack. A dog needs to be walked at the same times every morning and evening, whatever the weather, which takes its owner outside and into contact with neighbours. Even a cat, though more independent, has to be fed and cared for, giving its owner a small but real sense of responsibility. In this way, pets offer more than company: they quietly organise the lives of the people who look after them.",
-        "highlight": ["a pet provides a structure that their days would otherwise lack", "In this way"]
+        "highlight": ["a pet provides a structure that their days would otherwise lack", "In this way"],
+        "thinking": [
+          "Your point: pets give people who live alone a structure their days would lack",
+          "First support: a dog must be walked at fixed times, which takes its owner outside and among neighbours",
+          "Second support: even a cat has to be fed and cared for, which gives a small sense of responsibility"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Disagree test",
+            "ask": "Could someone say: no, that is wrong? Then it is a real point."
+          },
+          {
+            "name": "Why test",
+            "ask": "Does each support say why your point is true?"
+          },
+          {
+            "name": "New thing test",
+            "ask": "Does your second support say something the first one did not?"
+          }
+        ],
+        "linking": [
+          [
+            "This is because ...",
+            "For one thing, ..."
+          ],
+          [
+            "In addition, ...",
+            "Equally, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "point",
+            "label": "Your point",
+            "ask": "What is your main point about the topic? Someone should be able to disagree with it.",
+            "example": "Walking to work is better for a person than driving.",
+            "item": "topic-sentence"
+          },
+          {
+            "id": "support1",
+            "label": "A first support",
+            "ask": "What reason, detail or example backs up your point?",
+            "example": "Walkers pass the same shops and neighbours every day, and start to know them.",
+            "link": "supports",
+            "item": "unity"
+          },
+          {
+            "id": "support2",
+            "label": "A second, different support",
+            "ask": "What is a second reason or detail, different from the first?",
+            "example": "The quiet half hour also clears the mind before the working day starts.",
+            "link": "different",
+            "item": "development"
+          }
+        ]
       },
       "task": "Write a short paragraph (80-130 words) about {topic}. Start with a topic sentence that makes a clear point, and develop only that point.",
       "topics": [
@@ -850,27 +922,96 @@
           "name": "Say what the other side thinks",
           "kind": "idea",
           "move": "other_side",
-          "text": "The paragraph clearly states an opposing view and attributes it (Some argue ..., Critics claim ...)."
+          "text": "The paragraph clearly states an opposing view and attributes it (Some argue ..., Critics claim ...).",
+          "examples": ["**Some argue that** self-service tills should replace cashiers, because they are quick and cheap.","**Critics claim that** a tax on sugar punishes poor families more than anyone else."],
+          "exampleShape": "who holds the view (Some argue, Critics claim), then what they think",
+          "faults": []
         },
         {
           "id": "fair",
           "name": "Give their reason fairly",
           "kind": "idea",
           "move": "other_side",
-          "text": "The opposing view is presented fairly, with a reason someone might hold it."
+          "text": "The opposing view is presented fairly, with a reason someone might hold it.",
+          "examples": ["Critics say tills should be self-service. **There is some truth in this**: queues do move faster.","Opponents of road tolls say drivers will use side streets instead. **They fear quiet villages will fill with traffic**."],
+          "exampleShape": "their view, then the real worry behind it, said so that they would agree",
+          "faults": []
         },
         {
           "id": "rebuttal",
           "name": "Answer it clearly",
           "kind": "idea",
           "move": "other_side",
-          "text": "The writer answers it with a specific reason or example (a real or clearly typical case is enough; an invented study, figure, place or date presented as fact is not needed and must not be rewarded), and their own position is clear by the end. An answer that only says the other side is wrong, with no reason, or one with a general example, is not_yet."
+          "text": "The writer answers it with a specific reason or example (a real or clearly typical case is enough; an invented study, figure, place or date presented as fact is not needed and must not be rewarded), and their own position is clear by the end. An answer that only says the other side is wrong, with no reason, or one with a general example, is not_yet.",
+          "examples": ["Some argue that tills should be self-service. Yet this ignores older customers, **who often need a person to help them**.","Critics say road tolls hurt drivers. However, free roads cost everyone, **through slower buses and more pollution**."],
+          "exampleShape": "a word that turns the argument round, then YOUR reason, not just 'this is wrong'",
+          "faults": [
+            "unanswered"
+          ]
         }
       ],
       "model": {
         "topic": "Banning homework",
         "text": "Some argue that homework should be banned in primary schools because it adds stress to children's evenings and leaves less time for family life. There is some truth in this, since long, repetitive worksheets rarely teach much. However, this argument overlooks the value of short, well-designed tasks, such as reading aloud with a parent for fifteen minutes each evening. Tasks like these build habits that school time alone cannot. The answer, therefore, is better homework rather than none at all.",
-        "highlight": ["Some argue that", "There is some truth in this", "this argument overlooks"]
+        "highlight": ["Some argue that", "There is some truth in this", "this argument overlooks"],
+        "thinking": [
+          "The other side: homework should be banned in primary schools",
+          "Their reason: it adds stress to children's evenings and leaves less time for family life",
+          "Your answer: short, well-designed tasks, such as reading aloud for fifteen minutes, build habits that school alone cannot"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Fair test",
+            "ask": "Would the other side agree you said their view fairly?"
+          },
+          {
+            "name": "Reason test",
+            "ask": "Did you give their best reason, not a silly one?"
+          },
+          {
+            "name": "Answer test",
+            "ask": "Did you answer with a reason of your own, not just 'no'?"
+          }
+        ],
+        "linking": [
+          [
+            "They argue this because ...",
+            "..., since ..."
+          ],
+          [
+            "Yet this overlooks ...",
+            "However, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "other",
+            "label": "What the other side thinks",
+            "ask": "What do people who disagree with you think?",
+            "example": "Some people think museums should charge for entry.",
+            "item": "opposing"
+          },
+          {
+            "id": "reason",
+            "label": "Their reason",
+            "ask": "Why might they think so? Give their best reason.",
+            "example": "Fees pay for repairs, so the building can stay open.",
+            "link": "supports",
+            "item": "fair"
+          },
+          {
+            "id": "answer",
+            "label": "Your answer",
+            "ask": "What is your answer to their reason? Give a reason of your own.",
+            "example": "Fees keep poorer families out, so fewer people ever see the collection.",
+            "link": "answers",
+            "item": "rebuttal"
+          }
+        ]
       },
       "task": "Write a short paragraph (80-130 words) about {topic}. Present a view you disagree with fairly, then answer it.",
       "topics": [
@@ -907,34 +1048,121 @@
           "name": "Name a specific problem",
           "kind": "idea",
           "move": "point",
-          "text": "The paragraph clearly states a specific problem."
+          "text": "The paragraph clearly states a specific problem.",
+          "examples": ["Many night-shift nurses **cannot get home safely after work**.","Cyclists in the city centre **have no safe lane to the station**."],
+          "exampleShape": "who suffers, and what exactly they cannot do or have",
+          "faults": []
         },
         {
           "id": "cause",
           "name": "Explain a cause",
           "kind": "idea",
           "move": "because",
-          "text": "It explains at least one cause of the problem."
+          "text": "It explains at least one cause of the problem.",
+          "examples": ["Many cyclists give up. This is mainly because **cars park in the bike lane**.","Rents are rising fast. A key cause is that **too few new flats are being built**."],
+          "exampleShape": "the problem, then 'this is because ...' and the real reason, not the problem again",
+          "faults": [
+            "no_reason"
+          ]
         },
         {
           "id": "solution",
           "name": "Suggest a real solution",
           "kind": "idea",
           "move": "point",
-          "text": "It proposes a concrete solution (not just 'the government should do something')."
+          "text": "It proposes a concrete solution (not just 'the government should do something').",
+          "examples": ["To tackle this, cities could **paint a protected lane on the busiest road**.","One way forward is for the council **to open a free reading room** in the old library."],
+          "exampleShape": "one concrete action by a named group, not 'someone should do something'",
+          "faults": []
         },
         {
           "id": "evaluation",
           "name": "Say how well it would work",
           "kind": "idea",
           "move": "limit",
-          "text": "It briefly evaluates the solution: its limits, cost, or what it would need to succeed. 'It would work well' or 'it would help a lot' with no limit, cost or condition is not_yet."
+          "text": "It briefly evaluates the solution: its limits, cost, or what it would need to succeed. 'It would work well' or 'it would help a lot' with no limit, cost or condition is not_yet.",
+          "examples": ["A protected lane would cost money, and it would **only help if drivers respect it**.","A free reading room would help many readers, but **it would need staff, which costs money**."],
+          "exampleShape": "the solution, then how far it would work: a limit, a cost, or what it needs",
+          "faults": [
+            "no_limit"
+          ]
         }
       ],
       "model": {
         "topic": "Food waste in supermarkets",
         "text": "A large share of the food wasted in many countries never reaches a kitchen: it is thrown away by supermarkets before it can be sold. This is largely due to cautious 'best before' dates and customers' expectation of perfect-looking fruit and vegetables. One way to tackle this would be to require large stores to give unsold edible food to charities. Such a law would not solve the problem entirely, since charities have limited storage space, but it would turn wasted food into free meals.",
-        "highlight": ["This is largely due to", "One way to tackle this would be to", "would not solve the problem entirely"]
+        "highlight": ["This is largely due to", "One way to tackle this would be to", "would not solve the problem entirely"],
+        "thinking": [
+          "The problem: a large share of food is thrown away by supermarkets before it can be sold",
+          "The cause: cautious 'best before' dates and the wish for perfect-looking fruit and vegetables",
+          "The solution: require large stores to give unsold edible food to charities",
+          "How well it works: it would not solve the problem fully because charities have little storage, but it turns waste into free meals"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Who test",
+            "ask": "Does your problem say who suffers, and how?"
+          },
+          {
+            "name": "Fit test",
+            "ask": "Would your solution really change your cause?"
+          },
+          {
+            "name": "Limit test",
+            "ask": "Did you say a limit, a cost or what it needs?"
+          }
+        ],
+        "linking": [
+          [
+            "This is largely due to ...",
+            "..., mainly because ..."
+          ],
+          [
+            "One way to tackle this would be ...",
+            "A solution would be to ..."
+          ],
+          [
+            "Such a step would not ..., but ...",
+            "However, it would only work if ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "problem",
+            "label": "The problem",
+            "ask": "What is the specific problem, and who suffers from it?",
+            "example": "Many night-shift nurses cannot get home safely after work.",
+            "item": "problem"
+          },
+          {
+            "id": "cause",
+            "label": "The cause",
+            "ask": "Why does this problem happen?",
+            "example": "Buses stop running at midnight, and taxis cost a day's pay.",
+            "link": "causes",
+            "item": "cause"
+          },
+          {
+            "id": "solution",
+            "label": "A solution",
+            "ask": "What is one concrete thing that could be done about that cause?",
+            "example": "Hospitals could run a cheap shared minibus for staff after midnight.",
+            "link": "fits",
+            "item": "solution"
+          },
+          {
+            "id": "evaluation",
+            "label": "How well it works",
+            "ask": "How well would it work? Give a limit, a cost or what it needs.",
+            "example": "It needs the hospital to pay, and it will not help staff who live far out.",
+            "link": "evaluates",
+            "item": "evaluation"
+          }
+        ]
       },
       "task": "Write a short paragraph (80-130 words) about {topic}: the problem, its cause, a solution, and how well the solution would work.",
       "topics": [
@@ -971,21 +1199,32 @@
           "name": "Say what the word means",
           "kind": "idea",
           "move": "point",
-          "text": "The paragraph says exactly what the key word means in this text, in the writer's own words: not a dictionary copy and not a vague phrase ('it is about being good') that fits anything. A copied or vague definition is not_yet. Questions for this item ask what the word means to the writer here, and what is true of it that is not true of other things. Never ask for a number, a date or a real name."
+          "text": "The paragraph says exactly what the key word means in this text, in the writer's own words: not a dictionary copy and not a vague phrase ('it is about being good') that fits anything. A copied or vague definition is not_yet. Questions for this item ask what the word means to the writer here, and what is true of it that is not true of other things. Never ask for a number, a date or a real name.",
+          "examples": ["By patience, I mean **staying calm while something takes longer** than you want.","Loyalty, here, means **standing by someone when it costs you something**."],
+          "exampleShape": "the word, then 'I mean' and what it means in your own words",
+          "faults": []
         },
         {
           "id": "distinguish",
           "name": "Show how it differs from a similar idea",
           "kind": "idea",
           "move": "limit",
-          "text": "It separates the key idea from a similar or often-confused idea (for example fairness and equality) and gives the reason why they are not the same. Naming the other idea without saying how it differs, or saying they differ without a reason, is not_yet. Questions for this item ask which idea people mix it up with, and when the two would lead to different results. Never ask for a number, a date or a real name."
+          "text": "It separates the key idea from a similar or often-confused idea (for example fairness and equality) and gives the reason why they are not the same. Naming the other idea without saying how it differs, or saying they differ without a reason, is not_yet. Questions for this item ask which idea people mix it up with, and when the two would lead to different results. Never ask for a number, a date or a real name.",
+          "examples": ["Patience is not passive waiting: **a patient person keeps working toward the goal**.","Courage is not the absence of fear: it is **acting well while you still feel afraid**."],
+          "exampleShape": "your idea, then a similar idea it is NOT, and why",
+          "faults": []
         },
         {
           "id": "case",
           "name": "Show it in a case, then draw the point",
           "kind": "idea",
           "move": "picture",
-          "text": "A case a reader can picture (who, where, what happened; a real case, a clearly typical case or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) is followed by a sentence that draws the general point from it. A vague case ('in some places, some people'), or a case with no lesson drawn from it, is not_yet. Questions for this item ask who is in the case and what exactly happens, and what the case shows about the idea. Never ask for a number, a date or a real name."
+          "text": "A case a reader can picture (who, where, what happened; a real case, a clearly typical case or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) is followed by a sentence that draws the general point from it. A vague case ('in some places, some people'), or a case with no lesson drawn from it, is not_yet. Questions for this item ask who is in the case and what exactly happens, and what the case shows about the idea. Never ask for a number, a date or a real name.",
+          "examples": ["A nurse **sits with a frightened patient for two hours** and shows what patience looks like.","Take a student who **rewrites the same essay four times** without complaining: that is patience at work."],
+          "exampleShape": "one person, one place or moment, then the idea they show",
+          "faults": [
+            "vague_example"
+          ]
         },
         {
           "id": "precise",
@@ -997,7 +1236,77 @@
       "model": {
         "topic": "Independence for teenagers",
         "text": "By independence, I mean the ability to make decisions and accept their results, not simply being left alone. A teenager who may go out every night is free, but not necessarily independent, because freedom is permission, while independence is responsibility. Consider a student who plans her own revision timetable, finds it too ambitious in the first week and has to rework it: she learns to judge her limits and to own her choices. Independence, then, grows from choosing and correcting, not from being unsupervised.",
-        "highlight": ["By independence, I mean", "freedom is permission, while independence is responsibility", "Consider a student", "Independence, then,"]
+        "highlight": ["By independence, I mean", "freedom is permission, while independence is responsibility", "Consider a student", "Independence, then,"],
+        "thinking": [
+          "The meaning: independence is the ability to make decisions and accept their results",
+          "The difference: it is not the same as freedom, because freedom is permission and independence is responsibility",
+          "The case: a student plans her own revision timetable, finds it too ambitious and reworks it",
+          "The point: independence grows from choosing and correcting, not from being unsupervised"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Own words test",
+            "ask": "Is the meaning in your own words, and not a phrase that fits any word?"
+          },
+          {
+            "name": "Difference test",
+            "ask": "Did you say WHY the two ideas are not the same?"
+          },
+          {
+            "name": "Film test",
+            "ask": "Could you film your case? Who, where, what happened?"
+          }
+        ],
+        "linking": [
+          [
+            "..., which is different from ...",
+            "Unlike ..., ..."
+          ],
+          [
+            "Consider ...",
+            "Take ..."
+          ],
+          [
+            "In this way, ...",
+            "So ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "define",
+            "label": "What the word means",
+            "ask": "What does the key word mean in your text, in your own words?",
+            "example": "By patience, I mean staying calm while something takes longer than you want.",
+            "item": "define"
+          },
+          {
+            "id": "differs",
+            "label": "How it is different",
+            "ask": "What similar idea is it NOT, and why is it different?",
+            "example": "Patience is not giving up: a patient person keeps working toward the goal.",
+            "link": "differs",
+            "item": "distinguish"
+          },
+          {
+            "id": "case",
+            "label": "A case you can picture",
+            "ask": "What is one case, with a person, that a reader can picture?",
+            "example": "A cook waits two hours for bread to rise and keeps watching it.",
+            "link": "case",
+            "item": "case"
+          },
+          {
+            "id": "point",
+            "label": "The point it shows",
+            "ask": "What general point does that case show?",
+            "example": "So patience is calm effort over time, not simply waiting.",
+            "link": "draws"
+          }
+        ]
       },
       "task": "Write a short paragraph (80-130 words) on this idea: {topic}. Say exactly what the key word means, show how it differs from a similar idea, and use one case a reader can picture.",
       "topics": [
@@ -1034,28 +1343,49 @@
           "name": "Take a clear side",
           "kind": "idea",
           "move": "point",
-          "text": "The topic sentence states a clear position."
+          "text": "The topic sentence states a clear position.",
+          "examples": ["**Long train journeys should include a silent carriage**, for two practical reasons.","**Street trees deserve priority over car parks**, and the case is strong."],
+          "exampleShape": "a first sentence that takes one side that someone could disagree with",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "two-reasons",
           "name": "Give two reasons with support",
           "kind": "idea",
           "move": "because",
-          "text": "There are two distinct reasons, each supported with an example, explanation or evidence. A second reason that only repeats the first in other words is not_yet. Support is concrete (a real or clearly typical case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) or explains how and why; 'this is good for everyone' is not support."
+          "text": "There are two distinct reasons, each supported with an example, explanation or evidence. A second reason that only repeats the first in other words is not_yet. Support is concrete (a real or clearly typical case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) or explains how and why; 'this is good for everyone' is not support.",
+          "examples": ["First, **silence lets commuters finish work**, since noise breaks focus. Second, **it helps tired travellers sleep**, so they arrive rested.","Street trees cool the road in summer, **so shops stay busier**; they also **lower noise, so flats sell for more**."],
+          "exampleShape": "two different reasons, each with an explanation after it (since, so, because)",
+          "faults": [
+            "no_reason",
+            "vague_example"
+          ]
         },
         {
           "id": "concession",
           "name": "Answer the other side",
           "kind": "idea",
           "move": "other_side",
-          "text": "There is a concession or counterargument, and it is answered. An objection that is named but never answered, or answered only with 'but this is not true', is not_yet: the answer gives a reason."
+          "text": "There is a concession or counterargument, and it is answered. An objection that is named but never answered, or answered only with 'but this is not true', is not_yet: the answer gives a reason.",
+          "examples": ["Admittedly, a silent carriage wastes seats at quiet hours, but **it is full when commuters need it most**.","Critics say street trees block shop windows. **Only tall trees do; smaller kinds solve it.**"],
+          "exampleShape": "the other side's point, then an answer with a reason that holds",
+          "faults": [
+            "unanswered"
+          ]
         },
         {
           "id": "conclusion",
           "name": "End with what follows",
           "kind": "idea",
           "move": "what_follows",
-          "text": "The last sentence rounds off the argument (an implication or consequence) instead of repeating the first sentence. A last sentence that says the first sentence again in nearly the same words is not_yet."
+          "text": "The last sentence rounds off the argument (an implication or consequence) instead of repeating the first sentence. A last sentence that says the first sentence again in nearly the same words is not_yet.",
+          "examples": ["So a small change in how seats are used could **make long journeys calmer for everyone**.","Planting trees is therefore **an investment, not a cost**, and the town will feel the return for decades."],
+          "exampleShape": "something new that follows from your reasons, not your first sentence again",
+          "faults": [
+            "no_new_ending"
+          ]
         },
         {
           "id": "flow",
@@ -1067,7 +1397,106 @@
       "model": {
         "topic": "Free public transport",
         "text": "There are strong grounds for making public transport free in large cities. The most convincing reason is environmental: every journey that moves from a private car to a bus or tram reduces both emissions and congestion, and removing the fare gives people a daily reason to switch. Equally important is fairness. Low-income workers, who often live furthest from their jobs, spend a far larger share of their wages on fares than wealthier commuters do, so free travel would put money back where it is most needed. Admittedly, the cost would have to be covered by taxes, and critics fear that free services would become overcrowded and poorly maintained. Yet cities already spend heavily on roads and on treating the health effects of air pollution, and part of that money could be redirected to buses and trains. Ultimately, free transport is less a gift to passengers than an investment in a cleaner and fairer city.",
-        "highlight": ["The most convincing reason is", "Equally important is", "Admittedly", "Ultimately"]
+        "highlight": ["The most convincing reason is", "Equally important is", "Admittedly", "Ultimately"],
+        "thinking": [
+          "Your position: there are strong grounds for making public transport free in large cities",
+          "First reason: it moves journeys from private cars to buses and trams, which cuts emissions and congestion",
+          "Second reason: fares take a far larger share of low-income wages, so free travel is fairer",
+          "The other side: it would have to be paid for with taxes, and free services might be overcrowded",
+          "Your answer: cities already spend heavily on roads and on pollution, and that money could be redirected",
+          "What follows: free transport is an investment in a cleaner and fairer city, not a gift to passengers"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Disagree test",
+            "ask": "Could someone say: no, that is wrong? Then it is a clear side."
+          },
+          {
+            "name": "Why test",
+            "ask": "Does each reason say why your side is right, with an example or an explanation?"
+          },
+          {
+            "name": "New thing test",
+            "ask": "Is your second reason different from the first?"
+          },
+          {
+            "name": "Answer test",
+            "ask": "Did you answer the other side with a reason, not just 'no'?"
+          }
+        ],
+        "linking": [
+          [
+            "The first reason is that ...",
+            "To begin with, ..."
+          ],
+          [
+            "Equally important is ...",
+            "Another reason is that ..."
+          ],
+          [
+            "Admittedly, ...",
+            "Critics may argue that ..."
+          ],
+          [
+            "Yet ...",
+            "However, ..."
+          ],
+          [
+            "Ultimately, ...",
+            "This means that ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "position",
+            "label": "Your position",
+            "ask": "What is your side on the question? Someone should be able to disagree.",
+            "example": "Long train journeys should include a silent carriage.",
+            "item": "position"
+          },
+          {
+            "id": "reason1",
+            "label": "A first reason",
+            "ask": "What is your first reason, and what example or explanation backs it up?",
+            "example": "Silence lets commuters finish work, since noise breaks focus.",
+            "link": "supports"
+          },
+          {
+            "id": "reason2",
+            "label": "A second, different reason",
+            "ask": "What is a second reason, different from the first, with its support?",
+            "example": "It helps tired travellers sleep, so they arrive rested for the day.",
+            "link": "different",
+            "item": "two-reasons"
+          },
+          {
+            "id": "objection",
+            "label": "What the other side says",
+            "ask": "What is the strongest point of the other side?",
+            "example": "Critics say a silent carriage wastes seats at quiet hours.",
+            "link": "other_view"
+          },
+          {
+            "id": "answer",
+            "label": "Your answer",
+            "ask": "What is your answer to that point? Give a reason.",
+            "example": "Yet it is full at peak hours, when quiet matters most.",
+            "link": "answers",
+            "item": "concession"
+          },
+          {
+            "id": "ending",
+            "label": "What follows",
+            "ask": "What follows from your argument, that you have not said yet?",
+            "example": "So a small change in seating could make long journeys calmer for everyone.",
+            "link": "follows",
+            "item": "conclusion"
+          }
+        ]
       },
       "task": "Write one paragraph (150-220 words) for your tutor, arguing for or against this: {topic}.",
       "topics": [
@@ -1125,7 +1554,12 @@
           "name": "Still make a point",
           "kind": "idea",
           "move": "point",
-          "text": "The paragraph still makes and supports a clear point; formal does not mean empty. A paragraph of formal phrases with no reason or evidence is not_yet."
+          "text": "The paragraph still makes and supports a clear point; formal does not mean empty. A paragraph of formal phrases with no reason or evidence is not_yet.",
+          "examples": ["It is widely believed that museums should be free; there is evidence that **free entry brings in more first-time visitors**.","It could be argued that long commutes harm families, **since parents are home too late for dinner**."],
+          "exampleShape": "a formal opening phrase, then a real point with its reason",
+          "faults": [
+            "no_reason"
+          ]
         },
         {
           "id": "precise-words",
@@ -1176,21 +1610,34 @@
           "name": "Explain both views",
           "kind": "idea",
           "move": "other_side",
-          "text": "Both views are explained, each with at least one real reason."
+          "text": "Both views are explained, each with at least one real reason.",
+          "examples": ["Book lovers say books **let you learn at your own pace**; others say teachers **spot mistakes at once**.","Some prefer small towns because **everyone knows their neighbours**; others prefer big cities because **jobs and choice are greater**."],
+          "exampleShape": "one view with its reason, then the other view with its reason",
+          "faults": []
         },
         {
           "id": "comparison",
           "name": "Compare them directly",
           "kind": "idea",
           "move": "weigh",
-          "text": "The writer directly compares the two views (which reason is stronger and why), not just lists them. Saying that 'both views are important' is not a comparison."
+          "text": "The writer directly compares the two views (which reason is stronger and why), not just lists them. Saying that 'both views are important' is not a comparison.",
+          "examples": ["Speed matters less than correction, **because a mistake nobody corrects becomes a habit**.","The calm of a small town counts for less than its few jobs, **since people cannot stay without work**."],
+          "exampleShape": "which reason is stronger than the other, then the because that proves it",
+          "faults": [
+            "no_comparison"
+          ]
         },
         {
           "id": "judgement",
           "name": "Give a clear decision",
           "kind": "idea",
           "move": "weigh",
-          "text": "The paragraph ends with a clear judgement that follows from that comparison. 'It depends' with no decision is not_yet."
+          "text": "The paragraph ends with a clear judgement that follows from that comparison. 'It depends' with no decision is not_yet.",
+          "examples": ["So, for a new skill, **a teacher is the better start**, and a book works best as a backup.","On balance, **jobs outweigh calm**, so most people should choose the city while they build a career."],
+          "exampleShape": "a clear decision that follows from the comparison",
+          "faults": [
+            "no_comparison"
+          ]
         },
         {
           "id": "balance",
@@ -1202,7 +1649,77 @@
       "model": {
         "topic": "Zoos",
         "text": "People disagree sharply about whether zoos still have a place in modern society. Supporters point to their role in conservation: captive breeding helped return the Arabian oryx to the wild after it had disappeared there, and zoos introduce millions of visitors to animals they would otherwise never see. Critics, on the other hand, argue that even the best enclosure cannot meet the needs of wide-ranging animals such as elephants or polar bears, and that many zoos exist mainly to sell tickets. The key question, then, is not whether zoos are good or bad, but which zoos and which animals. Breeding endangered species for release into protected habitats, and funding the research that makes such programmes possible, is a strong justification; keeping large, intelligent animals in small spaces for entertainment is not. On balance, zoos deserve a place only if they are judged by what they contribute to conservation rather than by their visitor numbers.",
-        "highlight": ["Supporters point to", "Critics, on the other hand,", "The key question, then,", "On balance"]
+        "highlight": ["Supporters point to", "Critics, on the other hand,", "The key question, then,", "On balance"],
+        "thinking": [
+          "One view: supporters say zoos help conservation and show people animals they would never see",
+          "The other view: critics say enclosures cannot meet the needs of wide-ranging animals, and many zoos sell tickets",
+          "The comparison: the real question is which zoos and which animals, not whether zoos are good or bad",
+          "Your decision: zoos deserve a place only if they are judged by what they give to conservation"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Strongest-reason test",
+            "ask": "Does each view have its best reason, not a weak one?"
+          },
+          {
+            "name": "Which-and-why test",
+            "ask": "Did you say which reason is stronger, and why?"
+          },
+          {
+            "name": "Decision test",
+            "ask": "Does your decision follow from the comparison?"
+          }
+        ],
+        "linking": [
+          [
+            "On the other hand, ...",
+            "Others argue that ..."
+          ],
+          [
+            "On balance, ... matters more because ...",
+            "The key question is ..."
+          ],
+          [
+            "Overall, ...",
+            "Ultimately, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "viewA",
+            "label": "One view",
+            "ask": "What is one view, and its strongest reason?",
+            "example": "Book lovers say books let you learn at your own pace."
+          },
+          {
+            "id": "viewB",
+            "label": "The other view",
+            "ask": "What is the other view, and its strongest reason?",
+            "example": "Others say teachers spot mistakes at once, which a book cannot do.",
+            "link": "other_view",
+            "item": "both-views"
+          },
+          {
+            "id": "compare",
+            "label": "The comparison",
+            "ask": "Which reason is stronger, and why?",
+            "example": "Speed matters less than correction, because a mistake nobody corrects becomes a habit.",
+            "link": "weighs",
+            "item": "comparison"
+          },
+          {
+            "id": "judge",
+            "label": "Your decision",
+            "ask": "What is your decision, after comparing them?",
+            "example": "So for a new skill a teacher is the better start, and a book is a backup.",
+            "link": "decides",
+            "item": "judgement"
+          }
+        ]
       },
       "task": "Write one paragraph (150-220 words) that discusses both views and gives your own judgement: {topic}",
       "topics": [
@@ -1239,34 +1756,145 @@
           "name": "Open with specific context",
           "kind": "idea",
           "move": "picture",
-          "text": "The introduction opens with specific context for the question (a real development, a typical situation or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded), not a general statement like 'Nowadays ... is very important'."
+          "text": "The introduction opens with specific context for the question (a real development, a typical situation or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded), not a general statement like 'Nowadays ... is very important'.",
+          "examples": ["**Many cities now lend free bikes at stations**, and councils ask who should pay.","**Last year several airlines stopped serving free meals**, and passengers began to ask what a ticket should include."],
+          "exampleShape": "a real development or typical situation, then why it raises the question",
+          "faults": [
+            "vague_example"
+          ]
         },
         {
           "id": "thesis",
           "name": "Give your answer in one sentence",
           "kind": "idea",
           "move": "point",
-          "text": "One clear sentence in the introduction states the writer's position on the question."
+          "text": "One clear sentence in the introduction states the writer's position on the question.",
+          "examples": ["This essay argues that **free bikes are worth the cost**, because they cut traffic and keep people healthy.","In my view, **airlines should end free meals on short flights**, because passengers can bring their own."],
+          "exampleShape": "your answer to the question in one clear sentence that someone could disagree with",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "signpost",
           "name": "Say where the essay goes",
           "kind": "idea",
           "move": "point",
-          "text": "The introduction signals the main points or direction of the essay."
+          "text": "The introduction signals the main points or direction of the essay.",
+          "examples": ["The first reason is **cost**, the second is **health**, and the third is **safety**.","This essay looks first at **the money saved**, then at **the effect on health**."],
+          "exampleShape": "the two or three points your essay will make, in the order it makes them",
+          "faults": []
         },
         {
           "id": "delivers",
           "name": "Do what you promised",
           "kind": "idea",
           "move": "point",
-          "text": "The body of the essay develops the points the introduction promised, in that order, and the position does not change."
+          "text": "The body of the essay develops the points the introduction promised, in that order, and the position does not change.",
+          "examples": ["(Promised: cost, then health.) Paragraph one starts **Bikes cost less than road space**; paragraph two starts **Riding keeps people healthier**.","(Promised: price, then comfort.) The body then argues **tickets cost less**, then **seats are wider**."],
+          "exampleShape": "each body paragraph starts with the next point that the introduction promised",
+          "faults": []
         }
       ],
       "model": {
         "topic": "Should public libraries be replaced by digital services?",
         "text": "In recent years, many local councils have cut library budgets, arguing that e-books and online databases can now do the same job for a fraction of the cost. This raises the question of whether the physical library still deserves public money. This essay argues that it does, because libraries guarantee equal access to information and remain one of the few free public spaces in most towns.\n\nThe first reason is access. Digital services assume every user owns a reliable device, has a stable connection and knows how to search effectively. For many older residents, low-income families and recent migrants, none of these can be taken for granted. A library, by contrast, offers computers and printers and, crucially, staff who can help people use them.\n\nBeyond access to information, libraries offer something no website can: a quiet, warm space anyone may use free. Students without a desk at home revise there, parents bring young children to reading sessions, and isolated people find a reason to leave the house. Replacing this with an app would save money only by moving the cost elsewhere, into weaker exam results and greater loneliness.\n\nAdmittedly, digital services are valuable, and libraries should expand them. Yet they work best as an addition to the building, not a replacement.\n\nIn short, closing libraries in the name of efficiency would widen the very inequalities that public services exist to reduce.",
-        "highlight": ["In recent years", "This raises the question of whether", "This essay argues that it does"]
+        "highlight": ["In recent years", "This raises the question of whether", "This essay argues that it does"],
+        "thinking": [
+          "Context: many councils cut library budgets, arguing that e-books and databases do the same job for less",
+          "Your answer: libraries should stay open, because they give equal access to information and a free public space",
+          "Your plan: first access to information, then the free space, then an answer to the digital argument",
+          "First paragraph: access, because digital services need a device, a connection and skills many people lack",
+          "Second paragraph: the free quiet space that no website offers, used by students, parents and isolated people"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Real-world test",
+            "ask": "Could a reader point to your opening situation in real life, not just 'Nowadays...'?"
+          },
+          {
+            "name": "Disagree test",
+            "ask": "Is your answer one sentence that someone could disagree with?"
+          },
+          {
+            "name": "Promise test",
+            "ask": "Does each body paragraph match a point in your plan, in order?"
+          }
+        ],
+        "linking": [
+          [
+            "This raises the question of ...",
+            "This essay argues that ..."
+          ],
+          [
+            "The first reason is ..., and ...",
+            "This essay will look at ..."
+          ],
+          [
+            "The first point is ...",
+            "To begin with, ..."
+          ],
+          [
+            "Beyond ..., ...",
+            "The second point is ..."
+          ],
+          [
+            "That said, ...",
+            "Finally, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "context",
+            "label": "Context",
+            "ask": "What real development or situation makes this question worth asking?",
+            "example": "Many cities now offer free bikes at every station.",
+            "item": "context"
+          },
+          {
+            "id": "thesis",
+            "label": "Your answer",
+            "ask": "What is your answer to the question, in one clear sentence?",
+            "example": "This essay argues that free bikes are worth the cost, because they cut traffic.",
+            "link": "states",
+            "item": "thesis"
+          },
+          {
+            "id": "signpost",
+            "label": "Your plan",
+            "ask": "What two or three points will your essay make, in order?",
+            "example": "The first point is cost, the second is health, and the third is safety.",
+            "link": "promises",
+            "item": "signpost"
+          },
+          {
+            "id": "body1",
+            "label": "First paragraph",
+            "ask": "What is the main idea of your first body paragraph?",
+            "example": "Free bikes cost the city less than the road space they save.",
+            "link": "delivers",
+            "item": "delivers"
+          },
+          {
+            "id": "body2",
+            "label": "Second paragraph",
+            "ask": "What is the main idea of your second body paragraph?",
+            "example": "Riding also keeps people healthier, which lowers pressure on clinics.",
+            "link": "delivers"
+          },
+          {
+            "id": "body3",
+            "label": "A third paragraph",
+            "ask": "What is the main idea of a third body paragraph? (optional)",
+            "example": "Safe lanes matter, so the scheme must come with new bike paths.",
+            "link": "delivers",
+            "optional": true
+          }
+        ]
       },
       "task": "Write a short essay (220-280 words) for your tutor: {topic} Focus on your introduction.",
       "topics": [
@@ -1304,34 +1932,148 @@
           "name": "One main idea per paragraph",
           "kind": "idea",
           "move": "point",
-          "text": "The essay has 2-3 body paragraphs, each built around one main idea."
+          "text": "The essay has 2-3 body paragraphs, each built around one main idea.",
+          "examples": ["**One paragraph, one idea**: cost in the first, health in the second, never both at once.","Paragraph one is only about **the price of tickets**; paragraph two is only about **how comfortable the seats are**."],
+          "exampleShape": "each body paragraph is about one main idea, and the ideas are different",
+          "faults": []
         },
         {
           "id": "topic-sentences",
           "name": "Start each paragraph with its point",
           "kind": "idea",
           "move": "point",
-          "text": "Each body paragraph begins with a topic sentence that connects to the essay's position."
+          "text": "Each body paragraph begins with a topic sentence that connects to the essay's position.",
+          "examples": ["**The first reason is cost**: bikes cost far less than the road space they replace.","**Airlines gain most from charging for meals**, because passengers pay only for what they eat."],
+          "exampleShape": "the first sentence of a paragraph says its point, and the point fits your position",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "transitions",
           "name": "Link back to the paragraph before",
           "kind": "idea",
           "move": "chain",
-          "text": "Later paragraphs link back to earlier ones (for example 'Beyond the cost, ...'), so the essay reads as one argument, not a list."
+          "text": "Later paragraphs link back to earlier ones (for example 'Beyond the cost, ...'), so the essay reads as one argument, not a list.",
+          "examples": ["**Beyond the cost**, riding keeps people healthier, which lowers pressure on clinics.","**Closely related to this is comfort**, since a wider seat matters on a long flight."],
+          "exampleShape": "the first words of a later paragraph look back at the paragraph before",
+          "faults": []
         },
         {
           "id": "support",
           "name": "Support every idea",
           "kind": "idea",
           "move": "because",
-          "text": "Each main idea is supported with an explanation, example or evidence. Support is concrete (a real or clearly typical case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) or explains how and why; a general statement ('this is important for everyone') is not support."
+          "text": "Each main idea is supported with an explanation, example or evidence. Support is concrete (a real or clearly typical case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) or explains how and why; a general statement ('this is important for everyone') is not support.",
+          "examples": ["A daily ride works the heart, **so healthier workers take fewer days off**.","A bike lane needs only paint, but **a new road needs land and years**."],
+          "exampleShape": "the idea of the paragraph, then an explanation or an example that backs it up",
+          "faults": [
+            "no_reason",
+            "vague_example"
+          ]
         }
       ],
       "model": {
         "topic": "Do professional athletes earn too much?",
         "text": "Top footballers and basketball players now earn more in a week than many nurses earn in a year, and the gap keeps growing. Critics see this as proof that society values entertainment over essential work. I believe athletes' pay reflects how the sports market works rather than a moral failure, and that the comparison with other professions is misleading.\n\nThe main reason is the enormous income elite sport generates. Broadcasting deals, sponsorship and ticket sales bring billions into the leading leagues, and the players are the reason fans pay. If clubs did not pass much of that money to the players, it would simply go to owners and shareholders instead.\n\nThis market logic also explains why comparing athletes with nurses or teachers is unfair. Their pay is set mainly by public budgets, not by global audiences. The real issue, therefore, is not what athletes earn but how little governments choose to spend on public services, a political decision rather than a sporting one.\n\nThat said, very few athletes ever reach these heights. Most professionals in smaller sports earn modest wages, and careers often end in their early thirties. Focusing on a handful of superstars therefore gives a distorted picture of the profession.\n\nOverall, huge salaries at the top are a symptom of the commercial power of sport. If they make us uncomfortable, the more useful question is why essential workers are paid so little.",
-        "highlight": ["The main reason is", "This market logic also explains why", "That said"]
+        "highlight": ["The main reason is", "This market logic also explains why", "That said"],
+        "thinking": [
+          "Your position: athletes' pay reflects how the sports market works, not a moral failure",
+          "First paragraph idea: elite sport earns billions, and the players are the reason fans pay",
+          "First paragraph support: without big salaries that money would go to owners and shareholders",
+          "Second paragraph idea: the market logic explains why comparing athletes with nurses is unfair",
+          "Second paragraph support: their pay is set by public budgets, so the real issue is how little governments spend"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "One-idea test",
+            "ask": "Can you say what each paragraph is about in five words?"
+          },
+          {
+            "name": "Link test",
+            "ask": "Does the second paragraph start by linking back to the first?"
+          },
+          {
+            "name": "Support test",
+            "ask": "Does each idea have an explanation or an example behind it?"
+          }
+        ],
+        "linking": [
+          [
+            "The main reason is that ...",
+            "First, ..."
+          ],
+          [
+            "For example, ...",
+            "This is because ..."
+          ],
+          [
+            "Beyond ..., ...",
+            "Closely related to this is ..."
+          ],
+          [
+            "For example, ...",
+            "This is because ..."
+          ],
+          [
+            "That said, ...",
+            "Finally, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "position",
+            "label": "Your position",
+            "ask": "What is your position on the question, in one sentence?",
+            "example": "Free city bikes are worth the cost to a city."
+          },
+          {
+            "id": "idea1",
+            "label": "First paragraph: its idea",
+            "ask": "What is the main idea of your first body paragraph?",
+            "example": "The first reason is cost: bikes cost far less than the road space they replace.",
+            "link": "supports",
+            "item": "topic-sentences"
+          },
+          {
+            "id": "support1",
+            "label": "First paragraph: its support",
+            "ask": "What explanation or example backs up that idea?",
+            "example": "A bike lane moves many riders on a strip so narrow that cars could not use it.",
+            "link": "supports",
+            "item": "support"
+          },
+          {
+            "id": "idea2",
+            "label": "Second paragraph: its idea",
+            "ask": "What is the main idea of your second paragraph? Begin by linking it to the first.",
+            "example": "Beyond the cost, riding keeps people healthier, which lowers pressure on clinics.",
+            "link": "different",
+            "item": [
+              "one-idea",
+              "transitions"
+            ]
+          },
+          {
+            "id": "support2",
+            "label": "Second paragraph: its support",
+            "ask": "What explanation or example backs up that idea?",
+            "example": "A daily ride works the heart, and healthier workers take fewer days off.",
+            "link": "supports"
+          },
+          {
+            "id": "idea3",
+            "label": "A third paragraph",
+            "ask": "What is the main idea of a third paragraph? (optional)",
+            "example": "That said, a bike scheme only works with safe lanes.",
+            "link": "different",
+            "optional": true
+          }
+        ]
       },
       "task": "Write a short essay (220-280 words) for your tutor: {topic} Focus on your body paragraphs and how they link.",
       "topics": [
@@ -1369,28 +2111,42 @@
           "name": "Answer the question in new words",
           "kind": "idea",
           "move": "point",
-          "text": "The conclusion clearly answers the question, restating the position in new words (not copied from the introduction)."
+          "text": "The conclusion clearly answers the question, restating the position in new words (not copied from the introduction).",
+          "examples": ["**Free bikes are a sound use of money**, and the essay has shown why.","**Airlines can end free meals on short flights**, so the answer to the question is yes."],
+          "exampleShape": "the answer to the question, in new words, not copied from the introduction",
+          "faults": []
         },
         {
           "id": "synthesis",
           "name": "Bring the main points together",
           "kind": "idea",
           "move": "what_follows",
-          "text": "It briefly draws the main points together."
+          "text": "It briefly draws the main points together.",
+          "examples": ["Taken together, **lower cost and better health** make the scheme pay for itself.","Taken together, **savings for airlines and choice for passengers** point the same way."],
+          "exampleShape": "the main points of the essay together in one sentence, not listed again",
+          "faults": []
         },
         {
           "id": "final-thought",
           "name": "End with a final thought",
           "kind": "idea",
           "move": "what_follows",
-          "text": "It ends with a final thought: an implication, a recommendation or a wider perspective."
+          "text": "It ends with a final thought: an implication, a recommendation or a wider perspective.",
+          "examples": ["Cities that start with a few stations **could turn cycling into a habit for everyone**.","Passengers who bring their own food **may even eat better than on board**."],
+          "exampleShape": "an effect, a recommendation or a wider view that follows from the essay",
+          "faults": [
+            "no_new_ending"
+          ]
         },
         {
           "id": "no-new",
           "name": "No new arguments",
           "kind": "idea",
           "move": "what_follows",
-          "text": "No new argument or evidence appears for the first time in the conclusion."
+          "text": "No new argument or evidence appears for the first time in the conclusion.",
+          "examples": ["The conclusion only gathers earlier ideas: **no new reason appears for the first time**.","In short, **cost and health** have both been shown, and the closing line adds nothing new to the case."],
+          "exampleShape": "gather the points you have already made: add no new reason or example",
+          "faults": []
         },
         {
           "id": "whole",
@@ -1402,7 +2158,94 @@
       "model": {
         "topic": "Should children learn to cook at school?",
         "text": "As ready meals and food delivery apps become part of everyday life, fewer young people learn to cook at home. Many educators therefore argue that cooking should become a compulsory school subject. I believe that it should, provided it is taught as a practical life skill rather than as an occasional treat.\n\nThe strongest argument is health. Children who can prepare simple meals from fresh ingredients are less dependent on processed food, which is often high in salt, sugar and fat. Habits formed early tend to last, so a few hours of cooking each term could bring benefits that continue well into adulthood.\n\nCooking also connects naturally with other subjects. Measuring ingredients uses maths, following a recipe practises careful reading, and planning a meal on a budget teaches basic money skills. Cooking lessons therefore need not take time from the core curriculum; they can reinforce it.\n\nThe main obstacle is practical. Many schools lack suitable kitchens, and teachers would need training. These costs are real, but they could be reduced by sharing facilities between schools or by starting with simple dishes.\n\nIn conclusion, cooking deserves a regular place in the timetable because it protects children's health and builds skills they will use every day. Schools that teach children to feed themselves well are not adding one more subject; they are preparing a generation to rely less on convenience food and more on itself.",
-        "highlight": ["In conclusion", "are not adding one more subject"]
+        "highlight": ["In conclusion", "are not adding one more subject"],
+        "thinking": [
+          "Your position: cooking should be a compulsory school subject, taught as a practical life skill",
+          "Main point one: it protects children's health, because they depend less on processed food",
+          "Main point two: it connects with maths, reading and money skills, so it supports the core curriculum",
+          "Your answer: cooking deserves a regular place in the timetable because it protects health and builds everyday skills",
+          "A final thought: schools that teach children to feed themselves well prepare a generation to rely less on convenience food"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Question test",
+            "ask": "Does your conclusion answer the question you were asked?"
+          },
+          {
+            "name": "Together test",
+            "ask": "Does it bring your main points together, not list them again?"
+          },
+          {
+            "name": "Nothing-new test",
+            "ask": "Is every point in your ending already in a body paragraph?"
+          }
+        ],
+        "linking": [
+          [
+            "The strongest argument is ...",
+            "First, ..."
+          ],
+          [
+            "Cooking also ...",
+            "In addition, ..."
+          ],
+          [
+            "In conclusion, ...",
+            "Overall, ..."
+          ],
+          [
+            "This means that ...",
+            "Ultimately, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "position",
+            "label": "Your position",
+            "ask": "What was your position in the introduction?",
+            "example": "Free city bikes are worth the cost to a city."
+          },
+          {
+            "id": "main1",
+            "label": "Main point one",
+            "ask": "What was your first main point?",
+            "example": "Bikes cost the city far less than road space.",
+            "link": "supports"
+          },
+          {
+            "id": "main2",
+            "label": "Main point two",
+            "ask": "What was your second main point?",
+            "example": "Riding keeps people healthier, so clinics are less busy.",
+            "link": "different"
+          },
+          {
+            "id": "answer",
+            "label": "Your answer",
+            "ask": "What is your answer to the question, now that you have shown your points?",
+            "example": "So a free bike scheme is a sound use of public money.",
+            "link": "concludes",
+            "item": [
+              "answers",
+              "synthesis"
+            ]
+          },
+          {
+            "id": "final",
+            "label": "A final thought",
+            "ask": "What follows from all this: an effect, a recommendation or a wider view?",
+            "example": "Cities that start with a few stations could grow it into a habit.",
+            "link": "follows",
+            "item": [
+              "final-thought",
+              "no-new"
+            ]
+          }
+        ]
       },
       "task": "Write a short essay (220-280 words) for your tutor: {topic} Focus on your conclusion.",
       "topics": [

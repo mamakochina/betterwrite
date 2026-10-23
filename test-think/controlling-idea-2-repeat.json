@@ -1,0 +1,14 @@
+{
+  "skill": "c1-controlling-idea",
+  "topic": "walking to work",
+  "notes": [
+    "Walking to work is better for a person than driving.",
+    "Walkers get fresh air and exercise every day.",
+    "Walking gives people exercise and fresh air."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3
+  ],
+  "why": "The second support says the first one again in other words."
+}

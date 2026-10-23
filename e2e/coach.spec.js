@@ -586,3 +586,183 @@ test("a new C1 skill (contrast linkers): Think first for two ideas, and the weak
   await expectNoSideScroll(page);
   expect(task.coachSteps.map((s) => s.action)).toEqual(["start", "dont_know"]);
 });
+
+// ---- Stage 3 (COACH-SPREAD, slice 2): a paragraph. c1-counterargument has a Think first plan of three steps, and a weak
+// answer to the other side is written again in its place, so the paragraph does not grow ----
+
+const COUNTER = "Some argue that everyone should go to university, because a degree leads to better jobs and a more secure future. There is some truth in this, since graduates often earn more on average than people who leave school at eighteen. However, this is not true for everybody. Many skilled trades pay well without a degree, and the training is usually paid by the employer. Universities are also very expensive for families with several children, and many students finish with large debts. In my opinion, young people should choose the path that suits them best, not the one that sounds most impressive.";
+const COUNTER_WEAK = "However, this is not true for everybody.";
+const COUNTER_FIXED = COUNTER.replace(COUNTER_WEAK, "However, this ignores young people who learn faster by working.");
+
+function counterResult() {
+  return {
+    verdicts: [
+      { id: "opposing", verdict: "met", evidence: "Some argue that everyone should go to university, because a degree leads to better jobs and a more secure future.", reason: "Fine.", fault: "", questions: [] },
+      { id: "fair", verdict: "met", evidence: "There is some truth in this, since graduates often earn more on average than people who leave school at eighteen.", reason: "Fine.", fault: "", questions: [] },
+      { id: "rebuttal", verdict: "not_yet", evidence: COUNTER_WEAK, reason: "The answer gives no reason of your own.", fault: "unanswered", questions: ["What is your reason for disagreeing?"] },
+      { id: "accuracy", verdict: "met", evidence: "Universities are also very expensive", reason: "No mistakes.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [],
+    small_things: [],
+    word_upgrade: [],
+    summary: "Not yet.",
+  };
+}
+
+test("a C1 paragraph (counterargument): a plan of three steps, and the weak answer is written again in its place", async ({ page }, testInfo) => {
+  const task = await setUpStage2(page, {
+    level: "C1", skillId: "c1-counterargument", topic: "whether everyone should go to university", text: COUNTER, result: counterResult(),
+    model: (request) => ({
+      coach_parts: { parts: [{ ok: false, has: "" }], question: "What is your reason for disagreeing?", frame: "answer", replace: "", lead: "", attempt: true },
+      coach_answer: { answered: "yes", says: "", question: "", after: "" },
+    })[request.purpose],
+    fullCheck: async (text) => {
+      const result = counterResult();
+      if (text.includes("this ignores young people")) result.verdicts.forEach((v) => Object.assign(v, { verdict: "met", fault: "", questions: [] }));
+      return { result, passed: result.verdicts.every((v) => v.verdict === "met") };
+    },
+    version: { text: COUNTER_FIXED, changes: [] },
+    think: (body) => {
+      const filled = body.notes.map((n) => n.trim()).filter((n) => n !== "");
+      return {
+        rows: filled.map((n, i) => ({ index: i, id: "r" + i, note: n, ok: true, reason: "" })),
+        arrows: filled.slice(1).map((n, i) => ({ fromIndex: i, toIndex: i + 1, from: filled[i], to: n, status: "clear", questions: [] })),
+        ready: filled.length >= 3, toFix: 0, reused: false, checksLeft: 4,
+      };
+    },
+  });
+  await page.goto("/");
+  await expect(page.locator("#skill-title")).toHaveText("Present the other side fairly, then answer it");
+  await expect(page.locator("#tab-think")).toContainText("Think first");
+  if ((await page.locator("#tab-think").getAttribute("aria-selected")) !== "true") await page.locator("#tab-think").click();
+  await expect(page.locator(".t-q")).toHaveText(["What do people who disagree with you think?", "Why might they think so? Give their best reason.", "What is your answer to their reason? Give a reason of your own."]);
+  await expect(page.locator(".t-how")).toHaveText(["does it fit?", "does it fit?"]);
+  await expect(page.locator(".t-tests")).toContainText("Fair test");
+  const notes = ["Some people think museums should charge entry.", "Fees pay for repairs.", "Fees keep poorer families away, so fewer children see the collection."];
+  for (let i = 0; i < notes.length; i++) await page.locator("#think-note-" + i).fill(notes[i]);
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator("#tab-think")).toContainText("Ready");
+  // The plan, ready: the linking words on its arrows (the words of the skill, not those of a chain of causes).
+  await expect(page.locator(".t-plan .lw").first()).toContainText("They argue this because ...");
+  expect(task.thinkSent[0].skillId).toBe("c1-counterargument");
+
+  await page.locator("#draft").fill(COUNTER);
+  await page.locator("#check").click();
+  await expect(page.locator(".coach")).toBeVisible();
+  await expect(page.locator("#tab-feedback")).toContainText("Not yet · 1 point");
+  await expect(page.locator(".coach .coach-head")).toHaveText("Point 1 of 1 · Answer it clearly");
+  await expect(page.locator(".verdict-lead")).toContainText("Your other view works");
+  const bubble = newest(page);
+  await expect(bubble.locator(".say")).toHaveText("‘However, this is not true for everybody’ does not answer the other side yet. Write it again like this:");
+  await expect(bubble.locator(".ending-label")).toHaveText(testInfo.project.name === "phone" ? "Write that sentence again like this, in your text:" : "Write that sentence again like this, on the left:");
+  await expect(bubble.locator(".ending s.replaced")).toHaveText(COUNTER_WEAK);
+  await expect(bubble.locator(".ending .added")).toContainText("This ignores the fact that");
+  await expect(bubble.locator(".ending .mine")).toContainText("leave school at eighteen.");
+  await expect(bubble.locator(".room")).toHaveCount(0);
+  // "See an example": the item's own two examples, with the part that does the job in bold.
+  await bubble.locator(".see-example summary").click();
+  await expect(bubble.locator(".see-example p:not(.shape)")).toHaveCount(2);
+  await expect(bubble.locator(".see-example b").first()).toHaveText("who often need a person to help them");
+  // I don't know, then an answer: the line says it goes in place of the crossed-out sentence.
+  await bubble.getByRole("button", { name: "I don't know" }).click();
+  await expect(newest(page).locator(".say")).toHaveText("What is your reason for disagreeing?");
+  await page.locator(".coach input.answer").fill("some people learn faster by working");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(newest(page).locator(".say")).toHaveText("Good idea. Write it in place of the crossed-out sentence, in the gap.");
+  await editText(page, COUNTER_FIXED);
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.locator(".coach")).toContainText("the full check agrees");
+  await expectNoSideScroll(page);
+  await picture(page, testInfo, "coach-stage3-counterargument");
+  expect(task.coachSteps.map((s) => s.action)).toEqual(["start", "dont_know", "answer", "check_sentence"]);
+});
+
+// ---- Stage 5 (COACH-SPREAD, slice 4): a short essay in several paragraphs. c1-essay-introduction has an essay plan of five
+// steps (and an optional sixth), a general opening is written again in its place, and the lines name the paragraph ----
+
+const ESSAY_OPENING = "In recent years, many local councils have cut library budgets, arguing that e-books and online databases can now do the same job for a fraction of the cost.";
+const ESSAY_WEAK = "Nowadays technology is very important in our lives.";
+const ESSAY_MODEL = CURRICULUM.skills.find((s) => s.id === "c1-essay-introduction").model.text;
+const ESSAY = ESSAY_MODEL.replace(ESSAY_OPENING, ESSAY_WEAK);
+const ESSAY_FIXED = ESSAY_MODEL;
+
+function essayResult() {
+  const met = (id, evidence) => ({ id, verdict: "met", evidence, reason: "Fine.", fault: "", questions: [] });
+  return {
+    verdicts: [
+      { id: "context", verdict: "not_yet", evidence: ESSAY_WEAK, reason: "The opening is a general statement, not a situation a reader can point to.", fault: "vague_example", questions: ["What real development raises this question?"] },
+      met("thesis", "This essay argues that it does"),
+      met("signpost", "This essay argues that it does, because libraries guarantee equal access to information"),
+      met("delivers", "The first reason is access."),
+      met("accuracy", "Digital services assume every user owns a reliable device"),
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [],
+    small_things: [],
+    word_upgrade: [],
+    summary: "Not yet.",
+  };
+}
+
+test("a C1 essay: an essay plan, a general opening is written again in its place, and the line names the first paragraph", async ({ page }, testInfo) => {
+  const task = await setUpStage2(page, {
+    level: "C1", skillId: "c1-essay-introduction", topic: "Should public libraries be replaced by digital services?", text: ESSAY, result: essayResult(),
+    model: (request) => ({
+      coach_parts: { parts: [{ ok: false, has: "" }], question: "What real development raises this question?", frame: "context", replace: "", lead: "", attempt: true },
+      coach_answer: { answered: "yes", says: "", question: "", after: "" },
+    })[request.purpose],
+    fullCheck: async (text) => {
+      const result = essayResult();
+      if (text.includes("many local councils have cut library budgets")) result.verdicts.forEach((v) => Object.assign(v, { verdict: "met", fault: "", questions: [] }));
+      return { result, passed: result.verdicts.every((v) => v.verdict === "met") };
+    },
+    version: { text: ESSAY_FIXED, changes: [] },
+    think: (body) => {
+      const filled = body.notes.map((n) => n.trim()).filter((n) => n !== "");
+      return {
+        rows: filled.map((n, i) => ({ index: i, id: "r" + i, note: n, ok: true, reason: "" })),
+        arrows: filled.slice(1).map((n, i) => ({ fromIndex: i, toIndex: i + 1, from: filled[i], to: n, status: "clear", questions: [] })),
+        ready: filled.length >= 5, toFix: 0, reused: false, checksLeft: 4,
+      };
+    },
+  });
+  await page.goto("/");
+  await expect(page.locator("#skill-title")).toHaveText("Open an essay with a clear answer");
+  await expect(page.locator("#tab-think")).toContainText("Think first");
+  if ((await page.locator("#tab-think").getAttribute("aria-selected")) !== "true") await page.locator("#tab-think").click();
+  // Five steps and an optional sixth behind "+ add a step".
+  await expect(page.locator(".t-q")).toHaveCount(5);
+  await expect(page.locator(".t-q").first()).toHaveText("What real development or situation makes this question worth asking?");
+  await expect(page.getByRole("button", { name: "+ add a step" })).toBeVisible();
+  await page.getByRole("button", { name: "+ add a step" }).click();
+  await expect(page.locator(".t-q")).toHaveCount(6);
+  await expect(page.locator(".t-tests")).toContainText("Promise test");
+  const notes = ["Many cities now lend free bikes.", "Free bikes are worth the cost.", "Cost, health and safety.", "Bikes cost less than roads.", "Riding keeps people healthy."];
+  for (let i = 0; i < notes.length; i++) await page.locator("#think-note-" + i).fill(notes[i]);
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator("#tab-think")).toContainText("Ready");
+  expect(task.thinkSent[0].skillId).toBe("c1-essay-introduction");
+
+  await page.locator("#draft").fill(ESSAY);
+  await page.locator("#check").click();
+  await expect(page.locator(".coach")).toBeVisible();
+  await expect(page.locator("#tab-feedback")).toContainText("Not yet · 1 point");
+  const bubble = newest(page);
+  await expect(bubble.locator(".say")).toHaveText("‘Nowadays technology is very important in our lives’ does not open with real context yet. Write it again like this:");
+  await expect(bubble.locator(".ending-label")).toHaveText(testInfo.project.name === "phone" ? "In your first paragraph, write that sentence again like this, in your text:" : "In your first paragraph, write that sentence again like this, on the left:");
+  await expect(bubble.locator(".ending s.replaced")).toHaveText(ESSAY_WEAK);
+  await expect(bubble.locator(".ending .added")).toContainText("In recent years,");
+  await expect(bubble.locator(".room")).toHaveCount(0);
+  await bubble.getByRole("button", { name: "I don't know" }).click();
+  await expect(newest(page).locator(".say")).toHaveText("What real development raises this question?");
+  await page.locator(".coach input.answer").fill("councils cut library budgets");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(newest(page).locator(".say")).toHaveText("Good idea. Write it in place of the crossed-out sentence, in the gap.");
+  await editText(page, ESSAY_FIXED);
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.locator(".coach")).toContainText("the full check agrees");
+  await expectNoSideScroll(page);
+  await picture(page, testInfo, "coach-stage5-essay");
+  expect(task.coachSteps.map((s) => s.action)).toEqual(["start", "dont_know", "answer", "check_sentence"]);
+});

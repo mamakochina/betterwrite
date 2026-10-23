@@ -1,0 +1,14 @@
+{
+  "skill": "c1-counterargument",
+  "topic": "charging for museum entry",
+  "notes": [
+    "Some argue that museums should charge entry.",
+    "Fees pay for repairs.",
+    "But that is wrong."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3
+  ],
+  "why": "The answer only says the other side is wrong: no reason of the writer's own."
+}

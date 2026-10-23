@@ -36,7 +36,7 @@ const MODEL_WORD_CAPS = {
 };
 
 // The thinking moves an idea item can train (reasoning.js). Optional for now; if present it must be known.
-const { isMove, isFault, RELATIONS } = require("./reasoning");
+const { isMove, isFault, isPlanLink, PLAN_LINKS, RELATIONS } = require("./reasoning");
 const WORDS_PER_TOPIC = 6;
 const MAX_MODEL_HIGHLIGHTS = 4; // key words marked in a model text on the skill card
 const PLACEMENT_TOPICS = 3; // the placement check: I choose one of 3 topics
@@ -263,10 +263,12 @@ function checkCurriculum(curriculum, level = LEVEL) {
 // real change, so a label like 'enhances the environment' is not enough there) and an optional "arrow" (the small text on each arrow between two rows), and the model then needs "thinking": one short note for every row that is not optional (a note for an optional row is allowed).
 //
 // More optional fields (COACH-SPREAD): "relation" says how the notes relate ("cause" is the default, "contrast" or "add"
-// for the linked-sentence skills), "faults" lists the fault ids the check may name (reasoning.js), "tests" replaces the
+// for the linked-sentence skills, "plan" for the plan of a paragraph or an essay: each row after the first has a "link",
+// what that note does for the note before it, see PLAN_LINKS in reasoning.js), "faults" lists the fault ids the check may name (reasoning.js), "tests" replaces the
 // self-tests of the skill's moves ({ name, ask } each), "linking" lists the linking words of each arrow, and a row may
 // have a "move" (the thinking move its note shows in the model: "See the move" in Fix it together reads it; it should
-// be a move of one of the skill's items). A row's example is never on a task topic.
+// be a move of one of the skill's items; "item" says which idea item (an id, or a list of ids) the row's note shows, which
+// is how "See the move" finds the note when several items share a move). A row's example is never on a task topic.
 function checkThink(skill, label, problems, taskTopics = new Set()) {
   if (skill.think === undefined) {
     if (skill.model && skill.model.thinking !== undefined) problems.push(`${label}: the model has "thinking" but the skill has no "think" rows`);
@@ -300,6 +302,14 @@ function checkThink(skill, label, problems, taskTopics = new Set()) {
     const rowLabel = `${label}, think row ${k + 1}`;
     checkTextFields(row, ["id", "label", "ask", "example"], rowLabel, problems);
     if (ids.has(row.id)) problems.push(`${rowLabel}: the id "${row.id}" is used twice`);
+    // A "plan" skill: every row after the first says what it does for the note before it (reasoning.js PLAN_LINKS).
+    if (skill.think.relation === "plan" && k > 0 && !isPlanLink(row.link)) problems.push(`${rowLabel}: a plan row after the first needs a "link" (one of ${Object.keys(PLAN_LINKS).join(", ")})`);
+    if (row.item !== undefined) {
+      const ids = [].concat(row.item);
+      const ideaIds = (skill.checklist || []).filter((item) => item.kind === "idea").map((item) => item.id);
+      if (ids.length === 0 || !ids.every((id) => ideaIds.includes(id))) problems.push(`${rowLabel}: "item" should name an idea item of the skill (one of ${ideaIds.join(", ")})`);
+    }
+    if (row.link !== undefined && skill.think.relation !== "plan") problems.push(`${rowLabel}: only the rows of a "plan" skill have a "link"`);
     if (row.backToPoint !== undefined && typeof row.backToPoint !== "boolean") problems.push(`${rowLabel}: "backToPoint" should be true or false`);
     if (row.needsChange !== undefined && typeof row.needsChange !== "boolean") problems.push(`${rowLabel}: "needsChange" should be true or false`);
     if (row.move !== undefined) {

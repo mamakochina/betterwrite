@@ -1,0 +1,18 @@
+{
+  "skill": "c1-developed-argument",
+  "topic": "quiet floors in libraries",
+  "notes": [
+    "Libraries should keep a quiet floor at all times.",
+    "Students need silence to read difficult texts.",
+    "Older readers with hearing aids also struggle with noise.",
+    "Some say a quiet floor wastes space.",
+    "But I disagree with that.",
+    "So libraries should keep a quiet floor."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    5,
+    6
+  ],
+  "why": "The answer gives no reason, and the ending says the first note again."
+}

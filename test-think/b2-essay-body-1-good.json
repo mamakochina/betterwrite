@@ -1,0 +1,14 @@
+{
+  "skill": "b2-essay-body",
+  "level": "B2",
+  "topic": "free city bikes",
+  "notes": [
+    "Free bikes are worth the cost to a city.",
+    "Bikes cost the city less than new roads.",
+    "A new road needs land and years of work, but a bike lane needs only paint.",
+    "Riding also keeps people healthy.",
+    "People who ride every day get exercise without paying for a gym."
+  ],
+  "expect": "ready",
+  "why": "Two different ideas, each with a reason."
+}

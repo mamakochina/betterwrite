@@ -29,7 +29,7 @@ const { languageRules, contentLevel, levelBelow } = require("./reader-level");
 const { plainWords } = require("./plain-words");
 const { currentUserId } = require("./people");
 const { questionRule, tidyQuestionList } = require("./think-questions");
-const { skillMoves, skillFaults, skillTests, relationOf, moveById, faultById } = require("./reasoning");
+const { skillMoves, skillFaults, skillTests, relationOf, moveById, faultById, PLAN_LINKS } = require("./reasoning");
 const { getAttempts } = require("./task-store");
 
 const MAX_THINK_CHECKS_PER_TASK = 5; // a cost guard
@@ -72,6 +72,16 @@ const FAULT_MEANINGS = {
   unanswered: "the other side is named but never answered with a reason",
   no_limit: "the note does not say when the idea stops being true",
   no_comparison: "the note does not say which side is stronger, and why",
+  // The plans of paragraphs and essays (relation "plan").
+  no_support: "the note does not back up the note it should support: it is about something else, or it gives only an opinion or a feeling where a reason or detail is needed (example: 'pets are good for people' -> 'my cousin lives in Spain')",
+  no_fit: "the solution does not act on the cause named before it: it would not change that cause (example: cause 'buses stop at midnight' -> solution 'build a bigger hospital')",
+  no_evaluation: "the note does not say how well the solution would work: no limit, no cost and no condition ('it would help a lot' is not an evaluation)",
+  no_difference: "the note does not say how the idea is different from the similar idea, or only says they are different with no reason",
+  no_decision: "the note gives no clear decision: 'it depends' or 'both are important' with no choice",
+  no_answer: "the note is not the writer's own answer to the question: it only repeats the context, gives a topic, or says 'there are two sides'; or, in a conclusion, it gives a different answer from the first note",
+  off_plan: "the note is not one of the main points the plan promised: it is a new point, or it repeats an earlier paragraph's point",
+  no_new_ending: "the note adds nothing new at the end: it is the first note again or a list of the earlier notes in other words, with no effect, recommendation or wider view",
+  new_argument: "the note brings a NEW argument or new evidence into the ending, which belongs in a body paragraph",
 };
 
 // The bar of the level (C1 or B2): the skill's idea points (kind "idea"), with the same text the task check
@@ -106,9 +116,19 @@ function filledNotes(skill, notes) {
 // Each is a function of the goal level and the list of faults and gives { arrows, jump, rules }.
 // What a fault means when the notes are not a chain of causes (the meanings above are about causes and results).
 const RELATION_MEANINGS = {
+  plan: { repeat: "the note says again what an earlier note says (the note before it, or the main point of the plan), in other words, so it adds nothing new (example: 'the library is quiet' -> 'it is a calm place')" },
   contrast: { repeat: "the second note says again what the first note says, in other words, so it adds no new idea (example: 'open offices are noisy' -> 'open offices are loud')" },
   add: { repeat: "the second note says again what the first note says, in other words, so it adds no new idea (example: 'trains are comfortable' -> 'trains are very comfortable')" },
 };
+
+// The job of each step of a "plan" skill, one line per row after the first (the notes are numbered and carry their
+// label in square brackets, so the label names the step): what the note must do, and the faults that can fit it.
+function planGuide(skill) {
+  return skill.think.rows
+    .filter((row) => PLAN_LINKS[row.link])
+    .map((row) => "- [" + row.label + "]: the note " + PLAN_LINKS[row.link].job + ". Faults that can fit this step: " + PLAN_LINKS[row.link].faults.join(", ") + ".")
+    .join("\n");
+}
 
 const RELATION_PARTS = {
   cause: (goal, faults) => ({
@@ -150,6 +170,28 @@ ${faults}
 - Test every arrow in this order, and stop at the first fault that fits. (1) repeat: compare the second note with the first. Do they say the SAME thing in other words, so the second adds no new idea ('open offices are noisy' -> 'open offices are loud')? Then it is a repeat. (2) no_contrast: would a reader put 'but' or 'however' between the two notes? If the second note only adds another good point about the same thing ('open offices help people talk' -> 'open offices help people share ideas'), or is about something else ('cars are cheap to run' -> 'my brother lives in Spain'), it is no_contrast. A limit counts as going the other way ('cars are cheap to run' -> 'cars are only cheap when petrol is cheap'). When you hesitate between repeat and no_contrast, choose repeat.
 - Questions never ask for a third idea or another topic. They only ask what goes the other way, or what limits the first idea, inside the learner's own two notes.`,
   }),
+  plan: (goal, faults, skill) => ({
+    rowNote: "(a repeat, or a note that does not do the job of its step)",
+    arrows: `For EVERY pair of neighbouring notes (note 1 to note 2, note 2 to note 3, and so on, in order), return an arrow with:
+- from, to: the numbers of the two notes.
+- new_in_second: a few words: what NEW thing the second note says that the notes before it do not already say. Write "nothing new" if the second note only says an earlier note again in other words.
+- effect: "does_its_job" if the second note really does the job named below for its step, "repeats" if it only says again what an earlier note says, "other_job" if it does something else, or has nothing to do with the job of its step.
+- status: "clear" when the second note really does the job of its step, or exactly ONE of the faults listed for that step below. It must agree with the fields above: new_in_second "nothing new" or effect "repeats" means "repeat" (when it is listed for the step); effect "other_job" means the first other fault listed for the step:
+${faults}
+- questions: for a fault, 1 or 2 questions that lead the learner to what the second note lacks for its job, inside their own idea. Never start a new idea or ask about a different topic. For "clear": an empty list.
+
+The job of each step (the label of each note is in square brackets in the notes), and the faults that can fit it:
+${planGuide(skill)}`,
+    jump: skillFaults(skill).some((f) => f.id === "jump") ? "\n- For a jump (in the steps of how a solution would help), ask what happens, or what it costs, or who does what, between the two notes (one thing per question)." : "",
+    rules: `Rules:
+- Never write the missing idea or any sentence the learner could copy into their notes. Name the gap with a question, never the answer.
+- Stay with the learner's own notes: every question is about THEIR notes.
+- Judge like the ${goal} examiner above: an arrow is "clear" only when the examiner would accept the second note in the writing, doing the job of its step. The examiner accepts a note that does its job in a few plain words, even when it could be sharper: never ask for more detail than the bar needs. The examiner does not accept a note that is about something else, says an earlier note again, or gives only an opinion or a label ('it is good for people', 'it helps the city') where the step needs a reason, a case or a change.
+- Ask only for what the ${goal} bar needs. A short note is fine when its step is real. Never ask for extra detail, studies, numbers, names or dates that the bar does not need.
+- Report one fault per arrow: the most important one.
+- Test every arrow in this order, and stop at the first fault that fits. (1) repeat (only when it is listed for the step): compare the second note with ALL the notes before it, not only the one right before. If it says the same thing in other words, it is a repeat. A note that adds a new reason, case, view or effect is never a repeat. (2) the other faults listed for the step, in the order listed. When you hesitate between repeat and another fault, choose repeat.
+- Questions never ask for a third idea or another topic. They only ask what the second note lacks for its job, inside the learner's own notes.`,
+  }),
   add: (goal, faults) => ({
     rowNote: "(a repeat, or a second idea that has no link to the first)",
     arrows: `For EVERY pair of neighbouring notes (note 1 to note 2, note 2 to note 3, and so on, in order), return an arrow with:
@@ -179,7 +221,7 @@ function thinkSystem(skill, level, goal = "C1") {
   const rows = skill.think.rows.map((r) => "- " + r.label + (r.optional ? " (optional)" : "") + ": " + r.ask + (r.backToPoint ? BACK_TO_POINT_NOTE : "")).join("\n");
   const relation = relationOf(skill);
   const faults = skillFaults(skill).map((f) => "- " + f.id + ": " + ((RELATION_MEANINGS[relation] || {})[f.id] || FAULT_MEANINGS[f.id])).join("\n");
-  const part = RELATION_PARTS[relation](goal, faults);
+  const part = RELATION_PARTS[relation](goal, faults, skill);
   return `You help an adult learner who is moving from ${levelBelow(goal)} to ${goal} in English writing. Before they write, they put the steps of their idea in short planning notes. The skill they practise is "${skill.title}": ${skill.canDo}
 
 Their notes follow the steps of this plan:
@@ -210,6 +252,14 @@ ${part.rules}
 ${languageRules(level, goal)}`;
 }
 
+// The values of an arrow's "effect", by how the notes of the skill relate.
+const EFFECTS = {
+  cause: ["more_likely", "less_likely", "unrelated"],
+  contrast: ["goes_against", "adds_to", "unrelated"],
+  add: ["goes_against", "adds_to", "unrelated"],
+  plan: ["does_its_job", "repeats", "other_job"],
+};
+
 function thinkSchema(skill) {
   const statuses = ["clear", ...skillFaults(skill).map((f) => f.id)];
   return {
@@ -232,7 +282,7 @@ function thinkSchema(skill) {
             from: { type: "integer" },
             to: { type: "integer" },
             new_in_second: { type: "string" },
-            effect: { type: "string", enum: relationOf(skill) === "cause" ? ["more_likely", "less_likely", "unrelated"] : ["goes_against", "adds_to", "unrelated"] },
+            effect: { type: "string", enum: EFFECTS[relationOf(skill)] },
             status: { type: "string", enum: statuses },
             questions: { type: "array", items: { type: "string" } },
           },

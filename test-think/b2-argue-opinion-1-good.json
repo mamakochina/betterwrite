@@ -1,0 +1,14 @@
+{
+  "skill": "b2-argue-opinion",
+  "level": "B2",
+  "topic": "teaching first aid at school",
+  "notes": [
+    "Schools should teach first aid.",
+    "First, first aid saves lives, because many accidents happen where no doctor is near.",
+    "Second, it gives young people confidence, because they know what to do in an emergency.",
+    "A student who knows first aid can help a friend who falls in the playground.",
+    "For these reasons, every school should teach first aid, so that more young people can save a life."
+  ],
+  "expect": "ready",
+  "why": "An opinion, two different reasons that are explained, an example a reader can picture, and a close."
+}

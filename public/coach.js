@@ -83,7 +83,7 @@ const coachPanel = (() => {
   function answerText(answer) {
     const p = h("p", "answer-text");
     p.append("“");
-    if (answer.replaces && typeof answerPieces === "function") {
+    if (answer.replaces && !answer.whole && typeof answerPieces === "function") {
       answerPieces(answer.sentence, answer.replaces).forEach((piece, i) => {
         if (i > 0) p.append(" ");
         p.append(piece.added ? h("b", "", piece.text) : piece.text);
@@ -143,7 +143,9 @@ const coachPanel = (() => {
     }
     if (t.ending) {
       const where = wide() ? "on the left:" : "in your text:";
-      bubble.append(h("p", "ending-label", t.ending.newSentence ? "Add a new sentence like this, " + where : t.ending.replacesSentence ? "Write that sentence again like this, " + where : "Finish your sentence like this, " + where));
+      const label = t.ending.newSentence ? "Add a new sentence like this, " + where : t.ending.replacesSentence ? "Write that sentence again like this, " + where : "Finish your sentence like this, " + where;
+      // An essay: the paragraph comes first ("In your second paragraph, add a new sentence like this, ...").
+      bubble.append(h("p", "ending-label", t.ending.paragraph ? "In your " + t.ending.paragraph + ", " + label.charAt(0).toLowerCase() + label.slice(1) : label));
       bubble.append(endingLine(t.ending));
       if (t.keepNote) bubble.append(h("p", "small", t.ending.replaced ? "Take out the crossed-out words; keep all your other words." : "Keep your words; only the gap is new."));
     }

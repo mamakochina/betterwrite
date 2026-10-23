@@ -1,0 +1,16 @@
+{
+  "skill": "b2-essay-conclusion",
+  "level": "B2",
+  "topic": "free city bikes",
+  "notes": [
+    "Free bikes are worth the cost to a city.",
+    "Bikes cost less than new roads.",
+    "Riding keeps people healthy, so clinics are less busy.",
+    "Also, free bikes would stop pollution, which I did not write about before."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    4
+  ],
+  "why": "The ending brings a new argument that no paragraph has made."
+}
