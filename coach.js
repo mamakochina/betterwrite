@@ -1949,6 +1949,7 @@ module.exports = {
   sameFullCheck,
   isStuck,
   answerShown,
+  answerProblem,
   cutReply,
   FRAME_KINDS_BY_MOVE,
   seeTheMove,

@@ -29,6 +29,8 @@ function fill(userId) {
   db.prepare("INSERT INTO plan_checks (user_id, text, result, date) VALUES (?, 'x', '{}', ?)").run(userId, d);
   db.prepare("INSERT INTO reasoning_events (user_id, source, skill_id, item_id, move, fault, quote, task_id, date) VALUES (?, 'task', 'k', 'i', 'chain', 'jump', 'q', 't', ?)").run(userId, d);
   db.prepare("INSERT INTO think_checks (user_id, task_id, notes, result, date) VALUES (?, 'k|t', '[]', '{}', ?)").run(userId, d);
+  const practiceSet = db.prepare("INSERT INTO practice_sets (user_id, move, skill_id, item_id, source, items, status, created_at) VALUES (?, 'so_what', 'k', 'i', 'fixed', '{}', 'started', ?)").run(userId, d);
+  db.prepare("INSERT INTO practice_answers (user_id, set_id, step, item_index, easier, answer, verdict, line, date) VALUES (?, ?, 'spot', 0, 0, '1', 'right', 'x', ?)").run(userId, practiceSet.lastInsertRowid, d);
   db.prepare("INSERT INTO placement (user_id, status, date) VALUES (?, 'skipped', ?)").run(userId, d);
   db.prepare("INSERT INTO level_checks (user_id, question, text, result, band, date) VALUES (?, 'q', 'x', '{}', 'solid B2', ?)").run(userId, d);
   db.prepare("INSERT INTO ai_calls (user_id, purpose, model, input_tokens, output_tokens, cost_usd, success) VALUES (?, 'task_check', 'm', 1, 1, 0.01, 1)").run(userId);

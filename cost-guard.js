@@ -24,7 +24,7 @@ const DAILY_LIMIT_ON = false;
 // server turns it on by setting BETTERWRITE_BUDGET_USD (see monthlyBudgetOn), so the "paused" note
 // can still be tested.
 const MONTHLY_BUDGET_ON = false;
-const CHECK_PURPOSES = ["task_check", "essay_analysis", "task_rewrite", "placement_check", "level_check", "learn_sentence"];
+const CHECK_PURPOSES = ["task_check", "essay_analysis", "task_rewrite", "placement_check", "level_check", "learn_sentence", "practice_set", "practice_judge"];
 
 // ai_calls.created_at is SQLite's datetime('now'): UTC, as "YYYY-MM-DD HH:MM:SS".
 // This turns a moment into the same format, so the two can be compared as text.

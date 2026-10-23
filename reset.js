@@ -24,6 +24,8 @@ const TABLES = [
   "plan_checks", // my last "Check my plan" on Free write
   "reasoning_events", // thinking faults found by the task check
   "think_checks", // my planning notes on Today and their checks
+  "practice_answers", // my answers in the Practice page's sets; before practice_sets, each answer points to a set
+  "practice_sets", // the practice sets made for me
   "placement", // no placement = it is offered again after setup
   "level_checks", // C1 level check bands (progress page)
   "profile", // no profile = the setup screen shows again

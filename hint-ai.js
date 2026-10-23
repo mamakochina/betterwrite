@@ -14,7 +14,8 @@ const insertCall = db.prepare(`
 `);
 
 // Asks the small model and returns the parsed JSON answer.
-async function askSmallModel({ system, user, schema, purpose, model: chosenModel }, userId = currentUserId()) {
+// maxTokens (optional) = a longer answer than the usual 1000 tokens (a whole practice set needs it).
+async function askSmallModel({ system, user, schema, purpose, model: chosenModel, maxTokens }, userId = currentUserId()) {
   // The shared client (analyze.js) checks the monthly budget and the API key, and has no
   // internet under tests. Its message is passed on as the error type the hint routes know.
   let client;
@@ -28,7 +29,7 @@ async function askSmallModel({ system, user, schema, purpose, model: chosenModel
   try {
     response = await client.messages.create({
       model: chosenModel || HINT_MODEL,
-      max_tokens: 1000,
+      max_tokens: maxTokens || 1000,
       system,
       output_config: { format: { type: "json_schema", schema } },
       messages: [{ role: "user", content: user }],

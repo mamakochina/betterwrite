@@ -360,4 +360,43 @@ db.exec(`
   )
 `);
 
+// Practice for the thinking moves (move-practice-store.js). One row per practice set: the move, the
+// checklist item it is about (skill_id + item_id), the task and coach point it came from (null when it
+// started on the Practice page), whether the AI tailored it or only the fixed content was used, the items
+// (JSON text), and where it stands: "started", "ended" or "ready". One row per answer in a set: the step,
+// the item (its place in the set's list) and whether it was an easier item, what I answered (the option
+// number for a choice, my sentence for a writing step), the verdict ("right" or "not_yet") and the line.
+// The run is rebuilt from these answers (move-practice.js replay()). Practice never changes progress.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS practice_sets (
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(user_id),
+    move        TEXT NOT NULL,
+    skill_id    TEXT NOT NULL,
+    item_id     TEXT NOT NULL,
+    task_id     TEXT,
+    point_key   TEXT,
+    source      TEXT NOT NULL,
+    items       TEXT NOT NULL,
+    status      TEXT NOT NULL,
+    created_at  TEXT NOT NULL,
+    finished_at TEXT
+  )
+`);
+db.exec(`
+  CREATE TABLE IF NOT EXISTS practice_answers (
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(user_id),
+    set_id     INTEGER NOT NULL REFERENCES practice_sets(id),
+    step       TEXT NOT NULL,
+    item_index INTEGER NOT NULL,
+    easier     INTEGER NOT NULL,
+    answer     TEXT NOT NULL,
+    verdict    TEXT NOT NULL,
+    line       TEXT NOT NULL,
+    date       TEXT NOT NULL
+  )
+`);
+db.exec("CREATE INDEX IF NOT EXISTS practice_answers_set ON practice_answers (set_id)");
+
 module.exports = db;
