@@ -39,15 +39,15 @@ const rows = (name) => db.prepare("SELECT * FROM usage_log WHERE name = ? ORDER 
 test("a sentence that is too short, an unchanged sentence and the point again are not yet, and cost nothing", async () => {
   const ask = fakeAsk(right);
   const short = await judge.judgeAnswer(ask, input({ answer: "ok fine" }));
-  assert.deepStrictEqual([short.verdict, short.line, short.called], ["not_yet", "Write a full sentence.", false]);
+  assert.deepStrictEqual([short.verdict, short.line, short.called, short.counts], ["not_yet", "Write a full sentence.", false, false], "a nudge, not a try");
   assert.strictEqual(short.question, MOVE_INFO.so_what.questions[0]);
 
   const same = await judge.judgeAnswer(ask, input({ step: "fix", given: { sentence: "This suggests that cycling has improved his life.", example: "My cousin cycles every day." }, answer: "this suggests that cycling has improved his life", askedBefore: 1 }));
-  assert.deepStrictEqual([same.verdict, same.line, same.called], ["not_yet", "You have not changed your sentence yet.", false]);
+  assert.deepStrictEqual([same.verdict, same.line, same.called, same.counts], ["not_yet", "You have not changed your sentence yet.", false, false]);
   assert.strictEqual(same.question, MOVE_INFO.so_what.questions[1], "the next question after one not yet");
 
   const again = await judge.judgeAnswer(ask, input({ answer: "reading before bed helps me sleep very well" }));
-  assert.deepStrictEqual([again.verdict, again.line, again.called], ["not_yet", "That says the point again.", false]);
+  assert.deepStrictEqual([again.verdict, again.line, again.called, again.counts], ["not_yet", "That says the point again.", false, true], "the point again is a real not-yet answer");
   assert.strictEqual(ask.calls.length, 0, "none of the three reached the model");
 });
 
@@ -63,7 +63,7 @@ test("an answer of more than 60 words is refused before any call", async () => {
 test("a right answer and a not-yet answer come back with a plain line, and a question when not yet", async () => {
   const ask = fakeAsk(right);
   const good = await judge.judgeAnswer(ask, input());
-  assert.deepStrictEqual(good, { verdict: "right", line: "That works: you say what the book did for your mind.", question: "", called: true });
+  assert.deepStrictEqual(good, { verdict: "right", line: "That works: you say what the book did for your mind.", question: "", called: true, counts: true });
   const bad = await judge.judgeAnswer(fakeAsk(notYet), input({ answer: "a book is good for sleeping and for the mind" }));
   assert.deepStrictEqual([bad.verdict, bad.question, bad.called], ["not_yet", "What changed for you that night?", true]);
 });

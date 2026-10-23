@@ -25,6 +25,7 @@ const { checkTask, writeTaskC1, checkTaskRecords } = require("./task-check");
 const { handleTodayRoute } = require("./today-routes");
 const { handleWordBankRoute } = require("./word-bank-routes");
 const { handleLearnRoute } = require("./learn-routes");
+const { handleMovesRoute } = require("./move-practice-routes");
 const { handleFreeWriteRoute } = require("./free-write-routes");
 const { checkDailyLimit, costSummary } = require("./cost-guard");
 const { squash } = require("./validate");
@@ -277,6 +278,8 @@ function handleRequest(request, response) {
   if (handleWordBankRoute(request, response, urlPath, readBody, content, ai)) return;
 
   if (handleLearnRoute(request, response, urlPath, readBody, content, ai)) return;
+
+  if (handleMovesRoute(request, response, urlPath, readBody, content, ai)) return;
 
   if (handleFreeWriteRoute(request, response, urlPath, readBody, content, ai)) return;
 

@@ -70,6 +70,9 @@ const SLIP_KINDS = {
   plain_words: "Grammar words swapped in a hint",
   unusable: "Small-model answer unusable",
   verdict_flip: "A checklist verdict changed on a sentence I did not change (kept when the sentences before and after it were the same too)",
+  practice_item_dropped: "A practice item the AI wrote was dropped (a limit, a task topic, copied words of the open answer, or the options did not agree)",
+  practice_rejected: "A practice judge line or question was rejected (asked again once, then code wording)",
+  practice_set_fallback: "A practice set came from the fixed content (the AI call failed)",
   other: "Other",
 };
 
@@ -327,6 +330,9 @@ function slipExamples(row) {
   if (row.name === "rejected" || row.name === "hint_rejected") text = (d.problems || []).join(" ");
   else if (row.name === "plain_words") text = "swapped: " + (d.swapped || []).join(", ");
   else if (row.name === "bad_json" || row.name === "unusable") text = d.raw || "";
+  else if (row.name === "practice_item_dropped") text = [d.part, d.problem].filter(Boolean).join(": ");
+  else if (row.name === "practice_rejected") text = (d.problems || []).join(" ");
+  else if (row.name === "practice_set_fallback") text = d.message || "";
   else if (row.name === "verdict_flip") text = [d.itemId, d.from + " → " + d.to + (d.kept ? " (kept)" : ""), d.sentence].filter(Boolean).join(": ");
   const kind = SLIP_KINDS[row.name] ? row.name : "other";
   return [{ kind, text: tag + cut(text) }];

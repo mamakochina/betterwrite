@@ -16,7 +16,7 @@
 const { findSentence, splitSentences, toWords, sharedInOrder, GuidedFixError } = require("./guided-fix");
 const { attemptsOfSkills, dayOf, isIdeaItem } = require("./ladder");
 const { taskState } = require("./today");
-const { leakRuns, plainList, runs, questionProblem } = require("./think-questions");
+const { plainList, runs, questionProblem } = require("./think-questions");
 const { faultById } = require("./reasoning");
 const { languageRules } = require("./reader-level");
 const { logUsage } = require("./usage-log");
@@ -131,8 +131,14 @@ function faultText(own, fault) {
 
 // ---- What a practice text may not hold ----
 
+// Words every item of a move starts with ("This shows that ..."). They say nothing about the open task's
+// answer, so a run of words never counts across them: the words around them still do.
+const STOCK_PHRASES = /\b(?:this (?:shows|suggests|proves|means|tells us) that|as a result|for (?:example|instance))\b/gi;
+const stockRuns = (text) => String(text).split(STOCK_PHRASES).flatMap((part) => runs(plainList(part)));
+
 // The words of the open tasks' hidden answers and C1 versions (a practice text may not copy four words in a
-// row from them) and the open tasks' own writing (words I wrote myself are always fine): leakRuns().
+// row from them) and the open tasks' own writing (words I wrote myself are always fine): the same idea as
+// leakRuns() in think-questions.js, without the stock openings of a move.
 function openLeak(attempts, open) {
   const forbidden = [];
   const own = [];
@@ -147,12 +153,12 @@ function openLeak(attempts, open) {
     addResult(attempt.result);
     if (attempt.result && attempt.result.coach && attempt.result.coach.checked) addResult(attempt.result.coach.checked.result);
   }
-  return leakRuns(forbidden.join(" "), own.join(" "));
+  return { forbidden: new Set(stockRuns(forbidden.join(" "))), own: new Set(stockRuns(own.join(" "))) };
 }
 
 // The first four-word stretch of this text that the open task's hidden answer also has ("" for none).
 function leakOf(text, leak) {
-  return runs(plainList(text)).find((run) => leak.forbidden.has(run) && !leak.own.has(run)) || "";
+  return stockRuns(text).find((run) => leak.forbidden.has(run) && !leak.own.has(run)) || "";
 }
 
 // Why a practice text cannot be used because of its words ("" when it is fine): it is on a task topic, or
@@ -206,14 +212,17 @@ const SHAPES = {
   so_what: {
     parts: "Each item is a point (one sentence) and an example (one sentence about one real-looking moment). The learner writes the comment that comes after the example.",
     options: "the three options are comments that start with 'This shows that' or 'This suggests that': one says something NEW about what this example shows for the point (kind move), one only says the point again in other words (kind repeat), one is so general that it would fit any example (kind general)",
+    pair: "replace the general words of the sentence (like 'improved his life') with what exactly changed or what the example shows ('ended his loneliness'); do not only add 'because ...'",
   },
   picture: {
     parts: "Each item is only a point (one sentence); the example is an empty string. The learner writes one example a reader can picture.",
     options: "the three options are examples: one a reader can picture, with a person, a place or a moment (kind move), one that only says the point again (kind repeat), one that stays general, like 'many people ...' (kind general)",
+    pair: "replace the general words of the example (like 'many people') with a person, a place or a moment a reader can picture",
   },
   chain: {
     parts: "Each item is only a first step (one sentence) as the point; the example is an empty string. The learner writes the next step: a new result that follows.",
     options: "the three options are next steps that start with 'So' or 'As a result': one is a new result that really follows (kind move), one only says the same thing again (kind repeat), one is so general that it names no result (kind general)",
+    pair: "replace the general result of the step (like 'a worse life') with the next exact thing that happens",
   },
 };
 
@@ -259,14 +268,14 @@ ${SHAPES[move].parts}
 In short: ${MOVE_BARS[move]}
 
 Write exactly this (valid JSON):
-- "see": ${TAILORED} short examples of the move done well. Each has the part that does the job in **double stars**: exactly one marked part of at most ${MAX_BOLD_WORDS} words, and nothing else starred.
-- "pair": ONE sentence from <rewrite_candidates>, copied exactly, as "you"; the same sentence with ONE small change that does the move, as "change" (keep at least 60% of its words in order, add or replace at most ${PAIR_MAX_NEW_WORDS} words, mark ALL the new words in **double stars**: one marked part); and "note": one line of at most ${MAX_LINE_WORDS} words that says what the change does. If <rewrite_candidates> is empty, write "" for all three.
+- "see": ${TAILORED} short examples of the move done well, shaped like "see" in <model_item>: ONE short sentence of 8 to 10 words, then the part that does the job in **double stars** (4 to 6 words), at most 16 words in all, and nothing else starred.
+- "pair": ONE sentence from <rewrite_candidates>, copied exactly, as "you"; the same sentence with ONE small change that does the move, as "change" (keep at least 60% of its words in order, add or replace at most ${PAIR_MAX_NEW_WORDS} words, mark ALL the new words in **double stars**: one marked part); and "note": one line of at most ${MAX_LINE_WORDS} words that says what the change does. The change: ${SHAPES[move].pair}. If <rewrite_candidates> is empty, write "" for all three.
 - "spot": ${TAILORED} items, each with a point, an example and 3 options: ${SHAPES[move].options}. Each option is ONE sentence of at most ${MAX_OPTION_WORDS} words.
 - "finish": ${TAILORED} items (a point and an example) the learner will finish.
 - "write": ${TAILORED} items (a point and an example) the learner will write the missing part for.
 
 Rules (code checks every one, and throws away a text that breaks one):
-1. An example is at most 2 short sentences and ${MAX_EXAMPLE_WORDS} words. A point and its example together are at most ${MAX_EXAMPLE_WORDS} words, 2 sentences. No stars except the one marked part.
+1. COUNT THE WORDS. An example is at most 2 short sentences and ${MAX_EXAMPLE_WORDS} words (aim for 12 to 16): one of ${MAX_EXAMPLE_WORDS + 1} words is thrown away. A point and its example together are at most ${MAX_EXAMPLE_WORDS} words, 2 sentences. No stars except the one marked part.
 2. Every item is on an everyday topic of its own. NEVER on a topic listed in <avoid_topics>, and never about the same thing as the learner's sentences. No real names, numbers or studies.
 3. Make the wrong options look like THIS learner's habit (their weak sentences show it), but never copy their words and never write a better version of any of their sentences except in "pair".
 4. <model_item> only shows the shape. Write new items on other topics; copy nothing from it.
@@ -389,12 +398,13 @@ const firstTexts = (texts, size) => fill([], texts, size, (text) => text);
 //   (the checklist item the practice is about), fault (the coach point's fault, optional), openTaskId (the
 //   coach's task, optional), level, userId, now, random (tests give both)
 // }
+// noAi (optional) = a reason not to ask the AI: the set is then the fixed content, and the reason is logged.
 // Returns { set, source, skillId, itemId, dropped, tailoredKept }: set = { move, source, see: { examples,
 // pair }, spot, finish, fix, write, hints } (every Spot it option shuffled once), source = "tailored" when at
 // least one item of the AI's survived, else "fixed". Throws a GuidedFixError (400) for an unknown move or
 // item or a level without practice content; every AI failure only means the fixed set.
 async function buildSet(askModel, input) {
-  const { move, curriculum, content, attempts = [], item, fault = "", openTaskId = null, level, userId, now = new Date(), random = Math.random } = input;
+  const { move, curriculum, content, attempts = [], item, fault = "", openTaskId = null, level, userId, now = new Date(), random = Math.random, noAi = "" } = input;
   if (!PRACTICE_MOVES.includes(move)) throw new GuidedFixError("There is no practice for that move.", 400);
   if (!content || !content.moves || !content.moves[move]) throw new GuidedFixError("There is no practice for this level yet.", 400);
   const skill = item ? curriculum.skills.find((s) => s.id === item.skillId) : null;
@@ -410,16 +420,18 @@ async function buildSet(askModel, input) {
   const fixed = fixedParts(content, move, { avoid: attempts.filter((a) => open.has(a.taskId)).map((a) => a.topic).filter(Boolean), leak });
   const log = (name, details) => logUsage(userId, "quality", name, { skillId: skill.id, move, ...details });
 
-  // The one tailored call. A failed or broken answer only means the fixed set.
+  // The one tailored call. A failed or broken answer only means the fixed set; so does noAi (the reason
+  // the AI may not be asked now, like today's limit or the month's budget: a practice always works).
   let tailored = { see: [], spot: [], finish: [], write: [], pair: null, dropped: [] };
   try {
+    if (noAi) throw new Error(noAi);
     const reply = await askModel(
       {
         system: setSystem(move, level),
         user: setUser({
           skill, checklistItem, fault: faultText(own, fault), own, candidates,
           avoidShown: avoid.slice(0, 12),
-          model: { point: content.moves[move].spot[0].point, example: content.moves[move].spot[0].example, options: content.moves[move].spot[0].options },
+          model: { see: content.moves[move].see[0].text, point: content.moves[move].spot[0].point, example: content.moves[move].spot[0].example, options: content.moves[move].spot[0].options },
         }),
         schema: SET_SCHEMA,
         purpose: PURPOSE,

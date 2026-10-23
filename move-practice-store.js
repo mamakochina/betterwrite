@@ -37,14 +37,16 @@ function listSets(userId) {
   return db.prepare("SELECT * FROM practice_sets WHERE user_id = ? ORDER BY created_at DESC, id DESC").all(userId).map(toSet);
 }
 
-// Saves one answer. answer = { step, itemIndex, easier, answer, verdict, line }.
-function saveAnswer(userId, setId, { step, itemIndex, easier, answer, verdict, line, date = new Date().toISOString() }) {
-  db.prepare("INSERT INTO practice_answers (user_id, set_id, step, item_index, easier, answer, verdict, line, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
-    userId, Number(setId), step, itemIndex, easier ? 1 : 0, String(answer), verdict, String(line), date
+// Saves one answer. answer = { step, itemIndex, easier, answer, verdict, line, question }: verdict is
+// "right" or "wrong" (a not-yet writing answer is "wrong"), question = what the judge asked after it ("" for
+// a choice or a right answer).
+function saveAnswer(userId, setId, { step, itemIndex, easier, answer, verdict, line, question = "", date = new Date().toISOString() }) {
+  db.prepare("INSERT INTO practice_answers (user_id, set_id, step, item_index, easier, answer, verdict, line, question, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
+    userId, Number(setId), step, itemIndex, easier ? 1 : 0, String(answer), verdict, String(line), String(question), date
   );
 }
 
-const toAnswer = (row) => ({ step: row.step, itemIndex: row.item_index, easier: row.easier === 1, answer: row.answer, verdict: row.verdict, line: row.line, correct: row.verdict === "right", date: row.date });
+const toAnswer = (row) => ({ step: row.step, itemIndex: row.item_index, easier: row.easier === 1, answer: row.answer, verdict: row.verdict, line: row.line, question: row.question, correct: row.verdict === "right", date: row.date });
 
 // My answers in one set, in the order I gave them.
 function getAnswers(userId, setId) {

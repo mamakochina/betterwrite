@@ -97,7 +97,8 @@ const coachPanel = (() => {
   function coachBubble(t, point, newest, key, turn) {
     const bubble = h("div", "bubble coach-says" + (newest ? " newest" : ""));
     const rate = () => {
-      if (ctx.taskId()) feedbackButtons(bubble, { where: "coach", taskId: ctx.taskId(), itemId: key, turn }, { folded: "Rate this" });
+      // The offer to practise is not a line of the saved chat, so it has no vote.
+      if (ctx.taskId() && !t.offer) feedbackButtons(bubble, { where: "coach", taskId: ctx.taskId(), itemId: key, turn }, { folded: "Rate this" });
       return bubble;
     };
     const who = h("span", "who");
@@ -147,6 +148,14 @@ const coachPanel = (() => {
     // The task is already as long as it may be: what to take out to make room.
     if (t.room) bubble.append(h("p", "small room", t.room));
     if (!newest || !point) return rate();
+    // Stuck on a move that has practice: the coach stops pushing the same task and offers 5 minutes of
+    // practice made from my own sentences (move-practice.js). "Keep trying the task" turns it down.
+    if (t.offer && point.practice && point.practice.offer) {
+      const offer = h("div", "pr-offer");
+      const go = btn("Practise it now (5 min)", "btn", () => startPractice(point));
+      offer.append(go, btn("Keep trying the task", "coach-link p", () => send(point, "practice_keep")));
+      bubble.append(offer);
+    }
     const state = point.state;
     if (Array.isArray(state.directions)) {
       const chips = h("div", "coach-chips");
@@ -173,6 +182,12 @@ const coachPanel = (() => {
       }
       if (state.stage === "ask") links.append(btn("I don't know", "coach-link", () => send(point, "dont_know")));
       if (answerLink) links.append(answerLink);
+      // A practice I started and have not finished: the way back to it.
+      if (point.practice && point.practice.setId && !point.practice.ready) {
+        const carry = h("a", "coach-link", "Carry on your practice");
+        carry.href = "practice.html?set=" + point.practice.setId;
+        links.append(carry);
+      }
       bubble.append(links);
     }
     return rate();
@@ -318,6 +333,23 @@ const coachPanel = (() => {
       ctx.onChange(view);
       render();
       announce();
+    } catch (error) {
+      busy = false;
+      ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = false));
+      status.textContent = error.message;
+    }
+  }
+
+  // "Practise it now": the server makes a set for this point (one model call, about 15 to 30 seconds),
+  // then the Practice page opens on step 1. The task stays as it is, so coming back is safe.
+  async function startPractice(point) {
+    if (busy) return;
+    busy = true;
+    ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = true));
+    status.textContent = "Making your practice… this usually takes 15 to 30 seconds.";
+    try {
+      const data = await ctx.api("/api/moves/start", { move: point.practice.move, taskId: ctx.taskId(), key: point.key });
+      window.location.href = "practice.html?set=" + data.setId;
     } catch (error) {
       busy = false;
       ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = false));

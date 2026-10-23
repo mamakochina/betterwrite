@@ -125,8 +125,9 @@ function replyProblems(reply, mine) {
 // Judges one answer. input = { move, itemText (the checklist item's text), step ("finish", "fix" or "write"),
 // given: { point, example, frame, sentence, before }, answer, level, askedBefore (how many not-yet answers
 // I had on this step), userId, skillId }.
-// Returns { verdict: "right" | "not_yet", line, question, called }: called = whether the model was asked
-// (a copy of the point, a sentence that is too short or one that did not change are judged by code, free).
+// Returns { verdict: "right" | "not_yet", line, question, called, counts }: called = whether the model was asked
+// (a copy of the point, a sentence that is too short or one that did not change are judged by code, free),
+// counts = false for a nudge that is not a try (too short, unchanged): the run does not count it.
 // Throws a GuidedFixError (with a status) when the model cannot be reached or answers nothing usable.
 async function judgeAnswer(askModel, input) {
   const { move, itemText, step, given = {}, level, userId, skillId } = input;
@@ -134,12 +135,14 @@ async function judgeAnswer(askModel, input) {
   const asked = Number(input.askedBefore) || 0;
   const count = wordsIn(answer);
   if (count > MAX_ANSWER_WORDS) throw new GuidedFixError("Keep it to one or two sentences (under " + MAX_ANSWER_WORDS + " words).", 400);
-  const notYet = (line) => ({ verdict: "not_yet", line, question: fallbackQuestion(move, asked), called: false });
+  // counts = whether this is a real try: a sentence that is too short, or my own sentence unchanged, is only
+  // a nudge (the run does not count it); the point written out again is a real not-yet answer.
+  const notYet = (line, counts) => ({ verdict: "not_yet", line, question: fallbackQuestion(move, asked), called: false, counts });
   // Free checks, no call: too short, my own sentence unchanged, or the point written out again.
-  if (count < MIN_ANSWER_WORDS) return notYet("Write a full sentence.");
-  if (step === "fix" && given.sentence && sameWords(answer, given.sentence)) return notYet("You have not changed your sentence yet.");
+  if (count < MIN_ANSWER_WORDS) return notYet("Write a full sentence.", false);
+  if (step === "fix" && given.sentence && sameWords(answer, given.sentence)) return notYet("You have not changed your sentence yet.", false);
   const full = fullAnswer(step, given, answer);
-  if (given.point && step !== "fix" && containsFullSentence(answer, given.point)) return notYet("That says the point again.");
+  if (given.point && step !== "fix" && containsFullSentence(answer, given.point)) return notYet("That says the point again.", true);
 
   const mine = [answer, full, given.point, given.example, given.sentence, given.before];
   const user = "<given>\n" + givenLines(step, given) + "\n</given>\n<answer>\n" + full + "\n</answer>";
@@ -163,7 +166,7 @@ async function judgeAnswer(askModel, input) {
   const lineText = problems.some((p) => p.startsWith("the line")) ? FALLBACK_LINES[move][reply.verdict] : squash(reply.line);
   const questionText = reply.verdict !== "not_yet" ? "" : problems.some((p) => p.startsWith("the question")) ? fallbackQuestion(move, asked) : squash(reply.question);
   const plain = (text) => (text === "" ? "" : plainWords(text, full, level).text);
-  return { verdict: reply.verdict, line: plain(lineText), question: plain(questionText), called: true };
+  return { verdict: reply.verdict, line: plain(lineText), question: plain(questionText), called: true, counts: true };
 }
 
 // Checks one Spot it item the AI wrote: the small model judges the three options, and the item is only good

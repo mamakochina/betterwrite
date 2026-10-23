@@ -44,6 +44,8 @@ const { languageRules } = require("./reader-level");
 const { logUsage } = require("./usage-log");
 const { findPhrase } = require("./word-bank");
 const { TASK_MODEL } = require("./config");
+// Practice for the thinking moves: the rules of the offer (a stuck point may get "Practise it now").
+const { shouldOffer, loadMovePractice, MOVE_INFO, OFFER_LINE, AFTER_LINE } = require("./move-practice");
 
 const MAX_MISSES = 2; // unclear or wrong answers in a row before the coach goes one rung down
 const LAST_RUNG = 5; // rung 5 = the C1 version (it closes the task)
@@ -111,7 +113,9 @@ const ITEM_PARTS = {
   "c1-example-comment": {
     point: [{ name: "Your topic", called: "your topic", kinds: ["change", "contrast"] }, { name: "What you think about it", called: "what you think", kinds: ["change", "contrast", "reason"] }],
     "specific-example": [{ name: "Who exactly it happens to", called: "who exactly it happens to", kinds: ["example"] }, { name: "What exactly happens to them", called: "what exactly happens to them", kinds: ["example", "change"] }],
-    comment: [{ name: "What changed", called: "what changed", kinds: ["feeling", "result", "change"] }, { name: "Why", called: "the why", kinds: ["reason"] }],
+    // The comment needs ONE part: what the example shows. The 'why' is not needed (a comment that says what
+    // changed passes without 'because', 23 Oct), so the coach never says "but not the why" about it.
+    comment: [{ name: "What changed", called: "what changed", kinds: ["feeling", "result", "change"] }],
   },
   "c1-cause-chain": {
     chain: [{ name: "A new result", called: "a new result", kinds: ["result", "change"] }, { name: "How it follows from the step before", called: "how it follows from the step before", kinds: ["result", "reason"] }],
@@ -691,6 +695,7 @@ function coachView({ skill, curriculum, result, focus = null, settings = {}, wri
     const text = state && state.redo && typeof state.redo.text === "string" ? state.redo.text : writing;
     return typeof text !== "string" || !quote || containsWords(text, quote) ? quote : "";
   };
+  const practiceOn = loadMovePractice(curriculum) !== null; // C1 has practice content, B2 not yet
   const points = list.map((point, i) => {
     const state = stateOf(store, point, result);
     const { itemText, ...shown } = withRedo(point, state); // the checklist text is written for the AI, not for me
@@ -702,7 +707,17 @@ function coachView({ skill, curriculum, result, focus = null, settings = {}, wri
     // The habit line comes once per task: on the first point only. A point not worked on yet opens
     // with the newest check's own line (its words are the ones marked in my text).
     // stuck: the page offers "Show me the answer" on this idea point (isStuck()).
-    return { ...shown, quote: real(shown.quote, state), n: i + 1, habit: i === 0 && isHabit(point, focus), stuck: point.kind === "idea" && isStuck(state), state, turns };
+    // practice: a stuck point on a move that has practice also gets the offer as its newest bubble
+    // ("Practise it now" / "Keep trying the task"); once a practice was started, a note about that set.
+    const stuck = point.kind === "idea" && isStuck(state);
+    const note = state.practice || {};
+    const offer = practiceOn && point.kind === "idea" && shouldOffer({ move: point.move, stuck, practice: note });
+    const practice = offer ? { offer: true, move: point.move, title: MOVE_INFO[point.move].title } : note.setId ? { setId: note.setId, ready: note.ready === true } : null;
+    return {
+      ...shown, quote: real(shown.quote, state), n: i + 1, habit: i === 0 && isHabit(point, focus), stuck, state,
+      turns: offer ? [...turns, { who: "coach", text: OFFER_LINE, offer: true }] : turns,
+      ...(practice ? { practice } : {}),
+    };
   });
   const current = points.findIndex((p) => p.state.stage !== "done");
   return {
@@ -1534,10 +1549,16 @@ async function runCoach(askModel, baseCtx, body) {
     say(state, "you", "I don't understand.");
     say(state, "coach", answer.answer);
     reply = { answer: answer.answer };
+  } else if (body.action === "practice_keep") {
+    // "Keep trying the task": no call; the offer is not made again on this point.
+    if (!offerOpen(ctx, point, state)) throw new GuidedFixError("There is no practice to turn down right now.", 409);
+    state.practice = { ...(state.practice || {}), kept: true };
+    logUsage(ctx.userId, "action", "practice_kept", { skillId: ctx.skill.id, taskId: ctx.taskId, itemId: point.key.slice(2), move: point.move });
   } else {
     throw new GuidedFixError("Unknown action.", 400);
   }
 
+  noteOffer(ctx, point, state);
   store.points[point.key] = state;
   // After a check: the list follows the full check of this text (it ran in this step, or it runs now
   // because every point is done), so "Check my sentences" can never say not yet after "all done".
@@ -1548,6 +1569,55 @@ async function runCoach(askModel, baseCtx, body) {
     if (followed.length > 0) reply.followed = followed;
   }
   return { store, reply };
+}
+
+// ---- Practice on a stuck point (move-practice.js) ----
+
+// True when this point may get the offer now: an idea point on one of the three moves, stuck, at a level
+// that has practice content, and not turned down or started before (shouldOffer()).
+function offerOpen(ctx, point, state) {
+  return point.kind === "idea" && loadMovePractice(ctx.curriculum) !== null && shouldOffer({ move: point.move, stuck: isStuck(state), practice: state.practice });
+}
+
+// The first time a point is stuck and the offer is open, the problem log gets one row ("offered").
+function noteOffer(ctx, point, state) {
+  if ((state.practice && state.practice.offered) || !offerOpen(ctx, point, state)) return;
+  state.practice = { ...(state.practice || {}), offered: true };
+  logUsage(ctx.userId, "action", "practice_offered", { skillId: ctx.skill.id, taskId: ctx.taskId, itemId: point.key.slice(2), move: point.move });
+}
+
+// What the practice routes need to know about one point of a try: { point, state, stuck, practice } or null
+// (not an idea point of this check). practice = the saved note about it ({} when none).
+function practicePoint(skill, curriculum, result, key) {
+  const store = readStore(result);
+  const point = coachPoints(skill, curriculum, result, store).find((p) => p.key === key);
+  if (!point || point.kind !== "idea") return null;
+  const state = stateOf(store, point, result);
+  return { point, state, stuck: isStuck(state), practice: state.practice || {} };
+}
+
+// Changes the saved chat of one point of a try's result, in place (the caller saves the result). Returns
+// false when the point has no saved chat, so there is nothing to change.
+function changePractice(result, key, change) {
+  const store = readStore(result);
+  const state = store.points[key];
+  if (!state) return false;
+  change(state);
+  result.coach = store;
+  return true;
+}
+
+// A practice was started for this point: the offer is not made again, and the page can link to the set.
+function rememberPractice(state, setId) {
+  state.practice = { ...(state.practice || {}), setId };
+}
+
+// The practice reached Ready: the point's stuck counters start again, the point goes back to "edit your
+// sentence" (no old question stays on screen), and the coach adds one line.
+function finishPractice(state) {
+  Object.assign(state, { notYets: 0, rung: 0, misses: 0, stage: "frame", question: "", directions: null, direction: "", line: "" });
+  state.practice = { ...(state.practice || {}), ready: true };
+  say(state, "coach", AFTER_LINE);
 }
 
 // ---- "Check this sentence" ----
@@ -1935,6 +2005,10 @@ module.exports = {
   coachPoints,
   canCoach,
   runCoach,
+  practicePoint,
+  changePractice,
+  rememberPractice,
+  finishPractice,
   editedSentence,
   usedFrame,
   frameTemplate,

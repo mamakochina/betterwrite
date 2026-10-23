@@ -351,6 +351,10 @@ test("I don't know: the question, a smaller question, directions, the move on an
   await dontKnow();
   await expect(says).toHaveText("In plain words, what changed for your grandfather?"); // the check's questions, in order
   await dontKnow();
+  // Two "I don't know"s make the point stuck, so the coach also offers practice (move-practice.js). This test
+  // goes on with the questions, so it turns the offer down.
+  await expect(page.locator(".pr-offer")).toBeVisible();
+  await page.getByRole("button", { name: "Keep trying the task" }).click();
   await expect(says).toHaveText("How does he feel after a call?");
   await dontKnow();
   await expect(says).toHaveText("Which part is missing? Pick one:");

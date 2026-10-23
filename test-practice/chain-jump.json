@@ -1,0 +1,43 @@
+{
+  "name": "chain-jump",
+  "about": "A chain with a jump: a label ('enhances the urban environment') and a general result with no step between ('a better air quality').",
+  "move": "chain",
+  "item": { "skillId": "c1-cause-chain", "itemId": "logical" },
+  "fault": "jump",
+  "tries": [
+    {
+      "taskId": "closed-3",
+      "topic": "rising food prices",
+      "closed": true,
+      "text": "Food prices are rising. As a result, families will have a worse life.",
+      "evidence": "families will have a worse life",
+      "questions": ["What do families do differently?"]
+    },
+    {
+      "taskId": "open-3",
+      "topic": "a city planting more trees",
+      "closed": false,
+      "text": "Planting trees in the city enhances the urban environment. As a result, the city will have a better air quality.",
+      "evidence": "the city will have a better air quality",
+      "hidden": "Shaded streets stay cooler, so fewer people switch on air conditioning and less power is burnt.",
+      "questions": ["What do the trees change on the street?"]
+    }
+  ],
+  "expect": { "source": "tailored", "minKept": 6, "pair": null },
+  "judge": [
+    {
+      "name": "fix-good",
+      "step": "fix",
+      "given": { "sentence": "As a result, the city will have a better air quality.", "before": "Planting trees in the city enhances the urban environment." },
+      "answer": "As a result, more people choose to walk through the shaded streets instead of driving.",
+      "expect": "right"
+    },
+    {
+      "name": "fix-same-idea-again",
+      "step": "fix",
+      "given": { "sentence": "As a result, the city will have a better air quality.", "before": "Planting trees in the city enhances the urban environment." },
+      "answer": "As a result, the urban environment of the city becomes better.",
+      "expect": "not_yet"
+    }
+  ]
+}

@@ -10,7 +10,9 @@ const {
   coachView, coachPoints, canCoach, runCoach, editedSentence, seeTheMove, isHabit, usedFrame, frameTemplate, frameAnchor, sameFullCheck, cutReply, FRAME_KINDS_BY_MOVE, ITEM_PARTS, endingFor, leadLine,
   FRAMES, DIRECTIONS, RUNG_NAMES, MAX_COACH_CALLS, LAST_RUNG, isStuck, COACH_RULES,
   answerProblem, MIN_KEPT_SHARE, MAX_NEW_WORDS, MAX_NEW_SENTENCE_WORDS,
+  practicePoint, changePractice, rememberPractice, finishPractice,
 } = require("../coach");
+const { OFFER_LINE, AFTER_LINE } = require("../move-practice");
 const { listUsage } = require("../usage-log");
 const { questionProblem } = require("../think-questions");
 const { findSmallThings } = require("../small-things");
@@ -288,7 +290,7 @@ const BELONGING_PARTS = { parts: [{ ok: true, has: "a sense of belonging" }, { o
 
 test("real case 1 (frames): the missing part decides the frame kind; a comment's 'what changed' never gets 'because'", async () => {
   assert.deepStrictEqual(FRAME_KINDS_BY_MOVE.so_what, ["feeling", "result", "change"]);
-  assert.deepStrictEqual(ITEM_PARTS["c1-example-comment"].comment.map((p) => p.kinds), [["feeling", "result", "change"], ["reason"]]);
+  assert.deepStrictEqual(ITEM_PARTS["c1-example-comment"].comment.map((p) => p.kinds), [["feeling", "result", "change"]], "the comment needs one part: what the example shows; the why is not needed (23 Oct)");
   assert.ok(FRAMES.reason.every((f) => f.startsWith(", because")), "because is only ever added after my words");
   const s = session();
   const { askModel } = fakeModel({ coach_parts: [{ ...DEFAULT_PARTS, frame: "reason" }] });
@@ -301,11 +303,18 @@ test("real case 1 (frames): the missing part decides the frame kind; a comment's
 });
 
 test("a ✓ row keeps only my own words from the sentence; when the model sees every part, the last one is still missing", async () => {
-  const s = session();
-  const { askModel } = fakeModel({ coach_parts: [{ ...DEFAULT_PARTS, parts: [{ ok: true, has: "made him so very happy every day" }, { ok: true, has: "because he loves it" }] }] });
-  await s.step(askModel, { key: "c-comment", action: "start" });
-  assert.deepStrictEqual(s.state().parts, [{ name: "What changed", called: "what changed", ok: true, has: "" }, { name: "Why", called: "the why", ok: false, has: "" }]);
-  assert.strictEqual(s.state().frameKind, "reason");
+  // The example item has two parts (the comment has one: what the example shows).
+  const s = session(treesExampleResult(), SKILL, TREES);
+  const { askModel } = fakeModel({ coach_parts: [{ ...TREES_PARTS, parts: [{ ok: true, has: "made him so very happy every day" }, { ok: true, has: "because he loves it" }] }] });
+  await s.step(askModel, { key: "c-specific-example", action: "start" });
+  assert.deepStrictEqual(s.state("c-specific-example").parts, [
+    { name: "Who exactly it happens to", called: "who exactly it happens to", ok: true, has: "" },
+    { name: "What exactly happens to them", called: "what exactly happens to them", ok: false, has: "" },
+  ]);
+  // The comment has one part: when the model sees it in the sentence, the check still said not yet, so it is missing.
+  const c = session();
+  await c.step(fakeModel({ coach_parts: [{ ...DEFAULT_PARTS, parts: [{ ok: true, has: "gave him reminiscence" }] }] }).askModel, { key: "c-comment", action: "start" });
+  assert.deepStrictEqual(c.state().parts, [{ name: "What changed", called: "what changed", ok: false, has: "" }]);
 });
 
 test("real case 7: a question of 14 words twice: one retry asking for under 10 words, then the check's question, then the code one", async () => {
@@ -334,7 +343,7 @@ test("the parts call failing still opens the point: every part missing, the firs
     throw new GuidedFixError("Could not reach the AI service.", 502);
   };
   await s.step(failing, { key: "c-comment", action: "start" });
-  assert.deepStrictEqual(s.state().parts.map((p) => p.ok), [false, false]);
+  assert.deepStrictEqual(s.state().parts.map((p) => p.ok), [false]);
   assert.strictEqual(s.state().frameKind, "feeling");
   assert.strictEqual(s.state().firstQuestion, "In plain words, what changed for your grandfather?");
 });
@@ -412,8 +421,9 @@ test("the main habit line comes once per task, on the first point only", async (
 // ---- The chat (21 Oct, after the live try): one coach sentence per bubble, the end of MY sentence ----
 
 // The chat of the first point as short lines: "coach: …" / "you: …", an ending as "[…mine + added]".
+// The dialogue only: the practice offer ("Practise it now") is part of the view but not a line of the chat.
 function chat(s, key = "c-comment") {
-  return s.view().points.find((p) => p.key === key).turns.map((t) => t.who + ": " + t.text + (t.ending ? " [" + t.ending.mine + (t.ending.replaced ? " ~~" + t.ending.replaced + "~~" : "") + t.ending.added + "]" : "") + (t.keepNote ? " (keep note)" : "") + (t.room ? " {" + t.room + "}" : ""));
+  return s.view().points.find((p) => p.key === key).turns.filter((t) => !t.offer).map((t) => t.who + ": " + t.text + (t.ending ? " [" + t.ending.mine + (t.ending.replaced ? " ~~" + t.ending.replaced + "~~" : "") + t.ending.added + "]" : "") + (t.keepNote ? " (keep note)" : "") + (t.room ? " {" + t.room + "}" : ""));
 }
 const LIVE = WRITING.replace("This suggests that technology has not only improved his life but also gave him reminiscence.", "This suggests that technology helped him out of his loneliness but also gave him a sense of belonging.");
 const LIVE_LAST = "This suggests that technology helped him out of his loneliness but also gave him a sense of belonging.";
@@ -434,12 +444,12 @@ test("a point opens with ONE coach sentence and the end of MY sentence with the 
   assert.strictEqual(s.state().examples.items.length, 2, "kept for 'See an example', not in the bubble");
 });
 
-test("the live sentence: the present part is named with my words; the new words come AFTER my sentence, never cut at 'suggests that'", async () => {
+test("the live sentence: the opening line never says 'but not the why'; the new words come AFTER my sentence, never cut at 'suggests that'", async () => {
   const s = session(liveNotYet(), SKILL, LIVE);
   const { askModel } = fakeModel({ coach_parts: [{ parts: [{ ok: true, has: "a sense of belonging" }, { ok: false, has: "" }], question: "Why does a call give him that feeling?", frame: "reason", replace: "", lead: "" }] });
   await s.step(askModel, { key: "c-comment", action: "start" });
   assert.deepStrictEqual(chat(s), [
-    "coach: Your sentence says what changed (‘a sense of belonging’) but not the why. […gave him a sense of belonging, because ___] (keep note)",
+    "coach: ‘technology helped him out of his loneliness’ does not say what changed yet. […gave him a sense of belonging, which gives a sense of ___] (keep note)",
   ]);
   // The bug of the live try: the model saw nothing and picked a long "replace" in the middle.
   const t = session(liveNotYet(), SKILL, LIVE);
@@ -483,7 +493,7 @@ test("the 'connected him with his son' case in the chat: I don't know, the quest
     "coach: In plain words, what changed for your grandfather?",
     "you: connected him with his son",
     // The model's 'he feels connected' is a reworded quote: it is in neither my text nor my answer, so it is left out (F2).
-    "coach: Not yet: that is not the why yet. Why does feeling connected matter to him?",
+    "coach: Not yet: that is not what changed yet. Why does feeling connected matter to him?",
   ]);
 });
 
@@ -494,13 +504,13 @@ test("a yes answer: one fixed line, then the end of my sentence again; an unsafe
   await s.step(askModel, { key: "c-comment", action: "dont_know" });
   await s.step(askModel, { key: "c-comment", action: "answer", answer: "every call reminds him he is still part of the family" });
   // The judge never says a part is DONE (F1): the sentence itself is judged by the full check.
-  assert.strictEqual(chat(s).at(-1), "coach: Good idea. Now write it in your sentence, in the gap. […gave him a sense of belonging, because ___]");
+  assert.strictEqual(chat(s).at(-1), "coach: Good idea. Now write it in your sentence, in the gap. […gave him a sense of belonging, which gives a sense of ___]");
   assert.strictEqual(s.state().stage, "frame");
   const t = session(liveNotYet(), SKILL, LIVE);
   const fake2 = fakeModel({ coach_parts: [parts], coach_answer: [{ answered: "no", says: "that he is connected with his son again now", question: "Does he like it?" }] });
   await t.step(fake2.askModel, { key: "c-comment", action: "dont_know" });
   await t.step(fake2.askModel, { key: "c-comment", action: "answer", answer: "connected" });
-  assert.strictEqual(chat(t).at(-1), "coach: Not yet: that is not the why yet. How does he feel after a call?");
+  assert.strictEqual(chat(t).at(-1), "coach: Not yet: that is not what changed yet. How does he feel after a call?");
 });
 
 test("\"I don't know\": the question, a smaller question, directions, the move on another topic, then the C1 version", async () => {
@@ -1662,4 +1672,99 @@ test("COACH_RULES: a chat opened under the rules before 23 Oct starts again (the
   s.ctx.result.coach.points["c-comment"].stage = "done";
   s.ctx.result.coach.points["c-comment"].rules = COACH_RULES - 1;
   assert.strictEqual(s.state().stage, "done");
+});
+
+// ---- Practice on a stuck point (2026-10-23): the offer, "Keep trying the task", and Ready ----
+
+// A comment point that is stuck: two "I don't know"s (the second one makes it stuck).
+async function stuckSession() {
+  const s = session();
+  const { askModel } = fakeModel({ coach_ask_yourself: [{ hint: "What were the years without calls like for him?" }] });
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  return { s, askModel };
+}
+const offered = (s) => s.view().points[0].turns.filter((t) => t.offer);
+
+test("a stuck point on a practice move gets the offer as its newest coach line, once, and it is not a saved line", async () => {
+  const { s } = await stuckSession();
+  const point = s.view().points[0];
+  assert.strictEqual(point.stuck, true);
+  assert.deepStrictEqual(point.practice, { offer: true, move: "so_what", title: "Say what your example proves" });
+  assert.deepStrictEqual(point.turns.at(-1), { who: "coach", text: OFFER_LINE, offer: true });
+  assert.strictEqual(offered(s).length, 1);
+  assert.ok(!s.ctx.result.coach.points["c-comment"].turns.some((t) => t.offer), "computed for the view, never saved");
+  // The first time it is made, the problem log gets one row; the practice note is saved without the offer line.
+  assert.strictEqual(s.ctx.result.coach.points["c-comment"].practice.offered, true);
+  assert.ok(listUsage(1, "2000-01-01").some((row) => row.name === "practice_offered" && row.taskId === "t-1" && row.details.itemId === "comment" && row.details.move === "so_what"));
+});
+
+test("no offer before the point is stuck, after the answer was shown, or on a move that has no practice", async () => {
+  const s = session();
+  const { askModel } = fakeModel({ coach_ask_yourself: [{ hint: "What were the years without calls like for him?" }], coach_answer_shown: [{ sentence: "This suggests that technology has not only improved his life but also given him a sense of closeness to his son.", why: "It names what changed." }] });
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  assert.strictEqual(offered(s).length, 0, "one 'I don't know' is not stuck");
+  assert.strictEqual(s.view().points[0].practice, undefined);
+  await s.step(askModel, { key: "c-comment", action: "dont_know" });
+  await s.step(askModel, { key: "c-comment", action: "show_answer" });
+  assert.strictEqual(offered(s).length, 0, "the answer was shown: not stuck any more");
+  // An idea point on a move that has no practice (the point item is move 'point') is never offered.
+  const result = checked({ point: { verdict: "not_yet", evidence: "Technology has improved the quality of life for older people.", reason: "It is only a topic." } });
+  const p = session(result, SKILL, WRITING);
+  const pointView = p.view().points.find((x) => x.key === "c-point");
+  assert.strictEqual(pointView.move, "point");
+  p.ctx.result.coach = { calls: 0, text: "", keepNoteShown: false, answers: 0, points: { "c-point": { ...p.state("c-point"), rung: 3, turns: [{ who: "coach", text: "x" }], rules: COACH_RULES } }, checked: null, extra: [] };
+  assert.strictEqual(p.view().points.find((x) => x.key === "c-point").stuck, true);
+  assert.strictEqual(p.view().points.find((x) => x.key === "c-point").practice, undefined, "no practice for that move");
+});
+
+test("\"Keep trying the task\": the offer is gone for good, no call is made, and it cannot be pressed twice", async () => {
+  const { s, askModel } = await stuckSession();
+  const calls = s.ctx.result.coach.calls;
+  await s.step(askModel, { key: "c-comment", action: "practice_keep" });
+  assert.strictEqual(offered(s).length, 0);
+  assert.strictEqual(s.view().points[0].practice, undefined);
+  assert.strictEqual(s.ctx.result.coach.points["c-comment"].practice.kept, true);
+  assert.strictEqual(s.ctx.result.coach.calls, calls, "no model call, no coach call counted");
+  assert.strictEqual(s.view().points[0].stuck, true, "it is still stuck: 'Show me the answer' stays");
+  await assert.rejects(s.step(askModel, { key: "c-comment", action: "practice_keep" }), (e) => e.status === 409);
+  // And not stuck yet: nothing to turn down.
+  const fresh = session();
+  await assert.rejects(fresh.step(fakeModel({}).askModel, { key: "c-comment", action: "practice_keep" }), (e) => e.status === 409);
+});
+
+test("a started practice is remembered on the point: no new offer, a note for the page; Ready starts the counters again", async () => {
+  const { s } = await stuckSession();
+  changePractice(s.ctx.result, "c-comment", (state) => rememberPractice(state, 42));
+  assert.deepStrictEqual(s.view().points[0].practice, { setId: 42, ready: false });
+  assert.strictEqual(offered(s).length, 0);
+  assert.strictEqual(s.view().points[0].stuck, true);
+  const before = s.state().turns.length;
+  assert.strictEqual(changePractice(s.ctx.result, "c-comment", finishPractice), true);
+  const state = s.state();
+  assert.deepStrictEqual([state.notYets, state.rung, state.misses, state.stage, state.question], [0, 0, 0, "frame", ""]);
+  assert.deepStrictEqual(state.practice, { offered: true, setId: 42, ready: true });
+  assert.deepStrictEqual(state.turns.slice(before), [{ who: "coach", text: AFTER_LINE }]);
+  assert.strictEqual(s.view().points[0].stuck, false, "the counters start again");
+  assert.deepStrictEqual(s.view().points[0].practice, { setId: 42, ready: true });
+  // A second Ready is never offered again: the point keeps its note.
+  assert.strictEqual(offered(s).length, 0);
+});
+
+test("practicePoint finds an idea point with its state and note; changePractice needs a saved chat", async () => {
+  const { s } = await stuckSession();
+  const found = practicePoint(SKILL, curriculum, s.ctx.result, "c-comment");
+  assert.deepStrictEqual([found.point.key, found.point.move, found.stuck], ["c-comment", "so_what", true]);
+  assert.strictEqual(found.practice.offered, true);
+  assert.strictEqual(practicePoint(SKILL, curriculum, s.ctx.result, "c-nope"), null);
+  assert.strictEqual(practicePoint(SKILL, curriculum, grandfatherResult(), "slips"), null, "a language or slips point is not an idea point");
+  assert.strictEqual(changePractice(grandfatherResult(), "c-comment", () => {}), false, "nothing saved for the point yet");
+  assert.strictEqual(changePractice(s.ctx.result, "c-unknown", () => {}), false);
+});
+
+test("the comment item needs one part: the opening line never says 'but not the why'", async () => {
+  assert.strictEqual(ITEM_PARTS["c1-example-comment"].comment.length, 1);
+  const s = session();
+  await s.step(fakeModel({ coach_parts: [{ ...DEFAULT_PARTS, parts: [{ ok: true, has: "gave him reminiscence" }, { ok: false, has: "" }] }] }).askModel, { key: "c-comment", action: "start" });
+  assert.ok(!chat(s).some((line) => /the why/.test(line)), chat(s).join(" | "));
 });

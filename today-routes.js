@@ -562,7 +562,8 @@ async function explain(body, curriculum, ai) {
 // POST /api/today/coach { taskId, key, action, answer?, text?, notes?, direction? } -> { ...reply, coach }
 // One step of "Fix it together" (coach.js) on the newest try of the task. action = "start" (the
 // opening question of a point that has none), "answer", "dont_know", "direction" (a choice on rung 3),
-// "check_sentence" (text = my whole edited text) or "explain" ("I don't understand"). The dialogue is
+// "check_sentence" (text = my whole edited text), "explain" ("I don't understand") or "practice_keep" ("Keep
+// trying the task": turns the offer to practise down, no call; see move-practice.js). The dialogue is
 // saved in the try's result (`coach`), so a reload comes back to the same point. It never changes a
 // pass: only the full check and isTaskPass() decide.
 async function coach(sent, curriculum, ai) {

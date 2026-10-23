@@ -52,11 +52,12 @@ test("my answers are saved in order, with the verdict and the line the page show
   const id = make(1);
   store.saveAnswer(1, id, { step: "spot", itemIndex: 0, easier: false, answer: "2", verdict: "wrong", line: "That says the point again.", date: "2026-10-23T09:01:00.000Z" });
   store.saveAnswer(1, id, { step: "finish", itemIndex: 0, easier: false, answer: "a book calms the mind", verdict: "right", line: "That works.", date: "2026-10-23T09:02:00.000Z" });
-  store.saveAnswer(1, id, { step: "finish", itemIndex: 1, easier: true, answer: "3", verdict: "wrong", line: "x", date: "2026-10-23T09:03:00.000Z" });
+  store.saveAnswer(1, id, { step: "finish", itemIndex: 1, easier: true, answer: "3", verdict: "wrong", line: "x", question: "What changed for you?", date: "2026-10-23T09:03:00.000Z" });
   const answers = store.getAnswers(1, id);
   assert.deepStrictEqual(answers.map((a) => [a.step, a.itemIndex, a.easier, a.correct]), [["spot", 0, false, false], ["finish", 0, false, true], ["finish", 1, true, false]]);
   assert.strictEqual(answers[1].answer, "a book calms the mind");
   assert.strictEqual(answers[0].line, "That says the point again.");
+  assert.deepStrictEqual(answers.map((a) => a.question), ["", "", "What changed for you?"], "the question the judge asked comes back after a reload");
   assert.deepStrictEqual(Object.keys(store.getAnswersBySet(1)).includes(String(id)), true);
   assert.strictEqual(store.getAnswersBySet(1)[id].length, 3);
 });

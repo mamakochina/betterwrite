@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterWrite: Practice</title>
+  <link rel="preload" href="fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+  <script src="profile-menu.js"></script>
+  <script src="profile-guard.js"></script>
+  <script src="error-report.js"></script>
+</head>
+<body class="pg-practice">
+  <header class="site-header sidebar">
+    <div class="col">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
+      <!-- Two groups: Practise (Today, Warm-up, Free write) and Review (Word bank, My ledger, Progress). From 901px wide this header is the left sidebar. -->
+      <nav class="nav" aria-label="Main">
+        <span class="nav-group">Practise</span>
+        <a href="index.html" class="n-today">Today</a>
+        <a href="warmup.html" class="n-warmup">Warm-up</a>
+        <a href="write.html" class="n-write">Free write</a>
+        <a href="learn.html" class="n-learn">Learn</a>
+        <a href="practice.html" class="n-practice" aria-current="page">Practice</a>
+        <span class="nav-group">Review</span>
+        <a href="words.html" class="n-words">Word bank</a>
+        <a href="ledger.html" class="n-ledger">My ledger</a>
+        <a href="progress.html" class="n-progress">Progress</a>
+      </nav>
+      <a href="settings.html" class="settings-link" aria-label="Settings"><span>Settings</span></a>
+    </div>
+  </header>
+  <main class="col page" id="page-practice">
+    <!-- Short practice for the thinking moves, made from my own sentences. The parts marked data-home (the
+         title, Made for you, the other moves, my past practice) hide while a practice is on screen. -->
+    <h1 data-home>Practice</h1>
+    <p class="lead" data-home>Short practice, made from your own sentences.</p>
+    <p class="page-message" id="page-message" role="status" data-home hidden></p>
+
+    <section class="pr-made" id="made" data-home aria-labelledby="pr-made-title" hidden>
+      <div class="pr-band"><span class="pr-band-label">Made for you</span><span class="pr-band-meta">About 5 minutes</span></div>
+      <div class="pr-made-body">
+        <h2 id="pr-made-title"><span id="made-title"></span></h2>
+        <p class="pr-why" id="made-why"></p>
+        <ol class="pr-path" aria-label="The 5 small steps">
+          <li><span class="num" aria-hidden="true">1</span>See it</li>
+          <li><span class="num" aria-hidden="true">2</span>Spot it</li>
+          <li><span class="num" aria-hidden="true">3</span>Finish it</li>
+          <li><span class="num" aria-hidden="true">4</span>Fix yours</li>
+          <li><span class="num" aria-hidden="true">5</span>Write it</li>
+        </ol>
+        <button type="button" class="btn" id="made-start">Start the practice</button>
+      </div>
+    </section>
+
+    <h2 class="pr-sub" id="others-title" data-home hidden>Other moves</h2>
+    <div id="others" data-home></div>
+
+    <details class="row" id="past" data-home hidden>
+      <summary><span class="pr-title">Your past practice</span><span class="pr-meta" id="past-count"></span></summary>
+      <div class="pr-row-body">
+        <ul class="pr-past" id="past-list"></ul>
+      </div>
+    </details>
+
+    <!-- The five steps. Not a live region (it would read a whole step aloud): #pr-announce says the short version. -->
+    <section class="pr-stage" id="stage" aria-label="Practice" hidden></section>
+    <p class="sr-only" id="pr-announce" role="status"></p>
+  </main>
+
+  <script src="practice-page.js"></script>
+</body>
+</html>

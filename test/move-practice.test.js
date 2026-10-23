@@ -99,12 +99,29 @@ test("every move's lines for the pages are short: an instruction line is at most
     for (const line of Object.values(info.optionLines)) assert.strictEqual(mp.lineProblem(line, mp.MAX_LINE_WORDS), "", line);
     for (const question of info.questions) assert.strictEqual(require("../think-questions").questionProblem(question), "", question);
     assert.ok(info.title && info.frame && info.shape);
+    // The words on the page for my own text: short labels, and what the empty Finish it gap says.
+    assert.deepStrictEqual(Object.keys(info.labels).sort(), ["box", "before", "check", "fill", "weak", "write"].sort(), move);
+    for (const [name, label] of Object.entries(info.labels)) assert.ok(mp.wordsIn(label) <= (name === "fill" ? 5 : 4), move + ".labels." + name + ": " + label);
   }
   assert.ok(mp.wordsIn(mp.EASIER_LINE) <= mp.MAX_LINE_WORDS);
   assert.strictEqual(mp.lineProblem(mp.OFFER_LINE, mp.MAX_COACH_LINE_WORDS), "");
   assert.strictEqual(mp.AFTER_LINE, "You practised this move. Now fix your sentence on the left.", "the manager's words, two short sentences");
   assert.ok(mp.wordsIn(mp.AFTER_LINE) <= mp.MAX_COACH_LINE_WORDS);
   assert.strictEqual(mp.END_MESSAGE, "Good practice. One more round tomorrow.");
+});
+
+test("the view carries the labels, what to pick in a Spot it item, and how many tries the item had", () => {
+  const set = makeSet();
+  const view = mp.runView(set, mp.seen(mp.emptyRun()));
+  assert.strictEqual(view.labels, mp.MOVE_INFO.so_what.labels);
+  assert.strictEqual(view.choose, "Which comment says what the example shows?");
+  assert.strictEqual(view.tries, 0);
+  const finish = mp.runView(set, play(set, [true]).run);
+  assert.strictEqual(finish.choose, "", "a writing item has nothing to pick");
+  const easier = mp.runView(set, play(set, [true, false, false]).run);
+  assert.strictEqual(easier.choose, "Which comment says what the example shows?", "the easier item says what to pick");
+  assert.strictEqual(easier.prompt, mp.EASIER_LINE);
+  assert.strictEqual(mp.runView(set, mp.emptyRun()).choose, "");
 });
 
 test("a broken content file is described in full: every problem is listed", () => {
@@ -264,22 +281,28 @@ test("Spot it never counts: a wrong choice goes on to Finish it", () => {
   assert.strictEqual(run.items, 1);
 });
 
-test("a wrong answer gives the step's second item; a right one ends the step", () => {
+test("a wrong answer keeps the same item for another try; a right one ends the step", () => {
   const set = makeSet();
   const { run, shown } = play(set, [true, false, true]);
-  assert.deepStrictEqual(shown, ["spot0", "finish0", "finish1"]);
-  assert.deepStrictEqual({ step: run.step, rights: run.rights, wrong: run.wrong }, { step: "fix", rights: 1, wrong: 0 });
+  assert.deepStrictEqual(shown, ["spot0", "finish0", "finish0"], "the same item stays, with the judge's line and question to use");
+  assert.deepStrictEqual({ step: run.step, rights: run.rights, wrong: run.wrong, items: run.items }, { step: "fix", rights: 1, wrong: 0, items: 3 });
+  const retry = play(set, [true, false]).run;
+  assert.strictEqual(mp.runView(set, retry).tries, 1, "the page can tell it is a second try at the same item");
+  assert.strictEqual(mp.runView(set, run).tries, 0);
 });
 
-test("2 wrong answers in a row on a step: one easier Spot it item, then the step again with new items", () => {
+test("2 wrong answers in a row on an item: it is given up, one easier Spot it item, then the step again with its next item", () => {
   const set = makeSet();
   const { run, shown } = play(set, [true, false, false, true, true]);
-  assert.deepStrictEqual(shown, ["spot0", "finish0", "finish1", "easier spot1", "finish2"]);
+  assert.deepStrictEqual(shown, ["spot0", "finish0", "finish0", "easier spot1", "finish1"]);
   assert.deepStrictEqual({ step: run.step, rights: run.rights, round: run.round }, { step: "fix", rights: 1, round: 1 }, "the next step starts a new round");
   // After 2 more wrong answers the step ends, not right; no second easier item.
   const again = play(set, [true, false, false, true, false, false]);
-  assert.deepStrictEqual(again.shown, ["spot0", "finish0", "finish1", "easier spot1", "finish2", "finish3"]);
-  assert.deepStrictEqual({ step: again.run.step, rights: again.run.rights }, { step: "fix", rights: 0 });
+  assert.deepStrictEqual(again.shown, ["spot0", "finish0", "finish0", "easier spot1", "finish1", "finish1"]);
+  assert.deepStrictEqual({ step: again.run.step, rights: again.run.rights, round: again.run.round }, { step: "fix", rights: 0, round: 1 });
+  // A right answer after one wrong answer in the second round still counts.
+  const late = play(set, [true, false, false, true, false, true]);
+  assert.deepStrictEqual({ step: late.run.step, rights: late.run.rights }, { step: "fix", rights: 1 });
 });
 
 test("the easier item is a Spot it item and the page says so; its answer never counts", () => {
@@ -295,6 +318,20 @@ test("the easier item is a Spot it item and the page says so; its answer never c
   assert.strictEqual(after.rights, 0);
   assert.strictEqual(after.easier, false);
   assert.strictEqual(after.round, 2);
+  const next = mp.currentOf(set, after);
+  assert.deepStrictEqual([next.kind, next.index, next.easier], ["finish", 1, false], "then the step again, with its next item");
+  const view2 = mp.runView(set, after);
+  assert.strictEqual(view2.easier, false);
+  assert.strictEqual(view2.prompt, "Finish the comment: say what it shows.");
+});
+
+test("a step with no second item ends after the easier item; so does a step with no easier item left", () => {
+  const one = makeSet({ finish: 1 });
+  const { run } = play(one, [true, false, false, true]);
+  assert.strictEqual(run.step, "fix", "finish had only one item: after the easier item the step is over");
+  const none = makeSet({ spot: 1 });
+  const { run: noEasier } = play(none, [true, false, false]);
+  assert.deepStrictEqual([noEasier.step, noEasier.easier, noEasier.rights], ["fix", false, 0], "no easier item to give: the step ends");
 });
 
 test("a run that ends without 3 right says 'Good practice. One more round tomorrow.'", () => {
@@ -344,6 +381,8 @@ test("Fix yours uses my own sentences and comes round again; with none, the step
   const set = makeSet({ fix: 1 });
   const { shown } = play(set, [true, true, false, true]);
   assert.deepStrictEqual(shown, ["spot0", "finish0", "fix0", "fix0"], "the same sentence once more");
+  const round = play(set, [true, true, false, false, true, true]);
+  assert.deepStrictEqual(round.shown, ["spot0", "finish0", "fix0", "fix0", "easier spot1", "fix0"], "with one sentence, the step again is the same sentence");
   const without = makeSet({ fix: 0 });
   assert.strictEqual(mp.neededRights(without), 2);
   const { run, shown: skipped } = play(without, [true, true, true]);
@@ -384,7 +423,7 @@ test("the view has no answers in it, one instruction line of at most 10 words, a
   const finish = mp.runView(set, play(set, [true]).run);
   assert.deepStrictEqual(finish.item, { point: "finish 0", example: "", frame: "This shows that" });
   const fix = mp.runView(set, play(set, [true, true]).run);
-  assert.deepStrictEqual(fix.item, { example: "ex 0", sentence: "my sentence 0" });
+  assert.deepStrictEqual(fix.item, { example: "ex 0", sentence: "my sentence 0", hints: [] });
   const picture = mp.runView(makeSet({ move: "picture" }), play(makeSet({ move: "picture" }), [true]).run);
   assert.strictEqual(picture.item.frame, "For example,");
   assert.strictEqual(mp.runView(set, play(set, [true, true, true, true]).run).bar.every((s) => s.state === "done"), true);

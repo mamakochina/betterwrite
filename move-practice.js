@@ -25,10 +25,13 @@ const STEP_NAMES = { see: "See it", spot: "Spot it", finish: "Finish it", fix: "
 const WRITING_STEPS = ["finish", "fix", "write"];
 
 // The run (one go through the steps). Numbers are constants, like every rule in the app.
-const ITEMS_PER_ROUND = 2; // a writing step shows up to 2 items; a right answer ends it
+// A writing step has up to 2 items: the first, and (after an easier item) a second one. A not-yet answer
+// keeps the same item on screen, so the judge's line and question can be used to try again; a right
+// answer ends the step.
+const ITEMS_PER_ROUND = 2;
 const WRONG_BEFORE_EASIER = 2; // 2 wrong answers in a row on a step: one easier item, then the step again
 const READY_RIGHT = 3; // Ready = this many right answers, one in each writing step
-const MAX_ITEMS_PER_RUN = 12; // every item I answer counts (spot, easier, finish, fix, write)
+const MAX_ITEMS_PER_RUN = 12; // every answer I give counts (spot, easier, and each try at a writing item): the cost guard
 const MIN_STOPPED = 2; // "Made for you" only when a point stopped at least this many of my tries
 const SPOT_ITEMS = 4; // the Spot it item, and up to 3 easier ones
 const END_MESSAGE = "Good practice. One more round tomorrow.";
@@ -48,12 +51,15 @@ const MAX_OWN_SENTENCE_WORDS = 24; // my own sentence in "You wrote" and "Fix yo
 // What each move is called, and the words the pages show for it. The page names are plain B1 words.
 // defaultItem = the checklist item the judge uses when the practice is not started from a point.
 // frame = the start of the sentence in Finish it. shape = the line under the See it examples.
+// labels = the words on the page for my own text: the sentence before mine, my weak sentence, the box for
+// the new one, the Write it box, the Check button and what the empty Finish it gap says.
 const MOVE_INFO = {
   so_what: {
     title: "Say what your example proves",
     defaultItem: { skillId: "c1-example-comment", itemId: "comment" },
     frame: "This shows that",
     shape: "This shows that …",
+    labels: { before: "Your example", weak: "Your comment", box: "Your new comment", write: "Your comment", check: "Check my comment", fill: "what it shows" },
     lines: {
       see: "A good comment says what the example shows.",
       stronger: "Stronger: add why, with ‘because’.",
@@ -70,6 +76,7 @@ const MOVE_INFO = {
     defaultItem: { skillId: "c1-example-comment", itemId: "specific-example" },
     frame: "For example,",
     shape: "For example, … (who, where, what)",
+    labels: { before: "Your point", weak: "Your example", box: "Your new example", write: "Your example", check: "Check my example", fill: "who, where, what happened" },
     lines: {
       see: "A good example is one you can picture.",
       stronger: "Stronger: say who, where and what happened.",
@@ -86,6 +93,7 @@ const MOVE_INFO = {
     defaultItem: { skillId: "c1-cause-chain", itemId: "logical" },
     frame: "As a result,",
     shape: "A, so B, so C.",
+    labels: { before: "The step before", weak: "Your step", box: "Your new step", write: "Your step", check: "Check my step", fill: "what happens next" },
     lines: {
       see: "Each step leads to a new result.",
       stronger: "Stronger: name the exact result.",
@@ -357,11 +365,11 @@ function moveStatuses(sets) {
 // A run is rebuilt from the answers I gave (move-practice-store.js keeps them), so the server holds no
 // state in memory and nothing can be tampered with. run = {
 //   step      the step on screen: "see", "spot", "finish", "fix", "write" or "done"
-//   items     items answered so far (at most MAX_ITEMS_PER_RUN)
+//   items     answers given so far (at most MAX_ITEMS_PER_RUN)
 //   rights    writing steps answered right so far
-//   wrong     wrong answers in a row on this writing step
+//   wrong     wrong answers in a row on the item on screen (the same item stays until it is right or given up)
 //   round     1, or 2 after the easier item ("the step again")
-//   used      items used so far in each pool
+//   used      items finished or given up so far in each pool
 //   easier    true when the next item is an easier Spot it item
 //   ended, ready
 // }
@@ -414,7 +422,6 @@ function answerItem(set, run, correct) {
   if (!cur) throw new Error("There is no item to answer now.");
   const next = { ...run, used: { ...run.used } };
   next.items += 1;
-  next.used[cur.kind] += 1;
   const goOn = () => {
     next.step = stepAfter(set, cur.step);
     next.wrong = 0;
@@ -422,24 +429,28 @@ function answerItem(set, run, correct) {
     next.easier = false;
   };
   if (cur.easier) {
-    // The easier item is only a warm-up: then the step comes again, with fresh items.
+    // The easier item is only a warm-up (its answer never counts): then the step comes again, with the
+    // step's next item, when it has one.
+    next.used.spot += 1;
     next.easier = false;
     next.round = 2;
     next.wrong = 0;
+    if (poolItem(set, cur.step, next.used[cur.step]) === null) goOn();
   } else if (cur.step === "spot") {
+    next.used.spot += 1;
     goOn();
   } else if (correct === true) {
+    next.used[cur.kind] += 1;
     next.rights += 1;
     goOn();
   } else {
+    // Wrong once: the same item stays, so I can use the line and the question and try again. Wrong twice in
+    // a row: this item is given up; one easier item (once), then the step again; after that the step ends.
     next.wrong += 1;
-    const more = poolItem(set, cur.step, next.used[cur.step]) !== null;
     if (next.wrong >= WRONG_BEFORE_EASIER) {
-      // 2 wrong in a row: one easier item (once), then the step again; after that the step ends.
+      next.used[cur.kind] += 1;
       if (next.round === 1 && poolItem(set, "spot", next.used.spot) !== null) next.easier = true;
       else goOn();
-    } else if (!more) {
-      goOn();
     }
   }
   if (next.step === "done" || next.items >= MAX_ITEMS_PER_RUN) {
@@ -471,7 +482,7 @@ function publicItem(cur, move) {
   const item = cur.item;
   if (cur.kind === "spot") return { point: item.point, example: item.example || "", options: item.options.map((o) => o.text) };
   if (cur.kind === "finish") return { point: item.point, example: item.example || "", frame: info.frame };
-  if (cur.kind === "fix") return { example: item.example || "", sentence: item.sentence };
+  if (cur.kind === "fix") return { example: item.example || "", sentence: item.sentence, hints: Array.isArray(item.hints) ? item.hints : [] };
   return { point: item.point, example: item.example || "" };
 }
 
@@ -497,7 +508,10 @@ function runView(set, run) {
     ended: run.ended,
     ready: run.ready,
     easier: Boolean(cur && cur.easier),
+    tries: run.wrong, // not-yet answers on the item on screen: 1 = a second try at the same item
+    labels: info.labels,
     prompt: run.step === "done" ? "" : cur && cur.easier ? EASIER_LINE : info.lines[run.step],
+    choose: cur && cur.kind === "spot" ? info.lines.spot : "", // what to pick in a Spot it item (also in an easier one)
     item: publicItem(cur, set.move),
     source: set.source,
   };

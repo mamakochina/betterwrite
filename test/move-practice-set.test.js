@@ -446,3 +446,31 @@ test("the other two moves build too, from their own items", async () => {
   assert.strictEqual(picture.set.move, "picture");
   assert.strictEqual(picture.set.spot.length, 4);
 });
+
+test("a stock opening of a move ('This shows that') is never copied words; the words after it still are", () => {
+  const stockOpen = attempt({
+    taskId: "t-stock", text: OPEN_TEXT, revealed: false, date: TODAY,
+    result: { verdicts: verdicts("gave him reminiscence", { answer: "This shows that the calls remind him he is still close to his family." }) },
+  });
+  const leak = ps.openLeak([stockOpen], new Set(["t-stock"]));
+  assert.strictEqual(ps.leakOf("This shows that the world is changing fast.", leak), "", "'this shows that the' alone is no copy");
+  assert.strictEqual(ps.leakOf("As a result, the best part is the calls.", leak), "");
+  assert.strictEqual(ps.leakOf("This shows that the calls remind him daily.", leak), "the calls remind him", "but the words after the opening are");
+  assert.strictEqual(ps.leakOf("It shows how the calls remind him of home.", leak), "the calls remind him");
+  // Words I wrote myself in the open task are always fine.
+  const mine = attempt({ taskId: "t-mine", text: "My grandfather says the calls remind him of home.", revealed: false, date: TODAY, result: stockOpen.result });
+  assert.strictEqual(ps.leakOf("The calls remind him daily.", ps.openLeak([mine], new Set(["t-mine"]))), "");
+});
+
+test("noAi: when the AI may not be asked, the set is the fixed content, the model is never called and the reason is logged", async () => {
+  const before = rows("practice_set_fallback").length;
+  const ask = fakeAsk();
+  const built = await build(ask, { noAi: "This month's AI budget of $60.00 is used. Your writing stays here." });
+  assert.strictEqual(built.source, "fixed");
+  assert.strictEqual(ask.calls.length, 0);
+  assert.deepStrictEqual(built.set.see.examples, CONTENT.moves.so_what.see.slice(0, 2).map((e) => e.text));
+  assert.strictEqual(built.set.fix.length, 2, "my own sentences still make Fix yours");
+  const logged = rows("practice_set_fallback");
+  assert.strictEqual(logged.length, before + 1);
+  assert.match(logged.at(-1).details, /budget of \$60\.00 is used/);
+});

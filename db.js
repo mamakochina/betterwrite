@@ -394,9 +394,14 @@ db.exec(`
     answer     TEXT NOT NULL,
     verdict    TEXT NOT NULL,
     line       TEXT NOT NULL,
+    question   TEXT NOT NULL DEFAULT '',
     date       TEXT NOT NULL
   )
 `);
+// The question the judge asked after a not-yet answer (the page shows it again after a reload).
+if (!db.prepare("PRAGMA table_info(practice_answers)").all().some((column) => column.name === "question")) {
+  db.exec("ALTER TABLE practice_answers ADD COLUMN question TEXT NOT NULL DEFAULT ''");
+}
 db.exec("CREATE INDEX IF NOT EXISTS practice_answers_set ON practice_answers (set_id)");
 
 module.exports = db;

@@ -246,6 +246,23 @@ test("section 4: a verdict flip on a sentence I did not change is its own kind (
   assert.ok(slips[0].examples.includes("logical: not_yet → met: Buyersbuy."));
 });
 
+test("section 4: the practice slips are their own kinds, each with a readable example", () => {
+  const rows = [
+    row("quality", "practice_item_dropped", { move: "so_what", part: "spot", index: 1, problem: "the check did not agree on the right option" }, { skillId: "c1-example-comment" }),
+    row("quality", "practice_item_dropped", { move: "so_what", part: "see", index: 0, problem: "it has 26 words (at most 20)" }, { skillId: "c1-example-comment" }),
+    row("quality", "practice_rejected", { purpose: "practice_judge", problems: ["the line: it is not one sentence"] }),
+    row("quality", "practice_set_fallback", { move: "chain", message: "The AI service had a problem." }),
+  ];
+  const { slips } = buildReport(rows);
+  const get = (kind) => slips.find((s) => s.kind === kind);
+  assert.strictEqual(get("practice_item_dropped").count, 2);
+  assert.ok(get("practice_item_dropped").examples.includes("spot: the check did not agree on the right option"));
+  assert.strictEqual(get("practice_rejected").label, SLIP_KINDS.practice_rejected);
+  assert.ok(get("practice_rejected").examples.some((e) => e.includes("the line: it is not one sentence")));
+  assert.ok(get("practice_set_fallback").examples.includes("The AI service had a problem."));
+  assert.ok(!slips.some((s) => s.kind === "other"), "none of them falls into Other");
+});
+
 test("section 4: at most 3 examples per kind, and an example is cut", () => {
   const rows = [];
   for (let i = 0; i < 6; i++) rows.push(row("quality", "rejected", { purpose: "task_check", problems: ["problem " + i + " " + "x".repeat(400)] }));
