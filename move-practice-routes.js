@@ -114,7 +114,8 @@ function loadSet(userId, id) {
 // What the page needs to draw a set now: the view of the run (no answers in it), and
 //   last   my last answer on the item on screen when it was a not-yet (a second try at the same item),
 //   proof  my three right answers, once I am Ready,
-//   from   the task this practice came from, while that task is still open (the way back to it).
+//   from   the task this practice came from, while that task is still open (the way back to it), or
+//          { freeWrite: true } when it came from a Free write note (the way back is Free write).
 function setResponse(userId, row, curriculum, seen = false) {
   const set = { ...row.set, move: row.move, source: row.source };
   const answers = practiceStore.getAnswers(userId, row.id);
@@ -129,7 +130,9 @@ function setResponse(userId, row, curriculum, seen = false) {
     }
   }
   let from = null;
-  if (row.taskId) {
+  if (row.taskId && String(row.taskId).startsWith("fw-")) {
+    from = { freeWrite: true }; // from a Free write note (free-write-practice.js): the way back is Free write
+  } else if (row.taskId) {
     const attempts = getAttempts(userId);
     const tries = attempts.filter((a) => a.taskId === row.taskId);
     if (tries.length > 0 && openTaskIds(attempts).has(row.taskId)) from = { taskId: row.taskId, topic: tries[tries.length - 1].topic };

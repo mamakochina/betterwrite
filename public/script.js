@@ -453,7 +453,7 @@ function isIdeaIssue(issue) {
   return issue.pattern === OTHER && Array.isArray(issue.questions) && issue.questions.length > 0;
 }
 
-function drawNotes(notes, fixId, text, mistakes, progress) {
+function drawNotes(notes, fixId, text, mistakes, progress, practice) {
   const list = document.getElementById("issues");
   list.replaceChildren();
   notes.forEach((note, i) => {
@@ -521,6 +521,10 @@ function drawNotes(notes, fixId, text, mistakes, progress) {
     if (note.index < 2 && issue.sentence && !aboutIdea) {
       body.append(guidedFixFor(issue, fixId, { rightWords: rightWordsFor(issue, mistakes), putInText }));
     }
+    // The Practice offer (free-write-practice.js decides): the same thinking move was thin in my last two checks.
+    // The server names the note (issueIndex) and the saved check the practice is made from (checkId).
+    const offer = aboutIdea && practice ? practice.offers.find((o) => o.issueIndex === note.index) : null;
+    if (offer) body.append(practiceOffer(offer, practice.checkId, saveDraft));
     // "Helpful" / "Not helpful" (report-wrong.js), last and quiet: the browser sends what it
     // showed, Free write saves nothing.
     feedbackButtons(body, { where: "free_write_issue", issue, text }, { folded: "Rate this note" });
@@ -567,7 +571,9 @@ function showResult(analysis, text, heading = "") {
   const notes = orderNotes(analysis.issues, text);
   checkNotes = notes;
   shownText = text;
-  drawNotes(notes, fixId, text, analysis.mistakes, analysis.progress);
+  // Only a fresh check has offers and its check id (a reused or past result has neither).
+  const practice = Array.isArray(analysis.practice) && analysis.practice.length > 0 && analysis.checkId ? { offers: analysis.practice, checkId: analysis.checkId } : null;
+  drawNotes(notes, fixId, text, analysis.mistakes, analysis.progress, practice);
   drawMissionReport(analysis.mission);
   drawMoves(analysis.progress);
   drawSkillUses(analysis.skill_uses);

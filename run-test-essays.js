@@ -50,7 +50,10 @@ async function main() {
       const tags = analysis.issues.map((issue) => issue.pattern).join(", ") || "none";
       const cost = costUsd === null ? "unknown cost" : "$" + costUsd.toFixed(3);
       totalCost += costUsd || 0;
-      summary.push(name + " | " + analysis.band + " | issues: " + tags + " | mistakes tagged: " + analysis.mistakes.length + " | correct uses: " + (analysis.correct_uses || []).length + " | skills shown: " + (analysis.skill_uses || []).map((u) => u.id).join(", ") + " | " + cost);
+      // The thinking tags (move/fault) of the idea notes and of the target feedback.
+      const thinking = analysis.issues.filter((issue) => issue.move).map((issue) => issue.move + "/" + (issue.fault || "-") + " on '" + issue.quote + "'");
+      if (analysis.target_move) thinking.push("target: " + analysis.target_move + "/" + (analysis.target_fault || "-") + " on '" + analysis.target_quote + "'");
+      summary.push(name + " | " + analysis.band + " | issues: " + tags + " | thinking: " + (thinking.join("; ") || "none") + " | mistakes tagged: " + analysis.mistakes.length + " | correct uses: " + (analysis.correct_uses || []).length + " | skills shown: " + (analysis.skill_uses || []).map((u) => u.id).join(", ") + " | " + cost);
       console.log("done");
     } catch (error) {
       // Save the error too, so a failed essay is visible in the results.

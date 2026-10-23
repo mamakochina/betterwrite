@@ -523,7 +523,7 @@ function drawEnd(data) {
   const title = h("h2", "pr-ready-title");
   title.append(h("span", "", view.message));
   box.append(title);
-  if (view.ready) box.append(h("p", "pr-ready-line", data.from ? "Your task is waiting." : "This move is ready. Use it in your next task."));
+  if (view.ready) box.append(h("p", "pr-ready-line", data.from && data.from.freeWrite ? "Your writing is waiting." : data.from ? "Your task is waiting." : "This move is ready. Use it in your next task."));
   if (view.ready && data.proof.length > 0) {
     const proof = h("ul", "pr-proof");
     proof.setAttribute("aria-label", "Your " + data.proof.length + " right answers");
@@ -536,7 +536,12 @@ function drawEnd(data) {
     box.append(proof);
   }
   const actions = h("div", "pr-actions");
-  if (data.from) {
+  if (data.from && data.from.freeWrite) {
+    // From a Free write note: the draft is saved in this browser, so it is back in the writing box.
+    const back = h("a", "btn go", "Back to your writing");
+    back.href = "write.html";
+    actions.append(back);
+  } else if (data.from) {
     const back = h("a", "btn go", "Back to your task: " + data.from.topic);
     back.href = "index.html";
     actions.append(back);

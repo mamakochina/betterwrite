@@ -4,7 +4,7 @@ const Anthropic = require("@anthropic-ai/sdk");
 const db = require("./db");
 const { MODEL, EFFORT, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, CACHE_WRITE_PRICE, CACHE_READ_PRICE, PROVIDER_PRICE_FACTOR } = require("./config");
 const { buildSystemPrompt, ANALYSIS_SCHEMA } = require("./prompt");
-const { validateAnalysis, tidyAnalysisQuestions } = require("./validate");
+const { validateAnalysis, tidyAnalysisQuestions, tidyThinking } = require("./validate");
 const { tidyPhraseUses } = require("./task-validate");
 const { buildSkillsMessage, tidySkillUses } = require("./skill-uses");
 const { findSentence } = require("./guided-fix");
@@ -174,6 +174,7 @@ async function analyzeEssay(text, userId = currentUserId(), purpose = "essay_ana
   analysis.phrase_uses = tidyPhraseUses(analysis.phrase_uses, phrases, dropped);
   analysis.skill_uses = tidySkillUses(analysis.skill_uses, skills, text, analysis.mistakes, dropped);
   tidyAnalysisQuestions(analysis, text, getProfile(userId), dropped);
+  tidyThinking(analysis, text, dropped); // after the questions: an idea note is one that kept its questions
   if (dropped.length > 0) slip("tidied", { notes: dropped });
 
   logCall(true);

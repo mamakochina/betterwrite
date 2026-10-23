@@ -4,6 +4,7 @@ const { BANDS } = require("./config");
 const { PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
 const { plainWords } = require("./plain-words");
 const { tidyQuestionList } = require("./think-questions");
+const { MOVES, FAULTS, moveById } = require("./reasoning");
 
 // Treat any run of spaces/new lines as one space, so line breaks don't cause false alarms.
 function squash(text) {
@@ -135,4 +136,60 @@ function tidyAnalysisQuestions(analysis, text, level, notes) {
   analysis.target_questions = plain(tidyQuestionList(asked, { label: "target_questions", notes }), "target_questions");
 }
 
-module.exports = { validateAnalysis, tidyAnalysisQuestions, squash, isNonEmptyString };
+// The thinking tags of a Free write analysis, tidied in place: `move` and `fault` (ids of reasoning.js) on every
+// note about an idea, and target_move, target_fault and target_quote when the target feedback is about ideas.
+// A note about an idea is the page's own rule (public/script.js isIdeaIssue): tagged "other" and it kept questions,
+// so call this AFTER tidyAnalysisQuestions(). Rules, all quiet (never a rejected check, older saved results have
+// none; every change adds a note to `notes`):
+//   - a note that is not about an idea has no tags, and the target has none when it kept no questions;
+//   - an unknown move or fault becomes "" (a fault from the Think first list only is unknown here too);
+//   - a fault with no move gets its own move; a fault that belongs to another move than the one given is dropped
+//     (the move stays: it is what the Practice offer reads);
+//   - target_quote must be found in the text, else all three target tags are dropped (a tag with no words to point
+//     at cannot be told apart from the same text checked again).
+function tidyThinking(analysis, text, notes) {
+  const essay = squash(text);
+  const faultOf = (id) => FAULTS.find((fault) => fault.id === id);
+  const tidyPair = (move, fault, label) => {
+    let m = typeof move === "string" ? move : "";
+    let f = typeof fault === "string" ? fault : "";
+    if (m !== "" && !moveById(m)) {
+      notes.push(label + ".move: dropped unknown " + JSON.stringify(m));
+      m = "";
+    }
+    if (f !== "" && !faultOf(f)) {
+      notes.push(label + ".fault: dropped unknown " + JSON.stringify(f));
+      f = "";
+    }
+    if (f !== "" && m === "") m = faultOf(f).move;
+    else if (f !== "" && faultOf(f).move !== m) {
+      notes.push(label + ".fault: dropped " + JSON.stringify(f) + ", it belongs to move " + faultOf(f).move + ", not " + m);
+      f = "";
+    }
+    return { move: m, fault: f };
+  };
+  const noTags = (label, move, fault) => {
+    if ((typeof move === "string" && move !== "") || (typeof fault === "string" && fault !== "")) notes.push(label + ": tags dropped, it is not an idea note");
+    return { move: "", fault: "" };
+  };
+
+  (Array.isArray(analysis.issues) ? analysis.issues : []).forEach((issue, i) => {
+    if (!issue || typeof issue !== "object") return;
+    const label = "issues[" + i + "]";
+    const aboutIdea = issue.pattern === "other" && Array.isArray(issue.questions) && issue.questions.length > 0;
+    Object.assign(issue, aboutIdea ? tidyPair(issue.move, issue.fault, label) : noTags(label, issue.move, issue.fault));
+  });
+
+  const aboutIdea = isNonEmptyString(analysis.target_feedback) && Array.isArray(analysis.target_questions) && analysis.target_questions.length > 0;
+  const pair = aboutIdea ? tidyPair(analysis.target_move, analysis.target_fault, "target") : noTags("target", analysis.target_move, analysis.target_fault);
+  const quote = typeof analysis.target_quote === "string" ? squash(analysis.target_quote) : "";
+  const found = quote !== "" && essay.includes(quote);
+  if (pair.move !== "" && !found) notes.push("target: tags dropped, target_quote is not in the text: " + JSON.stringify(quote));
+  else if (pair.move === "" && quote !== "") notes.push("target_quote: dropped, there is no target move");
+  const keep = pair.move !== "" && found;
+  analysis.target_move = keep ? pair.move : "";
+  analysis.target_fault = keep ? pair.fault : "";
+  analysis.target_quote = keep ? quote : "";
+}
+
+module.exports = { validateAnalysis, tidyAnalysisQuestions, tidyThinking, squash, isNonEmptyString };

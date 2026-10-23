@@ -319,6 +319,20 @@ function getAnalysisById(userId, id) {
   return { id: row.id, date: row.date, band: row.band, text: row.text, result: JSON.parse(row.result) };
 }
 
+// The id of the check saved under this session id (saveAnalysisEvents), or null.
+function analysisIdOf(userId, sessionId) {
+  const row = db.prepare("SELECT id FROM analyses WHERE user_id = ? AND session_id = ?").get(userId, sessionId);
+  return row ? row.id : null;
+}
+
+// The check saved right before check `id`: { id, date, band, text, result }, or null (none, or it kept no text).
+// Only the newest earlier check counts: "the previous check".
+function getPreviousAnalysis(userId, id) {
+  const row = db.prepare("SELECT id, date, band, text, result FROM analyses WHERE user_id = ? AND id < ? ORDER BY id DESC LIMIT 1").get(userId, id);
+  if (!row || !row.text || !row.result) return null;
+  return { id: row.id, date: row.date, band: row.band, text: row.text, result: JSON.parse(row.result) };
+}
+
 // Saved analyses, oldest first, for the progress page and the export.
 function getAnalyses(userId) {
   return db
@@ -393,4 +407,4 @@ function importLedger(userId, data) {
   return { added, skipped: data.events.length - added };
 }
 
-module.exports = { getEvents, getEventsWithIds, saveAnalysisEvents, textProgressOf, freeWriteTrend, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, findAnalysisByText, getAnalysisTexts, getAnalysisHistory, getAnalysisById, countAnalyses, exportLedger, importLedger };
+module.exports = { getEvents, getEventsWithIds, saveAnalysisEvents, textProgressOf, freeWriteTrend, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, analysisIdOf, getPreviousAnalysis, findAnalysisByText, getAnalysisTexts, getAnalysisHistory, getAnalysisById, countAnalyses, exportLedger, importLedger };

@@ -15,7 +15,7 @@ const { handlePracticeRoute } = require("./practice-routes");
 
 const { handleWarmup } = require("./warmup-routes");
 const warmupAi = require("./warmup-ai");
-const { saveAnalysisEvents, textProgressOf, freeWriteTrend, findAnalysisByText, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger } = require("./ledger-store");
+const { saveAnalysisEvents, textProgressOf, freeWriteTrend, analysisIdOf, findAnalysisByText, getLedger, getAnalyses, countAnalyses, exportLedger, importLedger } = require("./ledger-store");
 const { makeBlueprint } = require("./blueprint");
 const { writeTopic } = require("./blueprint-ai");
 const { makeProgress } = require("./progress");
@@ -47,6 +47,8 @@ const { checkMission, missionReport, TREND_TEXTS } = require("./mission");
 const { getAttempts } = require("./task-store");
 const { skillsToJudge } = require("./skill-uses");
 const { saveSkillUses } = require("./skill-use-store");
+const { saveFreeWriteThinking } = require("./reasoning-store");
+const { offersAfterCheck } = require("./free-write-practice");
 const { currentUserId, userIdFromCookie, runAs } = require("./people");
 const { handleProfilesRoute } = require("./profiles-routes");
 
@@ -171,6 +173,16 @@ async function handleAnalyze(request, response) {
       saveFreeWritePhrases(sessionId, found, analysis);
       saveSkillUses(currentUserId(), sessionId, analysis.skill_uses || []);
       extra.progress = textProgressOf(currentUserId(), sessionId);
+      // The thinking tags of the idea notes are evidence for "Your focus" (they never change the ledger), and the
+      // Practice offers need the id of this check. A slip here never costs the rest of the result.
+      try {
+        saveFreeWriteThinking(currentUserId(), sessionId, analysis);
+        extra.checkId = analysisIdOf(currentUserId(), sessionId);
+        const offers = offersAfterCheck(currentUserId(), extra.checkId, content.curriculum);
+        if (offers.length > 0) extra.practice = offers;
+      } catch (error) {
+        console.error("Could not save the thinking tags:", error);
+      }
       const mission = checkMission(body.mission, { skills: content.curriculum.skills, bank });
       const trend = mission.pattern ? freeWriteTrend(currentUserId(), mission.pattern, TREND_TEXTS) : [];
       const report = missionReport(mission, analysis, found, trend, bank);
