@@ -14,6 +14,7 @@ function sendJson(response, status, data) {
 
 function readBody(request) {
   return new Promise((resolve, reject) => {
+    request.setEncoding("utf8"); // a letter cut in two between pieces stays whole (see server.js)
     let body = "";
     request.on("data", (chunk) => {
       body += chunk;

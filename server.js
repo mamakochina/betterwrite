@@ -100,6 +100,9 @@ function sendJson(response, status, data) {
 // Reads the whole request body as text. Rejects if it is too big.
 function readBody(request, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
+    // The body can arrive in pieces, and a letter like "ë" or "’" (2 or 3 bytes) can be cut in two.
+    // Reading the pieces as UTF-8 keeps such a letter whole (it became "��" before, 2026-10-23).
+    request.setEncoding("utf8");
     let body = "";
     let tooBig = false;
     request.on("data", (chunk) => {
