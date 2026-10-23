@@ -1,11 +1,12 @@
 // The web routes of the daily warm-up on the Today page (daily-warmup-store.js). server.js hands requests
 // to handleDailyWarmupRoute().
+//   POST /api/today/warmup/seen   -> the Today page drew the card ({ id }): logs "warmup_shown" once per warm-up
 //   POST /api/today/warmup/answer -> checks one answer ({ id, n, answer }), saves it, says right or not yet
 //   POST /api/today/warmup/skip   -> "Skip today" ({ id }): folds today's warm-up, it comes back tomorrow
 // The warm-up itself is sent by GET /api/today (today-routes.js, the field "warmup").
 // ai = { judgeAnswers, askModel }, passed in so tests can use fake ones (no real AI in any test).
 const { AnalysisError } = require("./analyze");
-const { answerItem, skipWarmup } = require("./daily-warmup-store");
+const { answerItem, skipWarmup, markShown } = require("./daily-warmup-store");
 const { logRouteError } = require("./usage-log");
 const { currentUserId } = require("./people");
 
@@ -15,6 +16,7 @@ function sendJson(response, status, data) {
 }
 
 const POST_ROUTES = {
+  "/api/today/warmup/seen": (body, ai, now) => markShown(currentUserId(), body, now),
   "/api/today/warmup/answer": (body, ai, now) => answerItem(currentUserId(), body, ai, now),
   "/api/today/warmup/skip": (body, ai, now) => skipWarmup(currentUserId(), body, now),
 };

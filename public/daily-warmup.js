@@ -4,6 +4,8 @@
 // (the kind of slip is named, but not where it is), type the whole sentence again, fixed, press Check,
 // and see right or not yet and the right version. When all are done, or after "Skip today", the card
 // folds to one line. My words are only ever added as plain text, never as HTML.
+// Each sentence names its own kind of slip, with the rule and the link to its grammar fix: a warm-up can mix
+// patterns, so the card's top row only says "Warm-up" and has "Skip today".
 // today.js calls dailyWarmup.draw(page.warmup) when the page loads (null on a practice task).
 const dailyWarmup = (() => {
   const box = document.getElementById("daily-warmup");
@@ -46,14 +48,16 @@ const dailyWarmup = (() => {
     return json;
   }
 
-  // A sentence with one part marked (the wrong words, or the right words): { start, end } or no mark.
-  function sentenceWithMark(className, text, mark, markClass) {
+  // A sentence with parts marked (the wrong words, or the right words): marks = [{ start, end }], in order.
+  function sentenceWithMarks(className, text, marks, markClass) {
     const node = h("p", className);
-    if (mark && mark.start >= 0 && mark.end <= text.length && mark.start < mark.end) {
-      node.append(text.slice(0, mark.start), h("mark", markClass, text.slice(mark.start, mark.end)), text.slice(mark.end));
-    } else {
-      node.append(text);
+    let at = 0;
+    for (const mark of marks || []) {
+      if (mark.start < at || mark.end > text.length || mark.start >= mark.end) continue;
+      node.append(text.slice(at, mark.start), h("mark", markClass, text.slice(mark.start, mark.end)));
+      at = mark.end;
     }
+    node.append(text.slice(at));
     return node;
   }
 
@@ -76,12 +80,8 @@ const dailyWarmup = (() => {
     const head = h("div", "dw-head");
     skipButton = button("Skip today", "dw-skip", skip);
     head.append(h("p", "dw-label", "Warm-up · about 2 minutes"), skipButton);
-    const link = h("a", "dw-lesson", "Grammar fix for this: lesson and questions");
-    link.href = "fix.html?pattern=" + encodeURIComponent(data.pattern);
-    const rule = h("p", "dw-rule");
-    rule.append(h("b", "", "Rule: "), data.rule);
     body = h("div", "dw-item");
-    box.replaceChildren(head, h("h2", "dw-title", data.title), rule, link, body, announce);
+    box.replaceChildren(head, body, announce);
     announce.textContent = "";
   }
 
@@ -97,12 +97,13 @@ const dailyWarmup = (() => {
     // A rote form shown for the first time already has its slip marked: there is nothing to find.
     const what = item.kind === "own" ? "Write a new sentence" : item.showFix ? "Fix the slip" : "Find the slip";
     body.append(h("p", "dw-step", "Sentence " + n + " of " + data.total + " · " + what));
-    // The warm-up is about its focus pattern; a sentence from another pattern names its own.
-    if (item.pattern !== data.pattern) {
-      const other = h("p", "dw-other");
-      other.append(h("b", "", item.title), " – " + item.rule);
-      body.append(other);
-    }
+    // This sentence's own kind of slip, its rule and the grammar fix for it (the sentences of one warm-up can
+    // be about different patterns). The slip is named, never located.
+    const rule = h("p", "dw-rule");
+    rule.append(h("b", "", "Rule: "), item.rule);
+    const link = h("a", "dw-lesson", "Grammar fix for this: lesson and questions");
+    link.href = "fix.html?pattern=" + encodeURIComponent(item.pattern);
+    body.append(h("h2", "dw-title", item.title), rule, link);
     if (item.answered) drawResult(item);
     else drawQuestion(item);
     if (focusBox && !item.answered && !touch.matches) body.querySelector("textarea").focus({ preventScroll: true });
@@ -110,7 +111,7 @@ const dailyWarmup = (() => {
 
   function drawQuestion(item) {
     if (item.kind === "find") {
-      body.append(sentenceWithMark("dw-sentence", item.sentence, item.mark, "dw-wrong"));
+      body.append(sentenceWithMarks("dw-sentence", item.sentence, item.mark ? [item.mark] : [], "dw-wrong"));
       if (item.fix) {
         // A rote form (a preposition, a word partner, a spelling ...) shows the right words the first time.
         const line = h("p", "dw-fixline", "The right words: ");
@@ -118,7 +119,7 @@ const dailyWarmup = (() => {
         body.append(line);
       }
     } else {
-      // The rule is above (in the heading, or in the line that names this sentence's own pattern).
+      // The rule is above, under this sentence's own heading.
       body.append(h("p", "dw-lead", "Write a new sentence of your own that follows the rule above."), h("p", "dw-prompt", item.prompt));
     }
 
@@ -145,7 +146,9 @@ const dailyWarmup = (() => {
     announce.textContent = verdict.textContent;
     if (!item.correct) body.append(h("p", "dw-yours", "You wrote: " + item.answer));
     if (item.rightVersion) {
-      body.append(h("p", "dw-right-label", "The right version"), sentenceWithMark("dw-right", item.rightVersion, item.rightMark, "dw-fixed"));
+      body.append(h("p", "dw-right-label", "The right version"), sentenceWithMarks("dw-right", item.rightVersion, item.rightMarks, "dw-fixed"));
+      // The right version has every fix that was saved for the sentence. Another slip with no saved fix is still in it.
+      if (item.moreSlips) body.append(h("p", "dw-more", "This sentence has another slip that is not fixed here."));
     }
     const following = openItem(item.n);
     const next = button(following ? "Next sentence" : "Finish", "btn dw-check", () => (following ? showItem(following.n, true) : paint(true)));
@@ -217,6 +220,13 @@ const dailyWarmup = (() => {
     showItem(openItem().n);
   }
 
+  // Tells the server the card was drawn, once per warm-up, so the problem log's "warmup_shown" means "it was on
+  // screen" (the warm-up is also made when another page, Progress, asks GET /api/today). A failure is ignored.
+  function tellSeen() {
+    data.shown = true;
+    post("/api/today/warmup/seen", { id: data.id }).catch(() => {});
+  }
+
   // warmup = page.warmup from GET /api/today, or null (nothing due, or a practice task).
   function draw(warmup) {
     if (!warmup) {
@@ -231,6 +241,7 @@ const dailyWarmup = (() => {
     data = warmup;
     box.hidden = false;
     paint();
+    if (!warmup.shown) tellSeen();
   }
 
   return { draw };

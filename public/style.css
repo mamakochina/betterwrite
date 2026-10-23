@@ -4095,7 +4095,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   background: linear-gradient(transparent 56%, var(--mark) 56%, var(--mark) 94%, transparent 94%);
 }
 .daily-warmup .dw-rule { max-width: 70ch; margin: 0 0 var(--s-1); }
-.daily-warmup .dw-lesson { display: inline-block; font-size: var(--fs-small); font-weight: 600; color: var(--o-strong); }
+.daily-warmup .dw-lesson { display: inline-block; margin-bottom: var(--s-3); font-size: var(--fs-small); font-weight: 600; color: var(--o-strong); }
 .daily-warmup .dw-item {
   max-width: 720px;
   margin-top: var(--s-3);
@@ -4103,8 +4103,6 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   border-top: 1px solid color-mix(in srgb, var(--o-hl) 45%, transparent);
 }
 .daily-warmup .dw-step { margin: 0 0 var(--s-2); font: 700 var(--fs-small)/1.3 var(--ui); color: var(--pencil); }
-.daily-warmup .dw-other { margin: 0 0 var(--s-2); font-size: 14px; color: var(--pencil); }
-.daily-warmup .dw-other b { color: var(--ink); }
 .daily-warmup .dw-sentence,
 .daily-warmup .dw-right {
   margin: 0;
@@ -4147,6 +4145,8 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .daily-warmup .dw-verdict.warn { background: var(--p-tint); color: var(--p-strong); }
 .daily-warmup .dw-yours { margin: var(--s-2) 0 0; font-size: 14px; color: var(--pencil); overflow-wrap: anywhere; }
 .daily-warmup .dw-right-label { margin: var(--s-3) 0 6px; font-size: var(--fs-small); font-weight: 600; color: var(--pencil); }
+/* A quiet line under the right version: the sentence has another slip that no right words were saved for. */
+.daily-warmup .dw-more { margin: var(--s-2) 0 0; font-size: 14px; color: var(--pencil); }
 .daily-warmup .dw-right { background: var(--sheet); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-strong) 35%, transparent); }
 /* Folded: one line. */
 .daily-warmup .dw-folded {

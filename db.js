@@ -79,8 +79,9 @@ db.exec(`
 // The daily warm-up on Today (daily-warmup-store.js): one row per user per day ("day" is the local
 // calendar day, "YYYY-MM-DD", so there is at most one warm-up a day). "items" is JSON text:
 // [{ n, kind: "find" | "own", pattern, eventId (the old mistake in "events" it came from), sentence,
-// words, fix, showFix, and once answered: answer, correct, by, note, answeredAt }]. The answered
-// items are what the spacing reads. skipped_at stays empty unless I skipped it for the day.
+// words, fix, others, moreSlips, showFix, and once answered: answer, correct, by, note, answeredAt }]. The
+// answered items are what the spacing reads. skipped_at stays empty unless I skipped it for the day.
+// shown_at = the Today page told the server it drew the card (the "warmup_shown" log row is made then).
 db.exec(`
   CREATE TABLE IF NOT EXISTS daily_warmups (
     id         TEXT PRIMARY KEY,
@@ -88,10 +89,15 @@ db.exec(`
     day        TEXT NOT NULL,
     created_at TEXT NOT NULL,
     skipped_at TEXT,
+    shown_at   TEXT,
     items      TEXT NOT NULL,
     UNIQUE (user_id, day)
   )
 `);
+// A database made before shown_at existed (a copy of the first version of this table) gets the column here.
+if (!db.prepare("PRAGMA table_info(daily_warmups)").all().some((column) => column.name === "shown_at")) {
+  db.exec("ALTER TABLE daily_warmups ADD COLUMN shown_at TEXT");
+}
 
 // One row per analysis, so the progress page can show the band over time.
 // session_id is the same id the events of that analysis use.

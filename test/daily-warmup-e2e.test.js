@@ -11,7 +11,7 @@ const warmupAi = require("../warmup-ai");
 const { AnalysisError } = require("../analyze");
 const { getEvents } = require("../ledger-store");
 const { listUsage } = require("../usage-log");
-const { dailyWarmupFor, answerItem, skipWarmup, checkByCode, CANNOT_CHECK, SAME_SENTENCE } = require("../daily-warmup-store");
+const { dailyWarmupFor, markShown, answerItem, skipWarmup, checkByCode, CANNOT_CHECK, SAME_SENTENCE } = require("../daily-warmup-store");
 const { loadCurriculum } = require("../curriculum");
 const { dayOf } = require("../ladder");
 const LESSONS = require("../lessons.json");
@@ -63,13 +63,13 @@ function dayPlus(n) {
   return date;
 }
 
-// A mistake of mine in real writing, `daysAgo` days ago.
-function addError(pattern, sentence, daysAgo, words = "", fix = "") {
-  db.prepare("INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date, words, fix) VALUES (1, ?, ?, 'error', ?, 'task', ?, ?, ?)").run(
-    pattern, sentence, "s-" + sentence, new Date(Date.now() - daysAgo * DAY).toISOString(), words, fix
+// A mistake of mine in real writing, `daysAgo` days ago (of profile 1 unless another is given).
+function addError(pattern, sentence, daysAgo, words = "", fix = "", userId = 1) {
+  db.prepare("INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date, words, fix) VALUES (?, ?, ?, 'error', ?, 'task', ?, ?, ?)").run(
+    userId, pattern, sentence, "s-" + pattern + "-" + sentence, new Date(Date.now() - daysAgo * DAY).toISOString(), words, fix
   );
 }
-const usage = (name) => listUsage(1, "2000-01-01T00:00:00.000Z").filter((row) => row.name === name);
+const usage = (name, userId = 1) => listUsage(userId, "2000-01-01T00:00:00.000Z").filter((row) => row.name === name);
 const practiceEvents = () => getEvents(1).filter((e) => e.source === "practice");
 
 test("the Today page has the card right after the journey card, and loads its script before today.js", async () => {
@@ -99,11 +99,13 @@ test("the Today page brings today's warm-up: my own old sentences, the slip name
   const { status, data } = await get("/api/today");
   assert.strictEqual(status, 200);
   warmup = data.warmup;
+  // The card's top row has no pattern: every item has its own title, rule and pattern.
   assert.deepStrictEqual(
-    { state: warmup.state, pattern: warmup.pattern, title: warmup.title, rule: warmup.rule, total: warmup.total, answered: warmup.answered, right: warmup.right },
-    { state: "open", pattern: "missing_article", ...ARTICLES, total: 3, answered: 0, right: 0 }
+    { state: warmup.state, shown: warmup.shown, total: warmup.total, answered: warmup.answered, right: warmup.right },
+    { state: "open", shown: false, total: 3, answered: 0, right: 0 }
   );
-  // The focus pattern (most errors, newest mistake) first, then the next pattern fills the day.
+  assert.ok(!("pattern" in warmup) && !("title" in warmup) && !("rule" in warmup));
+  // The first pattern (most errors, newest mistake) first, then the next pattern fills the day.
   assert.deepStrictEqual(warmup.items[0], { n: 1, kind: "find", pattern: "missing_article", ...ARTICLES, answered: false, sentence: "He saw dog in the park." });
   assert.deepStrictEqual(warmup.items[1], { n: 2, kind: "find", pattern: "missing_article", ...ARTICLES, answered: false, sentence: "She bought car yesterday." });
   // A rote form shows where the wrong words are and the right words, this first time only.
@@ -113,20 +115,36 @@ test("the Today page brings today's warm-up: my own old sentences, the slip name
   // Nothing else gives the slip away: the right words of the article sentence are not in the answer.
   assert.ok(!JSON.stringify(warmup).includes("a car"));
   assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM daily_warmups").get().n, 1);
+  // Asking for the page made the warm-up but does not say it was shown: any page that asks (Progress too) would.
+  assert.strictEqual(usage("warmup_shown").length, 0);
+});
+
+test("asking again the same day (the Progress page does) gives the same warm-up and logs nothing", async () => {
+  const again = await get("/api/today");
+  assert.strictEqual(again.data.warmup.id, warmup.id);
+  assert.deepStrictEqual(again.data.warmup.items, warmup.items);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM daily_warmups").get().n, 1);
+  assert.strictEqual(usage("warmup_shown").length, 0);
+});
+
+test("the Today page says it drew the card: warmup_shown is logged once per warm-up, by that call only", async () => {
+  assert.deepStrictEqual((await post("/api/today/warmup/seen", { id: "no-such-id" })).status, 404);
+  assert.strictEqual((await post("/api/today/warmup/seen", "not json")).status, 400);
+  assert.strictEqual(usage("warmup_shown").length, 0);
+
+  const first = await post("/api/today/warmup/seen", { id: warmup.id });
+  assert.deepStrictEqual([first.status, first.data], [200, { ok: true }]);
   const shown = usage("warmup_shown");
   assert.strictEqual(shown.length, 1);
   assert.deepStrictEqual(
     { items: shown[0].details.items, patterns: shown[0].details.patterns, own: shown[0].details.own, showFix: shown[0].details.showFix },
     { items: 3, patterns: ["missing_article", "wrong_preposition"], own: 0, showFix: 1 }
   );
-});
-
-test("asking again the same day gives the same warm-up, and logs nothing new", async () => {
-  const again = await get("/api/today");
-  assert.strictEqual(again.data.warmup.id, warmup.id);
-  assert.deepStrictEqual(again.data.warmup.items, warmup.items);
-  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM daily_warmups").get().n, 1);
+  // Again, and the page loading again: nothing more is logged, and the page now sees shown: true.
+  assert.strictEqual((await post("/api/today/warmup/seen", { id: warmup.id })).status, 200);
   assert.strictEqual(usage("warmup_shown").length, 1);
+  assert.strictEqual((await get("/api/today")).data.warmup.shown, true);
+  warmup = (await get("/api/today")).data.warmup;
 });
 
 test("bad answers are refused and save nothing", async () => {
@@ -151,7 +169,7 @@ test("code first: the right sentence is right with no AI call; capitals, spaces 
   assert.strictEqual(status, 200);
   assert.deepStrictEqual(data.item, {
     n: 2, kind: "find", pattern: "missing_article", ...ARTICLES, answered: true, sentence: "She bought car yesterday.",
-    answer: "she bought  a car yesterday", correct: true, note: "", rightVersion: "She bought a car yesterday.", rightMark: { start: 11, end: 16 },
+    answer: "she bought  a car yesterday", correct: true, note: "", rightVersion: "She bought a car yesterday.", rightMarks: [{ start: 11, end: 16 }],
   });
   assert.deepStrictEqual([data.warmup.state, data.warmup.answered, data.warmup.right], ["open", 1, 1]);
   assert.strictEqual(calls.judge.length, 0);
@@ -236,6 +254,8 @@ test("the next day: a wrong sentence comes back in 1 day, a right one in 3; the 
   );
   assert.strictEqual(next.items[2].prompt, LESSONS.missing_article.quiz.own);
   assert.strictEqual(next.items[2].sentence, undefined);
+  // The page tells the server it drew this one too: a second warm-up, a second row.
+  markShown(1, { id: next.id }, tomorrow);
   assert.strictEqual(usage("warmup_shown").length, 2);
   assert.strictEqual(usage("warmup_shown")[1].details.own, 1);
 
@@ -344,6 +364,45 @@ test("a broken warm-up never stops the Today page from loading", async () => {
   assert.strictEqual(data.warmup, null);
   assert.ok(data.skill);
   assert.ok(usage("warmup").length >= 1);
+});
+
+// Two mistakes tagged on one sentence: the right version fixes both, and code accepts an answer that fixes both or
+// only this item's mistake. Another tagged mistake with no saved fix gets a quiet line.
+test("a sentence with more than one tagged mistake: the right version fixes every saved one, either fix is accepted, moreSlips says what is left", async () => {
+  db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (3)");
+  const S1 = "He go to the shop and buy informations about prices.";
+  const S2 = "She bought car yesterday.";
+  addError("subject_verb_agreement", S1, 4, "He go", "He goes", 3);
+  addError("uncountable_noun", S1, 3, "informations", "information", 3);
+  addError("missing_article", S2, 2, "car", "a car", 3); // another tagged mistake on S2 with no right words saved:
+  addError("word_order", S2, 5, "", "", 3);
+  const made = dailyWarmupFor(3, new Date());
+  // Each sentence comes once, under the tag that comes first (the newer mistake).
+  assert.deepStrictEqual(made.items.map((item) => [item.pattern, item.sentence]), [["missing_article", S2], ["uncountable_noun", S1]]);
+  // Before the answer nothing gives the other fix or the other slip away.
+  assert.ok(!JSON.stringify(made).includes("He goes") && !JSON.stringify(made).includes("moreSlips"));
+
+  const judged = calls.judge.length;
+  // S1: only this item's mistake fixed. Code accepts it, and the right version shows both fixes.
+  const one = await answerItem(3, { id: made.id, n: 2, answer: "He go to the shop and buy information about prices." }, fakeAi, new Date());
+  assert.deepStrictEqual([one.item.correct, one.item.note], [true, ""]);
+  assert.strictEqual(one.item.rightVersion, "He goes to the shop and buy information about prices.");
+  assert.deepStrictEqual(one.item.rightMarks.map((m) => one.item.rightVersion.slice(m.start, m.end)), ["He goes", "information"]);
+  assert.strictEqual(one.item.moreSlips, undefined);
+  // S2: the one saved fix, and the line that another slip is not fixed here.
+  const two = await answerItem(3, { id: made.id, n: 1, answer: "She bought a car yesterday." }, fakeAi, new Date());
+  assert.deepStrictEqual([two.item.correct, two.item.rightVersion, two.item.moreSlips], [true, "She bought a car yesterday.", true]);
+  assert.strictEqual(calls.judge.length, judged); // both by code: no AI call
+});
+
+test("checkByCode with another fix in the sentence: the sentence with every fix, or with only this item's fix, is right", () => {
+  const item = { sentence: "He go to the shop and buy informations about prices.", words: "informations", fix: "information", others: [{ words: "He go", fix: "He goes" }], moreSlips: false };
+  const right = { correct: true, note: "", by: "code" };
+  assert.deepStrictEqual(checkByCode(item, "He goes to the shop and buy information about prices"), right); // every fix
+  assert.deepStrictEqual(checkByCode(item, "he go to the shop and buy information about prices."), right); // only this item's
+  // Only the other mistake fixed, this item's mistake still there: not for code to decide, the judge looks at it.
+  assert.strictEqual(checkByCode(item, "He goes to the shop and buy informations about prices."), null);
+  assert.deepStrictEqual(checkByCode(item, item.sentence), { correct: false, note: SAME_SENTENCE, by: "code" });
 });
 
 test("checkByCode: right, still the old sentence, or not for code to decide", () => {

@@ -13,7 +13,7 @@ const {
   nextDue,
   pickItems,
   expectedSentence,
-  rightMark,
+  fixedSentence,
   sameAnswer,
 } = require("../daily-warmup");
 
@@ -41,12 +41,13 @@ function error(pattern, d, extra = {}) {
 }
 // n errors of one pattern, one a day from day 1.
 const errors = (pattern, n, extra = {}) => Array.from({ length: n }, (_, i) => error(pattern, i + 1, extra));
-// One answered warm-up item in the history.
-const answer = (eventId, d, correct, extra = {}) => ({
+// One answered warm-up item in the history: the answer to one of my old mistakes (an event), on day d.
+const answer = (event, d, correct, extra = {}) => ({
   day: dayText(d),
   kind: "find",
-  pattern: "missing_article",
-  eventId,
+  pattern: event.pattern,
+  sentence: event.sentence,
+  eventId: event.id,
   answeredAt: at(d, 8),
   correct,
   ...extra,
@@ -154,6 +155,45 @@ test("the same sentence saved twice is one source: the first id and day, the new
   );
 });
 
+test("the other mistakes tagged on the same sentence, under any pattern, are kept with their right words (others)", () => {
+  const sentence = "He go to the shop and buy informations about prices.";
+  const agreement = error("subject_verb_agreement", 3, { sentence, words: "He go", fix: "He goes" });
+  const uncountable = error("uncountable_noun", 4, { sentence, words: "informations", fix: "information" });
+  const sources = warmupSources([agreement, uncountable]);
+  const of = (pattern) => sources.find((s) => s.pattern === pattern);
+  assert.deepStrictEqual(of("subject_verb_agreement").others, [{ words: "informations", fix: "information" }]);
+  assert.deepStrictEqual(of("uncountable_noun").others, [{ words: "He go", fix: "He goes" }]);
+  assert.deepStrictEqual([of("subject_verb_agreement").moreSlips, of("uncountable_noun").moreSlips], [false, false]);
+
+  // Two mistakes of the same tag on one sentence are two mistakes too (other wrong and right words).
+  const two = [
+    error("missing_article", 2, { sentence: "She bought car and rode bike.", words: "car", fix: "a car" }),
+    error("missing_article", 3, { sentence: "She bought car and rode bike.", words: "bike", fix: "a bike" }),
+  ];
+  const [only] = warmupSources(two);
+  assert.deepStrictEqual([only.words, only.fix], ["bike", "a bike"]); // the newest event that saved both
+  assert.deepStrictEqual(only.others, [{ words: "car", fix: "a car" }]);
+});
+
+test("another tagged mistake whose right words were not saved is moreSlips; the same mistake saved again is not", () => {
+  const sentence = "He go to the shop and buy informations about prices.";
+  const agreement = error("subject_verb_agreement", 3, { sentence, words: "He go", fix: "He goes" });
+  const sourceOf = (events) => warmupSources(events).find((s) => s.pattern === "subject_verb_agreement");
+
+  // Another tag, nothing saved for it.
+  const untouched = sourceOf([agreement, error("word_order", 4, { sentence })]);
+  assert.deepStrictEqual([untouched.others, untouched.moreSlips], [[], true]);
+  // Other wrong words saved, but no right words.
+  assert.strictEqual(sourceOf([agreement, error("word_order", 4, { sentence, words: "buy informations", fix: "" })]).moreSlips, true);
+
+  // The same mistake saved again: the same wrong words under another tag, or an older event of this tag
+  // from before the words were saved. Not another mistake.
+  const again = error("word_form", 4, { sentence, words: "He go", fix: "" });
+  const old = error("subject_verb_agreement", 1, { sentence });
+  const alone = sourceOf([agreement, again, old]);
+  assert.deepStrictEqual([alone.others, alone.moreSlips], [[], false]);
+});
+
 test("a sentence needs 3 to 40 words to be worth typing again", () => {
   const words = (n) => Array.from({ length: n }, (_, i) => "word" + i).join(" ") + ".";
   const events = [
@@ -202,7 +242,7 @@ test("fewer than 3 sentences due in the focus pattern: filled from the next patt
 test("sentences that are not due are left out and the next pattern fills the day", () => {
   const events = [...errors("missing_article", 3), ...errors("wrong_preposition", 2)];
   // The article sentences were answered right yesterday, so they come back in 3 days.
-  const history = events.filter((e) => e.pattern === "missing_article").map((e) => answer(e.id, 19, true));
+  const history = events.filter((e) => e.pattern === "missing_article").map((e) => answer(e, 19, true));
   const items = pick(events, history);
   assert.deepStrictEqual(items.map((item) => item.pattern), ["wrong_preposition", "wrong_preposition"]);
 });
@@ -212,9 +252,9 @@ test("a sentence that comes back is before a new one, and the most overdue comes
   const [a, b, c, d] = events;
   // Two earlier warm-up days (the 10th and the 16th), so no "write a new sentence" item takes a place.
   const history = [
-    answer(a.id, 10, false), // wrong on the 10th: due the 11th (9 days late)
-    answer(b.id, 16, false), // wrong on the 16th: due the 17th
-    answer(c.id, 16, true), // right on the 16th: due the 19th
+    answer(a, 10, false), // wrong on the 10th: due the 11th (9 days late)
+    answer(b, 16, false), // wrong on the 16th: due the 17th
+    answer(c, 16, true), // right on the 16th: due the 19th
   ];
   // d was never answered: it comes after the three that come back.
   assert.deepStrictEqual(ids(pick(events, history)), [a.id, b.id, c.id]);
@@ -225,7 +265,7 @@ test("a sentence that comes back is before a new one, and the most overdue comes
 
 test("a sentence that is finished (4 right answers in a row) never comes back", () => {
   const events = errors("missing_article", 1);
-  const history = [3, 6, 13, 17].map((d) => answer(events[0].id, d, true));
+  const history = [3, 6, 13, 17].map((d) => answer(events[0], d, true));
   assert.deepStrictEqual(pick(events, history, new Date(2026, 11, 31)), []);
 });
 
@@ -239,6 +279,39 @@ test("never the same sentence twice: two tags on one sentence, or the same sente
   const items = pick(events);
   assert.strictEqual(new Set(items.map((item) => item.sentence.toLowerCase().replace(/\s+/g, " ").replace(/[.!?]$/, ""))).size, items.length);
   assert.strictEqual(items.length, 2);
+});
+
+test("an item carries what is known about the rest of its sentence (others, moreSlips)", () => {
+  const sentence = "He go to the shop and buy informations about prices.";
+  const events = [
+    error("subject_verb_agreement", 5, { sentence, words: "He go", fix: "He goes" }),
+    error("uncountable_noun", 6, { sentence, words: "informations", fix: "information" }),
+  ];
+  const items = pick(events);
+  // The sentence comes once: under the tag that comes first (the newer mistake), with the other fix.
+  assert.strictEqual(items.length, 1);
+  assert.deepStrictEqual(
+    { pattern: items[0].pattern, words: items[0].words, fix: items[0].fix, others: items[0].others, moreSlips: items[0].moreSlips },
+    { pattern: "uncountable_noun", words: "informations", fix: "information", others: [{ words: "He go", fix: "He goes" }], moreSlips: false }
+  );
+  // Another tagged mistake with no right words saved.
+  const items2 = pick([events[0], error("word_order", 4, { sentence })]); // the older tag: this one comes first
+  assert.deepStrictEqual([items2[0].pattern, items2[0].others, items2[0].moreSlips], ["subject_verb_agreement", [], true]);
+});
+
+test("a sentence has one schedule, whatever tag it was found under", () => {
+  const sentence = "She bought car and depend of her family.";
+  const asArticle = error("missing_article", 3, { sentence });
+  const asPreposition = error("wrong_preposition", 3, { sentence });
+  // Prepositions rank first (4 mistakes against 1), so under that tag the sentence would be new and due.
+  const events = [asArticle, asPreposition, ...errors("wrong_preposition", 3)];
+
+  // Answered right yesterday under the other tag: it comes back in 3 days, under any tag.
+  const wait = pick(events, [answer(asArticle, 19, true)]);
+  assert.ok(wait.every((item) => item.sentence !== sentence));
+  // And when it is due, it comes first (a sentence that comes back goes before new ones).
+  const due = pick(events, [answer(asArticle, 16, true)]);
+  assert.strictEqual(due[0].sentence, sentence);
 });
 
 test("other, a pattern without a lesson and a Retired pattern are never used; Learning and Improving are", () => {
@@ -269,7 +342,7 @@ test("a rote pattern shows the wrong and right words the first time only", () =>
   assert.strictEqual(first.find((item) => item.eventId === events[2].id).showFix, false); // not a rote pattern
 
   // The second time it is not shown (recall).
-  const history = [answer(events[0].id, 10, false, { pattern: "wrong_preposition" })];
+  const history = [answer(events[0], 10, false)];
   const second = pick(events, history);
   assert.strictEqual(second.find((item) => item.eventId === events[0].id).showFix, false);
   // A first appearance that was never answered does not count as seen.
@@ -323,10 +396,42 @@ test("expectedSentence puts the right words in place of the wrong words, or says
   assert.strictEqual(expectedSentence({ sentence: "It costs 5 dollar.", words: "dollar", fix: "$& dollars" }), "It costs 5 $& dollars.");
 });
 
-test("rightMark: where the right words are in the right version", () => {
-  const item = { sentence: "I depend of my family.", words: "depend of", fix: "depend on" };
-  assert.deepStrictEqual(rightMark(item), { start: 2, end: 11 });
-  assert.strictEqual(rightMark({ ...item, fix: "" }), null);
+test("fixedSentence applies this item's fix and the saved fixes of the other mistakes, and says where the right words are", () => {
+  const item = {
+    sentence: "He go to the shop and buy informations about prices.",
+    words: "He go",
+    fix: "He goes",
+    others: [{ words: "informations", fix: "information" }],
+  };
+  const fixed = fixedSentence(item);
+  assert.strictEqual(fixed.text, "He goes to the shop and buy information about prices.");
+  assert.deepStrictEqual(fixed.marks.map((mark) => fixed.text.slice(mark.start, mark.end)), ["He goes", "information"]);
+  assert.strictEqual(fixed.complete, true);
+  // The sentence with only this item's fix is still what expectedSentence gives.
+  assert.strictEqual(expectedSentence(item), "He goes to the shop and buy informations about prices.");
+  // With no other fix it is that same sentence, with one mark.
+  const alone = { sentence: "I depend of my family.", words: "depend of", fix: "depend on" };
+  assert.deepStrictEqual(fixedSentence(alone), { text: "I depend on my family.", marks: [{ start: 2, end: 11 }], complete: true });
+  // This item's own fix has to be known.
+  assert.strictEqual(fixedSentence({ ...alone, fix: "" }), null);
+  assert.strictEqual(fixedSentence({ ...alone, words: "interested" }), null);
+});
+
+test("fixedSentence puts the fixes in by where their words are in the old sentence, whatever the order they come in", () => {
+  const item = { sentence: "She bought car and rode bike.", words: "bike", fix: "a bike", others: [{ words: "car", fix: "a car" }] };
+  const fixed = fixedSentence(item);
+  assert.strictEqual(fixed.text, "She bought a car and rode a bike.");
+  assert.deepStrictEqual(fixed.marks, [{ start: 11, end: 16 }, { start: 26, end: 32 }]);
+});
+
+test("a fix of another mistake that cannot be put in is left out, and the right version says it is not complete", () => {
+  const sentence = "He go to the shop and buy informations.";
+  // These words overlap this item's own words.
+  const overlap = { sentence, words: "He go", fix: "He goes", others: [{ words: "go to", fix: "goes to" }] };
+  assert.deepStrictEqual(fixedSentence(overlap), { text: "He goes to the shop and buy informations.", marks: [{ start: 0, end: 7 }], complete: false });
+  // These words are not in the sentence.
+  const missing = { sentence, words: "He go", fix: "He goes", others: [{ words: "peoples", fix: "people" }] };
+  assert.deepStrictEqual(fixedSentence(missing), { text: "He goes to the shop and buy informations.", marks: [{ start: 0, end: 7 }], complete: false });
 });
 
 test("sameAnswer ignores capitals, spaces, curly quotes and the final full stop", () => {

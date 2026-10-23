@@ -6,15 +6,15 @@
 // One warm-up per user per day, made on the first visit of the day when something is due, and kept:
 // the same 3 items come back after a reload. An answer is saved as ONE "practice" event in the
 // session "warmup-<id>" (ledger.js rules do not change) and inside the warm-up row, which the spacing
-// reads. Checking is code first: the right sentence (my old one with the wrong words replaced by the
-// right words) is right with no AI call; anything else goes to the small model. A check the AI could
+// reads. Checking is code first: the right sentence (my old one with every fix that is known put in, or only
+// this item's fix) is right with no AI call; anything else goes to the small model. A check the AI could
 // not do is never a wrong answer: nothing is saved and my answer stays on the page.
 const crypto = require("node:crypto");
 const db = require("./db");
 const { LESSONS, gradeAnswer } = require("./practice");
 const { getEventsWithIds, savePracticeEvent } = require("./ledger-store");
 const { dayOf } = require("./ladder");
-const { pickItems, expectedSentence, rightMark, sameAnswer } = require("./daily-warmup");
+const { pickItems, expectedSentence, fixedSentence, sameAnswer, plain } = require("./daily-warmup");
 const { AnalysisError } = require("./analyze");
 const { MAX_ANSWER_CHARS } = require("./warmup-ai");
 const { getProfile } = require("./profile");
@@ -51,28 +51,30 @@ function itemView(item) {
   view.correct = item.correct === true;
   view.note = item.note || "";
   if (item.kind === "find") {
-    const right = expectedSentence(item);
-    if (right !== null) {
-      view.rightVersion = right;
-      view.rightMark = rightMark(item);
+    // The right version has every fix that is known for the sentence (this item's and the saved ones of the
+    // other mistakes tagged on it), so it never shows another slip as right. moreSlips = the sentence has
+    // another slip that is not fixed here: the page says so.
+    const fixed = fixedSentence(item);
+    if (fixed !== null) {
+      view.rightVersion = fixed.text;
+      view.rightMarks = fixed.marks;
+      if (item.moreSlips === true || !fixed.complete) view.moreSlips = true;
     }
   }
   return view;
 }
 
-// The whole warm-up as the page gets it: { id, day, state ("open", "done" or "skipped"), pattern, title,
-// rule (the focus pattern: the pattern of the first item), total, answered, right, items }.
+// The whole warm-up as the page gets it: { id, day, state ("open", "done" or "skipped"), shown (the page told
+// me it drew the card, see markShown()), total, answered, right, items }. Each item has its own pattern, title
+// and rule: a warm-up can have sentences of more than one pattern.
 function view(row) {
   const items = JSON.parse(row.items);
   const answered = items.filter((item) => item.answeredAt);
-  const focus = LESSONS[items[0].pattern];
   return {
     id: row.id,
     day: row.day,
     state: row.skipped_at ? "skipped" : answered.length === items.length ? "done" : "open",
-    pattern: items[0].pattern,
-    title: capitalize(focus.title),
-    rule: focus.lesson.pattern,
+    shown: Boolean(row.shown_at),
     total: items.length,
     answered: answered.length,
     right: answered.filter((item) => item.correct).length,
@@ -82,13 +84,14 @@ function view(row) {
 
 // ---- Making today's warm-up ----
 
-// My answered items so far, for the spacing: [{ day, kind, pattern, eventId, answeredAt, correct }].
+// My answered items so far, for the spacing: [{ day, kind, pattern, sentence, eventId, answeredAt, correct }]. The
+// spacing follows the sentence (see pickItems()), so every answer carries it.
 function historyOf(userId) {
   const history = [];
   for (const row of db.prepare("SELECT day, items FROM daily_warmups WHERE user_id = ? ORDER BY day").all(userId)) {
     for (const item of JSON.parse(row.items)) {
       if (!item.answeredAt) continue;
-      history.push({ day: row.day, kind: item.kind, pattern: item.pattern, eventId: item.eventId, answeredAt: item.answeredAt, correct: item.correct === true });
+      history.push({ day: row.day, kind: item.kind, pattern: item.pattern, sentence: item.sentence, eventId: item.eventId, answeredAt: item.answeredAt, correct: item.correct === true });
     }
   }
   return history;
@@ -107,27 +110,43 @@ function dailyWarmupFor(userId, now = new Date()) {
       .prepare("INSERT OR IGNORE INTO daily_warmups (id, user_id, day, created_at, items) VALUES (?, ?, ?, ?, ?)")
       .run(id, userId, day, new Date(now).toISOString(), JSON.stringify(items));
     row = db.prepare("SELECT * FROM daily_warmups WHERE user_id = ? AND day = ?").get(userId, day);
-    if (Number(made.changes) === 1) {
-      logUsage(userId, "action", "warmup_shown", {
-        warmupId: id,
-        items: items.length,
-        patterns: [...new Set(items.map((item) => item.pattern))],
-        own: items.filter((item) => item.kind === "own").length,
-        showFix: items.filter((item) => item.showFix).length,
-      });
-    }
   }
   return view(row);
 }
 
+// POST /api/today/warmup/seen { id } -> { ok: true }. The Today page says it drew the card, once per warm-up,
+// so that "warmup_shown" in the problem log means "the card was on screen". The warm-up itself is made by
+// GET /api/today, which other pages (Progress) call too, so making it proves nothing. Only the first call for
+// a warm-up logs; asking again changes nothing.
+function markShown(userId, body, now = new Date()) {
+  const row = rowOf(userId, body.id);
+  if (!row) throw new AnalysisError("That warm-up was not found. Reload the page.", 404);
+  const first = db.prepare("UPDATE daily_warmups SET shown_at = ? WHERE id = ? AND user_id = ? AND shown_at IS NULL").run(new Date(now).toISOString(), row.id, userId);
+  if (Number(first.changes) === 1) {
+    const items = JSON.parse(row.items);
+    logUsage(userId, "action", "warmup_shown", {
+      warmupId: row.id,
+      items: items.length,
+      patterns: [...new Set(items.map((item) => item.pattern))],
+      own: items.filter((item) => item.kind === "own").length,
+      showFix: items.filter((item) => item.showFix).length,
+    });
+  }
+  return { ok: true };
+}
+
 // ---- Answering ----
 
-// Code first: the answer is the old sentence with the wrong words replaced by the right words (capitals,
-// spaces and the final full stop do not matter), or it is the old sentence again, unchanged. Anything
-// else is not for code to decide. Returns { correct, note, by: "code" } or null.
+// Code first: the answer is right when it is my old sentence with every known fix put in, or with only THIS
+// item's fix (capitals, spaces and the final full stop do not matter), and not yet when it is the old sentence
+// again, unchanged. Anything else is not for code to decide: the small model judges it, and it ignores slips
+// that are not this item's. Returns { correct, note, by: "code" } or null.
 function checkByCode(item, answer) {
-  const expected = expectedSentence(item);
-  if (expected !== null && sameAnswer(answer, expected)) return { correct: true, note: "", by: "code" };
+  const everything = fixedSentence(item);
+  const onlyThis = expectedSentence(item);
+  if ((everything !== null && sameAnswer(answer, everything.text)) || (onlyThis !== null && sameAnswer(answer, onlyThis))) {
+    return { correct: true, note: "", by: "code" };
+  }
   if (sameAnswer(answer, item.sentence)) return { correct: false, note: SAME_SENTENCE, by: "code" };
   return null;
 }
@@ -210,7 +229,7 @@ async function answerItem(userId, body, ai, now = new Date()) {
     // For the question "is a rote form recalled once its words are no longer shown?": were the wrong and
     // the right words shown with this sentence, and how many times has this sentence been answered (this one included).
     showFix: item.showFix === true,
-    appearance: item.kind === "find" ? historyOf(userId).filter((h) => h.eventId === item.eventId && h.kind === "find").length : null,
+    appearance: item.kind === "find" ? historyOf(userId).filter((h) => h.kind === "find" && typeof h.sentence === "string" && plain(h.sentence) === plain(item.sentence)).length : null,
     answered: warmup.answered,
     right: warmup.right,
     total: warmup.total,
@@ -232,4 +251,4 @@ function skipWarmup(userId, body, now = new Date()) {
   return { warmup };
 }
 
-module.exports = { dailyWarmupFor, answerItem, skipWarmup, checkByCode, itemView, CANNOT_CHECK, SAME_SENTENCE };
+module.exports = { dailyWarmupFor, markShown, answerItem, skipWarmup, checkByCode, itemView, CANNOT_CHECK, SAME_SENTENCE };
