@@ -469,7 +469,7 @@
           "example": "Some workers now walk to their jobs.",
           "options": [
             { "text": "This means that things are difficult.", "kind": "general" },
-            { "text": "This means that the city must cut fares.", "kind": "move" },
+            { "text": "This means that bus companies will lose passengers.", "kind": "move" },
             { "text": "This means that bus tickets cost more.", "kind": "repeat" }
           ]
         },

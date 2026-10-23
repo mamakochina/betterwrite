@@ -320,12 +320,12 @@
       ],
       "spot": [
         {
-          "topic": "bike lanes",
-          "point": "Towns should build more bike lanes.",
-          "example": "Some say shops will lose customers.",
+          "topic": "optional homework",
+          "point": "Homework should be optional.",
+          "example": "Some say pupils would stop learning.",
           "options": [
-            { "text": "But shoppers on foot spend more in shops.", "kind": "move" },
-            { "text": "But towns still need more bike lanes.", "kind": "repeat" },
+            { "text": "But curious pupils keep learning without being told.", "kind": "move" },
+            { "text": "But homework should still be optional.", "kind": "repeat" },
             { "text": "But the critics are simply wrong.", "kind": "general" }
           ]
         },
@@ -396,7 +396,7 @@
           "point": "A four-day week would raise output.",
           "example": "",
           "options": [
-            { "text": "This is only true in some jobs.", "kind": "general" },
+            { "text": "This is only true up to a point.", "kind": "general" },
             { "text": "This is only true when work can be shared out.", "kind": "move" },
             { "text": "This is true because rested staff work harder.", "kind": "repeat" }
           ]
