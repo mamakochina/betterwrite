@@ -660,6 +660,37 @@ test("the C1 version: its own call, with what the fast check said, logged as tas
   assert.strictEqual(aiCalls()[0].purpose, "task_c1");
 });
 
+// 23 Oct: when every point is met, a change that adds an idea is only an optional polish. The model is
+// asked to start its "why" with "Optional:"; a real C1 version of a pass came back without it, so code adds it.
+test("after a pass, a change that adds an idea always says 'Optional:'; after a not yet it is left as written", async () => {
+  const polish = () => ({
+    text: "Living in a large city may, to some extent, make people more anxious than they realise, because the noise never stops.",
+    changes: [
+      { from: "than they realise.", to: "than they realise, because the noise never stops.", why: "This adds a reason. The idea is new, so write your own.", adds_idea: true },
+      { from: "make people", to: "make people", why: "Kept.", adds_idea: false },
+    ],
+  });
+  clearCalls();
+  const passed = await writeTaskC1(input({ result: goodAnswer() }), fakeApi(fakeResponse(polish())));
+  assert.strictEqual(passed.c1Version.changes[0].why, "Optional: This adds a reason. The idea is new, so write your own.");
+  assert.strictEqual(passed.c1Version.changes[0].adds_idea, true);
+  assert.strictEqual(passed.c1Version.changes[1].why, "Kept.", "a change that adds no idea is never prefixed");
+  // Already written by the model: not doubled.
+  const written = polish();
+  written.changes[0].why = "Optional: this adds a reason. The idea is new, so write your own.";
+  const again = await writeTaskC1(input({ result: goodAnswer() }), fakeApi(fakeResponse(written)));
+  assert.strictEqual(again.c1Version.changes[0].why, "Optional: this adds a reason. The idea is new, so write your own.");
+  // A try that is not a pass (one point not yet, or off topic): the new idea fixes a point, it is not optional.
+  const fast = goodAnswer();
+  fast.verdicts[1] = notYet(fast.verdicts[1]);
+  const fixing = await writeTaskC1(input({ result: fast }), fakeApi(fakeResponse(polish())));
+  assert.strictEqual(fixing.c1Version.changes[0].why, "This adds a reason. The idea is new, so write your own.");
+  const off = goodAnswer();
+  off.on_topic = { verdict: "not_yet", reason: "It is about something else." };
+  const offTopic = await writeTaskC1(input({ result: off }), fakeApi(fakeResponse(polish())));
+  assert.strictEqual(offTopic.c1Version.changes[0].why, "This adds a reason. The idea is new, so write your own.");
+});
+
 test("a broken C1 version is an error (I can ask again), logged as failed", async () => {
   clearCalls();
   const broken = goodC1();

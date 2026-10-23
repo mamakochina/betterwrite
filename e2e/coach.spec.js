@@ -460,6 +460,10 @@ test("stuck: after two not-yet checks the coach offers the answer; with one answ
   await expect(page.getByRole("button", { name: "Show me the answer" })).toBeVisible();
   await page.getByRole("button", { name: "Show me the answer" }).click();
   await expect(newest(page).locator(".answer-text")).toHaveText("“This suggests that technology has not only improved his life but also given him a sense of closeness to his son.”");
+  // The words that are not in my own sentence are bold: my sentence plus a small piece (23 Oct). My sentence
+  // is "...also given him a sense of belonging and joy." now, so only "closeness to his son." is new.
+  await expect(newest(page).locator(".answer-text b")).toHaveText(["closeness to his son."]);
+  await expect(newest(page).locator(".answer-text b").first()).toHaveCSS("font-weight", "700");
   await expect(newest(page)).toContainText("Answers used on this task: 1 of 2. A pass still counts.");
   // It says where it goes: in place of my comment sentence, so it never repeats a sentence I keep.
   await expect(newest(page)).toContainText("Put it in place of your sentence ‘This suggests that technology has not…’. Then check.");

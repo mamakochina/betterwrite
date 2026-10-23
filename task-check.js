@@ -213,7 +213,9 @@ async function writeTaskC1(input, createMessage = callTheApi) {
   const level = input.level || getProfile(userId);
   const request = buildC1Request(curriculum, skill, fillTask(skill, topic), text, level, result);
   const { answer, rawText, cost, logCall, slip } = await ask(createMessage, request, { userId, purpose, skillId: skill.id });
-  const { c1, notes } = tidyC1(answer, text, level);
+  // The check says every point is met: the new idea of a change, if any, is only an optional polish.
+  const allMet = Boolean(result) && Array.isArray(result.verdicts) && result.verdicts.length > 0 && result.verdicts.every((v) => v.verdict === "met") && (!result.on_topic || result.on_topic.verdict === "met");
+  const { c1, notes } = tidyC1(answer, text, level, allMet);
   if (!c1) {
     logCall(false);
     slip("rejected", { problems: notes, raw: rawText });

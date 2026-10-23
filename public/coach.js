@@ -81,7 +81,7 @@ const coachPanel = (() => {
   function answerText(answer) {
     const p = h("p", "answer-text");
     p.append("“");
-    if (answer.replaces) {
+    if (answer.replaces && typeof answerPieces === "function") {
       answerPieces(answer.sentence, answer.replaces).forEach((piece, i) => {
         if (i > 0) p.append(" ");
         p.append(piece.added ? h("b", "", piece.text) : piece.text);
