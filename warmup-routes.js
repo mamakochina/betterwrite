@@ -38,7 +38,7 @@ function handleWarmup(request, response, urlPath, ai, now = () => new Date()) {
       if (isGet) {
         sendJson(response, 200, await getWarmup(currentUserId(), ai, now()));
       } else {
-        const body = JSON.parse(await readBody(request));
+        const body = JSON.parse(await readBody(request)) ?? {}; // a body of "null" is a bad request, not a server error
         sendJson(response, 200, await submitWarmup(currentUserId(), body.id, body.answers, ai, now()));
       }
     } catch (error) {

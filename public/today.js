@@ -575,6 +575,9 @@ el("words-open").addEventListener("click", () => {
 // "15 words (aim for 8 to 50)", then after the first check which try this is (the one on
 // screen, or the one I am writing). No try line once the task is passed.
 function updateCount() {
+  // Nothing to count against before the task has loaded (an input event can come first: the live
+  // log had "page is null" here 6 times, the last on a slow first start of the server).
+  if (!page) return;
   const count = el("count");
   const n = countWords(draft.value);
   const [min, max] = page.stage.words;

@@ -553,6 +553,25 @@ test("a failed check shows the server's message and keeps my text", async ({ pag
   await expect(page.locator("#check")).toHaveText("Check my sentence");
 });
 
+// The live log had "page is null" in updateCount() 6 times: an input event on the writing box came
+// before /api/today had answered (a slow first start of the server).
+test("an input event before the task has loaded is no script error", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await setUp(page, checkAnswer({ passed: false }));
+  let release;
+  const answered = new Promise((resolve) => (release = resolve));
+  await page.route("**/api/today", async (route) => {
+    await answered;
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.locator("#draft").dispatchEvent("input");
+  release();
+  await expect(page.locator("#count")).toContainText("words");
+  expect(errors).toEqual([]);
+});
+
 test("the same text again: a quiet note says the result is the saved one and no try was used", async ({ page }) => {
   await setUp(page, { ...checkAnswer({ passed: false }), reused: true });
   await page.goto("/");

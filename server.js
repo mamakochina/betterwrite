@@ -133,7 +133,7 @@ function saveFreeWritePhrases(sessionId, found, analysis) {
 async function handleAnalyze(request, response) {
   try {
     const body = JSON.parse(await readBody(request));
-    if (typeof body.text !== "string") {
+    if (!body || typeof body.text !== "string") {
       throw new AnalysisError("Send the essay as { \"text\": \"...\" }.", 400);
     }
     // The same text as a saved check (spaces and line breaks aside) gets that result back:
@@ -244,8 +244,16 @@ async function handleProfile(request, response) {
 
 // Every request runs as the profile named in its cookie (AYB when there is none), so the
 // routes and everything they call can ask currentUserId() instead of passing the user along.
+// A mistake inside one request never stops the whole server: it answers that request with an
+// error and goes on serving everyone else.
 const server = http.createServer((request, response) => {
-  runAs(userIdFromCookie(request.headers.cookie), () => handleRequest(request, response));
+  try {
+    runAs(userIdFromCookie(request.headers.cookie), () => handleRequest(request, response));
+  } catch (error) {
+    console.error("Unexpected error:", error);
+    if (!response.headersSent) response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+    response.end("Something went wrong on the server.");
+  }
 });
 
 function handleRequest(request, response) {
@@ -372,8 +380,15 @@ function handleRequest(request, response) {
     return;
   }
 
-  // "/" means the home page.
-  const requested = urlPath === "/" ? "/index.html" : decodeURIComponent(urlPath);
+  // "/" means the home page. A broken address (like "/%E0%A4%A") is "Not found".
+  let requested;
+  try {
+    requested = urlPath === "/" ? "/index.html" : decodeURIComponent(urlPath);
+  } catch {
+    response.writeHead(404);
+    response.end("Not found");
+    return;
+  }
 
   // Build the full path, then make sure it is still INSIDE the public folder.
   // This blocks tricks like "/../server.js" or "/../.env".

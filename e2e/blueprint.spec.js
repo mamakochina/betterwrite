@@ -63,7 +63,7 @@ test("the progress page shows the band over time and retired patterns", async ({
 test("the progress page lists the placement and the C1 level checks first", async ({ page }) => {
   await page.route("**/api/progress", (route) => route.fulfill({ json: FAKE_PROGRESS }));
   await page.goto("/progress.html");
-  await expect(page.locator("main h2")).toHaveText(["Where you are", "C1 level checks", "Free write band over time", "Patterns"]);
+  await expect(page.locator("main h2")).toHaveText(["Where you are", "Your words", "C1 level checks", "Free write band over time", "Patterns"]);
   const levels = page.locator("#levels li");
   await expect(levels).toHaveCount(2);
   await expect(levels.locator(".band-name")).toHaveText(["solid B2", "low C1"]);
