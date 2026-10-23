@@ -238,7 +238,11 @@ async function check(sent, curriculum, ai, content) {
   // check (no second call), so "Check my sentences" can never say something else than the coach.
   const kind = taskKind(curriculum, attempts, skill.id, taskId, body.practice);
   const tryNumber = attempts.filter((a) => a.taskId === taskId).length + 1;
-  const notes = skill.think ? body.notes : undefined;
+  // My Think first notes are the plan for my FIRST draft: only the first check of a task reads them.
+  // After that the check reads my paragraph as it is now. 23 Oct (live try 136): the coach had helped me
+  // swap my example for a better one, and every later check still said my old note "gave me a break
+  // from the mundane everyday classes" was missing, a phrase no longer in my paragraph.
+  const notes = skill.think && tryNumber === 1 ? body.notes : undefined;
   const started = Date.now();
   const coached = coachChecked(attempts, taskId, body.text, notes);
   if (coached) logUsage(userId, "action", "coach_check_reused", { skillId: skill.id, taskId });
@@ -570,7 +574,7 @@ async function explain(body, curriculum, ai) {
   return { key, answer: answer.answer, fallback: answer.fallback, index: earlier.length, left: MAX_EXPLAINS_PER_ITEM - earlier.length - 1 };
 }
 
-// POST /api/today/coach { taskId, key, action, answer?, text?, notes?, direction? } -> { ...reply, coach }
+// POST /api/today/coach { taskId, key, action, answer?, text?, direction? } -> { ...reply, coach }
 // One step of "Fix it together" (coach.js) on the newest try of the task. action = "start" (the
 // opening question of a point that has none), "answer", "dont_know", "direction" (a choice on rung 3),
 // "check_sentence" (text = my whole edited text), "explain" ("I don't understand") or "practice_keep" ("Keep
@@ -592,9 +596,11 @@ async function coach(sent, curriculum, ai) {
   const last = tries[tries.length - 1];
   const skill = findSkill(curriculum, last.skillId);
   if (!coachModeFor(skill.id)) throw new AnalysisError("Fix it together is not on for this skill.", 409);
-  // An idea point is judged by the full check of my whole text, with my Think first notes, exactly
-  // like "Check my sentences" (purpose coach_full_check in ai_calls).
-  const notes = thinkNotesOf(skill.think ? body.notes : undefined);
+  // An idea point is judged by the full check of my whole text, exactly like "Check my sentences" on a
+  // later try (purpose coach_full_check in ai_calls). It reads my paragraph as it is now, never my Think
+  // first notes: they were the plan for my first draft, and the coach may have helped me change it since
+  // (23 Oct, live try 136). A notes field an older page still sends is ignored.
+  const notes = [];
   const ctx = {
     skill, curriculum, result: last.result || {}, writing: last.text, topic: last.topic, level: getProfile(userId), userId, taskId: body.taskId,
     c1Text: hasC1(last.result) ? last.result.c1_version.text : "",

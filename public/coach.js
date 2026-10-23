@@ -240,10 +240,11 @@ const coachPanel = (() => {
       side.append(input, row);
     }
     const act = h("div", "coach-row");
-    // My Think first notes go along: the full check reads them, like "Check my sentences" does.
+    // Only my text goes along: the coach judges my paragraph as it is now, not my Think first notes
+    // (they were the plan for my first draft).
     const slips = point.kind === "slips";
     const label = slips ? "Fix them " + where() + ", then" : (asked ? "Or edit" : "Edit") + " the sentence " + where() + ", then";
-    act.append(h("span", "act-text", label), btn(slips ? "Check my fixes" : "Check this sentence", "btn" + (asked ? " quiet" : ""), () => send(point, "check_sentence", { text: ctx.text(), ...ctx.notes() })));
+    act.append(h("span", "act-text", label), btn(slips ? "Check my fixes" : "Check this sentence", "btn" + (asked ? " quiet" : ""), () => send(point, "check_sentence", { text: ctx.text() })));
     side.append(act);
     return side;
   }
@@ -372,7 +373,7 @@ const coachPanel = (() => {
     if (answer && wide()) answer.focus({ preventScroll: true });
   }
 
-  // view = coachView() from the server. context = { container, api, taskId(), text(), notes(), word,
+  // view = coachView() from the server. context = { container, api, taskId(), text(), word,
   // checkLabel(), habitName, c1Available, reveal(button, status), delta(from, to), onChange(view), announce(text) }.
   function draw(newView, context) {
     view = newView;

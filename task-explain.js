@@ -195,4 +195,4 @@ async function explainPoint(askModel, point, earlier = []) {
   });
 }
 
-module.exports = { explainPoint, explainWithFallback, fallbackText, replacementPhrases, replacementProblem, exampleRepeatsMistake, repeatedMistakeWords, tidyExplain, MAX_EXPLAINS_PER_ITEM, EXPLAIN_RULES, EXPLAIN_QUESTION };
+module.exports = { explainPoint, explainWithFallback, fallbackText, replacementPhrases, replacementProblem, exampleRepeatsMistake, repeatedMistakeWords, tidyExplain, quotedParts, MAX_EXPLAINS_PER_ITEM, EXPLAIN_RULES, EXPLAIN_QUESTION };

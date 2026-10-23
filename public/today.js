@@ -2007,7 +2007,6 @@ function drawCoach(check) {
       return draft.value;
     },
     saveEdit: saveEditNow, // "Practise it now" keeps my edit before it leaves for the Practice page
-    notes: thinkNotes,
     word,
     checkLabel: () => el("check").textContent,
     habitName: page.focus && page.focus.habit ? lowerFirst(page.focus.habit.name) : "",

@@ -45,6 +45,7 @@ function notYetResult() {
 let next = {};
 let nextCheck = null;
 let fullChecks = 0;
+let checkMessages = []; // the user message of every full check, as the AI got it
 let baseUrl;
 
 // The full check's answer for a text: the grandfather verdicts with some changed (changes = { id: { verdict, evidence } }).
@@ -66,6 +67,7 @@ test.before(async () => {
     let answer = { mistakes: [], correct_uses: [], phrase_uses: [], word_upgrade: [] };
     if (shape.verdicts) {
       fullChecks++;
+      checkMessages.push(request.messages[0].content);
       answer = nextCheck;
     } else if (shape.changes) {
       answer = { text: "", changes: [] };
@@ -212,6 +214,28 @@ test("Check my sentences on the text the coach checked last uses that full check
   assert.strictEqual(fullChecks, before + 2);
 });
 
+// 23 Oct (live try 136): my Think first notes were the plan for my first draft. The coach helped me
+// change my example, and every later check still said my old note was "missing", a phrase no longer in
+// my paragraph. Now only the first check of a task reads the notes.
+test("the coach's full check and the check of a later try read my paragraph only, never my Think first notes (even when the page sends them)", async () => {
+  newTask("notes-1");
+  const notes = ["Technology helps older people", "my grandfather calls his son", "he feels less alone now"];
+  nextCheck = fullAnswer(COMMENT_MET);
+  checkMessages = [];
+  const coached = await call("POST", "/api/today/coach", { taskId: "notes-1", key: "c-comment", action: "check_sentence", text: FIXED, notes });
+  assert.strictEqual(coached.status, 200);
+  assert.strictEqual(checkMessages.length, 1);
+  assert.ok(checkMessages[0].includes(FIXED));
+  assert.ok(!checkMessages[0].includes("thinking_notes") && !checkMessages[0].includes("he feels less alone now"), "the coach's full check");
+  assert.deepStrictEqual(getAttempts(1).find((a) => a.taskId === "notes-1").result.coach.checked.notes, []);
+  // Try 2 of the task, on a text the coach never checked: the notes the page sends are not read either.
+  const checked = await call("POST", "/api/today/check", { skillId: SKILL_ID, topic: TOPIC, taskId: "notes-1", text: FIXED.replace("mobile phone", "phone"), notes });
+  await settleBackground();
+  assert.strictEqual(checked.status, 200);
+  assert.strictEqual(checkMessages.length, 2);
+  assert.ok(!checkMessages[1].includes("thinking_notes"), "a later try");
+});
+
 test("a frame used right (the card's frame) is saved to the word bank (source coach) and offered under Try to use", async () => {
   newTask("open-4");
   next = { parts: { marker: "against ONE point a check found not met yet", answer: { parts: [{ ok: false, has: "" }, { ok: false, has: "" }], question: "What changed for him after the calls?", frame: "feeling", replace: "gave him reminiscence", lead: "gave him" } } };
@@ -236,6 +260,19 @@ test("a passed, closed or unknown task, or a skill without coach mode, is refuse
   const off = await call("POST", "/api/today/coach", { taskId: "skill1-1", key: "c-comment", action: "dont_know" });
   assert.strictEqual(off.status, 409);
   assert.match(off.data.error, /not on for this skill/);
+});
+
+test("the first check of a task still reads my Think first notes (the plan of that first draft)", async () => {
+  // A passed skill, so a new practice task can start on it.
+  newTask("passed-notes", { passed: true });
+  const notes = ["Technology helps older people", "my grandfather calls his son", "he feels less alone now"];
+  nextCheck = fullAnswer({});
+  checkMessages = [];
+  const first = await call("POST", "/api/today/check", { skillId: SKILL_ID, topic: TOPIC, text: WRITING, practice: true, notes });
+  await settleBackground();
+  assert.strictEqual(first.status, 200);
+  assert.strictEqual(checkMessages.length, 1);
+  assert.ok(checkMessages[0].includes("<thinking_notes>\n1. Technology helps older people\n2. my grandfather calls his son\n3. he feels less alone now\n</thinking_notes>"));
 });
 
 test("the live loop: a try saved with the old coach shape (no turns) opens on the first start, logs the reset once, and a second start costs nothing", async () => {
