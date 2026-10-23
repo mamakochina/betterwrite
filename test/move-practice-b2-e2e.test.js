@@ -73,11 +73,10 @@ function fakeTaskMessage(request) {
       ),
       on_topic: { verdict: "met", reason: "You stay on the topic." },
       other_issues: [],
-      word_upgrade: [],
       summary: "One short summary.",
     };
   } else if (schema.properties.mistakes) {
-    answer = { mistakes: [], correct_uses: [], phrase_uses: [] };
+    answer = { mistakes: [], correct_uses: [], phrase_uses: [], word_upgrade: [] };
   } else {
     answer = { text: "In better words.", changes: [] };
   }

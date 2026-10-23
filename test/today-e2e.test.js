@@ -43,13 +43,13 @@ function fakeCreateMessage(request) {
       }),
       on_topic: { verdict: "met", reason: "You stay on the topic." },
       other_issues: [],
-      word_upgrade: [],
       summary: "One short summary.",
     };
   } else if (schema.properties.mistakes) {
     extraCalls++;
-    // A "discuss about" text gets one tagged mistake, so the ledger saving can be tested.
-    answer = { mistakes: writing.includes("discuss about") ? [{ pattern: "discuss_about", sentence: writing, words: "", fix: "" }] : [], correct_uses: [], phrase_uses: [] };
+    // A "discuss about" text gets one tagged mistake, so the ledger saving can be tested. The records also
+    // carry the word upgrade (none here), as in real use.
+    answer = { mistakes: writing.includes("discuss about") ? [{ pattern: "discuss_about", sentence: writing, words: "", fix: "" }] : [], correct_uses: [], phrase_uses: [], word_upgrade: [] };
   } else {
     extraCalls++;
     answer = { text: coachVersion(writing), changes: [] };

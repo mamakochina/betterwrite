@@ -7,6 +7,7 @@
 //   POST /api/today/fix    -> "What to do" and an example for one point, when I open it (small model)
 //   POST /api/today/reveal -> "Show me a C1 version": writes the C1 version (if needed), closes the task
 //   POST /api/today/c1     -> the C1 version after a pass or my last try (usually written ahead)
+//   POST /api/today/upgrade -> the word upgrade of the newest try, or null: waits for the background records (no AI call)
 //   POST /api/today/explain -> "I don't understand": one point explained another way (small model, task-explain.js)
 //   POST /api/today/rewrite -> two short lines (small model) about my rewrite after the C1 version
 //   POST /api/today/coach  -> one step of "Fix it together" (coach.js, small model; COACH_MODE_ON skills;
@@ -17,8 +18,10 @@
 // and "grammarFix": the one recurring mistake to offer a short grammar fix for, or null
 // (grammar-fix.js; the page shows it once today's task is finished), and "focus": my main
 // thinking habit with my own sentences next to their C1 words, or null (focus.js, code only).
-// A word upgrade in a result (the check's answer, or a task left open) carries `partners` ("Goes with":
-// phrases the stronger word is normally used in) when it is a Learn list word that has them.
+// A word upgrade in a result (the check's answer, a task left open) or in the answer of POST /api/today/upgrade
+// carries `partners` ("Goes with": phrases the stronger word is normally used in) when it is a Learn list word
+// that has them. A fresh check's answer has no word upgrade yet: it is written by the records call in the
+// background, and the page asks for it once the verdict is on screen.
 // Code decides what a check means (pass, secure, tries left, what comes next) and which item
 // gets the hints. The AI only judges and words the hints.
 // The C1 version of my writing is only written once I may see it: after a pass, after my last try,
@@ -88,7 +91,8 @@ const versionName = (curriculum) => curriculum.level + " version";
 // "Goes with": the word upgrade of a try reaches the page with the phrases its stronger word is normally
 // used in, when it is a word of the Learn list of my level and the list has them (word-bank.js). The
 // page only draws them. The saved try is not changed, so the list can grow later. Anything else is
-// sent exactly as it is. content = { upgradeWords, ... }.
+// sent exactly as it is. content = { upgradeWords, ... }. Used for the answer of a check, a task left open
+// and POST /api/today/upgrade.
 function withPartners(result, content) {
   if (!result || !Array.isArray(result.word_upgrade) || result.word_upgrade.length === 0) return result;
   const partnersOf = partnerLookup(content.upgradeWords ? content.upgradeWords.items : []);
@@ -316,9 +320,10 @@ async function check(sent, curriculum, ai, content) {
     console.error("Could not save the thinking faults for the task:", error);
   }
 
-  // After the answer is sent: the records for the ledger, and the C1 version when I may see it now
-  // (a pass or my last try), written ahead so it is ready when the page asks for it.
-  inBackground(saveRecords(curriculum, ai, userId, skill, { id: attemptId, taskId, topic, text: body.text }));
+  // After the answer is sent: the records for the ledger (and the word upgrade, which the page asks for with
+  // POST /api/today/upgrade), and the C1 version when I may see it now (a pass or my last try), written ahead
+  // so it is ready when the page asks for it.
+  startRecords(curriculum, ai, userId, skill, { id: attemptId, taskId, topic, text: body.text });
   if (canSeeC1(taskState(getAttempts(userId), taskId))) {
     const attempt = getAttempts(userId).find((a) => a.id === attemptId);
     inBackground(ensureC1(curriculum, ai, userId, skill, attempt));
@@ -354,8 +359,8 @@ function coachChecked(attempts, taskId, text, notes) {
 }
 
 // ---- Work that goes on after the answer was sent ----
-// The records of a try (mistakes, correct uses, phrase uses) and a C1 version written ahead are
-// saved when they arrive. A failure there never fails the check: it is only logged.
+// The records of a try (mistakes, correct uses, phrase uses, the word upgrade) and a C1 version written
+// ahead are saved when they arrive. A failure there never fails the check: it is only logged.
 const running = new Set();
 function inBackground(promise) {
   const job = promise
@@ -373,8 +378,17 @@ async function settleBackground() {
   while (running.size > 0) await Promise.allSettled([...running]);
 }
 
-// The records of one try for the ledger, from the background call: saved into the try's result, as
-// ledger events and as word bank uses. attempt = { id, taskId, topic, text }.
+// The records of a try start in the background (check()), and the page can wait for them: the word upgrade
+// is one of them (POST /api/today/upgrade). The promise never rejects (inBackground() logs a failure), and
+// the job leaves the map when it is done. attempt = { id, taskId, topic, text }.
+const recordsJobs = new Map(); // attempt id -> the promise of its records
+function startRecords(curriculum, ai, userId, skill, attempt) {
+  const job = inBackground(saveRecords(curriculum, ai, userId, skill, attempt)).finally(() => recordsJobs.delete(attempt.id));
+  recordsJobs.set(attempt.id, job);
+}
+
+// The records of one try for the ledger, from the background call: saved into the try's result (with the
+// word upgrade), as ledger events and as word bank uses. attempt = { id, taskId, topic, text }.
 async function saveRecords(curriculum, ai, userId, skill, attempt) {
   // My saved phrases in the text (code finds them; the records call says if each is used correctly).
   const found = findPhraseUses(getBank(userId), attempt.text);
@@ -499,6 +513,23 @@ async function c1(body, curriculum, ai) {
   const last = tries[tries.length - 1];
   const c1Version = await ensureC1(curriculum, ai, userId, findSkill(curriculum, last.skillId), last);
   return { taskId: body.taskId, c1Version };
+}
+
+// POST /api/today/upgrade { taskId } -> { taskId, word_upgrade }
+// The word upgrade of the newest try of the task: { from, to, meaning, partners? } (partners: "Goes with", see
+// withPartners()) or null. The records call that writes it runs in the background after the check answer was
+// sent (startRecords()), so this waits for it, like /api/today/c1 waits for the C1 version. The upgrade is a
+// bonus: no upgrade, an unknown task or a records call that failed (logged, never shown) all answer null,
+// never an error. No AI call here.
+async function upgrade(body, curriculum, ai, content) {
+  if (typeof body.taskId !== "string") throw new AnalysisError("Send a taskId.", 400);
+  const userId = currentUserId();
+  const last = getAttempts(userId).filter((a) => a.taskId === body.taskId).pop();
+  if (!last) return { taskId: body.taskId, word_upgrade: null };
+  await recordsJobs.get(last.id); // never rejects
+  const saved = getAttempts(userId).find((a) => a.id === last.id);
+  const upgrades = saved && saved.result ? withPartners({ word_upgrade: saved.result.word_upgrade }, content).word_upgrade : null;
+  return { taskId: body.taskId, word_upgrade: Array.isArray(upgrades) && upgrades.length > 0 ? upgrades[0] : null };
 }
 
 // POST /api/today/fix { taskId, key } -> { key, how_to_fix, example, correct, questions }
@@ -700,6 +731,7 @@ const POST_ROUTES = {
   "/api/today/hint": hint,
   "/api/today/reveal": reveal,
   "/api/today/c1": c1,
+  "/api/today/upgrade": upgrade,
   "/api/today/fix": fix,
   "/api/today/explain": explain,
   "/api/today/rewrite": rewrite,

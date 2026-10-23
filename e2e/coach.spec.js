@@ -174,6 +174,20 @@ async function expectNoSideScroll(page) {
 
 const newest = (page) => page.locator(".coach .bubble.coach-says.newest");
 
+test("Fix it together draws no word upgrade and does not ask for one", async ({ page }) => {
+  const task = await setUpCoach(page);
+  delete task.result.word_upgrade; // a fresh answer has none: the records call writes it a few seconds later
+  const asked = [];
+  await page.route("**/api/today/upgrade", async (route) => {
+    asked.push(route.request().postDataJSON());
+    await route.fulfill({ json: { taskId: "task-1", word_upgrade: { from: "many", to: "numerous", meaning: "a large number of" } } });
+  });
+  await checkFirstTry(page);
+  await page.waitForTimeout(400);
+  expect(asked).toHaveLength(0);
+  await expect(page.locator(".upgrade")).toHaveCount(0);
+});
+
 test("the live loop: a start that comes back without a coach line is sent once, then the page says to reload", async ({ page }) => {
   const task = await setUpCoach(page);
   let starts = 0;

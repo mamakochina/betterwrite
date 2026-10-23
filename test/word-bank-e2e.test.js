@@ -26,9 +26,9 @@ function bankPhrases(content) {
   return part ? part.split("\n</bank_phrases>")[0].split("\n").map((line) => line.slice(2)) : [];
 }
 
-// The fake API. The fast check: everything met, one word upgrade when "many" is used. The records
-// (the background call): each bank phrase is "correct", unless the text says "WRONG" (then "wrong")
-// or "CHANCE" (then "not_used").
+// The fake API. The fast check: everything met. The records (the background call): each bank phrase is
+// "correct", unless the text says "WRONG" (then "wrong") or "CHANCE" (then "not_used"), and one word
+// upgrade when "many" is used (the word upgrade comes with the records, as in real use).
 function fakeCreateMessage(request) {
   const content = request.messages[0].content;
   const writing = content.split("<writing>\n")[1].split("\n</writing>")[0];
@@ -41,11 +41,15 @@ function fakeCreateMessage(request) {
       verdicts: schema.properties.verdicts.items.properties.id.enum.map((id) => ({ id, verdict: "met", evidence: writing.split(" ")[0], reason: "A plain reason.", fault: "", questions: [] })),
       on_topic: { verdict: "met", reason: "You stay on the topic." },
       other_issues: [],
-      word_upgrade: writing.includes("many") ? [{ from: "many", to: "numerous", meaning: "a large number of" }] : [],
       summary: "One short summary.",
     };
   } else {
-    answer = { mistakes: [], correct_uses: [], phrase_uses: bankPhrases(content).map((phrase) => ({ phrase, use })) };
+    answer = {
+      mistakes: [],
+      correct_uses: [],
+      phrase_uses: bankPhrases(content).map((phrase) => ({ phrase, use })),
+      word_upgrade: writing.includes("many") ? [{ from: "many", to: "numerous", meaning: "a large number of" }] : [],
+    };
   }
   return {
     model: TASK_MODEL,
@@ -193,6 +197,8 @@ test("a check finds my saved phrases, the AI judges them, and the uses are saved
     { phrase: "pose a threat to", use: "correct" },
     { phrase: "the widespread use of", use: "correct" },
   ]);
+  // The word upgrade comes with the records too, so it is saved with the try.
+  assert.deepStrictEqual(saved.word_upgrade, [{ from: "many", to: "numerous", meaning: "a large number of" }]);
 
   const entry = await bankPhrase("pose a threat to");
   assert.strictEqual(entry.status, "tried");

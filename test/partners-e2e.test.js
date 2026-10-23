@@ -1,7 +1,8 @@
-// End-to-end test of "Goes with" on the server: the word upgrade of a check (the answer, the same text
-// again, and a task left open) and the Word bank page carry the partner phrases of a Learn list word.
+// End-to-end test of "Goes with" on the server: the word upgrade of a try (asked for with POST /api/today/upgrade,
+// the same text again, and a task left open) and the Word bank page carry the partner phrases of a Learn list word.
 // Real server, real (in-memory) database, FAKE AI. The vocab files may or may not have `partners` yet, so
 // the test gives and takes away partners on the loaded lists in memory; the files are never touched.
+// As in real use, the fast check has no word upgrade: it comes with the records (the background call).
 process.env.BETTERWRITE_DB = ":memory:";
 
 const test = require("node:test");
@@ -38,9 +39,9 @@ function setPartners(on) {
 
 let baseUrl;
 
-// The fake API, by the schema it is asked for: the fast check (everything met, but the first point for a
-// text that says NOTYET, so the task stays open; a word upgrade when the text has "many" or "important"),
-// the records, or the version of the writing.
+// The fake API, by the schema it is asked for: the fast check (everything met, but the first point for a text
+// that says NOTYET, so the task stays open), the records (a word upgrade when the text has "many" or
+// "important"), or the version of the writing.
 function fakeCreateMessage(request) {
   const writing = request.messages[0].content.split("<writing>\n")[1].split("\n</writing>")[0];
   const schema = request.output_config.format.schema;
@@ -57,15 +58,19 @@ function fakeCreateMessage(request) {
       })),
       on_topic: { verdict: "met", reason: "You stay on the topic." },
       other_issues: [],
+      summary: "One short summary.",
+    };
+  } else if (schema.properties.mistakes) {
+    answer = {
+      mistakes: [],
+      correct_uses: [],
+      phrase_uses: [],
       word_upgrade: writing.includes("many")
         ? [{ from: "many", to: "numerous", meaning: "a large number of" }]
         : writing.includes("important")
           ? [{ from: "important", to: "essential", meaning: "absolutely necessary" }]
           : [],
-      summary: "One short summary.",
     };
-  } else if (schema.properties.mistakes) {
-    answer = { mistakes: [], correct_uses: [], phrase_uses: [] };
   } else {
     answer = { text: "In better words: " + writing, changes: [] };
   }
@@ -100,8 +105,8 @@ async function chooseTarget(targetLevel) {
   assert.strictEqual(response.status, 200);
 }
 
-// A try that is not a pass, saved by hand with a word upgrade in its result: it is my newest try, so its
-// task is the one left open when the page loads.
+// A try that is not a pass, saved by hand with a word upgrade in its result (a result whose records have
+// arrived): it is my newest try, so its task is the one left open when the page loads.
 function leaveTaskOpen(skill, upgrade, taskId) {
   const verdicts = [...skill.checklist.map((i) => i.id), "accuracy"].map((id) => ({ id, verdict: "met", evidence: "x", reason: "A plain reason.", fault: "", questions: [] }));
   verdicts[0] = { ...verdicts[0], verdict: "not_yet" };
@@ -128,9 +133,12 @@ test("a list without partners: the word upgrade and the Word bank are sent exact
   const first = await post("/api/today/check", { skillId: SKILL1.id, topic: SKILL1.topics[0], text: TEXT_1 });
   assert.strictEqual(first.status, 200);
   assert.strictEqual(first.data.passed, false);
-  await settleBackground();
   taskId = first.data.taskId;
-  assert.deepStrictEqual(first.data.result.word_upgrade, [PLAIN]);
+  assert.ok(!("word_upgrade" in first.data.result), "a fresh answer has no word upgrade yet: the records call writes it");
+
+  // The page asks for it; the route waits for the records of that try.
+  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId })).data, { taskId, word_upgrade: PLAIN });
+  await settleBackground();
   assert.deepStrictEqual((await get("/api/today")).data.open.result.word_upgrade, [PLAIN]);
 
   const saved = await post("/api/words/save", { source: "upgrade", taskId, phrase: "numerous" });
@@ -139,7 +147,7 @@ test("a list without partners: the word upgrade and the Word bank are sent exact
   assert.ok(entry && !("partners" in entry));
 });
 
-test("a Learn list word with partners: the check's answer, the same text again and a task left open carry them", async () => {
+test("a Learn list word with partners: the upgrade route, the same text again and a task left open carry them", async () => {
   setPartners(true);
   // The task left open, when the page loads.
   const today = (await get("/api/today")).data;
@@ -151,12 +159,13 @@ test("a Learn list word with partners: the check's answer, the same text again a
   assert.strictEqual(again.data.reused, true);
   assert.deepStrictEqual(again.data.result.word_upgrade, [{ ...PLAIN, partners: NUMEROUS_PARTNERS }]);
 
-  // A new try: the answer of the check itself.
+  // A new try: its answer has no upgrade yet, and the upgrade route gives it with the partners.
   const second = await post("/api/today/check", { skillId: SKILL1.id, topic: SKILL1.topics[0], text: TEXT_2, taskId });
   assert.strictEqual(second.status, 200);
   assert.ok(!second.data.reused);
+  assert.ok(!("word_upgrade" in second.data.result));
+  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId })).data, { taskId, word_upgrade: { ...PLAIN, partners: NUMEROUS_PARTNERS } });
   await settleBackground();
-  assert.deepStrictEqual(second.data.result.word_upgrade, [{ ...PLAIN, partners: NUMEROUS_PARTNERS }]);
 
   // The saved tries are not changed, so the list can grow later.
   assert.deepStrictEqual(savedUpgrade(taskId), PLAIN);
@@ -167,10 +176,12 @@ test("an upgrade to a word that is not on the list, or that has no partners, is 
   const plain = { from: "good", to: "a word the list does not have", meaning: "x" };
   leaveTaskOpen(SKILL1, plain, "open-plain");
   assert.deepStrictEqual((await get("/api/today")).data.open.result.word_upgrade, [plain]);
+  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId: "open-plain" })).data.word_upgrade, plain);
 
   delete NUMEROUS.partners; // a list word, but this one has none
   leaveTaskOpen(SKILL1, { from: "many", to: "numerous", meaning: "m" }, "open-bare");
   assert.deepStrictEqual((await get("/api/today")).data.open.result.word_upgrade, [{ from: "many", to: "numerous", meaning: "m" }]);
+  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId: "open-bare" })).data.word_upgrade, { from: "many", to: "numerous", meaning: "m" });
 });
 
 test("the Word bank: a saved Learn list word shows its partners, other phrases do not", async () => {
@@ -193,10 +204,12 @@ test("a B2 learner gets the partners of the B2 list, and none from the C1 list",
   const today = (await get("/api/today")).data;
   assert.strictEqual(today.open.taskId, "open-b2");
   assert.deepStrictEqual(today.open.result.word_upgrade[0].partners, ESSENTIAL_PARTNERS);
+  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId: "open-b2" })).data.word_upgrade.partners, ESSENTIAL_PARTNERS);
 
   // "numerous" is a C1 list word, not a B2 one: nothing is added for this learner.
   leaveTaskOpen(B2_SKILL1, PLAIN, "open-b2-c1word");
   assert.deepStrictEqual((await get("/api/today")).data.open.result.word_upgrade, [PLAIN]);
+  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId: "open-b2-c1word" })).data.word_upgrade, PLAIN);
 
   // The B2 Word bank shows the partners of a B2 list word saved from Learn.
   savePhrase(1, { phrase: "essential", meaning: "absolutely necessary", source: "learn", upgradeFrom: "important" });

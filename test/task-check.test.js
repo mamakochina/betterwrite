@@ -33,7 +33,6 @@ function goodAnswer() {
     ],
     on_topic: { verdict: "met", reason: "You write about city life and stress." },
     other_issues: [],
-    word_upgrade: [],
     summary: "A clear claim, carefully softened, as a C1 writer would make it.",
   };
 }
@@ -160,7 +159,8 @@ test("the fast schema asks only for what the page shows at once: no advice, no C
 
 test("the fast answer is small: a full not-yet answer is about 500 tokens or less", () => {
   // A realistic worst case for a stage 2 skill: every item not yet, with a quote, a 20-word reason
-  // and a fault, 3 questions on the first idea item, 2 other issues, a word upgrade and a summary.
+  // and a fault, 3 questions on the first idea item, 2 other issues and a summary (the word upgrade is
+  // written by the records call, not by the fast check).
   const chain = curriculum.skills.find((s) => s.id === "c1-example-comment");
   const reason = "Your words 'improved his life' do not say what changed for him, so a reader cannot picture it.";
   const answer = {
@@ -170,7 +170,6 @@ test("the fast answer is small: a full not-yet answer is about 500 tokens or les
     })),
     on_topic: { verdict: "met", reason: "You write about technology helping older people, with your grandfather as the case." },
     other_issues: [1, 2].map(() => ({ pattern: "missing_article", title: "Missing 'the'", quote: "in USA", explanation: "'USA' is a country name that takes 'the' before it in English." })),
-    word_upgrade: [{ from: "a lot of", to: "a great deal of", meaning: "a large amount of something" }],
     summary: "Name exactly what changed for your grandfather after the video calls, in place of 'improved his life'.",
   };
   const tokens = JSON.stringify(answer).length / 4; // about 4 characters per token in English JSON
@@ -642,6 +641,24 @@ test("records: the word bank phrases go to the small model, and the records come
   const [call] = aiCalls();
   assert.strictEqual(call.purpose, "task_records");
   assert.strictEqual(call.success, 1);
+});
+
+// 23 Oct: the word upgrade moved from the fast check to the records call, but checkTaskRecords() returned only
+// the other three lists, so the upgrade was written, tidied and thrown away: it never reached a saved try or the page.
+test("records: the word upgrade the records call wrote comes back with the records (tidied, one at most)", async () => {
+  const upgrade = { from: "large", to: "sprawling", meaning: "spread out over a wide area" };
+  const answer = (word_upgrade) => ({ mistakes: [], correct_uses: [], phrase_uses: [], word_upgrade });
+  const records = async (word_upgrade) => (await checkTaskRecords(input(), fakeApi({ ...fakeResponse(answer(word_upgrade)), model: RECORDS_MODEL }))).records;
+
+  // Kept: its word is in my writing. Two upgrades: only the first one stays.
+  assert.deepStrictEqual((await records([upgrade, { from: "make", to: "render", meaning: "cause to become" }])).word_upgrade, [upgrade]);
+  // Dropped by the tidy rules (the word is not in my writing), and the other lists are still there.
+  const dropped = await records([{ from: "huge", to: "vast", meaning: "very big" }]);
+  assert.deepStrictEqual(dropped.word_upgrade, []);
+  assert.deepStrictEqual(Object.keys(dropped).sort(), ["correct_uses", "mistakes", "phrase_uses", "word_upgrade"]);
+  // An answer without the list: the records still have it, empty.
+  const none = (await checkTaskRecords(input(), fakeApi({ ...fakeResponse({ mistakes: [], correct_uses: [], phrase_uses: [] }), model: RECORDS_MODEL }))).records;
+  assert.deepStrictEqual(none.word_upgrade, []);
 });
 
 test("the C1 version: its own call, with what the fast check said, logged as task_c1", async () => {
