@@ -1189,3 +1189,107 @@ test("check my plan: a thin or missing step shows 'Ask yourself:'; a done step a
   await expect(page.locator("#plan-steps > li")).toHaveCount(6);
   await expect(page.locator("#plan-steps .ask")).toHaveCount(0);
 });
+
+// ---- The Practice offer under a note about an idea (the same thinking move was thin in my last two checks) ----
+
+// The check's answer when the server found the same move on this check and the previous one: the note about the
+// idea is issue 0, and the server names the saved check the practice is made from.
+const OFFER_ANALYSIS = {
+  ...IDEA_ANALYSIS,
+  issues: IDEA_ANALYSIS.issues.map((issue, i) => (i === 0 ? { ...issue, move: "so_what", fault: "restates_point" } : issue)),
+  checkId: 41,
+  practice: [{ move: "so_what", title: "Say what your example proves", issueIndex: 0 }],
+};
+
+test("the note about an idea offers Practice: a quiet line, the button, and the draft is kept for the way back", async ({ page }, info) => {
+  const sent = [];
+  await page.route("**/api/freewrite/practice", async (route) => {
+    sent.push(route.request().postDataJSON());
+    await route.fulfill({ json: { setId: 77, move: "so_what", status: "started", from: { freeWrite: true } } });
+  });
+  await page.route("**/practice.html**", (route) => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Practice</title><p>Practice page</p>" }));
+  await checkWriting(page, OFFER_ANALYSIS, IDEA_TEXT);
+
+  const offer = page.locator("#note-1 .pr-today");
+  await expect(offer).toHaveCount(1);
+  await expect(offer.locator(".pr-today-line")).toHaveText("Stuck on this? Practise it for 5 minutes.");
+  await expect(offer.getByRole("button", { name: "Practise it now (5 min)" })).toBeVisible();
+  // Under the questions, before the votes; only on the idea note.
+  const order = await page.locator("#note-1 .note-body").evaluate((body) => [...body.children].map((child) => child.className.split(" ")[0]));
+  expect(order.indexOf("ask")).toBeLessThan(order.indexOf("pr-today"));
+  await expect(page.locator("#note-2 .pr-today")).toHaveCount(0);
+  await expect(page.locator(".pr-today")).toHaveCount(1);
+  await expectNoSideScroll(page);
+  // A hairline above, a quiet button, like the offer in Today's "What to fix" list.
+  const style = await offer.evaluate((el) => ({ display: getComputedStyle(el).display, borderTop: getComputedStyle(el).borderTopWidth }));
+  expect(style).toEqual({ display: "flex", borderTop: "1px" });
+  const project = info.project.name;
+  await page.screenshot({ path: "e2e-output/free-write-practice-offer-light-" + project + ".png", fullPage: true, animations: "disabled" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(offer).toBeVisible();
+  await page.screenshot({ path: "e2e-output/free-write-practice-offer-dark-" + project + ".png", fullPage: true, animations: "disabled" });
+  await page.emulateMedia({ colorScheme: "light" });
+  if ((page.viewportSize()?.width ?? 1280) <= 560) {
+    const [box, button] = await Promise.all([offer.boundingBox(), offer.locator(".btn").boundingBox()]);
+    expect(button.width).toBeGreaterThan(box.width - 4); // full width on a phone
+  }
+
+  // The button asks the server for the practice of this move and this check, then opens the Practice page.
+  await page.locator("#essay").fill(IDEA_TEXT + " I changed one word here.");
+  await offer.getByRole("button").click();
+  await page.waitForURL("**/practice.html?set=77");
+  expect(sent).toEqual([{ move: "so_what", checkId: 41 }]);
+
+  // The writing box was saved first, so it is back when I return.
+  await page.goBack();
+  await expect(page.locator("#essay")).toHaveValue(IDEA_TEXT + " I changed one word here.");
+});
+
+test("while the practice is made the button waits; a refusal gives the button back with the reason, and the writing stays", async ({ page }) => {
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  await page.route("**/api/freewrite/practice", async (route) => {
+    await gate;
+    await route.fulfill({ status: 409, json: { error: "Practice is offered when the same kind of idea note shows in two checks in a row." } });
+  });
+  await checkWriting(page, OFFER_ANALYSIS, IDEA_TEXT);
+  const offer = page.locator("#note-1 .pr-today");
+  await offer.getByRole("button").click();
+  await expect(offer.getByRole("button")).toBeDisabled();
+  await expect(offer.locator(".pr-today-status")).toHaveText("Making your practice… this usually takes 15 to 30 seconds.");
+  await expect(offer.locator(".pr-today-status")).toHaveAttribute("role", "status");
+  release();
+  await expect(offer.locator(".pr-today-status")).toHaveText("Practice is offered when the same kind of idea note shows in two checks in a row.");
+  await expect(offer.getByRole("button")).toBeEnabled();
+  await expect(page.locator("#essay")).toHaveValue(IDEA_TEXT);
+  await expectNoSideScroll(page);
+});
+
+test("no offer when the server named none, when the offer is for a note that is not about an idea, or for a result without a check id", async ({ page }) => {
+  await checkWriting(page, IDEA_ANALYSIS, IDEA_TEXT);
+  await expect(page.locator(".pr-today")).toHaveCount(0); // a plain check: no practice field
+
+  await page.unroute("**/api/analyze");
+  await page.route("**/api/analyze", (route) => route.fulfill({ json: { ...OFFER_ANALYSIS, practice: [{ move: "so_what", title: "x", issueIndex: 1 }] } }));
+  await page.locator("#essay").fill(IDEA_TEXT + " One more sentence here.");
+  await page.locator("#submit").click();
+  await expect(page.locator("#issues > li")).toHaveCount(2);
+  await expect(page.locator(".pr-today")).toHaveCount(0); // issue 1 is the word note
+
+  await page.unroute("**/api/analyze");
+  await page.route("**/api/analyze", (route) => route.fulfill({ json: { ...OFFER_ANALYSIS, checkId: undefined } }));
+  await page.locator("#essay").fill(IDEA_TEXT + " Yet another sentence here.");
+  await page.locator("#submit").click();
+  await expect(page.locator("#issues > li")).toHaveCount(2);
+  await expect(page.locator(".pr-today")).toHaveCount(0);
+});
+
+test("the offer follows its note when the notes are put in text order", async ({ page }) => {
+  // The AI lists the word note first and the idea note second; the page orders notes by place in the text, so the
+  // offer is for the note whose issue index the server named (1), wherever that note ends up.
+  const swapped = { ...OFFER_ANALYSIS, issues: [...OFFER_ANALYSIS.issues].reverse(), practice: [{ move: "so_what", title: "x", issueIndex: 1 }] };
+  await checkWriting(page, swapped, IDEA_TEXT);
+  const note = page.locator("#issues > li", { has: page.locator(".pr-today") });
+  await expect(note).toHaveCount(1);
+  await expect(note.locator(".note-title")).toContainText("An idea to develop");
+});
