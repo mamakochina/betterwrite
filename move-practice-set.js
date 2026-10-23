@@ -42,8 +42,9 @@ const TAILORED = 2; // what the AI writes for each of see, spot, finish and writ
 // How many items each pool should hold: see shows 2; spot is the main item and up to 3 easier ones; a
 // writing step shows up to 2 items in each of its 2 rounds (move-practice.js).
 const POOL_SIZES = { see: 2, spot: SPOT_ITEMS, finish: 4, write: 4 };
-// Only a comment needs an example in front of it; a picture or a chain item is a point on its own.
-const NEEDS_EXAMPLE = { so_what: true, picture: false, chain: false };
+// A comment needs an example in front of it, an answer to the other side needs what they say, and an ending needs the
+// reason before it; every other item is a point (or a topic) on its own.
+const NEEDS_EXAMPLE = { so_what: true, picture: false, chain: false, point: false, because: false, other_side: true, limit: false, weigh: false, what_follows: true };
 
 const clean = (text) => (typeof text === "string" ? text.replace(/\s+/g, " ").trim() : "");
 const normal = (text) => clean(text).toLowerCase();
@@ -248,6 +249,36 @@ const SHAPES = {
     parts: "Each item is only a first step (one sentence) as the point; the example is an empty string. The learner writes the next step: a new result that follows.",
     options: "the three options are next steps that start with 'So' or 'As a result': one is a new result that really follows (kind move), one only says the same thing again (kind repeat), one is so general that it names no result (kind general)",
     pair: "replace the general result of the step (like 'a worse life') with the next exact thing that happens",
+  },
+  point: {
+    parts: "Each item is only a topic: a short phrase of 1 to 4 words, not a sentence; the example is an empty string. The learner writes ONE sentence that says what they think about the topic.",
+    options: "the three options are sentences about the topic: one makes a clear point that someone could disagree with, an opinion or a claim (kind move), one only names the topic or says it is a big subject, with no point (kind repeat), one is a plain fact nobody can disagree with, or a vague wish like 'something should be done' (kind general)",
+    pair: "replace the topic words or the plain fact with what the writer thinks: a claim that someone could disagree with",
+  },
+  because: {
+    parts: "Each item is only a point (one sentence, an opinion or a claim); the example is an empty string. The learner writes the reason it is true.",
+    options: "the three options are reasons that all start with 'The reason is that': one explains WHY with new information, what happens or what it costs (kind move), one only says the point again in other words (kind repeat), one is empty, like 'it is important' or 'everyone knows it' (kind general)",
+    pair: "replace the empty reason, or the point said again, with what happens that makes the point true",
+  },
+  other_side: {
+    parts: "Each item is the learner's view (the point, one sentence) and what the other side says (the example, one sentence that starts 'Some say' or 'Critics say', stated fairly). The learner writes the answer to them, with a reason.",
+    options: "the three options are answers that all start with 'But': one answers them with a new reason (kind move), one only says the learner's own view again (kind repeat), one only says they are wrong, with no reason (kind general)",
+    pair: "replace 'they are wrong' or the repeated view with a reason why the writer's own view is still stronger",
+  },
+  limit: {
+    parts: "Each item is only an idea or a claim (one sentence, something that is usually true or works); the example is an empty string. The learner writes when it is NOT true, or what it needs in order to work.",
+    options: "the three options are sentences that start with 'This is': one names a real condition, when the idea works or stops working (kind move), one says WHY the idea works, so it names no limit (kind repeat), one is vague, like 'only true sometimes' or 'only true in some places' (kind general)",
+    pair: "replace the vague limit (like 'sometimes' or 'in some cases') with the exact condition, who or when",
+  },
+  weigh: {
+    parts: "Each item is ONE sentence with two sides, one good and one bad, like 'Trains are slower but cheaper.' (the point); the example is an empty string. The learner writes which side matters more, and why.",
+    options: "the three options are sentences that all start with 'Overall,': one chooses a side and gives a short reason (kind move), one only repeats that there are good and bad points (kind repeat), one makes no decision, like 'it depends' or 'both matter equally' (kind general)",
+    pair: "replace 'it depends' or the repeated two sides with a choice: which side matters more, and a short reason",
+  },
+  what_follows: {
+    parts: "Each item is a point (one sentence) and a reason or fact (the example, one sentence) about a change or a problem. The learner writes the ending: what follows from them.",
+    options: "the three options are endings that all start with 'This means that': one says what follows, a consequence or something that should happen (kind move), one only says the point again in other words (kind repeat), one is too general, like 'life will be different' (kind general)",
+    pair: "replace the repeated point or the general wish with what exactly follows: a result, or a step someone should take",
   },
 };
 

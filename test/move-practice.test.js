@@ -74,7 +74,8 @@ for (const [level, content, ladder] of [["C1", CONTENT, curriculum], ["B2", B2_C
   test("the " + level + " fixed content file has no problems, and follows every limit (counted here again)", () => {
     assert.strictEqual(content.level, level);
     assert.deepStrictEqual(mp.movePracticeProblems(content, ladder), []);
-    for (const move of mp.PRACTICE_MOVES) {
+    assert.deepStrictEqual(Object.keys(content.moves).sort(), mp.movesFor(ladder).slice().sort(), "a file has exactly the moves its ladder trains");
+    for (const move of mp.movesFor(ladder)) {
       const part = content.moves[move];
       assert.ok(part.see.length >= 2, move + " see");
       for (const kind of ["spot", "finish", "write"]) assert.ok(part[kind].length >= 4, move + " " + kind);
@@ -122,6 +123,86 @@ test("the B2 practice is written for a B2 learner: plain words, B2 task topics k
   // The file of one level is not the other level's: C1 content is wrong for the B2 ladder and the other way round.
   assert.deepStrictEqual(mp.movePracticeProblems(B2_CONTENT, curriculum).slice(0, 1), ['level is "B2", expected "C1"']);
   assert.deepStrictEqual(mp.movePracticeProblems(CONTENT, B2).slice(0, 1), ['level is "C1", expected "B2"']);
+});
+
+// ---- The six moves added after the first three (24 Oct) ----
+
+const NEW_MOVES = ["point", "because", "other_side", "limit", "weigh", "what_follows"];
+
+test("a ladder has practice for the moves its skills train: C1 nine, B2 eight (no 'limit' item in B2)", () => {
+  assert.deepStrictEqual(mp.PRACTICE_MOVES, ["so_what", "picture", "chain", ...NEW_MOVES], "the first three keep their place, so ties and the page order stay as they were");
+  assert.deepStrictEqual(mp.movesFor(curriculum), mp.PRACTICE_MOVES);
+  assert.deepStrictEqual(mp.movesFor(B2), mp.PRACTICE_MOVES.filter((move) => move !== "limit"));
+  // Which skills train each new move on each ladder (the items with that `move`): this is what the offer and the
+  // task topics to keep away from follow.
+  const ids = (ladder, move) => mp.skillsForMove(ladder, move).map((skill) => skill.id);
+  assert.deepStrictEqual(ids(curriculum, "limit"), ["c1-problem-solution", "c1-abstract-idea"]);
+  assert.deepStrictEqual(ids(curriculum, "weigh"), ["c1-weigh-and-judge"]);
+  assert.deepStrictEqual(ids(curriculum, "what_follows"), ["c1-developed-argument", "c1-essay-conclusion"]);
+  assert.deepStrictEqual(ids(B2, "limit"), []);
+  assert.deepStrictEqual(ids(B2, "weigh"), ["b2-pros-cons"]);
+  assert.deepStrictEqual(ids(B2, "other_side"), ["b2-add-contrast", "b2-other-view"]);
+  assert.deepStrictEqual(ids(B2, "what_follows"), ["b2-argue-opinion", "b2-essay-conclusion"]);
+});
+
+test("a file with practice for a move its ladder does not train, or without one it does train, is a problem", () => {
+  const withLimit = copy(B2_CONTENT);
+  withLimit.moves.limit = copy(CONTENT.moves.limit);
+  assert.match(mp.movePracticeProblems(withLimit, B2).join("; "), /move limit is not trained by any skill of this ladder/);
+  const noWeigh = copy(CONTENT);
+  delete noWeigh.moves.weigh;
+  assert.match(mp.movePracticeProblems(noWeigh, curriculum).join("; "), /move weigh is missing/);
+  const noLimit = copy(B2_CONTENT);
+  assert.deepStrictEqual(mp.movePracticeProblems(noLimit, B2), [], "B2 is fine without a limit move");
+});
+
+test("the new moves' fixed content fits each move's shape on both ladders (what is given, and what the learner writes)", () => {
+  // A move whose item has the learner's own point and what the other side says, or a point and a reason, gives an
+  // example in every item; the others give only a point (a topic, a claim, an idea or two sides).
+  const NEEDS_EXAMPLE = { other_side: true, what_follows: true };
+  for (const [level, content, ladder] of [["C1", CONTENT, curriculum], ["B2", B2_CONTENT, B2]]) {
+    for (const move of mp.movesFor(ladder).filter((m) => NEW_MOVES.includes(m))) {
+      const part = content.moves[move];
+      for (const kind of ["spot", "finish", "write"]) {
+        for (const item of part[kind]) assert.strictEqual(Boolean(item.example), Boolean(NEEDS_EXAMPLE[move]), level + " " + move + "." + kind + ": " + item.point);
+      }
+      // See it shows the whole move: the text before the marked part is what is given, the marked part does the job.
+      for (const example of part.see) assert.ok(mp.boldOf(example.text), level + " " + move + ": " + example.text);
+    }
+  }
+  // The frame of each Finish it item reads as one sentence with the learner's words after it (they finish it).
+  for (const move of NEW_MOVES) assert.ok(/[a-z]$/.test(mp.MOVE_INFO[move].frame) || mp.MOVE_INFO[move].frame.endsWith(","), move);
+});
+
+test("a Spot it item gives no clue: the right option never starts differently from two options that start the same", () => {
+  const opener = (text) => text.toLowerCase().split(/\s+/).slice(0, 2).join(" ");
+  for (const [level, content] of [["C1", CONTENT], ["B2", B2_CONTENT]]) {
+    for (const [move, part] of Object.entries(content.moves)) {
+      for (const item of part.spot) {
+        const right = item.options.find((o) => o.kind === "move");
+        const wrong = item.options.filter((o) => o.kind !== "move");
+        const odd = opener(right.text) !== opener(wrong[0].text) && opener(right.text) !== opener(wrong[1].text) && opener(wrong[0].text) === opener(wrong[1].text);
+        assert.strictEqual(odd, false, level + " " + move + ": " + item.point + " - the right option is the odd one out by its opening words");
+      }
+    }
+  }
+});
+
+test("every new move has plain page names and sets the words above the given point and example", () => {
+  assert.strictEqual(mp.runView(makeSet({ move: "so_what" }), mp.emptyRun()).itemLabels.point, "Point", "the first three moves keep Point and Example");
+  assert.deepStrictEqual(mp.runView(makeSet({ move: "chain" }), mp.emptyRun()).itemLabels, mp.DEFAULT_ITEM_LABELS);
+  const names = {};
+  for (const move of NEW_MOVES) {
+    const view = mp.runView(makeSet({ move }), mp.emptyRun());
+    assert.strictEqual(view.title, mp.MOVE_INFO[move].title);
+    assert.ok(view.itemLabels.point && view.itemLabels.example, move);
+    assert.ok(mp.wordsIn(mp.MOVE_INFO[move].title) <= 6, move + " title");
+    names[move] = view.title;
+  }
+  assert.deepStrictEqual(names, { point: "Make a clear point", because: "Give a real reason", other_side: "Answer the other side", limit: "Say when it is not true", weigh: "Say which matters more", what_follows: "End with what follows" });
+  assert.strictEqual(mp.MOVE_INFO.other_side.itemLabels.example, "Their view");
+  assert.strictEqual(mp.MOVE_INFO.point.itemLabels.point, "Topic");
+  assert.strictEqual(mp.MOVE_INFO.point.topicOnly, true);
 });
 
 test("every move's lines for the pages are short: an instruction line is at most 10 words, a coach line one short sentence", () => {
@@ -187,19 +268,21 @@ test("C1 and B2 have practice content; a level without a file has none", () => {
   for (const level of ["C1", "B2"]) {
     const content = mp.loadMovePractice(levels[level].curriculum);
     assert.ok(content && content.level === level, level);
-    assert.deepStrictEqual(Object.keys(content.moves).sort(), ["chain", "picture", "so_what"], level);
+    const all = ["because", "chain", "other_side", "picture", "point", "so_what", "weigh", "what_follows"];
+    assert.deepStrictEqual(Object.keys(content.moves).sort(), level === "C1" ? [...all, "limit"].sort() : all, level);
   }
   assert.strictEqual(mp.loadMovePractice({ level: "A2", skills: [] }), null, "no file, no practice (the page says so calmly)");
 });
 
 // ---- The offer ----
 
-test("practice is offered on a stuck point of one of the three moves, once", () => {
+test("practice is offered on a stuck point of one of the nine moves, once", () => {
   assert.strictEqual(mp.shouldOffer({ move: "so_what", stuck: true }), true);
   assert.strictEqual(mp.shouldOffer({ move: "picture", stuck: true, practice: {} }), true);
   assert.strictEqual(mp.shouldOffer({ move: "chain", stuck: true, practice: { kept: false } }), true);
+  for (const move of ["point", "because", "other_side", "limit", "weigh", "what_follows"]) assert.strictEqual(mp.shouldOffer({ move, stuck: true }), true, move);
   assert.strictEqual(mp.shouldOffer({ move: "so_what", stuck: false }), false, "not stuck yet");
-  assert.strictEqual(mp.shouldOffer({ move: "point", stuck: true }), false, "a move without practice");
+  assert.strictEqual(mp.shouldOffer({ move: "no_such_move", stuck: true }), false, "a move without practice");
   assert.strictEqual(mp.shouldOffer({ move: "", stuck: true }), false);
   assert.strictEqual(mp.shouldOffer({ move: "so_what", stuck: true, practice: { kept: true } }), false, "I said Keep trying the task");
   assert.strictEqual(mp.shouldOffer({ move: "so_what", stuck: true, practice: { setId: 7 } }), false, "a practice was started for it");
@@ -264,9 +347,11 @@ test("the item a practice is about when it does not start from a point: the best
 });
 
 test("a move is Practising once a set was started, and Ready once a run reached 3 right", () => {
-  assert.deepStrictEqual(mp.moveStatuses([]), { so_what: null, picture: null, chain: null });
-  assert.deepStrictEqual(mp.moveStatuses([{ move: "picture", status: "started" }, { move: "chain", status: "ended" }]), { so_what: null, picture: "practising", chain: "practising" });
-  assert.deepStrictEqual(mp.moveStatuses([{ move: "chain", status: "ended" }, { move: "chain", status: "ready" }, { move: "so_what", status: "started" }]), { so_what: "practising", picture: null, chain: "ready" });
+  const none = Object.fromEntries(mp.PRACTICE_MOVES.map((move) => [move, null]));
+  assert.deepStrictEqual(mp.moveStatuses([]), none);
+  assert.deepStrictEqual(mp.moveStatuses([{ move: "picture", status: "started" }, { move: "chain", status: "ended" }]), { ...none, picture: "practising", chain: "practising" });
+  assert.deepStrictEqual(mp.moveStatuses([{ move: "chain", status: "ended" }, { move: "chain", status: "ready" }, { move: "so_what", status: "started" }]), { ...none, so_what: "practising", chain: "ready" });
+  assert.deepStrictEqual(mp.moveStatuses([{ move: "weigh", status: "ready" }, { move: "other_side", status: "started" }]), { ...none, weigh: "ready", other_side: "practising" });
 });
 
 // ---- The run ----

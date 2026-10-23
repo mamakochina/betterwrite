@@ -113,11 +113,12 @@ function stuckTask(taskId, { practice = undefined } = {}) {
 
 // ---- The page's data ----
 
-test("GET /api/moves with no tries: the three moves, none Practising, nothing Made for you", async () => {
+test("GET /api/moves with no tries: the nine moves, none Practising, nothing Made for you", async () => {
   const { status, data } = await call("GET", "/api/moves");
   assert.strictEqual(status, 200);
   assert.deepStrictEqual([data.available, data.level, data.minutes, data.madeForYou, data.past, data.current], [true, "C1", 5, null, [], null]);
-  assert.deepStrictEqual(data.moves.map((m) => [m.move, m.status, m.action, m.label]), [["so_what", null, "start", "Start the practice"], ["picture", null, "start", "Start the practice"], ["chain", null, "start", "Start the practice"]]);
+  assert.deepStrictEqual(data.moves.map((m) => [m.move, m.status, m.action, m.label]), mp.PRACTICE_MOVES.map((move) => [move, null, "start", "Start the practice"]));
+  assert.deepStrictEqual(data.moves.map((m) => m.title), ["Say what your example proves", "Give a specific example", "Each step leads to the next", "Make a clear point", "Give a real reason", "Answer the other side", "Say when it is not true", "Say which matters more", "End with what follows"]);
   assert.strictEqual(data.moves[0].title, "Say what your example proves");
   assert.strictEqual(data.moves[0].line, "Nothing has stopped you here yet.");
 });
@@ -128,7 +129,7 @@ test("GET /api/moves: the move that stopped most of my tries is Made for you, co
   assert.strictEqual(data.madeForYou.move, "so_what");
   assert.strictEqual(data.madeForYou.line, "This point stopped 3 of your 3 tries on this skill.");
   assert.strictEqual(data.madeForYou.label, "Start the practice");
-  assert.deepStrictEqual(data.moves.map((m) => m.move), ["picture", "chain"], "the move made for me is not listed twice");
+  assert.deepStrictEqual(data.moves.map((m) => m.move), mp.PRACTICE_MOVES.filter((m) => m !== "so_what"), "the move made for me is not listed twice");
 });
 
 // ---- A set: start, answers, Ready ----
@@ -265,7 +266,7 @@ test("the routes refuse what does not fit: no words, a bad choice, a set that is
   assert.strictEqual(done.data.result.correct, true);
   assert.strictEqual((await call("POST", "/api/moves/answer", { setId: fresh, answer: "   " })).status, 400);
   assert.strictEqual((await call("POST", "/api/moves/answer", { setId: 424242, choice: 0 })).status, 404);
-  assert.strictEqual((await call("POST", "/api/moves/start", { move: "because" })).status, 400);
+  assert.strictEqual((await call("POST", "/api/moves/start", { move: "no_such_move" })).status, 400);
   assert.strictEqual((await call("POST", "/api/moves/start", {})).status, 400);
   assert.strictEqual((await call("POST", "/api/moves/answer", "not json")).status, 400);
 });

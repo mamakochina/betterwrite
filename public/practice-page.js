@@ -101,7 +101,7 @@ function drawHome(data) {
   const others = $("others");
   others.textContent = "";
   $("others-title").hidden = data.moves.length === 0;
-  $("others-title").textContent = made ? "Other moves" : "The three moves";
+  $("others-title").textContent = made ? "Other moves" : "The moves";
   for (const row of data.moves) {
     const item = h("details", "row");
     const summary = h("summary");
@@ -233,11 +233,11 @@ function tell(line, text) {
   line.hidden = text === "";
 }
 
-// Point and Example of an item, in the slip card.
-function itemCard(item) {
+// Point and Example of an item, in the slip card. labels = the words above them for this move ("Topic", "Their view").
+function itemCard(item, labels = {}) {
   const slip = h("div", "learn-slip");
-  if (item.point) slip.append(h("span", "learn-slip-label", "Point"), h("p", "pr-text", item.point));
-  if (item.example) slip.append(h("span", "learn-slip-label", "Example"), h("p", "pr-text", item.example));
+  if (item.point) slip.append(h("span", "learn-slip-label", labels.point || "Point"), h("p", "pr-text", item.point));
+  if (item.example) slip.append(h("span", "learn-slip-label", labels.example || "Example"), h("p", "pr-text", item.example));
   return slip;
 }
 
@@ -304,7 +304,7 @@ function drawChoice(data) {
   const view = data.view;
   stage.append(h("h2", "learn-prompt", view.prompt));
   if (view.easier && view.choose) stage.append(h("p", "learn-meaning", view.choose));
-  stage.append(itemCard(view.item));
+  stage.append(itemCard(view.item, view.itemLabels));
   const options = h("div", "learn-options pr-options");
   options.setAttribute("role", "group");
   options.setAttribute("aria-label", "Three choices");
@@ -411,7 +411,7 @@ function showReply(reply, { box, checkRow, actions, status, slot }) {
 
 function drawFinish(data) {
   const view = data.view;
-  stage.append(h("h2", "learn-prompt", view.prompt), itemCard(view.item));
+  stage.append(h("h2", "learn-prompt", view.prompt), itemCard(view.item, view.itemLabels));
   const field = h("div", "pr-finish");
   const sentence = h("p", "pr-sentence");
   const fill = h("span", "pr-fill");
@@ -498,7 +498,7 @@ function drawFix(data) {
 
 function drawWrite(data) {
   const view = data.view;
-  stage.append(h("h2", "learn-prompt", view.prompt), itemCard(view.item));
+  stage.append(h("h2", "learn-prompt", view.prompt), itemCard(view.item, view.itemLabels));
   const { wrap, box } = writeBox(view.labels.write, "write-box", data.last ? data.last.answer : "");
   const checkRow = h("div", "pr-actions");
   const status = statusLine();

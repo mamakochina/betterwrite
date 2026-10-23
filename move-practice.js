@@ -15,8 +15,10 @@ const path = require("node:path");
 const { isIdeaItem } = require("./ladder");
 const { questionProblem } = require("./think-questions");
 
-// The moves that have practice in this build (reasoning.js has the others).
-const PRACTICE_MOVES = ["so_what", "picture", "chain"];
+// The moves that have practice (reasoning.js names all nine). The first three were built first (23 Oct); the other
+// six came after, in the order of a point: say what you think, give a reason, answer the other side, say when it
+// stops being true, weigh two sides, end with what follows. Ties in "Made for you" go in this order.
+const PRACTICE_MOVES = ["so_what", "picture", "chain", "point", "because", "other_side", "limit", "weigh", "what_follows"];
 
 // The five steps. See it only shows; Spot it is a choice checked by code; the three writing steps are
 // judged by the practice judge.
@@ -102,7 +104,113 @@ const MOVE_INFO = {
     optionLines: { move: "It is a new result that follows.", repeat: "That says the same thing again.", general: "That is too general: it names no result." },
     questions: ["What happens right after that?", "Why does that step lead to the next one?"],
   },
+  // The six moves added after the first three (24 Oct). itemLabels = the words above the given point and example in
+  // Spot it, Finish it and Write it (a move that does not set one uses "Point" and "Example").
+  point: {
+    title: "Make a clear point",
+    frame: "I think that",
+    shape: "Topic: … Point: what you think about it.",
+    itemLabels: { point: "Topic" },
+    topicOnly: true, // the given "point" is only a topic, not a sentence: nothing is "the point said again"
+    labels: { before: "The sentence before", weak: "Your sentence", box: "Your new sentence", write: "Your sentence", check: "Check my sentence", fill: "what you think" },
+    lines: {
+      see: "A good point is one someone could disagree with.",
+      stronger: "Stronger: say what you think, not only the topic.",
+      spot: "Which sentence makes a clear point?",
+      finish: "Finish it: say what you think.",
+      fix: "Rewrite your sentence so it makes a clear point.",
+      write: "Write one sentence that makes a clear point.",
+    },
+    optionLines: { move: "It makes a point someone could disagree with.", repeat: "That only names the topic: it makes no point.", general: "That is only a fact: nobody could disagree." },
+    questions: ["What do you really think about it?", "Who might disagree with you?"],
+  },
+  because: {
+    title: "Give a real reason",
+    frame: "The reason is that",
+    shape: "Point. The reason is that … (what happens).",
+    itemLabels: { point: "Your point" },
+    labels: { before: "Your point", weak: "Your reason", box: "Your new reason", write: "Your reason", check: "Check my reason", fill: "why it is true" },
+    lines: {
+      see: "A good reason says why the point is true.",
+      stronger: "Stronger: say what happens, not only that it is good.",
+      spot: "Which reason really explains the point?",
+      finish: "Finish it: say why the point is true.",
+      fix: "Rewrite your reason so it explains why.",
+      write: "Write the reason yourself.",
+    },
+    optionLines: { move: "It explains why, with something new.", repeat: "That says the point again in other words.", general: "That is empty: it explains nothing." },
+    questions: ["Why is your point true?", "What happens that shows it is true?"],
+  },
+  other_side: {
+    title: "Answer the other side",
+    frame: "But",
+    shape: "Some say …, but … (a reason).",
+    itemLabels: { point: "Your view", example: "Their view" },
+    labels: { before: "The other side", weak: "Your answer", box: "Your new answer", write: "Your answer", check: "Check my answer", fill: "your answer, with a reason" },
+    lines: {
+      see: "A good answer gives a reason, not only a no.",
+      stronger: "Stronger: say why your view is still better.",
+      spot: "Which answer gives a real reason?",
+      finish: "Finish it: answer them with a reason.",
+      fix: "Rewrite your answer: give a reason.",
+      write: "Write your answer to them yourself.",
+    },
+    optionLines: { move: "It answers them with a reason.", repeat: "That says your view again: it does not answer them.", general: "That only says they are wrong: no reason." },
+    questions: ["What is their best reason?", "Why is your view still stronger?"],
+  },
+  limit: {
+    title: "Say when it is not true",
+    frame: "This is only true when",
+    shape: "…, but only when … (a condition).",
+    itemLabels: { point: "Your idea" },
+    labels: { before: "Your idea", weak: "Your limit", box: "Your new limit", write: "Your limit", check: "Check my limit", fill: "when it is true" },
+    lines: {
+      see: "A good limit says when the idea stops working.",
+      stronger: "Stronger: name the exact condition, not ‘sometimes’.",
+      spot: "Which sentence names a real limit?",
+      finish: "Finish it: say when it is true.",
+      fix: "Rewrite your limit: name the exact condition.",
+      write: "Write the limit yourself.",
+    },
+    optionLines: { move: "It names a real condition.", repeat: "That says why it works: it names no limit.", general: "That is vague: it names no condition." },
+    questions: ["When would your idea not be true?", "What would it need to work?"],
+  },
+  weigh: {
+    title: "Say which matters more",
+    frame: "Overall,",
+    shape: "A is good, but B matters more, because …",
+    itemLabels: { point: "The two sides" },
+    labels: { before: "The two sides", weak: "Your decision", box: "Your new decision", write: "Your decision", check: "Check my decision", fill: "which matters more, and why" },
+    lines: {
+      see: "A good decision says which side matters more.",
+      stronger: "Stronger: give a short reason for your choice.",
+      spot: "Which sentence makes a clear decision?",
+      finish: "Finish it: say which matters more.",
+      fix: "Rewrite your decision: choose one side.",
+      write: "Write your decision yourself.",
+    },
+    optionLines: { move: "It chooses a side and says why.", repeat: "That only repeats the two sides: no choice.", general: "That makes no decision: it only says it depends." },
+    questions: ["Which side would matter more to you?", "Why is that side stronger?"],
+  },
+  what_follows: {
+    title: "End with what follows",
+    frame: "This means that",
+    shape: "Point, reason. This means that …",
+    itemLabels: { point: "Your point", example: "Your reason" },
+    labels: { before: "The sentence before", weak: "Your ending", box: "Your new ending", write: "Your ending", check: "Check my ending", fill: "what follows" },
+    lines: {
+      see: "A good ending says what follows from your points.",
+      stronger: "Stronger: say what should happen next.",
+      spot: "Which ending says what follows?",
+      finish: "Finish it: say what follows.",
+      fix: "Rewrite your ending: say what follows.",
+      write: "Write the ending yourself.",
+    },
+    optionLines: { move: "It says what follows from the point.", repeat: "That says the point again: nothing new follows.", general: "That is too general: nothing exact follows." },
+    questions: ["What should happen next because of this?", "Who needs to act, and how?"],
+  },
 };
+const DEFAULT_ITEM_LABELS = { point: "Point", example: "Example" };
 const EASIER_LINE = "Try an easier one first.";
 const OFFER_LINE = "This move is new for you, so let’s practise it for 5 minutes.";
 const AFTER_LINE = "You practised this move. Now fix your sentence on the left.";
@@ -115,11 +223,24 @@ const DEFAULT_ITEMS = {
     so_what: { skillId: "c1-example-comment", itemId: "comment" },
     picture: { skillId: "c1-example-comment", itemId: "specific-example" },
     chain: { skillId: "c1-cause-chain", itemId: "logical" },
+    // The first skill of the ladder with an item that fits the move's shape (the shape of each move is in MOVE_INFO).
+    point: { skillId: "c1-hedging", itemId: "claim" },
+    because: { skillId: "c1-controlling-idea", itemId: "development" }, // its "unity" item is about staying on topic, not about a reason
+    other_side: { skillId: "c1-counterargument", itemId: "rebuttal" }, // "concedes" and "contrast" are about saying their side, not answering it
+    limit: { skillId: "c1-problem-solution", itemId: "evaluation" },
+    weigh: { skillId: "c1-weigh-and-judge", itemId: "comparison" },
+    what_follows: { skillId: "c1-developed-argument", itemId: "conclusion" },
   },
   B2: {
     so_what: { skillId: "b2-example", itemId: "shows" },
     picture: { skillId: "b2-example", itemId: "specific-example" },
     chain: { skillId: "b2-cause-result", itemId: "cause-result" },
+    point: { skillId: "b2-opinion-reason", itemId: "opinion" },
+    because: { skillId: "b2-opinion-reason", itemId: "reason" },
+    other_side: { skillId: "b2-other-view", itemId: "answer" }, // "relationship" is about linking two sentences, not answering a view
+    // B2 has no `limit` item, so B2 has no practice for that move (movesFor() leaves it out).
+    weigh: { skillId: "b2-pros-cons", itemId: "judgement" },
+    what_follows: { skillId: "b2-argue-opinion", itemId: "close" },
   },
 };
 
@@ -236,6 +357,11 @@ function skillsForMove(curriculum, move) {
 function taskTopicsOf(curriculum, move) {
   return skillsForMove(curriculum, move).flatMap((skill) => skill.topics);
 }
+// The moves a ladder trains: the ones with at least one idea item of that move in its skills. A ladder has practice
+// content for exactly these (B2 has no "limit" item, so it has no "limit" practice).
+function movesFor(curriculum) {
+  return PRACTICE_MOVES.filter((move) => skillsForMove(curriculum, move).length > 0);
+}
 
 // Every problem in the content of one level, as a list (empty when it is fine). The curriculum gives
 // the task topics the items must keep away from.
@@ -243,8 +369,12 @@ function movePracticeProblems(content, curriculum) {
   const problems = [];
   if (!content || typeof content !== "object" || typeof content.moves !== "object" || content.moves === null) return ["the file has no moves"];
   if (content.level !== curriculum.level) problems.push('level is "' + content.level + '", expected "' + curriculum.level + '"');
-  for (const move of Object.keys(content.moves)) if (!PRACTICE_MOVES.includes(move)) problems.push("unknown move " + move);
-  for (const move of PRACTICE_MOVES) {
+  const trained = movesFor(curriculum);
+  for (const move of Object.keys(content.moves)) {
+    if (!PRACTICE_MOVES.includes(move)) problems.push("unknown move " + move);
+    else if (!trained.includes(move)) problems.push("move " + move + " is not trained by any skill of this ladder");
+  }
+  for (const move of trained) {
     const part = content.moves[move];
     if (!part) {
       problems.push("move " + move + " is missing");
@@ -580,6 +710,7 @@ function runView(set, run) {
     easier: Boolean(cur && cur.easier),
     tries: run.wrong, // not-yet answers on the item on screen: 1 = a second try at the same item
     labels: info.labels,
+    itemLabels: { ...DEFAULT_ITEM_LABELS, ...(info.itemLabels || {}) }, // the words above the given point and example
     prompt: run.step === "done" ? "" : cur && cur.easier ? EASIER_LINE : info.lines[run.step],
     choose: cur && cur.kind === "spot" ? info.lines.spot : "", // what to pick in a Spot it item (also in an easier one)
     item: publicItem(cur, set.move),
@@ -608,7 +739,7 @@ module.exports = {
   DEFAULT_ITEMS, OUTSIDE_STUCK_TRIES, OUTSIDE_STUCK_HINT, OUTSIDE_LINE, OUTSIDE_BUTTON, AFTER_LINE_TODAY,
   MovePracticeError,
   wordsIn, sentencesIn, boldOf, significantWords, topicClash, seeProblem, itemProblem, lineProblem,
-  skillsForMove, taskTopicsOf, movePracticeProblems, loadMovePractice,
+  skillsForMove, taskTopicsOf, movesFor, movePracticeProblems, loadMovePractice, DEFAULT_ITEM_LABELS,
   shouldOffer, stoppedRows, bestRows, madeForYou, itemForMove, stoppedLine, moveStatuses, notYetRun, stuckOutside, outsideOffers,
   emptyRun, neededRights, currentOf, seen, answerItem, replay, setStatus, publicItem, stepBar, runView, spotResult,
 };

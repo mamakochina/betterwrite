@@ -1703,7 +1703,7 @@ test("a stuck point on a practice move gets the offer as its newest coach line, 
   assert.ok(listUsage(1, "2000-01-01").some((row) => row.name === "practice_offered" && row.taskId === "t-1" && row.details.itemId === "comment" && row.details.move === "so_what"));
 });
 
-test("no offer before the point is stuck, after the answer was shown, or on a move that has no practice", async () => {
+test("no offer before the point is stuck or after the answer was shown; a stuck point of the move `point` now gets one", async () => {
   const s = session();
   const { askModel } = fakeModel({ coach_ask_yourself: [{ hint: "What were the years without calls like for him?" }], coach_answer_shown: [{ sentence: "This suggests that technology has not only improved his life but also given him a sense of closeness to his son.", why: "It names what changed." }] });
   await s.step(askModel, { key: "c-comment", action: "dont_know" });
@@ -1712,14 +1712,14 @@ test("no offer before the point is stuck, after the answer was shown, or on a mo
   await s.step(askModel, { key: "c-comment", action: "dont_know" });
   await s.step(askModel, { key: "c-comment", action: "show_answer" });
   assert.strictEqual(offered(s).length, 0, "the answer was shown: not stuck any more");
-  // An idea point on a move that has no practice (the point item is move 'point') is never offered.
+  // The point item (move 'point') has practice since 24 Oct: stuck, it gets the offer like any other idea point.
   const result = checked({ point: { verdict: "not_yet", evidence: "Technology has improved the quality of life for older people.", reason: "It is only a topic." } });
   const p = session(result, SKILL, WRITING);
   const pointView = p.view().points.find((x) => x.key === "c-point");
   assert.strictEqual(pointView.move, "point");
   p.ctx.result.coach = { calls: 0, text: "", keepNoteShown: false, answers: 0, points: { "c-point": { ...p.state("c-point"), rung: 3, turns: [{ who: "coach", text: "x" }], rules: COACH_RULES } }, checked: null, extra: [] };
   assert.strictEqual(p.view().points.find((x) => x.key === "c-point").stuck, true);
-  assert.strictEqual(p.view().points.find((x) => x.key === "c-point").practice, undefined, "no practice for that move");
+  assert.deepStrictEqual(p.view().points.find((x) => x.key === "c-point").practice, { offer: true, move: "point", title: "Make a clear point" });
 });
 
 test("\"Keep trying the task\": the offer is gone for good, no call is made, and it cannot be pressed twice", async () => {
