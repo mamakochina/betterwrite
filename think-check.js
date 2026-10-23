@@ -29,7 +29,7 @@ const { languageRules, contentLevel, levelBelow } = require("./reader-level");
 const { plainWords } = require("./plain-words");
 const { currentUserId } = require("./people");
 const { questionRule, tidyQuestionList } = require("./think-questions");
-const { skillMoves, skillFaults, moveById, faultById } = require("./reasoning");
+const { skillMoves, skillFaults, skillTests, relationOf, moveById, faultById } = require("./reasoning");
 const { getAttempts } = require("./task-store");
 
 const MAX_THINK_CHECKS_PER_TASK = 5; // a cost guard
@@ -67,6 +67,11 @@ const FAULT_MEANINGS = {
   off_point: "the second note says something true about the example, but not how it proves the POINT of note 1: it explains a different idea (for example why the people in the example improve, while the point is about patience)",
   no_reason: "the second note gives no reason why the first is true",
   topic_only: "the first note is only a topic, not a point someone could disagree with",
+  no_contrast: "the second note does not go against the first or limit it: it adds another point on the same side, or it is about something else (examples: 'open offices help people talk' -> 'open offices help people share ideas'; 'cars are cheap to run' -> 'my brother lives in Spain')",
+  no_link: "the second note has no real link to the first: it neither adds a new point on the same topic nor goes the other way, it is about something else (example: 'train tickets are cheap' -> 'my brother lives in Spain')",
+  unanswered: "the other side is named but never answered with a reason",
+  no_limit: "the note does not say when the idea stops being true",
+  no_comparison: "the note does not say which side is stronger, and why",
 };
 
 // The bar of the level (C1 or B2): the skill's idea points (kind "idea"), with the same text the task check
@@ -94,14 +99,77 @@ function filledNotes(skill, notes) {
   return filled;
 }
 
+// The parts of the prompt that depend on how the notes of the skill relate (reasoning.js, relationOf()):
+// - "cause": each note leads to the next (the two C1 pilots and b2-cause-result): the text the prompt always had;
+// - "contrast": the second note goes against or limits the first (c1-contrast-linkers);
+// - "add": the second note adds a new point on the same topic or goes the other way (b2-add-contrast).
+// Each is a function of the goal level and the list of faults and gives { arrows, jump, rules }.
+const RELATION_PARTS = {
+  cause: (goal, faults) => ({
+    arrows: `For EVERY pair of neighbouring notes (note 1 to note 2, note 2 to note 3, and so on, in order), return an arrow with:
+- from, to: the numbers of the two notes.
+- new_in_second: a few words: what NEW thing happens in the second note that the first note does not already say. Write "nothing new" if the second note only gives another name for the same change.
+- effect: "more_likely" if the first note really makes the second more likely, "less_likely" if it makes the second less likely or the opposite, "unrelated" if it has nothing to do with it.
+- status: "clear" when the second note really follows from the first, or exactly ONE of these faults. It must agree with the two fields above: new_in_second "nothing new" means "repeat"; effect "less_likely" or "unrelated" means "wrong_direction"; an example that cannot be pictured or a point that is only repeated are "vague_example" and "restates_point" even when the effect is more_likely:
+${faults}
+- questions: for a fault, 1 or 2 questions that lead the learner to what is missing BETWEEN THESE TWO NOTES, inside their own idea. Never start a new chain or ask about a different idea. For "clear": an empty list.`,
+    jump: "\n- For a jump, ask what happens, or what it costs, or who does what, between the two notes (one thing per question).",
+    rules: `Rules:
+- Never write the missing step or any sentence the learner could copy into their notes. Name the gap with a question, never the answer.
+- Stay with the learner's own chain: every question is about THEIR two notes.
+- Judge like the ${goal} examiner above: an arrow is "clear" only when the examiner would accept that step in the writing. The examiner accepts a step an ordinary reader follows at once without guessing, even when more detail is possible: never ask for a step everyone fills in without thinking. The examiner does not accept a step that could just as easily go the other way, a note that only says again what an earlier note means, or a comment that does not prove the point.
+- Ask only for what the ${goal} bar needs. A short note is fine when its step is real and exact. Never ask for extra steps, extra detail, studies, numbers, names or dates that the bar does not need.
+- Report one fault per arrow: the most important one.
+- Test every arrow in this order, and stop at the first fault that fits. (1) repeat: compare the second note with everything the notes before it say or plainly mean, not only with their words. Are they two ways to say the SAME change, so the second is not a new thing that happens? Do not ask "how?" about it; if the second note could replace the first without losing anything, it is a repeat (examples: 'temperatures drop' -> 'it gets colder'; 'workers get a pay rise' -> 'workers are paid more'; 'fewer cars' -> 'less traffic' is only a repeat if nothing new is said). A note about other people, or about a new action they take, is a new step and never a repeat ('more people cycle to work' -> 'shops along the route get more customers'). A chain that loops back to its start for NEW people is new too: 'more buyers write reviews' -> 'future buyers can decide with more information' is a next result (the next buyers), not note 1 again. (2) wrong_direction: if the first note happened, would the second become LESS likely, or the opposite? Think about the plain cause: what does the first note normally lead to? If the second note is the opposite of that, it is wrong_direction and never a "jump" (examples: 'workers get a pay rise' -> 'workers can afford less'; 'a town builds a new road' -> 'fewer cars use the town'; 'people take extra jobs' -> 'people have less money to spend'). (3) jump, when an ordinary reader cannot see HOW the first leads to the second, or the first could just as easily lead to the opposite or to nothing at all. Ask: would the second happen just the same without the first? If yes, the first does not cause it. When you hesitate between jump and repeat or wrong_direction, choose repeat or wrong_direction.
+- A normal, expected result is "clear" when the note gives its own reason (for example 'a firm cuts staff to save money'). Never ask why a firm, person or group does the normal thing.
+- Questions never ask about alternatives, other options or other ways to reach the result ("what else could they do?"). They only ask what happens inside the learner's own two notes.`,
+  }),
+  contrast: (goal, faults) => ({
+    arrows: `For EVERY pair of neighbouring notes (note 1 to note 2, note 2 to note 3, and so on, in order), return an arrow with:
+- from, to: the numbers of the two notes.
+- new_in_second: a few words: what NEW thing the second note says that the first note does not already say. Write "nothing new" if the second note only says the first idea again in other words.
+- effect: "goes_against" if the second note goes against the first or limits it (it says what is not good, not true or not enough about the first), "adds_to" if it adds another point on the SAME side as the first, "unrelated" if it has nothing to do with the first.
+- status: "clear" when the second note really goes against or limits the first, or exactly ONE of these faults. It must agree with the fields above: new_in_second "nothing new" means "repeat"; effect "adds_to" or "unrelated" means "no_contrast":
+${faults}
+- questions: for a fault, 1 or 2 questions that lead the learner to what goes the other way, inside their own idea. Never start a new idea or ask about a different topic. For "clear": an empty list.`,
+    jump: "",
+    rules: `Rules:
+- Never write the missing idea or any sentence the learner could copy into their notes. Name the gap with a question, never the answer.
+- Stay with the learner's own two ideas: every question is about THEIR two notes.
+- Judge like the ${goal} examiner above: an arrow is "clear" only when the examiner would accept the second idea in the writing. The examiner accepts a second idea that really goes against the first or limits it, even when it could be said more sharply: never ask for more detail than the bar needs. The examiner does not accept a second idea that only adds another point on the same side, says the first one again, or is about something else.
+- Ask only for what the ${goal} bar needs. A short note is fine when it is real and exact. Never ask for extra detail, studies, numbers, names or dates that the bar does not need.
+- Report one fault per arrow: the most important one.
+- Test every arrow in this order, and stop at the first fault that fits. (1) repeat: compare the second note with the first. Do they say the SAME thing in other words, so the second adds no new idea ('open offices are noisy' -> 'open offices are loud')? Then it is a repeat. (2) no_contrast: would a reader put 'but' or 'however' between the two notes? If the second note only adds another good point about the same thing ('open offices help people talk' -> 'open offices help people share ideas'), or is about something else ('cars are cheap to run' -> 'my brother lives in Spain'), it is no_contrast. A limit counts as going the other way ('cars are cheap to run' -> 'cars are only cheap when petrol is cheap'). When you hesitate between repeat and no_contrast, choose repeat.
+- Questions never ask for a third idea or another topic. They only ask what goes the other way, or what limits the first idea, inside the learner's own two notes.`,
+  }),
+  add: (goal, faults) => ({
+    arrows: `For EVERY pair of neighbouring notes (note 1 to note 2, note 2 to note 3, and so on, in order), return an arrow with:
+- from, to: the numbers of the two notes.
+- new_in_second: a few words: what NEW thing the second note says that the first note does not already say. Write "nothing new" if the second note only says the first idea again in other words.
+- effect: "goes_against" if the second note goes against the first or limits it, "adds_to" if it adds another point on the same side as the first, "unrelated" if it has nothing to do with the first.
+- status: "clear" when the second note adds a new point on the same topic or goes the other way, or exactly ONE of these faults. It must agree with the fields above: new_in_second "nothing new" means "repeat"; effect "unrelated" means "no_link":
+${faults}
+- questions: for a fault, 1 or 2 questions that lead the learner to what is missing between these two notes: a new point on the same topic, or what goes the other way. Never start a new idea or ask about a different topic. For "clear": an empty list.`,
+    jump: "",
+    rules: `Rules:
+- Never write the missing idea or any sentence the learner could copy into their notes. Name the gap with a question, never the answer.
+- Stay with the learner's own two ideas: every question is about THEIR two notes.
+- Judge like the ${goal} examiner above: an arrow is "clear" only when the examiner would accept the second idea in the writing. The examiner accepts a second idea that adds a new point on the same topic or goes the other way, even when it could be said more sharply: never ask for more detail than the bar needs. The examiner does not accept a second idea that only says the first one again, or is about something else.
+- Ask only for what the ${goal} bar needs. A short note is fine when it is real and exact. Never ask for extra detail, studies, numbers, names or dates that the bar does not need.
+- Report one fault per arrow: the most important one.
+- Test every arrow in this order, and stop at the first fault that fits. (1) repeat: compare the second note with the first. Do they say the SAME thing in other words, so the second adds no new idea ('trains are comfortable' -> 'trains are very comfortable')? Then it is a repeat. (2) no_link: is the second note about something else, so that nothing connects it to the first ('train tickets are cheap' -> 'my brother lives in Spain')? A new point on the same topic is clear ('trains are comfortable' -> 'passengers can read or work'), and so is an idea that goes the other way ('trains are comfortable' -> 'tickets can be expensive'). When you hesitate between repeat and no_link, choose repeat.
+- Questions never ask for a third idea or another topic. They only ask what new point the second note could add, or in what way the other side is different, inside the learner's own two notes.`,
+  }),
+};
+
 // level = the reader (languageRules); goal = the level of the curriculum the skill is in ("C1" or "B2"): what the
 // notes are judged against. Nothing = C1, so the C1 prompt is word for word as it always was.
 function thinkSystem(skill, level, goal = "C1") {
   goal = contentLevel(goal);
-  const moves = skillMoves(skill).map(moveById).filter(Boolean);
-  const tests = moves.map((m) => "- " + m.name + ": " + m.tests.map((t) => t.name + " (" + t.ask + ")").join("; ")).join("\n");
+  const tests = skillTests(skill).map((m) => "- " + m.name + ": " + m.tests.map((t) => t.name + " (" + t.ask + ")").join("; ")).join("\n");
   const rows = skill.think.rows.map((r) => "- " + r.label + (r.optional ? " (optional)" : "") + ": " + r.ask + (r.backToPoint ? BACK_TO_POINT_NOTE : "")).join("\n");
   const faults = skillFaults(skill).map((f) => "- " + f.id + ": " + FAULT_MEANINGS[f.id]).join("\n");
+  const part = RELATION_PARTS[relationOf(skill)](goal, faults);
   return `You help an adult learner who is moving from ${levelBelow(goal)} to ${goal} in English writing. Before they write, they put the steps of their idea in short planning notes. The skill they practise is "${skill.title}": ${skill.canDo}
 
 Their notes follow the steps of this plan:
@@ -117,13 +185,7 @@ The examiner passes at the lowest ${goal} band (low, solid and high ${goal} all 
 The thinking tests for this skill:
 ${tests}
 
-For EVERY pair of neighbouring notes (note 1 to note 2, note 2 to note 3, and so on, in order), return an arrow with:
-- from, to: the numbers of the two notes.
-- new_in_second: a few words: what NEW thing happens in the second note that the first note does not already say. Write "nothing new" if the second note only gives another name for the same change.
-- effect: "more_likely" if the first note really makes the second more likely, "less_likely" if it makes the second less likely or the opposite, "unrelated" if it has nothing to do with it.
-- status: "clear" when the second note really follows from the first, or exactly ONE of these faults. It must agree with the two fields above: new_in_second "nothing new" means "repeat"; effect "less_likely" or "unrelated" means "wrong_direction"; an example that cannot be pictured or a point that is only repeated are "vague_example" and "restates_point" even when the effect is more_likely:
-${faults}
-- questions: for a fault, 1 or 2 questions that lead the learner to what is missing BETWEEN THESE TWO NOTES, inside their own idea. Never start a new chain or ask about a different idea. For "clear": an empty list.
+${part.arrows}
 
 For EVERY note, return a row with:
 - n: the note's number.
@@ -131,18 +193,9 @@ For EVERY note, return a row with:
 - reason: for "unclear", ONE sentence of at most ${MAX_REASON_WORDS} words saying what the note lacks, quoting their words. For "ok", an empty string.
 
 The question rule. The questions lead to the missing thought without giving it:
-${questionRule({ thing: "arrow", goal: "if the learner adds their answers between the two notes, the arrow becomes clear" })}
-- For a jump, ask what happens, or what it costs, or who does what, between the two notes (one thing per question).
+${questionRule({ thing: "arrow", goal: "if the learner adds their answers between the two notes, the arrow becomes clear" })}${part.jump}
 
-Rules:
-- Never write the missing step or any sentence the learner could copy into their notes. Name the gap with a question, never the answer.
-- Stay with the learner's own chain: every question is about THEIR two notes.
-- Judge like the ${goal} examiner above: an arrow is "clear" only when the examiner would accept that step in the writing. The examiner accepts a step an ordinary reader follows at once without guessing, even when more detail is possible: never ask for a step everyone fills in without thinking. The examiner does not accept a step that could just as easily go the other way, a note that only says again what an earlier note means, or a comment that does not prove the point.
-- Ask only for what the ${goal} bar needs. A short note is fine when its step is real and exact. Never ask for extra steps, extra detail, studies, numbers, names or dates that the bar does not need.
-- Report one fault per arrow: the most important one.
-- Test every arrow in this order, and stop at the first fault that fits. (1) repeat: compare the second note with everything the notes before it say or plainly mean, not only with their words. Are they two ways to say the SAME change, so the second is not a new thing that happens? Do not ask "how?" about it; if the second note could replace the first without losing anything, it is a repeat (examples: 'temperatures drop' -> 'it gets colder'; 'workers get a pay rise' -> 'workers are paid more'; 'fewer cars' -> 'less traffic' is only a repeat if nothing new is said). A note about other people, or about a new action they take, is a new step and never a repeat ('more people cycle to work' -> 'shops along the route get more customers'). A chain that loops back to its start for NEW people is new too: 'more buyers write reviews' -> 'future buyers can decide with more information' is a next result (the next buyers), not note 1 again. (2) wrong_direction: if the first note happened, would the second become LESS likely, or the opposite? Think about the plain cause: what does the first note normally lead to? If the second note is the opposite of that, it is wrong_direction and never a "jump" (examples: 'workers get a pay rise' -> 'workers can afford less'; 'a town builds a new road' -> 'fewer cars use the town'; 'people take extra jobs' -> 'people have less money to spend'). (3) jump, when an ordinary reader cannot see HOW the first leads to the second, or the first could just as easily lead to the opposite or to nothing at all. Ask: would the second happen just the same without the first? If yes, the first does not cause it. When you hesitate between jump and repeat or wrong_direction, choose repeat or wrong_direction.
-- A normal, expected result is "clear" when the note gives its own reason (for example 'a firm cuts staff to save money'). Never ask why a firm, person or group does the normal thing.
-- Questions never ask about alternatives, other options or other ways to reach the result ("what else could they do?"). They only ask what happens inside the learner's own two notes.
+${part.rules}
 
 ${languageRules(level, goal)}`;
 }
@@ -169,7 +222,7 @@ function thinkSchema(skill) {
             from: { type: "integer" },
             to: { type: "integer" },
             new_in_second: { type: "string" },
-            effect: { type: "string", enum: ["more_likely", "less_likely", "unrelated"] },
+            effect: { type: "string", enum: relationOf(skill) === "cause" ? ["more_likely", "less_likely", "unrelated"] : ["goes_against", "adds_to", "unrelated"] },
             status: { type: "string", enum: statuses },
             questions: { type: "array", items: { type: "string" } },
           },

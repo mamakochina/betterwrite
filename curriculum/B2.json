@@ -448,7 +448,12 @@
           "name": "A real link between the ideas",
           "kind": "idea",
           "move": "other_side",
-          "text": "The second sentence has a real relationship to the first: it adds a new point on the same topic, or it goes the other way (a contrast or a limit). Two sentences with no real link, or a second sentence that only repeats the first in other words, is not_yet. Questions for this item ask what new point the second sentence could add, or in what way the other side is different. Never ask for a number, a date or a real name."
+          "text": "The second sentence has a real relationship to the first: it adds a new point on the same topic, or it goes the other way (a contrast or a limit). Two sentences with no real link, or a second sentence that only repeats the first in other words, is not_yet. Questions for this item ask what new point the second sentence could add, or in what way the other side is different. Never ask for a number, a date or a real name.",
+          "examples": [
+            "Cycling to school keeps children fit. **In addition, it teaches them to be independent.**",
+            "Ferries are a calm way to travel. **However, they are slow and often late.**"
+          ],
+          "exampleShape": "one idea, then a linking word and a new point, or the other side"
         },
         {
           "id": "linker",
@@ -469,6 +474,58 @@
         "highlight": [
           "In addition",
           "However"
+        ],
+        "thinking": [
+          "Your first idea: taking the train is usually more comfortable than driving",
+          "The next idea: passengers can read or work on the journey (a new point on the same side)",
+          "One more idea: tickets can be expensive and services are limited in country areas (the other way)"
+        ]
+      },
+      "think": {
+        "arrow": "a new point, or the other way?",
+        "relation": "add",
+        "faults": [
+          "no_link",
+          "repeat"
+        ],
+        "tests": [
+          {
+            "name": "Link test",
+            "ask": "Does the second note add a new point, or go the other way?"
+          },
+          {
+            "name": "New thing test",
+            "ask": "Does it say something the first note did not?"
+          }
+        ],
+        "linking": [
+          [
+            "In addition, ...",
+            "However, ...",
+            "On the other hand, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "first",
+            "label": "Your first idea",
+            "ask": "What is your first idea about the topic?",
+            "example": "Libraries give people a quiet place to study."
+          },
+          {
+            "id": "next",
+            "label": "The next idea",
+            "ask": "What is your next idea: another point, or something that goes the other way?",
+            "example": "They are free, so anyone can use them.",
+            "move": "other_side"
+          },
+          {
+            "id": "third",
+            "label": "One more idea",
+            "ask": "Is there one more point, or one that goes the other way? (optional)",
+            "example": "Many of them close early in the evening.",
+            "optional": true
+          }
         ]
       },
       "task": "Write 2-3 sentences about {topic}. Add a second point or show a contrast, with a linking word like In addition, However or On the other hand.",
@@ -505,21 +562,36 @@
           "name": "Make a clear point first",
           "kind": "idea",
           "move": "point",
-          "text": "The first sentence makes a clear point that someone could disagree with. A topic announcement ('This is about hobbies') or a plain fact is not_yet. Questions for this item ask what the learner thinks about the topic, in a way someone could disagree with."
+          "text": "The first sentence makes a clear point that someone could disagree with. A topic announcement ('This is about hobbies') or a plain fact is not_yet. Questions for this item ask what the learner thinks about the topic, in a way someone could disagree with.",
+          "examples": [
+            "Walking to school **is better for children than going by car.**",
+            "Board games **bring families closer than television does.**"
+          ],
+          "exampleShape": "the topic + what you think about it, so someone could disagree"
         },
         {
           "id": "specific-example",
           "name": "An example a reader can picture",
           "kind": "idea",
           "move": "picture",
-          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where or when (a real case, a clearly typical case such as 'a student who joins a football club at university', or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A general one ('many people', 'some things') is not_yet. Questions for this item ask the learner to picture ONE typical person or moment they can imagine: who it is, what exactly they do, see or feel, where or at what moment. Never ask for a number, a date or a real name."
+          "text": "The example is concrete enough for a reader to picture it: who, what exactly happened, where or when (a real case, a clearly typical case such as 'a student who joins a football club at university', or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A general one ('many people', 'some things') is not_yet. At B2, met does not need every detail: one person (named or typical) in a place or moment a reader can picture, doing or noticing something, is enough (for example 'my aunt, a nurse in Leeds, now cycles to her night shifts'). What the writer noticed may itself be a general fact: 'when I visited Japan last spring, I noticed that shops ask customers to take their shoes off' is met (the writer, a place, a time and what they noticed), because the real moment is what a reader can picture; do not call it a general fact. A word that could be sharper ('better', 'nicer') is a wording point, never a reason to call the example not_yet. Questions for this item ask the learner to picture ONE typical person or moment they can imagine: who it is, what exactly they do, see or feel, where or at what moment. Never ask for a number, a date or a real name.",
+          "examples": [
+            "For example, **my sister reads ten pages every night** and falls asleep at once.",
+            "For example, **a teacher on my street walks to school** and arrives calm."
+          ],
+          "exampleShape": "who, where or when + what exactly they did"
         },
         {
           "id": "shows",
           "name": "Say what it shows",
           "kind": "idea",
           "move": "so_what",
-          "text": "A sentence after the example says what the example shows for the point, in new words. A sentence that only copies the first point ('This shows that hobbies are good') is not_yet. At B2 the comment does not need a deeper reason; it must tell the reader what the example proves for the point. Questions for this item ask what the example shows about the point, never for more detail about the example."
+          "text": "After the example, a sentence says what the example shows for the first point, in words that add something the first sentence did not say: what changed for the person, or what the example proves. At B2 'because' makes it stronger but is not required, and a deeper reason is not needed. Look at every sentence after the example: one such comment is enough, even when a later sentence (often the last) only repeats the first point, because a weak ending is not a missing comment. It is not_yet only when every sentence after the example just says the first point again with no new meaning (for example 'This shows that hobbies are good.' after 'Hobbies are good for you.'), or when nothing after the example comments on it. Questions for this item ask what the example shows about the point, never for more detail about the example.",
+          "examples": [
+            "My sister falls asleep at once, **so quiet pages help her switch off.**",
+            "The teacher arrives calm, **so the walk prepares her for the day.**"
+          ],
+          "exampleShape": "what changed for the person, then so + what the example shows"
         }
       ],
       "model": {
@@ -528,6 +600,45 @@
         "highlight": [
           "For example",
           "This shows that"
+        ],
+        "thinking": [
+          "Your point: greeting neighbours makes life easier for older people",
+          "Your example: a woman living alone feels safer when the family next door says hello every morning (who? a woman living alone; what exactly? the family next door says hello)",
+          "What it shows: a small hello can help older people stay in their own homes (what changed? she feels safer, so she can stay)",
+          "Your point again: so a hello helps older people stay at home"
+        ]
+      },
+      "think": {
+        "rows": [
+          {
+            "id": "point",
+            "label": "Your point",
+            "ask": "What is your point about the topic?",
+            "example": "Reading before bed helps people relax.",
+            "move": "point"
+          },
+          {
+            "id": "example",
+            "label": "Your example",
+            "ask": "One moment a reader can picture: who, where, what happened?",
+            "example": "My sister reads ten pages every night, and then she falls asleep at once.",
+            "move": "picture"
+          },
+          {
+            "id": "shows",
+            "label": "What it shows",
+            "ask": "What does this moment show about your point?",
+            "example": "So a few quiet pages help her switch off.",
+            "needsChange": true,
+            "move": "so_what"
+          },
+          {
+            "id": "link",
+            "label": "Your point again",
+            "ask": "What is your point again, in a few words?",
+            "example": "So reading before bed helps people relax.",
+            "backToPoint": true
+          }
         ]
       },
       "task": "Write 2-3 sentences about {topic}: make a point, give an example a reader can picture, then say what the example shows.",
@@ -564,14 +675,24 @@
           "name": "A cause and what it leads to",
           "kind": "idea",
           "move": "chain",
-          "text": "The sentences give a cause and what it leads to, with at least two linked steps (A leads to B, and B leads to C). A step that only repeats the earlier step in other words ('prices rose, so things became more expensive') is one step, not two, and a text with only one real step is not_yet. Each step must be something that really happens in life, said in plain words; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what happens next because of the step before. Never ask for a number, a date or a real name."
+          "text": "The sentences give a cause and what it leads to, with at least two linked steps (A leads to B, and B leads to C). A step that only repeats the earlier step in other words ('prices rose, so things became more expensive') is one step, not two, and a text with only one real step is not_yet. Each step must be something that really happens in life, said in plain words; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what happens next because of the step before. Never ask for a number, a date or a real name.",
+          "examples": [
+            "The cinema closed, **so teenagers had nowhere to meet.**",
+            "Because of the snow, **many trains stopped, so people worked from home.**"
+          ],
+          "exampleShape": "a cause, then so / because of + what it leads to"
         },
         {
           "id": "exact-result",
           "name": "Say exactly what happens",
           "kind": "idea",
           "move": "chain",
-          "text": "The result says exactly what happens: who does what differently, or what becomes cheaper, slower, more crowded and so on. 'It has an impact', 'it causes problems' and 'it is bad for society' are not exact and are not_yet. Nothing important is skipped between two steps (a reader would not ask 'how exactly?'). Questions for this item ask what exactly happens to whom, or what the people do next. Never ask for a number, a date or a real name."
+          "text": "The result says exactly what happens: who does what differently, or what becomes cheaper, slower, more crowded and so on. 'It has an impact', 'it causes problems' and 'it is bad for society' are not exact and are not_yet. Nothing important is skipped between two steps (a reader would not ask 'how exactly?'). Questions for this item ask what exactly happens to whom, or what the people do next. Never ask for a number, a date or a real name.",
+          "examples": [
+            "Petrol got dearer, **so more people took the bus to work.**",
+            "Shops opened on Sundays, **so families shopped together instead of cooking.**"
+          ],
+          "exampleShape": "the change, then who does what differently because of it"
         },
         {
           "id": "linkers",
@@ -587,6 +708,47 @@
           "Because of",
           "As a result",
           "which means that"
+        ],
+        "thinking": [
+          "Start: rents are high",
+          "Then: young people cannot afford a flat of their own",
+          "Then: they stay with their parents for years (how exactly? a flat costs more than they earn, so they cannot move out)",
+          "Then (optional): they often start a family later"
+        ]
+      },
+      "think": {
+        "arrow": "how exactly?",
+        "rows": [
+          {
+            "id": "start",
+            "label": "Where it starts",
+            "ask": "What happens or changes first?",
+            "example": "The bus to the village stops running.",
+            "needsChange": true
+          },
+          {
+            "id": "then1",
+            "label": "What it causes",
+            "ask": "What does that lead to?",
+            "example": "Old people cannot get to the doctor.",
+            "needsChange": true
+          },
+          {
+            "id": "then2",
+            "label": "What comes next",
+            "ask": "And what does that lead to next?",
+            "example": "Their children have to drive them every week.",
+            "needsChange": true,
+            "move": "chain"
+          },
+          {
+            "id": "then3",
+            "label": "One more result",
+            "ask": "What does that lead to after that? (optional)",
+            "example": "The children have less time for their own families.",
+            "needsChange": true,
+            "optional": true
+          }
         ]
       },
       "task": "Write 2-3 sentences about {topic}. Explain a cause and what it leads to, step by step, with words like because of, as a result or this means that.",
@@ -636,7 +798,12 @@
           "name": "Add something new",
           "kind": "idea",
           "move": "chain",
-          "text": "The sentence after a reference word adds something new (a result, a reason, a comment or an example) and does not just say the same idea again. Writing that points back and then adds nothing is not_yet. Questions for this item ask what happens because of the earlier idea, or why it matters, in the learner's own text. Never ask for a number, a date or a real name."
+          "text": "The sentence after a reference word adds something new (a result, a reason, a comment or an example) and does not just say the same idea again. Writing that points back and then adds nothing is not_yet. Questions for this item ask what happens because of the earlier idea, or why it matters, in the learner's own text. Never ask for a number, a date or a real name.",
+          "examples": [
+            "The council built a cycle path. This change has encouraged more people to cycle, **so the roads are quieter.**",
+            "Many students work and study. This combination is tiring, **because they have little time to rest.**"
+          ],
+          "exampleShape": "the idea, then this + a noun, then something new it leads to"
         }
       ],
       "model": {

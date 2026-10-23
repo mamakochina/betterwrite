@@ -105,8 +105,13 @@ test("every idea item of both ladders has parts, a model note or an example, and
   assert.strictEqual(comment.length, 1);
   assert.strictEqual(comment[0].name, "What changed");
   // An item with no entry gets ONE part named by its move: it reads after "does not say".
-  const contrast = partsFor("c1-contrast-linkers", { key: "c-contrast", name: "Show a real contrast", move: "other_side" });
-  assert.deepStrictEqual(contrast, [{ name: "What goes the other way", called: "what goes the other way", kinds: ["turn", "other_view", "answer"] }]);
+  const opposing = partsFor("c1-counterargument", { key: "c-opposing", name: "Present the other view", move: "other_side" });
+  assert.deepStrictEqual(opposing, [{ name: "What goes the other way", called: "what goes the other way", kinds: ["turn", "other_view", "answer"] }]);
+  // The stage 2 skills with an idea item have their own parts: the contrast skills name the one frame that fits.
+  assert.deepStrictEqual(partsFor("c1-contrast-linkers", { key: "c-contrast", move: "other_side" })[0].kinds, ["turn"]);
+  assert.deepStrictEqual(partsFor("b2-add-contrast", { key: "c-relationship", move: "other_side" })[0].kinds, ["add", "turn"]);
+  assert.strictEqual(partsFor("c1-summary-nouns", { key: "c-moves-forward", move: "chain" })[0].called, "a new point, reason or result");
+  assert.strictEqual(partsFor("b2-refer-back", { key: "c-moves-on", move: "chain" })[0].called, "a new point, reason or result");
 });
 
 test("the frames of the new moves: a sentence that goes the other way is written again in its place, the others are new sentences or added after my words", () => {
@@ -181,11 +186,15 @@ test("See the move: a skill whose think rows carry a move is read through them; 
   assert.strictEqual(modelNote(made, { move: "chain" }), "", "no row for this move");
   assert.strictEqual(seeTheMove(made, { move: "limit", key: "c-x" }), "Look at the same step in the example on another topic (“Cinemas”): films are shorter on phones.");
   // No think rows: the item's first example, on another topic, with the marks taken away.
-  const plain = skillOf(c1, "c1-contrast-linkers");
+  const plain = skillOf(c1, "c1-counterargument");
   const item = { ...plain.checklist[0], examples: ["Night trains **are a better way to cross Europe than short flights.**", "Homework **does more harm than good.**"], exampleShape: "x" };
   const withExamples = { ...plain, checklist: [item, ...plain.checklist.slice(1)] };
-  assert.strictEqual(seeTheMove(withExamples, { move: "other_side", key: "c-contrast" }), "Look at the same step in an example on another topic: “Night trains are a better way to cross Europe than short flights.”");
-  assert.strictEqual(seeTheMove(plain, { move: "other_side", key: "c-contrast" }), "", "nothing to show: the coach says the skill card has the example");
+  assert.strictEqual(seeTheMove(withExamples, { move: "other_side", key: "c-" + plain.checklist[0].id }), "Look at the same step in an example on another topic: “Night trains are a better way to cross Europe than short flights.”");
+  assert.strictEqual(seeTheMove(plain, { move: "other_side", key: "c-" + plain.checklist[0].id }), "", "nothing to show: the coach says the skill card has the example");
+  // c1-contrast-linkers has think rows with a move: its note is the second one.
+  const contrast = skillOf(c1, "c1-contrast-linkers");
+  assert.strictEqual(modelNote(contrast, { move: "other_side" }), contrast.model.thinking[1]);
+  assert.match(seeTheMove(contrast, { move: "other_side", key: "c-contrast" }), /^Look at the same step in the example on another topic \(“Open-plan offices”\): the constant noise makes deep focus hard/);
 });
 
 test("the room line counts against the length the task asks for", () => {
@@ -280,7 +289,7 @@ test("the contrast item of c1-contrast-linkers: the coach writes the weak second
   const parts = s.calls.find((c) => c.purpose === "coach_parts");
   assert.match(parts.user, /What the frame kinds mean: turn = a new sentence that goes the other way/);
   assert.match(parts.user, /The point \(what C1 writing does\)/);
-  assert.deepStrictEqual(parts.schema.properties.frame.enum, ["turn", "other_view", "answer"]);
+  assert.deepStrictEqual(parts.schema.properties.frame.enum, ["turn"]);
   // "I don't know" gives the question; a good answer says where it goes.
   await s.step({ key: "c-contrast", action: "dont_know" });
   assert.strictEqual(s.view().points[0].state.question, "What goes against the idea that talking is easy?");

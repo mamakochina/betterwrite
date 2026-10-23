@@ -45,8 +45,16 @@ const FAULTS = [
   { id: "topic_only", name: "Topic, not a point", move: "point", on: "first", plain: "This is only a topic. Say what you think about it, so someone could disagree." },
 ];
 
+// Faults only the Think first check names (COACH-SPREAD, slice 1): two notes of a plan for the linked-sentence skills
+// that go together or against each other. The task check does not tag them (its list is FAULTS), and a skill asks for
+// them by name in `think.faults`.
+const THINK_FAULTS = [
+  { id: "no_contrast", name: "No real contrast", move: "other_side", plain: "These two notes do not go against each other. Say what goes the other way, or what limits the first one." },
+  { id: "no_link", name: "No real link", move: "other_side", plain: "The second note does not add a new point or go the other way. Say what it adds, or how it is different." },
+];
+
 const moveById = (id) => MOVES.find((move) => move.id === id);
-const faultById = (id) => FAULTS.find((fault) => fault.id === id);
+const faultById = (id) => FAULTS.find((fault) => fault.id === id) || THINK_FAULTS.find((fault) => fault.id === id);
 const isMove = (id) => moveById(id) !== undefined;
 const isFault = (id) => faultById(id) !== undefined;
 
@@ -69,11 +77,29 @@ function skillMoves(skill) {
   return moves;
 }
 
-// The faults a skill's moves can show (the ones the thinking check may name).
+// The faults a skill's moves can show (the ones the thinking check may name). A skill can list its own in
+// `think.faults` (ids, in the order the check is told them): the contrast skills do, because their notes
+// are meant to pull against each other.
 function skillFaults(skill) {
+  if (skill.think && Array.isArray(skill.think.faults)) return skill.think.faults.map(faultById).filter(Boolean);
   const moves = skillMoves(skill);
   return FAULTS.filter((fault) => moves.includes(fault.move));
 }
+
+// The self-tests a skill shows under "Tips for a strong plan" and tells the check: the tests of its moves, or the
+// tests listed in `think.tests` ({ name, ask }) when the moves' own tests are about something else.
+function skillTests(skill) {
+  if (skill.think && Array.isArray(skill.think.tests)) {
+    const move = moveById(skillMoves(skill)[0]);
+    return [{ move: move ? move.id : "", name: move ? move.name : "", tests: skill.think.tests }];
+  }
+  return skillMoves(skill).map(moveById).filter(Boolean).map((move) => ({ move: move.id, name: move.name, tests: move.tests }));
+}
+
+// How the notes of a skill relate: "cause" (each note leads to the next: the default), "contrast" (the second note
+// goes against or limits the first) or "add" (the second note adds a new point or goes the other way).
+const RELATIONS = ["cause", "contrast", "add"];
+const relationOf = (skill) => (skill.think && RELATIONS.includes(skill.think.relation) ? skill.think.relation : "cause");
 
 // The faults a checklist item may show: those of its `move`; an idea item without a move may show
 // any fault.
@@ -101,14 +127,17 @@ function thinkView(skill) {
   if (!skill.think || !Array.isArray(skill.think.rows)) return null;
   const moves = skillMoves(skill);
   const rows = skill.think.rows.map((row) => ({ id: row.id, label: row.label, ask: row.ask, example: row.example, optional: Boolean(row.optional) }));
+  // The linking words of each arrow: the skill's own (think.linking, the last list is used for any later arrow)
+  // or the ones of its moves.
+  const own = Array.isArray(skill.think.linking) && skill.think.linking.length > 0 ? skill.think.linking : null;
   return {
     rows,
     arrow: skill.think.arrow || "",
     modelNotes: (skill.model && skill.model.thinking) || [],
-    tests: moves.map(moveById).filter(Boolean).map((move) => ({ move: move.id, name: move.name, tests: move.tests })),
-    linking: rows.slice(1).map((_, i) => linkingFor(moves, i)),
+    tests: skillTests(skill),
+    linking: rows.slice(1).map((_, i) => (own ? own[Math.min(i, own.length - 1)] : linkingFor(moves, i))),
     faults: skillFaults(skill).map((fault) => ({ id: fault.id, name: fault.name, plain: fault.plain, on: fault.on || "second" })),
   };
 }
 
-module.exports = { MOVES, FAULTS, LINKING, moveById, faultById, isMove, isFault, skillMoves, skillFaults, faultsForItem, linkingFor, thinkView };
+module.exports = { MOVES, FAULTS, THINK_FAULTS, RELATIONS, LINKING, moveById, faultById, isMove, isFault, skillMoves, skillFaults, skillTests, relationOf, faultsForItem, linkingFor, thinkView };

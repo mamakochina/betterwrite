@@ -106,6 +106,7 @@ const FRAME_MEANINGS = {
 // its words cannot be added to the end of a sentence of mine; the others are added after my own words.
 const MORE_FRAMES = {
   turn: ["However, ___", "That said, ___"], // the idea goes the other way
+  add: ["In addition, ___", "Moreover, ___"], // a new point on the same side
   other_view: ["Some people argue that ___"], // the other side, said fairly
   answer: ["This ignores the fact that ___"], // an answer to the other side
   limit: ["only when ___", "unless ___"], // when the idea stops being true
@@ -114,6 +115,7 @@ const MORE_FRAMES = {
 };
 const MORE_FRAME_LEADS = {
   turn: "C1 writers often turn an idea round with:",
+  add: "C1 writers often add a new point with:",
   other_view: "C1 writers often state the other side with:",
   answer: "C1 writers often answer the other side with:",
   limit: "C1 writers often say when an idea stops being true with:",
@@ -122,6 +124,7 @@ const MORE_FRAME_LEADS = {
 };
 const MORE_FRAME_MEANINGS = {
   turn: "Turns the idea the other way.",
+  add: "Adds a new point on the same side.",
   other_view: "States the other side fairly.",
   answer: "Answers the other side.",
   limit: "Says when an idea stops being true.",
@@ -131,11 +134,12 @@ const MORE_FRAME_MEANINGS = {
 const ALL_FRAMES = { ...FRAMES, ...MORE_FRAMES };
 // True when a skill has an idea item whose move uses the frames of the other moves (turn, limit, ...).
 const usesMoreFrames = (skill) => (skill.checklist || []).some((item) => (FRAME_KINDS_BY_MOVE[item.move] || []).some((kind) => kind in MORE_FRAMES));
-const NEW_SENTENCE_KINDS = ["proves", "turn", "other_view", "answer", "weigh", "follows"]; // never added to the end of a sentence of mine
+const NEW_SENTENCE_KINDS = ["proves", "turn", "add", "other_view", "answer", "weigh", "follows"]; // never added to the end of a sentence of mine
 // What each new kind is, for the part list the model reads (only the kinds the pilots do not use are described,
 // so the message a C1 pilot learner's point sends stays as it was).
 const KIND_HELP = {
   turn: "a new sentence that goes the other way ('However, ...')",
+  add: "a new sentence that adds another point on the same side ('In addition, ...')",
   other_view: "a new sentence that states the other side fairly ('Some people argue that ...')",
   answer: "a new sentence that answers the other side with a reason ('This ignores the fact that ...')",
   limit: "words added after the learner's own words that say when the idea stops being true ('..., but only when ...')",
@@ -177,12 +181,20 @@ const EXAMPLE_PARTS = [{ name: "Who exactly it happens to", called: "who exactly
 const COMMENT_PARTS = [{ name: "What changed", called: "what changed", kinds: ["feeling", "result", "change"] }];
 const CHAIN_PARTS = [{ name: "A new result", called: "a new result", kinds: ["result", "change"] }, { name: "How it follows from the step before", called: "how it follows from the step before", kinds: ["result", "reason"] }];
 const LOGICAL_PARTS = [{ name: "What exactly changes", called: "what exactly changes", kinds: ["result", "change"] }, { name: "How that leads to the next step", called: "how that leads to the next step", kinds: ["result", "reason"] }];
+const NEW_POINT_PARTS = [{ name: "A new point, reason or result", called: "a new point, reason or result", kinds: ["result", "change", "reason"] }];
+const CONTRAST_PARTS = [{ name: "What goes the other way", called: "what goes the other way", kinds: ["turn"] }];
+const RELATIONSHIP_PARTS = [{ name: "A new point, or what goes the other way", called: "a new point or what goes the other way", kinds: ["add", "turn"] }];
 const ITEM_PARTS = {
   "c1-example-comment": { point: POINT_PARTS, "specific-example": EXAMPLE_PARTS, comment: COMMENT_PARTS },
   "c1-cause-chain": { chain: CHAIN_PARTS, logical: LOGICAL_PARTS },
   // The B2 skills with the same shape (COACH-SPREAD, slice 1): the same parts, under their own item ids.
   "b2-example": { point: POINT_PARTS, "specific-example": EXAMPLE_PARTS, shows: COMMENT_PARTS },
   "b2-cause-result": { "cause-result": CHAIN_PARTS, "exact-result": LOGICAL_PARTS },
+  // The other stage 2 skills with an idea item (slice 1).
+  "c1-summary-nouns": { "moves-forward": NEW_POINT_PARTS },
+  "b2-refer-back": { "moves-on": NEW_POINT_PARTS },
+  "c1-contrast-linkers": { contrast: CONTRAST_PARTS },
+  "b2-add-contrast": { relationship: RELATIONSHIP_PARTS },
 };
 // An item with no entry in ITEM_PARTS has ONE part, named by its move (the item's own name is an instruction,
 // "Show a real contrast", which does not read after "does not say ... yet"). `called` is what the coach's lines
@@ -746,6 +758,7 @@ const NEW_SENTENCE_FRAMES = {
   example: "For example, ___",
   proves: "This shows that ___ because ___.",
   turn: "However, ___",
+  add: "In addition, ___",
   other_view: "Some people argue that ___",
   answer: "This ignores the fact that ___",
   weigh: "On balance, ___ matters more because ___",
@@ -815,12 +828,13 @@ function endingFor(sentence, state) {
 // sentence), and what a sentence that is written again in its place does not do yet.
 const NEW_SENTENCE_OPENINGS = {
   turn: "Your text has no sentence that goes the other way yet. Add one new sentence:",
+  add: "Your text has no new point yet. Add one new sentence:",
   other_view: "Your text does not say what the other side thinks yet. Add one new sentence:",
   answer: "Your text does not answer the other side yet. Add one new sentence:",
   weigh: "Your text does not say which side matters more yet. Add one new sentence:",
   follows: "Your ending has nothing new yet. Add one new sentence:",
 };
-const REPLACE_JOBS = { turn: "go the other way", follows: "say anything new", answer: "answer the other side", weigh: "say which side matters more" };
+const REPLACE_JOBS = { turn: "go the other way", add: "add a new point", follows: "say anything new", answer: "answer the other side", weigh: "say which side matters more" };
 
 // The coach's opening sentence of an idea point, from the parts (code template, at most 20 words),
 // about ONE missing part, with my own words when they are short:
@@ -1115,7 +1129,7 @@ function frameAnchor(sentence, point, kind, reply, others, keepAll = false, plac
   // ("Prefer replacing to adding"); `place` = { index, total, last, before } from startPoint().
   if (NEW_SENTENCE_KINDS.includes(kind)) {
     const short = place.total <= MAX_REPLACE_TEXT_SENTENCES && place.index >= 1;
-    const replaces = short && (kind === "turn" || (kind === "follows" && place.last));
+    const replaces = short && (kind === "turn" || kind === "add" || (kind === "follows" && place.last));
     if (!replaces) return { ...appended, newSentence: true };
     return { keep: appended.keep, replace: sentence, lead: "", end: true, add: false, replacesSentence: true, before: place.before || "" };
   }

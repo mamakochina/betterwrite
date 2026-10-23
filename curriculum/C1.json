@@ -435,7 +435,12 @@
           "name": "Move the idea forward",
           "kind": "idea",
           "move": "chain",
-          "text": "The sentences do not just repeat the same key words; each one moves the idea forward. A sentence that only says the previous idea again in other words is not_yet: it must add a new point, reason or result."
+          "text": "The sentences do not just repeat the same key words; each one moves the idea forward. A sentence that only says the previous idea again in other words is not_yet: it must add a new point, reason or result.",
+          "examples": [
+            "Many banks are closing branches. This trend hits older customers hardest, **because they rarely use apps.**",
+            "Rents keep rising. This shift pushes young families out, **so suburban schools fill up.**"
+          ],
+          "exampleShape": "the idea, then this + a noun, then a new reason or result it leads to"
         },
         {
           "id": "refer-two-ways",
@@ -634,7 +639,12 @@
           "name": "Show a real contrast",
           "kind": "idea",
           "move": "other_side",
-          "text": "The second idea contrasts with or limits the first in a logical way. A linker with no real contrast or limit between the two ideas is not_yet."
+          "text": "The second idea contrasts with or limits the first in a logical way. A linker with no real contrast or limit between the two ideas is not_yet.",
+          "examples": [
+            "Night trains are cheap and green. **That said, they take far longer.**",
+            "Cities are loud and busy. **In contrast, villages are quiet.**"
+          ],
+          "exampleShape": "one idea, then a linking word and the idea that goes the other way, or limits it"
         },
         {
           "id": "linker",
@@ -652,7 +662,36 @@
       "model": {
         "topic": "Open-plan offices",
         "text": "Open-plan offices make it easier for colleagues to share ideas and ask quick questions. That said, the constant noise can make it hard to concentrate on tasks that need deep focus.",
-        "highlight": ["That said"]
+        "highlight": ["That said"],
+        "thinking": [
+          "Your first idea: open-plan offices make it easy to share ideas and ask quick questions",
+          "The other way: the constant noise makes deep focus hard (it limits the first idea: talking is easy, thinking quietly is not)"
+        ]
+      },
+      "think": {
+        "arrow": "goes the other way?",
+        "relation": "contrast",
+        "faults": ["no_contrast", "repeat"],
+        "tests": [
+          { "name": "Pull test", "ask": "Would a reader put 'but' between the two notes?" },
+          { "name": "New thing test", "ask": "Does the second note say something the first one did not?" }
+        ],
+        "linking": [["However, ...", "That said, ...", "Even so, ..."]],
+        "rows": [
+          {
+            "id": "first",
+            "label": "Your first idea",
+            "ask": "What is one good or true thing about the topic?",
+            "example": "Ferries are a calm way to cross the sea."
+          },
+          {
+            "id": "other",
+            "label": "The idea that goes the other way",
+            "ask": "What goes the other way, or limits it?",
+            "example": "They are slow, so a trip takes hours longer.",
+            "move": "other_side"
+          }
+        ]
       },
       "task": "Write 2-3 sentences about {topic} where one idea contrasts with or limits another.",
       "topics": [
@@ -705,7 +744,12 @@
           "name": "Make one clear point",
           "kind": "idea",
           "move": "point",
-          "text": "The sentences make one clear point about the topic, a claim that someone could disagree with, and the semicolon or colon links ideas that really belong together. A list of facts with no point, or two sentences joined by a semicolon only because they share a topic, is not_yet. Questions for this item ask what the writer's one point about the topic is, and how the second part adds to it. Never ask for a number, a date or a real name."
+          "text": "The sentences make one clear point about the topic, a claim that someone could disagree with, and the semicolon or colon links ideas that really belong together. A list of facts with no point, or two sentences joined by a semicolon only because they share a topic, is not_yet. Questions for this item ask what the writer's one point about the topic is, and how the second part adds to it. Never ask for a number, a date or a real name.",
+          "examples": [
+            "**Paper maps are still better than phone maps**: they show the whole area at a glance.",
+            "**Public transport should be free for students**; they have the least money and the most journeys."
+          ],
+          "exampleShape": "your point first, then a colon or semicolon and the idea that belongs with it"
         }
       ],
       "model": {
