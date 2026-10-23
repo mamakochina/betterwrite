@@ -57,6 +57,7 @@ const { summariseTaskCheck } = require("./check-summary");
 const { getBank, savePhraseUses, getOwnTopicWords, savePhrase } = require("./word-bank-store");
 const { currentUserId } = require("./people");
 const { handleThink, getLastThinkCheck } = require("./think-check");
+const { offersForTask, rememberHint } = require("./move-practice-offer");
 
 
 function sendJson(response, status, data) {
@@ -142,9 +143,15 @@ function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, ex
     // "Fix it together" (coach.js): the points one at a time, or null when it does not take this check.
     coachMode: coachModeFor(skill.id),
     coach: coachFor(curriculum, skill, lastResult, task, text),
+    // Practice for the thinking moves in the "What to fix" list of a skill without the coach: the items that
+    // are stuck (still not yet on the 2nd try, or after hint 2), or already practised (move-practice-offer.js).
+    ...practiceField(offersForTask({ userId: currentUserId(), curriculum, attempts: after, taskId, noteOffers: true })),
     ...extra,
   };
 }
+
+// The page gets `practice` only when there is an offer to draw (a missing field is an empty list).
+const practiceField = (offers) => (offers.length > 0 ? { practice: offers } : {});
 
 // The "Fix it together" dialogue of a check (coach.js), or null: coach mode is off for the skill, or
 // the task is over (passed, closed or every try used). task = taskState() of the task.
@@ -408,7 +415,11 @@ async function hint(body, curriculum, ai) {
   const answer = await getTaskHint(ai.askModel, item, rung);
   logUsage(currentUserId(), "action", "hint", { skillId: skill.id, taskId: body.taskId, itemId, rung: answer.rung });
   logUsage(currentUserId(), "action", "help_opened", { skillId: skill.id, taskId: body.taskId, itemId: "c-" + itemId, what: "hint", rung: answer.rung });
-  return { ...answer, itemId };
+  // The rung is kept with the try, so "after hint 2 on that item" survives a reload and the server can check it
+  // when a practice starts. A skill without the coach may then offer practice on this item (practice).
+  rememberHint(currentUserId(), last.id, itemId, answer.rung);
+  const practice = offersForTask({ userId: currentUserId(), curriculum, attempts: getAttempts(currentUserId()), taskId: body.taskId, noteOffers: true });
+  return { ...answer, itemId, ...practiceField(practice) };
 }
 
 // POST /api/today/reveal { taskId } -> { taskId, c1Version, closed }
@@ -682,6 +693,10 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
         // A task left in the middle of "Fix it together" comes back at the same point.
         if (page.open && page.coachMode) {
           page.open.coach = coachFor(curriculum, findSkill(curriculum, page.skill.id), page.open.result, taskState(attempts, page.open.taskId), page.open.text);
+        }
+        // A task left in the middle of the "What to fix" list: the items that offer practice come back too.
+        if (page.open && !page.coachMode) {
+          Object.assign(page.open, practiceField(offersForTask({ userId: currentUserId(), curriculum, attempts, taskId: page.open.taskId })));
         }
         sendJson(response, 200, {
           ...page,

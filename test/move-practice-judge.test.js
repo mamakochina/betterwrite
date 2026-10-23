@@ -195,3 +195,44 @@ test("the three moves each have a bar and a fall-back line for right and not yet
     assert.strictEqual(judge.fallbackQuestion(move, 5), MOVE_INFO[move].questions[1]);
   }
 });
+
+// ---- The learner's own level: B2 is judged at the lowest B2 band, C1 as before ----
+
+const { loadLevels } = require("../curriculum");
+const B2 = loadLevels().B2.curriculum;
+const B2_ITEM_TEXT = "A sentence after the example says what the example shows for the point, in new words.";
+
+test("the judge's band is the learner's own level: the lowest band of B2 for a B2 learner, C1 as before", async () => {
+  const c1 = fakeAsk(right);
+  await judge.judgeAnswer(c1, input());
+  assert.match(c1.calls[0].system, /LOWEST band of C1/);
+  assert.match(c1.calls[0].system, /C1 versions, which stay natural C1 English/);
+
+  const b2 = fakeAsk(right);
+  await judge.judgeAnswer(b2, input({ curriculum: B2, level: { targetLevel: "B2" }, itemText: B2_ITEM_TEXT, skillId: "b2-example" }));
+  const { system } = b2.calls[0];
+  assert.match(system, /LOWEST band of B2: a plain, honest sentence that really does the move is right/);
+  assert.ok(system.includes(B2_ITEM_TEXT), "the B2 item's own words");
+  assert.match(system, /Write for a reader at B1\./, "a B2 learner reads at B1 (reader-level.js)");
+  assert.match(system, /B2 versions, which stay natural B2 English/);
+  assert.doesNotMatch(system, /C1/, "nothing in a B2 learner's prompt names C1");
+});
+
+test("the reader level still follows the profile: a B1 target reads at A2 whichever ladder it is on", async () => {
+  const ask = fakeAsk(right);
+  await judge.judgeAnswer(ask, input({ curriculum: B2, level: { targetLevel: "B1" }, itemText: B2_ITEM_TEXT }));
+  assert.match(ask.calls[0].system, /LOWEST band of B2/, "a B1 target gets the B2 ladder");
+  assert.match(ask.calls[0].system, /Write for a reader at A2\./);
+});
+
+test("a Spot it check is at the lowest band of the learner's own level too", async () => {
+  const reply = { options: [{ verdict: "right" }, { verdict: "not_yet" }, { verdict: "not_yet" }] };
+  const c1 = fakeAsk(reply);
+  await judge.checkSpotItem(c1, spotInput());
+  assert.match(c1.calls[0].system, /at the LOWEST band of C1/);
+  const b2 = fakeAsk(reply);
+  await judge.checkSpotItem(b2, spotInput({ curriculum: B2, level: { targetLevel: "B2" }, itemText: B2_ITEM_TEXT, skillId: "b2-example" }));
+  assert.match(b2.calls[0].system, /at the LOWEST band of B2/);
+  assert.match(b2.calls[0].system, /B2 versions, which stay natural B2 English/);
+  assert.doesNotMatch(b2.calls[0].system, /C1/);
+});

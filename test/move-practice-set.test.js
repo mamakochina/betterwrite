@@ -474,3 +474,111 @@ test("noAi: when the AI may not be asked, the set is the fixed content, the mode
   assert.strictEqual(logged.length, before + 1);
   assert.match(logged.at(-1).details, /budget of \$60\.00 is used/);
 });
+
+// ---- B2: the same set builder on the B2 ladder ----
+
+const { loadLevels } = require("../curriculum");
+const B2 = loadLevels().B2.curriculum;
+const B2_CONTENT = mp.loadMovePractice(B2);
+const B2_ITEM = { skillId: "b2-example", itemId: "shows" };
+const B2_CLOSED_TEXT = "Sleep is important for students. A student who goes to bed at midnight often forgets what he studied. This shows that sleep is important for students.";
+const B2_OPEN_TEXT = "Kindness is good for a street. Last week a woman helped me carry my bags up the stairs. This shows that kindness is good.";
+const b2Verdicts = (evidence, extra = {}) => [
+  { id: "point", verdict: "met", evidence: "Kindness is good for a street.", reason: "Clear.", fault: "", questions: [] },
+  { id: "shows", verdict: "not_yet", evidence, reason: "It says the point again.", fault: "restates_point", questions: ["What did the woman's help show you?"], ...extra },
+  { id: "accuracy", verdict: "met", evidence: "", reason: "Fine.", fault: "", questions: [] },
+];
+const B2_CLOSED = () => attempt({ taskId: "b2-closed", skillId: "b2-example", topic: "the importance of sleep", text: B2_CLOSED_TEXT, revealed: true, date: YESTERDAY, result: { verdicts: b2Verdicts("sleep is important for students") } });
+const B2_OPEN = () =>
+  attempt({
+    taskId: "b2-open", skillId: "b2-example", topic: "kindness to strangers", text: B2_OPEN_TEXT, revealed: false, date: TODAY,
+    result: { verdicts: b2Verdicts("kindness is good", { answer: "This shows that a small favour can make a day easier." }) },
+  });
+const buildB2 = (ask, over = {}) =>
+  ps.buildSet(ask, { move: "so_what", curriculum: B2, content: B2_CONTENT, attempts: [B2_CLOSED(), B2_OPEN()], item: B2_ITEM, openTaskId: "b2-open", level: { targetLevel: "B2" }, userId: 1, now: NOW, random: () => 0, ...over });
+
+test("the set prompt names the learner's own ladder: B1 to B2 and A2 to B1 words for B2, B2 to C1 and B1 words for C1 as before", () => {
+  const c1 = ps.setSystem("so_what", "C1");
+  assert.match(c1, /The learner writes at B2 and wants C1\./);
+  assert.match(c1, /plain words a B1 reader knows, as little text as possible/);
+  assert.match(c1, /C1 versions, which stay natural C1 English/);
+  assert.strictEqual(ps.setSystem("so_what", "C1", curriculum), c1, "a C1 curriculum gives the same prompt, word for word");
+  const b2 = ps.setSystem("so_what", { targetLevel: "B2" }, B2);
+  assert.match(b2, /The learner writes at B1 and wants B2\./);
+  assert.match(b2, /plain words an A2 or B1 reader knows, as little text as possible/);
+  assert.match(b2, /Write for a reader at B1\./);
+  assert.match(b2, /B2 versions, which stay natural B2 English/);
+  assert.doesNotMatch(b2, /C1/);
+  assert.match(b2, /Say what your example proves/);
+});
+
+test("a B2 learner's set: B2 prompt, B2 item and tries, B2 task topics kept out, B2 items fill the pools", async () => {
+  const ask = fakeAsk();
+  const built = await buildB2(ask);
+  const { system, user } = ask.calls[0];
+  assert.match(system, /wants B2/);
+  assert.doesNotMatch(system, /C1/);
+  assert.match(user, /Skill: Support a point with an example/);
+  assert.match(user, /Point the learner is stuck on: Say what it shows/);
+  assert.match(user, /Weak sentence: This shows that kindness is good\./);
+  // My own closed task's sentence may be rewritten; the open task's never.
+  const candidates = user.split("<rewrite_candidates>")[1].split("</rewrite_candidates>")[0];
+  assert.match(candidates, /This shows that sleep is important for students\./);
+  assert.doesNotMatch(candidates, /kindness is good/);
+  // The topics to avoid are the B2 skills' topics (the open task's first), never a C1 one.
+  assert.match(user, /<avoid_topics>kindness to strangers; /);
+  assert.match(user, /the value of hobbies/);
+  assert.doesNotMatch(user, /fast fashion|online shopping/);
+  assert.ok(!user.includes("small favour can make a day easier"), "the hidden answer never goes to the model");
+  // The fixed B2 items fill the pools after the tailored ones.
+  assert.strictEqual(built.source, "tailored");
+  assert.deepStrictEqual([built.skillId, built.itemId], ["b2-example", "shows"]);
+  assert.strictEqual(built.set.finish[2].topic, B2_CONTENT.moves.so_what.finish[0].topic);
+  assert.strictEqual(built.set.fix.length, 2, "both of my own B2 sentences");
+  assert.strictEqual(built.set.fix[1].sentence, "This shows that sleep is important for students.");
+  // The Spot it check of a tailored item is at the B2 bar too.
+  const check = ask.calls.find((c) => c.purpose === "practice_judge");
+  assert.match(check.system, /LOWEST band of B2/);
+  assert.doesNotMatch(check.system, /C1/);
+});
+
+test("a B2 learner's set from the fixed content when the AI fails: B2 texts only, a practice always works", async () => {
+  const built = await buildB2(fakeAsk({ failSet: true }));
+  assert.strictEqual(built.source, "fixed");
+  assert.deepStrictEqual(built.set.see.examples, B2_CONTENT.moves.so_what.see.slice(0, 2).map((e) => e.text));
+  assert.deepStrictEqual(built.set.finish.map((f) => f.point), B2_CONTENT.moves.so_what.finish.map((f) => f.point));
+  assert.strictEqual(built.set.spot.length, 4);
+  assert.strictEqual(built.set.fix.length, 2);
+  assert.deepStrictEqual(built.set.hints, B2_CONTENT.moves.so_what.hints);
+  const run = mp.replay(built.set, [{ correct: true }, { correct: true }, { correct: true }, { correct: true }]);
+  assert.deepStrictEqual([run.ended, run.ready], [true, true]);
+});
+
+test("the other two moves build on the B2 ladder too, from their own B2 items", async () => {
+  const chain = await ps.buildSet(fakeAsk({ failSet: true }), { move: "chain", curriculum: B2, content: B2_CONTENT, attempts: [], item: { skillId: "b2-if-result", itemId: "exact-result" }, level: { targetLevel: "B2" }, userId: 1, now: NOW });
+  assert.deepStrictEqual([chain.set.move, chain.set.finish.length, chain.set.finish[0].example], ["chain", 4, ""]);
+  assert.strictEqual(chain.set.finish[0].point, B2_CONTENT.moves.chain.finish[0].point);
+  const picture = await ps.buildSet(fakeAsk({ failSet: true }), { move: "picture", curriculum: B2, content: B2_CONTENT, attempts: [], item: { skillId: "b2-argue-opinion", itemId: "example" }, level: { targetLevel: "B2" }, userId: 1, now: NOW });
+  assert.deepStrictEqual([picture.set.move, picture.set.spot.length], ["picture", 4]);
+  // An item of the other ladder, or one that does not train the move, is refused.
+  await assert.rejects(ps.buildSet(fakeAsk(), { move: "chain", curriculum: B2, content: B2_CONTENT, attempts: [], item: { skillId: "c1-cause-chain", itemId: "logical" }, level: "B2", userId: 1, now: NOW }), (e) => e.status === 400);
+  await assert.rejects(ps.buildSet(fakeAsk(), { move: "chain", curriculum: B2, content: B2_CONTENT, attempts: [], item: { skillId: "b2-example", itemId: "shows" }, level: "B2", userId: 1, now: NOW }), (e) => e.status === 400);
+});
+
+test("a tailored B2 item that uses a B2 task topic, or the open B2 answer's words, is dropped like any other", () => {
+  const open = ps.openTaskIds([B2_CLOSED(), B2_OPEN()], NOW);
+  const own = ps.ownSentences({ curriculum: B2, attempts: [B2_CLOSED(), B2_OPEN()], move: "so_what", item: B2_ITEM, open });
+  const ctx = {
+    move: "so_what",
+    avoid: ps.avoidTopics(B2, "so_what", [B2_CLOSED(), B2_OPEN()], open),
+    leak: ps.openLeak([B2_CLOSED(), B2_OPEN()], open),
+    candidates: own.filter((o) => o.closed),
+    openSentences: new Set(),
+  };
+  const reply = GOOD();
+  reply.finish[0] = { point: "A good sleep helps me think.", example: "I woke up fresh." };
+  reply.write[0] = { point: "Small favours help a day.", example: "A small favour can make a day easier for him." };
+  const kept = ps.tidyTailored(reply, ctx);
+  assert.match(problems(kept, "finish")[0], /task topic "the importance of sleep"/);
+  assert.match(problems(kept, "write")[0], /the words "a small favour can" of the answer to the open task/);
+});

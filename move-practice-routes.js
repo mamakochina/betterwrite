@@ -4,8 +4,10 @@
 //                                      (Practising or Ready), my past practice
 //   GET  /api/moves/set?id=&seen=   -> one set as the page draws it now (the run is rebuilt from my answers)
 //   POST /api/moves/start           -> { move } from the Practice page, or { move, taskId, key } from a stuck
-//                                      coach point: makes a tailored set (ONE task-model call, fixed content
-//                                      when it fails) and returns it. A point starts its practice once.
+//                                      point (a coach point of "Fix it together", or an item of the "What to
+//                                      fix" list of a skill without the coach: move-practice-offer.js): makes a
+//                                      tailored set (ONE task-model call, fixed content when it fails) and
+//                                      returns it. A point starts its practice once.
 //   POST /api/moves/answer          -> { setId, choice } (Spot it and the easier item) or { setId, answer }
 //                                      (Finish it, Fix yours, Write it: the small model judges it)
 // The rules (when to offer, the steps, when I am Ready) are move-practice.js; the AI work is
@@ -14,15 +16,16 @@
 // note on the point it came from (the offer is not made twice, and a Ready run starts the point's stuck
 // counters again).
 const { AnalysisError } = require("./analyze");
-const { attemptsOfSkills } = require("./ladder");
+const { attemptsOfSkills, isIdeaItem } = require("./ladder");
 const { getAttempts, updateAttemptResult } = require("./task-store");
 const { getProfile } = require("./profile");
 const { checkDailyLimit } = require("./cost-guard");
 const { logUsage, logRouteError } = require("./usage-log");
 const { currentUserId } = require("./people");
-const { coachModeFor } = require("./today");
+const { coachModeFor, taskState } = require("./today");
 const mp = require("./move-practice");
 const practiceStore = require("./move-practice-store");
+const { offersForTask } = require("./move-practice-offer");
 const { buildSet, openTaskIds } = require("./move-practice-set");
 const { judgeAnswer } = require("./move-practice-judge");
 const { practicePoint, changePractice, rememberPractice, finishPractice } = require("./coach");
@@ -149,6 +152,7 @@ async function start(body, content, ai) {
   let taskId = null;
   let pointKey = null;
   let lastTry = null;
+  let coachPath = false; // the point is one of "Fix it together": the coach remembers the practice
 
   if (body.taskId !== undefined || body.key !== undefined) {
     // From a stuck point of a task: the point must be there, on this move, and stuck. A point starts its
@@ -158,14 +162,33 @@ async function start(body, content, ai) {
     if (tries.length === 0) throw new AnalysisError("Unknown task. Go back to Today.", 400);
     lastTry = tries[tries.length - 1];
     const skill = curriculum.skills.find((s) => s.id === lastTry.skillId);
-    if (!skill || !coachModeFor(skill.id)) throw new AnalysisError("Practice from a point is not on for this skill.", 409);
-    const found = practicePoint(skill, curriculum, lastTry.result || {}, body.key);
-    if (!found || found.point.move !== body.move) throw new AnalysisError("That point has no practice.", 400);
-    const earlier = practiceStore.setForPoint(userId, body.taskId, body.key);
-    if (earlier) return setResponse(userId, practiceStore.getSet(userId, earlier.id), curriculum);
-    if (!mp.shouldOffer({ move: body.move, stuck: found.stuck, practice: found.practice })) throw new AnalysisError("Practice is offered when you are stuck on a point.", 409);
-    item = { skillId: skill.id, itemId: body.key.slice(2) };
-    fault = found.point.fault || "";
+    if (!skill) throw new AnalysisError("Practice from a point is not on for this skill.", 409);
+    if (coachModeFor(skill.id)) {
+      // A point of "Fix it together": the coach says when it is stuck (coach.js).
+      coachPath = true;
+      const found = practicePoint(skill, curriculum, lastTry.result || {}, body.key);
+      if (!found || found.point.move !== body.move) throw new AnalysisError("That point has no practice.", 400);
+      const earlier = practiceStore.setForPoint(userId, body.taskId, body.key);
+      if (earlier) return setResponse(userId, practiceStore.getSet(userId, earlier.id), curriculum);
+      if (!mp.shouldOffer({ move: body.move, stuck: found.stuck, practice: found.practice })) throw new AnalysisError("Practice is offered when you are stuck on a point.", 409);
+      item = { skillId: skill.id, itemId: body.key.slice(2) };
+      fault = found.point.fault || "";
+    } else {
+      // An item of the "What to fix" list of a skill without the coach (every B2 skill, and the C1 skills
+      // outside the pilots): still not yet on the 2nd try, or after hint 2 (move-practice.js outsideOffers()).
+      const checklistItem = skill.checklist.find((i) => "c-" + i.id === body.key);
+      if (!checklistItem || !mp.PRACTICE_MOVES.includes(checklistItem.move) || checklistItem.move !== body.move || !isIdeaItem(skill, checklistItem.id)) {
+        throw new AnalysisError("That point has no practice.", 400);
+      }
+      const earlier = practiceStore.setForPoint(userId, body.taskId, body.key);
+      if (earlier) return setResponse(userId, practiceStore.getSet(userId, earlier.id), curriculum);
+      if (taskState(attempts, body.taskId).triesLeft === 0) throw new AnalysisError("This task is over. Start the practice from the Practice page.", 409);
+      const offer = offersForTask({ userId, curriculum, attempts, taskId: body.taskId }).find((o) => o.key === body.key);
+      if (!offer || offer.state !== "offer") throw new AnalysisError("Practice is offered when you are stuck on a point.", 409);
+      item = { skillId: skill.id, itemId: checklistItem.id };
+      const verdict = ((lastTry.result && lastTry.result.verdicts) || []).find((v) => v && v.id === checklistItem.id);
+      fault = verdict && typeof verdict.fault === "string" ? verdict.fault : "";
+    }
     taskId = body.taskId;
     pointKey = body.key;
   } else {
@@ -184,7 +207,7 @@ async function start(body, content, ai) {
   }
   const built = await buildSet(ai.askModel, { move: body.move, curriculum, content: data, attempts, item, fault, openTaskId: taskId, level: getProfile(userId), userId, noAi });
   const setId = practiceStore.createSet(userId, { move: body.move, skillId: built.skillId, itemId: built.itemId, taskId, pointKey, source: built.source, set: built.set });
-  if (lastTry) updateAttemptResult(userId, lastTry.id, (result) => changePractice(result, pointKey, (state) => rememberPractice(state, setId)));
+  if (coachPath) updateAttemptResult(userId, lastTry.id, (result) => changePractice(result, pointKey, (state) => rememberPractice(state, setId)));
   logUsage(userId, "action", "practice_started", { skillId: built.skillId, taskId: taskId || undefined, move: body.move, setId, source: built.source, fromPoint: pointKey !== null, dropped: built.dropped.length });
   return setResponse(userId, practiceStore.getSet(userId, setId), curriculum);
 }
@@ -220,7 +243,7 @@ async function answer(body, content, ai) {
         ? { sentence: cur.item.sentence, before: cur.item.example }
         : { point: cur.item.point, example: cur.item.example, frame: cur.kind === "finish" ? mp.MOVE_INFO[row.move].frame : "" };
     checkDailyLimit(userId);
-    const judged = await judgeAnswer(ai.askModel, { move: row.move, itemText: item.text, step: cur.kind, given, answer: text, level: getProfile(userId), askedBefore: run.wrong, userId, skillId: row.skillId });
+    const judged = await judgeAnswer(ai.askModel, { move: row.move, itemText: item.text, step: cur.kind, given, answer: text, level: getProfile(userId), curriculum, askedBefore: run.wrong, userId, skillId: row.skillId });
     result = { kind: "sentence", verdict: judged.verdict, line: judged.line, question: judged.question, counts: judged.counts };
     // A sentence that is too short, or my own sentence unchanged, is a nudge: it is not saved and not a try.
     if (!judged.counts) return { result, ...setResponse(userId, row, curriculum, true) };

@@ -95,6 +95,16 @@ test("the C1 version is held back until a pass, the last try or a reveal", () =>
   assert.deepStrictEqual([hasC1(result), hasC1({ summary: "x" }), hasC1({ c1_version: null }), hasC1(null)], [true, false, false, false]);
 });
 
+test("the server's own notes with a try (hint rungs, practice offers logged) never go to the page", () => {
+  const result = { summary: "x", hint_rungs: { shows: 2 }, practice_offered: { "c-shows": true }, c1_version: C1 };
+  const open = { passed: false, revealed: false, usedUp: false };
+  assert.deepStrictEqual(publicResult(result, open), { summary: "x" });
+  assert.deepStrictEqual(publicResult(result, { ...open, passed: true }), { summary: "x", c1_version: C1 }, "also when the C1 version may be shown");
+  assert.deepStrictEqual(result.hint_rungs, { shows: 2 }, "the saved result is not changed");
+  const plain = { summary: "x" };
+  assert.strictEqual(publicResult(plain, { ...open, passed: true }), plain, "a result with no notes is sent as it is");
+});
+
 test("an open task never sends its C1 version, only that one is available", () => {
   const plan = planToday(SKILLS, [attempt(S1, false, at(11, 9), { result: { summary: "x", c1_version: C1 } })], NOW);
   assert.deepStrictEqual(plan.open.result, { summary: "x" });

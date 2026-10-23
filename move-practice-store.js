@@ -66,10 +66,17 @@ function saveStatus(userId, setId, status, date = new Date().toISOString()) {
   db.prepare("UPDATE practice_sets SET status = ?, finished_at = ? WHERE id = ? AND user_id = ?").run(status, finished, Number(setId), userId);
 }
 
-// My newest set for one coach point of one task, or null (so a point starts a practice once).
+// My newest set for one point of one task (a coach point, or an item of the "What to fix" list: both are
+// "c-<item id>"), or null (so a point starts a practice once).
 function setForPoint(userId, taskId, pointKey) {
   const row = db.prepare("SELECT * FROM practice_sets WHERE user_id = ? AND task_id = ? AND point_key = ? ORDER BY id DESC").get(userId, taskId, pointKey);
   return row ? toSet(row) : null;
 }
 
-module.exports = { createSet, getSet, listSets, saveAnswer, getAnswers, getAnswersBySet, saveStatus, setForPoint };
+// All my sets that came from a point of one task, oldest first, without their items (the "What to fix" list
+// shows Carry on / the line after a Ready practice from these).
+function setsForTask(userId, taskId) {
+  return db.prepare("SELECT * FROM practice_sets WHERE user_id = ? AND task_id = ? ORDER BY id").all(userId, taskId).map(toSet);
+}
+
+module.exports = { createSet, getSet, listSets, saveAnswer, getAnswers, getAnswersBySet, saveStatus, setForPoint, setsForTask };
