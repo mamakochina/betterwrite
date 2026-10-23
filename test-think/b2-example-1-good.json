@@ -1,0 +1,13 @@
+{
+  "skill": "b2-example",
+  "level": "B2",
+  "topic": "the importance of sleep",
+  "notes": [
+    "Sleep helps students learn.",
+    "A student who sleeps five hours before an exam forgets half the lesson.",
+    "So tired students learn less, and sleep helps them remember.",
+    "So sleep helps students learn."
+  ],
+  "expect": "ready",
+  "why": "A clear point, an example a reader can picture, a comment with a new meaning, and the point again."
+}

@@ -1,0 +1,16 @@
+{
+  "skill": "b2-example",
+  "level": "B2",
+  "topic": "kindness to strangers",
+  "notes": [
+    "Kindness to strangers makes a town friendlier.",
+    "A man in my street carried an old woman's bags to her door.",
+    "He is very strong because he works at the gym.",
+    "So kindness makes a town friendlier."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3
+  ],
+  "why": "Note 3 explains why the man is strong, not what the example shows about kindness."
+}

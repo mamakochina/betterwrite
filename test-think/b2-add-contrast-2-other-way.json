@@ -1,0 +1,12 @@
+{
+  "skill": "b2-add-contrast",
+  "level": "B2",
+  "topic": "working in a team",
+  "notes": [
+    "Working in a team makes difficult jobs easier.",
+    "It can be slow when people do not agree.",
+    ""
+  ],
+  "expect": "ready",
+  "why": "The second note goes the other way (However)."
+}

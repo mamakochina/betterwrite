@@ -1,0 +1,13 @@
+{
+  "skill": "c1-contrast-linkers",
+  "topic": "online friendships",
+  "notes": [
+    "Online friendships let people stay in touch across the world.",
+    "My cousin has a new job in a bank."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2
+  ],
+  "why": "The second note is about something else: it does not go against or limit the first."
+}

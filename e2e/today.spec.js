@@ -2097,3 +2097,31 @@ test("Your focus on a skill with tabs: its own tab, which the journey line opens
   await tab.press("ArrowRight");
   await expect(page.locator("#tab-skill")).toHaveAttribute("aria-selected", "true");
 });
+
+// ---- Stage 2 of both ladders (COACH-SPREAD, slice 1): which skills have the Think first tabs ----
+// Think first only on the skills that train a thinking move; the skills that are mostly about wording (summary nouns,
+// punctuation) keep today's page with no tabs, and the first skill of each ladder (stage 1) has neither the tabs nor the coach.
+const { todayPageFor } = require("./stage2-harness");
+
+for (const [level, skillId, topic, title] of [
+  ["C1", "c1-summary-nouns", "electric cars", "Link back with this + a noun"],
+  ["C1", "c1-punctuation", "cycling to work", "Punctuate long sentences so they are easy to read"],
+]) {
+  test("stage 2 skill without Think first (" + skillId + "): the skill card as before, no tabs", async ({ page }) => {
+    await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: level, goal: "General" } } }));
+    await page.route("**/api/today", (route) => route.fulfill({ json: todayPageFor(level, skillId, topic) }));
+    await page.goto("/");
+    await expect(page.locator("#skill-title")).toHaveText(title);
+    await expect(page.locator("#skill")).toBeVisible();
+    await expect(page.locator("#side-tabs")).toBeHidden();
+    await expect(page.locator("#tab-think")).toBeHidden();
+    await expect(page.locator("#think-panel")).toBeHidden();
+    await expect(page.locator("#draft")).toBeVisible();
+  });
+}
+
+test("stage 1 skills have no coach: the first skill of the C1 ladder keeps the normal list after a not yet", async ({ page }) => {
+  const pageData = await page.request.get("/api/today").then((r) => r.json());
+  expect(pageData.coachMode).toBe(false);
+  expect(pageData.skill.think).toBeNull();
+});

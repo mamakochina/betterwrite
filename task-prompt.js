@@ -156,7 +156,7 @@ Vague, then precise:
 // (an idea item without a move may use any fault). Nothing for a skill with no idea items.
 function faultLines(skill) {
   const lines = skill.checklist
-    .filter((item) => item.kind === "idea")
+    .filter((item) => item.kind === "idea" && !(Array.isArray(item.faults) && item.faults.length === 0))
     .map((item) => "- " + item.id + ": " + faultsForItem(item).map((f) => f.id + " (" + f.name + ")").join(", "));
   return lines.length > 0 ? "\nThinking faults (for a not_yet idea item, pick the one that fits):\n" + lines.join("\n") : "";
 }

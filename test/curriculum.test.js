@@ -704,13 +704,23 @@ test("B2: at least 150 Learn words", () => {
   assert.ok(realOf("B2").upgradeWords.items.length >= 150);
 });
 
-test("B2: skills have no Think first or Fix it together fields", () => {
+// Think first and the examples of Fix it together are spread stage by stage (COACH-SPREAD): until a stage is
+// done its skills have neither. Stage 2 of B2 has them (test/stage2-content.test.js checks that content).
+const B2_WITH_THINK = ["b2-add-contrast", "b2-example", "b2-cause-result"];
+const B2_WITH_EXAMPLES = ["b2-add-contrast", "b2-example", "b2-cause-result", "b2-refer-back"];
+test("B2: only the stage 2 skills of the coach have Think first rows and item examples", () => {
   for (const skill of realOf("B2").curriculum.skills) {
-    assert.strictEqual(skill.think, undefined, `${skill.id}: think`);
-    assert.strictEqual(skill.model.thinking, undefined, `${skill.id}: model.thinking`);
-    for (const key of ["examples", "exampleShape"]) {
-      assert.strictEqual(skill[key], undefined, `${skill.id}: ${key}`);
-      for (const item of skill.checklist) assert.strictEqual(item[key], undefined, `${skill.id} / ${item.id}: ${key}`);
+    if (!B2_WITH_THINK.includes(skill.id)) {
+      assert.strictEqual(skill.think, undefined, `${skill.id}: think`);
+      assert.strictEqual(skill.model.thinking, undefined, `${skill.id}: model.thinking`);
+    }
+    assert.strictEqual(skill.examples, undefined, `${skill.id}: examples`);
+    assert.strictEqual(skill.exampleShape, undefined, `${skill.id}: exampleShape`);
+    if (!B2_WITH_EXAMPLES.includes(skill.id)) {
+      for (const item of skill.checklist) {
+        assert.strictEqual(item.examples, undefined, `${skill.id} / ${item.id}: examples`);
+        assert.strictEqual(item.exampleShape, undefined, `${skill.id} / ${item.id}: exampleShape`);
+      }
     }
   }
 });

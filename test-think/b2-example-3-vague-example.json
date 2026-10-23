@@ -1,0 +1,16 @@
+{
+  "skill": "b2-example",
+  "level": "B2",
+  "topic": "the value of hobbies",
+  "notes": [
+    "Hobbies make people happy.",
+    "Many people have hobbies and enjoy them.",
+    "So hobbies make people happy.",
+    "So hobbies are good."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2
+  ],
+  "why": "Note 2 is too general to picture: no who, where or what exactly."
+}

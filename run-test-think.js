@@ -3,7 +3,9 @@
 // Each run makes a new dated folder in "test-results" (think_<date-time>), so you can compare runs.
 // This costs real money (about 2 cents per plan, the mid model), so it only runs when you ask.
 //
-// Each .json file in test-think is one plan: { skill, topic, notes, expect, flag?, why }.
+// Each .json file in test-think is one plan: { skill, topic, notes, expect, flag?, why, level? }.
+// level (optional): "B2" for a plan of a B2 skill (its id starts with b2-); the plan is checked with the B2 curriculum
+// and the prompt for a learner who aims at B2. Nothing = C1.
 // notes: one string per row of the skill's `think` field ("" for an empty row).
 // expect: "ready" or "not_ready". "Ready" must mean that the plan would pass the skill's idea
 // points at C1, so a plan the task check failed must be "not_ready", and a plan whose writing
@@ -23,7 +25,7 @@ const { openRealApiGate } = require("./real-api-gate");
 
 const PLAN_FOLDER = path.join(__dirname, "test-think");
 const RESULTS_FOLDER = path.join(__dirname, "test-results");
-const LEVEL = { targetLevel: "C1", goal: "General" };
+const READER = (level) => ({ targetLevel: level, goal: "General" });
 
 // Where the page shows each problem: row number (1-based) -> lines like "jump: Q1 / Q2".
 function marksOf(result) {
@@ -52,7 +54,7 @@ function compare(plan, result, marks) {
 }
 
 async function main() {
-  const { curriculum } = loadCurriculum();
+  const curricula = { C1: loadCurriculum().curriculum, B2: loadCurriculum(__dirname, "B2").curriculum };
   const only = process.argv.slice(2);
   const files = fs
     .readdirSync(PLAN_FOLDER)
@@ -82,9 +84,10 @@ async function main() {
     process.stdout.write("Checking " + name + " ... ");
     try {
       const plan = JSON.parse(fs.readFileSync(path.join(PLAN_FOLDER, file), "utf8"));
-      const skill = curriculum.skills.find((s) => s.id === plan.skill);
-      if (!skill) throw new Error("No skill with the id " + plan.skill);
-      const result = await checkThinking({ skill, topic: plan.topic, notes: plan.notes, level: LEVEL }, ask);
+      const level = plan.level || "C1";
+      const skill = (curricula[level] || { skills: [] }).skills.find((s) => s.id === plan.skill);
+      if (!skill) throw new Error("No skill with the id " + plan.skill + " on level " + level);
+      const result = await checkThinking({ skill, topic: plan.topic, notes: plan.notes, level: READER(level), goal: level }, ask);
       fs.writeFileSync(path.join(runFolder, name + ".json"), JSON.stringify(result, null, 2));
       const marks = marksOf(result);
       const verdict = compare(plan, result, marks);

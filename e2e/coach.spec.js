@@ -519,3 +519,70 @@ test("more than 2 answers on a task: the pass says 'with help', does not count, 
   await expect(page.getByRole("button", { name: "Next skill" })).toHaveCount(0);
   await picture(page, testInfo, "coach-helped-pass");
 });
+
+// ---- A new C1 skill with Think first and the coach: c1-contrast-linkers (COACH-SPREAD, slice 1) ----
+const { setUpStage2 } = require("./stage2-harness");
+
+const OFFICES = "Open-plan offices help colleagues talk. However, many offices have desks.";
+const OFFICES_FIXED = "Open-plan offices help colleagues talk. That said, the constant noise makes deep work hard.";
+
+function officesResult() {
+  return {
+    verdicts: [
+      { id: "contrast", verdict: "not_yet", evidence: "However, many offices have desks.", reason: "'However, many offices have desks' does not go against the first sentence.", fault: "", questions: ["What do workers lose in an open room?"] },
+      { id: "linker", verdict: "met", evidence: "However,", reason: "Fine.", fault: "", questions: [] },
+      { id: "punctuation", verdict: "met", evidence: "However,", reason: "Fine.", fault: "", questions: [] },
+      { id: "accuracy", verdict: "met", evidence: "Open-plan offices", reason: "No mistakes.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [],
+    small_things: [],
+    word_upgrade: [],
+    summary: "Not yet.",
+  };
+}
+
+test("a new C1 skill (contrast linkers): Think first for two ideas, and the weak second sentence is written again in its place", async ({ page }, testInfo) => {
+  const task = await setUpStage2(page, {
+    level: "C1", skillId: "c1-contrast-linkers", topic: "open-plan offices", text: OFFICES, result: officesResult(),
+    model: (request) => ({ coach_parts: { parts: [{ ok: false, has: "" }], question: "What goes against your first idea?", frame: "turn", replace: "", lead: "" } })[request.purpose],
+    fullCheck: async (text) => {
+      const result = officesResult();
+      if (text.includes("the constant noise")) result.verdicts.forEach((v) => Object.assign(v, { verdict: "met", fault: "", questions: [] }));
+      return { result, passed: result.verdicts.every((v) => v.verdict === "met") };
+    },
+    version: { text: OFFICES_FIXED, changes: [] },
+  });
+  await page.goto("/");
+  await expect(page.locator("#skill-title")).toHaveText("Contrast ideas across sentences");
+  await expect(page.locator("#tab-think")).toContainText("Think first");
+  if ((await page.locator("#tab-think").getAttribute("aria-selected")) !== "true") await page.locator("#tab-think").click();
+  await expect(page.locator(".t-q")).toHaveText(["What is one good or true thing about the topic?", "What goes the other way, or limits it?"]);
+  await expect(page.locator(".t-how")).toHaveText("goes the other way?");
+  await expect(page.locator(".t-tests")).toContainText("Pull test");
+  await page.locator("#draft").fill(OFFICES);
+  await page.locator("#check").click();
+  await expect(page.locator(".coach")).toBeVisible();
+  await expect(page.locator("#tab-feedback")).toContainText("Not yet · 1 point");
+  await expect(page.locator(".coach .coach-head")).toHaveText("Point 1 of 1 · Show a real contrast");
+  const bubble = page.locator(".coach .bubble.coach-says.newest");
+  await expect(bubble.locator(".say")).toHaveText("‘However, many offices have desks’ does not go the other way yet. Write it again like this:");
+  await expect(bubble.locator(".ending-label")).toHaveText(testInfo.project.name === "phone" ? "Write that sentence again like this, in your text:" : "Write that sentence again like this, on the left:");
+  await expect(bubble.locator(".ending .mine")).toHaveText("…Open-plan offices help colleagues talk.");
+  await expect(bubble.locator(".ending s.replaced")).toHaveText("However, many offices have desks.");
+  await expect(bubble.locator(".ending .added")).toContainText("However,");
+  await expect(bubble.locator(".ending .gap")).toHaveCount(1);
+  await expect(bubble).toContainText("Take out the crossed-out words; keep all your other words.");
+  await expect(bubble.locator(".room")).toHaveCount(0);
+  // A C1 learner still reads C1 in the same panel.
+  await expect(page.locator(".coach").getByRole("button", { name: "Show me a C1 version (closes this task)" })).toBeVisible();
+  // "See an example" has the item's own two examples (the part that does the job in bold).
+  await bubble.locator(".see-example summary").click();
+  await expect(bubble.locator(".see-example p:not(.shape)")).toHaveCount(2);
+  await expect(bubble.locator(".see-example b").first()).toHaveText("That said, they take far longer.");
+  // I don't know, then an answer: the line says where the words go.
+  await bubble.getByRole("button", { name: "I don't know" }).click();
+  await expect(page.locator(".coach .bubble.coach-says.newest .say")).toHaveText("What do workers lose in an open room?");
+  await expectNoSideScroll(page);
+  expect(task.coachSteps.map((s) => s.action)).toEqual(["start", "dont_know"]);
+});

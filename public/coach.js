@@ -30,6 +30,8 @@ const coachPanel = (() => {
     return node;
   }
 
+  // A fixed text that says "C1" names the level I am learning ("Show me a B2 version"): ctx.lv is today.js's lv().
+  const lv = (text) => (ctx && ctx.lv ? ctx.lv(text) : text);
   const wide = () => window.matchMedia("(min-width: 1200px)").matches;
   const where = () => (wide() ? "on the left" : "below");
 
@@ -141,7 +143,7 @@ const coachPanel = (() => {
     }
     if (t.ending) {
       const where = wide() ? "on the left:" : "in your text:";
-      bubble.append(h("p", "ending-label", t.ending.newSentence ? "Add a new sentence like this, " + where : "Finish your sentence like this, " + where));
+      bubble.append(h("p", "ending-label", t.ending.newSentence ? "Add a new sentence like this, " + where : t.ending.replacesSentence ? "Write that sentence again like this, " + where : "Finish your sentence like this, " + where));
       bubble.append(endingLine(t.ending));
       if (t.keepNote) bubble.append(h("p", "small", t.ending.replaced ? "Take out the crossed-out words; keep all your other words." : "Keep your words; only the gap is new."));
     }
@@ -165,7 +167,7 @@ const coachPanel = (() => {
     // Stuck on this point: the coach may give the answer (the pass then does not count).
     const answerLink = point.stuck ? btn("Show me the answer", "coach-link", () => send(point, "show_answer")) : null;
     if (state.stage === "reveal") {
-      const show = btn("Show me a C1 version", "btn", () => ctx.reveal(show, status));
+      const show = btn(lv("Show me a C1 version"), "btn", () => ctx.reveal(show, status));
       bubble.append(show);
       if (answerLink) bubble.append(answerLink);
       return rate();
@@ -277,7 +279,7 @@ const coachPanel = (() => {
       who.append(h("i", "dot"), "Coach");
       const p = h("p", "say");
       // The coach already ran the full check on this text (view.passed): say what it found.
-      if (view.passed === true) p.append(h("b", "", (view.points.length === 1 ? "The point is" : "All " + view.points.length + " points are") + " done, and the full check agrees: your " + ctx.word + (ctx.word.endsWith("s") ? " meet" : " meets") + " C1 now."), " Press “" + ctx.checkLabel() + "” under your writing to finish.");
+      if (view.passed === true) p.append(h("b", "", (view.points.length === 1 ? "The point is" : "All " + view.points.length + " points are") + " done, and the full check agrees: your " + ctx.word + (ctx.word.endsWith("s") ? " meet" : " meets") + lv(" C1 now.")), " Press “" + ctx.checkLabel() + "” under your writing to finish.");
       else p.append(h("b", "", view.points.length === 1 ? "The point is done." : "All " + view.points.length + " points are done."), " Now check your whole " + ctx.word + ": press “" + ctx.checkLabel() + "” under your writing.");
       done.append(who, p);
       chat.append(done);
@@ -295,7 +297,7 @@ const coachPanel = (() => {
       // My text goes along, so the coach explains my sentence as it is now, not the checked one.
       links.append(btn("I don't understand", "coach-link", () => send(point, "explain", { text: ctx.text() })));
       if (ctx.c1Available) {
-        const show = btn("Show me a C1 version (closes this task)", "coach-link p", () => ctx.reveal(show, status));
+        const show = btn(lv("Show me a C1 version (closes this task)"), "coach-link p", () => ctx.reveal(show, status));
         links.append(show);
       }
       box.append(links);

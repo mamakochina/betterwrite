@@ -23,9 +23,12 @@ files for other levels" as not in the MVP. The owner asked for B2 on 2026-10-22.
 4. **Progress is per level.** Task tries on skills of another level are ignored on every page (the
    skill ids differ: every B2 id starts with `b2-`). Switching B2 -> C1 -> B2 keeps both ladders.
    The ledger, word bank, Learn answers and cost log are shared by the profile.
-5. **Not for B2 in this version:** Think first and Fix it together (the coach chat). They stay on the
-   two C1 pilot skills. B2 skills use the normal feedback (What to fix, hints, Ask yourself). B2
-   skills have no `think`, `model.thinking`, `examples` or `exampleShape` fields.
+5. **Think first and Fix it together (the coach chat) are spread stage by stage (COACH-SPREAD, from
+   2026-10-23).** When this plan was made they were only on the two C1 pilot skills and B2 had none. Now
+   stage 2 of B2 has them (`b2-add-contrast`, `b2-example`, `b2-cause-result`, `b2-refer-back`: the coach;
+   Think first on the first three); a B2 skill outside the coach skills still uses the normal feedback
+   (What to fix, hints, Ask yourself) and has no `think`, `model.thinking`, `examples` or `exampleShape`
+   fields. See ARCHITECTURE.md, "Think first and Fix it together on every skill".
 6. **Shared, not per level:** grammar fixes (`lessons.json`, pattern tags), the band list, the
    ledger rules.
 

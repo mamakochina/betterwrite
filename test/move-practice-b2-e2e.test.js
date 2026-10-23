@@ -19,6 +19,12 @@ const { getSet, getAnswers, listSets } = require("../move-practice-store");
 const { HINT_MODEL, TASK_MODEL } = require("../config");
 const mp = require("../move-practice");
 
+// These tests are about the list of a skill WITHOUT "Fix it together" (the path every skill outside the coach skills
+// still has: stage 1 and stages 3-5 of both ladders). b2-example now has the coach (COACH-SPREAD, slice 1), so for this
+// file it is taken out of the coach skills: the tests then check the list path with the same B2 item as before.
+const today = require("../today");
+today.COACH_SKILLS.splice(today.COACH_SKILLS.indexOf("b2-example"), 1);
+
 const B2_SKILL = "b2-example"; // point, specific-example (picture), shows (so_what)
 const B2_TEXT = "Kindness is good for a street. A neighbour helped many people last year. This shows that kindness is good.";
 const B2_TOPIC = "the value of hobbies";
@@ -177,7 +183,7 @@ test("the answers are judged at the lowest band of B2; three right answers make 
   const judgeCall = calls.find((c) => c.system.includes("You judge ONE answer"));
   assert.match(judgeCall.system, /LOWEST band of B2: a plain, honest sentence/);
   assert.match(judgeCall.system, /Write for a reader at B1\./);
-  assert.match(judgeCall.system, /The real check's own words for this point: A sentence after the example says what the example shows/);
+  assert.match(judgeCall.system, /The real check's own words for this point: After the example, a sentence says what the example shows/);
   assert.doesNotMatch(judgeCall.system, /C1/);
   const fix = await call("POST", "/api/moves/answer", { setId, answer: "This shows that a neighbour who helps makes the street feel safe." });
   assert.strictEqual(fix.data.view.step, "write");

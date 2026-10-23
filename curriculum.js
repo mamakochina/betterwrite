@@ -36,7 +36,7 @@ const MODEL_WORD_CAPS = {
 };
 
 // The thinking moves an idea item can train (reasoning.js). Optional for now; if present it must be known.
-const { isMove } = require("./reasoning");
+const { isMove, isFault, RELATIONS } = require("./reasoning");
 const WORDS_PER_TOPIC = 6;
 const MAX_MODEL_HIGHLIGHTS = 4; // key words marked in a model text on the skill card
 const PLACEMENT_TOPICS = 3; // the placement check: I choose one of 3 topics
@@ -186,6 +186,10 @@ function checkCurriculum(curriculum, level = LEVEL) {
         if (!ITEM_KINDS.includes(item.kind)) problems.push(`${itemLabel}: "kind" should be "idea" or "language"`);
         if (item.move !== undefined && !isMove(item.move)) problems.push(`${itemLabel}: "move" "${item.move}" is not a thinking move in reasoning.js`);
         if (item.examples !== undefined || item.exampleShape !== undefined) checkItemExamples(item, skill, itemLabel, problems);
+        if (item.faults !== undefined) {
+          if (item.kind !== "idea") problems.push(`${itemLabel}: only an idea item has "faults"`);
+          if (!Array.isArray(item.faults) || !item.faults.every((id) => isFault(id))) problems.push(`${itemLabel}: "faults" should be a list of fault ids from reasoning.js (an empty list means no fault tag)`);
+        }
         if (itemIds.has(item.id)) problems.push(`${itemLabel}: the id "${item.id}" is used twice`);
         // The task check judges the level's accuracy line under this id, so a checklist item can't use it.
         if (item.id === ACCURACY_ID) problems.push(`${itemLabel}: the id "${ACCURACY_ID}" is kept for the accuracy line`);
@@ -219,7 +223,7 @@ function checkCurriculum(curriculum, level = LEVEL) {
       }
     }
 
-    checkThink(skill, label, problems);
+    checkThink(skill, label, problems, allTopics);
 
     if (!isText(skill.task)) problems.push(`${label}: "task" is missing or empty`);
     else if (!skill.task.includes("{topic}")) problems.push(`${label}: the task has no {topic}`);
@@ -257,7 +261,13 @@ function checkCurriculum(curriculum, level = LEVEL) {
 // Think first (optional): "think" has rows { id, label, ask, example } (optional: true for a row that may stay
 // empty; backToPoint: true for a row whose job is to say the point again; needsChange: true for a row that must name a
 // real change, so a label like 'enhances the environment' is not enough there) and an optional "arrow" (the small text on each arrow between two rows), and the model then needs "thinking": one short note for every row that is not optional (a note for an optional row is allowed).
-function checkThink(skill, label, problems) {
+//
+// More optional fields (COACH-SPREAD): "relation" says how the notes relate ("cause" is the default, "contrast" or "add"
+// for the linked-sentence skills), "faults" lists the fault ids the check may name (reasoning.js), "tests" replaces the
+// self-tests of the skill's moves ({ name, ask } each), "linking" lists the linking words of each arrow, and a row may
+// have a "move" (the thinking move its note shows in the model: "See the move" in Fix it together reads it; it should
+// be a move of one of the skill's items). A row's example is never on a task topic.
+function checkThink(skill, label, problems, taskTopics = new Set()) {
   if (skill.think === undefined) {
     if (skill.model && skill.model.thinking !== undefined) problems.push(`${label}: the model has "thinking" but the skill has no "think" rows`);
     return;
@@ -268,6 +278,23 @@ function checkThink(skill, label, problems) {
     return;
   }
   if (skill.think.arrow !== undefined && !isText(skill.think.arrow)) problems.push(`${label}: think "arrow" should be a short text`);
+  if (skill.think.relation !== undefined && !RELATIONS.includes(skill.think.relation)) problems.push(`${label}: think "relation" should be one of ${RELATIONS.join(", ")}`);
+  if (skill.think.faults !== undefined) {
+    if (!Array.isArray(skill.think.faults) || skill.think.faults.length === 0) problems.push(`${label}: think "faults" should be a list of fault ids`);
+    else for (const id of skill.think.faults) if (!isFault(id)) problems.push(`${label}: think fault "${id}" is not a fault in reasoning.js`);
+  }
+  if (skill.think.tests !== undefined) {
+    if (!Array.isArray(skill.think.tests) || skill.think.tests.length === 0 || !skill.think.tests.every((t) => t && isText(t.name) && isText(t.ask))) {
+      problems.push(`${label}: think "tests" should be a list of { name, ask }`);
+    }
+  }
+  if (skill.think.linking !== undefined) {
+    const lists = skill.think.linking;
+    if (!Array.isArray(lists) || lists.length === 0 || lists.length > rows.length - 1 || !lists.every((words) => Array.isArray(words) && words.length > 0 && words.every(isText))) {
+      problems.push(`${label}: think "linking" should be one list of linking words for each arrow (at most ${rows.length - 1})`);
+    }
+  }
+  const itemMoves = (skill.checklist || []).map((item) => item.move).filter(Boolean);
   const ids = new Set();
   rows.forEach((row, k) => {
     const rowLabel = `${label}, think row ${k + 1}`;
@@ -275,6 +302,14 @@ function checkThink(skill, label, problems) {
     if (ids.has(row.id)) problems.push(`${rowLabel}: the id "${row.id}" is used twice`);
     if (row.backToPoint !== undefined && typeof row.backToPoint !== "boolean") problems.push(`${rowLabel}: "backToPoint" should be true or false`);
     if (row.needsChange !== undefined && typeof row.needsChange !== "boolean") problems.push(`${rowLabel}: "needsChange" should be true or false`);
+    if (row.move !== undefined) {
+      if (!isMove(row.move)) problems.push(`${rowLabel}: "move" "${row.move}" is not a thinking move in reasoning.js`);
+      else if (!itemMoves.includes(row.move)) problems.push(`${rowLabel}: the move "${row.move}" is not the move of any checklist item of the skill`);
+    }
+    if (isText(row.example)) {
+      const topic = [...taskTopics].find((t) => row.example.toLowerCase().includes(t));
+      if (topic) problems.push(`${rowLabel}: the example is on a task topic ("${topic}")`);
+    }
     ids.add(row.id);
   });
   const needed = rows.filter((row) => !row.optional).length;

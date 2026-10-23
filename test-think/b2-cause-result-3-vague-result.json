@@ -1,0 +1,16 @@
+{
+  "skill": "b2-cause-result",
+  "level": "B2",
+  "topic": "very cheap clothes",
+  "notes": [
+    "Very cheap clothes appear in the shops.",
+    "People buy more of them.",
+    "It has an impact on society.",
+    ""
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3
+  ],
+  "why": "Note 3 is a label, not something that happens: it does not say who does what differently."
+}

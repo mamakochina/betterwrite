@@ -26,6 +26,7 @@ const thinkFirst = (() => {
   // ---- State ----
   let on = false; // the page is showing a pilot skill
   let think = null; // the skill's `think` from GET /api/today (rows, linking, tests, ...)
+  let level = "C1"; // the level of the page ("C1" or "B2"): a fixed text that says "C1" names it (level-name.js)
   let context = () => ({}); // { skillId, topic, taskId } from today.js
   let state = null;
   let feedbackStatus = null; // { text, kind } once there is feedback, else null
@@ -433,6 +434,7 @@ const thinkFirst = (() => {
   // A task that was already checked gets showFeedback() right after this.
   function setup(page, getContext) {
     context = getContext;
+    level = page.level || "C1";
     think = page.skill && page.skill.think;
     on = Boolean(think);
     side.classList.toggle("tabs-on", on);
@@ -492,7 +494,7 @@ const thinkFirst = (() => {
         : { text: left === 0 ? "Check your text" : "Not yet · " + left + (left === 1 ? " point" : " points"), kind: left === 0 ? "" : "bad" }
       : check.helpedPass // a pass after the coach's answer: met, but it does not count
         ? { text: "Met, with help", kind: "ok" }
-        : { text: check.passed ? "Meets C1" : "Not yet", kind: check.passed ? "ok" : "bad" };
+        : { text: check.passed ? levelName("Meets C1", level) : "Not yet", kind: check.passed ? "ok" : "bad" };
     tabs.feedback.hidden = false;
     side.dataset.tabs = "3";
     side.dataset.fb = check.passed || check.helpedPass ? "met" : "notyet";
