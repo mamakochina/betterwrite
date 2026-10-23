@@ -206,3 +206,53 @@ test("a phrase from Learn says 'From Learn' and shows its Learn status", async (
   // A phrase that was never in Learn has no such line.
   await expect(page.locator(".bank-row", { hasText: "impulse buying" }).locator(".bank-learn")).toHaveCount(0);
 });
+
+// ---- Goes with: the phrases a Learn list word is normally used in ----
+// The server sends `partners` only for a word of the Learn list that has some (word-bank.js); here the
+// answer of GET /api/words is faked, so the test gives them itself.
+const WITH_PARTNERS = { ...FROM_LEARN, partners: ["a substantial increase", "a substantial amount", "a substantial majority"] };
+const BANK_WITH_PARTNERS = { ...BANK, mine: [WITH_PARTNERS, ...MINE], counts: { saved: 2, tried: 1, owned: 1 } };
+
+test("a Learn list word shows the phrases it goes with in its open row; other phrases do not", async ({ page }) => {
+  await setUp(page, BANK_WITH_PARTNERS);
+  await page.goto("/words.html");
+  const row = page.locator(".bank-row", { hasText: "substantial" });
+  await expect(row.locator(".bank-partners")).toBeHidden(); // inside the closed row
+  await row.locator("summary").click();
+  await expect(row.locator(".bank-partners")).toHaveText("Goes with: a substantial increase · a substantial amount · a substantial majority");
+  await expect(row.locator(".bank-partners .goes-label")).toHaveText("Goes with:");
+  // After the example, before the line that says what moves the phrase on.
+  await expect(row.locator(".bank-body > p")).toHaveClass([/bank-example/, /bank-partners/, /bank-progress/, /bank-from/, /bank-learn/]);
+  // The other phrases have no such line.
+  await expect(page.locator(".bank-partners")).toHaveCount(1);
+  await expectNoSideScroll(page);
+});
+
+for (const [name, partners] of [["no partners", undefined], ["an empty list of partners", []]]) {
+  test("a Learn list word with " + name + " has no 'Goes with' line (the row looks as before)", async ({ page }) => {
+    const word = { ...FROM_LEARN, ...(partners ? { partners } : {}) };
+    await setUp(page, { ...BANK, mine: [word, ...MINE], counts: { saved: 2, tried: 1, owned: 1 } });
+    await page.goto("/words.html");
+    const row = page.locator(".bank-row", { hasText: "substantial" });
+    await row.locator("summary").click();
+    await expect(row.locator(".bank-learn")).toBeVisible();
+    await expect(page.locator(".bank-partners")).toHaveCount(0);
+  });
+}
+
+for (const scheme of ["light", "dark"]) {
+  test.describe(scheme + " screenshots, Goes with", () => {
+    test.use({ colorScheme: scheme });
+
+    test("word bank row with the phrases it goes with", async ({ page }, testInfo) => {
+      await setUp(page, BANK_WITH_PARTNERS);
+      await page.goto("/words.html");
+      const row = page.locator(".bank-row", { hasText: "substantial" });
+      await row.locator("summary").click();
+      await row.locator("summary").blur();
+      await page.evaluate(() => document.fonts.ready);
+      await row.screenshot({ path: "e2e-output/words-goes-with-" + scheme + "-" + testInfo.project.name + ".png", animations: "disabled" });
+      await expect(row).toHaveScreenshot("words-goes-with-" + scheme + ".png", { animations: "disabled" });
+    });
+  });
+}

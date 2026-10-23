@@ -15,6 +15,7 @@ const OWNED_SESSIONS = 2; // ... in at least this many different sessions
 const MAX_TRY_TO_USE = 2; // "try to use" phrases shown under the task
 const WORDS_PER_TOPIC = 6; // "Words for this topic"
 const MAX_TOPIC_WORD_WORDS = 6; // longest topic word the small model may write (in words)
+const MAX_PARTNERS = 3; // "Goes with": at most this many partner phrases are sent for a Learn list word
 
 // Words a phrase may start with that my text does not have to repeat:
 // "a return policy" is found in "our return policy", "be attributable to" in "is attributable to".
@@ -170,6 +171,34 @@ function todayWords(bank, coreWords, skillId) {
   };
 }
 
+// "Goes with" (research on collocations: a word is learned best with the phrases it is normally
+// used in). Each word of the Learn list (vocab/upgrades-<level>.json) may have `partners`: 2 or 3
+// whole phrases that hold it, like "a substantial increase". Wherever the app suggests a stronger
+// word it can show them. A word without `partners` shows nothing, so the pages stay as they were.
+
+// partnerLookup(listItems) gives a function: stronger word -> its partner phrases ([] when it is not a
+// Learn list word of this level, or has none). The word is matched the way the word bank matches
+// phrases (phraseKey), so capitals and spaces do not matter. listItems = the items of the Learn list.
+function partnerLookup(listItems) {
+  const byWord = new Map();
+  for (const item of Array.isArray(listItems) ? listItems : []) {
+    if (!item || typeof item.c1 !== "string" || !Array.isArray(item.partners)) continue;
+    const partners = item.partners
+      .filter((p) => typeof p === "string" && p.trim() !== "")
+      .map((p) => p.trim())
+      .slice(0, MAX_PARTNERS);
+    if (partners.length > 0) byWord.set(phraseKey(item.c1), partners);
+  }
+  return (word) => (typeof word === "string" && byWord.has(phraseKey(word)) ? [...byWord.get(phraseKey(word))] : []);
+}
+
+// A word upgrade of a check as the Today page gets it: the same upgrade with its `partners` when the
+// stronger word has some, and exactly the same object when it has none.
+function upgradeWithPartners(upgrade, partnersOf) {
+  const partners = upgrade && typeof upgrade === "object" ? partnersOf(upgrade.to) : [];
+  return partners.length > 0 ? { ...upgrade, partners } : upgrade;
+}
+
 // Where a saved phrase came from, in plain words.
 function sourceLabel(entry, curriculum, coreWords) {
   if (entry.source === "learn") return "From Learn";
@@ -195,7 +224,9 @@ function sourceLabel(entry, curriculum, coreWords) {
 // - core: the core list (vocab/C1.json) by group, each phrase marked when I saved it.
 // - learnOf (optional): learnOf(entry) gives { status, correctDays } of the word in the Learn
 //   games, or null when I have never answered about it. It is sent as `learn` ({ journey, correctDays }).
-function bankPage(bank, curriculum, coreWords, learnOf = () => null) {
+// - partnersOf (optional): partnersOf(phrase) gives the partner phrases of a Learn list word
+//   (partnerLookup()). They are sent as `partners` ("Goes with"), only for a phrase that has some.
+function bankPage(bank, curriculum, coreWords, learnOf = () => null, partnersOf = () => []) {
   const mine = bank.map((e) => {
     const sentences = [];
     for (const use of [...e.uses].reverse()) {
@@ -205,6 +236,7 @@ function bankPage(bank, curriculum, coreWords, learnOf = () => null) {
     }
     const status = phraseStatus(e.uses);
     const inLearn = learnOf(e);
+    const partners = partnersOf(e.phrase);
     return {
       id: e.id,
       phrase: e.phrase,
@@ -212,6 +244,7 @@ function bankPage(bank, curriculum, coreWords, learnOf = () => null) {
       example: e.example,
       from: sourceLabel(e, curriculum, coreWords),
       learn: inLearn ? { journey: status === "owned" ? "owned" : inLearn.status === "learned" ? "learned" : "practising", correctDays: inLearn.correctDays } : null,
+      ...(partners.length > 0 ? { partners } : {}),
       source: e.source,
       upgradeFrom: e.upgradeFrom || "",
       status,
@@ -304,10 +337,13 @@ module.exports = {
   phraseStatus,
   pickTryToUse,
   todayWords,
+  partnerLookup,
+  upgradeWithPartners,
   bankPage,
   checkTopicWords,
   OWNED_DAYS,
   OWNED_SESSIONS,
   MAX_TRY_TO_USE,
+  MAX_PARTNERS,
   WORDS_PER_TOPIC,
 };

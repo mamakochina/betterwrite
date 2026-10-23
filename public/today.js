@@ -8,7 +8,8 @@
 //
 // Word bank pieces: the useful-language chips save a phrase (word-chips.js), "Words for this
 // topic" opens 6 words for the topic, "Try to use" shows up to 2 phrases from my bank, and a
-// check may end its verdict with a word upgrade that I can save.
+// check may end its verdict with a word upgrade that I can save (it arrives a few seconds after
+// the verdict: loadUpgrade()).
 //
 // Practice: tapping the ladder bar opens the list of skills I have passed. Picking one opens
 // index.html?skill=<id>: a practice task for that skill, with a link back to today's task.
@@ -1327,9 +1328,9 @@ function drawRewrite(changes, mine, list) {
     if (done === changes.length) status.textContent = "All " + changes.length + " changes are in.";
     else status.textContent = done + " of " + changes.length + " changes are in. The ticked ones are done; look again at the others.";
 
-    const rewrite = text.value.replace(/s+/g, " ").trim();
+    const rewrite = text.value.replace(/\s+/g, " ").trim();
     if (rewrite === reviewed) return; // the feedback on screen is already about this text
-    if (rewrite === "" || rewrite === mine.replace(/s+/g, " ").trim()) {
+    if (rewrite === "" || rewrite === mine.replace(/\s+/g, " ").trim()) {
       review.textContent = "";
       review.append(make("p", "small", "Change something in your text first, then check it."));
       return;
@@ -1357,7 +1358,8 @@ function drawRewrite(changes, mine, list) {
 }
 
 // The word upgrade, a quiet note at the end of the verdict: the plain word from my text, a C1
-// word for it, its meaning, and "Save to word bank".
+// word for it, its meaning, one phrase it goes with (when the server sent some: a Learn list
+// word has `partners`, word-bank.js), and "Save to word bank".
 function drawUpgrade(upgrade) {
   const box = make("div", "upgrade");
   const words = make("p", "upgrade-words");
@@ -1381,8 +1383,32 @@ function drawUpgrade(upgrade) {
       showSaveNote(status, error.message, true);
     }
   });
-  box.append(words, meaning, save, status);
+  box.append(words, meaning);
+  const partner = Array.isArray(upgrade.partners) ? upgrade.partners.find((p) => typeof p === "string" && p !== "") : "";
+  if (partner) {
+    const goes = make("p", "upgrade-goes");
+    goes.append(make("span", "goes-label", "Goes with: "), make("span", "goes-phrase", partner));
+    box.append(goes);
+  }
+  box.append(save, status);
   return box;
+}
+
+// The word upgrade is written by the records call, which runs in the background after the check answer is
+// sent, so a fresh answer has none yet: once the verdict is on screen the page asks for it, once
+// (POST /api/today/upgrade waits for the records), and an upgrade that comes back joins the end of that
+// verdict box (after a pass too). An answer that already has the list (a saved result) is not asked about,
+// and "Fix it together" shows no word upgrade. It is a bonus: no upgrade, or any failure, says nothing.
+async function loadUpgrade(check) {
+  if (coaching || !check.result || Array.isArray(check.result.word_upgrade)) return;
+  const verdict = feedback.querySelector(".verdict-box");
+  if (!verdict) return;
+  try {
+    const data = await api("/api/today/upgrade", { taskId: check.taskId });
+    if (data.word_upgrade && verdict.isConnected) verdict.append(drawUpgrade(data.word_upgrade)); // not if a newer check replaced this verdict
+  } catch (error) {
+    // nothing to say
+  }
 }
 
 // The grammar fix offer (build step 8): one recurring mistake from my ledger, shown once
@@ -2126,6 +2152,7 @@ el("check").addEventListener("click", async () => {
     editRestored = false;
     drawTask(el("task").textContent);
     showChecked(check, check.reused ? null : previous);
+    loadUpgrade(check); // the word upgrade comes a few seconds later (not waited for)
     // Same text as the last check: the server showed the saved result (no try used).
     if (check.reused) showMessage("Your text has not changed since the last check, so this is the same result. No try was used.");
     const box = feedback.querySelector(".verdict-box");

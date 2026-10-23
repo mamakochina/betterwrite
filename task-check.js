@@ -228,7 +228,8 @@ async function writeTaskC1(input, createMessage = callTheApi) {
 
 // The records of one try for the ledger. input = { curriculum, skill, topic, text, phrases?, userId?, purpose? }
 // (phrases = my saved word bank phrases code found in the text). Returns { records, costUsd }:
-// records = { mistakes, correct_uses, phrase_uses }, only entries that are really in my text.
+// records = { mistakes, correct_uses, phrase_uses, word_upgrade }, only entries that are really in my text
+// (word_upgrade: at most one, in a list). The word upgrade is written by this call, not by the fast check.
 async function checkTaskRecords(input, createMessage = callTheApi) {
   const { curriculum, skill, topic, text, phrases = [], userId = currentUserId(), purpose = "task_records" } = input;
   const request = buildRecordsRequest(fillTask(skill, topic), text, phrases, curriculum);
@@ -237,7 +238,7 @@ async function checkTaskRecords(input, createMessage = callTheApi) {
   const notes = tidyRecords(records, text, phrases);
   if (notes.length > 0) slip("tidied", { notes });
   logCall(true);
-  return { records: { mistakes: records.mistakes, correct_uses: records.correct_uses, phrase_uses: records.phrase_uses }, costUsd: cost };
+  return { records: { mistakes: records.mistakes, correct_uses: records.correct_uses, phrase_uses: records.phrase_uses, word_upgrade: records.word_upgrade }, costUsd: cost };
 }
 
 module.exports = { checkTask, writeTaskC1, checkTaskRecords, buildRequest, buildC1Request, buildRecordsRequest, thinkNotesOf, MAX_TASK_WORDS };

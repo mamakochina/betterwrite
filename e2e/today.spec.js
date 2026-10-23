@@ -583,6 +583,48 @@ test("meets C1: an even stronger version, no try line, then next skill or done f
   await expect(page.locator("#grid")).toBeHidden();
 });
 
+// "Check my rewrite" compares my rewrite with my text after squeezing spaces and line breaks to one space. That
+// was written with /s+/ for a while, which squeezed the letter "s" instead, so a rewrite that only changed
+// white space was sent to the check as if it were a change.
+test("Check my rewrite: a rewrite that only changes spaces or line breaks is not a change (no call, just a note)", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: true }));
+  const reviews = [];
+  await page.route("**/api/today/rewrite", async (route) => {
+    reviews.push(route.request().postDataJSON());
+    await route.fulfill({ json: { good: "Your subject now holds a whole idea.", fix: "" } });
+  });
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await page.getByRole("button", { name: "Rewrite it yourself" }).click();
+  const feedbackLines = page.locator(".rewrite-feedback");
+  const checkRewrite = page.getByRole("button", { name: "Check my rewrite" });
+  const onlySpaces = [
+    TEXT + "  ", // spaces at the end
+    "  " + TEXT, // spaces at the start
+    TEXT.replace("Online shopping", "Online  shopping"), // a double space inside
+    TEXT.replace(/ /g, "   "), // every space tripled
+    TEXT.replace("destroys small", "destroys\nsmall"), // a line break instead of a space
+  ];
+  for (const rewrite of onlySpaces) {
+    await page.locator("#rewrite-text").fill(rewrite);
+    await checkRewrite.click();
+    await expect(feedbackLines).toHaveText("Change something in your text first, then check it.");
+  }
+  expect(reviews).toHaveLength(0);
+
+  // A real change goes to the check; the same words with other spaces are not checked a second time.
+  await page.locator("#rewrite-text").fill("The rapid rise of online shopping destroys small shops in every town.");
+  await checkRewrite.click();
+  await expect(feedbackLines).toContainText("What works:");
+  expect(reviews).toHaveLength(1);
+  await page.locator("#rewrite-text").fill("The rapid rise of online  shopping destroys small shops in every town. ");
+  await checkRewrite.click();
+  await expect(checkRewrite).toBeEnabled();
+  expect(reviews).toHaveLength(1);
+});
+
 test("on a phone, after a pass, Next skill is in view and not under the C1 version", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
@@ -1076,6 +1118,206 @@ test("the word upgrade sits at the end of the verdict and can be saved", async (
   await upgrade.getByRole("button", { name: "Save to word bank" }).click();
   await expect(upgrade.getByRole("button")).toHaveText("In your word bank");
   expect(saves).toEqual([{ source: "upgrade", taskId: "task-1", phrase: "numerous" }]);
+});
+
+// ---- Goes with: the phrase a stronger word is normally used in ----
+// The server adds `partners` to a word upgrade whose stronger word is a Learn list word that has them
+// (word-bank.js, today-routes.js). The check is faked here, so these tests give the partners themselves.
+function passAnswerWithPartners(partners) {
+  const answer = passAnswer();
+  answer.result.word_upgrade = [{ ...answer.result.word_upgrade[0], partners }];
+  return answer;
+}
+
+async function checkAndPass(page, answer) {
+  await setUp(page, answer);
+  await page.goto("/");
+  await openTopicMenu(page);
+  await page.getByRole("button", { name: "Different topic" }).click();
+  await page.locator("#draft").fill(PASS_TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+}
+
+test("the word upgrade shows the first phrase its stronger word goes with, under the meaning", async ({ page }) => {
+  await checkAndPass(page, passAnswerWithPartners(["on numerous occasions", "numerous studies"]));
+  const upgrade = page.locator(".verdict-box .upgrade");
+  await expect(upgrade.locator(".upgrade-goes")).toHaveText("Goes with: on numerous occasions"); // one phrase, the first
+  await expect(upgrade.locator(".upgrade-goes .goes-label")).toHaveText("Goes with:");
+  // The words, the meaning, the phrase it goes with, then the save button.
+  await expect(upgrade.locator(":scope > *")).toHaveClass([/upgrade-words/, /small/, /upgrade-goes/, /btn/, /chip-status/]);
+  await expect(upgrade.getByRole("button", { name: "Save to word bank" })).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
+for (const [name, partners] of [["no partners", undefined], ["an empty list of partners", []], ["partners that are not text", [null, ""]]]) {
+  test("a word upgrade with " + name + " has no 'Goes with' line (it looks as before)", async ({ page }) => {
+    await checkAndPass(page, partners === undefined ? passAnswer() : passAnswerWithPartners(partners));
+    const upgrade = page.locator(".verdict-box .upgrade");
+    await expect(upgrade.locator(".upgrade-words")).toHaveText("Word upgrade: many → numerous");
+    await expect(upgrade.locator(".upgrade-goes")).toHaveCount(0);
+    await expect(upgrade.locator(":scope > *")).toHaveClass([/upgrade-words/, /small/, /btn/, /chip-status/]);
+  });
+}
+
+for (const scheme of ["light", "dark"]) {
+  test.describe(scheme + " screenshots, Goes with", () => {
+    test.use({ colorScheme: scheme });
+
+    test("the verdict with a word upgrade that goes with a phrase", async ({ page }, testInfo) => {
+      await checkAndPass(page, passAnswerWithPartners(["on numerous occasions", "numerous studies"]));
+      await page.locator("#check").blur();
+      await page.evaluate(() => document.fonts.ready);
+      const verdict = page.locator(".verdict-box");
+      await verdict.screenshot({ path: "e2e-output/today-goes-with-" + scheme + "-" + testInfo.project.name + ".png", animations: "disabled" });
+      await expect(verdict).toHaveScreenshot("today-goes-with-" + scheme + ".png", { animations: "disabled" });
+    });
+  });
+}
+
+// ---- The word upgrade arrives after the verdict ----
+// The word upgrade is written by the records call, which runs in the background after the check answer is sent,
+// so a fresh answer has none. Once the verdict is on screen the page asks once (POST /api/today/upgrade, which
+// waits for the records) and adds the upgrade to the end of the verdict box, after a pass too.
+const LATE_UPGRADE = { from: "many", to: "numerous", meaning: "a large number of", partners: ["on numerous occasions", "numerous studies"] };
+
+// A fresh pass as the server sends it now: no word upgrade in it.
+function freshPassAnswer() {
+  const answer = passAnswer();
+  delete answer.result.word_upgrade;
+  return answer;
+}
+
+// The upgrade route, faked: every request body is kept in `asked`; with held: true the answer waits for release().
+async function fakeUpgradeRoute(page, reply, { held = false } = {}) {
+  const asked = [];
+  let release = () => {};
+  const gate = held ? new Promise((resolve) => (release = resolve)) : null;
+  await page.route("**/api/today/upgrade", async (route) => {
+    asked.push(route.request().postDataJSON());
+    if (gate) await gate;
+    await route.fulfill(reply);
+  });
+  return { asked, release: () => release() };
+}
+
+test("a pass: the word upgrade arrives after the verdict, joins the end of its box, is asked for once and can be saved", async ({ page }) => {
+  const upgrade = await fakeUpgradeRoute(page, { json: { taskId: "task-1", word_upgrade: LATE_UPGRADE } }, { held: true });
+  const saves = await fakeSaving(page);
+  await checkAndPass(page, freshPassAnswer());
+  // The verdict is on screen and the upgrade is still on its way.
+  await expect.poll(() => upgrade.asked.length).toBe(1);
+  expect(upgrade.asked).toEqual([{ taskId: "task-1" }]);
+  await expect(page.locator(".verdict-box .upgrade")).toHaveCount(0);
+
+  upgrade.release();
+  const slip = page.locator(".verdict-box .upgrade");
+  await expect(slip.locator(".upgrade-words")).toHaveText("Word upgrade: many → numerous");
+  await expect(slip).toContainText("a large number of");
+  await expect(slip.locator(".upgrade-goes")).toHaveText("Goes with: on numerous occasions");
+  await expect(page.locator(".verdict-box > :last-child")).toHaveClass(/upgrade/); // at the end of the verdict box, as it always was
+  await slip.getByRole("button", { name: "Save to word bank" }).click();
+  await expect(slip.getByRole("button")).toHaveText("In your word bank");
+  expect(saves).toEqual([{ source: "upgrade", taskId: "task-1", phrase: "numerous" }]);
+  expect(upgrade.asked).toHaveLength(1); // once
+  await expectNoSideScroll(page);
+});
+
+test("a not yet: the word upgrade arrives after the verdict too, after the line that says what to fix first", async ({ page }) => {
+  const upgrade = await fakeUpgradeRoute(page, { json: { taskId: "task-1", word_upgrade: { from: "many", to: "numerous", meaning: "a large number of" } } });
+  await setUp(page, checkAnswer({ passed: false }));
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(page.locator(".verdict-box .upgrade .upgrade-words")).toHaveText("Word upgrade: many → numerous");
+  await expect(page.locator(".verdict-box .upgrade .upgrade-goes")).toHaveCount(0); // no partners for this word
+  await expect(page.locator(".verdict-box > .verdict-lead ~ .upgrade")).toHaveCount(1);
+  await expect(page.locator(".verdict-box > :last-child")).toHaveClass(/upgrade/);
+  expect(upgrade.asked).toEqual([{ taskId: "task-1" }]);
+});
+
+for (const [name, reply] of [
+  ["no upgrade (null)", { json: { taskId: "task-1", word_upgrade: null } }],
+  ["an error", { status: 500, json: { error: "Something went wrong on the server. Check the server window." } }],
+  ["something the page cannot read", { status: 200, body: "not json" }],
+]) {
+  test("when the upgrade request answers " + name + ", nothing is added and nothing is said", async ({ page }) => {
+    const upgrade = await fakeUpgradeRoute(page, reply);
+    await checkAndPass(page, freshPassAnswer());
+    await expect.poll(() => upgrade.asked.length).toBe(1);
+    await page.waitForTimeout(300);
+    await expect(page.locator(".verdict-box .upgrade")).toHaveCount(0);
+    await expect(page.locator("#message")).toHaveText("");
+    await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  });
+}
+
+test("an answer that already has its word upgrade (a saved result) draws it at once and does not ask", async ({ page }) => {
+  const upgrade = await fakeUpgradeRoute(page, { json: { taskId: "task-1", word_upgrade: LATE_UPGRADE } });
+  await checkAndPass(page, passAnswer());
+  await expect(page.locator(".verdict-box .upgrade .upgrade-words")).toHaveText("Word upgrade: many → numerous");
+  await expect(page.locator(".verdict-box .upgrade .upgrade-goes")).toHaveCount(0);
+  await page.waitForTimeout(300);
+  expect(upgrade.asked).toHaveLength(0);
+});
+
+test("an answer with an empty word upgrade list (the records found none) draws nothing and does not ask", async ({ page }) => {
+  const upgrade = await fakeUpgradeRoute(page, { json: { taskId: "task-1", word_upgrade: LATE_UPGRADE } });
+  const none = passAnswer();
+  none.result.word_upgrade = [];
+  await checkAndPass(page, none);
+  await page.waitForTimeout(300);
+  await expect(page.locator(".verdict-box .upgrade")).toHaveCount(0);
+  expect(upgrade.asked).toHaveLength(0);
+});
+
+test("a task left open comes back with its word upgrade, and the page does not ask again", async ({ page }) => {
+  const upgrade = await fakeUpgradeRoute(page, { json: { taskId: "task-1", word_upgrade: null } });
+  const answer = checkAnswer({ passed: false });
+  answer.result.word_upgrade = [LATE_UPGRADE];
+  await setUp(page, answer);
+  await page.goto("/");
+  const real = await (await page.request.get("/api/today")).json();
+  const open = { taskId: "task-1", topic: real.topic, tries: 1, triesLeft: 4, text: TEXT, result: answer.result, c1Available: true, hintItem: "noun-phrase" };
+  await page.route("**/api/today", (route) => route.fulfill({ json: { ...real, open } }));
+  await page.reload();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(page.locator(".verdict-box .upgrade .upgrade-words")).toHaveText("Word upgrade: many → numerous");
+  await expect(page.locator(".verdict-box .upgrade .upgrade-goes")).toHaveText("Goes with: on numerous occasions");
+  expect(upgrade.asked).toHaveLength(0);
+});
+
+test("a newer check replaces the verdict: the upgrade that arrives late for the older check is not added to it", async ({ page }) => {
+  let checks = 0;
+  await setUp(page, () => ({ json: checkAnswer({ passed: false, tries: ++checks }) }));
+  let asks = 0;
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route("**/api/today/upgrade", async (route) => {
+    asks++;
+    if (asks === 1) {
+      await held; // the first check's upgrade is slow
+      await route.fulfill({ json: { taskId: "task-1", word_upgrade: LATE_UPGRADE } });
+    } else {
+      await route.fulfill({ json: { taskId: "task-1", word_upgrade: null } });
+    }
+  });
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect.poll(() => asks).toBe(1);
+
+  // A second check, before the first upgrade has come: its verdict replaces the first one.
+  await editAtEnd(page);
+  await page.locator("#check").click();
+  await expect.poll(() => asks).toBe(2);
+  expect(checks).toBe(2);
+
+  release();
+  await page.waitForTimeout(300);
+  await expect(page.locator(".verdict-box .upgrade")).toHaveCount(0);
 });
 
 // GET /api/today from the real server (empty database), with skill 1 marked as passed.
