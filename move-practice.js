@@ -49,14 +49,12 @@ const MAX_COACH_LINE_WORDS = 15; // the judge's line
 const MAX_OWN_SENTENCE_WORDS = 24; // my own sentence in "You wrote" and "Fix yours": a longer one is left out
 
 // What each move is called, and the words the pages show for it. The page names are plain B1 words.
-// defaultItem = the checklist item the judge uses when the practice is not started from a point.
 // frame = the start of the sentence in Finish it. shape = the line under the See it examples.
 // labels = the words on the page for my own text: the sentence before mine, my weak sentence, the box for
 // the new one, the Write it box, the Check button and what the empty Finish it gap says.
 const MOVE_INFO = {
   so_what: {
     title: "Say what your example proves",
-    defaultItem: { skillId: "c1-example-comment", itemId: "comment" },
     frame: "This shows that",
     shape: "This shows that …",
     labels: { before: "Your example", weak: "Your comment", box: "Your new comment", write: "Your comment", check: "Check my comment", fill: "what it shows" },
@@ -73,7 +71,6 @@ const MOVE_INFO = {
   },
   picture: {
     title: "Give a specific example",
-    defaultItem: { skillId: "c1-example-comment", itemId: "specific-example" },
     frame: "For example,",
     shape: "For example, … (who, where, what)",
     labels: { before: "Your point", weak: "Your example", box: "Your new example", write: "Your example", check: "Check my example", fill: "who, where, what happened" },
@@ -90,7 +87,6 @@ const MOVE_INFO = {
   },
   chain: {
     title: "Each step leads to the next",
-    defaultItem: { skillId: "c1-cause-chain", itemId: "logical" },
     frame: "As a result,",
     shape: "A, so B, so C.",
     labels: { before: "The step before", weak: "Your step", box: "Your new step", write: "Your step", check: "Check my step", fill: "what happens next" },
@@ -109,6 +105,31 @@ const MOVE_INFO = {
 const EASIER_LINE = "Try an easier one first.";
 const OFFER_LINE = "This move is new for you, so let’s practise it for 5 minutes.";
 const AFTER_LINE = "You practised this move. Now fix your sentence on the left.";
+
+// The checklist item a practice of each move is about when it does not start from a point and nothing has
+// stopped me yet: the item that trains the move the most on each ladder. Every item is checked against the
+// curriculum by test/move-practice-offer.test.js (it must exist and train the move).
+const DEFAULT_ITEMS = {
+  C1: {
+    so_what: { skillId: "c1-example-comment", itemId: "comment" },
+    picture: { skillId: "c1-example-comment", itemId: "specific-example" },
+    chain: { skillId: "c1-cause-chain", itemId: "logical" },
+  },
+  B2: {
+    so_what: { skillId: "b2-example", itemId: "shows" },
+    picture: { skillId: "b2-example", itemId: "specific-example" },
+    chain: { skillId: "b2-cause-result", itemId: "cause-result" },
+  },
+};
+
+// The offer outside "Fix it together" (23 Oct): every skill without the coach (all B2 skills, and the C1 skills
+// outside the two pilots) shows it in the "What to fix" list. An idea item of one of the three moves is stuck
+// when it is still not yet on the 2nd try of the same task, or after hint 2 on it. The words the page shows.
+const OUTSIDE_STUCK_TRIES = 2;
+const OUTSIDE_STUCK_HINT = 2;
+const OUTSIDE_LINE = "Stuck on this? Practise it for 5 minutes.";
+const OUTSIDE_BUTTON = "Practise it now (5 min)";
+const AFTER_LINE_TODAY = "You practised this move. Now fix your sentence.";
 
 // The kinds of option in a Spot it item: the move done right, the point said again, and one that is too
 // general or off the point.
@@ -268,7 +289,7 @@ function movePracticeProblems(content, curriculum) {
   return problems;
 }
 
-// The content of one level, or null when the level has no practice file (B2 has none yet). A broken file
+// The content of one level (C1 and B2 have a file), or null when a level has no practice file. A broken file
 // throws a MovePracticeError with every problem, so the server stops at start instead of failing later.
 const cache = new Map();
 function loadMovePractice(curriculum) {
@@ -341,12 +362,60 @@ function madeForYou(curriculum, attempts) {
 }
 
 // The item a practice of this move is about when it is not started from a point: the item that stopped
-// most of my tries (even below MIN_STOPPED, but at least one), else the move's default item.
+// most of my tries (even below MIN_STOPPED, but at least one), else the move's default item on my own ladder
+// (C1 or B2: DEFAULT_ITEMS).
 function itemForMove(curriculum, attempts, move) {
   const row = bestRows(stoppedRows(curriculum, attempts))[move];
   if (row && row.stopped > 0) return { skillId: row.skillId, itemId: row.itemId };
-  const fallback = MOVE_INFO[move].defaultItem;
-  return curriculum.skills.some((s) => s.id === fallback.skillId) ? { ...fallback } : null;
+  const fallback = (DEFAULT_ITEMS[curriculum.level] || {})[move];
+  return fallback && curriculum.skills.some((s) => s.id === fallback.skillId) ? { ...fallback } : null;
+}
+
+// ---- The offer outside "Fix it together" (every skill without the coach) ----
+
+// How many of the newest tries of a task, in a row, have this item "not yet" (0 when the newest try has it
+// met, or has no check). tries = the tries of ONE task, oldest first ({ result: { verdicts } }).
+function notYetRun(tries, itemId) {
+  let run = 0;
+  for (let i = tries.length - 1; i >= 0; i--) {
+    const verdicts = tries[i] && tries[i].result && Array.isArray(tries[i].result.verdicts) ? tries[i].result.verdicts : null;
+    const verdict = verdicts ? verdicts.find((v) => v && v.id === itemId) : null;
+    if (!verdict || verdict.verdict !== "not_yet") break;
+    run += 1;
+  }
+  return run;
+}
+
+// True when an item is stuck: not yet on 2 tries in a row (the 2nd try is still not yet), or hint 2 was
+// asked for it in the newest try. run = notYetRun(); hintRung = the highest hint rung asked for the item in
+// the newest try (0 for none). An item that is met (run 0) is never stuck.
+function stuckOutside({ run, hintRung = 0 }) {
+  if (!(run > 0)) return false;
+  return run >= OUTSIDE_STUCK_TRIES || Number(hintRung) >= OUTSIDE_STUCK_HINT;
+}
+
+// The offers in the "What to fix" list of an open task, one for each idea item of the skill that trains a
+// practice move and is not yet in the newest try: [{ key, itemId, move, title, state, setId }].
+//   state "offer"     stuck, and no practice started for it: the quiet line and the button
+//   state "carry_on"  a practice was started for it and has not reached Ready: the way back to it
+//   state "ready"     a practice for it reached Ready: "You practised this move. Now fix your sentence."
+// A practice per item per task (move-practice-store.js setForPoint()), so the offer is made once.
+// skill = the curriculum's skill; tries = the tries of the task, oldest first; hintRungs = { itemId: rung }
+// saved with the newest try; sets = this task's practice sets [{ id, pointKey, status }] (pointKey "c-<item id>").
+function outsideOffers({ skill, tries, hintRungs = {}, sets = [] }) {
+  const offers = [];
+  for (const item of skill.checklist) {
+    if (!PRACTICE_MOVES.includes(item.move) || !isIdeaItem(skill, item.id)) continue;
+    const run = notYetRun(tries, item.id);
+    if (run === 0) continue;
+    const key = "c-" + item.id;
+    const set = sets.filter((s) => s.pointKey === key).reduce((newest, s) => (!newest || s.id > newest.id ? s : newest), null);
+    let state = null;
+    if (set) state = set.status === "ready" ? "ready" : "carry_on";
+    else if (stuckOutside({ run, hintRung: hintRungs[item.id] })) state = "offer";
+    if (state) offers.push({ key, itemId: item.id, move: item.move, title: MOVE_INFO[item.move].title, state, setId: set ? set.id : null });
+  }
+  return offers;
 }
 
 // Where each move stands: "ready" (a run reached 3 right), "practising" (a set was started), or null.
@@ -535,9 +604,10 @@ module.exports = {
   ITEMS_PER_ROUND, WRONG_BEFORE_EASIER, READY_RIGHT, MAX_ITEMS_PER_RUN, MIN_STOPPED, SPOT_ITEMS,
   MAX_EXAMPLE_WORDS, MAX_EXAMPLE_SENTENCES, MAX_BOLD_WORDS, MAX_LINE_WORDS, MAX_OPTION_WORDS, MAX_COACH_LINE_WORDS, MAX_OWN_SENTENCE_WORDS,
   END_MESSAGE, READY_MESSAGE, EASIER_LINE, OFFER_LINE, AFTER_LINE,
+  DEFAULT_ITEMS, OUTSIDE_STUCK_TRIES, OUTSIDE_STUCK_HINT, OUTSIDE_LINE, OUTSIDE_BUTTON, AFTER_LINE_TODAY,
   MovePracticeError,
   wordsIn, sentencesIn, boldOf, significantWords, topicClash, seeProblem, itemProblem, lineProblem,
   skillsForMove, taskTopicsOf, movePracticeProblems, loadMovePractice,
-  shouldOffer, stoppedRows, bestRows, madeForYou, itemForMove, stoppedLine, moveStatuses,
+  shouldOffer, stoppedRows, bestRows, madeForYou, itemForMove, stoppedLine, moveStatuses, notYetRun, stuckOutside, outsideOffers,
   emptyRun, neededRights, currentOf, seen, answerItem, replay, setStatus, publicItem, stepBar, runView, spotResult,
 };

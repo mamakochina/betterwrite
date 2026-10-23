@@ -8,7 +8,9 @@ const { loadCurriculum, loadLevels } = require("../curriculum");
 const mp = require("../move-practice");
 
 const { curriculum } = loadCurriculum();
+const B2 = loadLevels().B2.curriculum;
 const CONTENT = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "move-practice", "C1.json"), "utf8"));
+const B2_CONTENT = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "move-practice", "B2.json"), "utf8"));
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
 // ---- The text rules ----
@@ -67,26 +69,59 @@ test("a practice text never uses a task topic of the skills that use the move", 
 
 // ---- The fixed content ----
 
-test("the fixed content file has no problems, and follows every limit (counted here again)", () => {
-  assert.deepStrictEqual(mp.movePracticeProblems(CONTENT, curriculum), []);
-  for (const move of mp.PRACTICE_MOVES) {
-    const part = CONTENT.moves[move];
-    assert.ok(part.see.length >= 2, move + " see");
-    for (const kind of ["spot", "finish", "write"]) assert.ok(part[kind].length >= 4, move + " " + kind);
-    assert.ok(part.hints.length >= 2, move + " hints");
-    for (const example of part.see) {
-      const words = mp.wordsIn(example.text);
-      assert.ok(words <= 20 && mp.sentencesIn(example.text) <= 2, example.text);
-      assert.ok(mp.wordsIn(mp.boldOf(example.text)) <= 8, example.text);
+// The same checks for each level that has a file (C1 and B2), counted here again by hand.
+for (const [level, content, ladder] of [["C1", CONTENT, curriculum], ["B2", B2_CONTENT, B2]]) {
+  test("the " + level + " fixed content file has no problems, and follows every limit (counted here again)", () => {
+    assert.strictEqual(content.level, level);
+    assert.deepStrictEqual(mp.movePracticeProblems(content, ladder), []);
+    for (const move of mp.PRACTICE_MOVES) {
+      const part = content.moves[move];
+      assert.ok(part.see.length >= 2, move + " see");
+      for (const kind of ["spot", "finish", "write"]) assert.ok(part[kind].length >= 4, move + " " + kind);
+      assert.ok(part.hints.length >= 2, move + " hints");
+      for (const example of part.see) {
+        const words = mp.wordsIn(example.text);
+        assert.ok(words <= 20 && mp.sentencesIn(example.text) <= 2, example.text);
+        assert.ok(mp.wordsIn(mp.boldOf(example.text)) <= 8, example.text);
+      }
+      for (const kind of ["spot", "finish", "write"]) {
+        for (const item of part[kind]) assert.ok(mp.wordsIn(item.point + " " + (item.example || "")) <= 20, item.point);
+      }
+      for (const item of part.spot) {
+        assert.deepStrictEqual(item.options.map((o) => o.kind).sort(), ["general", "move", "repeat"], item.point);
+        for (const option of item.options) assert.ok(mp.wordsIn(option.text) <= 10 && mp.sentencesIn(option.text) === 1, option.text);
+      }
     }
-    for (const kind of ["spot", "finish", "write"]) {
-      for (const item of part[kind]) assert.ok(mp.wordsIn(item.point + " " + (item.example || "")) <= 20, item.point);
-    }
-    for (const item of part.spot) {
-      assert.deepStrictEqual(item.options.map((o) => o.kind).sort(), ["general", "move", "repeat"], item.point);
-      for (const option of item.options) assert.ok(mp.wordsIn(option.text) <= 10, option.text);
-    }
+  });
+}
+
+test("the B2 practice is written for a B2 learner: plain words, B2 task topics kept out, and every move has its B2 skills", () => {
+  // Plain words: no word longer than 12 letters in anything a learner reads (A2 to B1 words).
+  const texts = [];
+  for (const part of Object.values(B2_CONTENT.moves)) {
+    texts.push(...part.see.map((e) => e.text), ...part.hints);
+    for (const kind of ["spot", "finish", "write"]) for (const item of part[kind]) texts.push(item.point, item.example || "", ...(item.options || []).map((o) => o.text));
   }
+  const long = texts.join(" ").replace(/\*\*/g, "").match(/[A-Za-z'’-]+/g).filter((w) => w.length > 12);
+  assert.deepStrictEqual(long, [], "a long word is probably not a plain one");
+  // The B2 skills that use each move decide the task topics to keep away from.
+  assert.deepStrictEqual(mp.skillsForMove(B2, "so_what").map((s) => s.id), ["b2-relative-clause", "b2-example", "b2-essay-intro"]);
+  assert.deepStrictEqual(mp.skillsForMove(B2, "picture").map((s) => s.id), ["b2-example", "b2-argue-opinion"]);
+  assert.deepStrictEqual(mp.skillsForMove(B2, "chain").map((s) => s.id), ["b2-if-result", "b2-cause-result", "b2-refer-back", "b2-problem-solution"]);
+  const topics = mp.taskTopicsOf(B2, "so_what");
+  assert.ok(topics.includes("the importance of sleep") && topics.includes("online banking"));
+  assert.strictEqual(mp.topicClash("A good night of sleep helps me think.", topics), "the importance of sleep");
+  assert.strictEqual(mp.topicClash("Cats can be lovely company.", topics), "");
+  // A B2 text that uses a B2 task topic is a problem in the file.
+  const broken = copy(B2_CONTENT);
+  broken.moves.chain.finish[0].point = "The shop sold bottled drinks near the beach.";
+  broken.moves.picture.write[1].point = "A smoking ban helps the park.";
+  const problems = mp.movePracticeProblems(broken, B2).join("\n");
+  assert.match(problems, /chain\.finish\[0\]: uses the task topic/);
+  assert.match(problems, /picture\.write\[1\]: uses the task topic/);
+  // The file of one level is not the other level's: C1 content is wrong for the B2 ladder and the other way round.
+  assert.deepStrictEqual(mp.movePracticeProblems(B2_CONTENT, curriculum).slice(0, 1), ['level is "B2", expected "C1"']);
+  assert.deepStrictEqual(mp.movePracticeProblems(CONTENT, B2).slice(0, 1), ['level is "C1", expected "B2"']);
 });
 
 test("every move's lines for the pages are short: an instruction line is at most 10 words, a coach line one short sentence", () => {
@@ -147,12 +182,14 @@ test("a broken content file is described in full: every problem is listed", () =
   assert.match(error.message, /The practice files have problems:\n- one\n- two/);
 });
 
-test("C1 has practice content; a level without a file (B2) has none", () => {
+test("C1 and B2 have practice content; a level without a file has none", () => {
   const levels = loadLevels();
-  const content = mp.loadMovePractice(levels.C1.curriculum);
-  assert.ok(content && content.level === "C1");
-  assert.deepStrictEqual(Object.keys(content.moves).sort(), ["chain", "picture", "so_what"]);
-  assert.strictEqual(mp.loadMovePractice(levels.B2.curriculum), null);
+  for (const level of ["C1", "B2"]) {
+    const content = mp.loadMovePractice(levels[level].curriculum);
+    assert.ok(content && content.level === level, level);
+    assert.deepStrictEqual(Object.keys(content.moves).sort(), ["chain", "picture", "so_what"], level);
+  }
+  assert.strictEqual(mp.loadMovePractice({ level: "A2", skills: [] }), null, "no file, no practice (the page says so calmly)");
 });
 
 // ---- The offer ----
