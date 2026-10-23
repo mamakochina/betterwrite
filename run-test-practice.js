@@ -6,8 +6,10 @@
 // This costs real money (about 6 to 9 cents a fixture), so it only runs when you ask.
 //
 // Each .json file in test-practice is one fixture:
-//   { name, move, item: { skillId, itemId }, fault, tries: [{ taskId, topic, closed, text, evidence, questions?, hidden? }],
+//   { name, level?, move, item: { skillId, itemId }, fault, tries: [{ taskId, topic, closed, text, evidence, questions?, hidden? }],
 //     expect: { source, minKept, pair }, judge: [{ name, step, given, answer, expect }] }
+// level = the ladder the learner is on, "C1" (the default) or "B2": the set and the judge then run at that level (the
+// learner's profile target is the same level).
 // tries = my earlier tries on the item (a closed task, or the one still open: `hidden` = the hidden answer of the
 // open task, which no practice text may copy). expect.pair: true = the set must have a "You wrote / One small
 // change" pair, null = no opinion. judge: "right" or "not_yet" for each answer.
@@ -16,7 +18,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const db = require("./db");
-const { loadCurriculum } = require("./curriculum");
+const { loadLevels } = require("./curriculum");
 const { loadMovePractice } = require("./move-practice");
 const { buildSet, openTaskIds, openLeak, leakOf } = require("./move-practice-set");
 const { judgeAnswer } = require("./move-practice-judge");
@@ -25,7 +27,6 @@ const { openRealApiGate } = require("./real-api-gate");
 
 const FOLDER = path.join(__dirname, "test-practice");
 const RESULTS_FOLDER = path.join(__dirname, "test-results");
-const LEVEL = { targetLevel: "C1", goal: "General" };
 
 // My tries as the app saves them: a closed task (yesterday, C1 version seen) or the open one (today).
 function attemptsOf(fixture, now) {
@@ -77,8 +78,7 @@ async function main() {
   // cost can be added up and the app's own practice costs stay apart.
   const firstCallId = (db.prepare("SELECT MAX(id) AS id FROM ai_calls").get().id || 0) + 1;
   const ask = (request, userId) => askSmallModel({ ...request, purpose: "test_run" }, userId);
-  const { curriculum } = loadCurriculum();
-  const content = loadMovePractice(curriculum);
+  const levels = loadLevels();
   const now = new Date();
 
   const summary = [];
@@ -89,12 +89,16 @@ async function main() {
   };
 
   for (const fixture of fixtures) {
+    const level = fixture.level || "C1";
+    const { curriculum } = levels[level];
+    const content = loadMovePractice(curriculum);
+    const profile = { targetLevel: level, goal: "General" };
     process.stdout.write("Building " + fixture.name + " ... ");
-    summary.push("== " + fixture.name + " (" + fixture.move + ") ==");
+    summary.push("== " + fixture.name + " (" + level + ", " + fixture.move + ") ==");
     try {
       const attempts = attemptsOf(fixture, now);
       const open = attempts.find((a) => !a.revealed);
-      const built = await buildSet(ask, { move: fixture.move, curriculum, content, attempts, item: fixture.item, fault: fixture.fault, openTaskId: open ? open.taskId : null, level: LEVEL, userId: 1, now });
+      const built = await buildSet(ask, { move: fixture.move, curriculum, content, attempts, item: fixture.item, fault: fixture.fault, openTaskId: open ? open.taskId : null, level: profile, userId: 1, now });
       fs.writeFileSync(path.join(runFolder, fixture.name + ".set.json"), JSON.stringify(built, null, 2));
       const kept = built.tailoredKept;
       const keptCount = kept.see + kept.spot + kept.finish + kept.write;
@@ -127,7 +131,7 @@ async function main() {
     for (const test of fixture.judge) {
       process.stdout.write("Judging " + fixture.name + " / " + test.name + " ... ");
       try {
-        const judged = await judgeAnswer(ask, { move: fixture.move, itemText, step: test.step, given: test.given, answer: test.answer, level: LEVEL, askedBefore: 0, userId: 1, skillId: fixture.item.skillId });
+        const judged = await judgeAnswer(ask, { move: fixture.move, itemText, step: test.step, given: test.given, answer: test.answer, level: profile, curriculum, askedBefore: 0, userId: 1, skillId: fixture.item.skillId });
         const ok = judged.verdict === test.expect;
         if (!ok) mismatches++;
         summary.push("  judge " + test.name + " | expected " + test.expect + " | got " + judged.verdict + " | " + (ok ? "OK" : "MISMATCH") + (judged.called ? "" : " (free check, no model call)"));

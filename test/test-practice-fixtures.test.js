@@ -8,23 +8,31 @@ const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
-const { loadCurriculum } = require("../curriculum");
+const { loadLevels } = require("../curriculum");
 const { findSentence } = require("../guided-fix");
 const mp = require("../move-practice");
 const ps = require("../move-practice-set");
 
 const FOLDER = path.join(__dirname, "..", "test-practice");
-const { curriculum } = loadCurriculum();
+const levels = loadLevels();
+// The ladder a fixture is for: C1 unless it says "level": "B2".
+const levelOf = (fixture) => fixture.level || "C1";
 const fixtures = fs.readdirSync(FOLDER).filter((name) => name.endsWith(".json")).sort().map((name) => ({ file: name, ...JSON.parse(fs.readFileSync(path.join(FOLDER, name), "utf8")) }));
 
-test("there is a fixture for each of the three moves", () => {
-  assert.deepStrictEqual(fixtures.map((f) => f.move).sort(), ["chain", "picture", "so_what"]);
-  assert.strictEqual(fixtures.reduce((n, f) => n + f.judge.length, 0), 6, "six fixed answers for the judge");
+test("there is a C1 fixture for each of the three moves, and B2 fixtures with a good and a weak answer each", () => {
+  const c1 = fixtures.filter((f) => levelOf(f) === "C1");
+  assert.deepStrictEqual(c1.map((f) => f.move).sort(), ["chain", "picture", "so_what"]);
+  assert.strictEqual(c1.reduce((n, f) => n + f.judge.length, 0), 6, "six fixed answers for the judge");
+  const b2 = fixtures.filter((f) => levelOf(f) === "B2");
+  assert.ok(b2.length >= 2 && b2.every((f) => ["B2", "C1"].includes(f.level) && f.name.startsWith("b2-")));
+  for (const f of b2) assert.deepStrictEqual(f.judge.map((j) => j.expect).sort(), ["not_yet", "right"], f.name + ": one good and one weak answer");
 });
 
 for (const fixture of fixtures) {
   test(fixture.file + " is well formed", () => {
     assert.strictEqual(fixture.name, fixture.file.replace(".json", ""));
+    assert.ok(["C1", "B2"].includes(levelOf(fixture)));
+    const curriculum = levels[levelOf(fixture)].curriculum;
     const skill = curriculum.skills.find((s) => s.id === fixture.item.skillId);
     const item = skill && skill.checklist.find((i) => i.id === fixture.item.itemId);
     assert.ok(item, "the item is in the curriculum");
@@ -49,6 +57,7 @@ for (const fixture of fixtures) {
   });
 
   test(fixture.file + ": the set builder reads it, and the hidden answer never goes to the model", async () => {
+    const curriculum = levels[levelOf(fixture)].curriculum;
     const now = new Date();
     const at = (days) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, 9).toISOString();
     const attempts = fixture.tries.map((t, i) => ({
@@ -61,7 +70,7 @@ for (const fixture of fixtures) {
       prompts.push({ system: request.system, user: request.user });
       throw new Error("no AI in this test");
     };
-    const built = await ps.buildSet(ask, { move: fixture.move, curriculum, content: mp.loadMovePractice(curriculum), attempts, item: fixture.item, fault: fixture.fault, openTaskId: open.taskId, level: { targetLevel: "C1" }, userId: 1, now });
+    const built = await ps.buildSet(ask, { move: fixture.move, curriculum, content: mp.loadMovePractice(curriculum), attempts, item: fixture.item, fault: fixture.fault, openTaskId: open.taskId, level: { targetLevel: levelOf(fixture) }, userId: 1, now });
     assert.strictEqual(built.source, "fixed", "the fake call failed: the fixed set");
     assert.strictEqual(built.set.fix.length, 2, "both of my sentences, the open one too");
     assert.strictEqual(prompts.length, 1);

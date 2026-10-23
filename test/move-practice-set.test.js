@@ -565,6 +565,17 @@ test("the other two moves build on the B2 ladder too, from their own B2 items", 
   await assert.rejects(ps.buildSet(fakeAsk(), { move: "chain", curriculum: B2, content: B2_CONTENT, attempts: [], item: { skillId: "b2-example", itemId: "shows" }, level: "B2", userId: 1, now: NOW }), (e) => e.status === 400);
 });
 
+test("the prompt lists every topic to keep away from, up to 24 (B2 chain has 20), and says their longer words count too", async () => {
+  const ask = fakeAsk({ failSet: false });
+  await ps.buildSet(ask, { move: "chain", curriculum: B2, content: B2_CONTENT, attempts: [], item: { skillId: "b2-cause-result", itemId: "exact-result" }, level: { targetLevel: "B2" }, userId: 1, now: NOW });
+  const { system, user } = ask.calls[0];
+  assert.ok(system.includes("do not use their longer words either (five letters or more, like 'school' in 'a longer school day')"));
+  const shown = user.split("<avoid_topics>")[1].split("</avoid_topics>")[0].split("; ");
+  assert.strictEqual(shown.length, 20, "all 20 B2 chain task topics, none cut off");
+  assert.ok(shown.includes("not enough doctors in small towns") && shown.includes("free public transport"));
+  assert.strictEqual(ps.MAX_AVOID_SHOWN, 24);
+});
+
 test("a tailored B2 item that uses a B2 task topic, or the open B2 answer's words, is dropped like any other", () => {
   const open = ps.openTaskIds([B2_CLOSED(), B2_OPEN()], NOW);
   const own = ps.ownSentences({ curriculum: B2, attempts: [B2_CLOSED(), B2_OPEN()], move: "so_what", item: B2_ITEM, open });

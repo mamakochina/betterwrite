@@ -30,13 +30,13 @@
           ]
         },
         {
-          "topic": "a night bus",
-          "point": "Night buses make a city safer.",
-          "example": "Last week my sister got home at midnight and felt safe.",
+          "topic": "cooking together",
+          "point": "Cooking together helps friends talk.",
+          "example": "While we chopped onions, Lena finally told us about her new job.",
           "options": [
-            { "text": "This shows that buses are important for everyone.", "kind": "general" },
-            { "text": "This suggests that night buses make cities safer.", "kind": "repeat" },
-            { "text": "This shows that safe buses let people stay out late.", "kind": "move" }
+            { "text": "This shows that cooking is important for everyone.", "kind": "general" },
+            { "text": "This suggests that cooking together helps friends talk.", "kind": "repeat" },
+            { "text": "This shows that a shared task makes talking easier.", "kind": "move" }
           ]
         },
         {
@@ -164,13 +164,13 @@
           ]
         },
         {
-          "topic": "a sale",
-          "point": "The shop started a half-price sale.",
+          "topic": "a football club",
+          "point": "The club sold its best player.",
           "example": "",
           "options": [
-            { "text": "So everything in the shop costs less.", "kind": "repeat" },
-            { "text": "So buying changes in many ways.", "kind": "general" },
-            { "text": "So a long queue formed before it opened.", "kind": "move" }
+            { "text": "So the club has lost its best player.", "kind": "repeat" },
+            { "text": "So things change for the team.", "kind": "general" },
+            { "text": "So many fans stayed at home on match days.", "kind": "move" }
           ]
         }
       ],

@@ -31,6 +31,10 @@ const { checkSpotItem, MOVE_BARS } = require("./move-practice-judge");
 const PURPOSE = "practice_set";
 const MAX_TOKENS = 2500; // a whole set is longer than a hint (hint-ai.js defaults to 1000)
 const MAX_OWN = 4; // my own weak sentences kept (the prompt sees all of them)
+// The topics the prompt lists to keep away from: the move's task topics, the open task's and my own. The longest
+// list is the B2 "chain" move (20 task topics), so a shorter list let the AI use words of topics it was never
+// told about, and code threw those items away (real run, 23 Oct: 3 of 8 kept).
+const MAX_AVOID_SHOWN = 24;
 const FIX_ITEMS = 2; // "Fix yours" uses this many of them
 const MAX_HINTS = 3; // questions behind the hint link of one "Fix yours" item
 const PAIR_MAX_NEW_WORDS = 8; // the pair's change adds or replaces at most this many words
@@ -279,7 +283,7 @@ Write exactly this (valid JSON):
 
 Rules (code checks every one, and throws away a text that breaks one):
 1. COUNT THE WORDS. An example is at most 2 short sentences and ${MAX_EXAMPLE_WORDS} words (aim for 12 to 16): one of ${MAX_EXAMPLE_WORDS + 1} words is thrown away. A point and its example together are at most ${MAX_EXAMPLE_WORDS} words, 2 sentences. No stars except the one marked part.
-2. Every item is on an everyday topic of its own. NEVER on a topic listed in <avoid_topics>, and never about the same thing as the learner's sentences. No real names, numbers or studies.
+2. Every item is on an everyday topic of its own. NEVER on a topic listed in <avoid_topics>, and do not use their longer words either (five letters or more, like 'school' in 'a longer school day'). Never about the same thing as the learner's sentences. No real names, numbers or studies.
 3. Make the wrong options look like THIS learner's habit (their weak sentences show it), but never copy their words and never write a better version of any of their sentences except in "pair".
 4. <model_item> only shows the shape. Write new items on other topics; copy nothing from it.
 
@@ -433,7 +437,7 @@ async function buildSet(askModel, input) {
         system: setSystem(move, level, curriculum),
         user: setUser({
           skill, checklistItem, fault: faultText(own, fault), own, candidates,
-          avoidShown: avoid.slice(0, 12),
+          avoidShown: avoid.slice(0, MAX_AVOID_SHOWN),
           model: { see: content.moves[move].see[0].text, point: content.moves[move].spot[0].point, example: content.moves[move].spot[0].example, options: content.moves[move].spot[0].options },
         }),
         schema: SET_SCHEMA,
@@ -483,5 +487,5 @@ async function buildSet(askModel, input) {
 module.exports = {
   buildSet, openTaskIds, ownSentences, itemsOfMove, openLeak, leakOf, wordsProblem, avoidTopics, fixedParts, tidyTailored, pairProblem,
   newWordsMarked, shuffled, setSystem, setUser, faultText, SET_SCHEMA, PURPOSE, MAX_TOKENS, MAX_OWN, FIX_ITEMS, MAX_HINTS, PAIR_MAX_NEW_WORDS,
-  TAILORED, POOL_SIZES, NEEDS_EXAMPLE,
+  TAILORED, POOL_SIZES, NEEDS_EXAMPLE, MAX_AVOID_SHOWN,
 };

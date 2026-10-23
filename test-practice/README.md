@@ -16,6 +16,7 @@ To run only some fixtures, name them (part of a file name is enough): `npm run t
 ```json
 {
   "name": "so-what-owner-habit",
+  "level": "C1",
   "move": "so_what",
   "item": { "skillId": "c1-example-comment", "itemId": "comment" },
   "fault": "restates_point",
@@ -30,6 +31,8 @@ To run only some fixtures, name them (part of a file name is enough): `npm run t
 }
 ```
 
+- `level` is the ladder the learner is on, `"C1"` (the default, you may leave it out) or `"B2"`: the set and the judge then run at
+  that level, with the B2 checklist text, the lowest B2 band and A2 to B1 words. A B2 fixture's file name starts with `b2-`.
 - `tries` are my earlier tries on the item. `evidence` is the quote the check marked (it must be inside one sentence of
   `text`). A `closed` task is one I am done with (the C1 version was seen); the other is the task still open, and its
   `hidden` text is the answer the check wrote for it: **no practice text may copy four words of it**, and no sentence

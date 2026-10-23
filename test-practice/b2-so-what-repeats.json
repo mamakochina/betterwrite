@@ -1,0 +1,44 @@
+{
+  "name": "b2-so-what-repeats",
+  "level": "B2",
+  "about": "A B2 learner whose comment after the example only says the point again ('This shows that sleep is important for students.', see test-tasks/b2-example-1-repeats.json). One closed task and the task that is still open (its hidden answer must never reach the practice). The judge is at the lowest band of B2.",
+  "move": "so_what",
+  "item": { "skillId": "b2-example", "itemId": "shows" },
+  "fault": "restates_point",
+  "tries": [
+    {
+      "taskId": "closed-b2-1",
+      "topic": "the importance of sleep",
+      "closed": true,
+      "text": "Sleep is very important for students because it affects how well they learn. For example, a student who goes to bed at midnight before an exam often forgets what he studied the day before. This shows that sleep is important for students.",
+      "evidence": "This shows that sleep is important for students",
+      "questions": ["What happens to the student's exam after a late night?"]
+    },
+    {
+      "taskId": "open-b2-1",
+      "topic": "kindness to strangers",
+      "closed": false,
+      "text": "Being kind to people we do not know makes a street better. For example, last week a woman helped me carry my bags up the stairs. This shows that kindness is good.",
+      "evidence": "This shows that kindness is good",
+      "hidden": "This shows that a small favour can make a stranger feel welcome.",
+      "questions": ["How did you feel after she helped you?"]
+    }
+  ],
+  "expect": { "source": "tailored", "minKept": 6, "pair": true },
+  "judge": [
+    {
+      "name": "finish-good",
+      "step": "finish",
+      "given": { "point": "A family dinner can end a bad day.", "example": "Last night we laughed so much that I forgot my stress.", "frame": "This shows that" },
+      "answer": "good company can make a bad day feel lighter",
+      "expect": "right"
+    },
+    {
+      "name": "finish-restates-point",
+      "step": "finish",
+      "given": { "point": "A family dinner can end a bad day.", "example": "Last night we laughed so much that I forgot my stress.", "frame": "This shows that" },
+      "answer": "a family dinner is a good way to end a day",
+      "expect": "not_yet"
+    }
+  ]
+}
