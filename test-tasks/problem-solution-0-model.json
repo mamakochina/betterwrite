@@ -1,0 +1,7 @@
+{
+  "skill": "c1-problem-solution",
+  "topic": "Food waste in supermarkets",
+  "expect": "pass",
+  "why": "The model text of the skill must pass its own checklist.",
+  "text": "A large share of the food wasted in many countries never reaches a kitchen: it is thrown away by supermarkets before it can be sold. This is largely due to cautious 'best before' dates and customers' expectation of perfect-looking fruit and vegetables. One way to tackle this would be to require large stores to give unsold edible food to charities. Such a law would not solve the problem entirely, since charities have limited storage space, but it would turn wasted food into free meals."
+}

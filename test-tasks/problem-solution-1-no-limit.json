@@ -1,0 +1,14 @@
+{
+  "skill": "c1-problem-solution",
+  "topic": "traffic jams in a growing city",
+  "expect": [
+    "evaluation"
+  ],
+  "why": "A specific problem, a cause and a concrete solution, but the last sentences only praise the idea: no limit, cost or condition. 'evaluation' is not yet, tagged 'no_limit' or nothing.",
+  "faults": {
+    "evaluation": [
+      "no_limit"
+    ]
+  },
+  "text": "Many commuters in the growing east of the city lose two hours a day in traffic. This is largely because almost everyone drives to the same business district at the same time, and the bus lanes end before the busiest roads. One way to tackle this would be for the city to extend the bus lanes to the centre and run buses every five minutes. Commuters work very hard all week, so they deserve this kind of help. A faster bus would be a generous and sensible idea that many other cities could copy, and it would make people proud of where they live."
+}

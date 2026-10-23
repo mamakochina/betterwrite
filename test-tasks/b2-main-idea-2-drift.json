@@ -1,0 +1,9 @@
+{
+  "skill": "b2-main-idea",
+  "topic": "why friends matter",
+  "expect": [
+    "on-topic"
+  ],
+  "why": "A clear main idea and two supports, but one sentence is about the writer's brother and football: it does not support the idea. 'on-topic' is not yet.",
+  "text": "Friends matter because they make life happier and easier. A good friend listens when you have a problem, so you do not feel alone. My brother plays football every Saturday and he supports a big team. Friends also share good news with you, and happy moments feel bigger when someone is there to enjoy them with you. For these reasons, everybody needs at least one close friend."
+}

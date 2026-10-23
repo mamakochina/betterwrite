@@ -2125,3 +2125,31 @@ test("stage 1 skills have no coach: the first skill of the C1 ladder keeps the n
   expect(pageData.coachMode).toBe(false);
   expect(pageData.skill.think).toBeNull();
 });
+
+// ---- Stage 3 of both ladders (COACH-SPREAD, slice 2): every skill has the Think first tabs and a plan ----
+const STAGE3_PAGES = [
+  ["C1", "c1-controlling-idea", "why people move to big cities", "Open a paragraph with a clear point", 3],
+  ["C1", "c1-counterargument", "banning advertising aimed at children", "Present the other side fairly, then answer it", 3],
+  ["C1", "c1-problem-solution", "litter in public parks", "Problem, cause and solution", 4],
+  ["C1", "c1-abstract-idea", "fairness at work", "Explain an abstract idea clearly", 4],
+  ["B2", "b2-main-idea", "family meals", "Start a paragraph with its main idea", 3],
+  ["B2", "b2-pros-cons", "living in a small village", "Give advantages and disadvantages", 3],
+  ["B2", "b2-problem-solution", "plastic on beaches", "Explain a problem and suggest a solution", 4],
+];
+for (const [level, skillId, topic, title, rows] of STAGE3_PAGES) {
+  test("stage 3 skill (" + skillId + "): the skill card, the Think first tab with its plan of " + rows + " steps, and a writing box", async ({ page }) => {
+    await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: level, goal: "General" } } }));
+    await page.route("**/api/today", (route) => route.fulfill({ json: todayPageFor(level, skillId, topic) }));
+    await page.goto("/");
+    await expect(page.locator("#skill-title")).toHaveText(title);
+    await expect(page.locator("#tab-think")).toBeVisible();
+    if ((await page.locator("#tab-think").getAttribute("aria-selected")) !== "true") await page.locator("#tab-think").click();
+    await expect(page.locator("#think-panel")).toBeVisible();
+    await expect(page.locator(".t-q")).toHaveCount(rows);
+    await expect(page.locator(".t-eg")).toHaveCount(rows);
+    await expect(page.locator(".t-how")).toHaveText(new Array(rows - 1).fill("does it fit?"));
+    await expect(page.locator("#draft")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}

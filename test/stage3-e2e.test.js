@@ -122,7 +122,7 @@ test("the coach writes a weak answer again in its place, and the answer it shows
   assert.strictEqual(turn.ending.replacesSentence, true);
   assert.strictEqual(turn.ending.replaced, WEAK);
   const parts = seen.find((s) => /found not met yet/.test(s.system));
-  assert.match(parts.system, /- attempt: true when the sentence is a weak try/);
+  assert.match(parts.system, /- attempt: true when the sentence sits where the job/);
   for (const action of ["dont_know", "dont_know"]) assert.strictEqual((await call("POST", "/api/today/coach", { taskId: "c-open", key: "c-rebuttal", action })).status, 200);
   const shown = await call("POST", "/api/today/coach", { taskId: "c-open", key: "c-rebuttal", action: "show_answer" });
   assert.strictEqual(shown.status, 200);

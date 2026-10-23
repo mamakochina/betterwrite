@@ -1,0 +1,16 @@
+{
+  "skill": "b2-pros-cons",
+  "level": "B2",
+  "topic": "living in a village",
+  "notes": [
+    "Living in a village means quiet streets, so children can play outside.",
+    "Villages have clean air, so people are healthy.",
+    "Both are important."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2,
+    3
+  ],
+  "why": "The second note is another advantage, not a disadvantage, and the last note makes no choice."
+}

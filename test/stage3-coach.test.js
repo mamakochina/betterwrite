@@ -44,7 +44,7 @@ test("a weak answer to the other side is written again in its place, the paragra
   // The model was told what the kind means, and was asked whether the sentence is a weak try.
   const parts = s.calls.find((c) => c.purpose === "coach_parts");
   assert.match(parts.user, /answer = a new sentence that answers the other side with a reason/);
-  assert.match(parts.system, /- attempt: true when the sentence is a weak try/);
+  assert.match(parts.system, /- attempt: true when the sentence sits where the job/);
   assert.deepStrictEqual(parts.schema.properties.frame.enum, ["answer"]);
   assert.ok(parts.schema.required.includes("attempt"));
   // A good answer says where it goes: in place of the crossed-out sentence.

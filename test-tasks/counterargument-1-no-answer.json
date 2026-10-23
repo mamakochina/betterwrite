@@ -1,0 +1,14 @@
+{
+  "skill": "c1-counterargument",
+  "topic": "whether everyone should go to university",
+  "expect": [
+    "rebuttal"
+  ],
+  "why": "The other side and its reason are fair, but the answer is only 'this is not true for everybody': no reason of the writer's own for the answer. The fault tag should be 'unanswered' or none, never a chain fault.",
+  "faults": {
+    "rebuttal": [
+      "unanswered"
+    ]
+  },
+  "text": "Some argue that everyone should go to university, because a degree leads to better jobs and a more secure future. There is some truth in this, since graduates often earn more on average than people who leave school at eighteen. However, this is not true for everybody. That is simply my own view on this question. In the end, young people should choose the path that suits them best, and I think most of them will make a good choice."
+}

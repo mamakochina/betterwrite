@@ -1,0 +1,15 @@
+{
+  "skill": "c1-abstract-idea",
+  "topic": "what privacy means",
+  "notes": [
+    "By privacy, I mean the right to keep some things to yourself.",
+    "Privacy is the right to keep things to yourself.",
+    "A teenager keeps a diary locked in her room.",
+    "So privacy lets people feel safe."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2
+  ],
+  "why": "The second note repeats the meaning: no similar idea and no reason why they differ."
+}

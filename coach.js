@@ -1222,7 +1222,7 @@ Return:
 
 // withAttempt: in a paragraph or an essay the model also says whether the sentence is a weak try at this point's job (so it may
 // be written again in its place) or does another job (so it must stay). Never in the schema of a short text.
-const ATTEMPT_RULE = "- attempt: true when the sentence is a weak try at the job of the FIRST part that is not ok (it is about that job but does not do it well enough, so it can be written again in its place); false when the sentence does another job (for example it is the learner's own view, or a different point) and must stay as it is. When every part is ok, or you are not sure, false.";
+const ATTEMPT_RULE = "- attempt: true when the sentence sits where the job of the FIRST part that is not ok belongs and is a weak try at it, so it can be written again in its place (for example a closing sentence that only says 'there are good and bad points' where the learner should say which side matters more, or an opening sentence that only announces the topic); false when the sentence does another job (for example it is the learner's own view, a reason or a different point) and must stay as it is. When every part is ok, or you are not sure, false.";
 function partsSchema(kinds, withAttempt = false) {
   return {
     type: "object",
