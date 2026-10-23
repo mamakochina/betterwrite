@@ -15,6 +15,9 @@
 //
 // Grammar fix: once today's task is finished, an optional card offers a short fix for one
 // recurring mistake (fix.html). The server picks it and sends it as page.grammarFix.
+//
+// Daily warm-up: right after the journey card, an orange card with up to 3 of my own old slips to fix
+// (public/daily-warmup.js draws it; the server sends it as page.warmup, null on a practice task).
 
 const el = (id) => document.getElementById(id);
 const draft = el("draft");
@@ -2024,6 +2027,13 @@ async function load() {
   applyLevel(page.level); // "Take the B2 level check" and the page title name the level I am learning
   drawLadder();
   drawFocus();
+  // My own old slips, right after the journey card (daily-warmup.js). A problem in the card must never
+  // stop the rest of Today from drawing.
+  try {
+    dailyWarmup.draw(practiceId ? null : page.warmup);
+  } catch (error) {
+    console.error("The daily warm-up could not be drawn:", error);
+  }
   window.scrollTo(0, 0);
 
   if (page.kind === "done") {

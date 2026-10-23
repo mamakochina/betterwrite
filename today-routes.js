@@ -11,7 +11,9 @@
 //   POST /api/today/rewrite -> two short lines (small model) about my rewrite after the C1 version
 //   POST /api/today/coach  -> one step of "Fix it together" (coach.js, small model; COACH_MODE_ON skills;
 //                             an idea point is judged by the full check of my whole text)
-// GET /api/today also sends "words": my saved phrases and up to 2 "try to use" phrases.
+// GET /api/today also sends "words": my saved phrases and up to 2 "try to use" phrases,
+// "warmup": today's daily warm-up (my own old slips, a few minutes; null on a practice task and when
+// nothing is due; daily-warmup-store.js, answered through daily-warmup-routes.js),
 // and "grammarFix": the one recurring mistake to offer a short grammar fix for, or null
 // (grammar-fix.js; the page shows it once today's task is finished), and "focus": my main
 // thinking habit with my own sentences next to their C1 words, or null (focus.js, code only).
@@ -50,6 +52,7 @@ const { focusView } = require("./focus");
 const { pickGrammarFix } = require("./grammar-fix");
 const { LESSONS } = require("./practice");
 const { checkDailyLimit } = require("./cost-guard");
+const { dailyWarmupFor } = require("./daily-warmup-store");
 const { squash } = require("./validate");
 const { findPhraseUses, todayWords } = require("./word-bank");
 const { logUsage, logRouteError } = require("./usage-log");
@@ -62,6 +65,18 @@ const { handleThink, getLastThinkCheck } = require("./think-check");
 function sendJson(response, status, data) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
   response.end(JSON.stringify(data));
+}
+
+// Today's daily warm-up (daily-warmup-store.js), made on the first call of the day when sentences are due.
+// A problem here never stops the Today page from loading: it is logged and the page has no warm-up.
+function safeWarmup(userId) {
+  try {
+    return dailyWarmupFor(userId, new Date());
+  } catch (error) {
+    console.error("Could not make the daily warm-up:", error.message);
+    logUsage(userId, "error", "warmup", { message: error.message });
+    return null;
+  }
 }
 
 // "C1 version" or "B2 version": the rewriting of my text at the level I am learning (the pages say it too).
@@ -681,6 +696,8 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
         sendJson(response, 200, {
           ...page,
           words: todayWords(getBank(currentUserId()), coreWords, page.skill ? page.skill.id : null),
+          // Today's daily warm-up (my own old slips), never on a practice task.
+          warmup: practiceId === null ? safeWarmup(currentUserId()) : null,
           grammarFix: pickGrammarFix(getEvents(currentUserId()), LESSONS),
           // "Your focus": my main thinking habit from my last tries, or null (focus.js, code only).
           focus: focusView(curriculum, attempts, getReasoningEvents(currentUserId()), getEvents(currentUserId()), LESSONS),

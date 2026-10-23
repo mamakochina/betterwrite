@@ -1,7 +1,7 @@
 // Tests for grammar-fix.js: which recurring mistake the Today page offers a fix for.
 const test = require("node:test");
 const assert = require("node:assert");
-const { pickGrammarFix, fixDoneToday, GRAMMAR_FIX_MIN_ERRORS } = require("../grammar-fix");
+const { pickGrammarFix, fixDoneToday, rankPatterns, GRAMMAR_FIX_MIN_ERRORS } = require("../grammar-fix");
 const LESSONS = require("../lessons.json");
 
 const NOW = new Date(2026, 9, 12, 18, 0); // 12 October 2026, 18:00 local time
@@ -74,6 +74,38 @@ test("once a fix is finished today, nothing more is offered today; tomorrow it c
   const events = [...errors("comma_splice", 3), ...errors("word_form", 3), ...quizRun("comma_splice", 12)];
   assert.strictEqual(pickGrammarFix(events, LESSONS, NOW), null);
   assert.strictEqual(pickGrammarFix(events, LESSONS, new Date(2026, 9, 13, 9, 0)).pattern, "comma_splice");
+});
+
+test("rankPatterns: the shared order (most errors, most recent error, alphabetical), with its own minimum", () => {
+  const events = [...errors("comma_splice", 3), ...errors("word_form", 4), ...errors("word_order", 1)];
+  // The default is the grammar fix's rule: Learning, at least 3 errors.
+  assert.deepStrictEqual(rankPatterns(events, LESSONS, NOW).map((r) => r.pattern), ["word_form", "comma_splice"]);
+  assert.deepStrictEqual(rankPatterns(events, LESSONS, NOW, { minErrors: 1 }).map((r) => r.pattern), ["word_form", "comma_splice", "word_order"]);
+  assert.deepStrictEqual(rankPatterns(events, LESSONS, NOW, { minErrors: 1 })[0], {
+    pattern: "word_form",
+    title: LESSONS.word_form.title,
+    errors: 4,
+    lastError: day(4),
+  });
+  // pickGrammarFix is the first of that list (plus the "finished a fix today" gate).
+  assert.strictEqual(pickGrammarFix(events, LESSONS, NOW).pattern, rankPatterns(events, LESSONS, NOW)[0].pattern);
+});
+
+test("rankPatterns: statuses can include Improving, but never other, Retired or a pattern without a lesson", () => {
+  const events = errors("passive_form", 3);
+  for (const d of [4, 5, 6]) events.push(event("passive_form", "correct", "free_writing", day(d)));
+  assert.deepStrictEqual(rankPatterns(events, LESSONS, NOW), []); // Improving: not for the grammar fix
+  assert.deepStrictEqual(rankPatterns(events, LESSONS, NOW, { statuses: ["Learning", "Improving"] }).map((r) => r.pattern), ["passive_form"]);
+
+  const retired = errors("passive_form", 3);
+  for (const d of [20, 21, 22, 23, 24]) retired.push(event("passive_form", "correct", "free_writing", day(d)));
+  const later = new Date(2026, 9, 30);
+  assert.deepStrictEqual(rankPatterns(retired, LESSONS, later, { statuses: ["Learning", "Improving"] }), []);
+
+  assert.deepStrictEqual(rankPatterns(errors("other", 5), LESSONS, NOW, { minErrors: 1 }), []);
+  const noLesson = { ...LESSONS };
+  delete noLesson.word_form;
+  assert.deepStrictEqual(rankPatterns(errors("word_form", 4), noLesson, NOW, { minErrors: 1 }), []);
 });
 
 test("fixDoneToday: a finished run today counts; a half run, another day or avoided answers do not", () => {

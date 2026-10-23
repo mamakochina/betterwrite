@@ -2517,7 +2517,7 @@ section.your-words .btns { margin: var(--s-4) 0 0; }
 .today-main > .skill-history { order: 4; }
 @media (min-width: 1200px) {
   .pg-today > .col { max-width: 1120px; }
-  .pg-today > .col > :not(#ladder):not(.practice-back):not(.budget-note):not(.today) { max-width: 688px; margin-inline: auto; }
+  .pg-today > .col > :not(#ladder):not(.practice-back):not(.budget-note):not(.daily-warmup):not(.today) { max-width: 688px; margin-inline: auto; }
   .today {
     grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
     column-gap: var(--s-6);
@@ -4022,6 +4022,152 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   box-shadow: inset 0 0 0 1.5px var(--b-strong);
 }
 .quiz-options input { flex: none; margin: 0; accent-color: var(--pen); }
+
+/* =====================================================================
+   The daily warm-up on Today (public/daily-warmup.js): fix my own old slips, about 2 minutes, one
+   sentence at a time, right after the journey card. Orange = Warm-up. The sentence with the slip is
+   a pink slip (like My ledger), my answer goes in the usual box, the result is green or pink. Folded,
+   it is one line.
+   ===================================================================== */
+.daily-warmup {
+  --mark: var(--o-under);
+  margin-top: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  background: var(--o-tint);
+  border: 1px solid color-mix(in srgb, var(--o-hl) 60%, transparent);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.daily-warmup.is-folded { padding: var(--s-3) var(--s-4); }
+.daily-warmup .dw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+}
+.daily-warmup .dw-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 700 var(--fs-small)/1.3 var(--ui);
+  color: var(--o-strong);
+}
+.daily-warmup .dw-label::before,
+.daily-warmup .dw-folded::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--i-warmup) center / contain no-repeat;
+  mask: var(--i-warmup) center / contain no-repeat;
+}
+/* "Skip today" is a quiet text link, not a button. */
+.daily-warmup .dw-skip {
+  min-height: 0;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: var(--r-tag);
+  background: none;
+  box-shadow: none;
+  color: var(--pencil);
+  font: 500 var(--fs-small)/1.4 var(--ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.daily-warmup .dw-skip:hover { background: none; color: var(--ink); }
+.daily-warmup .dw-skip:disabled { cursor: progress; }
+.daily-warmup .dw-title {
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--s-2) 0 var(--s-1) -4px;
+  padding-inline: 4px;
+  font-size: var(--fs-h2);
+  background: linear-gradient(transparent 56%, var(--mark) 56%, var(--mark) 94%, transparent 94%);
+}
+.daily-warmup .dw-rule { max-width: 70ch; margin: 0 0 var(--s-1); }
+.daily-warmup .dw-lesson { display: inline-block; font-size: var(--fs-small); font-weight: 600; color: var(--o-strong); }
+.daily-warmup .dw-item {
+  max-width: 720px;
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid color-mix(in srgb, var(--o-hl) 45%, transparent);
+}
+.daily-warmup .dw-step { margin: 0 0 var(--s-2); font: 700 var(--fs-small)/1.3 var(--ui); color: var(--pencil); }
+.daily-warmup .dw-other { margin: 0 0 var(--s-2); font-size: 14px; color: var(--pencil); }
+.daily-warmup .dw-other b { color: var(--ink); }
+.daily-warmup .dw-sentence,
+.daily-warmup .dw-right {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-chip);
+  font: 400 var(--fs-h3)/1.6 var(--text);
+  overflow-wrap: anywhere;
+}
+.daily-warmup .dw-sentence { background: var(--p-tint); }
+.daily-warmup mark.dw-wrong {
+  background: none;
+  color: inherit;
+  text-decoration: underline wavy var(--p-strong);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 4px;
+}
+.daily-warmup .dw-fixline { margin: var(--s-2) 0 0; font-size: 15px; }
+.daily-warmup .dw-fixline b,
+.daily-warmup mark.dw-fixed {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--g-tint);
+  color: var(--g-strong);
+  font-family: var(--text);
+  font-weight: 600;
+}
+.daily-warmup mark.dw-fixed { background: var(--g-under); color: inherit; padding: 0 2px; }
+.daily-warmup .dw-lead { margin: 0 0 var(--s-2); font-size: 15px; }
+.daily-warmup .dw-prompt { margin: 0; font: 400 var(--fs-h3)/1.6 var(--text); }
+.daily-warmup .dw-ask { display: block; margin: var(--s-3) 0 6px; font-size: var(--fs-small); font-weight: 600; color: var(--pencil); }
+.daily-warmup .dw-answer { display: block; margin: 0; }
+.daily-warmup .dw-actions { margin-top: var(--s-3); }
+.daily-warmup .dw-check { background: var(--o-strong); color: var(--sheet); }
+.daily-warmup .dw-check:hover { background: color-mix(in srgb, var(--o-strong) 85%, var(--ink)); }
+.daily-warmup .dw-status { margin: var(--s-2) 0 0; font-size: 14px; color: var(--p-strong); }
+.daily-warmup .dw-status:empty { display: none; }
+.daily-warmup .dw-verdict { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-chip); font-weight: 500; line-height: 1.5; }
+.daily-warmup .dw-verdict b { font-weight: 700; }
+.daily-warmup .dw-verdict.ok { background: var(--g-tint); color: var(--g-strong); }
+.daily-warmup .dw-verdict.warn { background: var(--p-tint); color: var(--p-strong); }
+.daily-warmup .dw-yours { margin: var(--s-2) 0 0; font-size: 14px; color: var(--pencil); overflow-wrap: anywhere; }
+.daily-warmup .dw-right-label { margin: var(--s-3) 0 6px; font-size: var(--fs-small); font-weight: 600; color: var(--pencil); }
+.daily-warmup .dw-right { background: var(--sheet); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-strong) 35%, transparent); }
+/* Folded: one line. */
+.daily-warmup .dw-folded {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  margin: 0;
+  font: 600 15px/1.4 var(--ui);
+  color: var(--ink);
+}
+.daily-warmup[data-state="done"] .dw-folded::before {
+  -webkit-mask-image: var(--i-check);
+  mask-image: var(--i-check);
+  color: var(--g-strong);
+}
+.daily-warmup[data-state="skipped"] .dw-folded { font-weight: 500; color: var(--pencil); }
+@media (pointer: coarse) {
+  .daily-warmup .dw-skip { min-height: 44px; padding-inline: var(--s-2); }
+  .daily-warmup .dw-lesson { padding-block: 10px; }
+}
+@media (max-width: 560px) {
+  .daily-warmup { margin-top: var(--s-3); padding: var(--s-3) var(--s-4); }
+  .daily-warmup .dw-sentence,
+  .daily-warmup .dw-right { padding: var(--s-3); font-size: 17px; }
+}
 
 /* =====================================================================
    The placement check (placement.html) and the C1 level check (level.html), build step 9.

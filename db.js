@@ -76,6 +76,23 @@ db.exec(`
   )
 `);
 
+// The daily warm-up on Today (daily-warmup-store.js): one row per user per day ("day" is the local
+// calendar day, "YYYY-MM-DD", so there is at most one warm-up a day). "items" is JSON text:
+// [{ n, kind: "find" | "own", pattern, eventId (the old mistake in "events" it came from), sentence,
+// words, fix, showFix, and once answered: answer, correct, by, note, answeredAt }]. The answered
+// items are what the spacing reads. skipped_at stays empty unless I skipped it for the day.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS daily_warmups (
+    id         TEXT PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(user_id),
+    day        TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    skipped_at TEXT,
+    items      TEXT NOT NULL,
+    UNIQUE (user_id, day)
+  )
+`);
+
 // One row per analysis, so the progress page can show the band over time.
 // session_id is the same id the events of that analysis use.
 db.exec(`

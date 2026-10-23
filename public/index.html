@@ -41,6 +41,11 @@
     <!-- Where I am on the C1 ladder: one segment per skill, grouped by stage. Filled by today.js. -->
     <div class="progress" id="ladder" hidden></div>
 
+    <!-- The daily warm-up (daily-warmup.js): fix my own old slips, about 2 minutes. Orange = Warm-up.
+         Right after the journey card, before the skill and the task. Empty and hidden unless the server
+         sends one; never on a practice task. -->
+    <section class="daily-warmup" id="daily-warmup" aria-label="Warm-up" hidden></section>
+
     <p class="page-message" id="page-message" hidden></p>
     <p class="budget-note" id="budget-note" role="status" hidden></p>
 
@@ -174,6 +179,7 @@
   <script src="wait-bar.js"></script>
   <script src="focus-card.js"></script>
   <script src="coach.js"></script>
+  <script src="daily-warmup.js"></script>
   <script src="today.js"></script>
 </body>
 </html>

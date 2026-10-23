@@ -49,6 +49,13 @@ function getEvents(userId) {
   return rows.map(rowToEvent);
 }
 
+// Like getEvents(), but each event also carries its database id: the daily warm-up remembers which
+// old mistake an item came from (daily-warmup-store.js).
+function getEventsWithIds(userId) {
+  const rows = db.prepare("SELECT * FROM events WHERE user_id = ? ORDER BY id").all(userId);
+  return rows.map((row) => ({ ...rowToEvent(row), id: row.id }));
+}
+
 // MOST correct uses saved per pattern per essay. Code decides this, not the AI.
 const MAX_CORRECT_PER_ESSAY = 2;
 
@@ -192,9 +199,10 @@ function saveFreeWritingMistakes(userId, sessionId, mistakes) {
 // Saves one practice answer (a guided-fix attempt, a quiz answer or a warm-up answer) as ONE
 // "practice" event. outcome ("correct" or "error") comes from the judge or from code.
 // sessionId groups the answers that belong together. The ledger rules decide what it means
-// (practice alone can never retire a pattern; see ledger.js).
-function savePracticeEvent(userId, { pattern, sentence, outcome, sessionId }) {
-  const event = { pattern, sentence, outcome, sessionId, source: "practice", date: new Date().toISOString() };
+// (practice alone can never retire a pattern; see ledger.js). date (an ISO text) is for tests and for
+// callers that already know the moment of the answer; it is right now when left out.
+function savePracticeEvent(userId, { pattern, sentence, outcome, sessionId, date }) {
+  const event = { pattern, sentence, outcome, sessionId, source: "practice", date: date || new Date().toISOString() };
   checkEvent(event);
   if (!PATTERN_IDS.includes(pattern)) throw new Error("Unknown pattern: " + pattern);
   db.prepare(INSERT_EVENT).run(userId, pattern, sentence, outcome, String(sessionId), "practice", event.date, "", "");
@@ -385,4 +393,4 @@ function importLedger(userId, data) {
   return { added, skipped: data.events.length - added };
 }
 
-module.exports = { getEvents, saveAnalysisEvents, textProgressOf, freeWriteTrend, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, findAnalysisByText, getAnalysisTexts, getAnalysisHistory, getAnalysisById, countAnalyses, exportLedger, importLedger };
+module.exports = { getEvents, getEventsWithIds, saveAnalysisEvents, textProgressOf, freeWriteTrend, pickCorrectUses, pickTaskEvents, saveTaskEvents, saveFreeWritingMistakes, savePracticeEvent, getLedger, getAnalyses, getLastAnalysis, findAnalysisByText, getAnalysisTexts, getAnalysisHistory, getAnalysisById, countAnalyses, exportLedger, importLedger };

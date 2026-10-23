@@ -11,6 +11,7 @@ const db = require("./db");
 const TABLES = [
   "events", // the ledger
   "warmups",
+  "daily_warmups", // the daily warm-up on Today and its answers
   "analyses", // Free write bands (progress page)
   "task_attempts",
   "task_reveals",
