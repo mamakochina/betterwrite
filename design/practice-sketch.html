@@ -11,7 +11,9 @@
          1. Page colour of Practice: pink (the habit, like My ledger and the grammar fix). The bar has a switch for orange and violet.
          2. Eight tabs on a phone: the labels of "Free write", "Word bank" and "My ledger" use two lines.
          3. "Practise it now" starts step 1 at once; "Stop and go back" leads to the Practice page.
-         4. "3 right" = the three steps where you write your own words (Finish it, Fix yours, Write it). -->
+         4. "3 right" = the three steps where you write your own words (Finish it, Fix yours, Write it).
+       Text rules (owner, 23 Oct): an example is 2 short sentences and 20 words at most, its bold comment 8 words at most;
+       one instruction line of 10 words at most per step; an option 10 words at most; a coach line is one short sentence. -->
   <link rel="stylesheet" href="../public/style.css">
   <script src="../public/theme.js"></script>
   <style>
@@ -100,12 +102,12 @@
     .pr-stage .learn-meaning { color: var(--pencil); margin-bottom: var(--s-4); }
     .pr-stage .learn-slip { margin-bottom: var(--s-4); }
     .pr-stage .learn-slip-label + .pr-text + .learn-slip-label { margin-top: var(--s-2); }
+    .pr-stage .learn-slip .pr-text + .pr-text { padding-top: var(--s-2); border-top: 1px solid var(--rule); }
     .pr-text { margin: 0; font: 400 17px/1.6 var(--text); overflow-wrap: anywhere; }
     .pr-text b, .pr-text .new { padding: 0 2px; border-radius: 3px; background: var(--y-tint); font-weight: 700; }
     .pr-shape { margin: calc(-1 * var(--s-2)) 0 var(--s-5); font: 500 14px/1.5 var(--ui); color: var(--pencil); }
     .pr-shape b { color: var(--ink); }
     .pr-pair { display: grid; gap: var(--s-2); margin: 0 0 var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
-    .pr-pair-lead { margin: 0 0 var(--s-1); font: 700 15px/1.4 var(--display); }
     .pr-pair-row { display: grid; gap: 4px; padding: var(--s-3) var(--s-4); border-radius: var(--r-chip); background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
     .pr-pair-row.fix { background: var(--g-tint); box-shadow: none; }
     .pr-pair-row.fix .learn-slip-label { color: var(--g-strong); }
@@ -258,7 +260,7 @@
               </div>
               <div class="bubble coach-says newest" id="newest">
                 <span class="who"><i class="dot"></i>Coach</span>
-                <p class="say">This move is new for you, and that’s normal. Let’s practise just this move for 5 minutes, then come back. Your task will wait.</p>
+                <p class="say">This move is new for you, so let’s practise it for 5 minutes.</p>
                 <div class="pr-offer">
                   <button type="button" class="btn" data-go="c">Practise it now (5 min)</button>
                   <button type="button" class="coach-link p">Keep trying the task</button>
@@ -302,7 +304,7 @@
   <main class="col page" id="page-practice" hidden>
     <!-- B: the page itself -->
     <h1 data-home>Practice</h1>
-    <p class="lead" data-home>Short practice for the moves you find hard, made from your own sentences.</p>
+    <p class="lead" data-home>Short practice, made from your own sentences.</p>
 
     <section class="pr-made" data-home aria-labelledby="pr-made-title">
       <div class="pr-band"><span class="pr-band-label">Made for you</span><span class="pr-band-meta">About 5 minutes</span></div>
@@ -324,14 +326,14 @@
     <details class="row" data-home>
       <summary><span class="pr-title">Give a specific example</span><span class="pr-tag practising">Practising</span></summary>
       <div class="pr-row-body">
-        <p>Your example was too general in 4 of your 14 tries. You have started this practice.</p>
+        <p>Too general in 4 of your 14 tries.</p>
         <button type="button" class="btn quiet" data-go="c">Carry on</button>
       </div>
     </details>
     <details class="row" data-home>
       <summary><span class="pr-title">Each step leads to the next</span><span class="pr-tag ready">Ready</span></summary>
       <div class="pr-row-body">
-        <p>You did this right in practice on 22 Oct. You can practise it again whenever you like.</p>
+        <p>You did this right on 22 Oct.</p>
         <button type="button" class="btn quiet" data-go="c">Practise again</button>
       </div>
     </details>
@@ -361,22 +363,18 @@
 
       <!-- C: See it -->
       <div class="pr-step" data-step="1" hidden>
-        <h2 class="learn-prompt">A good comment says what the example shows, and why.</h2>
-        <p class="learn-meaning">Read two short examples. The bold part does the job.</p>
+        <h2 class="learn-prompt">A good comment says what the example shows.</h2>
+        <p class="learn-meaning">Stronger: add why, with ‘because’.</p>
         <div class="learn-slip">
-          <span class="learn-slip-label">Example 1 · cycling to work</span>
-          <p class="pr-text">Cycling to work can save time. When my cousin sold his car, he stopped arriving late. <b>This shows that a bike beats a car in town, because it never waits in a queue.</b></p>
+          <span class="learn-slip-label">Examples</span>
+          <p class="pr-text">My cousin cycles to work and is never late. <b>This shows bikes beat traffic.</b></p>
+          <p class="pr-text">Our street shares a garden now. <b>This shows sharing brings neighbours together.</b></p>
         </div>
-        <div class="learn-slip">
-          <span class="learn-slip-label">Example 2 · a shared garden</span>
-          <p class="pr-text">A shared garden can bring a street together. Last spring, a woman asked three neighbours to help her carry soil, and by June they were swapping vegetables. <b>This shows that working side by side turns neighbours into friends, because people talk easily when their hands are busy.</b></p>
-        </div>
-        <p class="pr-shape"><b>The shape:</b> This shows that …, because …</p>
+        <p class="pr-shape"><b>The shape:</b> This shows that …</p>
         <div class="pr-pair">
-          <p class="pr-pair-lead">Now one of your own comments, from your task about technology.</p>
           <div class="pr-pair-row you"><span class="learn-slip-label">You wrote</span><p class="pr-text">This suggests that technology has improved his life.</p></div>
-          <div class="pr-pair-row fix"><span class="learn-slip-label">One small change</span><p class="pr-text">This suggests that technology has improved his life, <b>because he no longer goes years without hearing from his son.</b></p></div>
-          <p class="pr-pair-note">The new words say why.</p>
+          <div class="pr-pair-row fix"><span class="learn-slip-label">One small change</span><p class="pr-text">This suggests that technology has <b>ended his loneliness.</b></p></div>
+          <p class="pr-pair-note">Say the exact change, not ‘improved’.</p>
         </div>
         <div class="pr-actions"><button type="button" class="btn" data-go="d">Next: Spot it</button></div>
       </div>
@@ -388,12 +386,12 @@
           <span class="learn-slip-label">Point</span>
           <p class="pr-text">Libraries do more than lend books.</p>
           <span class="learn-slip-label">Example</span>
-          <p class="pr-text">Last Saturday, an old man in our library learned to send an email while a teenager showed him each step.</p>
+          <p class="pr-text">At our library, a teenager helped an old man send an email.</p>
         </div>
         <div class="learn-options pr-options" id="d-options" role="group" aria-label="Three comments">
-          <button type="button" class="learn-option pr-option" data-i="1" data-why="That one says the point again in other words. A good comment says something new about the example.">This suggests that libraries do many different things.</button>
-          <button type="button" class="learn-option pr-option" data-i="2" data-right="1">This shows that a library can bring young and old together, because people there like to help each other.</button>
-          <button type="button" class="learn-option pr-option" data-i="3" data-why="That one is too general: it could follow any example. A good comment says what this moment shows.">This shows that libraries are very important for everyone.</button>
+          <button type="button" class="learn-option pr-option" data-i="1" data-why="That says the point again.">This suggests that libraries do many things.</button>
+          <button type="button" class="learn-option pr-option" data-i="2" data-right="1">This shows that young and old help each other.</button>
+          <button type="button" class="learn-option pr-option" data-i="3" data-why="That is too general: it fits any example.">This shows that libraries are important to everyone.</button>
         </div>
         <div class="learn-feedback" id="d-feedback" role="status" hidden>
           <p class="learn-fb-head"><strong id="d-head"></strong></p>
@@ -404,15 +402,15 @@
 
       <!-- E: Finish it -->
       <div class="pr-step" data-step="3" hidden>
-        <h2 class="learn-prompt">Finish the comment. Say what the example shows.</h2>
+        <h2 class="learn-prompt">Finish the comment: say what it shows.</h2>
         <div class="learn-slip">
           <span class="learn-slip-label">Point</span>
           <p class="pr-text">Reading before bed helps me sleep.</p>
           <span class="learn-slip-label">Example</span>
-          <p class="pr-text">Last week I put my phone away and read for twenty minutes, and I fell asleep before the end of the chapter.</p>
+          <p class="pr-text">Last night I read a book and fell asleep fast.</p>
         </div>
         <div class="pr-finish" id="e-box">
-          <p class="pr-sentence"><span class="pr-prefix">This shows that</span> <span class="pr-fill" id="e-fill" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Finish the sentence" data-ph="what the example shows, and why"></span></p>
+          <p class="pr-sentence"><span class="pr-prefix">This shows that</span> <span class="pr-fill" id="e-fill" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Finish the sentence" data-ph="what it shows"></span></p>
         </div>
         <div class="pr-actions" id="e-check-row"><button type="button" class="btn" id="e-check">Check my comment</button></div>
         <p class="pr-nudge" id="e-nudge" role="status" hidden>Write a few words first.</p>
@@ -424,18 +422,17 @@
 
       <!-- F: Fix yours -->
       <div class="pr-step" data-step="4" hidden>
-        <h2 class="learn-prompt">Now fix your own comment.</h2>
-        <p class="learn-meaning">From your first try at the travel task. This comment says your point again. Rewrite only that sentence: say what the chopsticks moment shows, and why.</p>
+        <h2 class="learn-prompt">Rewrite your comment: say what the example shows.</h2>
         <div class="learn-slip">
           <span class="learn-slip-label">Your example</span>
-          <p class="pr-text">For example, when i travelled to china last year, I learned that people here use chopsticks to eat.</p>
+          <p class="pr-text">…I learned that people here use chopsticks to eat.</p>
         </div>
         <div class="learn-slip pr-slip-weak">
           <span class="learn-slip-label">Your comment</span>
           <p class="pr-text">This suggests that tavelling did not only open my eyes to the world but also taught me about the culture.</p>
         </div>
         <div class="learn-write">
-          <label class="pr-write-label" for="f-box">Rewrite only the comment</label>
+          <label class="pr-write-label" for="f-box">Your new comment</label>
           <textarea id="f-box" rows="3" placeholder="Write your new comment here."></textarea>
           <div class="pr-hint-row">
             <button type="button" class="btn" id="f-check">Check my sentence</button>
@@ -443,11 +440,11 @@
           </div>
         </div>
         <ol class="pr-hints" id="f-hints" hidden>
-          <li><span class="hint-label">Hint 1 of 4: Ask yourself</span>What did the chopsticks moment make you notice about how other people live?</li>
+          <li><span class="hint-label">Hint 1 of 4: Ask yourself</span>What did chopsticks show you about other people?</li>
         </ol>
         <p class="pr-nudge" id="f-nudge" role="status" hidden>Write a few words first.</p>
         <div class="coach pr-coach" id="f-coach" role="status" hidden>
-          <div class="chat"><div class="bubble coach-says newest"><span class="who"><i class="dot"></i>Coach</span><p class="say">That works: your comment says what the chopsticks moment shows, and why.</p></div></div>
+          <div class="chat"><div class="bubble coach-says newest"><span class="who"><i class="dot"></i>Coach</span><p class="say">That works: it says what chopsticks showed you.</p></div></div>
         </div>
         <div class="pr-actions" id="f-next" hidden><button type="button" class="btn" data-go="g">Next: Write it</button></div>
       </div>
@@ -455,12 +452,11 @@
       <!-- G: Write it -->
       <div class="pr-step" data-step="5" hidden>
         <h2 class="learn-prompt">Write the comment yourself.</h2>
-        <p class="learn-meaning">No frame this time. Say what the example shows, and why.</p>
         <div class="learn-slip">
           <span class="learn-slip-label">Point</span>
-          <p class="pr-text">A calm morning makes the whole day easier.</p>
+          <p class="pr-text">A calm morning makes the day easier.</p>
           <span class="learn-slip-label">Example</span>
-          <p class="pr-text">On days when I wake up twenty minutes early and drink tea in silence, I answer emails faster and feel less rushed in meetings.</p>
+          <p class="pr-text">I drink tea in silence and feel less rushed.</p>
         </div>
         <div class="learn-write">
           <label class="pr-write-label" for="g-box">Your comment</label>
@@ -474,11 +470,11 @@
       <div class="pr-ready" id="pr-ready" hidden>
         <span class="pr-tick" aria-hidden="true"></span>
         <h2 class="pr-ready-title"><span>3 right. You’re ready.</span></h2>
-        <p class="pr-ready-line">Three times you said what an example shows, and why, in your own words. Your task is waiting.</p>
+        <p class="pr-ready-line">Your task is waiting.</p>
         <ul class="pr-proof" aria-label="Your 3 right answers">
-          <li><span class="pr-proof-k">Finish it</span><q>a book calms the mind, because it gives you one slow thing to follow</q></li>
-          <li><span class="pr-proof-k">Fix yours</span><q>This shows that chopsticks made me see my own habits as only one way to live, because I had to learn something I thought was simple.</q></li>
-          <li><span class="pr-proof-k">Write it</span><q>This shows that a quiet start gives the mind space, because I can think before the day asks anything of me.</q></li>
+          <li><span class="pr-proof-k">Finish it</span><q>a book calms the mind</q></li>
+          <li><span class="pr-proof-k">Fix yours</span><q>This shows there is more than one way.</q></li>
+          <li><span class="pr-proof-k">Write it</span><q>This shows a calm start helps me think.</q></li>
         </ul>
         <div class="pr-actions">
           <button type="button" class="btn go" data-go="a">Back to your task: what travel teaches us</button>
@@ -498,7 +494,7 @@
         b: { page: "home", note: "B · The Practice page: one practice made for you, the other moves as short rows. Open a row." },
         c: { page: "step", step: 1, note: "C · Step 1, See it: two examples, then one small change to your own sentence." },
         d: { page: "step", step: 2, note: "D · Step 2, Spot it: click a comment to see the right and the not-yet state." },
-        e: { page: "step", step: 3, note: "E · Step 3, Finish it: change the box and press Check. A comment without “because” gets a not-yet line." },
+        e: { page: "step", step: 3, note: "E · Step 3, Finish it: change the box and press Check. An answer that repeats the point (“sleep”, “helps”) gets a not-yet line." },
         f: { page: "step", step: 4, note: "F · Step 4, Fix yours: your own comment. “Get a hint” opens the first hint; write something and press Check." },
         g: { page: "step", step: 5, note: "G · Step 5, Write it: no frame. Write something and press Check." },
         g2: { page: "ready", note: "G2 · Ready: your three right answers, then back to the task." }
@@ -568,26 +564,26 @@
         feedback.className = "learn-feedback " + (good ? "right" : "wrong");
         $("#d-head").textContent = good ? "Correct." : "Not this time.";
         $("#d-why").textContent = good
-          ? "It says what the moment shows (young and old help each other) and why (people there like to help)."
+          ? "It says what this moment shows."
           : option.dataset.why;
         $("#d-next").hidden = false;
       }));
 
-      // E: Finish it. A comment with "because" gets the yes line; one without it gets a not-yet line.
-      const E_YES = "That works: ‘a book calms the mind’ says what the moment shows, and ‘because …’ says why.";
-      const E_NOT_YET = "Not yet: that says the point again. What did the twenty minutes with a book do for you? Add that, and why.";
+      // E: Finish it. An answer that repeats the point ("sleep", "helps") gets a not-yet line, any other answer the yes line.
+      const E_YES = "That works: it says something new about the example.";
+      const E_NOT_YET = "Not yet: that says the point again.";
       function checkFinish() {
         const text = $("#e-fill").textContent.trim();
         $("#e-nudge").hidden = text !== "";
         if (!text) { $("#e-coach").hidden = true; return; }
-        const yes = /because/i.test(text);
+        const yes = !/\b(sleep|helps?)\b/i.test(text);
         $("#e-say").textContent = yes ? E_YES : E_NOT_YET;
         $("#e-coach").hidden = false;
         $("#e-check-row").hidden = yes;
         $("#e-next").hidden = !yes;
       }
       function resetFinish() {
-        $("#e-fill").textContent = "a book calms the mind, because it gives you one slow thing to follow";
+        $("#e-fill").textContent = "a book calms the mind";
         $("#e-nudge").hidden = true;
         checkFinish();
       }
