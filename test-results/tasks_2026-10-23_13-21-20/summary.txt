@@ -1,4 +1,0 @@
-b2-add-contrast-0-model | expected pass | got pass | OK | fast check 4.8 s, 373 output tokens | B2 version: 1 change | upgrade: expensive -> costly | $0.0391 | cached tokens read: 1202
-
-1 of 1 as expected.
-Total cost (estimate): $0.039
