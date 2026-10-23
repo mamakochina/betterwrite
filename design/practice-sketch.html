@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sketch: Practice (the coach steps down)</title>
+  <!-- Sketch only, 2026-10-23: when a learner is stuck on a point, the coach stops pushing the same task and
+       offers a short practice made from their own sentences. Moments A-G (buttons at the top; the same letters work
+       as #a ... #g2 in the address). Uses the real style.css, so every class here is a real one; the few new parts
+       are styled in this file. Nothing is wired. Choices to look at:
+         1. Page colour of Practice: pink (the habit, like My ledger and the grammar fix). The bar has a switch for orange and violet.
+         2. Eight tabs on a phone: the labels of "Free write", "Word bank" and "My ledger" use two lines.
+         3. "Practise it now" starts step 1 at once; "Stop and go back" leads to the Practice page.
+         4. "3 right" = the three steps where you write your own words (Finish it, Fix yours, Write it). -->
+  <link rel="stylesheet" href="../public/style.css">
+  <script src="../public/theme.js"></script>
+  <style>
+    /* ---- the sketch's own bar (not part of the app) ---- */
+    .proto-bar { position: sticky; top: 0; z-index: 60; display: grid; gap: 8px; padding: 10px 16px; background: #1f2430; color: #fff; font: 600 14px/1.3 "Schibsted Grotesk", system-ui, sans-serif; }
+    .proto-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+    .proto-bar button { font: inherit; min-height: 0; padding: 7px 12px; border-radius: 10px; border: 1px solid #5b6478; background: transparent; color: #fff; cursor: pointer; box-shadow: none; }
+    .proto-bar button:hover { background: #2d3446; }
+    .proto-bar button[aria-pressed="true"] { background: #ffd84d; color: #1f2430; border-color: #ffd84d; }
+    .proto-note { margin: 0; max-width: 78ch; text-align: center; font-weight: 500; font-size: 13px; color: #cfd5e3; }
+    .proto-hue { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 500; font-size: 13px; color: #cfd5e3; }
+    .proto-hue[hidden] { display: none; }
+    @media (max-width: 900px) { .proto-bar { position: static; } }
+    @media (max-width: 560px) { .proto-bar .t { display: none; } .proto-bar button { padding: 7px 10px; } }
+
+    /* ---- the Practice page: its colour and its nav item ---- */
+    .pg-practice, .n-practice { --c-hl: var(--p-hl); --c-tint: var(--p-tint); --c-strong: var(--p-strong); --c-under: var(--p-under); --icon: var(--i-target); --band-ink: #4a0f28; }
+    body[data-hue="orange"].pg-practice, body[data-hue="orange"] .n-practice { --c-hl: var(--o-hl); --c-tint: var(--o-tint); --c-strong: var(--o-strong); --c-under: var(--o-under); --band-ink: #4a2305; }
+    body[data-hue="violet"].pg-practice, body[data-hue="violet"] .n-practice { --c-hl: var(--v-hl); --c-tint: var(--v-tint); --c-strong: var(--v-strong); --c-under: var(--v-under); --band-ink: #2a1466; }
+
+    /* Eight tabs do not fit on a phone with one-line labels: "Free write", "Word bank" and "My ledger" use two lines. */
+    @media (max-width: 900px) {
+      :root { --nav-h: 80px; }
+      .nav { align-items: flex-start; }
+      .nav a.n-write, .nav a.n-words, .nav a.n-ledger { white-space: normal; }
+    }
+
+    /* ---- Moment A: Today, the Fix it together panel with the step-down bubble ---- */
+    .lbl-short { display: none; }
+    @media (max-width: 560px) { .lbl-long { display: none; } .lbl-short { display: inline; } }
+    .pr-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; }
+    .pr-offer .btn { padding-inline: 18px; }
+    @media (max-width: 560px) { .pr-offer .btn { width: 100%; } }
+
+    /* ---- Moment B: the Practice page ---- */
+    main.page > section.pr-made { padding: 0; overflow: hidden; background: var(--c-tint); border: 2px solid var(--c-hl); }
+    .pr-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; padding: 10px var(--s-5); background: var(--c-hl); color: var(--band-ink); }
+    .pr-band-label { display: inline-flex; align-items: center; gap: 10px; font: 700 17px/1.25 var(--ui); }
+    .pr-band-label::before { content: ""; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--i-target) center / contain no-repeat; mask: var(--i-target) center / contain no-repeat; }
+    .pr-band-meta { font: 600 13px/1.25 var(--ui); }
+    .pr-made-body { display: grid; justify-items: start; gap: var(--s-3); padding: var(--s-5); }
+    .pr-made h2 { margin: 0; font-size: 26px; line-height: 1.4; }
+    .pr-made h2 span { padding: 0 4px 0 0; background: linear-gradient(transparent 56%, var(--c-under) 56%, var(--c-under) 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .pr-why { margin: 0; max-width: 52ch; font-size: 16px; color: var(--ink); }
+    .pr-path { width: 100%; margin: var(--s-2) 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .pr-path li { display: grid; justify-items: center; gap: 6px; text-align: center; font: 600 13px/1.25 var(--display); color: var(--ink); }
+    .pr-path .num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--sheet); color: var(--c-strong); font: 700 12px/1 var(--ui); box-shadow: inset 0 0 0 1.5px var(--c-hl); }
+    .pr-sub { margin: var(--s-3) 0 calc(-1 * var(--s-2)); font-size: var(--fs-h3); }
+    .pr-title { flex: 1 1 auto; min-width: 0; }
+    .pr-tag { flex: none; padding: 2px 8px; border-radius: var(--r-tag); font: 700 13px/1.4 var(--ui); }
+    .pr-tag.practising { background: var(--y-tint); color: var(--y-strong); }
+    .pr-tag.ready { background: var(--g-tint); color: var(--g-strong); }
+    .pr-meta { flex: none; font: 500 13px/1.4 var(--ui); color: var(--pencil); }
+    .pr-row-body { display: grid; justify-items: start; gap: var(--s-3); }
+    .pr-row-body p { margin: 0; }
+    .pr-past { width: 100%; margin: 0; padding: 0; list-style: none; display: grid; }
+    .pr-past li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: var(--s-2) 0; border-top: 1px solid var(--rule); }
+    .pr-past span { color: var(--pencil); font-size: var(--fs-small); }
+    @media (max-width: 560px) {
+      .pr-made-body .btn, .pr-row-body .btn { width: 100%; }
+      .pr-made h2 { font-size: 24px; }
+      .pr-band { padding: 10px var(--s-4); }
+      .pr-made-body { padding: var(--s-4); }
+    }
+    @media (max-width: 420px) {
+      .pr-path { gap: 2px; }
+      .pr-path li { font-size: 12px; }
+    }
+
+    /* ---- Moments C-G: the five steps (Learn's frame, in the page colour) ---- */
+    main.page > section.pr-stage { padding: var(--s-5) var(--s-6) var(--s-6); }
+    .pr-stage .learn-top { margin-bottom: var(--s-4); }
+    .pr-bar { margin: 0 0 var(--s-3); padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .pr-bar li { display: grid; gap: 6px; min-width: 0; font: 600 12px/1.3 var(--ui); color: var(--pencil); }
+    .pr-bar li::before { content: ""; height: 8px; border-radius: 4px; background: var(--rule); }
+    .pr-bar li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pr-bar li.done { color: var(--g-strong); }
+    .pr-bar li.done::before { background: var(--g-hl); }
+    .pr-bar li.now { color: var(--ink); font-weight: 700; }
+    .pr-bar li.now::before { background: var(--c-hl); box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--c-strong); }
+    .pr-count { margin: 0 0 var(--s-5); font: 700 14px/1.3 var(--display); color: var(--c-strong); }
+    .pr-count.done { color: var(--g-strong); }
+    .is-ready .learn-leave { display: none; }
+    .is-ready .learn-path { text-align: left; }
+    .pr-stage h2.learn-prompt { margin-bottom: var(--s-3); }
+    .pr-stage .learn-meaning { color: var(--pencil); margin-bottom: var(--s-4); }
+    .pr-stage .learn-slip { margin-bottom: var(--s-4); }
+    .pr-stage .learn-slip-label + .pr-text + .learn-slip-label { margin-top: var(--s-2); }
+    .pr-text { margin: 0; font: 400 17px/1.6 var(--text); overflow-wrap: anywhere; }
+    .pr-text b, .pr-text .new { padding: 0 2px; border-radius: 3px; background: var(--y-tint); font-weight: 700; }
+    .pr-shape { margin: calc(-1 * var(--s-2)) 0 var(--s-5); font: 500 14px/1.5 var(--ui); color: var(--pencil); }
+    .pr-shape b { color: var(--ink); }
+    .pr-pair { display: grid; gap: var(--s-2); margin: 0 0 var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+    .pr-pair-lead { margin: 0 0 var(--s-1); font: 700 15px/1.4 var(--display); }
+    .pr-pair-row { display: grid; gap: 4px; padding: var(--s-3) var(--s-4); border-radius: var(--r-chip); background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
+    .pr-pair-row.fix { background: var(--g-tint); box-shadow: none; }
+    .pr-pair-row.fix .learn-slip-label { color: var(--g-strong); }
+    .pr-pair-note { margin: var(--s-1) 0 0; font: 500 14px/1.5 var(--ui); color: var(--pencil); }
+    .pr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--s-2); }
+    .pr-actions[hidden] { display: none; }
+    @media (max-width: 560px) {
+      main.page > section.pr-stage { padding: var(--s-4); }
+      .pr-stage .btn { width: 100%; }
+      .pr-text { font-size: 16px; }
+    }
+    /* My own colour on what is chrome (hover, picked); right stays green and not yet stays pink. */
+    .pr-stage .learn-option:hover:not(:disabled) { background: var(--c-tint); box-shadow: inset 0 0 0 1px var(--c-hl), inset 0 -2px 0 var(--c-hl); }
+    .pr-options { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); margin-bottom: var(--s-4); }
+    .pr-option { align-items: flex-start; padding-block: 12px; font-family: var(--text); font-weight: 400; font-size: 16px; line-height: 1.55; text-align: left; }
+    .pr-option.right::after, .pr-option.wrong::after { margin-top: 5px; }
+    .pr-stage .learn-feedback { margin-bottom: var(--s-4); }
+    .pr-stage .learn-feedback p { margin: 0; }
+
+    /* Finish it: the start of the sentence is fixed, I type the rest in the same paragraph. */
+    .pr-finish { margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4); border: 1.5px solid var(--rule); border-radius: var(--r-btn); background: var(--sheet); cursor: text; }
+    .pr-finish:focus-within { border-color: var(--pen); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pen) 18%, transparent); }
+    .pr-sentence { margin: 0; font: 400 18px/1.7 var(--text); overflow-wrap: anywhere; }
+    .pr-prefix { font-weight: 700; }
+    .pr-fill { outline: none; }
+    .pr-fill:empty::before { content: attr(data-ph); color: var(--pencil); opacity: .8; font: 400 16px/1.7 var(--ui); }
+    .pr-nudge { margin: var(--s-3) 0 0; font: 500 14px/1.4 var(--ui); color: var(--pencil); }
+    .pr-nudge[hidden] { display: none; }
+    .pr-coach { margin-bottom: var(--s-4); }
+    .pr-coach .bubble { max-width: 100%; }
+    .pr-stage .learn-write textarea:focus { box-shadow: inset 0 0 0 2px var(--pen); }
+    .pr-stage .learn-write { margin-bottom: 0; }
+    .pr-write-label { font: 700 14px/1.3 var(--display); color: var(--ink); }
+    .pr-slip-weak { background: var(--p-tint); }
+    .pr-slip-weak .learn-slip-label { color: var(--p-strong); }
+    .pr-hint-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+    .pr-hint-row .hint-btn { margin: 0; }
+    .pr-hints { margin: var(--s-3) 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .pr-hints li { padding: var(--s-3) var(--s-4); border-radius: var(--r-chip); background: var(--y-tint); font-size: 15px; overflow-wrap: anywhere; }
+    .pr-hints[hidden] { display: none; }
+
+    /* Ready: like the "Done for today" card, with my three right answers in my own words. */
+    .pr-ready { display: grid; justify-items: start; gap: var(--s-3); }
+    .pr-tick { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--g-tint); }
+    .pr-tick::before { content: ""; width: 28px; height: 28px; background: var(--g-strong); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+    .pr-ready-title { margin: 0; font-size: var(--fs-title); line-height: 1.25; }
+    .pr-ready-title span { padding: 0 4px 0 0; background: linear-gradient(transparent 56%, var(--g-under) 56%, var(--g-under) 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .pr-ready-line { margin: 0; max-width: 56ch; }
+    .pr-proof { width: 100%; margin: var(--s-2) 0; padding: 0; list-style: none; display: grid; border-top: 1px solid var(--rule); }
+    .pr-proof li { display: grid; gap: 2px; padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+    .pr-proof-k { display: inline-flex; align-items: center; gap: 6px; font: 700 13px/1.4 var(--ui); color: var(--g-strong); }
+    .pr-proof-k::before { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+    .pr-proof q { quotes: "‘" "’"; font: 400 16px/1.6 var(--text); }
+    .pr-ready .btn { padding-block: 10px; line-height: 1.3; }
+    @media (max-width: 560px) { .pr-ready .btn { width: 100%; } }
+  </style>
+</head>
+<body class="pg-today today-page think-pilot" data-v="a" data-hue="pink">
+  <div class="proto-bar">
+    <div class="proto-row" role="group" aria-label="Moments">
+      <button type="button" data-set="a" aria-pressed="true" title="Today, after a second not yet"><span class="l">A</span><span class="t"> · Stuck on a point</span></button>
+      <button type="button" data-set="b" aria-pressed="false" title="The Practice page"><span class="l">B</span><span class="t"> · Practice page</span></button>
+      <button type="button" data-set="c" aria-pressed="false" title="Step 1, See it"><span class="l">C</span><span class="t"> · See it</span></button>
+      <button type="button" data-set="d" aria-pressed="false" title="Step 2, Spot it"><span class="l">D</span><span class="t"> · Spot it</span></button>
+      <button type="button" data-set="e" aria-pressed="false" title="Step 3, Finish it"><span class="l">E</span><span class="t"> · Finish it</span></button>
+      <button type="button" data-set="f" aria-pressed="false" title="Step 4, Fix yours"><span class="l">F</span><span class="t"> · Fix yours</span></button>
+      <button type="button" data-set="g" aria-pressed="false" title="Step 5, Write it"><span class="l">G</span><span class="t"> · Write it</span></button>
+      <button type="button" data-set="g2" aria-pressed="false" title="Ready"><span class="l">G2</span><span class="t"> · Ready</span></button>
+    </div>
+    <div class="proto-row"><p class="proto-note" id="proto-note"></p></div>
+    <div class="proto-row">
+      <span class="proto-hue" id="proto-hue-row" hidden>Page colour of Practice:
+        <button type="button" data-hue="pink" aria-pressed="true">Pink</button>
+        <button type="button" data-hue="orange" aria-pressed="false">Orange</button>
+        <button type="button" data-hue="violet" aria-pressed="false">Violet</button>
+      </span>
+      <button type="button" id="proto-dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+
+  <header class="site-header sidebar">
+    <div class="col">
+      <a class="brand" href="#"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
+      <nav class="nav" aria-label="Main">
+        <span class="nav-group">Practise</span>
+        <a href="#" class="n-today" data-go="a" aria-current="page">Today</a>
+        <a href="#" class="n-warmup">Warm-up</a>
+        <a href="#" class="n-write">Free write</a>
+        <a href="#" class="n-learn">Learn</a>
+        <a href="#" class="n-practice" data-go="b">Practice</a>
+        <span class="nav-group">Review</span>
+        <a href="#" class="n-words">Word bank</a>
+        <a href="#" class="n-ledger">My ledger</a>
+        <a href="#" class="n-progress">Progress</a>
+      </nav>
+      <a href="#" class="settings-link" aria-label="Settings"><span>Settings</span></a>
+    </div>
+  </header>
+
+  <!-- ============ A: Today, after a second "not yet" on one point (the real Today markup) ============ -->
+  <div class="col" id="page-today">
+    <div class="progress" id="ladder" aria-label="C1 ladder: stage 2 of 5, skill 9 of 21, 8 passed">
+      <div class="progress-line">
+        <span><b>C1</b> Stage 2 of 5: Linked sentences</span>
+        <span class="skill-steps">
+          <button type="button" class="step-btn step-prev" aria-label="The skill before this one"></button>
+          <span>Skill 9 of 21</span>
+          <button type="button" class="step-btn step-next" aria-label="The skill after this one"></button>
+        </span>
+      </div>
+      <div class="bar">
+        <div class="st done" style="--n:6"><div class="st-ticks"><span class="tick done"></span><span class="tick done"></span><span class="tick done"></span><span class="tick done"></span><span class="tick done"></span><span class="tick done"></span></div><span class="st-name">Sentence</span></div>
+        <div class="st current" style="--n:5"><div class="st-ticks"><span class="tick done"></span><span class="tick done"></span><span class="tick now"></span><span class="tick"></span><span class="tick"></span></div><span class="st-name">Linked sentences</span></div>
+        <div class="st" style="--n:4"><div class="st-ticks"><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span></div><span class="st-name">Short paragraph</span></div>
+        <div class="st" style="--n:3"><div class="st-ticks"><span class="tick"></span><span class="tick"></span><span class="tick"></span></div><span class="st-name">Full paragraph</span></div>
+        <div class="st" style="--n:3"><div class="st-ticks"><span class="tick"></span><span class="tick"></span><span class="tick"></span></div><span class="st-name">Short essay</span></div>
+      </div>
+      <button type="button" class="focus-line" aria-label="Your focus: say what the example proves, not the point again. It stopped 16 of your last 20 tries. Open it.">
+        <span class="focus-line-text"><span class="focus-wide">Your focus: say what the example proves, not the point again · 16 of your last 20 tries</span><span class="focus-narrow">Focus: what it proves · 16 of 20 tries</span></span>
+        <span class="focus-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <main class="today" id="grid">
+      <div class="today-side tabs-on" id="today-side" data-tab="feedback" data-fb="notyet" data-tabs="3">
+        <div class="side-tabs" id="side-tabs" role="tablist" aria-label="Skill, Think first and feedback">
+          <button type="button" class="stab stab-skill" role="tab" aria-selected="false" tabindex="-1"><span class="stab-top"><span class="stab-badge" aria-hidden="true">1</span><span>The skill</span></span><span class="stab-status">Read first</span></button>
+          <button type="button" class="stab stab-think" role="tab" aria-selected="false" tabindex="-1"><span class="stab-top"><span class="stab-badge" aria-hidden="true">2</span><span>Think first</span></span><span class="stab-status ok">✓ Ready</span></button>
+          <button type="button" class="stab stab-focus" role="tab" aria-selected="false" tabindex="-1"><span class="stab-top"><span>Your focus</span></span><span class="stab-status"></span></button>
+          <button type="button" class="stab stab-feedback" role="tab" aria-selected="true"><span class="stab-top"><span><span class="lbl-long">Fix it together</span><span class="lbl-short">Fix it</span></span></span><span class="stab-status bad">Not yet · 2 points</span></button>
+        </div>
+        <section class="feedback" id="verdict" aria-label="Feedback">
+          <div class="verdict-box notyet">
+            <p class="verdict-lead"><b>Not yet.</b> Your point is good. One idea to add, then a small slip. You write every word; I only ask.</p>
+          </div>
+          <div class="coach">
+            <p class="coach-head">Point 1 of 2 · Say what it proves, and why</p>
+            <div class="chat">
+              <div class="bubble coach-says">
+                <span class="who"><i class="dot"></i>Coach</span>
+                <p class="say">Not yet: ‘everyday habits can vary’ repeats your point. What did chopsticks show you?</p>
+              </div>
+              <div class="bubble you-say">
+                <span class="who">You</span>
+                <p class="say">Some people eat in a different way.</p>
+              </div>
+              <div class="bubble coach-says">
+                <span class="who"><i class="dot"></i>Coach</span>
+                <p class="say">Not yet: that still says the point again.</p>
+              </div>
+              <div class="bubble coach-says newest" id="newest">
+                <span class="who"><i class="dot"></i>Coach</span>
+                <p class="say">This move is new for you, and that’s normal. Let’s practise just this move for 5 minutes, then come back. Your task will wait.</p>
+                <div class="pr-offer">
+                  <button type="button" class="btn" data-go="c">Practise it now (5 min)</button>
+                  <button type="button" class="coach-link p">Keep trying the task</button>
+                </div>
+                <p class="fb"><button type="button" class="fb-open">Rate this</button></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="today-main">
+        <div class="write-step">
+          <section class="task-block" aria-labelledby="task-meta">
+            <p class="label" id="task-meta">Your task: 2-3 sentences, 25 to 90 words</p>
+            <p class="task" id="task">Write 2-3 sentences about <em>what travel teaches us</em>: make a point, give a specific example, then comment on it.</p>
+            <div class="task-tools"><button type="button" class="linkbtn" id="words-open" aria-expanded="false">Words for this topic</button></div>
+            <div class="try-use">
+              <p class="label">Try to use (optional, from your word bank)</p>
+              <ul class="chips">
+                <li><button type="button" class="chip save"><span>substantial</span><span class="chip-mark" aria-hidden="true">+</span></button></li>
+                <li><button type="button" class="chip save"><span>detrimental</span><span class="chip-mark" aria-hidden="true">+</span></button></li>
+              </ul>
+            </div>
+          </section>
+          <section class="composer" aria-labelledby="draft-label">
+            <label class="composer-label" id="draft-label">Your sentences</label>
+            <div class="writing"><div class="annotated" style="display:block" role="group" aria-label="Your checked writing">Travelling not only broadens our understanding of the world but also exposes us to different cultures and traditions. For example, when I travelled to China last year, <mark class="bad" data-n="3">I discovered that chopsticks are commonly used for eating</mark>, which was unfamiliar to me at the time. This experience helped me realise that <mark class="bad" data-n="1">everyday habits can vary significantly across cultures</mark>. Ultimately, travelling broadens our horizons by challenging our assumptions and giving us a deeper appreciation of the diverse ways in which people live.</div></div>
+            <div class="composer-foot">
+              <span class="count"><b>80</b> words (aim for 25 to 90) <span class="count-try">Try 2 of 5</span></span>
+              <div class="btns"><button type="button" class="btn quiet" disabled>Check my sentences</button></div>
+            </div>
+            <p class="coach-foot-note">The full check comes back when the 2 points are done. Fix point 1 in the text; the coach is on the right.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ B-G: the Practice page ============ -->
+  <main class="col page" id="page-practice" hidden>
+    <!-- B: the page itself -->
+    <h1 data-home>Practice</h1>
+    <p class="lead" data-home>Short practice for the moves you find hard, made from your own sentences.</p>
+
+    <section class="pr-made" data-home aria-labelledby="pr-made-title">
+      <div class="pr-band"><span class="pr-band-label">Made for you</span><span class="pr-band-meta">About 5 minutes</span></div>
+      <div class="pr-made-body">
+        <h2 id="pr-made-title"><span>Say what your example proves</span></h2>
+        <p class="pr-why">Your comment said your point again in 10 of your 14 tries.</p>
+        <ol class="pr-path" aria-label="The 5 small steps">
+          <li><span class="num" aria-hidden="true">1</span>See it</li>
+          <li><span class="num" aria-hidden="true">2</span>Spot it</li>
+          <li><span class="num" aria-hidden="true">3</span>Finish it</li>
+          <li><span class="num" aria-hidden="true">4</span>Fix yours</li>
+          <li><span class="num" aria-hidden="true">5</span>Write it</li>
+        </ol>
+        <button type="button" class="btn" data-go="c">Start the practice</button>
+      </div>
+    </section>
+
+    <h2 class="pr-sub" data-home>Other moves</h2>
+    <details class="row" data-home>
+      <summary><span class="pr-title">Give a specific example</span><span class="pr-tag practising">Practising</span></summary>
+      <div class="pr-row-body">
+        <p>Your example was too general in 4 of your 14 tries. You have started this practice.</p>
+        <button type="button" class="btn quiet" data-go="c">Carry on</button>
+      </div>
+    </details>
+    <details class="row" data-home>
+      <summary><span class="pr-title">Each step leads to the next</span><span class="pr-tag ready">Ready</span></summary>
+      <div class="pr-row-body">
+        <p>You did this right in practice on 22 Oct. You can practise it again whenever you like.</p>
+        <button type="button" class="btn quiet" data-go="c">Practise again</button>
+      </div>
+    </details>
+    <details class="row" data-home>
+      <summary><span class="pr-title">Your past practice</span><span class="pr-meta">1 practice</span></summary>
+      <div class="pr-row-body">
+        <ul class="pr-past">
+          <li><b>Each step leads to the next</b><span>22 Oct · 3 right</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- C-G: the five steps -->
+    <section class="pr-stage" id="pr-stage" aria-label="Practice: say what your example proves" hidden>
+      <div class="learn-top">
+        <button type="button" class="learn-leave" data-go="b">Stop and go back</button>
+        <p class="learn-path">Say what your example proves</p>
+      </div>
+      <ol class="pr-bar" id="pr-bar" aria-label="The 5 steps">
+        <li><span>See it</span></li>
+        <li><span>Spot it</span></li>
+        <li><span>Finish it</span></li>
+        <li><span>Fix yours</span></li>
+        <li><span>Write it</span></li>
+      </ol>
+      <p class="pr-count" id="pr-count">Step 1 of 5</p>
+
+      <!-- C: See it -->
+      <div class="pr-step" data-step="1" hidden>
+        <h2 class="learn-prompt">A good comment says what the example shows, and why.</h2>
+        <p class="learn-meaning">Read two short examples. The bold part does the job.</p>
+        <div class="learn-slip">
+          <span class="learn-slip-label">Example 1 · cycling to work</span>
+          <p class="pr-text">Cycling to work can save time. When my cousin sold his car, he stopped arriving late. <b>This shows that a bike beats a car in town, because it never waits in a queue.</b></p>
+        </div>
+        <div class="learn-slip">
+          <span class="learn-slip-label">Example 2 · a shared garden</span>
+          <p class="pr-text">A shared garden can bring a street together. Last spring, a woman asked three neighbours to help her carry soil, and by June they were swapping vegetables. <b>This shows that working side by side turns neighbours into friends, because people talk easily when their hands are busy.</b></p>
+        </div>
+        <p class="pr-shape"><b>The shape:</b> This shows that …, because …</p>
+        <div class="pr-pair">
+          <p class="pr-pair-lead">Now one of your own comments, from your task about technology.</p>
+          <div class="pr-pair-row you"><span class="learn-slip-label">You wrote</span><p class="pr-text">This suggests that technology has improved his life.</p></div>
+          <div class="pr-pair-row fix"><span class="learn-slip-label">One small change</span><p class="pr-text">This suggests that technology has improved his life, <b>because he no longer goes years without hearing from his son.</b></p></div>
+          <p class="pr-pair-note">The new words say why.</p>
+        </div>
+        <div class="pr-actions"><button type="button" class="btn" data-go="d">Next: Spot it</button></div>
+      </div>
+
+      <!-- D: Spot it -->
+      <div class="pr-step" data-step="2" hidden>
+        <h2 class="learn-prompt">Which comment says what the example shows?</h2>
+        <div class="learn-slip">
+          <span class="learn-slip-label">Point</span>
+          <p class="pr-text">Libraries do more than lend books.</p>
+          <span class="learn-slip-label">Example</span>
+          <p class="pr-text">Last Saturday, an old man in our library learned to send an email while a teenager showed him each step.</p>
+        </div>
+        <div class="learn-options pr-options" id="d-options" role="group" aria-label="Three comments">
+          <button type="button" class="learn-option pr-option" data-i="1" data-why="That one says the point again in other words. A good comment says something new about the example.">This suggests that libraries do many different things.</button>
+          <button type="button" class="learn-option pr-option" data-i="2" data-right="1">This shows that a library can bring young and old together, because people there like to help each other.</button>
+          <button type="button" class="learn-option pr-option" data-i="3" data-why="That one is too general: it could follow any example. A good comment says what this moment shows.">This shows that libraries are very important for everyone.</button>
+        </div>
+        <div class="learn-feedback" id="d-feedback" role="status" hidden>
+          <p class="learn-fb-head"><strong id="d-head"></strong></p>
+          <p id="d-why"></p>
+        </div>
+        <div class="pr-actions" id="d-next" hidden><button type="button" class="btn" data-go="e">Next: Finish it</button></div>
+      </div>
+
+      <!-- E: Finish it -->
+      <div class="pr-step" data-step="3" hidden>
+        <h2 class="learn-prompt">Finish the comment. Say what the example shows.</h2>
+        <div class="learn-slip">
+          <span class="learn-slip-label">Point</span>
+          <p class="pr-text">Reading before bed helps me sleep.</p>
+          <span class="learn-slip-label">Example</span>
+          <p class="pr-text">Last week I put my phone away and read for twenty minutes, and I fell asleep before the end of the chapter.</p>
+        </div>
+        <div class="pr-finish" id="e-box">
+          <p class="pr-sentence"><span class="pr-prefix">This shows that</span> <span class="pr-fill" id="e-fill" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Finish the sentence" data-ph="what the example shows, and why"></span></p>
+        </div>
+        <div class="pr-actions" id="e-check-row"><button type="button" class="btn" id="e-check">Check my comment</button></div>
+        <p class="pr-nudge" id="e-nudge" role="status" hidden>Write a few words first.</p>
+        <div class="coach pr-coach" id="e-coach" role="status" hidden>
+          <div class="chat"><div class="bubble coach-says newest"><span class="who"><i class="dot"></i>Coach</span><p class="say" id="e-say"></p></div></div>
+        </div>
+        <div class="pr-actions" id="e-next" hidden><button type="button" class="btn" data-go="f">Next: Fix yours</button></div>
+      </div>
+
+      <!-- F: Fix yours -->
+      <div class="pr-step" data-step="4" hidden>
+        <h2 class="learn-prompt">Now fix your own comment.</h2>
+        <p class="learn-meaning">From your first try at the travel task. This comment says your point again. Rewrite only that sentence: say what the chopsticks moment shows, and why.</p>
+        <div class="learn-slip">
+          <span class="learn-slip-label">Your example</span>
+          <p class="pr-text">For example, when i travelled to china last year, I learned that people here use chopsticks to eat.</p>
+        </div>
+        <div class="learn-slip pr-slip-weak">
+          <span class="learn-slip-label">Your comment</span>
+          <p class="pr-text">This suggests that tavelling did not only open my eyes to the world but also taught me about the culture.</p>
+        </div>
+        <div class="learn-write">
+          <label class="pr-write-label" for="f-box">Rewrite only the comment</label>
+          <textarea id="f-box" rows="3" placeholder="Write your new comment here."></textarea>
+          <div class="pr-hint-row">
+            <button type="button" class="btn" id="f-check">Check my sentence</button>
+            <button type="button" class="hint-btn" id="f-hint-btn">Get a hint</button>
+          </div>
+        </div>
+        <ol class="pr-hints" id="f-hints" hidden>
+          <li><span class="hint-label">Hint 1 of 4: Ask yourself</span>What did the chopsticks moment make you notice about how other people live?</li>
+        </ol>
+        <p class="pr-nudge" id="f-nudge" role="status" hidden>Write a few words first.</p>
+        <div class="coach pr-coach" id="f-coach" role="status" hidden>
+          <div class="chat"><div class="bubble coach-says newest"><span class="who"><i class="dot"></i>Coach</span><p class="say">That works: your comment says what the chopsticks moment shows, and why.</p></div></div>
+        </div>
+        <div class="pr-actions" id="f-next" hidden><button type="button" class="btn" data-go="g">Next: Write it</button></div>
+      </div>
+
+      <!-- G: Write it -->
+      <div class="pr-step" data-step="5" hidden>
+        <h2 class="learn-prompt">Write the comment yourself.</h2>
+        <p class="learn-meaning">No frame this time. Say what the example shows, and why.</p>
+        <div class="learn-slip">
+          <span class="learn-slip-label">Point</span>
+          <p class="pr-text">A calm morning makes the whole day easier.</p>
+          <span class="learn-slip-label">Example</span>
+          <p class="pr-text">On days when I wake up twenty minutes early and drink tea in silence, I answer emails faster and feel less rushed in meetings.</p>
+        </div>
+        <div class="learn-write">
+          <label class="pr-write-label" for="g-box">Your comment</label>
+          <textarea id="g-box" rows="3" placeholder="Write your comment here."></textarea>
+          <button type="button" class="btn" id="g-check">Check my comment</button>
+        </div>
+        <p class="pr-nudge" id="g-nudge" role="status" hidden>Write a few words first.</p>
+      </div>
+
+      <!-- G2: Ready -->
+      <div class="pr-ready" id="pr-ready" hidden>
+        <span class="pr-tick" aria-hidden="true"></span>
+        <h2 class="pr-ready-title"><span>3 right. You’re ready.</span></h2>
+        <p class="pr-ready-line">Three times you said what an example shows, and why, in your own words. Your task is waiting.</p>
+        <ul class="pr-proof" aria-label="Your 3 right answers">
+          <li><span class="pr-proof-k">Finish it</span><q>a book calms the mind, because it gives you one slow thing to follow</q></li>
+          <li><span class="pr-proof-k">Fix yours</span><q>This shows that chopsticks made me see my own habits as only one way to live, because I had to learn something I thought was simple.</q></li>
+          <li><span class="pr-proof-k">Write it</span><q>This shows that a quiet start gives the mind space, because I can think before the day asks anything of me.</q></li>
+        </ul>
+        <div class="pr-actions">
+          <button type="button" class="btn go" data-go="a">Back to your task: what travel teaches us</button>
+          <button type="button" class="btn quiet" data-go="b">Back to Practice</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+      const MOMENTS = {
+        a: { page: "today", note: "A · Today, after a second “not yet” on one point. The panel scrolls to the newest bubble, like the real one. “Practise it now” goes to step 1." },
+        b: { page: "home", note: "B · The Practice page: one practice made for you, the other moves as short rows. Open a row." },
+        c: { page: "step", step: 1, note: "C · Step 1, See it: two examples, then one small change to your own sentence." },
+        d: { page: "step", step: 2, note: "D · Step 2, Spot it: click a comment to see the right and the not-yet state." },
+        e: { page: "step", step: 3, note: "E · Step 3, Finish it: change the box and press Check. A comment without “because” gets a not-yet line." },
+        f: { page: "step", step: 4, note: "F · Step 4, Fix yours: your own comment. “Get a hint” opens the first hint; write something and press Check." },
+        g: { page: "step", step: 5, note: "G · Step 5, Write it: no frame. Write something and press Check." },
+        g2: { page: "ready", note: "G2 · Ready: your three right answers, then back to the task." }
+      };
+
+      function setStep(n) {
+        const ready = n === 6;
+        $$(".pr-step").forEach((step) => { step.hidden = ready || Number(step.dataset.step) !== n; });
+        $("#pr-ready").hidden = !ready;
+        $$("#pr-bar li").forEach((li, i) => {
+          li.className = ready || i + 1 < n ? "done" : i + 1 === n ? "now" : "";
+          if (i + 1 === n && !ready) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+        });
+        $("#pr-count").textContent = ready ? "All 5 steps done" : "Step " + n + " of 5";
+        $("#pr-count").classList.toggle("done", ready);
+        $("#pr-stage").classList.toggle("is-ready", ready);
+        if (n === 2) resetSpot();
+        if (n === 3) resetFinish();
+        if (n === 4) resetFix();
+        if (n === 5) resetWrite();
+      }
+
+      function show(key) {
+        if (!MOMENTS[key]) key = "a";
+        const moment = MOMENTS[key];
+        const today = moment.page === "today";
+        const home = moment.page === "home";
+        document.body.dataset.v = key;
+        document.body.className = today ? "pg-today today-page think-pilot" : "pg-practice";
+        $("#page-today").hidden = !today;
+        $("#page-practice").hidden = today;
+        $$(".nav a").forEach((a) => a.removeAttribute("aria-current"));
+        $(today ? ".n-today" : ".n-practice").setAttribute("aria-current", "page");
+        $$("[data-home]").forEach((node) => { node.hidden = !home; });
+        $("#pr-stage").hidden = today || home;
+        if (!today && !home) setStep(moment.page === "ready" ? 6 : moment.step);
+        $$(".proto-bar [data-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === key)));
+        $("#proto-note").textContent = moment.note;
+        $("#proto-hue-row").hidden = today;
+        try { history.replaceState(null, "", "#" + key); } catch (error) { /* a file address may refuse: the sketch still works */ }
+        window.scrollTo(0, 0);
+        // The real panel scrolls to the newest bubble; from 1200px it scrolls inside itself.
+        if (today) requestAnimationFrame(() => {
+          const side = $("#today-side");
+          if (window.matchMedia("(min-width: 1200px)").matches) side.scrollTop = side.scrollHeight;
+        });
+      }
+
+      // D: Spot it. A click shows the right or the not-yet state, with one plain line why.
+      function resetSpot() {
+        $$("#d-options .learn-option").forEach((o) => { o.disabled = false; o.classList.remove("right", "wrong"); o.removeAttribute("aria-pressed"); });
+        $("#d-feedback").hidden = true;
+        $("#d-feedback").className = "learn-feedback";
+        $("#d-next").hidden = true;
+      }
+      $$("#d-options .learn-option").forEach((option) => option.addEventListener("click", () => {
+        const options = $$("#d-options .learn-option");
+        const good = option.dataset.right === "1";
+        options.forEach((o) => {
+          o.disabled = true;
+          if (o.dataset.right === "1") o.classList.add("right");
+          else if (o === option) o.classList.add("wrong");
+        });
+        option.setAttribute("aria-pressed", "true");
+        const feedback = $("#d-feedback");
+        feedback.hidden = false;
+        feedback.className = "learn-feedback " + (good ? "right" : "wrong");
+        $("#d-head").textContent = good ? "Correct." : "Not this time.";
+        $("#d-why").textContent = good
+          ? "It says what the moment shows (young and old help each other) and why (people there like to help)."
+          : option.dataset.why;
+        $("#d-next").hidden = false;
+      }));
+
+      // E: Finish it. A comment with "because" gets the yes line; one without it gets a not-yet line.
+      const E_YES = "That works: ‘a book calms the mind’ says what the moment shows, and ‘because …’ says why.";
+      const E_NOT_YET = "Not yet: that says the point again. What did the twenty minutes with a book do for you? Add that, and why.";
+      function checkFinish() {
+        const text = $("#e-fill").textContent.trim();
+        $("#e-nudge").hidden = text !== "";
+        if (!text) { $("#e-coach").hidden = true; return; }
+        const yes = /because/i.test(text);
+        $("#e-say").textContent = yes ? E_YES : E_NOT_YET;
+        $("#e-coach").hidden = false;
+        $("#e-check-row").hidden = yes;
+        $("#e-next").hidden = !yes;
+      }
+      function resetFinish() {
+        $("#e-fill").textContent = "a book calms the mind, because it gives you one slow thing to follow";
+        $("#e-nudge").hidden = true;
+        checkFinish();
+      }
+      $("#e-check").addEventListener("click", checkFinish);
+      $("#e-box").addEventListener("click", () => $("#e-fill").focus());
+      // Changing the words after a check brings the Check button back.
+      $("#e-fill").addEventListener("input", () => {
+        $("#e-check-row").hidden = false;
+        $("#e-next").hidden = true;
+        $("#e-coach").hidden = true;
+        $("#e-nudge").hidden = true;
+      });
+
+      // F: Fix yours.
+      function resetFix() {
+        $("#f-box").value = "";
+        $("#f-hints").hidden = true;
+        $("#f-hint-btn").hidden = false;
+        $("#f-nudge").hidden = true;
+        $("#f-coach").hidden = true;
+        $("#f-next").hidden = true;
+      }
+      $("#f-hint-btn").addEventListener("click", () => { $("#f-hints").hidden = false; $("#f-hint-btn").textContent = "Next hint"; });
+      $("#f-check").addEventListener("click", () => {
+        const text = $("#f-box").value.trim();
+        $("#f-nudge").hidden = text !== "";
+        if (!text) return;
+        $("#f-coach").hidden = false;
+        $("#f-next").hidden = false;
+      });
+
+      // G: Write it. Check goes to Ready.
+      function resetWrite() { $("#g-box").value = ""; $("#g-nudge").hidden = true; }
+      $("#g-check").addEventListener("click", () => {
+        if ($("#g-box").value.trim() === "") { $("#g-nudge").hidden = false; return; }
+        show("g2");
+      });
+
+      // Moment buttons, links that go somewhere, the page colour and the dark switch.
+      $$("[data-set]").forEach((b) => b.addEventListener("click", () => show(b.dataset.set)));
+      $$("[data-go]").forEach((el) => el.addEventListener("click", (event) => { event.preventDefault(); show(el.dataset.go); }));
+      $$(".nav a:not([data-go]), .settings-link, .brand").forEach((a) => a.addEventListener("click", (event) => event.preventDefault()));
+      $$("[data-hue]").forEach((b) => b.addEventListener("click", () => {
+        document.body.dataset.hue = b.dataset.hue;
+        $$("[data-hue]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      }));
+      const root = document.documentElement;
+      const dark = $("#proto-dark");
+      const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+      dark.addEventListener("click", () => { root.dataset.theme = isDark() ? "light" : "dark"; dark.setAttribute("aria-pressed", String(isDark())); });
+      dark.setAttribute("aria-pressed", String(isDark()));
+
+      show(location.hash.slice(1));
+      window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+    })();
+  </script>
+</body>
+</html>
