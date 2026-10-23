@@ -6,10 +6,44 @@ const { languageRules, contentLevel } = require("./reader-level");
 const { PHRASE_USES } = require("./task-prompt");
 const { questionRule } = require("./think-questions");
 const { BAND_ANCHORS, BAND_RULE } = require("./band-anchors");
+const { MOVES, FAULTS } = require("./reasoning");
 
 // Free write only (the level check and placement do not get it): a pass test and a tie-break upward. In the first measurement
 // (22 Oct, 8 official Cambridge essays) the shared anchors alone left every band 2 to 5 steps below the examiners.
 const BAND_CALIBRATION = `Check the band before you answer (calibration). Careful AI graders usually put real learners' writing one or two steps below what examiners give, because they count every slip. Use this pass test: for each level, would a Cambridge examiner give this writing a PASS for that level (a clear 3 out of 5 for organisation, language and communication)? The highest level it passes is its level, however many slips it has, as long as the reader always understands it. Writing that is organised in paragraphs, gives reasons and some examples, links its ideas and is always clear passes B2. Writing that also weighs ideas against each other (or argues a position and answers the other side), uses a range of linking devices and less common words, and handles complex grammar with control passes C1; slips in articles, prepositions, spelling, punctuation or word choice do not move it down to B2 by themselves. Writing that is full of errors but still has a clear structure and can be followed is B2, not B1: B1 is for writing whose ideas stay simple, in mostly simple sentences. Only after that, place it low, solid or high inside that level. When you are between two bands, give the higher one.`;
+
+// What each thinking move is, in a few plain words (reasoning.js has the names, the faults and their meanings).
+// The lists below are the ones the task check already tags with; a Free write idea problem uses them too.
+const MOVE_ABOUT = {
+  point: "the claim itself: a point someone could disagree with",
+  because: "a reason why a claim is true",
+  chain: "steps that each lead to the next one",
+  picture: "an example a reader can picture: who, where, what happened",
+  so_what: "what an example proves for the point",
+  other_side: "another view, named fairly and answered with a reason",
+  limit: "when the idea stops being true",
+  weigh: "which of two sides matters more, and why",
+  what_follows: "a close that adds something new, not the start again",
+};
+const FAULT_ABOUT = {
+  topic_only: "only a topic, not a point someone could disagree with",
+  no_reason: "a claim with no reason why it is true",
+  jump: "a step is missing: a reader cannot see how one step leads to the next",
+  repeat: "a step only says the step before again in other words",
+  wrong_direction: "a step does not lead to the next one, or leads to the opposite",
+  vague_example: "an example too general to picture: no who, where or what exactly",
+  restates_point: "the sentence after an example only says the point again",
+  off_point: "the sentence after an example does not show how it proves the point",
+  unanswered: "another view is named but never answered",
+  no_limit: "no word on when the idea stops being true",
+  no_comparison: "two sides are given but not which one matters more",
+};
+const MOVE_IDS = MOVES.map((move) => move.id);
+const FAULT_IDS = FAULTS.map((fault) => fault.id);
+const thinkingList = MOVES.map((move) => {
+  const faults = FAULTS.filter((fault) => fault.move === move.id);
+  return "- " + move.id + ": " + MOVE_ABOUT[move.id] + ". " + (faults.length === 0 ? "No fault tag." : "Faults: " + faults.map((fault) => fault.id + " (" + FAULT_ABOUT[fault.id] + ")").join("; "));
+}).join("\n");
 
 const patternList = PATTERNS.map((p) => "- " + p.id + ": " + p.description).join("\n");
 const correctUseList = PATTERNS.filter((p) => p.correctUse).map((p) => "- " + p.id + ": " + p.correctUse).join("\n");
@@ -35,9 +69,11 @@ Return:
 - band_evidence: ONE sentence that justifies the band, quoting the words from the essay that show it.
 - target_feedback: 1 or 2 sentences on how this writing compares to the writer's target level, and the ONE main thing between this writing and the next level on the way to that target, pointing at a place in the essay where it shows. Name the next level (for example "to move from solid B1 toward B2, ..."). Do not repeat the band evidence.
 - target_questions: when the ONE main thing in target_feedback is about ideas or development (for example "develops only one idea"), 2 or 3 questions for it by "Questions" below. When it is about grammar or words, an empty list.
+- target_move, target_fault and target_quote: when the ONE main thing in target_feedback is about ideas, the thinking move and fault for it (the same ids as for an idea problem) and target_quote, the exact words of the essay where it shows (the thin place, copied character for character). When it is about grammar or words, all three are empty strings.
 - strengths: 1 to 3 specific things the writer does well (1 or 2 for a very short text; never invent one). Each quotes the words and says what they do.
 - issues: the 0 to 3 most important problems, most important first. A problem can be about grammar or words, or about an IDEA: a claim with no reason, a vague example, an objection that is named but never answered, or a close that repeats the start. For each: the pattern tag (an idea problem is tagged "other"), the exact quote (for an idea problem, the thin sentence), the explanation, and the questions. The explanation is ONE or two sentences (at most 30 words) naming the quoted words, what exactly is wrong with them and the rule, so the writer knows what to change without being given the answer (for an idea problem, what a reader is still left wondering).
   - questions: for an idea problem, 2 or 3 questions by "Questions" below. For a grammar or word problem, an empty list.
+  - move and fault: for an idea problem, the thinking move that is thin (one id from "Thinking moves" below) and, when one fits, how it went wrong (one fault id of THAT move). For a grammar or word problem, both are empty strings.
 - mistakes: EVERY mistake you can tag, each with its pattern tag, the full sentence it appears in, and "words": the exact wrong words inside that sentence, copied character for character (the smallest span that is wrong, at most 8 words; for a missing word, the words around the gap; empty only if you cannot point to it), and "fix": the right words that replace "words" in that sentence (only those words corrected, at most 8 words, so the sentence reads correctly when "fix" is put in place of "words"; empty when "words" is empty).
 - correct_uses: sentences where the writer got one of the patterns below RIGHT in a spot where a learner could easily get it wrong. Each with its pattern tag and the full sentence. At most 2 per pattern (pick the clearest). This is evidence that the writer has learned the skill, so be strict: only clear, non-trivial cases.
 - phrase_uses: the user message may hold <bank_phrases>: phrases from the writer's word bank that code found in the essay. Give one entry for each of them:
@@ -53,6 +89,9 @@ Return:
 Questions ("Ask yourself"). The questions of an idea problem lead the writer to the missing thought without giving it. They must be SIMPLE. For target_questions, the "note" below is the one main thing in target_feedback.
 ${questionRule({ thing: "note", goal: "if the writer writes their answers into the text, that note is fixed and the text moves toward the next band" })}
 - Ask 2 or 3 questions.
+
+Thinking moves and faults (for idea problems only; use only these ids; a fault only with its own move, or an empty string when no fault fits):
+${thinkingList}
 
 Mistake tags (use only these ids). ${TAG_RULES}
 ${patternList}
@@ -102,6 +141,9 @@ const ANALYSIS_SCHEMA = {
     band_evidence: { type: "string" },
     target_feedback: { type: "string" },
     target_questions: { type: "array", items: { type: "string" } },
+    target_move: { type: "string", enum: ["", ...MOVE_IDS] },
+    target_fault: { type: "string", enum: ["", ...FAULT_IDS] },
+    target_quote: { type: "string" },
     strengths: { type: "array", items: { type: "string" } },
     issues: {
       type: "array",
@@ -112,8 +154,11 @@ const ANALYSIS_SCHEMA = {
           quote: { type: "string" },
           explanation: { type: "string" },
           questions: { type: "array", items: { type: "string" } },
+          // The thinking tags of an idea problem (code tidies them: tidyThinking() in validate.js).
+          move: { type: "string", enum: ["", ...MOVE_IDS] },
+          fault: { type: "string", enum: ["", ...FAULT_IDS] },
         },
-        required: ["pattern", "quote", "explanation", "questions"],
+        required: ["pattern", "quote", "explanation", "questions", "move", "fault"],
         additionalProperties: false,
       },
     },
@@ -170,8 +215,8 @@ const ANALYSIS_SCHEMA = {
       },
     },
   },
-  required: ["band", "band_evidence", "target_feedback", "target_questions", "strengths", "issues", "mistakes", "correct_uses", "phrase_uses", "skill_uses"],
+  required: ["band", "band_evidence", "target_feedback", "target_questions", "target_move", "target_fault", "target_quote", "strengths", "issues", "mistakes", "correct_uses", "phrase_uses", "skill_uses"],
   additionalProperties: false,
 };
 
-module.exports = { SYSTEM_PROMPT, buildSystemPrompt, ANALYSIS_SCHEMA };
+module.exports = { SYSTEM_PROMPT, buildSystemPrompt, ANALYSIS_SCHEMA, MOVE_IDS, FAULT_IDS };

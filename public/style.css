@@ -5892,17 +5892,18 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
 
 /* The offer in the "What to fix" list of a skill without Fix it together (public/today.js, drawPractice()): under a
    stuck item one quiet line and the button; "Carry on your practice" when one was started; after a Ready practice
-   the line says what to do now. A hairline above, no box: the item is the card. */
-.item .pr-today { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--rule); }
-.item .pr-today[hidden] { display: none; }
-.item .pr-today-line { flex: 1 1 15em; margin: 0; font-size: var(--fs-small); color: var(--pencil); }
-.item .pr-today.is-after .pr-today-line { color: var(--ink); font-weight: 600; }
-.item .pr-today .btn { flex: none; padding-inline: 18px; }
-.item .pr-today-status { flex: 1 0 100%; margin: 0; font-size: var(--fs-small); color: var(--pencil); }
-.item .pr-today-status:empty { display: none; }
-.item .pr-today-link { display: inline-flex; align-items: center; min-height: 44px; font: 600 14px/1.4 var(--ui); color: var(--b-strong); }
-.item .pr-today-link:hover { text-decoration: underline; }
-@media (max-width: 560px) { .item .pr-today .btn { width: 100%; } }
+   the line says what to do now. A hairline above, no box: the item is the card.
+   The same offer sits under a Free write note (public/practice-offer.js, a `.note`). */
+:is(.item, .note) .pr-today { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--rule); }
+:is(.item, .note) .pr-today[hidden] { display: none; }
+:is(.item, .note) .pr-today-line { flex: 1 1 15em; margin: 0; font-size: var(--fs-small); color: var(--pencil); }
+:is(.item, .note) .pr-today.is-after .pr-today-line { color: var(--ink); font-weight: 600; }
+:is(.item, .note) .pr-today .btn { flex: none; padding-inline: 18px; }
+:is(.item, .note) .pr-today-status { flex: 1 0 100%; margin: 0; font-size: var(--fs-small); color: var(--pencil); }
+:is(.item, .note) .pr-today-status:empty { display: none; }
+:is(.item, .note) .pr-today-link { display: inline-flex; align-items: center; min-height: 44px; font: 600 14px/1.4 var(--ui); color: var(--b-strong); }
+:is(.item, .note) .pr-today-link:hover { text-decoration: underline; }
+@media (max-width: 560px) { :is(.item, .note) .pr-today .btn { width: 100%; } }
 
 /* ---- The Practice page: Made for you, the other moves, my past practice ---- */
 main.page > section.pr-made { padding: 0; overflow: hidden; background: var(--c-tint); border: 2px solid var(--c-hl); }

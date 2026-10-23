@@ -25,6 +25,31 @@ function pickTaskFaults(result, skill, earlier = []) {
   return picked;
 }
 
+// Which thinking tags one Free write check adds (tidyThinking() in validate.js has already tidied them).
+// A note about an idea (tagged "other", with questions) that has a move, and the target feedback when it has a
+// move and the words it points at. Returns a list of { itemId, move, fault, quote } ("fault" may be empty: some
+// moves have no fault tag). Free write has no tries, so the same rule as for the ledger's free-writing mistakes
+// applies instead: `alreadySaved(move, fault, quote)` says whether these exact words were already saved with the
+// same tags by an earlier check, and then nothing is added (checking an unfixed text again, or the same sentence in a
+// slightly edited text, is not new writing). The same tags on the same words twice in one check are added once.
+function pickFreeWriteThinking(analysis, alreadySaved = () => false) {
+  const candidates = [];
+  (analysis.issues || []).forEach((issue, i) => {
+    const aboutIdea = issue.pattern === "other" && Array.isArray(issue.questions) && issue.questions.length > 0;
+    if (aboutIdea && issue.move) candidates.push({ itemId: "note-" + (i + 1), move: issue.move, fault: issue.fault || "", quote: issue.quote || "" });
+  });
+  if (analysis.target_move && analysis.target_quote) {
+    candidates.push({ itemId: "target", move: analysis.target_move, fault: analysis.target_fault || "", quote: analysis.target_quote });
+  }
+  const picked = [];
+  for (const c of candidates) {
+    if (c.quote === "" || alreadySaved(c.move, c.fault, c.quote)) continue;
+    if (picked.some((p) => p.move === c.move && p.fault === c.fault && p.quote === c.quote)) continue;
+    picked.push(c);
+  }
+  return picked;
+}
+
 // events = rows with { fault, move, taskId }. Returns { fault id: number of events }.
 function countByFault(events) {
   const counts = {};
@@ -44,6 +69,7 @@ function countByMove(events) {
 function thinkingFixOffer(events) {
   const found = {};
   for (const e of events) {
+    if (!e.fault) continue; // a move with no fault tag (Free write) is not a fault to offer a fix for
     const f = (found[e.fault] = found[e.fault] || { fault: e.fault, move: e.move, events: 0, tasks: new Set() });
     f.events++;
     f.tasks.add(e.taskId);
@@ -55,4 +81,4 @@ function thinkingFixOffer(events) {
   return ready[0] || null;
 }
 
-module.exports = { THINKING_FIX_MIN_TASKS, pickTaskFaults, countByFault, countByMove, thinkingFixOffer };
+module.exports = { THINKING_FIX_MIN_TASKS, pickTaskFaults, pickFreeWriteThinking, countByFault, countByMove, thinkingFixOffer };

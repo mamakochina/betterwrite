@@ -9,6 +9,9 @@
 //   POST /api/freewrite/plan-check -> { text } checks my draft against the paragraph plan: for
 //                                 each step done, thin or missing, with a note (one small-model
 //                                 call; the same text as my last plan check: saved result)
+//   POST /api/freewrite/practice -> { move, checkId } starts the 5-minute Practice for a thinking move that is thin in
+//                                 two Free write checks in a row (free-write-practice.js); returns the set, the page
+//                                 then opens practice.html?set=<setId>
 //   GET  /api/freewrite/history      -> my past Free write checks, newest first (no AI)
 //   GET  /api/freewrite/history/<id> -> one past check: its text and its saved result (no AI)
 // "Words for this topic" uses POST /api/words/topic, like the Today page.
@@ -24,6 +27,7 @@ const { getAttempts } = require("./task-store");
 const { planFor, freeWriteTopics, topicOfTheDay, nextFreeWriteTopic, skillsToUse } = require("./free-write-plan");
 const { ideasForTopic } = require("./free-write-ideas");
 const { checkPlan } = require("./plan-check");
+const { startFromFreeWrite } = require("./free-write-practice");
 const { logUsage, logRouteError } = require("./usage-log");
 const { currentUserId } = require("./people");
 
@@ -94,7 +98,12 @@ function planCheck(body, content, ai) {
   return checkPlan(body.text, ai.askModel, currentUserId(), content.curriculum);
 }
 
-const POST_ROUTES = { "/api/freewrite/topic": topic, "/api/freewrite/ideas": ideas, "/api/freewrite/plan-check": planCheck };
+// POST /api/freewrite/practice { move, checkId } -> the Practice set made from a Free write note (free-write-practice.js)
+function practice(body, content, ai) {
+  return startFromFreeWrite(body, content, ai);
+}
+
+const POST_ROUTES = { "/api/freewrite/topic": topic, "/api/freewrite/ideas": ideas, "/api/freewrite/plan-check": planCheck, "/api/freewrite/practice": practice };
 
 // Returns true if the request was for one of our routes (and has been answered).
 // content = { curriculum, coreWords }; ai holds { askModel }.

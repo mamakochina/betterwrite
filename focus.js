@@ -12,6 +12,11 @@
 //   when it leads clearly: in FAULT_MIN_TASKS or more tasks, and in more tasks than any other fault.
 //   Otherwise the habit is the general one: a general result instead of the exact change.
 //   The name is always plain everyday words (HABITS), never the fault's short name ("Jump").
+// - Free write counts next to the tasks (2026-10-23): a Free write check is one more "task" for this rule, and the
+//   thinking tags of its idea notes (reasoning_events with source "free_write") are faults like the task check's.
+//   Only my newest RECENT_FREE_WRITES checks count. The count shown ("16 of your last 19 tries") and the pairs stay
+//   about task tries (a Free write check has no C1 version to take my words from). A Free write fault is evidence
+//   only: it never changes passed, secure or the ledger.
 // - The pairs are my words from an idea point that was not yet, next to the C1 words for them:
 //   the not-yet quote must be (part of) a change in the C1 version of the same try. Only short,
 //   clean pairs (my words at most MAX_MINE_WORDS, the C1 words at most MAX_C1_WORDS: a longer C1
@@ -26,6 +31,7 @@ const { taskState, canSeeC1 } = require("./today");
 
 const RECENT_TRIES = 20; // the newest task tries the focus looks at
 const MIN_TRIES = 5; // fewer tries than this: no focus yet
+const RECENT_FREE_WRITES = 5; // the newest Free write checks whose thinking tags count next to the tries
 const FAULT_MIN_TASKS = 3; // a fault must be found in this many different tasks to name the habit
 const MAX_PAIRS = 3; // my words next to their C1 words
 const MAX_MINE_WORDS = 6; // a pair's "You wrote" side: a few words, never a sentence
@@ -85,7 +91,8 @@ function ideaMisses(skill, attempt) {
 }
 
 // The fault found in the most different tasks, if it leads clearly; otherwise null.
-// events = reasoning_events rows ({ fault, taskId }); taskIds = the tasks of my recent tries.
+// events = reasoning_events rows ({ fault, taskId }); taskIds = the tasks of my recent tries and the checks of my
+// recent Free writes (each counts once, whatever its source).
 function leadingFault(events, taskIds) {
   const tasks = {};
   for (const e of events) {
@@ -99,6 +106,16 @@ function leadingFault(events, taskIds) {
   if (!first || first.tasks < FAULT_MIN_TASKS) return null;
   if (second && second.tasks === first.tasks) return null;
   return first.fault;
+}
+
+// The session ids of my newest RECENT_FREE_WRITES Free write checks that left thinking tags (reasoning_events with
+// source "free_write", oldest first), newest first.
+function recentFreeWrites(events) {
+  const ids = [];
+  for (let i = events.length - 1; i >= 0 && ids.length < RECENT_FREE_WRITES; i--) {
+    if (events[i].source === "free_write" && !ids.includes(events[i].taskId)) ids.push(events[i].taskId);
+  }
+  return ids;
 }
 
 // My words from not-yet idea points, next to the C1 words for them (newest first, at most
@@ -156,7 +173,7 @@ function focusView(curriculum, allAttempts, reasoningEvents, ledgerEvents, lesso
   if (stopped === 0) return null;
 
   // A leading fault only names the habit; the count stays every try an idea point stopped.
-  const fault = leadingFault(reasoningEvents, new Set(recent.map((a) => a.taskId)));
+  const fault = leadingFault(reasoningEvents, new Set([...recent.map((a) => a.taskId), ...recentFreeWrites(reasoningEvents)]));
   const habit = fault && HABITS[fault] ? { kind: "fault", fault, ...HABITS[fault] } : { kind: "idea", ...HABITS.idea };
   // The texts are written for C1 ("At C1 each step says ..."); on another level they name that level.
   const level = curriculum.level || "C1";
@@ -169,4 +186,4 @@ function focusView(curriculum, allAttempts, reasoningEvents, ledgerEvents, lesso
   return { habit, stopped, of: recent.length, pairs, grammar: grammarLine(ledgerEvents, lessons, now), test: forLevel(FOCUS_TEST) };
 }
 
-module.exports = { focusView, leadingFault, pickPairs, grammarLine, HABITS, FOCUS_TEST, RECENT_TRIES, MIN_TRIES, FAULT_MIN_TASKS, MAX_PAIRS, MAX_MINE_WORDS, MAX_C1_WORDS, GRAMMAR_MIN_ERRORS };
+module.exports = { focusView, leadingFault, recentFreeWrites, pickPairs, grammarLine, HABITS, FOCUS_TEST, RECENT_TRIES, MIN_TRIES, RECENT_FREE_WRITES, FAULT_MIN_TASKS, MAX_PAIRS, MAX_MINE_WORDS, MAX_C1_WORDS, GRAMMAR_MIN_ERRORS };
