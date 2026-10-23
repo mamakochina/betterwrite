@@ -143,7 +143,7 @@ const coachPanel = (() => {
     }
     if (t.ending) {
       const where = wide() ? "on the left:" : "in your text:";
-      bubble.append(h("p", "ending-label", t.ending.newSentence ? "Add a new sentence like this, " + where : "Finish your sentence like this, " + where));
+      bubble.append(h("p", "ending-label", t.ending.newSentence ? "Add a new sentence like this, " + where : t.ending.replacesSentence ? "Write that sentence again like this, " + where : "Finish your sentence like this, " + where));
       bubble.append(endingLine(t.ending));
       if (t.keepNote) bubble.append(h("p", "small", t.ending.replaced ? "Take out the crossed-out words; keep all your other words." : "Keep your words; only the gap is new."));
     }

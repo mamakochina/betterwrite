@@ -89,7 +89,7 @@ const FRAME_LEADS = {
   change: "C1 writers often name a change with:",
   proves: "C1 writers often say what an example proves with:",
 };
-const frameLeadsFor = (level) => Object.fromEntries(Object.entries(FRAME_LEADS).map(([kind, lead]) => [kind, named(lead, level)]));
+const frameLeadsFor = (level, more = false) => Object.fromEntries(Object.entries(more ? { ...FRAME_LEADS, ...MORE_FRAME_LEADS } : FRAME_LEADS).map(([kind, lead]) => [kind, named(lead, level)]));
 // What each kind of frame does, for the word bank card (slice 3).
 const FRAME_MEANINGS = {
   feeling: "Names a feeling exactly.",
@@ -100,16 +100,65 @@ const FRAME_MEANINGS = {
   change: "Names a change: what is true now, and what was true before.",
   proves: "Says what an example proves, and why.",
 };
+// The frames of the moves the two pilot skills did not need (COACH-SPREAD, slice 0): the other side, a limit,
+// weighing, and a new ending. They are kept apart from FRAMES so the tables a C1 pilot learner is sent stay
+// as they were. A kind in NEW_SENTENCE_KINDS is always written as a NEW sentence ("However, ___"), because
+// its words cannot be added to the end of a sentence of mine; the others are added after my own words.
+const MORE_FRAMES = {
+  turn: ["However, ___", "That said, ___"], // the idea goes the other way
+  other_view: ["Some people argue that ___"], // the other side, said fairly
+  answer: ["This ignores the fact that ___"], // an answer to the other side
+  limit: ["only when ___", "unless ___"], // when the idea stops being true
+  weigh: ["On balance, ___ matters more because ___"], // which side is stronger, and why
+  follows: ["This means that ___"], // what follows from all this: a new ending
+};
+const MORE_FRAME_LEADS = {
+  turn: "C1 writers often turn an idea round with:",
+  other_view: "C1 writers often state the other side with:",
+  answer: "C1 writers often answer the other side with:",
+  limit: "C1 writers often say when an idea stops being true with:",
+  weigh: "C1 writers often say which side is stronger with:",
+  follows: "C1 writers often say what follows with:",
+};
+const MORE_FRAME_MEANINGS = {
+  turn: "Turns the idea the other way.",
+  other_view: "States the other side fairly.",
+  answer: "Answers the other side.",
+  limit: "Says when an idea stops being true.",
+  weigh: "Says which side is stronger, and why.",
+  follows: "Says what follows from the idea: a new ending.",
+};
+const ALL_FRAMES = { ...FRAMES, ...MORE_FRAMES };
+// True when a skill has an idea item whose move uses the frames of the other moves (turn, limit, ...).
+const usesMoreFrames = (skill) => (skill.checklist || []).some((item) => (FRAME_KINDS_BY_MOVE[item.move] || []).some((kind) => kind in MORE_FRAMES));
+const NEW_SENTENCE_KINDS = ["proves", "turn", "other_view", "answer", "weigh", "follows"]; // never added to the end of a sentence of mine
+// What each new kind is, for the part list the model reads (only the kinds the pilots do not use are described,
+// so the message a C1 pilot learner's point sends stays as it was).
+const KIND_HELP = {
+  turn: "a new sentence that goes the other way ('However, ...')",
+  other_view: "a new sentence that states the other side fairly ('Some people argue that ...')",
+  answer: "a new sentence that answers the other side with a reason ('This ignores the fact that ...')",
+  limit: "words added after the learner's own words that say when the idea stops being true ('..., but only when ...')",
+  weigh: "a new sentence that says which side is stronger, and why ('On balance, ... matters more because ...')",
+  follows: "a new sentence that says what follows from the whole text, something new ('This means that ...')",
+};
 // The kinds of frame that fit an item's thinking move; the model may only choose among them, and
 // code falls back to the first one. A comment (so_what) names what the example did for someone (a
 // feeling, a result, a change): "because" there only repeats the reason and broke a real sentence.
+// All nine moves (reasoning.js) are here (COACH-SPREAD slice 0).
 const FRAME_KINDS_BY_MOVE = {
   so_what: ["feeling", "result", "change"],
   picture: ["example", "change"],
   chain: ["result", "change", "reason"],
   point: ["change", "contrast", "reason"],
+  because: ["reason"],
+  other_side: ["turn", "other_view", "answer"],
+  limit: ["limit"],
+  weigh: ["weigh"],
+  what_follows: ["follows"],
 };
-const allowedKinds = (move) => FRAME_KINDS_BY_MOVE[move] || FRAME_KINDS;
+// An item with no move may use any frame that is added after my own words.
+const allowedKinds = (move) => FRAME_KINDS_BY_MOVE[move] || FRAME_KINDS.filter((kind) => !NEW_SENTENCE_KINDS.includes(kind));
 const MAX_LEAD_WORDS = 6; // my own words that stay before the frame ("given him")
 const REPLACE_KINDS = ["feeling"]; // the only frames that may take the place of my last words (after my own verb)
 const MAX_JUDGE_WORDS = 35; // the language judge's reply: at most 2 sentences and 35 words
@@ -121,22 +170,39 @@ const JUDGE_BANNED = /grammar problem|\bconnect(s|ed|ing)?\b|complete the though
 // frames that fit that part. An item that is not in the table has one row.
 // The names are plain and concrete (2026-10-22: "the link between steps or the missing step" told the
 // learner nothing), and an example needs one person a reader can picture, never a real city or number.
+const POINT_PARTS = [{ name: "Your topic", called: "your topic", kinds: ["change", "contrast"] }, { name: "What you think about it", called: "what you think", kinds: ["change", "contrast", "reason"] }];
+const EXAMPLE_PARTS = [{ name: "Who exactly it happens to", called: "who exactly it happens to", kinds: ["example"] }, { name: "What exactly happens to them", called: "what exactly happens to them", kinds: ["example", "change"] }];
+// The comment needs ONE part: what the example shows. The 'why' is not needed (a comment that says what
+// changed passes without 'because', 23 Oct), so the coach never says "but not the why" about it.
+const COMMENT_PARTS = [{ name: "What changed", called: "what changed", kinds: ["feeling", "result", "change"] }];
+const CHAIN_PARTS = [{ name: "A new result", called: "a new result", kinds: ["result", "change"] }, { name: "How it follows from the step before", called: "how it follows from the step before", kinds: ["result", "reason"] }];
+const LOGICAL_PARTS = [{ name: "What exactly changes", called: "what exactly changes", kinds: ["result", "change"] }, { name: "How that leads to the next step", called: "how that leads to the next step", kinds: ["result", "reason"] }];
 const ITEM_PARTS = {
-  "c1-example-comment": {
-    point: [{ name: "Your topic", called: "your topic", kinds: ["change", "contrast"] }, { name: "What you think about it", called: "what you think", kinds: ["change", "contrast", "reason"] }],
-    "specific-example": [{ name: "Who exactly it happens to", called: "who exactly it happens to", kinds: ["example"] }, { name: "What exactly happens to them", called: "what exactly happens to them", kinds: ["example", "change"] }],
-    // The comment needs ONE part: what the example shows. The 'why' is not needed (a comment that says what
-    // changed passes without 'because', 23 Oct), so the coach never says "but not the why" about it.
-    comment: [{ name: "What changed", called: "what changed", kinds: ["feeling", "result", "change"] }],
-  },
-  "c1-cause-chain": {
-    chain: [{ name: "A new result", called: "a new result", kinds: ["result", "change"] }, { name: "How it follows from the step before", called: "how it follows from the step before", kinds: ["result", "reason"] }],
-    logical: [{ name: "What exactly changes", called: "what exactly changes", kinds: ["result", "change"] }, { name: "How that leads to the next step", called: "how that leads to the next step", kinds: ["result", "reason"] }],
-  },
+  "c1-example-comment": { point: POINT_PARTS, "specific-example": EXAMPLE_PARTS, comment: COMMENT_PARTS },
+  "c1-cause-chain": { chain: CHAIN_PARTS, logical: LOGICAL_PARTS },
+  // The B2 skills with the same shape (COACH-SPREAD, slice 1): the same parts, under their own item ids.
+  "b2-example": { point: POINT_PARTS, "specific-example": EXAMPLE_PARTS, shows: COMMENT_PARTS },
+  "b2-cause-result": { "cause-result": CHAIN_PARTS, "exact-result": LOGICAL_PARTS },
+};
+// An item with no entry in ITEM_PARTS has ONE part, named by its move (the item's own name is an instruction,
+// "Show a real contrast", which does not read after "does not say ... yet"). `called` is what the coach's lines
+// say: "‘…’ does not say why it is true yet."
+const DEFAULT_PARTS = {
+  point: { name: "What you think about it", called: "what you think" },
+  because: { name: "Why it is true", called: "why it is true" },
+  chain: { name: "What happens next", called: "what happens next" },
+  picture: { name: "Who it happens to, and what they do", called: "who it happens to" },
+  so_what: { name: "What changed", called: "what changed" },
+  other_side: { name: "What goes the other way", called: "what goes the other way" },
+  limit: { name: "When it stops being true", called: "when it stops being true" },
+  weigh: { name: "Which side matters more, and why", called: "which side matters more" },
+  what_follows: { name: "What follows from all this", called: "what follows" },
 };
 function partsFor(skillId, point) {
   const table = ITEM_PARTS[skillId] || {};
-  return table[point.key.slice(2)] || [{ name: point.name, kinds: allowedKinds(point.move) }];
+  if (table[point.key.slice(2)]) return table[point.key.slice(2)];
+  const base = DEFAULT_PARTS[point.move];
+  return [{ name: base ? base.name : point.name, ...(base ? { called: base.called } : {}), kinds: allowedKinds(point.move) }];
 }
 const MAX_QUESTION_WORDS = 10; // the card's question
 const MAX_HAS_WORDS = 8; // my own words on a ✓ row
@@ -164,6 +230,29 @@ const DIRECTIONS = {
     { label: "what you think", ask: "What do you think about the topic?" },
     { label: "who it changes things for", ask: "Who does it change things for?" },
   ],
+  // The other moves (COACH-SPREAD, slice 0). Every `ask` follows the question rule (think-questions.js).
+  because: [
+    { label: "why it is true", ask: "Why is your point true?" },
+    { label: "what makes it happen", ask: "What makes this happen?" },
+  ],
+  other_side: [
+    { label: "what goes the other way", ask: "What goes against your first idea?" },
+    { label: "what the other side says", ask: "What would someone who disagrees say?" },
+    { label: "where it stops being true", ask: "When is your first idea not true?" },
+  ],
+  limit: [
+    { label: "when it fails", ask: "When is this not true?" },
+    { label: "who it does not work for", ask: "Who does this not work for?" },
+  ],
+  weigh: [
+    { label: "which side is stronger", ask: "Which side matters more to you?" },
+    { label: "why it is stronger", ask: "Why does that side matter more?" },
+  ],
+  what_follows: [
+    { label: "what happens next", ask: "What follows from all this?" },
+    { label: "what people could do", ask: "What could people do now?" },
+    { label: "what it means", ask: "What does all this mean for the future?" },
+  ],
 };
 // When the model cannot write a question that follows the rule (or cannot be reached), the coach
 // still asks one: these plain questions by the item's move, built by code. Never an error.
@@ -172,6 +261,11 @@ const FALLBACK_QUESTIONS = {
   chain: "What changes after that: what people do, what they have, or how they feel?",
   picture: "Who is one person this happens to, and what do they do?",
   point: "What do you think about the topic, and who does it change things for?",
+  because: "Why is your point true?",
+  other_side: "What goes against your first idea?",
+  limit: "When is your idea not true?",
+  weigh: "Which side matters more to you?",
+  what_follows: "What follows from everything you wrote?",
 };
 const FALLBACK_QUESTION = "What is the one thing your reader still wants to know here?";
 // Other questions of a different kind for the same move, in the order they are tried, when the
@@ -183,6 +277,11 @@ const ALT_QUESTIONS = {
   chain: ["What happens next because of that?", "Who is affected first by that, and how?", "What do people do differently after that?"],
   picture: ["Who is one person this happens to?", "Where is that person, and what are they doing?", "What does that person see or notice?"],
   point: ["Why do you think so?", "Who does this change things for?", "What would someone who disagrees say?"],
+  because: ["What makes this happen?", "What is the reason behind it?", "Why does that matter to people?"],
+  other_side: ["What would someone who disagrees say?", "When is your first idea not true?", "What is the problem with your first idea?"],
+  limit: ["Who does this not work for?", "When does this fail?", "What would change your mind?"],
+  weigh: ["Why does that side matter more?", "What does the other side lose?", "Why would that side help more people?"],
+  what_follows: ["What does all this mean for people?", "What could people do now?", "What happens if nothing changes?"],
 };
 
 // Runs a model step; when it fails with an AI error (a reply that broke the rules twice, or no answer
@@ -198,11 +297,23 @@ async function orFallback(ctx, purpose, step, fallback) {
   }
 }
 
-// Rung 4, "See the move": which line of the model's thinking (skill.model.thinking) shows the move.
+// Rung 4, "See the move": which line of the model's thinking (skill.model.thinking) shows the move. This is
+// the place of the line for the two pilot skills, whose think rows say nothing about moves; a skill whose
+// think rows carry a `move` is read through those (modelNote()).
 const MODEL_LINE = { point: 0, picture: 1, so_what: 2, chain: 2 };
 // The verdict line names the parts that are already good, by their move. "your steps" is plural
 // (2026-10-22: the coach wrote "Your steps is good.").
-const MOVE_WORDS = { point: "your point", picture: "your example", so_what: "your comment", chain: "your steps" };
+const MOVE_WORDS = {
+  point: "your point",
+  picture: "your example",
+  so_what: "your comment",
+  chain: "your steps",
+  because: "your reason",
+  other_side: "your other side",
+  limit: "your limit",
+  weigh: "your judgement",
+  what_follows: "your ending",
+};
 const PLURAL_MOVE_WORDS = ["your steps"];
 
 // ---- The points, in the order the coach takes them ----
@@ -490,10 +601,26 @@ const countOf = (n) => NUMBER_WORDS[n] || String(n);
 function shapeOf(ctx) {
   const stages = ctx.curriculum && Array.isArray(ctx.curriculum.stages) ? ctx.curriculum.stages : [];
   const stage = stages.find((s) => s.stage === ctx.skill.stage) || {};
-  const label = typeof stage.shape === "string" ? stage.shape : "";
+  let label = typeof stage.shape === "string" ? stage.shape : "";
   const range = /^(\d+)\s*-\s*(\d+) sentences$/.exec(label);
-  const sentences = label === "one sentence" ? [1, 1] : range ? [Number(range[1]), Number(range[2])] : null;
+  let sentences = label === "one sentence" ? [1, 1] : range ? [Number(range[1]), Number(range[2])] : null;
+  // The task itself may ask for another length than its stage ("Write ONE sentence ...", "Write 2-3 sentences
+  // ..."): what the task says wins, so the room line never counts against the wrong limit. Every skill today
+  // asks for its stage's length (a test checks it); a skill that does not is handled by this line.
+  const asked = sentencesAsked(ctx.skill && ctx.skill.task);
+  if (asked && (!sentences || asked[0] !== sentences[0] || asked[1] !== sentences[1])) {
+    sentences = asked;
+    label = asked[0] === asked[1] ? (asked[0] === 1 ? "one sentence" : asked[0] + " sentences") : asked[0] + "-" + asked[1] + " sentences";
+  }
   return { label, sentences, words: Array.isArray(stage.words) ? stage.words : null };
+}
+
+// The number of sentences a task text asks for: [min, max], or null when it asks for a paragraph or an essay.
+function sentencesAsked(task) {
+  const text = String(task || "");
+  const range = /\b(\d+)\s*-\s*(\d+)\s+(?:linked\s+)?sentences\b/i.exec(text);
+  if (range) return [Number(range[1]), Number(range[2])];
+  return /\b(?:one|1)\s+sentence\b/i.test(text) ? [1, 1] : null;
 }
 
 // The newest check of my text the coach knows: the newest full check it ran, else the try's own check.
@@ -549,6 +676,14 @@ function roomLine(ctx, writing) {
   return "";
 }
 
+// Where a sentence sits in my text: { index (0-based, -1 when it is not one of my sentences), total, last,
+// before (the sentence before it, or "") }.
+function placeOf(writing, sentence) {
+  const sentences = splitSentences(writing);
+  const index = sentence ? sentences.indexOf(sentence) : -1;
+  return { index, total: sentences.length, last: index !== -1 && index === sentences.length - 1, before: index > 0 ? sentences[index - 1] : "" };
+}
+
 // True when the point is a comment (move so_what) and my text has none: the check's words for it are
 // in my example sentence, and that is my last sentence. The comment is then a NEW sentence after the
 // example ("A sentence after the example", the item says), never a tail on the example (2026-10-22: I
@@ -568,7 +703,17 @@ function commentMissing(ctx, point, writing) {
 // Where my answer goes, after the coach said "Good idea" (code, from the point and the model's `after`
 // slot, which must be my own words): "Write it as a new sentence right after ‘…’." / "Write it into
 // your text right after ‘…’, as a new step." "" when nothing is known (the old line stays).
-const WHERE_AS = { chain: ", as a new step", so_what: ", as part of your comment", picture: ", as part of your example", point: "" };
+const WHERE_AS = {
+  chain: ", as a new step",
+  so_what: ", as part of your comment",
+  picture: ", as part of your example",
+  point: "",
+  because: ", as the reason",
+  other_side: ", as the other side",
+  limit: ", as the limit",
+  weigh: ", as your judgement",
+  what_follows: ", as the new ending",
+};
 function whereLine(ctx, point, state, after) {
   const writing = ctx.writing;
   const sentence = state.sentence || findSentence(writing, point.quote);
@@ -592,11 +737,22 @@ const APPEND_FRAMES = {
   feeling: [", which gives a sense of ___"],
   example: [", for instance ___"],
   contrast: [", whereas ___"],
+  limit: [", but only when ___"],
 };
 // A missing example is a NEW sentence after the one the check quoted ("…respiratory illnesses. For
-// example, ___"), never a tail on a sentence about something else (2026-10-22).
-const NEW_SENTENCE_FRAMES = { example: "For example, ___", proves: "This shows that ___ because ___." };
+// example, ___"), never a tail on a sentence about something else (2026-10-22). The kinds of the other moves
+// that are always a new sentence (NEW_SENTENCE_KINDS) are here too.
+const NEW_SENTENCE_FRAMES = {
+  example: "For example, ___",
+  proves: "This shows that ___ because ___.",
+  turn: "However, ___",
+  other_view: "Some people argue that ___",
+  answer: "This ignores the fact that ___",
+  weigh: "On balance, ___ matters more because ___",
+  follows: "This means that ___",
+};
 const MAX_REPLACE_WORDS = 6; // longer "replace" words: the frame is added after my words instead
+const MAX_REPLACE_TEXT_SENTENCES = 3; // a whole sentence is only written again in its place in a text of at most this many sentences
 const ENDING_WORDS = 6; // how many of my last words the ending line shows
 const MAX_BUBBLE_WORDS = 20; // one coach sentence
 const MAX_OPENING_QUOTE_WORDS = 8; // my words the opening line quotes ("‘enhances the urban environment’ does not ...")
@@ -616,14 +772,21 @@ function hasFrameWords(sentence, kind) {
 // The end of MY sentence with the new words: { mine, added }. mine = my own last words (normal text),
 // added = the frame's new words with the gap (bold on the page). Added after my words, in place of
 // a few words at the end of the sentence (replace mode), or as a NEW sentence after mine
-// (newSentence: true). null when there is no sentence or frame, or when my sentence already has the
-// frame's words (then the coach's line says what is still missing).
+// (newSentence: true), or in place of my whole sentence (replacesSentence: true). null when there is no
+// sentence or frame, or when my sentence already has the frame's words (then the coach's line says what is
+// still missing).
 function endingFor(sentence, state) {
   if (!sentence || !state.frameKind) return null;
   const anchor = state.anchor;
   const words = (text) => text.replace(/\s*[.!?]+$/, "").split(/\s+/).filter(Boolean);
   if (anchor && anchor.newSentence) {
     return { mine: "…" + words(sentence).slice(-ENDING_WORDS).join(" ") + ".", added: " " + NEW_SENTENCE_FRAMES[state.frameKind], newSentence: true };
+  }
+  // A sentence that does not do its job at all is written again in its place (the text never grows): my
+  // sentence is shown crossed out, after the end of the sentence before it, with the new frame.
+  if (anchor && anchor.replacesSentence) {
+    const before = anchor.before ? "…" + words(anchor.before).slice(-ENDING_WORDS).join(" ") + "." : "";
+    return { mine: before, replaced: sentence.trim(), added: " " + NEW_SENTENCE_FRAMES[state.frameKind], replacesSentence: true };
   }
   // Replace mode only for a feeling frame after my own verb, also for a chat saved before that rule
   // (its anchor may still say "which leaves them ___" in place of my verb).
@@ -644,8 +807,20 @@ function endingFor(sentence, state) {
     // Not a real piece of my sentence: add the new words after all of mine instead.
   }
   if (hasFrameWords(sentence, state.frameKind)) return null;
+  if (!APPEND_FRAMES[state.frameKind]) return null; // a kind that is always a new sentence, with no anchor saying so: nothing to show
   return { mine: "…" + words(sentence).slice(-ENDING_WORDS).join(" "), added: APPEND_FRAMES[state.frameKind][0] };
 }
+
+// The opening line when a whole NEW sentence is wanted (one line for each kind that is always a new
+// sentence), and what a sentence that is written again in its place does not do yet.
+const NEW_SENTENCE_OPENINGS = {
+  turn: "Your text has no sentence that goes the other way yet. Add one new sentence:",
+  other_view: "Your text does not say what the other side thinks yet. Add one new sentence:",
+  answer: "Your text does not answer the other side yet. Add one new sentence:",
+  weigh: "Your text does not say which side matters more yet. Add one new sentence:",
+  follows: "Your ending has nothing new yet. Add one new sentence:",
+};
+const REPLACE_JOBS = { turn: "go the other way", follows: "say anything new", answer: "answer the other side", weigh: "say which side matters more" };
 
 // The coach's opening sentence of an idea point, from the parts (code template, at most 20 words),
 // about ONE missing part, with my own words when they are short:
@@ -655,7 +830,15 @@ function openingLine(state, quote = "") {
   const present = state.parts.filter((p) => p.ok);
   const missing = state.parts[state.missing] || state.parts[0];
   if (state.anchor && state.anchor.newSentence) {
-    return state.frameKind === "proves" ? "Your example has no comment after it yet. Add one new sentence after it:" : "Your text has no example a reader can picture yet. Add one new sentence:";
+    if (state.frameKind === "proves") return "Your example has no comment after it yet. Add one new sentence after it:";
+    return NEW_SENTENCE_OPENINGS[state.frameKind] || "Your text has no example a reader can picture yet. Add one new sentence:";
+  }
+  // A sentence written again in its place: it names what that sentence does not do yet.
+  if (state.anchor && state.anchor.replacesSentence) {
+    const mine = String(quote || "").trim().replace(/[.!?]+$/, "");
+    const job = REPLACE_JOBS[state.frameKind] || "do its job";
+    const withQuote = "‘" + mine + "’ does not " + job + " yet. Write it again like this:";
+    return mine && countWords(mine) <= MAX_OPENING_QUOTE_WORDS && countWords(withQuote) <= MAX_BUBBLE_WORDS ? withQuote : "Your sentence does not " + job + " yet. Write it again like this:";
   }
   if (present.length > 0) {
     const withWords = "Your sentence says " + present[0].called + (present[0].has ? " (‘" + present[0].has + "’)" : "") + " but not " + missing.called + ".";
@@ -792,8 +975,9 @@ function coachView({ skill, curriculum, result, focus = null, settings = {}, wri
     // when it did not run on that text. The last bubble says so ("the full check agrees").
     passed: current === -1 && store.checked && sameFullCheck(store.checked, store.text, store.checked.notes) ? store.checked.passed : null,
     rungNames: rungNamesFor(contentLevel(curriculum)),
-    frames: FRAMES,
-    frameLeads: frameLeadsFor(contentLevel(curriculum)),
+    // The page does not draw these tables; a skill with the frames of the other moves is sent them too.
+    frames: usesMoreFrames(skill) ? ALL_FRAMES : FRAMES,
+    frameLeads: frameLeadsFor(contentLevel(curriculum), usesMoreFrames(skill)),
     sayI: settings.sayI !== false,
     frameBeforeAnswer: settings.frameBeforeAnswer !== false,
     showCount: settings.showCount !== false,
@@ -917,7 +1101,7 @@ function languagePoints(ctx) {
 // the sentence, else the check's quote), lead = my words that stay right before the frame. A lead may
 // change at most ONE word, and only a word a separate language point already quotes; otherwise my
 // own word goes back in. A "reason" frame is only added at the end (add: true). null = no anchor.
-function frameAnchor(sentence, point, kind, reply, others, keepAll = false) {
+function frameAnchor(sentence, point, kind, reply, others, keepAll = false, place = {}) {
   if (!sentence) return null;
   // Added after my words (never cut in the middle): a reason, a sentence that already says a part
   // (keepAll), or when the words to replace are long or not at the very end of the sentence.
@@ -925,6 +1109,16 @@ function frameAnchor(sentence, point, kind, reply, others, keepAll = false) {
   // A missing example with nothing to build on: a new sentence after mine ("For example, ___"),
   // unless my sentence already tries an example (then I rewrite it, and no second "for instance").
   if (point.move === "picture" && kind === "example" && !keepAll && !EXAMPLE_WORDS.test(sentence)) return { ...appended, newSentence: true };
+  // The kinds of the other moves are always a NEW sentence after mine ("However, ___"). In a short text (at
+  // most 3 sentences) a sentence that should go the other way (turn), or an ending that is only the start
+  // again (follows, the last sentence), is written again IN ITS PLACE instead, so the text does not grow
+  // ("Prefer replacing to adding"); `place` = { index, total, last, before } from startPoint().
+  if (NEW_SENTENCE_KINDS.includes(kind)) {
+    const short = place.total <= MAX_REPLACE_TEXT_SENTENCES && place.index >= 1;
+    const replaces = short && (kind === "turn" || (kind === "follows" && place.last));
+    if (!replaces) return { ...appended, newSentence: true };
+    return { keep: appended.keep, replace: sentence, lead: "", end: true, add: false, replacesSentence: true, before: place.before || "" };
+  }
   if (kind === "reason" || keepAll) return appended;
   let replace = reply && typeof reply.replace === "string" ? reply.replace.trim() : "";
   if (replace === "" || !sentence.includes(replace)) replace = point.quote && sentence.includes(point.quote) ? point.quote : "";
@@ -993,6 +1187,13 @@ function cleanHas(has, sentence) {
   return sentence.toLowerCase().includes(words.toLowerCase()) ? words : "";
 }
 
+// What the frame kinds of the other moves mean, one line, for the parts call. "" when none of them is used
+// (the two pilot skills), so their message is as it always was.
+function kindHelpLines(kinds) {
+  const described = kinds.filter((kind) => KIND_HELP[kind]);
+  return described.length === 0 ? "" : "What the frame kinds mean: " + described.map((kind) => kind + " = " + KIND_HELP[kind]).join("; ") + ".\n";
+}
+
 // Opens an idea point: one small call reads its sentence against the item's parts (ITEM_PARTS) and
 // fills the slots of the card: ✓ / ✗ with my words, ONE question for the first missing part, and the
 // frame for that part, anchored in my sentence. Changes `state`. Never an error: a failed call gives
@@ -1005,6 +1206,7 @@ async function startPoint(askModel, ctx, point, state) {
   const user =
     pointLines(ctx, point, sentence) +
     "The parts of this point, in order:\n" + parts.map((p, i) => (i + 1) + ". " + p.name + " (frame kinds: " + p.kinds.join(", ") + ")").join("\n") + "\n" +
+    kindHelpLines(kinds) +
     (others.length > 0 ? "Separate mistakes already on the list: " + others.map((o) => "'" + o.quote + "'").join(", ") + "\n" : "No separate mistakes are on the list.\n");
   const reply = await orFallback(
     ctx,
@@ -1034,7 +1236,7 @@ async function startPoint(askModel, ctx, point, state) {
   state.missing = state.parts.findIndex((p) => !p.ok);
   const fits = parts[state.missing].kinds;
   state.frameKind = fits.includes(reply.frame) ? reply.frame : fits[0];
-  state.anchor = frameAnchor(sentence, point, state.frameKind, reply, others, state.parts.some((p) => p.ok));
+  state.anchor = frameAnchor(sentence, point, state.frameKind, reply, others, state.parts.some((p) => p.ok), placeOf(ctx.writing, sentence));
   // No comment yet (commentMissing()): every part is missing, and the comment is a NEW sentence after
   // the example, never words added to the example sentence.
   if (sentence && commentMissing(ctx, point, ctx.writing)) {
@@ -1061,7 +1263,7 @@ async function startPoint(askModel, ctx, point, state) {
   const extra = room ? { room } : {};
   // A point from a full check opens with that check's own reason (the words it names are the ones
   // marked in my text), not a template about the parts: the one judge also says what is missing.
-  if (state.redo && point.line) say(state, "coach", cutReply(point.line, 1, MAX_BUBBLE_WORDS), newSentence ? { ending: endingFor(sentence, state), ...extra } : extra);
+  if (state.redo && point.line) say(state, "coach", cutReply(point.line, 1, MAX_BUBBLE_WORDS), newSentence || (state.anchor && state.anchor.replacesSentence) ? { ending: endingFor(sentence, state), ...extra } : extra);
   else say(state, "coach", openingLine(state, containsWords(ctx.writing, point.quote) ? point.quote : ""), { ending: endingFor(sentence, state), ...extra });
 }
 
@@ -1192,11 +1394,28 @@ async function askYourself(askModel, ctx, point, state) {
 // Rung 4, "See the move": the same step in the model text on its other topic, from the skill's own
 // thinking notes (code, no AI). "" when the skill has none.
 function seeTheMove(skill, point) {
-  const lines = skill.model && Array.isArray(skill.model.thinking) ? skill.model.thinking : [];
-  const line = lines[MODEL_LINE[point.move]] || "";
-  if (!line) return "";
-  const step = line.replace(/^[^:]*:\s*/, "");
-  return "Look at the same step in the example on another topic (“" + skill.model.topic + "”): " + step + ".";
+  const line = modelNote(skill, point);
+  if (line) {
+    const step = line.replace(/^[^:]*:\s*/, "");
+    return "Look at the same step in the example on another topic (“" + skill.model.topic + "”): " + step + ".";
+  }
+  // The skill has no thinking note for this move (no Think first): the item's own first example, on another topic.
+  const item = (skill.checklist || []).find((i) => "c-" + i.id === point.key);
+  const example = item && Array.isArray(item.examples) && typeof item.examples[0] === "string" ? item.examples[0].replace(/\*\*/g, "").trim() : "";
+  return example ? "Look at the same step in an example on another topic: “" + example + "”" : "";
+}
+
+// The line of the model's thinking that shows the move of this point, or "". A skill whose think rows carry a
+// `move` is read through those rows (the first row of that move that has a note); the two pilot skills, whose
+// rows carry none, keep the fixed places in MODEL_LINE.
+function modelNote(skill, point) {
+  const notes = skill.model && Array.isArray(skill.model.thinking) ? skill.model.thinking : [];
+  const rows = skill.think && Array.isArray(skill.think.rows) ? skill.think.rows : [];
+  if (rows.some((row) => row.move)) {
+    const at = rows.findIndex((row, i) => row.move === point.move && typeof notes[i] === "string" && notes[i] !== "");
+    return at === -1 ? "" : notes[at];
+  }
+  return notes[MODEL_LINE[point.move]] || "";
 }
 
 // ---- "Show me the answer" (when I am stuck on an idea point) ----
@@ -1359,9 +1578,9 @@ const frameTemplate = (frame) => frame.split("___").map((part) => part.trim()).j
 // The frame of this kind my new sentence uses and my old sentence did not, as a word bank entry
 // ({ phrase, meaning }), or null. Code only: the word bank's own matching (findPhrase()).
 function usedFrame(kind, oldSentence, newSentence) {
-  for (const frame of FRAMES[kind] || []) {
+  for (const frame of ALL_FRAMES[kind] || []) {
     const phrase = frameTemplate(frame);
-    if (findPhrase(phrase, newSentence) && !findPhrase(phrase, oldSentence)) return { phrase, meaning: FRAME_MEANINGS[kind] };
+    if (findPhrase(phrase, newSentence) && !findPhrase(phrase, oldSentence)) return { phrase, meaning: FRAME_MEANINGS[kind] || MORE_FRAME_MEANINGS[kind] };
   }
   return null;
 }
@@ -1522,7 +1741,7 @@ async function runCoach(askModel, baseCtx, body) {
       const ending = endingFor(state.sentence, state);
       const where = ending ? "" : whereLine(ctx, point, state, judged.after);
       const line = ending
-        ? judged.line.replace("Now write it in your sentence.", ending.newSentence ? "Write it as a new sentence, in the gap." : "Now write it in your sentence, in the gap.")
+        ? judged.line.replace("Now write it in your sentence.", ending.newSentence ? "Write it as a new sentence, in the gap." : ending.replacesSentence ? "Write it in place of the crossed-out sentence, in the gap." : "Now write it in your sentence, in the gap.")
         : where ? "Good idea. " + where : judged.line;
       const newSentence = Boolean((ending && ending.newSentence) || where.startsWith("Write it as a new sentence"));
       const room = newSentence ? roomLine(ctx, ctx.writing) : "";
@@ -2053,9 +2272,14 @@ async function checkSentence(askModel, ctx, point, state, text, store) {
     if (squash(text) === squash(here.writing)) {
       // A missing example is a NEW sentence after mine: code says where it goes.
       const wantsNew = Boolean(state.anchor && state.anchor.newSentence);
+      const wantsInstead = Boolean(state.anchor && state.anchor.replacesSentence);
       return {
         outcome: "same",
-        feedback: wantsNew ? "Add your new sentence right after ‘" + lastWords(old) + "’, then check." : "Nothing in your text has changed yet. Rewrite the sentence, then check.",
+        feedback: wantsNew
+          ? "Add your new sentence right after ‘" + lastWords(old) + "’, then check."
+          : wantsInstead
+            ? "Write ‘" + firstWords(old) + "’ again in your text, then check."
+            : "Nothing in your text has changed yet. Rewrite the sentence, then check.",
       };
     }
     const changed = changedSentences(text, here.writing);
@@ -2135,6 +2359,24 @@ module.exports = {
   lineProblem,
   FRAMES,
   FRAME_LEADS,
+  MORE_FRAMES,
+  MORE_FRAME_LEADS,
+  MORE_FRAME_MEANINGS,
+  FRAME_MEANINGS,
+  ALL_FRAMES,
+  NEW_SENTENCE_KINDS,
+  NEW_SENTENCE_FRAMES,
+  KIND_HELP,
+  FALLBACK_QUESTIONS,
+  MOVE_WORDS,
+  WHERE_AS,
+  MODEL_LINE,
+  DEFAULT_PARTS,
+  partsFor,
+  modelNote,
+  shapeOf,
+  roomLine,
+  placeOf,
   DIRECTIONS,
   RUNG_NAMES,
   MAX_MISSES,
