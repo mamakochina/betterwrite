@@ -15,6 +15,13 @@ const { TASK_MODEL } = require("../config");
 const [SKILL1] = allLevels.C1.curriculum.skills;
 const NUMEROUS = allLevels.C1.upgradeWords.items.find((i) => i.c1 === "numerous");
 assert.ok(NUMEROUS, "the test needs the C1 list word 'numerous'");
+// The real Learn list gives "numerous" its partners. These tests check the upgrade itself, so they start
+// without them (the partners test below sets its own and takes them away again); the list is put back at the end.
+const REAL_PARTNERS = NUMEROUS.partners;
+delete NUMEROUS.partners;
+require("node:test").after(() => {
+  if (REAL_PARTNERS) NUMEROUS.partners = REAL_PARTNERS;
+});
 const PLAIN = { from: "many", to: "numerous", meaning: "a large number of" };
 
 let baseUrl;
