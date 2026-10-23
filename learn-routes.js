@@ -11,8 +11,11 @@
 // ids "bank-<row id>"). A list word goes into my word bank (source "learn") on my first saved
 // answer about it, so Today's task check and Free write find it in my own writing and judge it,
 // and Today suggests it under "Try to use". Only a LEARNED word gets the blue underline.
+// A list word may have `partners` (whole phrases that go with the C1 word, see learn-words.js): the
+// page gets them and shows them, "Fill the gap" hides the whole phrase of the example, and "Say it
+// from memory" shows one with a gap. A word with no partners, and every Word bank word, works as before.
 const { AnalysisError } = require("./analyze");
-const { wordStatus, journeyOf, learnedAt, planRound, exerciseFor, checkAnswer, gapOf, startedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_STEPS, OWN_MIN_WORDS, OWN_MAX_WORDS } = require("./learn-words");
+const { wordStatus, journeyOf, learnedAt, planRound, exerciseFor, checkAnswer, gapOf, partnersOf, recallGapOf, answerOf, startedUpgrades, GAMES, GAME_LIST, STAGES, LEVELS, LEARNED_DAYS, REVIEW_STEPS, OWN_MIN_WORDS, OWN_MAX_WORDS } = require("./learn-words");
 const { isTrainable, bankItem, ownSentenceOf } = require("./learn-items");
 const { findSmallThings } = require("./small-things");
 const { saveAnswer, getAnswers } = require("./learn-store");
@@ -73,6 +76,10 @@ function myWritingTexts() {
 // One word as the page needs it: the card, the gap sentence, the weak sentence with the weak
 // word marked, and the wrong options for the games. A Word bank word may have no example or
 // no weak sentence: then gap and weakMark are null.
+// partners = the whole phrases that go with the C1 word ([] when it has none, and always for a
+// Word bank word); recallGap = one of them with the C1 word hidden, for "Say it from memory" (null
+// when there are none). With partners the gap also says how many words the hidden phrase has
+// (words) and where it stands in the example (mark).
 function wordView(item, answers, owned, level) {
   const weak = findWeakWords(item.weakSentence, [{ weak: item.weak, c1: item.c1 }])[0];
   const own = findWeakWords(item.ownSentence || "", [{ weak: item.weak, c1: item.c1 }])[0];
@@ -88,6 +95,8 @@ function wordView(item, answers, owned, level) {
     ownMark: own ? { start: own.start, end: own.end } : null,
     underline: item.underline !== false,
     gap: item.example ? gapOf(item) : null,
+    partners: partnersOf(item),
+    recallGap: recallGapOf(item),
     distractors: item.distractors,
     ...wordStatus(answers),
     journey: journeyOf(wordStatus(answers).status, owned),
@@ -220,7 +229,7 @@ async function answer(body, content, ai) {
   const notes = writesSentence && typeof body.answer === "string" ? findSmallThings(body.answer).map((t) => t.howToFix) : [];
   return {
     correct,
-    answer: item.c1,
+    answer: answerOf(item, body.game), // the C1 word; for a gap with partners, the phrase that was hidden
     meaning: item.meaning,
     example: item.example,
     status: after.status,

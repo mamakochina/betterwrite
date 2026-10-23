@@ -4,10 +4,13 @@
 // on each other or change the shared test server. The fake uses the real rules (learn-words.js).
 const { test, expect } = require("@playwright/test");
 const path = require("node:path");
-const { gapOf, checkAnswer, sameText, GAME_LIST, STAGES, LEVELS } = require("../learn-words");
+const { gapOf, partnersOf, recallGapOf, answerOf, checkAnswer, sameText, GAME_LIST, STAGES, LEVELS } = require("../learn-words");
 const { findWeakWords } = require("../public/upgrade-hints");
 
-const ITEMS = require(path.join(__dirname, "..", "vocab", "upgrades-C1.json")).items;
+// The real list, but without partners (whole phrases that go with a word): the tests until the "Partners"
+// ones play the games for a word with no partners, the same whatever the list holds. The partner games
+// have their own tests below, with words of their own.
+const ITEMS = require(path.join(__dirname, "..", "vocab", "upgrades-C1.json")).items.map(({ partners, ...item }) => item);
 
 // A sentence of mine with the weak word in it, and where the weak word is.
 const OWN = {
@@ -40,6 +43,8 @@ function view(item, extra = {}) {
     ownMark: null,
     underline: true,
     gap: gapOf(item),
+    partners: partnersOf(item),
+    recallGap: recallGapOf(item),
     distractors: item.distractors,
     status: "new",
     journey: journeyOf(extra.status),
@@ -100,8 +105,9 @@ const GAMES = GAME_LIST.map((game, index) => ({
   counts: game.counts,
 }));
 
-// Fakes the three learn routes. learned = the words the underline should know about.
-async function fakeLearn(page, { learned = [], words = [], round = ROUND, path: pathCounts } = {}) {
+// Fakes the three learn routes. learned = the words the underline should know about; items = the word
+// list the fake answer route checks against (the real list, unless a test brings words of its own).
+async function fakeLearn(page, { learned = [], words = [], round = ROUND, path: pathCounts, items = ITEMS } = {}) {
   const sent = [];
   const counting = Object.fromEntries(GAME_LIST.map((g) => [g.id, g.counts]));
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
@@ -128,7 +134,7 @@ async function fakeLearn(page, { learned = [], words = [], round = ROUND, path: 
     const body = route.request().postDataJSON();
     sent.push(body);
     const served = round.find((w) => w.id === body.wordId);
-    const listed = ITEMS.find((i) => i.id === body.wordId);
+    const listed = items.find((i) => i.id === body.wordId);
     const item = listed ? { ...listed, ownSentence: served.ownSentence } : { id: served.id, c1: served.c1, meaning: served.meaning, weak: [], example: "" };
     const correct = listed ? checkAnswer(item, body.game, body.answer) : sameText(body.answer, served.c1);
     // A right typed answer is one more day (the fake has no calendar): 2 days = learned, like the server.
@@ -137,7 +143,7 @@ async function fakeLearn(page, { learned = [], words = [], round = ROUND, path: 
     await route.fulfill({
       json: {
         correct,
-        answer: item.c1,
+        answer: answerOf(item, body.game),
         meaning: item.meaning,
         example: item.example,
         status,
@@ -1029,6 +1035,259 @@ for (const scheme of ["light", "dark"]) {
         await next(page).click();
         await expect(page.locator(".learn-sum-row")).toHaveCount(5);
         await shot("6-end");
+      });
+    }
+  });
+}
+
+// ---- Partners: whole phrases that go with the C1 word ----
+// The word lists may not have partners yet, so these tests bring words of their own (each partner
+// stands in its word's example sentence word for word, as the lists promise) and fake the routes;
+// the fake uses the real rules in learn-words.js. A word with no partners must play exactly as before.
+const PARTNER_ITEMS = [
+  {
+    id: "up-substantial",
+    weak: ["big", "large", "huge"],
+    c1: "substantial",
+    meaning: "large in size, amount or importance",
+    example: "The company reported a substantial increase in profits.",
+    weakSentence: "The company reported a big increase in profits.",
+    distractors: ["reluctant", "adjacent"],
+    partners: ["a substantial increase", "a substantial amount"],
+  },
+  {
+    id: "up-mitigate",
+    weak: ["reduce", "lessen"],
+    c1: "mitigate",
+    meaning: "make something less serious or less harmful",
+    example: "New trees in the city can mitigate the risk of flooding.",
+    weakSentence: "New trees in the city can reduce the risk of flooding.",
+    distractors: ["accelerate", "postpone"],
+    partners: ["mitigate the risk", "mitigate the impact"],
+  },
+  {
+    // the C1 word is two words here, like "account for" in the real list
+    id: "up-contribute",
+    weak: ["cause"],
+    c1: "contribute to",
+    meaning: "be one of the reasons for something",
+    example: "Poor sleep can contribute to weight gain and stress.",
+    weakSentence: "Poor sleep can cause weight gain and stress.",
+    distractors: ["depend on", "object to"],
+    partners: ["contribute to weight gain", "contribute to the problem"],
+  },
+];
+const [P_SUBSTANTIAL, P_MITIGATE, P_CONTRIBUTE] = PARTNER_ITEMS;
+const WITH_PARTNERS = [...PARTNER_ITEMS, ...ITEMS]; // the fake answer route finds a partner word first, then the real list
+
+// A word I am learning, as the practice would give it for one exercise.
+const partnerWord = (item, exercise) => view(item, { exercise, kind: "again", status: "learning", correctDays: 1 });
+
+test.describe("Partners: whole phrases that go with the C1 word", () => {
+  test("the meet card shows the partners in one violet line; a word with no partners shows none", async ({ page }) => {
+    await fakeLearn(page, { round: [...PARTNER_ITEMS.map((item) => view(item)), ROUND[2]], items: WITH_PARTNERS });
+    await page.goto("/learn.html");
+    await playOne(page, "Meet the words");
+    const goes = page.locator(".learn-card .learn-goes");
+    await expect(goes).toHaveText("Goes with: a substantial increase · a substantial amount");
+    await expect(goes.locator(".learn-partner")).toHaveText(["a substantial increase", "a substantial amount"]);
+    await expect(goes.locator(".learn-partner").first()).toHaveCSS("color", "rgb(101, 65, 209)"); // violet, the colour of words
+    await next(page).click();
+    await expect(goes).toHaveText("Goes with: mitigate the risk · mitigate the impact");
+    await next(page).click();
+    await expect(goes).toHaveText("Goes with: contribute to weight gain · contribute to the problem");
+    await next(page).click(); // "detrimental" has no partners
+    await expect(page.locator(".learn-card")).toContainText(ROUND[2].meaning);
+    await expect(page.locator(".learn-goes")).toHaveCount(0);
+  });
+
+  test("fill the gap hides the whole partner phrase; I type the phrase; a wrong answer shows it", async ({ page }) => {
+    const sent = await fakeLearn(page, { round: [partnerWord(P_SUBSTANTIAL, "gap")], items: PARTNER_ITEMS });
+    await page.goto("/learn.html");
+    await page.locator("#start-practice").click();
+    await expect(page.locator(".learn-name")).toHaveText("Fill the gap");
+    await expect(page.locator(".learn-prompt")).toHaveText("Type the missing phrase. The C1 word in it means: large in size, amount or importance.");
+    await expect(page.locator(".learn-slip .learn-sentence")).toHaveText("The company reported ___ in profits.");
+    const input = page.locator(".learn-gap input");
+    await expect(input).toHaveAttribute("placeholder", "3 words");
+    await expect(input).toHaveAttribute("aria-label", "The missing phrase. It has 3 words.");
+
+    // The C1 word alone is not the phrase.
+    await input.fill("substantial");
+    await page.locator(".learn-gap button").click();
+    const wrong = page.locator(".learn-feedback.wrong");
+    await expect(wrong).toContainText("Not this time.");
+    await expect(wrong).toContainText("The phrase is “a substantial increase”. “substantial” means: large in size, amount or importance.");
+    await expect(wrong.locator("mark")).toHaveText("a substantial increase"); // the whole phrase is marked in the example
+    await expect(wrong.locator(".learn-goes")).toHaveText("Goes with: a substantial increase · a substantial amount");
+    expect(sent).toEqual([{ wordId: "up-substantial", game: "gap", answer: "substantial", practice: false }]);
+    await next(page).click();
+
+    // It comes back once as a second chance. Capitals, spaces and the full stop do not matter.
+    await expect(page.locator(".learn-count")).toHaveText("Second chance 1 of 1");
+    await page.locator(".learn-gap input").fill("  A  Substantial Increase. ");
+    await page.locator(".learn-gap button").click();
+    const right = page.locator(".learn-feedback.right");
+    await expect(right).toContainText("Correct.");
+    await expect(right).toContainText("Second chance: this answer is not saved");
+    await expect(right).not.toContainText("The phrase is");
+    await expect(right.locator("mark")).toHaveText("a substantial increase");
+    expect(sent.at(-1)).toMatchObject({ game: "gap", practice: true });
+  });
+
+  test("say it from memory shows a partner with a gap; the C1 word or a whole partner is right", async ({ page }) => {
+    const sent = await fakeLearn(page, { round: [P_SUBSTANTIAL, P_MITIGATE, P_CONTRIBUTE].map((item) => partnerWord(item, "recall")), items: PARTNER_ITEMS });
+    await page.goto("/learn.html");
+    await page.locator("#start-practice").click();
+    const input = page.locator(".learn-gap input");
+    const typeWord = async (text) => {
+      await input.fill(text);
+      await page.locator(".learn-gap button").click();
+    };
+
+    // One partner the gap did not use, with the C1 word hidden. The word alone is right.
+    await expect(page.locator(".learn-name")).toHaveText("Say it from memory");
+    await expect(page.locator(".learn-prompt")).toContainText("Which C1 word means “large in size, amount or importance”? It can replace “big”.");
+    await expect(page.locator(".learn-slip-label")).toHaveText("It goes with");
+    await expect(page.locator(".learn-slip .learn-sentence")).toHaveText("a ___ amount");
+    await expect(input).toHaveAttribute("placeholder", "11 letters, or the phrase");
+    await expect(input).toHaveAttribute("aria-label", "The C1 word. It has 11 letters. You can also type the whole phrase.");
+    await typeWord("Substantial");
+    await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+    await expect(page.locator(".learn-feedback.right .learn-goes")).toHaveText("Goes with: a substantial increase · a substantial amount");
+    await next(page).click();
+
+    // A whole partner is right too (any of them, with an end mark).
+    await expect(page.locator(".learn-slip .learn-sentence")).toHaveText("___ the impact");
+    await typeWord("Mitigate the risk.");
+    await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+    await next(page).click();
+
+    // A C1 word of two words: the gap hides both. A wrong answer says so and comes back once.
+    await expect(page.locator(".learn-slip .learn-sentence")).toHaveText("___ the problem");
+    await expect(input).toHaveAttribute("placeholder", "2 words: 10 + 2 letters, or the phrase");
+    await typeWord("increase");
+    await expect(page.locator(".learn-feedback.wrong")).toContainText("Not this time.");
+    await expect(page.locator(".learn-feedback.wrong .learn-goes")).toContainText("contribute to weight gain");
+    await next(page).click();
+    await expect(page.locator(".learn-count")).toHaveText("Second chance 1 of 1");
+    await typeWord("contribute to");
+    await expect(page.locator(".learn-feedback.right")).toContainText("Second chance: this answer is not saved");
+    expect(sent.map((s) => [s.game, s.answer, s.practice])).toEqual([
+      ["recall", "Substantial", false],
+      ["recall", "Mitigate the risk.", false],
+      ["recall", "increase", false],
+      ["recall", "contribute to", true],
+    ]);
+  });
+
+  test("pick and match are as before: no partner is an option, and their answer screens show the partners", async ({ page }) => {
+    const round = PARTNER_ITEMS.map((item) => view(item));
+    await fakeLearn(page, { round, items: PARTNER_ITEMS });
+    await page.goto("/learn.html");
+    await playOne(page, "Pick the stronger word");
+    for (let i = 0; i < round.length; i++) {
+      await expect(page.locator(".learn-option")).toHaveCount(3); // the C1 word and its 2 wrong words, as before
+      expect((await page.locator(".learn-option").allTextContents()).join(" ")).not.toMatch(/increase|amount|risk|impact|weight gain|problem/);
+      const weakWord = (await c1InPrompt(page)).toLowerCase();
+      const word = round.find((w) => w.weak.includes(weakWord));
+      await page.locator(".learn-option", { hasText: new RegExp("^" + escapeRegex(word.c1) + "$") }).click();
+      await expect(page.locator(".learn-feedback.right .learn-goes")).toHaveText("Goes with: " + word.partners.join(" · "));
+      await next(page).click();
+    }
+    await page.getByRole("button", { name: "Back to Learn" }).click();
+
+    await playOne(page, "Match pairs");
+    for (const word of round) {
+      await page.locator(".learn-col .learn-option", { hasText: new RegExp("^" + escapeRegex(word.c1) + "$") }).click();
+      await page.locator(".learn-col .learn-option", { hasText: word.meaning }).click();
+      await expect(page.locator(".learn-match-note .learn-goes")).toHaveText("Goes with: " + word.partners.join(" · "));
+    }
+    await expect(page.locator(".learn-col .learn-option.right")).toHaveCount(round.length * 2);
+  });
+
+  test("a word with no partners plays exactly as before: first letter, word only, no Goes with line", async ({ page }) => {
+    const [, , detrimental, crucial] = ROUND;
+    const sent = await fakeLearn(page, { round: [{ ...detrimental, exercise: "gap" }, { ...crucial, exercise: "recall" }], items: WITH_PARTNERS });
+    await page.goto("/learn.html");
+    await page.locator("#start-practice").click();
+    await expect(page.locator(".learn-prompt")).toHaveText("Type the C1 word that fits. Clue: " + detrimental.meaning + ".");
+    await expect(page.locator(".learn-gap input")).toHaveAttribute("placeholder", "Starts with “d”");
+    await page.locator(".learn-gap input").fill("a detrimental effect"); // a phrase is not the word
+    await page.locator(".learn-gap button").click();
+    await expect(page.locator(".learn-feedback.wrong")).toContainText("Not this time.");
+    await expect(page.locator(".learn-feedback.wrong")).not.toContainText("The phrase is");
+    await expect(page.locator(".learn-goes")).toHaveCount(0);
+    await next(page).click();
+    await expect(page.locator(".learn-name")).toHaveText("Say it from memory"); // the second word; the wrong gap comes back at the end
+    await expect(page.locator(".learn-slip")).toHaveCount(0);
+    await expect(page.locator(".learn-gap input")).toHaveAttribute("placeholder", /^\d+ letters$/);
+    await page.locator(".learn-gap input").fill("crucial");
+    await page.locator(".learn-gap button").click();
+    await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+    await expect(page.locator(".learn-goes")).toHaveCount(0);
+    await next(page).click();
+    await expect(page.locator(".learn-count")).toHaveText("Second chance 1 of 1");
+    await page.locator(".learn-gap input").fill("detrimental");
+    await page.locator(".learn-gap button").click();
+    await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+    expect(sent.map((s) => [s.game, s.answer, s.practice])).toEqual([["gap", "a detrimental effect", false], ["recall", "crucial", false], ["gap", "detrimental", true]]);
+  });
+
+  test("long partners wrap: nothing scrolls sideways and no button is under the tab bar", async ({ page }) => {
+    const long = { ...P_SUBSTANTIAL, partners: ["a substantial increase in profits", "a substantial amount of money and time"] };
+    await fakeLearn(page, { round: [view(long)], items: [long] });
+    await page.goto("/learn.html");
+    await page.locator("#start-practice").click();
+    await expect(page.locator(".learn-card .learn-goes")).toHaveText("Goes with: a substantial increase in profits · a substantial amount of money and time");
+    expect(await noSidewaysScroll(page)).toBe(true);
+    expect(await notCovered(next(page))).toBe(true);
+    await next(page).click();
+    await expect(page.locator(".learn-slip .learn-sentence")).toHaveText("The company reported ___.");
+    await expect(page.locator(".learn-gap input")).toHaveAttribute("placeholder", "5 words");
+    await page.locator(".learn-gap input").fill("not the phrase");
+    await page.locator(".learn-gap button").click();
+    await expect(page.locator(".learn-feedback.wrong .learn-goes")).toBeVisible();
+    expect(await noSidewaysScroll(page)).toBe(true);
+    expect(await notCovered(next(page))).toBe(true);
+  });
+});
+
+// Review pictures of the partners (the meet card, the gap, its answer and "say it from memory"), saved
+// in e2e-output/learn-partners/ in both looks at phone (375) and desktop (1280) width. No baseline:
+// they are for looking at.
+for (const scheme of ["light", "dark"]) {
+  test.describe(scheme + " partner pictures", () => {
+    test.use({ colorScheme: scheme });
+    for (const [label, size] of [["phone", { width: 375, height: 812 }], ["desktop", { width: 1280, height: 800 }]]) {
+      test("the partners on " + label, async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== "desktop", "one project is enough: the size is set here");
+        await page.setViewportSize(size);
+        const round = [view(P_SUBSTANTIAL), partnerWord(P_MITIGATE, "recall")];
+        await fakeLearn(page, { round, items: PARTNER_ITEMS });
+        const shot = async (name) => {
+          await page.evaluate(() => document.fonts.ready);
+          await page.screenshot({ path: "e2e-output/learn-partners/" + name + "-" + scheme + "-" + label + ".png", fullPage: true, animations: "disabled" });
+        };
+        const type = async (text) => {
+          await page.locator(".learn-gap input").fill(text);
+          await page.locator(".learn-gap button").click();
+        };
+        await page.goto("/learn.html");
+        await page.locator("#start-practice").click();
+        await expect(page.locator(".learn-goes")).toBeVisible();
+        await shot("1-meet");
+        await next(page).click();
+        await expect(page.locator(".learn-slip .learn-sentence")).toHaveText("The company reported ___ in profits.");
+        await shot("2-gap");
+        await type("substantial");
+        await expect(page.locator(".learn-feedback.wrong .learn-goes")).toBeVisible();
+        await shot("3-gap-answer");
+        await next(page).click(); // the second chance
+        await type("a substantial increase");
+        await next(page).click();
+        await expect(page.locator(".learn-slip .learn-sentence")).toHaveText("___ the impact");
+        await shot("4-recall");
       });
     }
   });
