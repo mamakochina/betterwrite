@@ -953,7 +953,9 @@ test("Think first notes go in the user message (not the cached system part), wit
   const notes = ["people sleep less", "more mistakes at work"];
   const message = buildTaskUserMessage("Write ONE sentence.", text, notes);
   assert.ok(message.includes("<thinking_notes>\n1. people sleep less\n2. more mistakes at work\n</thinking_notes>"));
-  assert.ok(message.includes("lost a step that is in the notes"));
+  // A note never makes an item not yet on its own, and a lost step is said as the learner's plan.
+  assert.ok(message.includes("a note never makes an item not_yet"));
+  assert.ok(message.includes("Your plan had '<the note's words>', but your text does not say it yet."));
   assert.ok(!buildTaskUserMessage("Write ONE sentence.", text, []).includes("thinking_notes"));
   const request = buildRequest(curriculum, skill, "Task", text, undefined, notes);
   assert.ok(request.messages[0].content.includes("people sleep less"));

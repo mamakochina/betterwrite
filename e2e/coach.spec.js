@@ -131,7 +131,8 @@ async function setUpCoach(page, { stale = false, offTopic = false, optionalOnly 
   });
   await page.route("**/api/today/coach", async (route) => {
     const body = JSON.parse(route.request().postData());
-    const ctx = { skill: SKILL, curriculum: CURRICULUM, result: task.result, writing: TEXT, topic: TOPIC, level: { targetLevel: "C1" }, userId: 1, taskId: "task-1", c1Text: "", notes: [], fullCheck: (text) => fakeFullCheck(text, stale ? task.result.other_issues[0] : null) };
+    // The full check still finds the try's other issue while its words are in my text (the coach's lists follow it).
+    const ctx = { skill: SKILL, curriculum: CURRICULUM, result: task.result, writing: TEXT, topic: TOPIC, level: { targetLevel: "C1" }, userId: 1, taskId: "task-1", c1Text: "", notes: [], fullCheck: (text) => fakeFullCheck(text, stale || optionalOnly ? task.result.other_issues[0] : null) };
     try {
       const { store, reply } = await runCoach(fakeModel, ctx, body);
       task.result.coach = store;
@@ -430,7 +431,10 @@ test("the small slips come as ONE point with a list: fixed together, checked onc
   await picture(page, testInfo, "coach-slips");
   await editText(page, fixed.replace("in USA", "in the USA"));
   await page.getByRole("button", { name: "Check my fixes" }).click();
-  await expect(page.locator(".coach")).toContainText("That works: no small slips left.");
+  // 'also gave' is still in my text and the check allows it: the coach says so, with its row (never "no small slips left").
+  await expect(page.locator(".coach")).toContainText("That works: no slip stops a pass now. One small slip is still in your text, which is allowed. Fix it too if you can.");
+  await expect(page.locator(".coach .bubble.coach-says").filter({ hasText: "That works: no slip stops" }).locator(".slip-list li q")).toHaveText("also gave");
+  await expect(page.locator(".coach .coach-optional")).toHaveCount(0);
   await expect(page.locator(".coach")).toContainText("All 2 points are done, and the full check agrees");
   await expect(page.locator("#check")).toBeEnabled();
 });

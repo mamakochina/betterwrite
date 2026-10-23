@@ -1,7 +1,9 @@
-// Browser tests for the Practice page (practice.html) and the coach's offer on a stuck point (Today), at
-// phone (360px) and desktop (1280px) width: the page, every step from See it to Ready, the easier item,
-// a practice that ends without 3 right, the offer ("Practise it now" / "Keep trying the task" / "Show me the
-// answer"), the nav, and pictures of every moment in light and dark.
+// Browser tests for the Practice page (practice.html), the coach's offer on a stuck point (Today) and the offer in
+// the "What to fix" list of a skill without the coach (a B2 skill), at phone (360px) and desktop (1280px) width: the
+// page, every step from See it to Ready, the easier item, a practice that ends without 3 right, the coach's offer
+// ("Practise it now" / "Keep trying the task" / "Show me the answer"), the B2 Practice page (Made for you, B2 words,
+// no C1), the list offer (after the 2nd try, after hint 2, Carry on, after Ready, my edit kept for the trip), the nav,
+// and pictures of every moment in light and dark.
 // The server's answers are faked in the browser. The fake runs the REAL rules (move-practice.js: the run,
 // the Spot it result, the view), so the page is tested against the same views the server sends; the routes
 // themselves are tested in test/move-practice-e2e.test.js. The coach view on Today is the real coachView().

@@ -249,7 +249,11 @@ test("real case 6: the small slips (accuracy and a stale verb-form issue) are on
   assert.strictEqual(last.outcome, "correct");
   assert.strictEqual(calls.length, 0, "no small judge for the slips");
   assert.deepStrictEqual(s.fullChecks, [LONELY, LONELY.replace("in USA", "in the USA")]);
-  assert.strictEqual(chat(s, "slips").at(-1), "coach: That works: no small slips left.");
+  // 'also gave' is still in my text: the check allows it, and the coach says so (never "no small slips left").
+  assert.strictEqual(chat(s, "slips").at(-1), "coach: That works: no slip stops a pass now. One small slip is still in your text, which is allowed. Fix it too if you can.");
+  const done = s.view().points.find((p) => p.key === "slips").turns.at(-1);
+  assert.deepStrictEqual(done.list.map((x) => x.quote), ["also gave"]);
+  assert.deepStrictEqual(s.view().optional, [], "the chat already lists it: not twice");
   assert.strictEqual(s.view().current, -1);
   assert.strictEqual(s.view().passed, true);
 });
@@ -1767,4 +1771,133 @@ test("the comment item needs one part: the opening line never says 'but not the 
   const s = session();
   await s.step(fakeModel({ coach_parts: [{ ...DEFAULT_PARTS, parts: [{ ok: true, has: "gave him reminiscence" }, { ok: false, has: "" }] }] }).askModel, { key: "c-comment", action: "start" });
   assert.ok(!chat(s).some((line) => /the why/.test(line)), chat(s).join(" | "));
+});
+
+// ---- Live try 136 (23 Oct): the coach follows my paragraph as it is now ----
+// "But there is no such a phrase. Make sure the coach is up to date with the new paragraph." The coach
+// helped me swap my example ('PE classes gave me a respite...') for the 20-rounds run. Then it said "One
+// small slip" right above "Four slips, two allowed", "That works: no small slips left" with 'i'am' still
+// in my text, and opened "One more point" in the words of a check of an older text. The texts, verdicts
+// and reasons are the ones the live app saved (without the old Think first note in them).
+const SPORT_FIRST = "The reason why doing sports at school is beneficial is that it is not only good for the body but also for the mind. For instance, when I was at school, PE classes gave me a respite from the mundane everyday lessons. Because after that I felt like iam ready to tackle more lessons. Thats why sports in school are important.";
+const SPORT_RUN = "The reason why doing sports at school is beneficial is that it is not only good for the body but also for the mind. For instance, when I was a student at school, the PE etachers asked us to run 20 rounds rounds the stadium, and after that I felt like i'am ready to tackle more lessons. Thats why sports in school are important.";
+const SPORT_SLIPS_FIXED = "The reason why doing sports at school is beneficial is that it is not only good for the body but also for the mind. For instance, when I was a student at school, the PE teacher asked us to run 20 rounds the stadium, and after that I felt like i'am ready to tackle more lessons. That's why sports in school are important.";
+
+// The try's own check: the example is vague, the comment is right, four slips.
+function sportFirstResult() {
+  return {
+    verdicts: [
+      { id: "point", verdict: "met", evidence: "it is not only good for the body but also for the mind", reason: "Claims school sport helps both body and mind, so the point is clear.", fault: "", questions: [] },
+      { id: "specific-example", verdict: "not_yet", evidence: "PE classes gave me a respite from the mundane everyday lessons", reason: "'PE classes' over all your school years gives no moment; a reader cannot tell what you did or when.", fault: "vague_example", questions: ["What exactly did you do in those PE classes?", "At what moment in your school day?"] },
+      { id: "comment", verdict: "met", evidence: "after that I felt like iam ready to tackle more lessons", reason: "Says what changed for you: you felt ready for more lessons after PE.", fault: "", questions: [] },
+      { id: "accuracy", verdict: "not_yet", evidence: "Because after that I felt like iam ready to tackle more lessons.", reason: "Four slips, two allowed: 'iam' is spelled wrong, 'Thats' has no apostrophe, 'Because...' is not a full sentence, and 'iam ready' is present after past 'felt'.", fault: "", questions: [] },
+    ],
+    on_topic: { verdict: "met", reason: "The writing is about the benefits of doing sport at school." },
+    other_issues: [],
+    small_things: [],
+    summary: "Not yet.",
+  };
+}
+
+// The full check of my text with the run: the example works now, my comment went into the example
+// sentence (so the comment is not yet), and four new slips.
+function sportRunCheck() {
+  const result = sportFirstResult();
+  result.verdicts[1] = { id: "specific-example", verdict: "met", evidence: "the PE etachers asked us to run 20 rounds rounds the stadium", reason: "A PE teacher, a stadium and 20 rounds: a reader can picture it.", fault: "", questions: [] };
+  result.verdicts[2] = { id: "comment", verdict: "not_yet", evidence: "Thats why sports in school are important.", reason: "It repeats the point and says nothing new about the run.", fault: "restates_point", questions: ["What does running do for you after sitting in lessons?"] };
+  result.verdicts[3] = { id: "accuracy", verdict: "not_yet", evidence: "etachers", reason: "Four slips, two are allowed: 'etachers' spelling, 'rounds rounds' repeated word, 'i'am' wrong form, 'Thats' missing apostrophe.", fault: "", questions: [] };
+  return result;
+}
+
+// The full check after my slips fix: two slips are left and allowed; the comment is still not yet, in
+// this check's own words and questions.
+function sportSlipsFixedCheck() {
+  const result = sportRunCheck();
+  result.verdicts[1].evidence = "the PE teacher asked us to run 20 rounds the stadium";
+  result.verdicts[2] = { id: "comment", verdict: "not_yet", evidence: "That's why sports in school are important.", reason: "'That's why sports in school are important' repeats your point; nothing after the example says what the run did for you.", fault: "restates_point", questions: ["What did the run give you during the school day?", "Why did that help you with the next lessons?"] };
+  result.verdicts[3] = { id: "accuracy", verdict: "met", evidence: "not only good for the body but also for the mind", reason: "Handles 'not only... but also' correctly; only two small slips, within the limit.", fault: "", questions: [] };
+  result.other_issues = [
+    { pattern: "other", title: "Missing preposition", quote: "20 rounds the stadium", explanation: "'rounds' and 'the stadium' need a preposition between them to show where the running happened." },
+    { pattern: "spelling", title: "Wrong short form of 'I am'", quote: "i'am", explanation: "'i'am' has the apostrophe in the wrong place, and the pronoun 'i' needs a capital letter." },
+  ];
+  return result;
+}
+
+test("live try 136: the slips line counts the slips the accuracy line names ('Four small slips'), in the bubble and in the lead line", () => {
+  const view = coachView({ skill: SKILL, curriculum, result: sportFirstResult(), writing: SPORT_FIRST });
+  const slips = view.points.find((p) => p.key === "slips");
+  assert.strictEqual(slips.turns[0].text, "Four small slips. Fix them all in your text, then check once.");
+  assert.match(view.lead, /One idea to add, then four small slips\./);
+});
+
+test("live try 136: the coach follows my new paragraph: a true 'That works' for the slips, the list I was shown, and 'One more point' in the newest check's words", async () => {
+  const s = session(sportFirstResult(), SKILL, SPORT_FIRST, [sportRunCheck(), sportSlipsFixedCheck()]);
+  const { askModel } = fakeModel({});
+  // 1. My new example: the full check says it works, and adds my comment as one more point (after the slips).
+  const example = await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: SPORT_RUN });
+  assert.strictEqual(example.outcome, "correct");
+  assert.deepStrictEqual(example.followed, ["c-comment"]);
+  let view = s.view();
+  assert.strictEqual(view.points[view.current].key, "slips");
+  // The slips I see now are the newest check's, counted as it counts them.
+  const slipsNow = view.points[view.current];
+  assert.deepStrictEqual(slipsNow.turns.map((t) => t.text), ["Four small slips. Fix them all in your text, then check once."]);
+  assert.deepStrictEqual(slipsNow.turns[0].list.map((x) => x.quote), ["etachers"]);
+  // The comment's line quotes none of my words ("It repeats the point"), so the coach says which words.
+  assert.strictEqual(chat(s).at(0), "coach: One more point, about ‘Thats why sports in school are important’: it repeats the point and says nothing new about the run. What does running do for you after sitting in lessons?");
+
+  // 2. My slips fix: no slip stops a pass now, but two are still there, and the coach says so with their list.
+  const slips = await s.step(askModel, { key: "slips", action: "check_sentence", text: SPORT_SLIPS_FIXED });
+  assert.strictEqual(slips.outcome, "correct");
+  view = s.view();
+  const done = view.points.find((p) => p.key === "slips");
+  assert.deepStrictEqual(done.turns.map((t) => t.who + ": " + t.text), [
+    "coach: Four small slips. Fix them all in your text, then check once.",
+    "you: For instance, when I was a student at school, the PE teacher asked us to run 20 rounds the stadium, and after that I felt like i'am ready to tackle more lessons. That's why sports in school are important.",
+    "coach: That works: no slip stops a pass now. Two small slips are still in your text, which is allowed. Fix them too if you can.",
+  ]);
+  // The first bubble still shows the list I was shown then ('etachers'...), not the try's first one ('Because...').
+  assert.deepStrictEqual(done.turns[0].list.map((x) => x.quote), ["etachers"]);
+  assert.deepStrictEqual(done.turns[2].list.map((x) => x.quote), ["20 rounds the stadium", "i'am"]);
+  assert.deepStrictEqual(view.optional, [], "the chat already lists the two slips: not twice");
+
+  // 3. The comment point follows the check of my paragraph as it is now: its words, its question, its text.
+  assert.strictEqual(view.points[view.current].key, "c-comment");
+  assert.deepStrictEqual(chat(s), ["coach: One more point: 'That's why sports in school are important' repeats your point; nothing after the example says what the run did for you. What did the run give you during the school day?"]);
+  assert.strictEqual(view.points[view.current].quote, "That's why sports in school are important.");
+  assert.strictEqual(s.ctx.result.coach.extra.find((e) => e.key === "c-comment").quote, "That's why sports in school are important.", "the saved point follows the newest check too");
+  assert.ok(!JSON.stringify(view.points).includes("'Because...' is not a full sentence"), "the try's first slips list is not shown any more");
+  // 4. "Check this sentence" with nothing changed for this point is not a try on it (my slip fixes are not).
+  const same = await s.step(askModel, { key: "c-comment", action: "check_sentence", text: SPORT_SLIPS_FIXED });
+  assert.strictEqual(same.outcome, "same");
+  assert.ok(!s.state().notYets, "no 'not yet' was counted");
+  assert.deepStrictEqual(s.fullChecks, [SPORT_RUN, SPORT_SLIPS_FIXED], "no third full check");
+});
+
+test("a point a check added and I never worked on goes when a newer check of my paragraph finds it met", async () => {
+  const fixedLater = sportSlipsFixedCheck();
+  fixedLater.verdicts[2] = { id: "comment", verdict: "met", evidence: "after that I felt like i'am ready to tackle more lessons", reason: "Says what the run did for you.", fault: "", questions: [] };
+  const s = session(sportFirstResult(), SKILL, SPORT_FIRST, [sportRunCheck(), fixedLater]);
+  const { askModel } = fakeModel({});
+  await s.step(askModel, { key: "c-specific-example", action: "check_sentence", text: SPORT_RUN });
+  assert.deepStrictEqual(s.view().points.map((p) => p.key), ["c-specific-example", "slips", "c-comment"]);
+  await s.step(askModel, { key: "slips", action: "check_sentence", text: SPORT_SLIPS_FIXED });
+  const view = s.view();
+  assert.deepStrictEqual(view.points.map((p) => p.key), ["c-specific-example", "slips"], "the comment point is gone");
+  assert.strictEqual(view.current, -1);
+  assert.strictEqual(view.passed, true);
+});
+
+test("a slips point saved before 23 Oct (no `opened`) still replays the list it opened with", () => {
+  const result = sportFirstResult();
+  result.coach = {
+    calls: 2, text: SPORT_SLIPS_FIXED, points: {
+      "c-specific-example": { stage: "done", turns: [{ who: "coach", text: "That works." }], rules: COACH_RULES },
+      // The live shape: the list of the check of SPORT_RUN in `redo`, and no coach line with a list after it.
+      slips: { stage: "done", feedback: "No small slips left.", explained: [], redo: { text: SPORT_RUN, slips: [{ quote: "etachers", line: "Four slips, two are allowed: 'etachers' spelling, 'rounds rounds' repeated word, 'i'am' wrong form, 'Thats' missing apostrophe." }] }, turns: [{ who: "you", text: "I fixed the slips." }, { who: "coach", text: "That works: no small slips left." }] },
+    },
+    checked: { text: SPORT_SLIPS_FIXED, notes: [], result: sportSlipsFixedCheck(), passed: false }, extra: [], answers: 0,
+  };
+  const slips = coachView({ skill: SKILL, curriculum, result, writing: SPORT_FIRST }).points.find((p) => p.key === "slips");
+  assert.deepStrictEqual(slips.turns[0].list.map((x) => x.quote), ["etachers"]);
 });

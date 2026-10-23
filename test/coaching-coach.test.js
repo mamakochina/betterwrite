@@ -371,5 +371,6 @@ test("S2: when the first item is fixed and the second is still not yet on differ
   assert.deepStrictEqual(reply.followed, ["c-logical"]);
   const view = coachView({ skill: CHAIN, curriculum, result: ctx.result });
   assert.deepStrictEqual(view.points.map((p) => p.key), ["c-chain", "c-logical"]);
-  assert.match(view.points[1].turns[0].text, /^One more point: /);
+  // The reason "x" quotes none of my words, so the line says which words it is about (withMyWords()).
+  assert.match(view.points[1].turns[0].text, /^One more point, about ‘the city will have a better air quality’: x /);
 });

@@ -305,7 +305,7 @@ test("practice from the list never changes my progress, the ledger or the word b
   assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM task_reveals WHERE user_id = 1").get().n, 0);
 });
 
-test("the real check route: the 2nd try that is still not yet carries the offer in its answer; the 1st try carries none", async () => {
+test("the real check route: the 2nd try that is still not yet carries the offer in its answer, once per item per task", async () => {
   // A new B2 task cannot start on a skill that is not today's, so the first try is saved; the checks run for real.
   saveB2Try("b2-task-3", ["shows"]);
   const second = await call("POST", "/api/today/check", { skillId: B2_SKILL, topic: B2_TOPIC, taskId: "b2-task-3", text: B2_TEXT.replace("last year", "last winter") });
@@ -321,7 +321,7 @@ test("the real check route: the 2nd try that is still not yet carries the offer 
   assert.deepStrictEqual(reused.data.practice.map((o) => o.key), ["c-shows"]);
   assert.strictEqual(usage("practice_offered").filter((r) => r.task_id === "b2-task-3").length, 1);
   await settleBackground();
-  // A 1st try on a task that has none yet: nothing to offer (a fresh task is saved by the route, so use a new one).
+  // One try and hint 1: nothing yet (an old task, so it does not become today's open task).
   saveB2Try("b2-task-4", ["shows"], { date: "2026-10-01T09:00:00.000Z" });
   const only = await call("POST", "/api/today/hint", { taskId: "b2-task-4", rung: 1 });
   assert.strictEqual(only.data.practice, undefined, "one try and hint 1: nothing yet");
@@ -362,6 +362,37 @@ test("a skill with a Ready practice for the item shows it until the item is met;
   const curriculum = require("../server").allLevels.B2.curriculum;
   saveB2Try("b2-task-2", []); // a new try of the task where everything is met
   assert.deepStrictEqual(offersForTask({ userId: 1, curriculum, attempts: getAttempts(1), taskId: "b2-task-2" }), []);
+});
+
+test("a failure inside the offer never breaks the hint: no offer, one error row each time, the hint still comes back", async () => {
+  const store = require("../move-practice-store");
+  const { offersForTask, rememberHint } = require("../move-practice-offer");
+  const curriculum = require("../server").allLevels.B2.curriculum;
+  saveB2Try("b2-boom", ["shows"]);
+  saveB2Try("b2-boom", ["shows"]);
+  assert.deepStrictEqual(offersForTask({ userId: 1, curriculum, attempts: getAttempts(1), taskId: "b2-boom" }).map((o) => o.key), ["c-shows"], "it works while the practice table is there");
+  const before = usage("practice_offer").length;
+  const real = store.setsForTask;
+  store.setsForTask = () => {
+    throw new Error("the practice table is not there");
+  };
+  try {
+    assert.deepStrictEqual(offersForTask({ userId: 1, curriculum, attempts: getAttempts(1), taskId: "b2-boom" }), []);
+    // The hint route answers as usual, without an offer, when the offer part fails.
+    const hint = await call("POST", "/api/today/hint", { taskId: "b2-boom", rung: 1 });
+    assert.strictEqual(hint.status, 200);
+    assert.deepStrictEqual([hint.data.rung, hint.data.itemId, hint.data.practice], [1, "shows", undefined]);
+  } finally {
+    store.setsForTask = real;
+  }
+  const rows = usage("practice_offer").slice(before);
+  assert.strictEqual(rows.length, 2, "one error row for each failed call");
+  assert.match(rows[0].details, /"route":"practice offer"/);
+  assert.match(rows[0].details, /the practice table is not there/);
+  assert.strictEqual(rows[0].kind, "error");
+  assert.strictEqual(rows[0].task_id, "b2-boom");
+  // A try that is not there: nothing is saved, nothing is thrown.
+  assert.strictEqual(rememberHint(1, 999999, "shows", 2), false);
 });
 
 test("\"Reset all my data\" empties the practice tables", async () => {

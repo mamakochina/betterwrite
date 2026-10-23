@@ -23,7 +23,7 @@ const { logUsage } = require("./usage-log");
 const { TASK_MODEL } = require("./config");
 const { answerProblem } = require("./coach");
 const {
-  PRACTICE_MOVES, MOVE_INFO, OPTION_KINDS, SPOT_ITEMS, MAX_LINE_WORDS, MAX_OWN_SENTENCE_WORDS, MAX_EXAMPLE_WORDS,
+  PRACTICE_MOVES, MOVE_INFO, OPTION_KINDS, SPOT_ITEMS, MAX_LINE_WORDS, MAX_OWN_SENTENCE_WORDS, MAX_OWN_CONTEXT_WORDS, MAX_EXAMPLE_WORDS,
   MAX_OPTION_WORDS, MAX_BOLD_WORDS, wordsIn, sentencesIn, boldOf, seeProblem, itemProblem, topicClash, taskTopicsOf,
 } = require("./move-practice");
 const { checkSpotItem, MOVE_BARS } = require("./move-practice-judge");
@@ -79,9 +79,32 @@ function itemsOfMove(curriculum, move, chosen) {
 // My weak sentences for this move, newest first (the chosen item's first), at most one per task:
 // [{ sentence, before, taskId, skillId, itemId, fault, questions, closed }]. sentence = the sentence the
 // check quoted for a "not yet" on one of the move's items; before = the sentence before it (my example, my
-// point or my earlier step; "" when it is the first one or too long); questions = the check's own thinking
+// point or my earlier step, up to MAX_OWN_CONTEXT_WORDS words, because the page and the judge need it to
+// talk about my example; "" when it is the first one or very long); questions = the check's own thinking
 // questions for it; closed = the task is not open (open = openTaskIds()). A sentence of 3 to
 // MAX_OWN_SENTENCE_WORDS words only.
+// The sentence before `sentence` in my text ("" when it is the first one or longer than MAX_OWN_CONTEXT_WORDS).
+function sentenceBefore(text, sentence) {
+  const sentences = splitSentences(text);
+  const before = sentences[sentences.indexOf(sentence) - 1] || "";
+  return wordsIn(before) > MAX_OWN_CONTEXT_WORDS ? "" : before;
+}
+
+// A set saved before the sentence before was kept for long examples has Fix yours items with no example:
+// fills it again from my tries (the newest text that holds the sentence). Returns the set (a copy when changed).
+function fillFixExamples(set, attempts) {
+  if (!set || !Array.isArray(set.fix) || set.fix.every((f) => f.example)) return set;
+  const fix = set.fix.map((f) => {
+    if (f.example) return f;
+    for (let i = attempts.length - 1; i >= 0; i--) {
+      const text = attempts[i] && attempts[i].text;
+      if (typeof text === "string" && splitSentences(text).includes(f.sentence)) return { ...f, example: sentenceBefore(text, f.sentence) };
+    }
+    return f;
+  });
+  return { ...set, fix };
+}
+
 function ownSentences({ curriculum, attempts, move, item, open }) {
   const mine = attemptsOfSkills(attempts, curriculum.skills);
   const items = itemsOfMove(curriculum, move, item);
@@ -96,11 +119,9 @@ function ownSentences({ curriculum, attempts, move, item, open }) {
       if (!verdict) continue;
       const sentence = findSentence(attempt.text, verdict.evidence);
       if (sentence === "" || wordsIn(sentence) < 3 || wordsIn(sentence) > MAX_OWN_SENTENCE_WORDS) continue;
-      const sentences = splitSentences(attempt.text);
-      const before = sentences[sentences.indexOf(sentence) - 1] || "";
       found.push({
         sentence,
-        before: wordsIn(before) > MAX_OWN_SENTENCE_WORDS ? "" : before,
+        before: sentenceBefore(attempt.text, sentence),
         taskId: attempt.taskId,
         skillId: wanted.skillId,
         itemId: wanted.itemId,
@@ -485,7 +506,7 @@ async function buildSet(askModel, input) {
 }
 
 module.exports = {
-  buildSet, openTaskIds, ownSentences, itemsOfMove, openLeak, leakOf, wordsProblem, avoidTopics, fixedParts, tidyTailored, pairProblem,
+  buildSet, openTaskIds, ownSentences, sentenceBefore, fillFixExamples, itemsOfMove, openLeak, leakOf, wordsProblem, avoidTopics, fixedParts, tidyTailored, pairProblem,
   newWordsMarked, shuffled, setSystem, setUser, faultText, SET_SCHEMA, PURPOSE, MAX_TOKENS, MAX_OWN, FIX_ITEMS, MAX_HINTS, PAIR_MAX_NEW_WORDS,
   TAILORED, POOL_SIZES, NEEDS_EXAMPLE, MAX_AVOID_SHOWN,
 };
