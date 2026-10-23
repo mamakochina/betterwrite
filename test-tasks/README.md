@@ -36,6 +36,8 @@ Final real-AI run of 2026-10-22 (all 77 answers): 73 as expected at first. `conc
 
 Added with stage 3 of the coach (2026-10-23): `counterargument-0-model` and `problem-solution-0-model` (the models of the two C1 stage 3 skills that had no answers, must pass) and five weak answers that each fail exactly the item named, with the fault tag the check should give (`faults`): `counterargument-1-no-answer` (rebuttal, unanswered), `problem-solution-1-no-limit` (evaluation, no_limit), `controlling-idea-4-drift` (unity, no tag: a sentence about something else), `b2-main-idea-2-drift` (on-topic) and `b2-problem-solution-1-no-cause` (cause). Real-AI run of the 17 answers of stage 3: 17 of 17 as expected, $0.75.
 
+Added with stage 4 of the coach (2026-10-23): `developed-argument-0-model` and `weigh-and-judge-0-model` (must pass) and four weak answers: `weigh-and-judge-1-no-decision` (judgement, 'it depends on the person'), `developed-argument-3-no-answer` (concession, tagged unanswered), `b2-argue-opinion-1-no-example` (example) and `b2-other-view-1-no-answer` (answer, unanswered). Real-AI run of the 15 answers of stage 4: 15 of 15 as expected (one broken-JSON answer passed on its re-run), $0.74.
+
 To run only some answers (and pay for only those), name them: `CONFIRM_REAL_API=yes npm run test-tasks -- example-comment-3 noun-phrase-5` (part of a file name is enough).
 
 Run them all with `npm run test-tasks` from the project folder. Results are saved in `test-results/tasks_<date-time>/`, and `summary.txt` has one line per answer with OK or MISMATCH.

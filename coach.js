@@ -120,6 +120,8 @@ const MORE_FRAMES = {
   ifthen: ["If ___, then ___, so ___"], // how a solution would help, step by step
   define: ["By ___, I mean ___"], // what a key word means in this text
   distinguish: ["This is not the same as ___, because ___"], // how an idea differs from a similar one
+  // Full paragraphs (slice 3): a clear position.
+  position: ["In my view, ___"], // the side the writer takes
 };
 const MORE_FRAME_LEADS = {
   turn: "C1 writers often turn an idea round with:",
@@ -136,6 +138,7 @@ const MORE_FRAME_LEADS = {
   ifthen: "C1 writers often show how a solution helps with:",
   define: "C1 writers often say what a word means with:",
   distinguish: "C1 writers often separate two ideas with:",
+  position: "C1 writers often state their side with:",
 };
 const MORE_FRAME_MEANINGS = {
   turn: "Turns the idea the other way.",
@@ -152,6 +155,7 @@ const MORE_FRAME_MEANINGS = {
   ifthen: "Shows how a solution would help, step by step.",
   define: "Says what a key word means in your text.",
   distinguish: "Shows how an idea differs from a similar one.",
+  position: "States your side clearly.",
 };
 const ALL_FRAMES = { ...FRAMES, ...MORE_FRAMES };
 // True when a skill has an idea item whose move uses the frames of the other moves (turn, limit, ...).
@@ -161,11 +165,11 @@ const usesMoreFrames = (skill) =>
       (FRAME_KINDS_BY_MOVE[item.move] || []).some((kind) => kind in MORE_FRAMES) ||
       Object.values(ITEM_PARTS[skill.id] || {}).flat().some((part) => (part.kinds || []).some((kind) => kind in MORE_FRAMES))
   );
-const NEW_SENTENCE_KINDS = ["proves", "turn", "add", "other_view", "answer", "weigh", "follows", "claim", "problem", "cause", "solve", "ifthen", "define", "distinguish"]; // never added to the end of a sentence of mine
+const NEW_SENTENCE_KINDS = ["proves", "turn", "add", "other_view", "answer", "weigh", "follows", "claim", "problem", "cause", "solve", "ifthen", "define", "distinguish", "position"]; // never added to the end of a sentence of mine
 // The kinds that, in a paragraph or an essay, take the PLACE of a weak sentence of mine (written again in its place)
 // instead of being added as one more sentence, so the text does not grow. Never a kind that adds a second piece
 // ("In addition, ___", "For example, ___", "This shows that ___"): the sentence before it is fine as it is.
-const IN_PLACE_KINDS = ["claim", "problem", "cause", "solve", "ifthen", "define", "distinguish", "answer", "other_view", "weigh", "follows"];
+const IN_PLACE_KINDS = ["claim", "problem", "cause", "solve", "ifthen", "define", "distinguish", "position", "answer", "other_view", "weigh", "follows"];
 // What each new kind is, for the part list the model reads (only the kinds the pilots do not use are described,
 // so the message a C1 pilot learner's point sends stays as it was).
 const KIND_HELP = {
@@ -184,6 +188,7 @@ const KIND_HELP = {
   ifthen: "a sentence that shows step by step how the solution would help ('If ..., then ..., so ...')",
   define: "a sentence that says what the key word means in the text ('By ..., I mean ...')",
   distinguish: "a sentence that says how the idea differs from a similar one ('This is not the same as ..., because ...')",
+  position: "a first sentence that takes ONE clear side ('In my view, ...')",
 };
 // The kinds of frame that fit an item's thinking move; the model may only choose among them, and
 // code falls back to the first one. A comment (so_what) names what the example did for someone (a
@@ -281,6 +286,37 @@ const ITEM_PARTS = {
     solution: [part("A solution that fits", "a solution that fits the cause", ["solve"], { ask: "What is one thing someone could do about that cause?" })],
     result: [part("How it would help", "how it would help", ["ifthen"], { ask: "What would change first if people used the solution?" })],
   },
+  // Full paragraphs (slice 3).
+  "c1-developed-argument": {
+    position: [part("A clear position", "your position", ["position"], { ask: "What do you think about the topic, in one sentence?" })],
+    "two-reasons": [part("A second, different reason with support", "a second reason with support", ["add", "reason", "example"], { ask: "What is a second reason, different from the first?" })],
+    // One part: the other side's point and the answer sit in different sentences, and the model reads one sentence at a time.
+    // It picks the kind: the other side's point when the text has none, the answer when the point is there and not answered.
+    concession: [part("An answer to the other side", "an answer to the other side", ["other_view", "answer"], { ask: "What is your reason against what the other side says?" })],
+    conclusion: [part("What follows from your argument", "what follows from it", ["follows"], { ask: "What follows from your reasons, that you have not said yet?" })],
+  },
+  "c1-weigh-and-judge": {
+    "both-views": [part("The other view, with its reason", "the other view with its reason", ["other_view"], { ask: "What would someone with the other view say, and why?" })],
+    comparison: [part("Which reason is stronger, and why", "which reason is stronger", ["weigh"], { ask: "Which reason is stronger, and why?" })],
+    judgement: [part("A clear decision", "a clear decision", ["weigh"], { ask: "What is your decision, after comparing the two views?" })],
+  },
+  "c1-formal-register": {
+    argument: [part("A clear point with a reason", "a point with a reason", ["claim", "reason"], { ask: "What do you want the reader to accept, and why?" })],
+  },
+  "b2-argue-opinion": {
+    position: [part("Your opinion", "your opinion", ["position"], { ask: "What is your opinion about the topic, in one sentence?" })],
+    "two-reasons": [part("A second, different reason that is explained", "a second reason that is explained", ["add", "reason"], { ask: "What is a second reason, different from the first?" })],
+    example: [part("An example a reader can picture", "an example a reader can picture", ["example"], { ask: "Who is one person this happens to?" })],
+    close: [part("Your opinion again, and what follows", "what follows", ["follows"], { ask: "What do you want the reader to accept or do?" })],
+  },
+  "b2-other-view": {
+    position: [part("Your view", "your view", ["position"], { ask: "What do you really think about the topic?" })],
+    "other-view": [part("The other view, and why people hold it", "the other view and why people hold it", ["other_view"], { ask: "What would a thoughtful person on the other side say?" })],
+    answer: [part("Your answer, with a reason", "your answer with a reason", ["answer"], { ask: "Why is your view still stronger than theirs?" })],
+  },
+  "b2-formal-style": {
+    argument: [part("A clear point with a reason", "a point with a reason", ["claim", "reason"], { ask: "What do you want to happen, and why would it help?" })],
+  },
 };
 // What the lead line calls a met part of an item whose move names it badly (three items of one move in a skill).
 const ITEM_WORDS = {
@@ -291,6 +327,12 @@ const ITEM_WORDS = {
   "b2-main-idea/topic-sentence": "your main idea", "b2-main-idea/on-topic": "your focus", "b2-main-idea/support": "your support",
   "b2-pros-cons/advantage": "your advantage", "b2-pros-cons/disadvantage": "your disadvantage", "b2-pros-cons/judgement": "your judgement",
   "b2-problem-solution/problem": "your problem", "b2-problem-solution/cause": "your cause", "b2-problem-solution/solution": "your solution", "b2-problem-solution/result": "your result",
+  "c1-developed-argument/position": "your position", "c1-developed-argument/two-reasons": "your reasoning", "c1-developed-argument/concession": "your answer", "c1-developed-argument/conclusion": "your ending",
+  "c1-weigh-and-judge/both-views": "your other view", "c1-weigh-and-judge/comparison": "your comparison", "c1-weigh-and-judge/judgement": "your decision",
+  "c1-formal-register/argument": "your point",
+  "b2-argue-opinion/position": "your opinion", "b2-argue-opinion/two-reasons": "your reasoning", "b2-argue-opinion/example": "your example", "b2-argue-opinion/close": "your close",
+  "b2-other-view/position": "your view", "b2-other-view/other-view": "your other view", "b2-other-view/answer": "your answer",
+  "b2-formal-style/argument": "your point",
 };
 // An item with no entry in ITEM_PARTS has ONE part, named by its move (the item's own name is an instruction,
 // "Show a real contrast", which does not read after "does not say ... yet"). `called` is what the coach's lines
@@ -933,6 +975,7 @@ const NEW_SENTENCE_FRAMES = {
   ifthen: "If ___, then ___, so ___",
   define: "By ___, I mean ___",
   distinguish: "This is not the same as ___, because ___",
+  position: "In my view, ___",
 };
 const MAX_REPLACE_WORDS = 6; // longer "replace" words: the frame is added after my words instead
 const MAX_REPLACE_TEXT_SENTENCES = 3; // a whole sentence is only written again in its place in a text of at most this many sentences
@@ -1014,11 +1057,12 @@ const NEW_SENTENCE_OPENINGS = {
   ifthen: "Your text does not say how it would help yet. Add one new sentence:",
   define: "Your text does not say what the word means yet. Add one new sentence:",
   distinguish: "Your text does not say how the idea differs yet. Add one new sentence:",
+  position: "Your text does not state your side yet. Add one new sentence:",
 };
 const REPLACE_JOBS = {
   turn: "go the other way", add: "add a new point", follows: "say anything new", answer: "answer the other side", weigh: "say which side matters more",
   other_view: "say what the other side thinks", claim: "make a clear point", problem: "name the problem", cause: "say why it happens", solve: "suggest a solution",
-  ifthen: "say how it would help", define: "say what the word means", distinguish: "show how it differs",
+  ifthen: "say how it would help", define: "say what the word means", distinguish: "show how it differs", position: "state your side",
 };
 
 // The coach's opening sentence of an idea point, from the parts (code template, at most 20 words),

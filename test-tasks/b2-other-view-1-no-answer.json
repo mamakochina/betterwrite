@@ -1,0 +1,14 @@
+{
+  "skill": "b2-other-view",
+  "topic": "uniforms at work",
+  "expect": [
+    "answer"
+  ],
+  "why": "A clear view and a fair other view, but the other view is never answered with a reason: the paragraph only says each company should decide. 'answer' is not yet.",
+  "faults": {
+    "answer": [
+      "unanswered"
+    ]
+  },
+  "text": "Employees should be allowed to wear their own clothes at work, and this is my view. Some people argue that a uniform is better, because it makes everybody look the same and saves workers from deciding what to wear every morning. It is true that a uniform can also make a team look professional in front of customers. Many companies use uniforms for these reasons, and some workers like them. Other companies let their staff choose, and the staff there are often happy too. So there are two ways to run a workplace, and each company should think about which one fits its work. In my view, own clothes are still the better choice for most offices."
+}

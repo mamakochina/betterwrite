@@ -1,0 +1,16 @@
+{
+  "skill": "b2-other-view",
+  "level": "B2",
+  "topic": "online shops and high street shops",
+  "notes": [
+    "Online shops should not replace all high street shops.",
+    "Some people are silly and only like online shopping.",
+    "But I do not agree."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2,
+    3
+  ],
+  "why": "The other view is made silly, and the answer gives no reason."
+}

@@ -132,14 +132,14 @@ const PLAN_LINKS = {
   other_view: { job: "gives the OTHER side, with a reason, that goes against the note before it", faults: ["no_contrast", "repeat"] },
   answers: { job: "answers the note before it (the view of the other side) with a reason of the writer's own, not just 'this is wrong'", faults: ["unanswered", "repeat"] },
   differs: { job: "separates the idea from a similar idea and says why they are not the same", faults: ["no_difference", "repeat"] },
-  case: { job: "gives ONE case or example a reader can picture (a typical person, place or moment) that shows the note before it", faults: ["vague_example", "repeat"] },
+  case: { job: "gives ONE case or example a reader can picture (a typical person, place or moment) that shows an idea or a reason from the notes before it", faults: ["vague_example", "repeat"] },
   draws: { job: "draws the general point that the case shows, in new words", faults: ["off_point", "repeat"] },
   weighs: { job: "says which of the two sides is stronger, and why", faults: ["no_comparison"] },
   decides: { job: "gives a clear decision that follows from the comparison", faults: ["no_decision", "repeat"] },
   states: { job: "gives the writer's own answer to the question, in one clear sentence, which says more than the note before it", faults: ["no_answer", "repeat"] },
   promises: { job: "names the two or three main points the essay will make, which together support the answer in the note before it", faults: ["no_support", "repeat"] },
   delivers: { job: "develops the next main point the plan promised, a DIFFERENT one from the notes before it", faults: ["off_plan", "repeat"] },
-  concludes: { job: "gives the final answer in NEW words (the same view as the first note) and sums the points up; it adds no new argument", faults: ["no_answer", "new_argument"] },
+  concludes: { job: "comes back to the view of the first note (the same view, in a few words) and says what follows from the reasons; it adds no new argument", faults: ["no_answer", "new_argument"] },
   follows: { job: "ends with something NEW that follows from the whole plan (an effect, a recommendation or a wider view): not an earlier note again and not a brand-new argument", faults: ["no_new_ending", "new_argument"] },
 };
 const isPlanLink = (id) => Object.prototype.hasOwnProperty.call(PLAN_LINKS, id);

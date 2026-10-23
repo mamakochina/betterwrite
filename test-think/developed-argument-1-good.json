@@ -1,0 +1,14 @@
+{
+  "skill": "c1-developed-argument",
+  "topic": "quiet floors in libraries",
+  "notes": [
+    "Libraries should keep a quiet floor at all times.",
+    "Students need silence to read difficult texts, and noise breaks their focus.",
+    "Older readers with hearing aids also struggle with background noise, so a quiet floor keeps them coming.",
+    "Some say a quiet floor wastes space that groups could use.",
+    "But groups can use the other floors, and the quiet floor is always full at exam time.",
+    "So a single quiet floor makes the library fairer for all its users."
+  ],
+  "expect": "ready",
+  "why": "A side, two different reasons with support, the other side's point, an answer with a reason, and an ending that says what follows."
+}

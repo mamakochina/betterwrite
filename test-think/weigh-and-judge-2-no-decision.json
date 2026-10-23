@@ -1,0 +1,16 @@
+{
+  "skill": "c1-weigh-and-judge",
+  "topic": "working from a cafe or from home",
+  "notes": [
+    "Some say a cafe is better.",
+    "Some say home is better.",
+    "Both are good in their own way.",
+    "It depends on the person."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    3,
+    4
+  ],
+  "why": "No reasons, no comparison and no decision."
+}

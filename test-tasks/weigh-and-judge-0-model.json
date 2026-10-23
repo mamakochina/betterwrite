@@ -1,0 +1,7 @@
+{
+  "skill": "c1-weigh-and-judge",
+  "topic": "Zoos",
+  "expect": "pass",
+  "why": "The model text of the skill must pass its own checklist.",
+  "text": "People disagree sharply about whether zoos still have a place in modern society. Supporters point to their role in conservation: captive breeding helped return the Arabian oryx to the wild after it had disappeared there, and zoos introduce millions of visitors to animals they would otherwise never see. Critics, on the other hand, argue that even the best enclosure cannot meet the needs of wide-ranging animals such as elephants or polar bears, and that many zoos exist mainly to sell tickets. The key question, then, is not whether zoos are good or bad, but which zoos and which animals. Breeding endangered species for release into protected habitats, and funding the research that makes such programmes possible, is a strong justification; keeping large, intelligent animals in small spaces for entertainment is not. On balance, zoos deserve a place only if they are judged by what they contribute to conservation rather than by their visitor numbers."
+}

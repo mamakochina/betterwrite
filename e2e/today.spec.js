@@ -2153,3 +2153,41 @@ for (const [level, skillId, topic, title, rows] of STAGE3_PAGES) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+// ---- Stage 4 of both ladders (COACH-SPREAD, slice 3): four skills have the Think first tabs and a plan, the two formal-style
+// skills (wording skills) keep the plain skill card ----
+const STAGE4_PAGES = [
+  ["C1", "c1-developed-argument", "children under 14 should not own smartphones", "A fully developed argument", 6],
+  ["C1", "c1-weigh-and-judge", "Are exams a fair way to measure ability?", "Compare two views and decide", 4],
+  ["B2", "b2-argue-opinion", "a tax on sugary drinks", "Argue your opinion with two reasons", 5],
+  ["B2", "b2-other-view", "shops that no longer take cash", "Mention the other view, then answer it", 3],
+];
+for (const [level, skillId, topic, title, rows] of STAGE4_PAGES) {
+  test("stage 4 skill (" + skillId + "): the Think first tab with its plan of " + rows + " steps, and a writing box", async ({ page }) => {
+    await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: level, goal: "General" } } }));
+    await page.route("**/api/today", (route) => route.fulfill({ json: todayPageFor(level, skillId, topic) }));
+    await page.goto("/");
+    await expect(page.locator("#skill-title")).toHaveText(title);
+    await expect(page.locator("#tab-think")).toBeVisible();
+    if ((await page.locator("#tab-think").getAttribute("aria-selected")) !== "true") await page.locator("#tab-think").click();
+    await expect(page.locator(".t-q")).toHaveCount(rows);
+    await expect(page.locator(".t-how")).toHaveText(new Array(rows - 1).fill("does it fit?"));
+    await expect(page.locator("#draft")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+for (const [level, skillId, topic, title] of [
+  ["C1", "c1-formal-register", "the role of museums today", "Write in a formal style"],
+  ["B2", "b2-formal-style", "cleaner streets in your town", "Write in a formal style"],
+]) {
+  test("stage 4 wording skill (" + skillId + "): the skill card as before, no Think first tabs", async ({ page }) => {
+    await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: level, goal: "General" } } }));
+    await page.route("**/api/today", (route) => route.fulfill({ json: todayPageFor(level, skillId, topic) }));
+    await page.goto("/");
+    await expect(page.locator("#skill-title")).toHaveText(title);
+    await expect(page.locator("#side-tabs")).toBeHidden();
+    await expect(page.locator("#tab-think")).toBeHidden();
+    await expect(page.locator("#draft")).toBeVisible();
+  });
+}

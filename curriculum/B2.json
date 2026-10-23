@@ -1308,21 +1308,45 @@
           "name": "State your opinion first",
           "kind": "idea",
           "move": "point",
-          "text": "The first sentence (or the first two) states the writer's opinion clearly, so the reader knows the side from the start. A topic announcement or 'There are two sides' is not_yet. Questions for this item ask what the learner thinks and what they would say if a friend asked them."
+          "text": "The first sentence (or the first two) states the writer's opinion clearly, so the reader knows the side from the start. A topic announcement or 'There are two sides' is not_yet. Questions for this item ask what the learner thinks and what they would say if a friend asked them.",
+          "examples": [
+            "**Shops should stop giving out plastic bags**, and I have two reasons.",
+            "**Public libraries should open on Sundays**, because that is when families have time."
+          ],
+          "exampleShape": "your opinion in the first sentence, so the reader knows your side",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "two-reasons",
           "name": "Two different reasons, each explained",
           "kind": "idea",
           "move": "because",
-          "text": "There are two different reasons, and each is explained: it says why or how the reason supports the opinion (who it helps, what changes). A second reason that only repeats the first in other words is not_yet, and so is a reason with no explanation ('It is good for everyone'). Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what would happen, or who would be affected, because of the reason. Never ask for a number, a date or a real name."
+          "text": "There are two different reasons, and each is explained: it says why or how the reason supports the opinion (who it helps, what changes). A second reason that only repeats the first in other words is not_yet, and so is a reason with no explanation ('It is good for everyone'). Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what would happen, or who would be affected, because of the reason. Never ask for a number, a date or a real name.",
+          "examples": [
+            "First, **plastic bags harm wildlife**, because animals eat them. Second, **shops lose money**, because customers use each bag once.",
+            "One reason: **libraries are quiet**, so students can work. Another: **they cost nothing**, so anyone can use them."
+          ],
+          "exampleShape": "two different reasons, each with a because or so that explains it",
+          "faults": [
+            "no_reason"
+          ]
         },
         {
           "id": "example",
           "name": "An example for one reason",
           "kind": "idea",
           "move": "picture",
-          "text": "At least one reason is supported by an example a reader can picture: a typical person, place or moment (a real case, a clearly typical case or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). 'Many people' or 'some students' is not_yet. Questions for this item ask the learner to picture ONE typical person or moment they can imagine: who it is, what exactly they do, see or feel, where or at what moment. Never ask for a number, a date or a real name."
+          "text": "At least one reason is supported by an example a reader can picture: a typical person, place or moment (a real case, a clearly typical case or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). 'Many people' or 'some students' is not_yet. Questions for this item ask the learner to picture ONE typical person or moment they can imagine: who it is, what exactly they do, see or feel, where or at what moment. Never ask for a number, a date or a real name.",
+          "examples": [
+            "For example, **a beach turtle may eat a bag** and become ill.",
+            "For example, **a student from a noisy flat studies there** every evening."
+          ],
+          "exampleShape": "For example, then one person, place or moment that a reader can picture",
+          "faults": [
+            "vague_example"
+          ]
         },
         {
           "id": "order",
@@ -1335,7 +1359,13 @@
           "name": "Come back to your opinion",
           "kind": "idea",
           "move": "what_follows",
-          "text": "The last sentence comes back to the opinion in new words and says what follows (a result or a recommendation). A last sentence that copies the first one almost word for word, or ends with a new argument, is not_yet. Questions for this item ask what the learner wants the reader to accept or do after reading. Never ask for a number, a date or a real name."
+          "text": "The last sentence comes back to the opinion in new words and says what follows (a result or a recommendation). A last sentence that copies the first one almost word for word, or ends with a new argument, is not_yet. Questions for this item ask what the learner wants the reader to accept or do after reading. Never ask for a number, a date or a real name.",
+          "examples": [
+            "For these reasons, shops should charge for bags, so **fewer bags reach the sea**.",
+            "So **opening on Sundays would help families and students**."
+          ],
+          "exampleShape": "your opinion again in new words, and what follows from it",
+          "faults": []
         }
       ],
       "model": {
@@ -1346,6 +1376,93 @@
           "Another reason is",
           "For example",
           "For these reasons"
+        ],
+        "thinking": [
+          "Opinion: secondary schools should start later in the morning",
+          "First reason: teenagers need more sleep, so a later start helps them concentrate and improves their marks",
+          "Second reason: students who travel in the dark are at greater risk than those who travel in daylight",
+          "Example: a fifteen-year-old who walks to school at seven on a winter morning crosses a busy road in poor light",
+          "Back to the opinion: a later start would make school days healthier and safer for teenagers"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Disagree test",
+            "ask": "Could someone say: no, that is wrong? Then it is a clear opinion."
+          },
+          {
+            "name": "Why test",
+            "ask": "Does each reason say why your opinion is right?"
+          },
+          {
+            "name": "New thing test",
+            "ask": "Is your second reason different from the first?"
+          },
+          {
+            "name": "Film test",
+            "ask": "Could you film your example? Who, where, what happens?"
+          }
+        ],
+        "linking": [
+          [
+            "The first reason is that ...",
+            "First, ..."
+          ],
+          [
+            "Another reason is that ...",
+            "In addition, ..."
+          ],
+          [
+            "For example, ...",
+            "A typical case is ..."
+          ],
+          [
+            "For these reasons, ...",
+            "So ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "position",
+            "label": "Your opinion",
+            "ask": "What is your opinion? Someone could disagree with it.",
+            "example": "Shops should stop giving out plastic bags.",
+            "item": "position"
+          },
+          {
+            "id": "reason1",
+            "label": "A first reason",
+            "ask": "What is your first reason, and why is it a good reason?",
+            "example": "Plastic bags harm wildlife, because animals eat them by mistake.",
+            "link": "supports"
+          },
+          {
+            "id": "reason2",
+            "label": "A second, different reason",
+            "ask": "What is a second reason, different from the first?",
+            "example": "Bags also waste money, because customers use each one only once.",
+            "link": "different",
+            "item": "two-reasons"
+          },
+          {
+            "id": "example",
+            "label": "An example",
+            "ask": "What is one example, with a person, place or moment, that shows a reason?",
+            "example": "A turtle on a beach may eat a bag and become ill.",
+            "link": "case",
+            "item": "example"
+          },
+          {
+            "id": "close",
+            "label": "Back to your opinion",
+            "ask": "What is your opinion again, in new words, and what follows from it?",
+            "example": "For these reasons, shops should charge for bags, and fewer bags would reach the sea.",
+            "link": "concludes",
+            "item": "close"
+          }
         ]
       },
       "task": "Write one paragraph (110-170 words) for your teacher about {topic}. Say whether you are for or against it, give two different reasons and one example.",
@@ -1383,21 +1500,43 @@
           "name": "Make your view clear",
           "kind": "idea",
           "move": "point",
-          "text": "The writer's own view is clear (it is stated, not hidden) and it stays the same to the end. 'There are many opinions on this' with no view is not_yet. Questions for this item ask what the learner really thinks."
+          "text": "The writer's own view is clear (it is stated, not hidden) and it stays the same to the end. 'There are many opinions on this' with no view is not_yet. Questions for this item ask what the learner really thinks.",
+          "examples": [
+            "**Cinemas should ban phones during films**, and I will explain why.",
+            "**Every town should have a public swimming pool**, even though it costs money."
+          ],
+          "exampleShape": "your own view, stated clearly, in the first sentence",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "other-view",
           "name": "Give the other view fairly",
           "kind": "idea",
           "move": "other_side",
-          "text": "The paragraph gives the opposite view fairly: it says what people who disagree think and why they think so, in a way they would accept. A weak, silly or unfair version of the other side ('only fools believe this') is not_yet, and so is an other view with no reason ('some people disagree'). Questions for this item ask what a thoughtful person on the other side would say, and why. Never ask for a number, a date or a real name."
+          "text": "The paragraph gives the opposite view fairly: it says what people who disagree think and why they think so, in a way they would accept. A weak, silly or unfair version of the other side ('only fools believe this') is not_yet, and so is an other view with no reason ('some people disagree'). Questions for this item ask what a thoughtful person on the other side would say, and why. Never ask for a number, a date or a real name.",
+          "examples": [
+            "Some people argue that **a phone is needed in an emergency**, so a ban is unfair.",
+            "Some people say that **a pool costs too much to run**, and the money could go elsewhere."
+          ],
+          "exampleShape": "Some people argue that, then their view and the reason they have for it",
+          "faults": []
         },
         {
           "id": "answer",
           "name": "Answer it with a reason",
           "kind": "idea",
           "move": "other_side",
-          "text": "The other view is answered with a reason: the writer says why their own view is still stronger, using a reason or a well-known fact, not just 'but this is wrong' or 'I disagree'. An objection that is named and never answered is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask why the other side's reason is weaker, or where it stops being true. Never ask for a number, a date or a real name."
+          "text": "The other view is answered with a reason: the writer says why their own view is still stronger, using a reason or a well-known fact, not just 'but this is wrong' or 'I disagree'. An objection that is named and never answered is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask why the other side's reason is weaker, or where it stops being true. Never ask for a number, a date or a real name.",
+          "examples": [
+            "However, **staff can call for help**, and a bright screen spoils the film for everybody else.",
+            "However, **children who cannot swim are at risk**, which is worth the cost."
+          ],
+          "exampleShape": "However, then your own reason why your view is still stronger",
+          "faults": [
+            "unanswered"
+          ]
         },
         {
           "id": "linkers",
@@ -1413,6 +1552,64 @@
           "Some people argue that",
           "It is true that",
           "However"
+        ],
+        "thinking": [
+          "Your view: shops should keep some staffed tills, even if self-service checkouts are cheaper",
+          "The other view: some people argue the machines are better for customers, because they are quick and there are fewer queues",
+          "Your answer: the speed is a small gain for most people, and an elderly customer may need a cashier to help"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Fair test",
+            "ask": "Would people on the other side agree you said their view fairly?"
+          },
+          {
+            "name": "Reason test",
+            "ask": "Did you give their best reason, not a silly one?"
+          },
+          {
+            "name": "Answer test",
+            "ask": "Did you answer with a reason, not just 'I disagree'?"
+          }
+        ],
+        "linking": [
+          [
+            "Some people argue that ...",
+            "It is true that ..."
+          ],
+          [
+            "However, ...",
+            "Even so, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "position",
+            "label": "Your view",
+            "ask": "What is your view? It should stay the same to the end.",
+            "example": "Cinemas should ban phones during films.",
+            "item": "position"
+          },
+          {
+            "id": "otherview",
+            "label": "The other view",
+            "ask": "What do people on the other side think, and why?",
+            "example": "Some people argue that a phone is needed in an emergency, so a ban is unfair.",
+            "link": "other_view",
+            "item": "other-view"
+          },
+          {
+            "id": "answer",
+            "label": "Your answer",
+            "ask": "Why is your view still stronger? Give a reason.",
+            "example": "However, staff can call for help, and a bright screen spoils the film for everybody else.",
+            "link": "answers",
+            "item": "answer"
+          }
         ]
       },
       "task": "Write one paragraph (110-170 words) about {topic}. Say what you think, give the opposite view fairly, and explain why your view is still stronger.",
@@ -1468,7 +1665,15 @@
           "name": "Still a clear point",
           "kind": "idea",
           "move": "point",
-          "text": "Even in a formal style the paragraph still has a clear point (an opinion or a request) with at least one reason that explains it. A paragraph that is polite but says nothing, or only lists polite phrases, is not_yet. Questions for this item ask what the writer wants to happen, and why it would help. Never ask for a number, a date or a real name."
+          "text": "Even in a formal style the paragraph still has a clear point (an opinion or a request) with at least one reason that explains it. A paragraph that is polite but says nothing, or only lists polite phrases, is not_yet. Questions for this item ask what the writer wants to happen, and why it would help. Never ask for a number, a date or a real name.",
+          "examples": [
+            "I would like to ask the council to repair the footpath, **because older residents fall on the broken stones**.",
+            "The council should extend library opening hours, since **many workers can only visit in the evening**."
+          ],
+          "exampleShape": "what you ask for, in a polite formal sentence, then the reason why",
+          "faults": [
+            "no_reason"
+          ]
         },
         {
           "id": "less-common-words",

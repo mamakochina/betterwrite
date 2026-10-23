@@ -1,0 +1,14 @@
+{
+  "skill": "c1-developed-argument",
+  "topic": "cars should be banned from city centres",
+  "expect": [
+    "concession"
+  ],
+  "why": "A side, two reasons with support and a new ending, but the objection of the drivers is named and never answered with a reason. 'concession' is not yet, tagged 'unanswered'.",
+  "faults": {
+    "concession": [
+      "unanswered"
+    ]
+  },
+  "text": "Cars should be banned from city centres, and the case rests on health and on space. First, traffic fumes are a daily danger to people on the pavement, and children and older residents suffer most, because they breathe more air for their size and cannot avoid the busiest streets at the busiest hours of the day. Second, a car takes up far more room than the person inside it, so streets given back to walkers and cyclists can carry many more people with far less noise and far fewer accidents. Some drivers say that shops will lose customers if cars are kept out. Many people drive into the centre every day, and the habit is hard to break for most of them. A centre built for people rather than for parked vehicles would be a gift that lasts for many generations to come, and it would be enjoyed by every child who grows up in the city."
+}

@@ -29,7 +29,7 @@ const FREE_ANSWERS_PER_TASK = 2;
 
 // Coach mode, "Fix it together" (COACH-MODE.md, slice 1): after a "not yet" the coach goes through
 // the points one at a time instead of showing the whole fix list. A switch, and the skills it is on
-// for: the two pilot skills first, then stages 2 and 3 of both ladders (COACH-SPREAD, slices 1 and 2); "all" puts it on every skill.
+// for: the two pilot skills first, then stages 2, 3 and 4 of both ladders (COACH-SPREAD, slices 1 to 3); "all" puts it on every skill.
 // Stage 1 stays on the normal feedback. Think first (a skill with `think` in its curriculum file) is separate: only
 // the skills with think rows have it, and a skill that is mostly about wording has Fix it together without it.
 const COACH_MODE_ON = true;
@@ -40,6 +40,9 @@ const COACH_SKILLS = [
   // Stage 3, short paragraph (slice 2).
   "c1-controlling-idea", "c1-counterargument", "c1-problem-solution", "c1-abstract-idea",
   "b2-main-idea", "b2-pros-cons", "b2-problem-solution",
+  // Stage 4, full paragraph (slice 3).
+  "c1-developed-argument", "c1-formal-register", "c1-weigh-and-judge",
+  "b2-argue-opinion", "b2-other-view", "b2-formal-style",
 ];
 // Open choices, with the simple default: the coach says "I" ("I only ask"); the frame shows on the
 // card from the first turn, with "See it done" (false: only after a good answer); the dialogue says

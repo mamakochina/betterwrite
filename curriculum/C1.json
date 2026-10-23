@@ -1343,28 +1343,47 @@
           "name": "Take a clear side",
           "kind": "idea",
           "move": "point",
-          "text": "The topic sentence states a clear position."
+          "text": "The topic sentence states a clear position.",
+          "examples": ["**Long train journeys should include a silent carriage**, for two practical reasons.","**Street trees deserve priority over car parks**, and the case is strong."],
+          "exampleShape": "a first sentence that takes one side that someone could disagree with",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "two-reasons",
           "name": "Give two reasons with support",
           "kind": "idea",
           "move": "because",
-          "text": "There are two distinct reasons, each supported with an example, explanation or evidence. A second reason that only repeats the first in other words is not_yet. Support is concrete (a real or clearly typical case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) or explains how and why; 'this is good for everyone' is not support."
+          "text": "There are two distinct reasons, each supported with an example, explanation or evidence. A second reason that only repeats the first in other words is not_yet. Support is concrete (a real or clearly typical case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) or explains how and why; 'this is good for everyone' is not support.",
+          "examples": ["First, **silence lets commuters finish work**, since noise breaks focus. Second, **it helps tired travellers sleep**, so they arrive rested.","Street trees cool the road in summer, **so shops stay busier**; they also **lower noise, so flats sell for more**."],
+          "exampleShape": "two different reasons, each with an explanation after it (since, so, because)",
+          "faults": [
+            "no_reason",
+            "vague_example"
+          ]
         },
         {
           "id": "concession",
           "name": "Answer the other side",
           "kind": "idea",
           "move": "other_side",
-          "text": "There is a concession or counterargument, and it is answered. An objection that is named but never answered, or answered only with 'but this is not true', is not_yet: the answer gives a reason."
+          "text": "There is a concession or counterargument, and it is answered. An objection that is named but never answered, or answered only with 'but this is not true', is not_yet: the answer gives a reason.",
+          "examples": ["Admittedly, a silent carriage wastes seats at quiet hours, but **it is full when commuters need it most**.","Critics say street trees block shop windows. **Only tall trees do; smaller kinds solve it.**"],
+          "exampleShape": "the other side's point, then an answer with a reason that holds",
+          "faults": [
+            "unanswered"
+          ]
         },
         {
           "id": "conclusion",
           "name": "End with what follows",
           "kind": "idea",
           "move": "what_follows",
-          "text": "The last sentence rounds off the argument (an implication or consequence) instead of repeating the first sentence. A last sentence that says the first sentence again in nearly the same words is not_yet."
+          "text": "The last sentence rounds off the argument (an implication or consequence) instead of repeating the first sentence. A last sentence that says the first sentence again in nearly the same words is not_yet.",
+          "examples": ["So a small change in how seats are used could **make long journeys calmer for everyone**.","Planting trees is therefore **an investment, not a cost**, and the town will feel the return for decades."],
+          "exampleShape": "something new that follows from your reasons, not your first sentence again",
+          "faults": []
         },
         {
           "id": "flow",
@@ -1376,7 +1395,106 @@
       "model": {
         "topic": "Free public transport",
         "text": "There are strong grounds for making public transport free in large cities. The most convincing reason is environmental: every journey that moves from a private car to a bus or tram reduces both emissions and congestion, and removing the fare gives people a daily reason to switch. Equally important is fairness. Low-income workers, who often live furthest from their jobs, spend a far larger share of their wages on fares than wealthier commuters do, so free travel would put money back where it is most needed. Admittedly, the cost would have to be covered by taxes, and critics fear that free services would become overcrowded and poorly maintained. Yet cities already spend heavily on roads and on treating the health effects of air pollution, and part of that money could be redirected to buses and trains. Ultimately, free transport is less a gift to passengers than an investment in a cleaner and fairer city.",
-        "highlight": ["The most convincing reason is", "Equally important is", "Admittedly", "Ultimately"]
+        "highlight": ["The most convincing reason is", "Equally important is", "Admittedly", "Ultimately"],
+        "thinking": [
+          "Your position: there are strong grounds for making public transport free in large cities",
+          "First reason: it moves journeys from private cars to buses and trams, which cuts emissions and congestion",
+          "Second reason: fares take a far larger share of low-income wages, so free travel is fairer",
+          "The other side: it would have to be paid for with taxes, and free services might be overcrowded",
+          "Your answer: cities already spend heavily on roads and on pollution, and that money could be redirected",
+          "What follows: free transport is an investment in a cleaner and fairer city, not a gift to passengers"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Disagree test",
+            "ask": "Could someone say: no, that is wrong? Then it is a clear side."
+          },
+          {
+            "name": "Why test",
+            "ask": "Does each reason say why your side is right, with an example or an explanation?"
+          },
+          {
+            "name": "New thing test",
+            "ask": "Is your second reason different from the first?"
+          },
+          {
+            "name": "Answer test",
+            "ask": "Did you answer the other side with a reason, not just 'no'?"
+          }
+        ],
+        "linking": [
+          [
+            "The first reason is that ...",
+            "To begin with, ..."
+          ],
+          [
+            "Equally important is ...",
+            "Another reason is that ..."
+          ],
+          [
+            "Admittedly, ...",
+            "Critics may argue that ..."
+          ],
+          [
+            "Yet ...",
+            "However, ..."
+          ],
+          [
+            "Ultimately, ...",
+            "This means that ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "position",
+            "label": "Your position",
+            "ask": "What is your side on the question? Someone should be able to disagree.",
+            "example": "Long train journeys should include a silent carriage.",
+            "item": "position"
+          },
+          {
+            "id": "reason1",
+            "label": "A first reason",
+            "ask": "What is your first reason, and what example or explanation backs it up?",
+            "example": "Silence lets commuters finish work, since noise breaks focus.",
+            "link": "supports"
+          },
+          {
+            "id": "reason2",
+            "label": "A second, different reason",
+            "ask": "What is a second reason, different from the first, with its support?",
+            "example": "It helps tired travellers sleep, so they arrive rested for the day.",
+            "link": "different",
+            "item": "two-reasons"
+          },
+          {
+            "id": "objection",
+            "label": "What the other side says",
+            "ask": "What is the strongest point of the other side?",
+            "example": "Critics say a silent carriage wastes seats at quiet hours.",
+            "link": "other_view"
+          },
+          {
+            "id": "answer",
+            "label": "Your answer",
+            "ask": "What is your answer to that point? Give a reason.",
+            "example": "Yet it is full at peak hours, when quiet matters most.",
+            "link": "answers",
+            "item": "concession"
+          },
+          {
+            "id": "ending",
+            "label": "What follows",
+            "ask": "What follows from your argument, that you have not said yet?",
+            "example": "So a small change in seating could make long journeys calmer for everyone.",
+            "link": "follows",
+            "item": "conclusion"
+          }
+        ]
       },
       "task": "Write one paragraph (150-220 words) for your tutor, arguing for or against this: {topic}.",
       "topics": [
@@ -1434,7 +1552,12 @@
           "name": "Still make a point",
           "kind": "idea",
           "move": "point",
-          "text": "The paragraph still makes and supports a clear point; formal does not mean empty. A paragraph of formal phrases with no reason or evidence is not_yet."
+          "text": "The paragraph still makes and supports a clear point; formal does not mean empty. A paragraph of formal phrases with no reason or evidence is not_yet.",
+          "examples": ["It is widely believed that museums should be free; there is evidence that **free entry brings in more first-time visitors**.","It could be argued that long commutes harm families, **since parents are home too late for dinner**."],
+          "exampleShape": "a formal opening phrase, then a real point with its reason",
+          "faults": [
+            "no_reason"
+          ]
         },
         {
           "id": "precise-words",
@@ -1485,21 +1608,34 @@
           "name": "Explain both views",
           "kind": "idea",
           "move": "other_side",
-          "text": "Both views are explained, each with at least one real reason."
+          "text": "Both views are explained, each with at least one real reason.",
+          "examples": ["Book lovers say books **let you learn at your own pace**; others say teachers **spot mistakes at once**.","Some prefer small towns because **everyone knows their neighbours**; others prefer big cities because **jobs and choice are greater**."],
+          "exampleShape": "one view with its reason, then the other view with its reason",
+          "faults": []
         },
         {
           "id": "comparison",
           "name": "Compare them directly",
           "kind": "idea",
           "move": "weigh",
-          "text": "The writer directly compares the two views (which reason is stronger and why), not just lists them. Saying that 'both views are important' is not a comparison."
+          "text": "The writer directly compares the two views (which reason is stronger and why), not just lists them. Saying that 'both views are important' is not a comparison.",
+          "examples": ["Speed matters less than correction, **because a mistake nobody corrects becomes a habit**.","The calm of a small town counts for less than its few jobs, **since people cannot stay without work**."],
+          "exampleShape": "which reason is stronger than the other, then the because that proves it",
+          "faults": [
+            "no_comparison"
+          ]
         },
         {
           "id": "judgement",
           "name": "Give a clear decision",
           "kind": "idea",
           "move": "weigh",
-          "text": "The paragraph ends with a clear judgement that follows from that comparison. 'It depends' with no decision is not_yet."
+          "text": "The paragraph ends with a clear judgement that follows from that comparison. 'It depends' with no decision is not_yet.",
+          "examples": ["So, for a new skill, **a teacher is the better start**, and a book works best as a backup.","On balance, **jobs outweigh calm**, so most people should choose the city while they build a career."],
+          "exampleShape": "a clear decision that follows from the comparison",
+          "faults": [
+            "no_comparison"
+          ]
         },
         {
           "id": "balance",
@@ -1511,7 +1647,77 @@
       "model": {
         "topic": "Zoos",
         "text": "People disagree sharply about whether zoos still have a place in modern society. Supporters point to their role in conservation: captive breeding helped return the Arabian oryx to the wild after it had disappeared there, and zoos introduce millions of visitors to animals they would otherwise never see. Critics, on the other hand, argue that even the best enclosure cannot meet the needs of wide-ranging animals such as elephants or polar bears, and that many zoos exist mainly to sell tickets. The key question, then, is not whether zoos are good or bad, but which zoos and which animals. Breeding endangered species for release into protected habitats, and funding the research that makes such programmes possible, is a strong justification; keeping large, intelligent animals in small spaces for entertainment is not. On balance, zoos deserve a place only if they are judged by what they contribute to conservation rather than by their visitor numbers.",
-        "highlight": ["Supporters point to", "Critics, on the other hand,", "The key question, then,", "On balance"]
+        "highlight": ["Supporters point to", "Critics, on the other hand,", "The key question, then,", "On balance"],
+        "thinking": [
+          "One view: supporters say zoos help conservation and show people animals they would never see",
+          "The other view: critics say enclosures cannot meet the needs of wide-ranging animals, and many zoos sell tickets",
+          "The comparison: the real question is which zoos and which animals, not whether zoos are good or bad",
+          "Your decision: zoos deserve a place only if they are judged by what they give to conservation"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Strongest-reason test",
+            "ask": "Does each view have its best reason, not a weak one?"
+          },
+          {
+            "name": "Which-and-why test",
+            "ask": "Did you say which reason is stronger, and why?"
+          },
+          {
+            "name": "Decision test",
+            "ask": "Does your decision follow from the comparison?"
+          }
+        ],
+        "linking": [
+          [
+            "On the other hand, ...",
+            "Others argue that ..."
+          ],
+          [
+            "On balance, ... matters more because ...",
+            "The key question is ..."
+          ],
+          [
+            "Overall, ...",
+            "Ultimately, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "viewA",
+            "label": "One view",
+            "ask": "What is one view, and its strongest reason?",
+            "example": "Book lovers say books let you learn at your own pace."
+          },
+          {
+            "id": "viewB",
+            "label": "The other view",
+            "ask": "What is the other view, and its strongest reason?",
+            "example": "Others say teachers spot mistakes at once, which a book cannot do.",
+            "link": "other_view",
+            "item": "both-views"
+          },
+          {
+            "id": "compare",
+            "label": "The comparison",
+            "ask": "Which reason is stronger, and why?",
+            "example": "Speed matters less than correction, because a mistake nobody corrects becomes a habit.",
+            "link": "weighs",
+            "item": "comparison"
+          },
+          {
+            "id": "judge",
+            "label": "Your decision",
+            "ask": "What is your decision, after comparing them?",
+            "example": "So for a new skill a teacher is the better start, and a book is a backup.",
+            "link": "decides",
+            "item": "judgement"
+          }
+        ]
       },
       "task": "Write one paragraph (150-220 words) that discusses both views and gives your own judgement: {topic}",
       "topics": [

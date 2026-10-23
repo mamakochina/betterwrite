@@ -1,0 +1,12 @@
+{
+  "skill": "c1-weigh-and-judge",
+  "topic": "working from a cafe or from home",
+  "notes": [
+    "Some say a cafe is better, because the buzz keeps them motivated.",
+    "Others say home is better, because it is quiet and everything is at hand.",
+    "Motivation fades after an hour, while constant interruptions in a cafe cost the whole day.",
+    "So for deep work, home is the better place, and a cafe is for a short change of scene."
+  ],
+  "expect": "ready",
+  "why": "Each view with its best reason, a comparison that says which reason is stronger and why, and a decision that follows."
+}

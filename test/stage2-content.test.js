@@ -177,8 +177,8 @@ test("the Think first check reads a contrast plan: a fault of the skill is kept,
 });
 
 // The stages that have Fix it together so far (stage 1 stays on the normal feedback). Slices 2 to 4 add 3, 4 and 5.
-const STAGES_WITH_COACH = [2, 3];
-test("the coach switch: the pilots and stages 2 and 3 of both ladders; never stage 1", () => {
+const STAGES_WITH_COACH = [2, 3, 4];
+test("the coach switch: the pilots and stages 2 to 4 of both ladders; never stage 1", () => {
   for (const id of ["c1-cause-chain", "c1-example-comment", "b2-example", "c1-contrast-linkers", "c1-controlling-idea", "b2-pros-cons"]) assert.ok(COACH_SKILLS.includes(id), id);
   for (const level of ["C1", "B2"]) {
     for (const s of levels[level].skills) assert.strictEqual(coachModeFor(s.id), STAGES_WITH_COACH.includes(s.stage), s.id + " (stage " + s.stage + ")");
