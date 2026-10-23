@@ -104,8 +104,15 @@ function filledNotes(skill, notes) {
 // - "contrast": the second note goes against or limits the first (c1-contrast-linkers);
 // - "add": the second note adds a new point on the same topic or goes the other way (b2-add-contrast).
 // Each is a function of the goal level and the list of faults and gives { arrows, jump, rules }.
+// What a fault means when the notes are not a chain of causes (the meanings above are about causes and results).
+const RELATION_MEANINGS = {
+  contrast: { repeat: "the second note says again what the first note says, in other words, so it adds no new idea (example: 'open offices are noisy' -> 'open offices are loud')" },
+  add: { repeat: "the second note says again what the first note says, in other words, so it adds no new idea (example: 'trains are comfortable' -> 'trains are very comfortable')" },
+};
+
 const RELATION_PARTS = {
   cause: (goal, faults) => ({
+    rowNote: "(a repeat, a jump, an example nobody can picture, a comment that does not prove the point)",
     arrows: `For EVERY pair of neighbouring notes (note 1 to note 2, note 2 to note 3, and so on, in order), return an arrow with:
 - from, to: the numbers of the two notes.
 - new_in_second: a few words: what NEW thing happens in the second note that the first note does not already say. Write "nothing new" if the second note only gives another name for the same change.
@@ -125,6 +132,7 @@ ${faults}
 - Questions never ask about alternatives, other options or other ways to reach the result ("what else could they do?"). They only ask what happens inside the learner's own two notes.`,
   }),
   contrast: (goal, faults) => ({
+    rowNote: "(a repeat, or a second idea that does not go against the first)",
     arrows: `For EVERY pair of neighbouring notes (note 1 to note 2, note 2 to note 3, and so on, in order), return an arrow with:
 - from, to: the numbers of the two notes.
 - new_in_second: a few words: what NEW thing the second note says that the first note does not already say. Write "nothing new" if the second note only says the first idea again in other words.
@@ -143,6 +151,7 @@ ${faults}
 - Questions never ask for a third idea or another topic. They only ask what goes the other way, or what limits the first idea, inside the learner's own two notes.`,
   }),
   add: (goal, faults) => ({
+    rowNote: "(a repeat, or a second idea that has no link to the first)",
     arrows: `For EVERY pair of neighbouring notes (note 1 to note 2, note 2 to note 3, and so on, in order), return an arrow with:
 - from, to: the numbers of the two notes.
 - new_in_second: a few words: what NEW thing the second note says that the first note does not already say. Write "nothing new" if the second note only says the first idea again in other words.
@@ -168,8 +177,9 @@ function thinkSystem(skill, level, goal = "C1") {
   goal = contentLevel(goal);
   const tests = skillTests(skill).map((m) => "- " + m.name + ": " + m.tests.map((t) => t.name + " (" + t.ask + ")").join("; ")).join("\n");
   const rows = skill.think.rows.map((r) => "- " + r.label + (r.optional ? " (optional)" : "") + ": " + r.ask + (r.backToPoint ? BACK_TO_POINT_NOTE : "")).join("\n");
-  const faults = skillFaults(skill).map((f) => "- " + f.id + ": " + FAULT_MEANINGS[f.id]).join("\n");
-  const part = RELATION_PARTS[relationOf(skill)](goal, faults);
+  const relation = relationOf(skill);
+  const faults = skillFaults(skill).map((f) => "- " + f.id + ": " + ((RELATION_MEANINGS[relation] || {})[f.id] || FAULT_MEANINGS[f.id])).join("\n");
+  const part = RELATION_PARTS[relation](goal, faults);
   return `You help an adult learner who is moving from ${levelBelow(goal)} to ${goal} in English writing. Before they write, they put the steps of their idea in short planning notes. The skill they practise is "${skill.title}": ${skill.canDo}
 
 Their notes follow the steps of this plan:
@@ -189,7 +199,7 @@ ${part.arrows}
 
 For EVERY note, return a row with:
 - n: the note's number.
-- verdict: "ok" when the note answers the question of its step with something exact enough to judge, or "unclear" when it is empty of meaning, off the task, too general to judge as a step ('things get better', 'it helps the environment', 'it has an impact on people'), or does not do the job of its step. A step that asks what changes or what it causes needs something that happens or changes (people start doing something, a number rises or falls), not a label or an opinion: 'electric cars as a good choice' is an opinion, not a change. Never report one problem twice: when the problem is how the note follows from the note before (a repeat, a jump, an example nobody can picture, a comment that does not prove the point), it goes on that arrow only and the row stays "ok". "unclear" is for a problem inside the note itself.
+- verdict: "ok" when the note answers the question of its step with something exact enough to judge, or "unclear" when it is empty of meaning, off the task, too general to judge as a step ('things get better', 'it helps the environment', 'it has an impact on people'), or does not do the job of its step. A step that asks what changes or what it causes needs something that happens or changes (people start doing something, a number rises or falls), not a label or an opinion: 'electric cars as a good choice' is an opinion, not a change. Never report one problem twice: when the problem is how the note follows from the note before ${part.rowNote}, it goes on that arrow only and the row stays "ok". "unclear" is for a problem inside the note itself.
 - reason: for "unclear", ONE sentence of at most ${MAX_REASON_WORDS} words saying what the note lacks, quoting their words. For "ok", an empty string.
 
 The question rule. The questions lead to the missing thought without giving it:
