@@ -349,3 +349,22 @@ test("the Think first and coach tables of both ladders: every coach skill of B2 
   assert.strictEqual(view.points[0].name, "Say what it shows");
   assert.deepStrictEqual(coachPoints(skillOf(b2, "b2-example"), b2, { verdicts: [{ id: "shows", verdict: "not_yet", evidence: "x", reason: "y" }] }).map((p) => p.key), ["c-shows"]);
 });
+
+test("a shown answer that is a NEW sentence says what to take out when the text is already as long as the task allows", async () => {
+  const skill = skillOf(c1, "c1-contrast-linkers");
+  const text = "Open-plan offices help colleagues talk. In addition, they are cheap to build. Many firms like them.";
+  const result = contrastResult();
+  result.verdicts[0].evidence = "In addition, they are cheap to build.";
+  const s = session(c1, skill, result, text, { coach_parts: [PARTS_TURN], coach_ask_yourself: [{ hint: "What do workers lose in an open room?" }] });
+  for (const action of ["start", "dont_know", "dont_know"]) await s.step({ key: "c-contrast", action });
+  await s.step({ key: "c-contrast", action: "show_answer" });
+  const turn = s.view().points[0].turns.at(-1);
+  assert.strictEqual(turn.text, "Here is one way to say it:");
+  assert.strictEqual(turn.answer.sentence, "However, the noise makes deep work hard.");
+  assert.strictEqual(turn.answer.where, "Add it as a new sentence right after ‘…are cheap to build’.");
+  assert.match(turn.room, /^This task is 2-3 sentences and you have three\./);
+  // Two sentences: there is room, so no room line.
+  const two = session(c1, skill, contrastResult(), CONTRAST_TEXT, { coach_parts: [PARTS_TURN], coach_ask_yourself: [{ hint: "What do workers lose in an open room?" }] });
+  for (const action of ["start", "dont_know", "dont_know", "show_answer"]) await two.step({ key: "c-contrast", action });
+  assert.strictEqual(two.view().points[0].turns.at(-1).room, undefined);
+});

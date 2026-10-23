@@ -1815,7 +1815,10 @@ async function runCoach(askModel, baseCtx, body) {
     // used = the answers on this whole task so far (earlier tries too), so the page can say whether a
     // pass still counts (free = how many may be shown; today.js FREE_ANSWERS_PER_TASK, from the route).
     const free = Number.isInteger(ctx.freeAnswers) ? ctx.freeAnswers : 2;
-    say(state, "coach", "Here is one way to say it:", { answer, used: (Number(ctx.answersBefore) || 0) + store.answers, free });
+    // An answer that is a NEW sentence goes into a text that may already be as long as the task allows: the
+    // line says what to take out to make room (roomLine()), like the frames do.
+    const room = answer.after ? roomLine(ctx, ctx.writing) : "";
+    say(state, "coach", "Here is one way to say it:", { answer, used: (Number(ctx.answersBefore) || 0) + store.answers, free, ...(room ? { room } : {}) });
     logUsage(ctx.userId, "action", "coach_answer_shown", { skillId: ctx.skill.id, taskId: ctx.taskId, itemId: point.key.slice(2) });
     reply = { answer };
   } else if (body.action === "explain") {
