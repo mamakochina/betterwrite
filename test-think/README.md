@@ -13,10 +13,10 @@ Each `.json` file here is one plan in the Think first notes of a pilot skill, fo
 }
 ```
 
-`notes` has one string per row of the skill's `think` field in `curriculum/C1.json` (`""` for an empty row). `expect` is `"ready"` or `"not_ready"`.
+`notes` has one string per row of the skill's `think` field in `curriculum/C1.json` (or `curriculum/B2.json` for a plan with `"level": "B2"`: the plan is then checked for a B2 learner, with the B2 curriculum) (`""` for an empty row). `expect` is `"ready"` or `"not_ready"`.
 
 "Ready" must mean that the plan would pass the skill's idea points at C1. So the plans come from real use: a plan whose writing the task check failed must be `"not_ready"`, and the steps of writing that passed (and the skill card's own model and examples) must be `"ready"`.
 
 `flag` (optional) lists the notes (1 = the first row) that must each be marked: a fault under the note, or the note marked unclear. A result line shows every mark with its questions, so you can read whether they lead to the missing step.
 
-Run them with `CONFIRM_REAL_API=yes npm run test-think` (in PowerShell: `$env:CONFIRM_REAL_API="yes"; npm run test-think`). To run only some, name them: `npm run test-think -- cause-chain-1 example-comment`. Results are saved in `test-results/think_<date-time>/`, and `summary.txt` has one line per plan with OK or MISMATCH. A run of all 18 costs about $0.35 (the mid model). Re-run after every change to the think check prompt, the faults in `reasoning.js` or a skill's checklist or `think` rows.
+Run them with `CONFIRM_REAL_API=yes npm run test-think` (in PowerShell: `$env:CONFIRM_REAL_API="yes"; npm run test-think`). To run only some, name them: `npm run test-think -- cause-chain-1 example-comment`. Results are saved in `test-results/think_<date-time>/`, and `summary.txt` has one line per plan with OK or MISMATCH. A run of the first 18 plans costs about $0.35 (the mid model); the 17 plans of stage 2 (`contrast-linkers-*`, `b2-add-contrast-*`, `b2-example-*`, `b2-cause-result-*`, added 2026-10-23) about $0.21. Re-run after every change to the think check prompt, the faults in `reasoning.js` or a skill's checklist or `think` rows.
