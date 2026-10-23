@@ -194,14 +194,111 @@ test("a Spot it item is good only when the move option is right and the other tw
   }
 });
 
-test("the three moves each have a bar and a fall-back line for right and not yet", () => {
-  for (const move of ["so_what", "picture", "chain"]) {
+test("the nine moves each have a bar and a fall-back line for right and not yet", () => {
+  for (const move of require("../move-practice").PRACTICE_MOVES) {
     assert.ok(judge.MOVE_BARS[move].length > 40);
     assert.ok(judge.FALLBACK_LINES[move].right && judge.FALLBACK_LINES[move].not_yet);
     for (const line of Object.values(judge.FALLBACK_LINES[move])) assert.ok(line.split(/\s+/).length <= 15 && /[.]$/.test(line));
     assert.strictEqual(judge.fallbackQuestion(move, 0), MOVE_INFO[move].questions[0]);
     assert.strictEqual(judge.fallbackQuestion(move, 5), MOVE_INFO[move].questions[1]);
   }
+});
+
+// ---- The six moves added after the first three (24 Oct) ----
+
+const WEIGH_ITEM_TEXT = "The paragraph ends with a clear judgement that follows from the comparison.";
+const OTHER_ITEM_TEXT = "The writer answers it with a specific reason, and their own position is clear by the end.";
+
+test("every move has its own bar, with the words of what the learner must do, and the bars differ", () => {
+  const bars = new Set();
+  const words = { point: /disagree/, because: /WHY the point is true/, other_side: /other side/, limit: /limit/, weigh: /which side matters more/, what_follows: /what follows/ };
+  for (const [move, pattern] of Object.entries(words)) {
+    assert.match(judge.MOVE_BARS[move], pattern, move);
+    assert.match(judge.MOVE_BARS[move], /RIGHT/);
+    assert.match(judge.MOVE_BARS[move], /NOT YET/);
+    bars.add(judge.MOVE_BARS[move]);
+  }
+  assert.strictEqual(bars.size, 6);
+  assert.match(judge.FALLBACK_LINES.weigh.not_yet, /choose a side/);
+});
+
+test("the judge prompt of a new move names the move, its bar and the words the learner was given", async () => {
+  const ask = fakeAsk(right);
+  await judge.judgeAnswer(ask, input({ move: "other_side", itemText: OTHER_ITEM_TEXT, given: { point: "Museums should be free.", example: "Some say free entry means crowded rooms.", frame: "But" }, answer: "free entry brings in people who would never visit" }));
+  const { system, user } = ask.calls[0];
+  assert.match(system, /The move: Answer the other side\./);
+  assert.ok(system.includes(OTHER_ITEM_TEXT));
+  assert.ok(system.includes(judge.MOVE_BARS.other_side));
+  assert.match(user, /Your view: Museums should be free\./);
+  assert.match(user, /Their view: Some say free entry means crowded rooms\./);
+  assert.match(user, /They finish the sentence that starts: But \.\.\./);
+  assert.ok(user.includes("<answer>\nBut free entry brings in people who would never visit\n</answer>"), "a Finish it answer is judged with its frame in front");
+  assert.match(system, /LOWEST band of C1/);
+
+  const weigh = fakeAsk(right);
+  await judge.judgeAnswer(weigh, input({ move: "weigh", itemText: WEIGH_ITEM_TEXT, given: { point: "Trains are slower but cheaper.", example: "", frame: "Overall," }, answer: "cost matters more, because most people can wait" }));
+  assert.match(weigh.calls[0].user, /The two sides: Trains are slower but cheaper\./);
+  assert.doesNotMatch(weigh.calls[0].user, /Example:|Their view/);
+});
+
+test("the first three moves' judge prompts still say Point and Example (their wording did not change)", async () => {
+  const ask = fakeAsk(right);
+  await judge.judgeAnswer(ask, input());
+  assert.ok(ask.calls[0].user.startsWith("<given>\nPoint: Reading before bed helps me sleep.\nExample: Last night I read a book and fell asleep fast."));
+});
+
+test("the point move gives a topic, not a sentence: an answer that holds its words is no copy, and goes to the model", async () => {
+  const ask = fakeAsk(right);
+  const result = await judge.judgeAnswer(ask, input({ move: "point", itemText: "The sentence makes one clear claim about the topic.", given: { point: "Zoos", example: "", frame: "I think that" }, answer: "zoos do more harm than good" }));
+  assert.strictEqual(result.called, true, "not 'That says the point again.'");
+  assert.strictEqual(result.verdict, "right");
+  assert.match(ask.calls[0].user, /Topic: Zoos/);
+  assert.ok(ask.calls[0].user.includes("<answer>\nI think that zoos do more harm than good\n</answer>"));
+  // The topic word in the model's line is fine: the topic is not the learner's sentence.
+  const line = fakeAsk({ verdict: "not_yet", line: "Not yet: it only names zoos, so nobody could disagree.", question: "What do you really think about them?" });
+  const named = await judge.judgeAnswer(line, input({ move: "point", itemText: "x", given: { point: "Zoos", example: "", frame: "I think that" }, answer: "zoos are a topic" }));
+  assert.deepStrictEqual([named.verdict, named.line, named.question], ["not_yet", "Not yet: it only names zoos, so nobody could disagree.", "What do you really think about them?"]);
+});
+
+test("another move's own view said again in the answer is a free not-yet", async () => {
+  const ask = fakeAsk(right);
+  const result = await judge.judgeAnswer(ask, input({ move: "other_side", itemText: OTHER_ITEM_TEXT, given: { point: "Museums should be free.", example: "Some say free entry means crowded rooms.", frame: "But" }, answer: "museums should be free" }));
+  assert.deepStrictEqual([result.verdict, result.line, result.called], ["not_yet", "That says the point again.", false]);
+  assert.strictEqual(ask.calls.length, 0);
+});
+
+test("a new move's broken line falls back to its own words, and a broken question to its own question", async () => {
+  const bad = { verdict: "not_yet", line: "That is not good enough at all, so please think about the whole thing once more before you try.", question: "Is it fine?" };
+  const ask = fakeAsk(bad);
+  const result = await judge.judgeAnswer(ask, input({ move: "limit", itemText: "x", given: { point: "Free buses would cut car use.", example: "", frame: "This is only true when" }, answer: "buses come often enough to wait for", askedBefore: 1 }));
+  assert.strictEqual(result.line, judge.FALLBACK_LINES.limit.not_yet);
+  assert.strictEqual(result.question, MOVE_INFO.limit.questions[1], "the move's own question, the second one after one not yet");
+  assert.strictEqual(ask.calls.length, 2, "one retry first");
+});
+
+test("a Spot it item of a new move is checked with its own words for the given point and example", async () => {
+  const item = {
+    point: "Museums should be free.", example: "Some say free entry means crowded rooms.",
+    options: [{ text: "But free entry brings in people who would never visit.", kind: "move" }, { text: "But museums should still be free for all.", kind: "repeat" }, { text: "But that is a silly worry.", kind: "general" }],
+  };
+  const ask = fakeAsk({ options: [{ verdict: "right" }, { verdict: "not_yet" }, { verdict: "not_yet" }] });
+  const result = await judge.checkSpotItem(ask, spotInput({ move: "other_side", itemText: OTHER_ITEM_TEXT, item }));
+  assert.strictEqual(result.ok, true);
+  assert.match(ask.calls[0].system, /The move: Answer the other side\./);
+  assert.match(ask.calls[0].user, /Your view: Museums should be free\./);
+  assert.match(ask.calls[0].user, /Their view: Some say free entry means crowded rooms\./);
+  const topic = fakeAsk({ options: [{ verdict: "not_yet" }, { verdict: "right" }, { verdict: "not_yet" }] });
+  const zoo = { point: "Zoos", example: "", options: [{ text: "Zoos are in the news again.", kind: "repeat" }, { text: "Zoos do more harm than good.", kind: "move" }, { text: "Something should be done about zoos.", kind: "general" }] };
+  assert.strictEqual((await judge.checkSpotItem(topic, spotInput({ move: "point", itemText: "x", item: zoo }))).ok, true);
+  assert.ok(topic.calls[0].user.startsWith("<item>\nTopic: Zoos\nOption 1: Zoos are in the news again."));
+});
+
+test("a B2 learner's new move is judged at the lowest B2 band, with no C1 in the prompt", async () => {
+  const ask = fakeAsk(right);
+  await judge.judgeAnswer(ask, input({ move: "weigh", curriculum: B2, level: { targetLevel: "B2" }, itemText: "The last part says which side matters more and gives a short reason.", step: "write", given: { point: "Pets give love but need care.", example: "" }, answer: "love matters more because a pet is a friend", skillId: "b2-pros-cons" }));
+  assert.match(ask.calls[0].system, /LOWEST band of B2/);
+  assert.doesNotMatch(ask.calls[0].system, /C1/);
+  assert.match(ask.calls[0].user, /The two sides: Pets give love but need care\./);
 });
 
 // ---- The learner's own level: B2 is judged at the lowest B2 band, C1 as before ----

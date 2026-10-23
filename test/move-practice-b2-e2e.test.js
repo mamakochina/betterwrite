@@ -291,7 +291,7 @@ test("what the start route refuses for a point of the list: not stuck, not that 
   assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "c-shows" }), 409, "one try and no hint: not stuck yet");
   saveB2Try("b2-fresh", ["shows", "specific-example"]);
   assert.strictEqual(await stuck({ move: "chain", taskId: "b2-fresh", key: "c-shows" }), 400, "the item trains another move");
-  assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "c-point" }), 400, "its move has no practice");
+  assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "c-point" }), 400, "the item trains `point`, not so_what");
   assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "c-accuracy" }), 400);
   assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "c-nope" }), 400);
   assert.strictEqual(await stuck({ move: "so_what", taskId: "b2-fresh", key: "shows" }), 400);

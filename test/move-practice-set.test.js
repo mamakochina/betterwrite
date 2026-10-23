@@ -621,3 +621,148 @@ test("a tailored B2 item that uses a B2 task topic, or the open B2 answer's word
   assert.match(problems(kept, "finish")[0], /task topic "the importance of sleep"/);
   assert.match(problems(kept, "write")[0], /the words "a small favour can" of the answer to the open task/);
 });
+
+// ---- The six moves added after the first three (24 Oct) ----
+
+const NEW_MOVES = ["point", "because", "other_side", "limit", "weigh", "what_follows"];
+const B2_LADDER = require("../curriculum").loadLevels().B2.curriculum;
+const B2_CONTENT_MORE = mp.loadMovePractice(B2_LADDER);
+const buildFor = (ask, move, ladder, content, level, over = {}) => {
+  const item = mp.itemForMove(ladder, [], move);
+  return ps.buildSet(ask, { move, curriculum: ladder, content, attempts: [], item, level, userId: 1, now: NOW, random: () => 0, ...over });
+};
+
+test("each new move has a shape in the set prompt, the move's own bar, and the needs-an-example table is right", () => {
+  assert.deepStrictEqual(ps.NEEDS_EXAMPLE, { so_what: true, picture: false, chain: false, point: false, because: false, other_side: true, limit: false, weigh: false, what_follows: true });
+  const prompts = new Set();
+  for (const move of NEW_MOVES) {
+    const system = ps.setSystem(move, "C1", curriculum);
+    assert.ok(system.includes("The move: " + mp.MOVE_INFO[move].title + "."), move);
+    assert.ok(system.includes(require("../move-practice-judge").MOVE_BARS[move]), move + " bar");
+    assert.match(system, /kind move/, move);
+    assert.match(system, /kind repeat/, move);
+    assert.match(system, /kind general/, move);
+    assert.doesNotMatch(system, /B2 versions/, move);
+    prompts.add(system);
+  }
+  assert.strictEqual(prompts.size, 6, "every move has its own prompt");
+  assert.match(ps.setSystem("point", "C1", curriculum), /Each item is only a topic: a short phrase of 1 to 4 words, not a sentence/);
+  assert.match(ps.setSystem("other_side", "C1", curriculum), /the answers all start with 'But'|answers that all start with 'But'/);
+  assert.match(ps.setSystem("weigh", "C1", curriculum), /sentences that all start with 'Overall,'/);
+  assert.match(ps.setSystem("because", "C1", curriculum), /reasons that all start with 'The reason is that'/);
+  assert.match(ps.setSystem("what_follows", "C1", curriculum), /endings that all start with 'This means that'/);
+  assert.match(ps.setSystem("limit", "C1", curriculum), /one is vague, like 'only true sometimes'/);
+});
+
+test("a B2 learner's prompt for a new move says B1 to B2, A2 to B1 words, and never names C1", () => {
+  for (const move of NEW_MOVES.filter((m) => m !== "limit")) {
+    const system = ps.setSystem(move, { targetLevel: "B2" }, B2_LADDER);
+    assert.match(system, /The learner writes at B1 and wants B2\./, move);
+    assert.match(system, /A2 or B1 reader/, move);
+    assert.doesNotMatch(system, /C1/, move);
+  }
+});
+
+test("tidyTailored keeps what fits a new move's shape: a topic alone for `point`, a view and what they say for `other_side`", () => {
+  const point = ps.tidyTailored(
+    {
+      see: [{ text: "Topic: night buses. **Point: night buses should be free.**" }],
+      pair: { you: "", change: "", note: "" },
+      spot: [{ point: "Zoos", example: "an example the model should not add", options: [{ text: "Zoos do more harm than good.", kind: "move" }, { text: "Zoos are in the news again.", kind: "repeat" }, { text: "Something should be done about zoos.", kind: "general" }] }],
+      finish: [{ point: "Remote meetings", example: "Left over." }],
+      write: [{ point: "Cash", example: "" }],
+    },
+    context({ move: "point", avoid: [] })
+  );
+  assert.deepStrictEqual(point.dropped, []);
+  assert.strictEqual(point.spot[0].example, "", "a topic move gives no example");
+  assert.strictEqual(point.finish[0].example, "");
+  const other = ps.tidyTailored(
+    {
+      see: [],
+      pair: { you: "", change: "", note: "" },
+      spot: [
+        { point: "Museums should be free.", example: "Some say free entry means crowded rooms.", options: [{ text: "But free entry brings in people who would never visit.", kind: "move" }, { text: "But museums should still be free for all.", kind: "repeat" }, { text: "But that is a silly worry.", kind: "general" }] },
+        { point: "Museums should be free.", example: "", options: [{ text: "But free entry brings in people who would never visit.", kind: "move" }, { text: "But museums should still be free for all.", kind: "repeat" }, { text: "But that is a silly worry.", kind: "general" }] },
+      ],
+      finish: [{ point: "Zoos should close.", example: "" }],
+      write: [{ point: "Cats should stay indoors.", example: "Some say cats need to run outside." }],
+    },
+    context({ move: "other_side", avoid: [] })
+  );
+  assert.strictEqual(other.spot.length, 1);
+  assert.strictEqual(other.write.length, 1);
+  assert.deepStrictEqual(problems(other, "spot"), ["it has no example"], "what the other side says is part of the item");
+  assert.deepStrictEqual(problems(other, "finish"), ["it has no example"]);
+});
+
+test("a new move's item is dropped when it uses a task topic of the skills that train that move", () => {
+  const context1 = context({ move: "weigh", avoid: ps.avoidTopics(curriculum, "weigh", [], new Set()) });
+  const reply = {
+    see: [],
+    pair: { you: "", change: "", note: "" },
+    spot: [],
+    finish: [{ point: "Exams are fair but stressful.", example: "" }, { point: "Nuclear power is clean but risky.", example: "" }],
+    write: [],
+  };
+  const kept = ps.tidyTailored(reply, context1);
+  assert.strictEqual(kept.finish.length, 1);
+  assert.match(problems(kept, "finish")[0], /task topic/);
+});
+
+test("each new move builds a fixed set that works without the AI, on its own ladder", async () => {
+  for (const move of NEW_MOVES) {
+    const built = await buildFor(fakeAsk({ failSet: true }), move, curriculum, CONTENT, "C1");
+    assert.strictEqual(built.set.move, move);
+    assert.strictEqual(built.source, "fixed");
+    assert.deepStrictEqual([built.set.see.examples.length, built.set.spot.length, built.set.finish.length, built.set.write.length], [2, 4, 4, 4], "C1 " + move);
+    assert.strictEqual(built.set.fix.length, 0, "no tries of mine, so no Fix yours");
+    for (const spot of built.set.spot) assert.deepStrictEqual(spot.options.map((o) => o.kind).sort(), ["general", "move", "repeat"]);
+    const lastSkill = mp.DEFAULT_ITEMS.C1[move];
+    assert.deepStrictEqual([built.skillId, built.itemId], [lastSkill.skillId, lastSkill.itemId]);
+  }
+  for (const move of NEW_MOVES.filter((m) => m !== "limit")) {
+    const built = await buildFor(fakeAsk({ failSet: true }), move, B2_LADDER, B2_CONTENT_MORE, { targetLevel: "B2" });
+    assert.strictEqual(built.set.move, move);
+    assert.deepStrictEqual([built.set.see.examples.length, built.set.spot.length, built.set.finish.length, built.set.write.length], [2, 4, 4, 4], "B2 " + move);
+    assert.ok(built.skillId.startsWith("b2-"), move);
+  }
+  // The topic-only move gives no example, the other-side move always gives one.
+  const point = await buildFor(fakeAsk({ failSet: true }), "point", curriculum, CONTENT, "C1");
+  assert.ok(point.set.finish.every((f) => f.example === ""));
+  const other = await buildFor(fakeAsk({ failSet: true }), "other_side", curriculum, CONTENT, "C1");
+  assert.ok(other.set.finish.every((f) => f.example !== "") && other.set.write.every((f) => f.example !== ""));
+});
+
+test("B2 has no limit practice: a build for it is refused, and the item for it is none", async () => {
+  await assert.rejects(ps.buildSet(fakeAsk(), { move: "limit", curriculum: B2_LADDER, content: B2_CONTENT_MORE, attempts: [], item: { skillId: "b2-pros-cons", itemId: "judgement" }, level: { targetLevel: "B2" }, userId: 1, now: NOW }), (e) => e.status === 400);
+  assert.strictEqual(mp.itemForMove(B2_LADDER, [], "limit"), null);
+});
+
+test("a tailored set of a new move: the AI's items come first, the fixed ones fill up, and the pair comes from a closed task", async () => {
+  const limitTry = (taskId, text, evidence, revealed, date) => ({
+    id: taskId === "lc" ? 41 : 42, taskId, skillId: "c1-problem-solution", topic: "t " + taskId, text, passed: false, revealed, practice: false, date,
+    result: { verdicts: [{ id: "evaluation", verdict: "not_yet", evidence, reason: "x", fault: "no_limit", questions: ["When would it not work?"] }] },
+  });
+  const closed = limitTry("lc", "Our town has too many cars. A bus pass would fix it. It would work very well for everyone.", "It would work very well for everyone.", true, YESTERDAY);
+  const reply = {
+    see: [{ text: "Free ferries cut road use. **This is only true when boats run at night.**" }],
+    pair: { you: "It would work very well for everyone.", change: "It would work very well for everyone **only when passes cost little.**", note: "Name the exact condition." },
+    spot: [{ point: "Free ferries would cut road use.", example: "", options: [{ text: "This is only true when boats run at night.", kind: "move" }, { text: "This is true because fewer people drive.", kind: "repeat" }, { text: "This is only true sometimes.", kind: "general" }] }],
+    finish: [{ point: "Free swimming would help health.", example: "" }],
+    write: [{ point: "Cheap kites would help parks.", example: "" }],
+  };
+  const ask = fakeAsk({ set: reply });
+  const built = await ps.buildSet(ask, { move: "limit", curriculum, content: CONTENT, attempts: [closed], item: { skillId: "c1-problem-solution", itemId: "evaluation" }, level: "C1", userId: 1, now: NOW, random: () => 0 });
+  assert.strictEqual(built.source, "tailored");
+  assert.strictEqual(built.set.spot[0].point, "Free ferries would cut road use.");
+  assert.strictEqual(built.set.spot.length, 4);
+  assert.strictEqual(built.set.fix.length, 1, "my own weak limit sentence is Fix yours");
+  assert.strictEqual(built.set.fix[0].sentence, "It would work very well for everyone.");
+  assert.strictEqual(built.set.fix[0].hints[0], "When would it not work?", "the check's own question first");
+  assert.ok(built.set.see.pair, "a pair from a closed task");
+  const prompt = ask.calls.find((c) => c.purpose === "practice_set");
+  assert.match(prompt.user, /Point the learner is stuck on: Say how well it would work/);
+  assert.match(prompt.user, /The habit that keeps stopping them: This does not say when your idea stops being true\./);
+  assert.match(prompt.system, /The move: Say when it is not true\./);
+});
