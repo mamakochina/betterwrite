@@ -194,10 +194,10 @@ test("a new C1 skill (c1-contrast-linkers): the coach writes the weak second sen
   assert.deepStrictEqual(moves.data.moves.map((m) => m.move).sort(), ["chain", "picture", "so_what"]);
 });
 
-// ---- Stage 1 and stage 3 skills still have no coach ----
+// ---- Stage 1 skills still have no coach ----
 
-test("a stage 1 skill and a stage 3 skill of both ladders still have the normal feedback: no coach", async () => {
-  const cases = [["C1", "c1-noun-phrase"], ["C1", "c1-controlling-idea"], ["B2", "b2-joined-ideas"], ["B2", "b2-main-idea"]];
+test("a stage 1 skill of both ladders still has the normal feedback: no coach", async () => {
+  const cases = [["C1", "c1-noun-phrase"], ["B2", "b2-joined-ideas"]];
   for (const [level, skillId] of cases) {
     assert.strictEqual((await chooseTarget(level)).status, 200);
     const skill = allLevels[level].curriculum.skills.find((s) => s.id === skillId);

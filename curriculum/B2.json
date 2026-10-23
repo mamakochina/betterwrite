@@ -849,21 +849,44 @@
           "name": "Open with the main idea",
           "kind": "idea",
           "move": "point",
-          "text": "The first sentence states ONE main idea about the topic that the paragraph can support (a claim or a general statement about the topic). A topic announcement ('This paragraph is about reading') or a small detail is not_yet. Questions for this item ask what the learner wants the reader to understand about the topic. Never ask for a number, a date or a real name."
+          "text": "The first sentence states ONE main idea about the topic that the paragraph can support (a claim or a general statement about the topic). A topic announcement ('This paragraph is about reading') or a small detail is not_yet. Questions for this item ask what the learner wants the reader to understand about the topic. Never ask for a number, a date or a real name.",
+          "examples": [
+            "**Keeping a pet teaches children to be responsible**, because someone has to care for it every day.",
+            "**Home-made bread is cheaper than shop bread**, and usually tastier."
+          ],
+          "exampleShape": "one clear idea about the topic that someone could disagree with",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "on-topic",
           "name": "Every sentence supports it",
           "kind": "idea",
           "move": "because",
-          "text": "Every other sentence supports or explains the main idea. A sentence about a different idea, or a story that does not support the idea, is not_yet. Questions for this item ask how the sentence connects to the main idea, and whether it should be cut."
+          "text": "Every other sentence supports or explains the main idea. A sentence about a different idea, or a story that does not support the idea, is not_yet. Questions for this item ask how the sentence connects to the main idea, and whether it should be cut.",
+          "examples": [
+            "Keeping a pet teaches children to be responsible. **A child must feed the animal every day**, even when tired.",
+            "Home-made bread is cheaper. A simple loaf **costs much less when you bake it yourself**."
+          ],
+          "exampleShape": "the main idea, then a sentence that explains or proves that exact idea",
+          "faults": []
         },
         {
           "id": "support",
           "name": "Explain and support it",
           "kind": "idea",
           "move": "because",
-          "text": "The main idea is explained and supported with at least two details, reasons or examples, each adding something new (a reason, a typical person or case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A detail that repeats the main idea, or a general statement ('it is good', 'many people like it'), does not count, and a paragraph with fewer than two real details is not_yet. Questions for this item ask why the idea is true and what a typical person or moment would show it. Never ask for a number, a date or a real name."
+          "text": "The main idea is explained and supported with at least two details, reasons or examples, each adding something new (a reason, a typical person or case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded). A detail that repeats the main idea, or a general statement ('it is good', 'many people like it'), does not count, and a paragraph with fewer than two real details is not_yet. Questions for this item ask why the idea is true and what a typical person or moment would show it. Never ask for a number, a date or a real name.",
+          "examples": [
+            "Pets teach children to care. **A dog needs food every day**, and **it needs a walk, even in the rain**.",
+            "Home-made bread is cheaper. **Flour and yeast cost very little**, and **a loaf lasts three days**."
+          ],
+          "exampleShape": "your main idea, then at least two different reasons or examples",
+          "faults": [
+            "no_reason",
+            "vague_example"
+          ]
         }
       ],
       "model": {
@@ -873,6 +896,64 @@
           "Reading before bed helps many people sleep better",
           "To begin with",
           "For example"
+        ],
+        "thinking": [
+          "Main idea: reading before bed helps many people sleep better",
+          "First support: a book gives the mind something calm to think about, so the worries of the day fade",
+          "Second support: a paper book has no bright light, which keeps the brain awake"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Disagree test",
+            "ask": "Could someone say: no, that is wrong? Then it is a real idea."
+          },
+          {
+            "name": "Why test",
+            "ask": "Does each support say why your idea is true?"
+          },
+          {
+            "name": "New thing test",
+            "ask": "Does your second support say something the first one did not?"
+          }
+        ],
+        "linking": [
+          [
+            "To begin with, ...",
+            "For example, ..."
+          ],
+          [
+            "In addition, ...",
+            "Another reason is that ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "idea",
+            "label": "Your main idea",
+            "ask": "What is your main idea about the topic? Someone could disagree with it.",
+            "example": "Keeping a pet teaches children to be responsible.",
+            "item": "topic-sentence"
+          },
+          {
+            "id": "support1",
+            "label": "A first support",
+            "ask": "What is one reason, detail or example that supports it?",
+            "example": "A child must feed the animal every day, even when tired.",
+            "link": "supports",
+            "item": "on-topic"
+          },
+          {
+            "id": "support2",
+            "label": "A second, different support",
+            "ask": "What is a second reason or example, different from the first?",
+            "example": "Looking after a pet also teaches children to be gentle and patient.",
+            "link": "different",
+            "item": "support"
+          }
         ]
       },
       "task": "Write a short paragraph (60-110 words) about {topic}. Start with a sentence that gives the main idea, and make every other sentence support it.",
@@ -910,14 +991,30 @@
           "name": "An advantage with a reason",
           "kind": "idea",
           "move": "because",
-          "text": "The paragraph names an advantage of the topic and gives a reason that explains why it is an advantage (who benefits and how). An advantage with no reason ('it is good') is not_yet, and so is a reason that only repeats the advantage in other words. Questions for this item ask who benefits and in what way. Never ask for a number, a date or a real name."
+          "text": "The paragraph names an advantage of the topic and gives a reason that explains why it is an advantage (who benefits and how). An advantage with no reason ('it is good') is not_yet, and so is a reason that only repeats the advantage in other words. Questions for this item ask who benefits and in what way. Never ask for a number, a date or a real name.",
+          "examples": [
+            "A rooftop garden gives city flats cool air, **so residents spend less on cooling in summer**.",
+            "Night buses are cheap, so **students can get home safely after class**."
+          ],
+          "exampleShape": "the advantage, then 'so' and who gains and how",
+          "faults": [
+            "no_reason"
+          ]
         },
         {
           "id": "disadvantage",
           "name": "A disadvantage with a reason",
           "kind": "idea",
           "move": "because",
-          "text": "The paragraph names a disadvantage of the topic and gives a reason that explains why it is a disadvantage (who suffers and how). A disadvantage with no reason ('it is bad') is not_yet, and so is a reason that only repeats the disadvantage in other words. Questions for this item ask who suffers and in what way. Never ask for a number, a date or a real name."
+          "text": "The paragraph names a disadvantage of the topic and gives a reason that explains why it is a disadvantage (who suffers and how). A disadvantage with no reason ('it is bad') is not_yet, and so is a reason that only repeats the disadvantage in other words. Questions for this item ask who suffers and in what way. Never ask for a number, a date or a real name.",
+          "examples": [
+            "A rooftop garden is hard to keep, **because plants need water and care every week**.",
+            "Night buses are cheap, but they run slowly, so **a short trip can take an hour**."
+          ],
+          "exampleShape": "the disadvantage, then 'because' and who suffers and how",
+          "faults": [
+            "no_reason"
+          ]
         },
         {
           "id": "signals",
@@ -930,7 +1027,15 @@
           "name": "Say which matters more",
           "kind": "idea",
           "move": "weigh",
-          "text": "The last part says which side matters more (or which is stronger) and gives a short reason. A last sentence that only repeats that there are good and bad points ('So there are advantages and disadvantages') is not_yet. Questions for this item ask which side would matter more to a typical person, and why. Never ask for a number, a date or a real name."
+          "text": "The last part says which side matters more (or which is stronger) and gives a short reason. A last sentence that only repeats that there are good and bad points ('So there are advantages and disadvantages') is not_yet. Questions for this item ask which side would matter more to a typical person, and why. Never ask for a number, a date or a real name.",
+          "examples": [
+            "The cost matters more than the view, because **a flat nobody can pay for helps nobody**.",
+            "Safety matters more than speed, because **people avoid a bus they fear**."
+          ],
+          "exampleShape": "which side matters more, then 'because' and a reason a reader accepts",
+          "faults": [
+            "no_comparison"
+          ]
         }
       ],
       "model": {
@@ -940,6 +1045,64 @@
           "One advantage is that",
           "On the other hand",
           "Overall"
+        ],
+        "thinking": [
+          "Advantage: students can learn from home and save time and money on travel",
+          "Disadvantage: it is harder to stay focused without a teacher in the room",
+          "Which matters more: focus, because students who cannot concentrate learn very little"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Why test",
+            "ask": "Does each side say WHY it is an advantage or a problem?"
+          },
+          {
+            "name": "Other-way test",
+            "ask": "Does the disadvantage really go the other way?"
+          },
+          {
+            "name": "Choice test",
+            "ask": "Did you choose one side, and say why?"
+          }
+        ],
+        "linking": [
+          [
+            "On the other hand, ...",
+            "However, ..."
+          ],
+          [
+            "Overall, ... matters more because ...",
+            "In my view, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "advantage",
+            "label": "One advantage",
+            "ask": "What is one advantage, and why is it an advantage?",
+            "example": "Living near the sea means fresh air, so people feel healthier.",
+            "item": "advantage"
+          },
+          {
+            "id": "disadvantage",
+            "label": "One disadvantage",
+            "ask": "What is one disadvantage, and why is it a problem?",
+            "example": "Jobs are few, so young people often have to leave.",
+            "link": "other_view",
+            "item": "disadvantage"
+          },
+          {
+            "id": "judgement",
+            "label": "Which matters more",
+            "ask": "Which side matters more, and why?",
+            "example": "The lack of jobs matters more, because it decides where people can live.",
+            "link": "weighs",
+            "item": "judgement"
+          }
         ]
       },
       "task": "Write a short paragraph (60-110 words) about {topic}. Explain one advantage and one disadvantage, each with a reason, and say which matters more.",
@@ -977,28 +1140,57 @@
           "name": "Name the problem clearly",
           "kind": "idea",
           "move": "point",
-          "text": "The paragraph names a specific problem clearly: who is affected and in what way. A general statement that only names the topic ('Pollution is bad', 'Traffic is a problem') is not_yet. Questions for this item ask who suffers from it, and what they cannot do or must do because of it. Never ask for a number, a date or a real name."
+          "text": "The paragraph names a specific problem clearly: who is affected and in what way. A general statement that only names the topic ('Pollution is bad', 'Traffic is a problem') is not_yet. Questions for this item ask who suffers from it, and what they cannot do or must do because of it. Never ask for a number, a date or a real name.",
+          "examples": [
+            "Many students **have no quiet place to study after school**.",
+            "Passengers **often wait forty minutes for a late-night train**."
+          ],
+          "exampleShape": "who has the problem, and what they cannot do",
+          "faults": []
         },
         {
           "id": "cause",
           "name": "Say why it happens",
           "kind": "idea",
           "move": "because",
-          "text": "The paragraph says why the problem happens (a cause), not only that it exists. A cause that only restates the problem in other words ('There is traffic because there are too many cars causing traffic') is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what leads to the problem. Never ask for a number, a date or a real name."
+          "text": "The paragraph says why the problem happens (a cause), not only that it exists. A cause that only restates the problem in other words ('There is traffic because there are too many cars causing traffic') is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what leads to the problem. Never ask for a number, a date or a real name.",
+          "examples": [
+            "Many students cannot study after school. **The library closes at four**.",
+            "Trains are often late. This happens because **there is only one track**."
+          ],
+          "exampleShape": "the problem, then why it happens",
+          "faults": [
+            "no_reason"
+          ]
         },
         {
           "id": "solution",
           "name": "A solution that fits",
           "kind": "idea",
           "move": "chain",
-          "text": "The paragraph suggests a solution that fits the cause, so it would act on what causes the problem. A solution that does not fit ('build more hospitals' for traffic) or that is only an empty wish ('people should be more careful') is not_yet. Questions for this item ask who should do what to change the cause. Never ask for a number, a date or a real name."
+          "text": "The paragraph suggests a solution that fits the cause, so it would act on what causes the problem. A solution that does not fit ('build more hospitals' for traffic) or that is only an empty wish ('people should be more careful') is not_yet. Questions for this item ask who should do what to change the cause. Never ask for a number, a date or a real name.",
+          "examples": [
+            "Many students cannot study after school, so **the library could stay open until nine**.",
+            "To fix late trains, the company could **add a second track on the busiest part**."
+          ],
+          "exampleShape": "one action that works on the cause",
+          "faults": []
         },
         {
           "id": "result",
           "name": "Say how it would help",
           "kind": "idea",
           "move": "chain",
-          "text": "The paragraph says how the solution would help: the steps from the solution to the problem getting smaller (If ..., then ..., so ...). 'This would help everyone' is not_yet. Each step must be something that could really happen; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what would change first, and what that would lead to. Never ask for a number, a date or a real name."
+          "text": "The paragraph says how the solution would help: the steps from the solution to the problem getting smaller (If ..., then ..., so ...). 'This would help everyone' is not_yet. Each step must be something that could really happen; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask what would change first, and what that would lead to. Never ask for a number, a date or a real name.",
+          "examples": [
+            "If the library opens late, students can study there, **so they finish homework and their marks improve**.",
+            "If there were a second track, trains could pass each other, **so fewer trains would be late**."
+          ],
+          "exampleShape": "if + the action, then the steps until the problem gets smaller",
+          "faults": [
+            "jump",
+            "repeat"
+          ]
         }
       ],
       "model": {
@@ -1008,6 +1200,77 @@
           "This happens because",
           "One solution is",
           "If workers could start at seven or ten"
+        ],
+        "thinking": [
+          "The problem: crowded buses in the morning, passengers stand and arrive tired",
+          "Why it happens: most people start work at about the same time, so the buses fill up together",
+          "The solution: employers allow flexible start times",
+          "How it helps: workers start at seven or ten, buses carry fewer people at once, people find a seat and start calmer"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Who test",
+            "ask": "Does your problem say who has it?"
+          },
+          {
+            "name": "Fit test",
+            "ask": "Would your solution really change your cause?"
+          },
+          {
+            "name": "Steps test",
+            "ask": "Does each step lead to the next one?"
+          }
+        ],
+        "linking": [
+          [
+            "This happens because ...",
+            "The reason is that ..."
+          ],
+          [
+            "One solution is to ...",
+            "A good answer would be to ..."
+          ],
+          [
+            "If ..., then ..., so ...",
+            "As a result, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "problem",
+            "label": "The problem",
+            "ask": "What is the problem, and who has it?",
+            "example": "Many students cannot find a quiet place to study after school.",
+            "item": "problem"
+          },
+          {
+            "id": "cause",
+            "label": "Why it happens",
+            "ask": "Why does this problem happen?",
+            "example": "The library closes at four, and most homes are small and noisy.",
+            "link": "causes",
+            "item": "cause"
+          },
+          {
+            "id": "solution",
+            "label": "A solution",
+            "ask": "What is one solution that fits that cause?",
+            "example": "The council could keep the library open until nine in the evening.",
+            "link": "fits",
+            "item": "solution"
+          },
+          {
+            "id": "result",
+            "label": "How it would help",
+            "ask": "How would it help? Write the steps.",
+            "example": "Students could study after school, so they finish homework and get better marks.",
+            "link": "helps",
+            "item": "result"
+          }
         ]
       },
       "task": "Write a short paragraph (60-110 words) about {topic}. Explain the problem and why it happens, suggest a solution, and say how it would help.",

@@ -793,27 +793,99 @@
           "name": "Open with a clear point",
           "kind": "idea",
           "move": "point",
-          "text": "The first sentence makes a clear point (a controlling idea), not just a topic announcement."
+          "text": "The first sentence makes a clear point (a controlling idea), not just a topic announcement.",
+          "examples": ["**Public libraries matter more than ever**, because they give everyone the same chance to learn.","**Cooking is a life skill, not a luxury**, because it protects health and saves money."],
+          "exampleShape": "a first sentence that says what you think, not what you will write about",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "unity",
           "name": "Every sentence supports it",
           "kind": "idea",
           "move": "because",
-          "text": "Every other sentence supports or develops that point; none drifts to a different topic."
+          "text": "Every other sentence supports or develops that point; none drifts to a different topic.",
+          "examples": ["Public libraries matter more than ever. Many students without a quiet room at home **depend on them to study**.","Swimming keeps people fit. Even a short session **works the arms, the legs and the lungs**."],
+          "exampleShape": "your point, then a sentence that backs up that exact point",
+          "faults": []
         },
         {
           "id": "development",
           "name": "Support it with details",
           "kind": "idea",
           "move": "because",
-          "text": "The point is developed with at least two supporting details, reasons or examples. Each detail adds something new (a reason, a typical person or case, or a well-known fact; an invented study, figure or date presented as fact is not needed and must not be rewarded); a detail that repeats the point, or a general one ('it is good', 'many people'), does not count."
+          "text": "The point is developed with at least two supporting details, reasons or examples. Each detail adds something new (a reason, a typical person or case, or a well-known fact; an invented study, figure or date presented as fact is not needed and must not be rewarded); a detail that repeats the point, or a general one ('it is good', 'many people'), does not count.",
+          "examples": ["Walking to school helps children. **It builds fitness**, and **it teaches them to notice their street**.","Short films work well in class. **They fit one lesson**, and **they start a talk with a real story**."],
+          "exampleShape": "your point, then two different details, each one adding something new",
+          "faults": [
+            "no_reason",
+            "vague_example"
+          ]
         }
       ],
       "model": {
         "topic": "Why people keep pets",
         "text": "For many people who live alone, a pet provides a structure that their days would otherwise lack. A dog needs to be walked at the same times every morning and evening, whatever the weather, which takes its owner outside and into contact with neighbours. Even a cat, though more independent, has to be fed and cared for, giving its owner a small but real sense of responsibility. In this way, pets offer more than company: they quietly organise the lives of the people who look after them.",
-        "highlight": ["a pet provides a structure that their days would otherwise lack", "In this way"]
+        "highlight": ["a pet provides a structure that their days would otherwise lack", "In this way"],
+        "thinking": [
+          "Your point: pets give people who live alone a structure their days would lack",
+          "First support: a dog must be walked at fixed times, which takes its owner outside and among neighbours",
+          "Second support: even a cat has to be fed and cared for, which gives a small sense of responsibility"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Disagree test",
+            "ask": "Could someone say: no, that is wrong? Then it is a real point."
+          },
+          {
+            "name": "Why test",
+            "ask": "Does each support say why your point is true?"
+          },
+          {
+            "name": "New thing test",
+            "ask": "Does your second support say something the first one did not?"
+          }
+        ],
+        "linking": [
+          [
+            "This is because ...",
+            "For one thing, ..."
+          ],
+          [
+            "In addition, ...",
+            "Equally, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "point",
+            "label": "Your point",
+            "ask": "What is your main point about the topic? Someone should be able to disagree with it.",
+            "example": "Walking to work is better for a person than driving.",
+            "item": "topic-sentence"
+          },
+          {
+            "id": "support1",
+            "label": "A first support",
+            "ask": "What reason, detail or example backs up your point?",
+            "example": "Walkers pass the same shops and neighbours every day, and start to know them.",
+            "link": "supports",
+            "item": "unity"
+          },
+          {
+            "id": "support2",
+            "label": "A second, different support",
+            "ask": "What is a second reason or detail, different from the first?",
+            "example": "The quiet half hour also clears the mind before the working day starts.",
+            "link": "different",
+            "item": "development"
+          }
+        ]
       },
       "task": "Write a short paragraph (80-130 words) about {topic}. Start with a topic sentence that makes a clear point, and develop only that point.",
       "topics": [
@@ -850,27 +922,96 @@
           "name": "Say what the other side thinks",
           "kind": "idea",
           "move": "other_side",
-          "text": "The paragraph clearly states an opposing view and attributes it (Some argue ..., Critics claim ...)."
+          "text": "The paragraph clearly states an opposing view and attributes it (Some argue ..., Critics claim ...).",
+          "examples": ["**Some argue that** self-service tills should replace cashiers, because they are quick and cheap.","**Critics claim that** a tax on sugar punishes poor families more than anyone else."],
+          "exampleShape": "who holds the view (Some argue, Critics claim), then what they think",
+          "faults": []
         },
         {
           "id": "fair",
           "name": "Give their reason fairly",
           "kind": "idea",
           "move": "other_side",
-          "text": "The opposing view is presented fairly, with a reason someone might hold it."
+          "text": "The opposing view is presented fairly, with a reason someone might hold it.",
+          "examples": ["Critics say tills should be self-service. **There is some truth in this**: queues do move faster.","Opponents of road tolls say drivers will use side streets instead. **They fear quiet villages will fill with traffic**."],
+          "exampleShape": "their view, then the real worry behind it, said so that they would agree",
+          "faults": []
         },
         {
           "id": "rebuttal",
           "name": "Answer it clearly",
           "kind": "idea",
           "move": "other_side",
-          "text": "The writer answers it with a specific reason or example (a real or clearly typical case is enough; an invented study, figure, place or date presented as fact is not needed and must not be rewarded), and their own position is clear by the end. An answer that only says the other side is wrong, with no reason, or one with a general example, is not_yet."
+          "text": "The writer answers it with a specific reason or example (a real or clearly typical case is enough; an invented study, figure, place or date presented as fact is not needed and must not be rewarded), and their own position is clear by the end. An answer that only says the other side is wrong, with no reason, or one with a general example, is not_yet.",
+          "examples": ["Some argue that tills should be self-service. Yet this ignores older customers, **who often need a person to help them**.","Critics say road tolls hurt drivers. However, free roads cost everyone, **through slower buses and more pollution**."],
+          "exampleShape": "a word that turns the argument round, then YOUR reason, not just 'this is wrong'",
+          "faults": [
+            "unanswered"
+          ]
         }
       ],
       "model": {
         "topic": "Banning homework",
         "text": "Some argue that homework should be banned in primary schools because it adds stress to children's evenings and leaves less time for family life. There is some truth in this, since long, repetitive worksheets rarely teach much. However, this argument overlooks the value of short, well-designed tasks, such as reading aloud with a parent for fifteen minutes each evening. Tasks like these build habits that school time alone cannot. The answer, therefore, is better homework rather than none at all.",
-        "highlight": ["Some argue that", "There is some truth in this", "this argument overlooks"]
+        "highlight": ["Some argue that", "There is some truth in this", "this argument overlooks"],
+        "thinking": [
+          "The other side: homework should be banned in primary schools",
+          "Their reason: it adds stress to children's evenings and leaves less time for family life",
+          "Your answer: short, well-designed tasks, such as reading aloud for fifteen minutes, build habits that school alone cannot"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Fair test",
+            "ask": "Would the other side agree you said their view fairly?"
+          },
+          {
+            "name": "Reason test",
+            "ask": "Did you give their best reason, not a silly one?"
+          },
+          {
+            "name": "Answer test",
+            "ask": "Did you answer with a reason of your own, not just 'no'?"
+          }
+        ],
+        "linking": [
+          [
+            "They argue this because ...",
+            "..., since ..."
+          ],
+          [
+            "Yet this overlooks ...",
+            "However, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "other",
+            "label": "What the other side thinks",
+            "ask": "What do people who disagree with you think?",
+            "example": "Some people think museums should charge for entry.",
+            "item": "opposing"
+          },
+          {
+            "id": "reason",
+            "label": "Their reason",
+            "ask": "Why might they think so? Give their best reason.",
+            "example": "Fees pay for repairs, so the building can stay open.",
+            "link": "supports",
+            "item": "fair"
+          },
+          {
+            "id": "answer",
+            "label": "Your answer",
+            "ask": "What is your answer to their reason? Give a reason of your own.",
+            "example": "Fees keep poorer families out, so fewer people ever see the collection.",
+            "link": "answers",
+            "item": "rebuttal"
+          }
+        ]
       },
       "task": "Write a short paragraph (80-130 words) about {topic}. Present a view you disagree with fairly, then answer it.",
       "topics": [
@@ -907,34 +1048,121 @@
           "name": "Name a specific problem",
           "kind": "idea",
           "move": "point",
-          "text": "The paragraph clearly states a specific problem."
+          "text": "The paragraph clearly states a specific problem.",
+          "examples": ["Many night-shift nurses **cannot get home safely after work**.","Cyclists in the city centre **have no safe lane to the station**."],
+          "exampleShape": "who suffers, and what exactly they cannot do or have",
+          "faults": []
         },
         {
           "id": "cause",
           "name": "Explain a cause",
           "kind": "idea",
           "move": "because",
-          "text": "It explains at least one cause of the problem."
+          "text": "It explains at least one cause of the problem.",
+          "examples": ["Many cyclists give up. This is mainly because **cars park in the bike lane**.","Rents are rising fast. A key cause is that **too few new flats are being built**."],
+          "exampleShape": "the problem, then 'this is because ...' and the real reason, not the problem again",
+          "faults": [
+            "no_reason"
+          ]
         },
         {
           "id": "solution",
           "name": "Suggest a real solution",
           "kind": "idea",
           "move": "point",
-          "text": "It proposes a concrete solution (not just 'the government should do something')."
+          "text": "It proposes a concrete solution (not just 'the government should do something').",
+          "examples": ["To tackle this, cities could **paint a protected lane on the busiest road**.","One way forward is for the council **to open a free reading room** in the old library."],
+          "exampleShape": "one concrete action by a named group, not 'someone should do something'",
+          "faults": []
         },
         {
           "id": "evaluation",
           "name": "Say how well it would work",
           "kind": "idea",
           "move": "limit",
-          "text": "It briefly evaluates the solution: its limits, cost, or what it would need to succeed. 'It would work well' or 'it would help a lot' with no limit, cost or condition is not_yet."
+          "text": "It briefly evaluates the solution: its limits, cost, or what it would need to succeed. 'It would work well' or 'it would help a lot' with no limit, cost or condition is not_yet.",
+          "examples": ["A protected lane would cost money, and it would **only help if drivers respect it**.","A free reading room would help many readers, but **it would need staff, which costs money**."],
+          "exampleShape": "the solution, then how far it would work: a limit, a cost, or what it needs",
+          "faults": [
+            "no_limit"
+          ]
         }
       ],
       "model": {
         "topic": "Food waste in supermarkets",
         "text": "A large share of the food wasted in many countries never reaches a kitchen: it is thrown away by supermarkets before it can be sold. This is largely due to cautious 'best before' dates and customers' expectation of perfect-looking fruit and vegetables. One way to tackle this would be to require large stores to give unsold edible food to charities. Such a law would not solve the problem entirely, since charities have limited storage space, but it would turn wasted food into free meals.",
-        "highlight": ["This is largely due to", "One way to tackle this would be to", "would not solve the problem entirely"]
+        "highlight": ["This is largely due to", "One way to tackle this would be to", "would not solve the problem entirely"],
+        "thinking": [
+          "The problem: a large share of food is thrown away by supermarkets before it can be sold",
+          "The cause: cautious 'best before' dates and the wish for perfect-looking fruit and vegetables",
+          "The solution: require large stores to give unsold edible food to charities",
+          "How well it works: it would not solve the problem fully because charities have little storage, but it turns waste into free meals"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Who test",
+            "ask": "Does your problem say who suffers, and how?"
+          },
+          {
+            "name": "Fit test",
+            "ask": "Would your solution really change your cause?"
+          },
+          {
+            "name": "Limit test",
+            "ask": "Did you say a limit, a cost or what it needs?"
+          }
+        ],
+        "linking": [
+          [
+            "This is largely due to ...",
+            "..., mainly because ..."
+          ],
+          [
+            "One way to tackle this would be ...",
+            "A solution would be to ..."
+          ],
+          [
+            "Such a step would not ..., but ...",
+            "However, it would only work if ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "problem",
+            "label": "The problem",
+            "ask": "What is the specific problem, and who suffers from it?",
+            "example": "Many night-shift nurses cannot get home safely after work.",
+            "item": "problem"
+          },
+          {
+            "id": "cause",
+            "label": "The cause",
+            "ask": "Why does this problem happen?",
+            "example": "Buses stop running at midnight, and taxis cost a day's pay.",
+            "link": "causes",
+            "item": "cause"
+          },
+          {
+            "id": "solution",
+            "label": "A solution",
+            "ask": "What is one concrete thing that could be done about that cause?",
+            "example": "Hospitals could run a cheap shared minibus for staff after midnight.",
+            "link": "fits",
+            "item": "solution"
+          },
+          {
+            "id": "evaluation",
+            "label": "How well it works",
+            "ask": "How well would it work? Give a limit, a cost or what it needs.",
+            "example": "It needs the hospital to pay, and it will not help staff who live far out.",
+            "link": "evaluates",
+            "item": "evaluation"
+          }
+        ]
       },
       "task": "Write a short paragraph (80-130 words) about {topic}: the problem, its cause, a solution, and how well the solution would work.",
       "topics": [
@@ -971,21 +1199,32 @@
           "name": "Say what the word means",
           "kind": "idea",
           "move": "point",
-          "text": "The paragraph says exactly what the key word means in this text, in the writer's own words: not a dictionary copy and not a vague phrase ('it is about being good') that fits anything. A copied or vague definition is not_yet. Questions for this item ask what the word means to the writer here, and what is true of it that is not true of other things. Never ask for a number, a date or a real name."
+          "text": "The paragraph says exactly what the key word means in this text, in the writer's own words: not a dictionary copy and not a vague phrase ('it is about being good') that fits anything. A copied or vague definition is not_yet. Questions for this item ask what the word means to the writer here, and what is true of it that is not true of other things. Never ask for a number, a date or a real name.",
+          "examples": ["By patience, I mean **staying calm while something takes longer** than you want.","Loyalty, here, means **standing by someone when it costs you something**."],
+          "exampleShape": "the word, then 'I mean' and what it means in your own words",
+          "faults": []
         },
         {
           "id": "distinguish",
           "name": "Show how it differs from a similar idea",
           "kind": "idea",
           "move": "limit",
-          "text": "It separates the key idea from a similar or often-confused idea (for example fairness and equality) and gives the reason why they are not the same. Naming the other idea without saying how it differs, or saying they differ without a reason, is not_yet. Questions for this item ask which idea people mix it up with, and when the two would lead to different results. Never ask for a number, a date or a real name."
+          "text": "It separates the key idea from a similar or often-confused idea (for example fairness and equality) and gives the reason why they are not the same. Naming the other idea without saying how it differs, or saying they differ without a reason, is not_yet. Questions for this item ask which idea people mix it up with, and when the two would lead to different results. Never ask for a number, a date or a real name.",
+          "examples": ["Patience is not passive waiting: **a patient person keeps working toward the goal**.","Courage is not the absence of fear: it is **acting well while you still feel afraid**."],
+          "exampleShape": "your idea, then a similar idea it is NOT, and why",
+          "faults": []
         },
         {
           "id": "case",
           "name": "Show it in a case, then draw the point",
           "kind": "idea",
           "move": "picture",
-          "text": "A case a reader can picture (who, where, what happened; a real case, a clearly typical case or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) is followed by a sentence that draws the general point from it. A vague case ('in some places, some people'), or a case with no lesson drawn from it, is not_yet. Questions for this item ask who is in the case and what exactly happens, and what the case shows about the idea. Never ask for a number, a date or a real name."
+          "text": "A case a reader can picture (who, where, what happened; a real case, a clearly typical case or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) is followed by a sentence that draws the general point from it. A vague case ('in some places, some people'), or a case with no lesson drawn from it, is not_yet. Questions for this item ask who is in the case and what exactly happens, and what the case shows about the idea. Never ask for a number, a date or a real name.",
+          "examples": ["A nurse **sits with a frightened patient for two hours** and shows what patience looks like.","Take a student who **rewrites the same essay four times** without complaining: that is patience at work."],
+          "exampleShape": "one person, one place or moment, then the idea they show",
+          "faults": [
+            "vague_example"
+          ]
         },
         {
           "id": "precise",
@@ -997,7 +1236,77 @@
       "model": {
         "topic": "Independence for teenagers",
         "text": "By independence, I mean the ability to make decisions and accept their results, not simply being left alone. A teenager who may go out every night is free, but not necessarily independent, because freedom is permission, while independence is responsibility. Consider a student who plans her own revision timetable, finds it too ambitious in the first week and has to rework it: she learns to judge her limits and to own her choices. Independence, then, grows from choosing and correcting, not from being unsupervised.",
-        "highlight": ["By independence, I mean", "freedom is permission, while independence is responsibility", "Consider a student", "Independence, then,"]
+        "highlight": ["By independence, I mean", "freedom is permission, while independence is responsibility", "Consider a student", "Independence, then,"],
+        "thinking": [
+          "The meaning: independence is the ability to make decisions and accept their results",
+          "The difference: it is not the same as freedom, because freedom is permission and independence is responsibility",
+          "The case: a student plans her own revision timetable, finds it too ambitious and reworks it",
+          "The point: independence grows from choosing and correcting, not from being unsupervised"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Own words test",
+            "ask": "Is the meaning in your own words, and not a phrase that fits any word?"
+          },
+          {
+            "name": "Difference test",
+            "ask": "Did you say WHY the two ideas are not the same?"
+          },
+          {
+            "name": "Film test",
+            "ask": "Could you film your case? Who, where, what happened?"
+          }
+        ],
+        "linking": [
+          [
+            "..., which is different from ...",
+            "Unlike ..., ..."
+          ],
+          [
+            "Consider ...",
+            "Take ..."
+          ],
+          [
+            "In this way, ...",
+            "So ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "define",
+            "label": "What the word means",
+            "ask": "What does the key word mean in your text, in your own words?",
+            "example": "By patience, I mean staying calm while something takes longer than you want.",
+            "item": "define"
+          },
+          {
+            "id": "differs",
+            "label": "How it is different",
+            "ask": "What similar idea is it NOT, and why is it different?",
+            "example": "Patience is not giving up: a patient person keeps working toward the goal.",
+            "link": "differs",
+            "item": "distinguish"
+          },
+          {
+            "id": "case",
+            "label": "A case you can picture",
+            "ask": "What is one case, with a person, that a reader can picture?",
+            "example": "A cook waits two hours for bread to rise and keeps watching it.",
+            "link": "case",
+            "item": "case"
+          },
+          {
+            "id": "point",
+            "label": "The point it shows",
+            "ask": "What general point does that case show?",
+            "example": "So patience is calm effort over time, not simply waiting.",
+            "link": "draws"
+          }
+        ]
       },
       "task": "Write a short paragraph (80-130 words) on this idea: {topic}. Say exactly what the key word means, show how it differs from a similar idea, and use one case a reader can picture.",
       "topics": [

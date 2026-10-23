@@ -59,7 +59,7 @@ test("every idea item of the 7 skills has exactly two examples: at most 20 words
 
 test("Think first rows are on the four skills that train a thinking move, and not on summary nouns, punctuation or refer back", () => {
   for (const level of ["C1", "B2"]) {
-    for (const s of levels[level].skills) {
+    for (const s of levels[level].skills.filter((x) => x.stage === 2)) {
       const expected = THINK_SKILLS[level].includes(s.id);
       assert.strictEqual(Boolean(s.think), expected, s.id + ": think rows");
       assert.strictEqual(Boolean(s.model.thinking), expected, s.id + ": model thinking notes");
@@ -176,10 +176,12 @@ test("the Think first check reads a contrast plan: a fault of the skill is kept,
   assert.strictEqual(two.ready, true);
 });
 
-test("the coach switch: the pilots, stage 2 of both ladders; not stage 1, not stages 3 to 5", () => {
-  assert.deepStrictEqual([...COACH_SKILLS].sort(), ["b2-add-contrast", "b2-cause-result", "b2-example", "b2-refer-back", "c1-cause-chain", "c1-contrast-linkers", "c1-example-comment", "c1-punctuation", "c1-summary-nouns"]);
+// The stages that have Fix it together so far (stage 1 stays on the normal feedback). Slices 2 to 4 add 3, 4 and 5.
+const STAGES_WITH_COACH = [2, 3];
+test("the coach switch: the pilots and stages 2 and 3 of both ladders; never stage 1", () => {
+  for (const id of ["c1-cause-chain", "c1-example-comment", "b2-example", "c1-contrast-linkers", "c1-controlling-idea", "b2-pros-cons"]) assert.ok(COACH_SKILLS.includes(id), id);
   for (const level of ["C1", "B2"]) {
-    for (const s of levels[level].skills) assert.strictEqual(coachModeFor(s.id), s.stage === 2, s.id + " (stage " + s.stage + ")");
+    for (const s of levels[level].skills) assert.strictEqual(coachModeFor(s.id), STAGES_WITH_COACH.includes(s.stage), s.id + " (stage " + s.stage + ")");
   }
 });
 

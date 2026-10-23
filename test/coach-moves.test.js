@@ -15,7 +15,7 @@ const { shouldOffer } = require("../move-practice");
 const {
   runCoach, coachView, coachPoints, frameAnchor, endingFor, openingLine, usedFrame, seeTheMove, modelNote, partsFor, shapeOf, roomLine, placeOf,
   FRAME_KINDS_BY_MOVE, DIRECTIONS, FALLBACK_QUESTIONS, ALT_QUESTIONS, MOVE_WORDS, WHERE_AS, DEFAULT_PARTS, ITEM_PARTS, MODEL_LINE,
-  FRAMES, MORE_FRAMES, MORE_FRAME_LEADS, MORE_FRAME_MEANINGS, FRAME_MEANINGS, FRAME_LEADS, ALL_FRAMES, NEW_SENTENCE_KINDS, NEW_SENTENCE_FRAMES, APPEND_FRAMES, KIND_HELP,
+  CUT, FRAMES, MORE_FRAMES, MORE_FRAME_LEADS, MORE_FRAME_MEANINGS, FRAME_MEANINGS, FRAME_LEADS, ALL_FRAMES, NEW_SENTENCE_KINDS, NEW_SENTENCE_FRAMES, APPEND_FRAMES, KIND_HELP,
 } = require("../coach");
 const { findSmallThings } = require("../small-things");
 
@@ -91,7 +91,7 @@ test("every idea item of both ladders has parts, a model note or an example, and
         const point = { key: "c-" + item.id, name: item.name, move: item.move };
         const parts = partsFor(skill.id, point);
         assert.ok(parts.length >= 1 && parts.every((p) => p.name && (p.called || p.name) && p.kinds.length > 0), skill.id + " / " + item.id + ": parts");
-        for (const part of parts) for (const kind of part.kinds) assert.ok(kind in ALL_FRAMES, skill.id + " / " + item.id + ": the kind " + kind);
+        for (const part of parts) for (const kind of part.kinds) assert.ok(kind in ALL_FRAMES || kind === CUT, skill.id + " / " + item.id + ": the kind " + kind);
       }
     }
   }
@@ -105,7 +105,7 @@ test("every idea item of both ladders has parts, a model note or an example, and
   assert.strictEqual(comment.length, 1);
   assert.strictEqual(comment[0].name, "What changed");
   // An item with no entry gets ONE part named by its move: it reads after "does not say".
-  const opposing = partsFor("c1-counterargument", { key: "c-opposing", name: "Present the other view", move: "other_side" });
+  const opposing = partsFor("a-skill-with-no-parts", { key: "c-opposing", name: "Present the other view", move: "other_side" });
   assert.deepStrictEqual(opposing, [{ name: "What goes the other way", called: "what goes the other way", kinds: ["turn", "other_view", "answer"] }]);
   // The stage 2 skills with an idea item have their own parts: the contrast skills name the one frame that fits.
   assert.deepStrictEqual(partsFor("c1-contrast-linkers", { key: "c-contrast", move: "other_side" })[0].kinds, ["turn"]);
@@ -186,7 +186,7 @@ test("See the move: a skill whose think rows carry a move is read through them; 
   assert.strictEqual(modelNote(made, { move: "chain" }), "", "no row for this move");
   assert.strictEqual(seeTheMove(made, { move: "limit", key: "c-x" }), "Look at the same step in the example on another topic (“Cinemas”): films are shorter on phones.");
   // No think rows: the item's first example, on another topic, with the marks taken away.
-  const plain = skillOf(c1, "c1-counterargument");
+  const plain = skillOf(c1, "c1-formal-register");
   const item = { ...plain.checklist[0], examples: ["Night trains **are a better way to cross Europe than short flights.**", "Homework **does more harm than good.**"], exampleShape: "x" };
   const withExamples = { ...plain, checklist: [item, ...plain.checklist.slice(1)] };
   assert.strictEqual(seeTheMove(withExamples, { move: "other_side", key: "c-" + plain.checklist[0].id }), "Look at the same step in an example on another topic: “Night trains are a better way to cross Europe than short flights.”");
@@ -361,8 +361,22 @@ test("a shown answer that is a NEW sentence says what to take out when the text 
   const turn = s.view().points[0].turns.at(-1);
   assert.strictEqual(turn.text, "Here is one way to say it:");
   assert.strictEqual(turn.answer.sentence, "However, the noise makes deep work hard.");
-  assert.strictEqual(turn.answer.where, "Add it as a new sentence right after ‘…are cheap to build’.");
-  assert.match(turn.room, /^This task is 2-3 sentences and you have three\./);
+  // The weak sentence is written again in its place (the ending showed it crossed out), so the answer takes its place
+  // whole and the text does not grow: no room line.
+  assert.strictEqual(turn.answer.where, "Put it in place of your sentence ‘In addition, they are cheap to…’.");
+  assert.strictEqual(turn.answer.replaces, "In addition, they are cheap to build.");
+  assert.strictEqual(turn.answer.whole, true);
+  assert.strictEqual(turn.room, undefined);
+  // The point's sentence is the FIRST one (never written again): the answer is a new sentence after it, and the room line
+  // says what to take out.
+  const firstResult = contrastResult();
+  firstResult.verdicts[0].evidence = "Open-plan offices help colleagues talk.";
+  const afterFirst = session(c1, skill, firstResult, text, { coach_parts: [PARTS_TURN], coach_ask_yourself: [{ hint: "What do workers lose in an open room?" }] });
+  for (const action of ["start", "dont_know", "dont_know"]) await afterFirst.step({ key: "c-contrast", action });
+  await afterFirst.step({ key: "c-contrast", action: "show_answer" });
+  const later = afterFirst.view().points[0].turns.at(-1);
+  assert.strictEqual(later.answer.where, "Add it as a new sentence right after ‘…offices help colleagues talk’.");
+  assert.match(later.room, /^This task is 2-3 sentences and you have three\./);
   // Two sentences: there is room, so no room line.
   const two = session(c1, skill, contrastResult(), CONTRAST_TEXT, { coach_parts: [PARTS_TURN], coach_ask_yourself: [{ hint: "What do workers lose in an open room?" }] });
   for (const action of ["start", "dont_know", "dont_know", "show_answer"]) await two.step({ key: "c-contrast", action });

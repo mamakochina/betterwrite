@@ -51,6 +51,16 @@ const FAULTS = [
 const THINK_FAULTS = [
   { id: "no_contrast", name: "No real contrast", move: "other_side", plain: "These two notes do not go against each other. Say what goes the other way, or what limits the first one." },
   { id: "no_link", name: "No real link", move: "other_side", plain: "The second note does not add a new point or go the other way. Say what it adds, or how it is different." },
+  // The plans of paragraphs and essays (COACH-SPREAD, slices 2-4): what can go wrong between two steps of a longer plan.
+  { id: "no_support", name: "Does not back it up", move: "because", plain: "This does not back up the note before it. Say why it helps your point, or how it is connected." },
+  { id: "no_fit", name: "Does not fit the cause", move: "chain", plain: "This solution does not act on the cause you gave. Say what it would change about that cause." },
+  { id: "no_evaluation", name: "No limit or cost", move: "limit", plain: "This does not say how well the solution would work. Say a limit, a cost, or what it needs." },
+  { id: "no_difference", name: "No real difference", move: "limit", plain: "This does not say how the idea is different from the similar one. Say what is different, and why." },
+  { id: "no_decision", name: "No decision", move: "weigh", plain: "This does not give a clear decision. Say which side you choose, and why." },
+  { id: "no_answer", name: "Not your answer", move: "point", plain: "This is not your own answer to the question yet. Say what you think the answer is." },
+  { id: "off_plan", name: "Not in your plan", move: "point", plain: "This is not one of the points you said you would make. Say which one it develops." },
+  { id: "no_new_ending", name: "Nothing new at the end", move: "what_follows", plain: "Nothing new happens here. Say what follows from your plan: an effect, a recommendation or a wider view." },
+  { id: "new_argument", name: "A new argument", move: "what_follows", plain: "This brings a new argument into the ending. Put it in a body paragraph, or leave it out." },
 ];
 
 const moveById = (id) => MOVES.find((move) => move.id === id);
@@ -82,8 +92,19 @@ function skillMoves(skill) {
 // are meant to pull against each other.
 function skillFaults(skill) {
   if (skill.think && Array.isArray(skill.think.faults)) return skill.think.faults.map(faultById).filter(Boolean);
+  if (skill.think && Array.isArray(skill.think.rows) && relationOf(skill) === "plan") return planFaults(skill);
   const moves = skillMoves(skill);
   return FAULTS.filter((fault) => moves.includes(fault.move));
+}
+
+// The faults of a plan skill: those of the links of its rows, in the order they first come.
+function planFaults(skill) {
+  const ids = [];
+  for (const row of skill.think.rows) {
+    const link = PLAN_LINKS[row.link];
+    if (link) for (const id of link.faults) if (!ids.includes(id)) ids.push(id);
+  }
+  return ids.map(faultById).filter(Boolean);
 }
 
 // The self-tests a skill shows under "Tips for a strong plan" and tells the check: the tests of its moves, or the
@@ -96,9 +117,37 @@ function skillTests(skill) {
   return skillMoves(skill).map(moveById).filter(Boolean).map((move) => ({ move: move.id, name: move.name, tests: move.tests }));
 }
 
+// The job of a step in the plan of a paragraph or an essay (COACH-SPREAD, slices 2-4). A skill with
+// `think.relation: "plan"` gives every row after the first a `link`: what that note does for the note before it. The
+// Think first check judges each arrow by its link's `job` and may name only the `faults` listed for it (the first
+// fault is the most typical one). `linking` is the default list of linking words for the sentence that follows the
+// note (a skill may give its own in `think.linking`).
+const PLAN_LINKS = {
+  supports: { job: "gives a reason or a detail that backs up the note before it (why it is true, or how it works)", faults: ["no_support", "repeat"] },
+  different: { job: "gives a second, DIFFERENT reason or detail for the same main point (the first note of the plan), not the note before it again", faults: ["repeat", "no_support"] },
+  causes: { job: "says why the problem in the note before it happens (a cause), not the same problem again", faults: ["no_reason", "repeat"] },
+  fits: { job: "suggests a solution that acts on the cause named in the note before it", faults: ["no_fit"] },
+  evaluates: { job: "says how well the solution would work: a limit, a cost, or what it needs to succeed", faults: ["no_evaluation"] },
+  helps: { job: "says how the solution would help, step by step, until the problem gets smaller", faults: ["jump", "repeat", "wrong_direction"] },
+  other_view: { job: "gives the OTHER side, with a reason, that goes against the note before it", faults: ["no_contrast", "repeat"] },
+  answers: { job: "answers the note before it (the view of the other side) with a reason of the writer's own, not just 'this is wrong'", faults: ["unanswered", "repeat"] },
+  differs: { job: "separates the idea from a similar idea and says why they are not the same", faults: ["no_difference", "repeat"] },
+  case: { job: "gives ONE case or example a reader can picture (a typical person, place or moment) that shows the note before it", faults: ["vague_example", "repeat"] },
+  draws: { job: "draws the general point that the case shows, in new words", faults: ["off_point", "repeat"] },
+  weighs: { job: "says which of the two sides is stronger, and why", faults: ["no_comparison"] },
+  decides: { job: "gives a clear decision that follows from the comparison", faults: ["no_decision", "repeat"] },
+  states: { job: "gives the writer's own answer to the question, in one clear sentence, which says more than the note before it", faults: ["no_answer", "repeat"] },
+  promises: { job: "names the two or three main points the essay will make, which together support the answer in the note before it", faults: ["no_support", "repeat"] },
+  delivers: { job: "develops the next main point the plan promised, a DIFFERENT one from the notes before it", faults: ["off_plan", "repeat"] },
+  concludes: { job: "gives the final answer in NEW words (the same view as the first note) and sums the points up; it adds no new argument", faults: ["no_answer", "new_argument"] },
+  follows: { job: "ends with something NEW that follows from the whole plan (an effect, a recommendation or a wider view): not an earlier note again and not a brand-new argument", faults: ["no_new_ending", "new_argument"] },
+};
+const isPlanLink = (id) => Object.prototype.hasOwnProperty.call(PLAN_LINKS, id);
+
 // How the notes of a skill relate: "cause" (each note leads to the next: the default), "contrast" (the second note
-// goes against or limits the first) or "add" (the second note adds a new point or goes the other way).
-const RELATIONS = ["cause", "contrast", "add"];
+// goes against or limits the first), "add" (the second note adds a new point or goes the other way) or "plan" (a
+// longer plan: each row has its own `link`, see PLAN_LINKS).
+const RELATIONS = ["cause", "contrast", "add", "plan"];
 const relationOf = (skill) => (skill.think && RELATIONS.includes(skill.think.relation) ? skill.think.relation : "cause");
 
 // The faults a checklist item may show: those of its `move`; an idea item without a move may show
@@ -143,4 +192,4 @@ function thinkView(skill) {
   };
 }
 
-module.exports = { MOVES, FAULTS, THINK_FAULTS, RELATIONS, LINKING, moveById, faultById, isMove, isFault, skillMoves, skillFaults, skillTests, relationOf, faultsForItem, linkingFor, thinkView };
+module.exports = { MOVES, FAULTS, THINK_FAULTS, PLAN_LINKS, isPlanLink, RELATIONS, LINKING, moveById, faultById, isMove, isFault, skillMoves, skillFaults, skillTests, relationOf, faultsForItem, linkingFor, thinkView };

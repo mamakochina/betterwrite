@@ -705,10 +705,10 @@ test("B2: at least 150 Learn words", () => {
 });
 
 // Think first and the examples of Fix it together are spread stage by stage (COACH-SPREAD): until a stage is
-// done its skills have neither. Stage 2 of B2 has them (test/stage2-content.test.js checks that content).
-const B2_WITH_THINK = ["b2-add-contrast", "b2-example", "b2-cause-result"];
-const B2_WITH_EXAMPLES = ["b2-add-contrast", "b2-example", "b2-cause-result", "b2-refer-back"];
-test("B2: only the stage 2 skills of the coach have Think first rows and item examples", () => {
+// done its skills have neither. Stages 2 and 3 of B2 have them (test/stage2-content.test.js and test/stage3-content.test.js).
+const B2_WITH_THINK = ["b2-add-contrast", "b2-example", "b2-cause-result", "b2-main-idea", "b2-pros-cons", "b2-problem-solution"];
+const B2_WITH_EXAMPLES = ["b2-add-contrast", "b2-example", "b2-cause-result", "b2-refer-back", "b2-main-idea", "b2-pros-cons", "b2-problem-solution"];
+test("B2: only the skills of the coach have Think first rows and item examples (stages 2 and 3 so far)", () => {
   for (const skill of realOf("B2").curriculum.skills) {
     if (!B2_WITH_THINK.includes(skill.id)) {
       assert.strictEqual(skill.think, undefined, `${skill.id}: think`);
