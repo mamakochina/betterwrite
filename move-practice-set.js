@@ -273,7 +273,7 @@ const SHAPES = {
   weigh: {
     parts: "Each item is ONE sentence with two sides, one good and one bad, like 'Trains are slower but cheaper.' (the point); the example is an empty string. The learner writes which side matters more, and why.",
     options: "the three options are sentences that all start with 'Overall,': one chooses a side and gives a short reason (kind move), one only repeats that there are good and bad points (kind repeat), one makes no decision, like 'it depends' or 'both matter equally' (kind general)",
-    pair: "replace 'it depends' or the repeated two sides with a choice: which side matters more, and a short reason",
+    pair: "keep the learner's whole sentence and add a choice at its end: which side matters more, with a short reason (the new words go at the end, so nothing of the sentence is lost)",
   },
   what_follows: {
     parts: "Each item is a point (one sentence) and a reason or fact (the example, one sentence) about a change or a problem. The learner writes the ending: what follows from them.",

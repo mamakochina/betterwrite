@@ -2,7 +2,7 @@
 // When I am stuck on a point of my own writing, the coach stops pushing the same task and offers a short
 // practice of the move behind that point: five small steps from easy to hard, then back to the task.
 // This file is the RULES, pure code (no database, no AI, no web page), so every rule has a test:
-//   - which point may get the offer (stuck, one of the three moves, once per point),
+//   - which point may get the offer (stuck, one of the nine moves, once per point),
 //   - "Made for you": the move that stopped most of my tries on its skill (counted from my tries),
 //   - the five steps and when I am Ready (3 right in the three writing steps),
 //   - the text limits every practice text must follow (the owner, 23 Oct: simple, little text),
@@ -104,7 +104,7 @@ const MOVE_INFO = {
     optionLines: { move: "It is a new result that follows.", repeat: "That says the same thing again.", general: "That is too general: it names no result." },
     questions: ["What happens right after that?", "Why does that step lead to the next one?"],
   },
-  // The six moves added after the first three (24 Oct). itemLabels = the words above the given point and example in
+  // The six moves added after the first three (23 Oct). itemLabels = the words above the given point and example in
   // Spot it, Finish it and Write it (a move that does not set one uses "Point" and "Example").
   point: {
     title: "Make a clear point",
@@ -245,7 +245,7 @@ const DEFAULT_ITEMS = {
 };
 
 // The offer outside "Fix it together" (23 Oct): every skill without the coach (all B2 skills, and the C1 skills
-// outside the two pilots) shows it in the "What to fix" list. An idea item of one of the three moves is stuck
+// outside the two pilots) shows it in the "What to fix" list. An idea item of one of the nine moves is stuck
 // when it is still not yet on the 2nd try of the same task, or after hint 2 on it. The words the page shows.
 const OUTSIDE_STUCK_TRIES = 2;
 const OUTSIDE_STUCK_HINT = 2;

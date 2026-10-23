@@ -125,7 +125,7 @@ test("the B2 practice is written for a B2 learner: plain words, B2 task topics k
   assert.deepStrictEqual(mp.movePracticeProblems(CONTENT, B2).slice(0, 1), ['level is "C1", expected "B2"']);
 });
 
-// ---- The six moves added after the first three (24 Oct) ----
+// ---- The six moves added after the first three (23 Oct) ----
 
 const NEW_MOVES = ["point", "because", "other_side", "limit", "weigh", "what_follows"];
 

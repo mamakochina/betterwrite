@@ -1712,7 +1712,7 @@ test("no offer before the point is stuck or after the answer was shown; a stuck 
   await s.step(askModel, { key: "c-comment", action: "dont_know" });
   await s.step(askModel, { key: "c-comment", action: "show_answer" });
   assert.strictEqual(offered(s).length, 0, "the answer was shown: not stuck any more");
-  // The point item (move 'point') has practice since 24 Oct: stuck, it gets the offer like any other idea point.
+  // The point item (move 'point') has practice since 23 Oct: stuck, it gets the offer like any other idea point.
   const result = checked({ point: { verdict: "not_yet", evidence: "Technology has improved the quality of life for older people.", reason: "It is only a topic." } });
   const p = session(result, SKILL, WRITING);
   const pointView = p.view().points.find((x) => x.key === "c-point");

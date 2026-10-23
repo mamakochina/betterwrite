@@ -200,7 +200,7 @@ test("the answers are judged at the lowest band of B2; three right answers make 
 
 // ---- The offer in the "What to fix" list of a skill without the coach ----
 
-test("the first try: nothing is offered; the second try that is still not yet offers the items of the three moves", async () => {
+test("the first try: nothing is offered; the second try that is still not yet offers the idea items of the moves", async () => {
   saveB2Try("b2-task-1", ["specific-example", "shows"]);
   const first = await call("GET", "/api/today");
   assert.strictEqual(first.data.skill.id, B2_SKILL);

@@ -622,7 +622,7 @@ test("a tailored B2 item that uses a B2 task topic, or the open B2 answer's word
   assert.match(problems(kept, "write")[0], /the words "a small favour can" of the answer to the open task/);
 });
 
-// ---- The six moves added after the first three (24 Oct) ----
+// ---- The six moves added after the first three (23 Oct) ----
 
 const NEW_MOVES = ["point", "because", "other_side", "limit", "weigh", "what_follows"];
 const B2_LADDER = require("../curriculum").loadLevels().B2.curriculum;

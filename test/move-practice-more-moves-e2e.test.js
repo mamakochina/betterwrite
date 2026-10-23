@@ -1,4 +1,4 @@
-// End-to-end test of Practice for the six moves added after the first three (24 Oct: point, because, other_side,
+// End-to-end test of Practice for the six moves added after the first three (23 Oct: point, because, other_side,
 // limit, weigh, what_follows), on both ladders: real server, real database (in memory), the real small-model function
 // with a FAKE client underneath, so it never calls the AI. For one new move on each ladder it covers a tailored set,
 // every kind of answer, Ready, the prompts the AI gets (the move's shape, the learner's own level) and the words the

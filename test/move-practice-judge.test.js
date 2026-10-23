@@ -204,7 +204,7 @@ test("the nine moves each have a bar and a fall-back line for right and not yet"
   }
 });
 
-// ---- The six moves added after the first three (24 Oct) ----
+// ---- The six moves added after the first three (23 Oct) ----
 
 const WEIGH_ITEM_TEXT = "The paragraph ends with a clear judgement that follows from the comparison.";
 const OTHER_ITEM_TEXT = "The writer answers it with a specific reason, and their own position is clear by the end.";
