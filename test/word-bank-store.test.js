@@ -5,7 +5,7 @@ process.env.BETTERWRITE_DB = ":memory:";
 const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
-const { fillUpgradeFrom, savePhrase, getBank, savePhraseUses, getOwnTopicWords, saveOwnTopicWords } = require("../word-bank-store");
+const { fillUpgradeFrom, savePhrase, getBank, savePhraseUses, getOwnTopicWords, saveOwnTopicWords, getMoreTopicWords, saveMoreTopicWords } = require("../word-bank-store");
 
 function clear() {
   db.exec("DELETE FROM phrase_uses");
@@ -74,6 +74,24 @@ test("own topic words are saved once per topic (any capitals) and per user", () 
   saveOwnTopicWords(1, "city  GARDENS", [{ phrase: "other", meaning: "other" }]); // kept: the first one
   assert.deepStrictEqual(getOwnTopicWords(1, "city gardens"), words);
   assert.strictEqual(getOwnTopicWords(2, "City gardens"), null);
+});
+
+test("More words: each set is saved once per user, level and topic (any capitals), in set order", () => {
+  db.exec("DELETE FROM more_topic_words");
+  db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (2)");
+  const set1 = [{ phrase: "curb emissions", meaning: "make them smaller" }];
+  const set2 = [{ phrase: "a green belt", meaning: "land kept free of houses" }];
+  assert.deepStrictEqual(getMoreTopicWords(1, "C1", "City gardens"), []);
+  saveMoreTopicWords(1, "C1", "City gardens", 1, set1);
+  saveMoreTopicWords(1, "C1", "city  GARDENS", 1, [{ phrase: "other", meaning: "other" }]); // kept: the first one
+  saveMoreTopicWords(1, "C1", "City gardens", 2, set2);
+  assert.deepStrictEqual(getMoreTopicWords(1, "C1", "city gardens"), [set1, set2]);
+  assert.deepStrictEqual(getMoreTopicWords(1, "B2", "City gardens"), [], "another level has its own sets");
+  assert.deepStrictEqual(getMoreTopicWords(2, "C1", "City gardens"), [], "another user has their own sets");
+  assert.strictEqual(db.prepare("SELECT user_id FROM more_topic_words LIMIT 1").get().user_id, 1);
+  // A gap (set 4 without set 3) never counts: only the sets in a row from set 1.
+  saveMoreTopicWords(1, "C1", "City gardens", 4, set1);
+  assert.strictEqual(getMoreTopicWords(1, "C1", "City gardens").length, 2);
 });
 
 test("a saved upgrade keeps the words it replaced", () => {

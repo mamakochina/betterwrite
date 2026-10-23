@@ -139,6 +139,58 @@ test("start here: topic, question, ideas, plan and words", async ({ page }) => {
   await expectNoSideScroll(page);
 });
 
+test("More words in the Words tab: new words for the same topic, saved like the first 6, then back; a failed call keeps the words", async ({ page }, testInfo) => {
+  await setUp(page);
+  const asked = [];
+  let fail = true; // the first press fails
+  await page.route("**/api/words/more", async (route) => {
+    const body = route.request().postDataJSON();
+    asked.push(body);
+    if (fail) {
+      fail = false;
+      return route.fulfill({ status: 502, json: { error: "The AI service had a problem. Wait a moment and try again." } });
+    }
+    const words = body.set === 0 ? WORDS : ["a", "b", "c", "d", "e", "f"].map((l) => ({ phrase: `new word ${body.set} ${l}`, meaning: "a plain meaning", saved: false }));
+    await route.fulfill({ json: { topic: body.topic, set: body.set, last: body.set === 4, words } });
+  });
+  const saves = [];
+  await page.route("**/api/words/save", async (route) => {
+    saves.push(route.request().postDataJSON());
+    await route.fulfill({ json: { phrase: "new word 1 c", alreadySaved: false } });
+  });
+  await page.goto("/write.html");
+  await page.locator("#tab-fw-words-more").click();
+  await expect(page.locator("#fw-words li")).toHaveCount(6);
+  const more = page.locator("#fw-more-words");
+  await expect(more).toHaveText("More words");
+  const height = (await more.boundingBox()).height;
+  expect(height).toBeGreaterThanOrEqual(testInfo.project.name === "phone" ? 44 : 40);
+
+  await more.click();
+  await expect(page.locator("#fw-words-status")).toHaveText("No new words just now. The words on screen stay.");
+  await expect(page.locator("#fw-words li").first()).toContainText("a hybrid model");
+  await expect(more).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#fw-words li").first()).toContainText("new word 1 a");
+  await expect(more).toBeFocused();
+  await page.getByRole("button", { name: "Save new word 1 c to your word bank" }).click();
+  await expect(page.locator("#fw-words-status")).toHaveText("Saved to your word bank.");
+  expect(saves).toEqual([{ source: "topic", topic: "working from home", phrase: "new word 1 c" }]);
+  await page.screenshot({ path: "e2e-output/more-words/free-write-more-" + testInfo.project.name + ".png", animations: "disabled" });
+
+  for (const set of [2, 3, 4]) {
+    await more.click();
+    await expect(page.locator("#fw-words li").first()).toContainText(`new word ${set} a`);
+  }
+  await expect(more).toHaveText("Back to the first words");
+  await more.click();
+  await expect(page.locator("#fw-words li").first()).toContainText("a hybrid model");
+  await expect(more).toHaveText("More words");
+  expect(asked.map((body) => body.set)).toEqual([1, 1, 2, 3, 4, 0]);
+  await expectNoSideScroll(page);
+});
+
 test("Different topic and My own topic bring new ideas and words; the topic stays after a reload", async ({ page }) => {
   const asked = await setUp(page);
   await page.goto("/write.html");

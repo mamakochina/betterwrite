@@ -110,4 +110,32 @@ function saveOwnTopicWords(userId, topic, words, date = new Date().toISOString()
   );
 }
 
-module.exports = { savePhrase, getBank, fillUpgradeFrom, savePhraseUses, getOwnTopicWords, saveOwnTopicWords };
+// The extra sets of "More words" for a topic at a level, set 1 first: [[{ phrase, meaning }], ...].
+// Only the sets in a row from set 1 count (a gap never happens, but would end the list).
+function getMoreTopicWords(userId, level, topic) {
+  const rows = db
+    .prepare("SELECT set_no, words FROM more_topic_words WHERE user_id = ? AND level = ? AND topic_key = ? ORDER BY set_no")
+    .all(userId, level, phraseKey(topic));
+  const sets = [];
+  for (const row of rows) {
+    if (row.set_no !== sets.length + 1) break;
+    sets.push(JSON.parse(row.words));
+  }
+  return sets;
+}
+
+// Saves one extra set. The first one saved for a set number stays (two quick presses never
+// give two different sets 2).
+function saveMoreTopicWords(userId, level, topic, setNo, words, date = new Date().toISOString()) {
+  db.prepare("INSERT OR IGNORE INTO more_topic_words (user_id, level, topic_key, topic, set_no, words, date) VALUES (?, ?, ?, ?, ?, ?, ?)").run(
+    userId,
+    level,
+    phraseKey(topic),
+    topic,
+    setNo,
+    JSON.stringify(words),
+    date
+  );
+}
+
+module.exports = { savePhrase, getBank, fillUpgradeFrom, savePhraseUses, getOwnTopicWords, saveOwnTopicWords, getMoreTopicWords, saveMoreTopicWords };

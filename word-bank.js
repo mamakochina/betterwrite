@@ -273,19 +273,33 @@ function bankPage(bank, curriculum, coreWords, learnOf = () => null, partnersOf 
   };
 }
 
-// Checks the small model's topic words for my own topic: { words: [{ phrase, meaning }] }.
+// Words that stand for "any person or thing". A phrase with one of them inside ("put someone at
+// ease") could never be found in my text, so it could never become Tried or Owned.
+const PLACEHOLDER_WORDS = new Set(["one's", "oneself", "someone", "someone's", "somebody", "something"]);
+
+// The key of a phrase without a first "a", "an", "the" or "to": "the food miles" and
+// "food miles" are the same word for "More words".
+function sameWordKey(phrase) {
+  return phraseKey(phrase).replace(/^(?:a|an|the|to) /, "");
+}
+
+// Checks the small model's topic words (my own topic, or "More words"): { words: [{ phrase, meaning }] }.
+// shown = the phrases already shown for this topic ("More words"); a repeat of one is dropped.
 // Returns { words, problems }: words = the first 6 good ones (trimmed, no doubles);
 // problems is empty when there are 6.
-function checkTopicWords(answer) {
+function checkTopicWords(answer, { shown = [] } = {}) {
   if (!answer || !Array.isArray(answer.words)) return { words: [], problems: ["The answer has no list of words."] };
   const words = [];
   const notes = [];
   const seen = new Set();
+  const before = new Set(shown.map(sameWordKey));
   for (const w of answer.words) {
     const phrase = w && typeof w.phrase === "string" ? w.phrase.trim() : "";
     const meaning = w && typeof w.meaning === "string" ? w.meaning.trim() : "";
     if (!phrase || !meaning) notes.push("a word without a phrase or a meaning");
     else if (wordsOf(phrase).length > MAX_TOPIC_WORD_WORDS) notes.push('"' + phrase + '" is too long');
+    else if (wordsOf(phrase).some((word) => PLACEHOLDER_WORDS.has(word))) notes.push('"' + phrase + '" has a placeholder word');
+    else if (before.has(sameWordKey(phrase))) notes.push('"' + phrase + '" was already shown');
     else if (seen.has(phraseKey(phrase))) notes.push('"' + phrase + '" is there twice');
     else {
       seen.add(phraseKey(phrase));

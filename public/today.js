@@ -542,9 +542,11 @@ el("own").addEventListener("submit", async (event) => {
 
 // ---- Words for this topic: closed by default, so I try first ----
 // The words come from the server when I first open the list (for my own topic, the small
-// model writes them once). Each one can be saved to my word bank.
+// model writes them once). Each one can be saved to my word bank. "More words" shows 6 new
+// words for the same topic (more-words.js).
 
 let wordsTopic = null; // the topic the list on screen is for
+const moreWords = moreWordsButton({ button: el("words-more"), list: el("word-list"), status: el("words-status"), api });
 
 function closeTopicWords() {
   el("topic-words").hidden = true;
@@ -560,6 +562,7 @@ async function openTopicWords() {
   if (wordsTopic === topic && list.children.length > 0) return;
 
   list.textContent = "";
+  moreWords.stop();
   status.textContent = "Finding words...";
   const asked = topic;
   try {
@@ -567,12 +570,8 @@ async function openTopicWords() {
     if (asked !== topic) return; // the topic changed while waiting
     status.textContent = "";
     wordsTopic = asked;
-    for (const word of data.words) {
-      if (word.saved) savedPhrases.add(phraseKey(word.phrase));
-      const li = make("li");
-      li.append(saveChip(word.phrase, { source: "topic", topic: data.topic, phrase: word.phrase }, status), make("span", "meaning", word.meaning));
-      list.append(li);
-    }
+    drawTopicWordList(list, data, status);
+    moreWords.start(data.topic);
   } catch (error) {
     status.textContent = error.message;
   }

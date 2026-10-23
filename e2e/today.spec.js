@@ -1095,6 +1095,92 @@ test("Words for this topic: closed at first, 6 words when opened, still there af
   await expectNoSideScroll(page);
 });
 
+// "More words": sets 1 to 4 are faked here (the real route is tested in test/more-words-e2e.test.js);
+// set 0, the first words again, goes to the real test server (the vocab file, no AI).
+async function fakeMoreWords(page, { failSet = null } = {}) {
+  const asked = [];
+  await page.route("**/api/words/more", async (route) => {
+    const body = JSON.parse(route.request().postData());
+    asked.push(body);
+    if (body.set === 0) return route.continue();
+    if (body.set === failSet) {
+      failSet = null; // fails once
+      return route.fulfill({ status: 502, json: { error: "The AI service had a problem. Wait a moment and try again." } });
+    }
+    const words = ["a", "b", "c", "d", "e", "f"].map((l) => ({ phrase: `new word ${body.set} ${l}`, meaning: "a plain meaning " + l, saved: false }));
+    await route.fulfill({ json: { topic: body.topic, set: body.set, last: body.set === 4, words } });
+  });
+  return asked;
+}
+
+test("More words: 6 new words for the same topic each time, they can be saved, then back to the first words", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  const saves = await fakeSaving(page);
+  const asked = await fakeMoreWords(page);
+  await page.goto("/");
+  await expect(page.locator("#words-more")).toBeHidden();
+  await page.getByRole("button", { name: "Words for this topic" }).click();
+  await expect(page.locator("#word-list li")).toHaveCount(6);
+  const more = page.locator("#words-more");
+  await expect(more).toHaveText("More words");
+
+  // The keyboard: Enter on the button, and the focus stays on it.
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#word-list li")).toHaveCount(6);
+  await expect(page.locator("#word-list li").first()).toContainText("new word 1 a");
+  await expect(page.locator("#word-list li").first()).toContainText("a plain meaning a");
+  await expect(more).toBeFocused();
+  await expect(page.locator("#words-status")).toHaveText("6 new words for this topic.");
+  await page.getByRole("button", { name: "Save new word 1 b to your word bank" }).click();
+  await expect(page.locator("#words-status")).toHaveText("Saved to your word bank.");
+  expect(saves).toEqual([{ source: "topic", topic: "online shopping", phrase: "new word 1 b" }]);
+
+  for (const set of [2, 3, 4]) {
+    await more.click();
+    await expect(page.locator("#word-list li").first()).toContainText(`new word ${set} a`);
+  }
+  await expect(more).toHaveText("Back to the first words");
+  await expect(more).toHaveClass(/back/);
+  await expectNoSideScroll(page);
+  await more.click();
+  await expect(page.locator("#word-list li").first()).toContainText("cater to");
+  await expect(more).toHaveText("More words");
+  await expect(page.locator("#words-status")).toHaveText("The first words again.");
+  expect(asked.map((body) => body.set)).toEqual([1, 2, 3, 4, 0]);
+  expect(asked.every((body) => body.topic === "online shopping")).toBe(true);
+
+  // Closing and opening the list keeps the set on screen; a new topic starts again from its first words.
+  await more.click();
+  await expect(page.locator("#word-list li").first()).toContainText("new word 1 a");
+  await page.getByRole("button", { name: "Words for this topic" }).click();
+  await page.getByRole("button", { name: "Words for this topic" }).click();
+  await expect(page.locator("#word-list li").first()).toContainText("new word 1 a");
+  await openTopicMenu(page);
+  await page.getByRole("button", { name: "Different topic" }).click();
+  await page.getByRole("button", { name: "Words for this topic" }).click();
+  await expect(page.locator("#word-list li").first()).toContainText("blur the boundary between");
+  await expect(more).toHaveText("More words");
+  await more.click();
+  expect(asked.at(-1)).toEqual({ topic: "working from home", set: 1 });
+});
+
+test("More words: when the new words cannot come, one calm line and the words on screen stay", async ({ page }) => {
+  await setUp(page, checkAnswer({ passed: false }));
+  await fakeMoreWords(page, { failSet: 1 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Words for this topic" }).click();
+  await expect(page.locator("#word-list li").first()).toContainText("cater to");
+  const more = page.getByRole("button", { name: "More words" });
+  await more.click();
+  await expect(page.locator("#words-status")).toHaveText("No new words just now. The words on screen stay.");
+  await expect(page.locator("#word-list li")).toHaveCount(6);
+  await expect(page.locator("#word-list li").first()).toContainText("cater to");
+  await expect(more).toBeFocused();
+  await more.click();
+  await expect(page.locator("#word-list li").first()).toContainText("new word 1 a");
+});
+
 test("Try to use shows up to 2 phrases from my word bank under the task", async ({ page }) => {
   await setUp(page, checkAnswer({ passed: true }));
   await page.goto("/");

@@ -26,6 +26,7 @@ function fill(userId) {
   db.prepare("INSERT INTO skill_uses (user_id, skill_id, session_id, evidence, date) VALUES (?, 'k', 'x', 'e', ?)").run(userId, d);
   db.prepare("INSERT INTO word_answers (user_id, word_id, game, correct, date) VALUES (?, 'up-x', 'pick', 1, ?)").run(userId, d);
   db.prepare("INSERT INTO own_topic_words (user_id, topic_key, topic, words, date) VALUES (?, 'k', 'k', '[]', ?)").run(userId, d);
+  db.prepare("INSERT INTO more_topic_words (user_id, level, topic_key, topic, set_no, words, date) VALUES (?, 'C1', 'k', 'k', 1, '[]', ?)").run(userId, d);
   db.prepare("INSERT INTO topic_ideas (user_id, topic_key, topic, ideas, date) VALUES (?, 'k', 'k', '{}', ?)").run(userId, d);
   db.prepare("INSERT INTO plan_checks (user_id, text, result, date) VALUES (?, 'x', '{}', ?)").run(userId, d);
   db.prepare("INSERT INTO reasoning_events (user_id, source, skill_id, item_id, move, fault, quote, task_id, date) VALUES (?, 'task', 'k', 'i', 'chain', 'jump', 'q', 't', ?)").run(userId, d);
