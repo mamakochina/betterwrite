@@ -1,0 +1,192 @@
+{
+  "level": "B2",
+  "about": "Fixed practice for three thinking moves (so_what, picture, chain) for the B2 ladder. Written by Claude in plain words (A2 to B1). Each move has see (3 examples, 2 are shown), spot (4 items: a point, an example and 3 options), finish (4), write (4) and hints (2 questions for Fix yours). Every right answer meets the B2 checklist item of the move at the lowest band (low B2). The rules every text must follow are in move-practice.js and are checked by test/move-practice.test.js.",
+  "moves": {
+    "so_what": {
+      "see": [
+        { "topic": "cycling to work", "text": "My uncle cycles to work and is never late. **This shows that bikes can beat traffic.**" },
+        { "topic": "a neighbour with a key", "text": "Our neighbour waters our plants when we are away. **This shows that neighbours can trust each other.**" },
+        { "topic": "a written list", "text": "I wrote a list and forgot nothing at the shop. **This shows that lists help me remember.**" }
+      ],
+      "spot": [
+        {
+          "topic": "a bakery",
+          "point": "A small bakery is good for a street.",
+          "example": "The baker knows every customer by name.",
+          "options": [
+            { "text": "This shows that shops can make people feel at home.", "kind": "move" },
+            { "text": "This suggests that a bakery is good for a street.", "kind": "repeat" },
+            { "text": "This shows that shops are important to everyone.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "an early start",
+          "point": "Starting work early suits me.",
+          "example": "At seven the office is quiet, so I finish my report.",
+          "options": [
+            { "text": "This suggests that early work suits me.", "kind": "repeat" },
+            { "text": "This shows that quiet time helps me focus.", "kind": "move" },
+            { "text": "This shows that work is important in life.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "cooking together",
+          "point": "Cooking together helps friends talk.",
+          "example": "While we chopped onions, Lena finally told us about her new job.",
+          "options": [
+            { "text": "This shows that cooking is important for everyone.", "kind": "general" },
+            { "text": "This suggests that cooking together helps friends talk.", "kind": "repeat" },
+            { "text": "This shows that a shared task makes talking easier.", "kind": "move" }
+          ]
+        },
+        {
+          "topic": "a street party",
+          "point": "Street parties bring people together.",
+          "example": "Last summer even shy Tom danced with the whole street.",
+          "options": [
+            { "text": "This shows that a party can make shy people relax.", "kind": "move" },
+            { "text": "This shows that parties are good for everyone.", "kind": "general" },
+            { "text": "This suggests that parties bring people together.", "kind": "repeat" }
+          ]
+        }
+      ],
+      "finish": [
+        { "topic": "a morning run", "point": "A morning run wakes me up.", "example": "After my run, I answered emails twice as fast." },
+        { "topic": "a family dinner", "point": "A family dinner can end a bad day.", "example": "Last night we laughed so much that I forgot my stress." },
+        { "topic": "a quiz night", "point": "A quiz night helps new people meet.", "example": "At our quiz night, two new colleagues became a team." },
+        { "topic": "a lunch walk", "point": "A lunch walk clears my head.", "example": "After a ten-minute walk, I solved the problem at once." }
+      ],
+      "write": [
+        { "topic": "a clean kitchen", "point": "A clean kitchen makes cooking easier.", "example": "Last night I found everything at once and cooked fast." },
+        { "topic": "a weekend walk", "point": "A weekend walk lifts my mood.", "example": "On Sunday I walked by the river and felt happy again." },
+        { "topic": "a short note", "point": "A short note can cheer someone up.", "example": "Mum left a note on my desk and I smiled all day." },
+        { "topic": "a cold shower", "point": "A cold shower wakes me up.", "example": "I step in and feel awake in a minute." }
+      ],
+      "hints": ["What does your example show that your point does not?", "What changed for the person in your example?"]
+    },
+    "picture": {
+      "see": [
+        { "topic": "cats", "text": "Cats can be lovely company. **My cat sits on my book every night.**" },
+        { "topic": "bad weather", "text": "Bad weather can ruin a plan. **Last Sunday rain stopped our football match.**" },
+        { "topic": "a fun teacher", "text": "Good teachers make classes fun. **Ms Cole taught fractions with a pizza.**" }
+      ],
+      "spot": [
+        {
+          "topic": "a good neighbour",
+          "point": "A good neighbour helps in small ways.",
+          "example": "",
+          "options": [
+            { "text": "Many people are kind to those around them.", "kind": "general" },
+            { "text": "Last winter, Mr Lee cleared the snow from my steps.", "kind": "move" },
+            { "text": "Good neighbours often help others in small ways.", "kind": "repeat" }
+          ]
+        },
+        {
+          "topic": "a late bus",
+          "point": "Buses in my town are often late.",
+          "example": "",
+          "options": [
+            { "text": "Late buses are a common problem in my town.", "kind": "repeat" },
+            { "text": "Transport can be a problem in many places.", "kind": "general" },
+            { "text": "Yesterday I waited forty minutes at the bus stop.", "kind": "move" }
+          ]
+        },
+        {
+          "topic": "a messy room",
+          "point": "A messy room makes me stressed.",
+          "example": "",
+          "options": [
+            { "text": "Yesterday I spent ten minutes looking for my keys.", "kind": "move" },
+            { "text": "A messy room is stressful for me.", "kind": "repeat" },
+            { "text": "Many people feel stress at home.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "cold weather",
+          "point": "Cold weather changes our daily life.",
+          "example": "",
+          "options": [
+            { "text": "Weather affects people in many ways.", "kind": "general" },
+            { "text": "Cold weather changes how we live each day.", "kind": "repeat" },
+            { "text": "Last January the buses stopped running for a week.", "kind": "move" }
+          ]
+        }
+      ],
+      "finish": [
+        { "topic": "a helpful friend", "point": "A good friend notices when you are sad.", "example": "" },
+        { "topic": "a clean street", "point": "A clean street makes people feel proud.", "example": "" },
+        { "topic": "old photos", "point": "Old photos can bring back memories.", "example": "" },
+        { "topic": "a morning routine", "point": "A morning routine helps me stay calm.", "example": "" }
+      ],
+      "write": [
+        { "topic": "a hard exam", "point": "Preparing early makes an exam easier.", "example": "" },
+        { "topic": "a friendly shop", "point": "A friendly shop keeps its customers.", "example": "" },
+        { "topic": "a long walk", "point": "A long walk helps me think.", "example": "" },
+        { "topic": "a handwritten note", "point": "A short note can make someone's day.", "example": "" }
+      ],
+      "hints": ["Who exactly is in your example?", "Where does it happen?"]
+    },
+    "chain": {
+      "see": [
+        { "topic": "a new bus line", "text": "A new bus line opened near my flat. **So many people left their cars at home.**" },
+        { "topic": "a cold winter", "text": "The winter was very cold. **So heating bills went up.**" },
+        { "topic": "a closed pool", "text": "The pool closed for repairs. **So the swimming club had nowhere to practise.**" }
+      ],
+      "spot": [
+        {
+          "topic": "a bookshop",
+          "point": "The bookshop on our road closed.",
+          "example": "",
+          "options": [
+            { "text": "So things change in many ways.", "kind": "general" },
+            { "text": "So readers now walk much further for new books.", "kind": "move" },
+            { "text": "So there is no bookshop on our road now.", "kind": "repeat" }
+          ]
+        },
+        {
+          "topic": "a cinema",
+          "point": "The only cinema in our area closed.",
+          "example": "",
+          "options": [
+            { "text": "So there is no cinema in our area now.", "kind": "repeat" },
+            { "text": "So life changes for young people.", "kind": "general" },
+            { "text": "So teenagers now meet in the main square.", "kind": "move" }
+          ]
+        },
+        {
+          "topic": "a broken lift",
+          "point": "Our building lost its lift.",
+          "example": "",
+          "options": [
+            { "text": "So older people rarely go out now.", "kind": "move" },
+            { "text": "So there is no lift in our building.", "kind": "repeat" },
+            { "text": "So life is harder for everyone.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "a football club",
+          "point": "The club sold its best player.",
+          "example": "",
+          "options": [
+            { "text": "So the club has lost its best player.", "kind": "repeat" },
+            { "text": "So things change for the team.", "kind": "general" },
+            { "text": "So many fans stayed at home on match days.", "kind": "move" }
+          ]
+        }
+      ],
+      "finish": [
+        { "topic": "a bike path", "point": "The city built a bike path on our road.", "example": "" },
+        { "topic": "a rainy summer", "point": "It rained all summer this year.", "example": "" },
+        { "topic": "a bigger bill", "point": "My energy bill doubled this winter.", "example": "" },
+        { "topic": "an early alarm", "point": "I started getting up at five.", "example": "" }
+      ],
+      "write": [
+        { "topic": "a lost key", "point": "I lost my house key last week.", "example": "" },
+        { "topic": "a new boss", "point": "Our company hired a new boss.", "example": "" },
+        { "topic": "a sunny week", "point": "The sun shone all week in May.", "example": "" },
+        { "topic": "a power cut", "point": "A power cut hit our street last night.", "example": "" }
+      ],
+      "hints": ["What happens right after that?", "Why does that step lead to the next one?"]
+    }
+  }
+}

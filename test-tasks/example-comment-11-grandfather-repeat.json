@@ -1,0 +1,12 @@
+{
+  "skill": "c1-example-comment",
+  "topic": "technology helping older people",
+  "expect": [
+    "comment"
+  ],
+  "faults": {
+    "comment": "restates_point"
+  },
+  "why": "The owner's live try (22-23 Oct), the version that must stay not yet after the fair-bar change (the guard against going soft). The example is good (my grandfather, a phone, years without contact), but the comment 'This suggests that technology has improved his life' says the first point again ('Technology has improved the quality of life for older people') with no new meaning: no more exact lesson, no change for the person, no reason. Not yet on the comment, even at the lowest C1 band.",
+  "text": "The technology has improved the quality of life for older people. For instance, my grandfather now can call his son in USA, because before he used to go years without ever contacting his son. This suggests that technology has improved his life."
+}

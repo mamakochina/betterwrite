@@ -60,6 +60,7 @@ const { summariseTaskCheck } = require("./check-summary");
 const { getBank, savePhraseUses, getOwnTopicWords, savePhrase } = require("./word-bank-store");
 const { currentUserId } = require("./people");
 const { handleThink, getLastThinkCheck } = require("./think-check");
+const { offersForTask, rememberHint } = require("./move-practice-offer");
 
 
 function sendJson(response, status, data) {
@@ -157,9 +158,15 @@ function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, ex
     // "Fix it together" (coach.js): the points one at a time, or null when it does not take this check.
     coachMode: coachModeFor(skill.id),
     coach: coachFor(curriculum, skill, lastResult, task, text),
+    // Practice for the thinking moves in the "What to fix" list of a skill without the coach: the items that
+    // are stuck (still not yet on the 2nd try, or after hint 2), or already practised (move-practice-offer.js).
+    ...practiceField(offersForTask({ userId: currentUserId(), curriculum, attempts: after, taskId, noteOffers: true })),
     ...extra,
   };
 }
+
+// The page gets `practice` only when there is an offer to draw (a missing field is an empty list).
+const practiceField = (offers) => (offers.length > 0 ? { practice: offers } : {});
 
 // The "Fix it together" dialogue of a check (coach.js), or null: coach mode is off for the skill, or
 // the task is over (passed, closed or every try used). task = taskState() of the task.
@@ -258,8 +265,12 @@ async function check(sent, curriculum, ai, content) {
   const earlier = attempts.filter((a) => a.taskId === taskId);
   const previous = earlier[earlier.length - 1];
   let sinceLastMs;
-  if (previous && previous.result && Array.isArray(previous.result.verdicts) && checked.result && Array.isArray(checked.result.verdicts)) {
-    sinceLastMs = Math.max(0, Date.now() - new Date(previous.date).getTime());
+  if (previous) sinceLastMs = Math.max(0, Date.now() - new Date(previous.date).getTime());
+  // Not on the coach's own full check: the coach already kept what it may keep (coach.js,
+  // keepRightPoints()), and keeping again here could turn a point the coach just called right back
+  // into "not yet" (a new sentence at the end fixes a chain whose quoted sentence did not change), so
+  // "Check my sentences" would say something else than the coach (one judge).
+  if (!coached && previous && previous.result && Array.isArray(previous.result.verdicts) && checked.result && Array.isArray(checked.result.verdicts)) {
     const flips = keepEarlierVerdicts(skill, previous.result, previous.text, checked.result, body.text);
     for (const flip of flips) {
       logUsage(userId, "quality", "verdict_flip", { skillId: skill.id, taskId, itemId: flip.id, from: flip.from, to: flip.to, kept: flip.kept, tryNumber: earlier.length + 1, sentence: flip.sentence });
@@ -419,7 +430,11 @@ async function hint(body, curriculum, ai) {
   const answer = await getTaskHint(ai.askModel, item, rung);
   logUsage(currentUserId(), "action", "hint", { skillId: skill.id, taskId: body.taskId, itemId, rung: answer.rung });
   logUsage(currentUserId(), "action", "help_opened", { skillId: skill.id, taskId: body.taskId, itemId: "c-" + itemId, what: "hint", rung: answer.rung });
-  return { ...answer, itemId };
+  // The rung is kept with the try, so "after hint 2 on that item" survives a reload and the server can check it
+  // when a practice starts. A skill without the coach may then offer practice on this item (practice).
+  rememberHint(currentUserId(), last.id, itemId, answer.rung);
+  const practice = offersForTask({ userId: currentUserId(), curriculum, attempts: getAttempts(currentUserId()), taskId: body.taskId, noteOffers: true });
+  return { ...answer, itemId, ...practiceField(practice) };
 }
 
 // POST /api/today/reveal { taskId } -> { taskId, c1Version, closed }
@@ -573,7 +588,8 @@ async function explain(body, curriculum, ai) {
 // POST /api/today/coach { taskId, key, action, answer?, text?, notes?, direction? } -> { ...reply, coach }
 // One step of "Fix it together" (coach.js) on the newest try of the task. action = "start" (the
 // opening question of a point that has none), "answer", "dont_know", "direction" (a choice on rung 3),
-// "check_sentence" (text = my whole edited text) or "explain" ("I don't understand"). The dialogue is
+// "check_sentence" (text = my whole edited text), "explain" ("I don't understand") or "practice_keep" ("Keep
+// trying the task": turns the offer to practise down, no call; see move-practice.js). The dialogue is
 // saved in the try's result (`coach`), so a reload comes back to the same point. It never changes a
 // pass: only the full check and isTaskPass() decide.
 async function coach(sent, curriculum, ai) {
@@ -692,6 +708,10 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
         // A task left in the middle of "Fix it together" comes back at the same point.
         if (page.open && page.coachMode) {
           page.open.coach = coachFor(curriculum, findSkill(curriculum, page.skill.id), page.open.result, taskState(attempts, page.open.taskId), page.open.text);
+        }
+        // A task left in the middle of the "What to fix" list: the items that offer practice come back too.
+        if (page.open && !page.coachMode) {
+          Object.assign(page.open, practiceField(offersForTask({ userId: currentUserId(), curriculum, attempts, taskId: page.open.taskId })));
         }
         sendJson(response, 200, {
           ...page,

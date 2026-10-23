@@ -65,7 +65,8 @@ function canSeeC1(state) {
 // Old results without the newer fields are sent as they are.
 // The hidden answers of the idea items (the sentences the questions are made from, task-prompt.js)
 // are held back the same way: the coach shows one only on "Show me the answer".
-function publicResult(result, state) {
+function publicResult(fullResult, state) {
+  const result = withoutNotes(fullResult);
   if (!result || canSeeC1(state)) return result;
   const copy = { ...result };
   if (Array.isArray(result.verdicts)) copy.verdicts = withoutAnswers(result.verdicts);
@@ -73,6 +74,16 @@ function publicResult(result, state) {
   if (result.coach && result.coach.checked && result.coach.checked.result) {
     copy.coach = { ...result.coach, checked: { ...result.coach.checked, result: { ...result.coach.checked.result, verdicts: withoutAnswers(result.coach.checked.result.verdicts) } } };
   }
+  return copy;
+}
+
+// Notes the server keeps with a try for its own use (the highest hint rung asked for each item, and the items
+// the practice offer was logged for: move-practice-offer.js). The page has no use for them.
+const SERVER_NOTES = ["hint_rungs", "practice_offered"];
+function withoutNotes(result) {
+  if (!result || typeof result !== "object" || !SERVER_NOTES.some((name) => name in result)) return result;
+  const copy = { ...result };
+  for (const name of SERVER_NOTES) delete copy[name];
   return copy;
 }
 

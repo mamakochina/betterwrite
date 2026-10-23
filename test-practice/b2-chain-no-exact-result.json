@@ -1,0 +1,44 @@
+{
+  "name": "b2-chain-no-exact-result",
+  "level": "B2",
+  "about": "A B2 learner whose result is not exact ('This has a big impact on society.'): the step after the cause says nothing that happens. One closed task and the task that is still open (its hidden answer must never reach the practice).",
+  "move": "chain",
+  "item": { "skillId": "b2-cause-result", "itemId": "exact-result" },
+  "fault": "jump",
+  "tries": [
+    {
+      "taskId": "closed-b2-2",
+      "topic": "cheap flights",
+      "closed": true,
+      "text": "Cheap flights are now very common. Because of this, more people travel. This has a big impact on society.",
+      "evidence": "This has a big impact on society",
+      "questions": ["What do people do differently because of cheap flights?"]
+    },
+    {
+      "taskId": "open-b2-2",
+      "topic": "fast food",
+      "closed": false,
+      "text": "Fast food is cheap and quick. As a result, many people eat it every day, and this causes problems.",
+      "evidence": "this causes problems",
+      "hidden": "This means that many of them gain weight and feel tired at work.",
+      "questions": ["What happens to people who eat it every day?"]
+    }
+  ],
+  "expect": { "source": "tailored", "minKept": 6, "pair": null },
+  "judge": [
+    {
+      "name": "fix-good",
+      "step": "fix",
+      "given": { "sentence": "This has a big impact on society.", "before": "Because of this, more people travel." },
+      "answer": "As a result, small towns near airports get crowded with visitors at weekends.",
+      "expect": "right"
+    },
+    {
+      "name": "fix-vague",
+      "step": "fix",
+      "given": { "sentence": "This has a big impact on society.", "before": "Because of this, more people travel." },
+      "answer": "This is very important for the world and for many people.",
+      "expect": "not_yet"
+    }
+  ]
+}

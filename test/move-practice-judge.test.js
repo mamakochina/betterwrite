@@ -1,0 +1,238 @@
+// Tests for the practice judge (move-practice-judge.js): the free checks that never call the model, the
+// rules every line and question must follow, one retry and then code wording, a failed check that is never a
+// wrong answer, and the check of a Spot it item. A fake AI function only: no real model is called.
+process.env.BETTERWRITE_DB = ":memory:";
+
+const test = require("node:test");
+const assert = require("node:assert");
+const db = require("../db");
+const judge = require("../move-practice-judge");
+const { MOVE_INFO } = require("../move-practice");
+
+const ITEM_TEXT = "The sentence after the example says what it shows, in words the first sentence did not have.";
+const POINT = "Reading before bed helps me sleep.";
+const EXAMPLE = "Last night I read a book and fell asleep fast.";
+
+// A fake model that answers each call with the next reply in the list (an Error is thrown).
+function fakeAsk(...replies) {
+  const calls = [];
+  const ask = async (request, userId) => {
+    calls.push({ ...request, userId });
+    const next = replies.length > 1 ? replies.shift() : replies[0];
+    if (next instanceof Error) throw next;
+    return typeof next === "function" ? next(request) : next;
+  };
+  ask.calls = calls;
+  return ask;
+}
+
+const input = (over = {}) => ({
+  move: "so_what", itemText: ITEM_TEXT, step: "finish", given: { point: POINT, example: EXAMPLE, frame: "This shows that" },
+  answer: "a book calms the mind before sleep", level: "C1", askedBefore: 0, userId: 1, skillId: "c1-example-comment", ...over,
+});
+const right = { verdict: "right", line: "That works: you say what the book did for your mind.", question: "" };
+const notYet = { verdict: "not_yet", line: "Not yet: it says the point again in other words.", question: "What changed for you that night?" };
+const rows = (name) => db.prepare("SELECT * FROM usage_log WHERE name = ? ORDER BY id").all(name);
+
+// ---- Free checks: no model call ----
+
+test("a sentence that is too short, an unchanged sentence and the point again are not yet, and cost nothing", async () => {
+  const ask = fakeAsk(right);
+  const short = await judge.judgeAnswer(ask, input({ answer: "ok fine" }));
+  assert.deepStrictEqual([short.verdict, short.line, short.called, short.counts], ["not_yet", "Write a full sentence.", false, false], "a nudge, not a try");
+  assert.strictEqual(short.question, MOVE_INFO.so_what.questions[0]);
+
+  const same = await judge.judgeAnswer(ask, input({ step: "fix", given: { sentence: "This suggests that cycling has improved his life.", example: "My cousin cycles every day." }, answer: "this suggests that cycling has improved his life", askedBefore: 1 }));
+  assert.deepStrictEqual([same.verdict, same.line, same.called, same.counts], ["not_yet", "You have not changed your sentence yet.", false, false]);
+  assert.strictEqual(same.question, MOVE_INFO.so_what.questions[1], "the next question after one not yet");
+
+  const again = await judge.judgeAnswer(ask, input({ answer: "reading before bed helps me sleep very well" }));
+  assert.deepStrictEqual([again.verdict, again.line, again.called, again.counts], ["not_yet", "That says the point again.", false, true], "the point again is a real not-yet answer");
+  assert.strictEqual(ask.calls.length, 0, "none of the three reached the model");
+});
+
+test("an answer of more than 60 words is refused before any call", async () => {
+  const ask = fakeAsk(right);
+  const words = Array.from({ length: 61 }, (_, i) => "word" + i).join(" ");
+  await assert.rejects(judge.judgeAnswer(ask, input({ answer: words })), (e) => e.status === 400 && /under 60 words/.test(e.message));
+  assert.strictEqual(ask.calls.length, 0);
+});
+
+// ---- The model's verdict ----
+
+test("a right answer and a not-yet answer come back with a plain line, and a question when not yet", async () => {
+  const ask = fakeAsk(right);
+  const good = await judge.judgeAnswer(ask, input());
+  assert.deepStrictEqual(good, { verdict: "right", line: "That works: you say what the book did for your mind.", question: "", called: true, counts: true });
+  const bad = await judge.judgeAnswer(fakeAsk(notYet), input({ answer: "a book is good for sleeping and for the mind" }));
+  assert.deepStrictEqual([bad.verdict, bad.question, bad.called], ["not_yet", "What changed for you that night?", true]);
+});
+
+test("what the model gets: the move's bar, the item's own words, what the learner was given, the full sentence they wrote", async () => {
+  const ask = fakeAsk(right);
+  await judge.judgeAnswer(ask, input());
+  const [call] = ask.calls;
+  assert.strictEqual(call.purpose, "practice_judge");
+  assert.strictEqual(call.model, undefined, "the small model");
+  assert.strictEqual(call.userId, 1);
+  assert.match(call.system, /Say what your example proves/);
+  assert.ok(call.system.includes(ITEM_TEXT));
+  assert.match(call.system, /LOWEST band of C1/);
+  assert.match(call.system, /<language>/);
+  assert.match(call.user, /Point: Reading before bed helps me sleep\./);
+  assert.match(call.user, /Example: Last night I read a book/);
+  assert.match(call.user, /They finish the sentence that starts: This shows that \.\.\./);
+  assert.match(call.user, /<answer>\nThis shows that a book calms the mind before sleep\n<\/answer>/, "a Finish it answer is judged with its frame");
+  // A Fix yours answer is judged with the sentence it replaces and the one before it.
+  const fix = fakeAsk(right);
+  await judge.judgeAnswer(fix, input({ step: "fix", given: { sentence: "This suggests that cycling has improved his life.", before: "My cousin cycles every day." }, answer: "This shows that cycling made him fitter and calmer." }));
+  assert.match(fix.calls[0].user, /Their example before it: My cousin cycles every day\./);
+  assert.match(fix.calls[0].user, /Their sentence before the rewrite: This suggests that cycling has improved his life\./);
+});
+
+test("a grammar word too hard for the reader is swapped for plain words in the line and the question", async () => {
+  const hard = { verdict: "not_yet", line: "Not yet: your clause says the point again.", question: "Which clause shows the change?" };
+  const result = await judge.judgeAnswer(fakeAsk(hard), input({ answer: "a book is good for sleeping and for the mind" }));
+  assert.strictEqual(result.line, "Not yet: your part of the sentence says the point again.");
+  assert.strictEqual(result.question, "Which part of the sentence shows the change?");
+  const c2 = await judge.judgeAnswer(fakeAsk(hard), input({ answer: "a book is good for sleeping and for the mind", level: "C2" }));
+  assert.match(c2.line, /clause/, "a reader who aims at C2 reads the real term");
+});
+
+// ---- The rules for the line and the question ----
+
+test("a line of more than one sentence or 15 words, or one that holds a whole sentence of the learner's, is asked again once", async () => {
+  const bad = [
+    { verdict: "right", line: "That works. It says something new.", question: "" },
+    { verdict: "right", line: "That works because you say what the book did for your mind and your whole sleep that night.", question: "" },
+  ];
+  for (const first of bad) {
+    const ask = fakeAsk(first, right);
+    const result = await judge.judgeAnswer(ask, input());
+    assert.strictEqual(ask.calls.length, 2);
+    assert.match(ask.calls[1].user, /Your last answer was rejected \(the line:/);
+    assert.strictEqual(result.line, right.line, "the second answer is used");
+  }
+  const holds = { verdict: "right", line: "You wrote: This shows that a book calms the mind before sleep.", question: "" };
+  const ask = fakeAsk(holds, right);
+  const result = await judge.judgeAnswer(ask, input());
+  assert.match(ask.calls[1].user, /holds a whole sentence of the learner's/);
+  assert.strictEqual(result.line, right.line);
+  assert.ok(rows("practice_rejected").length >= 3, "each rejected answer is a quality row in the problem log");
+});
+
+test("when the retry is bad too, code words the line and the question, so a slip of the model never stops the learner", async () => {
+  const badLine = { verdict: "right", line: "That works. It says something new.", question: "" };
+  const ask = fakeAsk(badLine);
+  const good = await judge.judgeAnswer(ask, input());
+  assert.strictEqual(ask.calls.length, 2, "one retry, no more");
+  assert.deepStrictEqual([good.verdict, good.line, good.question], ["right", judge.FALLBACK_LINES.so_what.right, ""]);
+
+  const badQuestion = { verdict: "not_yet", line: "Not yet: it says the point again.", question: "Is it new?" };
+  const first = await judge.judgeAnswer(fakeAsk(badQuestion), input({ answer: "a book is good for sleeping and for the mind", askedBefore: 0 }));
+  assert.deepStrictEqual([first.line, first.question], [badQuestion.line, MOVE_INFO.so_what.questions[0]]);
+  const second = await judge.judgeAnswer(fakeAsk(badQuestion), input({ answer: "a book is good for sleeping and for the mind", askedBefore: 1 }));
+  assert.strictEqual(second.question, MOVE_INFO.so_what.questions[1], "the next not yet gets the next question");
+  const third = await judge.judgeAnswer(fakeAsk(badQuestion), input({ answer: "a book is good for sleeping and for the mind", askedBefore: 2 }));
+  assert.strictEqual(third.question, MOVE_INFO.so_what.questions[0], "and they come round again");
+  const yesNo = await judge.judgeAnswer(fakeAsk({ ...badQuestion, question: "How many hours did you sleep?" }), input({ answer: "a book is good for sleeping and for the mind" }));
+  assert.strictEqual(yesNo.question, MOVE_INFO.so_what.questions[0], "a question that asks for a number is replaced too");
+});
+
+test("a question that follows the rule is kept as the model wrote it", () => {
+  assert.deepStrictEqual(judge.replyProblems(notYet, [POINT]), []);
+  assert.match(judge.replyProblems({ ...notYet, question: "Do you sleep well?" }, [])[0], /question: not an open question/);
+  assert.match(judge.replyProblems({ ...notYet, question: "Why does reading before bed help me sleep?" }, [POINT])[0], /whole sentence/);
+  assert.match(judge.replyProblems({ ...notYet, line: "" }, [])[0], /the line: it is empty/);
+  assert.deepStrictEqual(judge.replyProblems(right, []), [], "a right answer has no question to check");
+});
+
+// ---- A failed check is never a wrong answer ----
+
+test("an answer with no usable verdict is an error the learner can retry, never a not-yet", async () => {
+  for (const reply of [null, {}, { verdict: "maybe", line: "x", question: "" }]) {
+    await assert.rejects(judge.judgeAnswer(fakeAsk(reply), input()), (e) => e.status === 502 && /Your sentence is still here/.test(e.message));
+  }
+  assert.ok(rows("unusable").length >= 3);
+  const down = new Error("down");
+  await assert.rejects(judge.judgeAnswer(fakeAsk(down), input()), (e) => e === down, "the small model's own error (status and message) goes on to the route");
+});
+
+// ---- A Spot it item the AI wrote ----
+
+const ITEM = {
+  point: "Parks help people relax.", example: "On Sundays I watch families picnic by the lake.",
+  options: [
+    { text: "This shows that shared spaces bring families together.", kind: "move" },
+    { text: "This suggests that parks help people relax.", kind: "repeat" },
+    { text: "This shows that parks are important for everyone.", kind: "general" },
+  ],
+};
+const spotInput = (over = {}) => ({ move: "so_what", itemText: ITEM_TEXT, item: ITEM, level: "C1", userId: 1, skillId: "c1-example-comment", ...over });
+
+test("a Spot it item is good only when the move option is right and the other two are not yet", async () => {
+  const ask = fakeAsk({ options: [{ verdict: "right" }, { verdict: "not_yet" }, { verdict: "not_yet" }] });
+  assert.deepStrictEqual(await judge.checkSpotItem(ask, spotInput()), { ok: true, verdicts: ["right", "not_yet", "not_yet"] });
+  assert.match(ask.calls[0].user, /Option 1: This shows that shared spaces bring families together\./);
+  assert.match(ask.calls[0].user, /Option 3: This shows that parks are important for everyone\./);
+  assert.match(ask.calls[0].user, /Point: Parks help people relax\./);
+  assert.strictEqual(ask.calls[0].purpose, "practice_judge");
+  for (const verdicts of [["not_yet", "not_yet", "not_yet"], ["right", "right", "not_yet"], ["not_yet", "right", "not_yet"]]) {
+    const result = await judge.checkSpotItem(fakeAsk({ options: verdicts.map((verdict) => ({ verdict })) }), spotInput());
+    assert.strictEqual(result.ok, false, verdicts.join());
+  }
+  for (const reply of [null, {}, { options: [{ verdict: "right" }] }, { options: "x" }]) {
+    assert.strictEqual((await judge.checkSpotItem(fakeAsk(reply), spotInput())).ok, false);
+  }
+});
+
+test("the three moves each have a bar and a fall-back line for right and not yet", () => {
+  for (const move of ["so_what", "picture", "chain"]) {
+    assert.ok(judge.MOVE_BARS[move].length > 40);
+    assert.ok(judge.FALLBACK_LINES[move].right && judge.FALLBACK_LINES[move].not_yet);
+    for (const line of Object.values(judge.FALLBACK_LINES[move])) assert.ok(line.split(/\s+/).length <= 15 && /[.]$/.test(line));
+    assert.strictEqual(judge.fallbackQuestion(move, 0), MOVE_INFO[move].questions[0]);
+    assert.strictEqual(judge.fallbackQuestion(move, 5), MOVE_INFO[move].questions[1]);
+  }
+});
+
+// ---- The learner's own level: B2 is judged at the lowest B2 band, C1 as before ----
+
+const { loadLevels } = require("../curriculum");
+const B2 = loadLevels().B2.curriculum;
+const B2_ITEM_TEXT = "A sentence after the example says what the example shows for the point, in new words.";
+
+test("the judge's band is the learner's own level: the lowest band of B2 for a B2 learner, C1 as before", async () => {
+  const c1 = fakeAsk(right);
+  await judge.judgeAnswer(c1, input());
+  assert.match(c1.calls[0].system, /LOWEST band of C1/);
+  assert.match(c1.calls[0].system, /C1 versions, which stay natural C1 English/);
+
+  const b2 = fakeAsk(right);
+  await judge.judgeAnswer(b2, input({ curriculum: B2, level: { targetLevel: "B2" }, itemText: B2_ITEM_TEXT, skillId: "b2-example" }));
+  const { system } = b2.calls[0];
+  assert.match(system, /LOWEST band of B2: a plain, honest sentence that really does the move is right/);
+  assert.ok(system.includes(B2_ITEM_TEXT), "the B2 item's own words");
+  assert.match(system, /Write for a reader at B1\./, "a B2 learner reads at B1 (reader-level.js)");
+  assert.match(system, /B2 versions, which stay natural B2 English/);
+  assert.doesNotMatch(system, /C1/, "nothing in a B2 learner's prompt names C1");
+});
+
+test("the reader level still follows the profile: a B1 target reads at A2 whichever ladder it is on", async () => {
+  const ask = fakeAsk(right);
+  await judge.judgeAnswer(ask, input({ curriculum: B2, level: { targetLevel: "B1" }, itemText: B2_ITEM_TEXT }));
+  assert.match(ask.calls[0].system, /LOWEST band of B2/, "a B1 target gets the B2 ladder");
+  assert.match(ask.calls[0].system, /Write for a reader at A2\./);
+});
+
+test("a Spot it check is at the lowest band of the learner's own level too", async () => {
+  const reply = { options: [{ verdict: "right" }, { verdict: "not_yet" }, { verdict: "not_yet" }] };
+  const c1 = fakeAsk(reply);
+  await judge.checkSpotItem(c1, spotInput());
+  assert.match(c1.calls[0].system, /at the LOWEST band of C1/);
+  const b2 = fakeAsk(reply);
+  await judge.checkSpotItem(b2, spotInput({ curriculum: B2, level: { targetLevel: "B2" }, itemText: B2_ITEM_TEXT, skillId: "b2-example" }));
+  assert.match(b2.calls[0].system, /at the LOWEST band of B2/);
+  assert.match(b2.calls[0].system, /B2 versions, which stay natural B2 English/);
+  assert.doesNotMatch(b2.calls[0].system, /C1/);
+});

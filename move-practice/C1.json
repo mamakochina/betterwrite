@@ -1,0 +1,192 @@
+{
+  "level": "C1",
+  "about": "Fixed practice for three thinking moves (so_what, picture, chain). Written by Claude. Each move has see (3 examples, 2 are shown), spot (4 items: a point, an example and 3 options), finish (4), write (4) and hints (2 questions for Fix yours). The rules every text must follow are in move-practice.js and are checked by test/move-practice.test.js.",
+  "moves": {
+    "so_what": {
+      "see": [
+        { "topic": "cycling to work", "text": "My cousin cycles to work and is never late. **This shows bikes beat traffic.**" },
+        { "topic": "a shared garden", "text": "Our street shares a garden now. **This shows sharing brings neighbours together.**" },
+        { "topic": "a tidy desk", "text": "I cleared my desk and found my notes at once. **This shows order saves time.**" }
+      ],
+      "spot": [
+        {
+          "topic": "libraries",
+          "point": "Libraries do more than lend books.",
+          "example": "At our library, a teenager helped an old man send an email.",
+          "options": [
+            { "text": "This shows that libraries also teach new skills.", "kind": "move" },
+            { "text": "This suggests that libraries do many things.", "kind": "repeat" },
+            { "text": "This shows that libraries are important to everyone.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "reading before bed",
+          "point": "Reading before bed helps me sleep.",
+          "example": "Last night I read a book and fell asleep fast.",
+          "options": [
+            { "text": "This suggests that reading is good for sleep.", "kind": "repeat" },
+            { "text": "This shows that a book calms the mind.", "kind": "move" },
+            { "text": "This shows that books are important.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "recycling",
+          "point": "Recycling gets easier with a routine.",
+          "example": "Since we put four bins by the door, nobody forgets.",
+          "options": [
+            { "text": "This shows that recycling is good for the planet.", "kind": "general" },
+            { "text": "This suggests that routines make recycling easy.", "kind": "repeat" },
+            { "text": "This shows that an easy habit sticks.", "kind": "move" }
+          ]
+        },
+        {
+          "topic": "a park",
+          "point": "A park makes a street feel safer.",
+          "example": "After the park opened, children played outside until dark.",
+          "options": [
+            { "text": "This shows that busy places feel safe.", "kind": "move" },
+            { "text": "This shows that parks are good for everyone.", "kind": "general" },
+            { "text": "This suggests that parks make streets safer.", "kind": "repeat" }
+          ]
+        }
+      ],
+      "finish": [
+        { "topic": "TV at dinner", "point": "TV at dinner spoils the meal.", "example": "With the TV off, our dinner lasted an hour." },
+        { "topic": "a weekly menu", "point": "A weekly menu saves money.", "example": "Last week we planned every meal and spent less." },
+        { "topic": "board games", "point": "Board games bring friends closer.", "example": "At our game night, shy Tom finally started to talk." },
+        { "topic": "a short break", "point": "A short break helps me work.", "example": "After a ten-minute break, I finished the report in half the time." }
+      ],
+      "write": [
+        { "topic": "a calm morning", "point": "A calm morning makes the day easier.", "example": "I drink tea in silence and feel less rushed." },
+        { "topic": "a walk after dinner", "point": "A short walk after dinner helps.", "example": "On my walk last night, I solved a work problem." },
+        { "topic": "a morning swim", "point": "A morning swim wakes me up.", "example": "After my swim, I answered emails faster than usual." },
+        { "topic": "a homemade lunch", "point": "A homemade lunch saves money.", "example": "I took lunch from home all week and kept ten pounds." }
+      ],
+      "hints": ["What does your example show that your point does not?", "What changed for the person in your example?"]
+    },
+    "picture": {
+      "see": [
+        { "topic": "rainy days", "text": "Rain can spoil a day out. **Our picnic ended when rain soaked the sandwiches.**" },
+        { "topic": "a good boss", "text": "Good bosses help their team. **My boss covered my shift last May.**" },
+        { "topic": "pets", "text": "Dogs make good friends. **Our dog waits by the door every evening.**" }
+      ],
+      "spot": [
+        {
+          "topic": "kind people",
+          "point": "Kind people notice small problems.",
+          "example": "",
+          "options": [
+            { "text": "Many people do kind things for others.", "kind": "general" },
+            { "text": "Last winter, Mr Lee shovelled snow from my steps.", "kind": "move" },
+            { "text": "Kind people often see when others need help.", "kind": "repeat" }
+          ]
+        },
+        {
+          "topic": "good teachers",
+          "point": "Good teachers make lessons fun.",
+          "example": "",
+          "options": [
+            { "text": "Some teachers make class time enjoyable.", "kind": "repeat" },
+            { "text": "Teachers can do many good things.", "kind": "general" },
+            { "text": "Ms Cole turned fractions into a pizza game.", "kind": "move" }
+          ]
+        },
+        {
+          "topic": "noisy streets",
+          "point": "Noisy streets are hard to live on.",
+          "example": "",
+          "options": [
+            { "text": "Last night, loud music kept me awake until two.", "kind": "move" },
+            { "text": "Living on a loud street is difficult.", "kind": "repeat" },
+            { "text": "Noise is a problem in many places.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "small gifts",
+          "point": "A small gift can cheer someone up.",
+          "example": "",
+          "options": [
+            { "text": "A little present can make people happy.", "kind": "repeat" },
+            { "text": "Gifts are important in many cultures.", "kind": "general" },
+            { "text": "A flower on my desk made my day.", "kind": "move" }
+          ]
+        }
+      ],
+      "finish": [
+        { "topic": "a good boss", "point": "A good boss makes work easier.", "example": "" },
+        { "topic": "a garden", "point": "A garden can calm a busy mind.", "example": "" },
+        { "topic": "cheap meals", "point": "Cheap meals can still be tasty.", "example": "" },
+        { "topic": "old buildings", "point": "Old buildings tell stories.", "example": "" }
+      ],
+      "write": [
+        { "topic": "friends", "point": "Friends help in hard times.", "example": "" },
+        { "topic": "music", "point": "Music can change my mood.", "example": "" },
+        { "topic": "kindness", "point": "Small kindnesses matter.", "example": "" },
+        { "topic": "mornings", "point": "Mornings can be hard.", "example": "" }
+      ],
+      "hints": ["Who exactly is in your example?", "Where does it happen?"]
+    },
+    "chain": {
+      "see": [
+        { "topic": "a cycle lane", "text": "A cycle lane opened on our road. **So fewer cars queue at the lights.**" },
+        { "topic": "a café", "text": "The café stopped giving free refills. **So some regulars now bring flasks.**" },
+        { "topic": "street lights", "text": "Our street got new lights. **So people walk home after dark.**" }
+      ],
+      "spot": [
+        {
+          "topic": "a gym",
+          "point": "The gym raised its fees.",
+          "example": "",
+          "options": [
+            { "text": "So the gym costs more now.", "kind": "repeat" },
+            { "text": "So many members quit.", "kind": "move" },
+            { "text": "So fitness changes in many ways.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "city rent",
+          "point": "Rent in the city has doubled.",
+          "example": "",
+          "options": [
+            { "text": "So life changes in many ways.", "kind": "general" },
+            { "text": "So housing in the city costs much more.", "kind": "repeat" },
+            { "text": "So many young workers move to smaller towns.", "kind": "move" }
+          ]
+        },
+        {
+          "topic": "an office",
+          "point": "The office now closes at four.",
+          "example": "",
+          "options": [
+            { "text": "So staff leave before the evening rush.", "kind": "move" },
+            { "text": "So the office is open for fewer hours.", "kind": "repeat" },
+            { "text": "So work is different now.", "kind": "general" }
+          ]
+        },
+        {
+          "topic": "a library",
+          "point": "The library cut its opening hours.",
+          "example": "",
+          "options": [
+            { "text": "So things get worse for everyone.", "kind": "general" },
+            { "text": "So fewer students can study there at night.", "kind": "move" },
+            { "text": "So the library is open less often.", "kind": "repeat" }
+          ]
+        }
+      ],
+      "finish": [
+        { "topic": "a corner café", "point": "The corner café closed.", "example": "" },
+        { "topic": "baking bread", "point": "More people bake bread at home.", "example": "" },
+        { "topic": "an early team meeting", "point": "Our team started meeting at eight.", "example": "" },
+        { "topic": "a local pool", "point": "The local pool reopened in May.", "example": "" }
+      ],
+      "write": [
+        { "topic": "parking", "point": "Our flat lost its parking space.", "example": "" },
+        { "topic": "a bus stop", "point": "Our bus stop moved far away.", "example": "" },
+        { "topic": "a car park", "point": "The car park is now full by nine.", "example": "" },
+        { "topic": "a factory", "point": "The factory switched to night shifts.", "example": "" }
+      ],
+      "hints": ["What happens right after that?", "Why does that step lead to the next one?"]
+    }
+  }
+}

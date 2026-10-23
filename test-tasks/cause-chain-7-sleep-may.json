@@ -1,0 +1,8 @@
+{
+  "skill": "c1-cause-chain",
+  "topic": "people sleeping less",
+  "expect": "pass",
+  "followsFrom": "cause-chain-6-sleep-certain.json",
+  "why": "My live try 124 after the strength fix: 'leading to' became 'which may lead to' and the spelling slip is fixed, nothing else changed. On the live app the next full check called the same chain a jump and asked for a step between fatigue and low performance, again and again, so the text grew into one 48-word sentence. A link a reader follows at once is met (the logical item, 2026-10-22).",
+  "text": "Sleep deprivation is a common phenomenon among youth. As a result, young people suffer from mental fatigue, which may lead to low performance in daily life."
+}

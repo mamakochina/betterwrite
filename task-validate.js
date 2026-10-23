@@ -267,7 +267,10 @@ function markSameWords(result, skill) {
 }
 
 // The C1 version, checked: { c1 (null when broken), notes }. Its "why" lines get plain words.
-function tidyC1(c1, text, level) {
+// passed = the check says every point is met (the writing already passes). A change that adds an idea is
+// then only an optional polish, so its "why" always starts with "Optional:": the model is asked to write
+// it (versionInstructions()), code makes sure (23 Oct: a real C1 version of a pass came back without it).
+function tidyC1(c1, text, level, passed = false) {
   const notes = [];
   const problems = validateC1Version(c1, text);
   if (problems.length > 0) {
@@ -275,9 +278,13 @@ function tidyC1(c1, text, level) {
     return { c1: null, notes };
   }
   const changes = c1.changes.map((change, i) => {
-    const { text: why, swapped } = plainWords(change.why, text, level);
+    let { text: why, swapped } = plainWords(change.why, text, level);
     if (swapped.length > 0) notes.push("c1_version.changes[" + i + "].why: grammar words swapped for plain words: " + swapped.join(", "));
     // adds_idea: the change adds an idea I never wrote (the page says "New idea: write your own").
+    if (passed && change.adds_idea === true && !/^optional\b/i.test(why.trim())) {
+      why = "Optional: " + why.trim();
+      notes.push("c1_version.changes[" + i + "].why: 'Optional:' added, the check passed so the new idea is only a polish");
+    }
     return { from: change.from, to: change.to, why, ...(change.adds_idea === true ? { adds_idea: true } : {}) };
   });
   return { c1: { text: c1.text, changes }, notes };

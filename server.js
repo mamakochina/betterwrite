@@ -26,6 +26,7 @@ const { handleTodayRoute } = require("./today-routes");
 const { handleDailyWarmupRoute } = require("./daily-warmup-routes");
 const { handleWordBankRoute } = require("./word-bank-routes");
 const { handleLearnRoute } = require("./learn-routes");
+const { handleMovesRoute } = require("./move-practice-routes");
 const { handleFreeWriteRoute } = require("./free-write-routes");
 const { checkDailyLimit, costSummary } = require("./cost-guard");
 const { squash } = require("./validate");
@@ -101,6 +102,9 @@ function sendJson(response, status, data) {
 // Reads the whole request body as text. Rejects if it is too big.
 function readBody(request, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
+    // The body can arrive in pieces, and a letter like "ë" or "’" (2 or 3 bytes) can be cut in two.
+    // Reading the pieces as UTF-8 keeps such a letter whole (it became "��" before, 2026-10-23).
+    request.setEncoding("utf8");
     let body = "";
     let tooBig = false;
     request.on("data", (chunk) => {
@@ -134,7 +138,7 @@ function saveFreeWritePhrases(sessionId, found, analysis) {
 async function handleAnalyze(request, response) {
   try {
     const body = JSON.parse(await readBody(request));
-    if (typeof body.text !== "string") {
+    if (!body || typeof body.text !== "string") {
       throw new AnalysisError("Send the essay as { \"text\": \"...\" }.", 400);
     }
     // The same text as a saved check (spaces and line breaks aside) gets that result back:
@@ -245,8 +249,16 @@ async function handleProfile(request, response) {
 
 // Every request runs as the profile named in its cookie (AYB when there is none), so the
 // routes and everything they call can ask currentUserId() instead of passing the user along.
+// A mistake inside one request never stops the whole server: it answers that request with an
+// error and goes on serving everyone else.
 const server = http.createServer((request, response) => {
-  runAs(userIdFromCookie(request.headers.cookie), () => handleRequest(request, response));
+  try {
+    runAs(userIdFromCookie(request.headers.cookie), () => handleRequest(request, response));
+  } catch (error) {
+    console.error("Unexpected error:", error);
+    if (!response.headersSent) response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+    response.end("Something went wrong on the server.");
+  }
 });
 
 function handleRequest(request, response) {
@@ -271,6 +283,8 @@ function handleRequest(request, response) {
   if (handleWordBankRoute(request, response, urlPath, readBody, content, ai)) return;
 
   if (handleLearnRoute(request, response, urlPath, readBody, content, ai)) return;
+
+  if (handleMovesRoute(request, response, urlPath, readBody, content, ai)) return;
 
   if (handleFreeWriteRoute(request, response, urlPath, readBody, content, ai)) return;
 
@@ -377,8 +391,15 @@ function handleRequest(request, response) {
     return;
   }
 
-  // "/" means the home page.
-  const requested = urlPath === "/" ? "/index.html" : decodeURIComponent(urlPath);
+  // "/" means the home page. A broken address (like "/%E0%A4%A") is "Not found".
+  let requested;
+  try {
+    requested = urlPath === "/" ? "/index.html" : decodeURIComponent(urlPath);
+  } catch {
+    response.writeHead(404);
+    response.end("Not found");
+    return;
+  }
 
   // Build the full path, then make sure it is still INSIDE the public folder.
   // This blocks tricks like "/../server.js" or "/../.env".

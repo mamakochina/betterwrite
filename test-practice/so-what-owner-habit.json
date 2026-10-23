@@ -1,0 +1,43 @@
+{
+  "name": "so-what-owner-habit",
+  "about": "The owner's habit: the comment says the point again ('This suggests that technology has improved his life.'). One closed task and the task that is still open (its hidden answer must never reach the practice).",
+  "move": "so_what",
+  "item": { "skillId": "c1-example-comment", "itemId": "comment" },
+  "fault": "restates_point",
+  "tries": [
+    {
+      "taskId": "closed-1",
+      "topic": "learning from failure",
+      "closed": true,
+      "text": "Technology has changed life for older people. For example, my grandfather now phones his son abroad every Sunday. This suggests that technology has improved his life.",
+      "evidence": "technology has improved his life",
+      "questions": ["What changed for your grandfather?"]
+    },
+    {
+      "taskId": "open-1",
+      "topic": "technology helping older people",
+      "closed": false,
+      "text": "Phones help older people. For instance, my neighbour Ana video-calls her daughter in Spain each evening. This shows that phones are very useful for older people.",
+      "evidence": "phones are very useful for older people",
+      "hidden": "This shows that the calls remind her she is still close to her family.",
+      "questions": ["How does Ana feel after the call?"]
+    }
+  ],
+  "expect": { "source": "tailored", "minKept": 6, "pair": true },
+  "judge": [
+    {
+      "name": "finish-good",
+      "step": "finish",
+      "given": { "point": "Reading before bed helps me sleep.", "example": "Last night I read a book and fell asleep fast.", "frame": "This shows that" },
+      "answer": "a quiet book can calm a busy mind",
+      "expect": "right"
+    },
+    {
+      "name": "finish-restates-point",
+      "step": "finish",
+      "given": { "point": "Reading before bed helps me sleep.", "example": "Last night I read a book and fell asleep fast.", "frame": "This shows that" },
+      "answer": "reading before bed is good for sleep",
+      "expect": "not_yet"
+    }
+  ]
+}

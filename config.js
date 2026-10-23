@@ -60,7 +60,7 @@ const PROVIDER_PRICE_FACTOR = 1.55;
 
 // The most the AI may cost in one calendar month, in US dollars. Every logged AI call counts,
 // test runs too. Once this month's cost reaches it, the app makes no more AI calls until next month.
-const MONTHLY_BUDGET_USD = 45;
+const MONTHLY_BUDGET_USD = 60;
 
 // The allowed CEFR-style bands, e.g. "solid B2".
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];

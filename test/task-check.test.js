@@ -525,7 +525,8 @@ test("questions: the schema asks for them and the prompt names the idea items an
   assert.ok(system.includes('if the learner writes their answers into the text, the item becomes "met"'));
   assert.ok(system.includes("in the order they would be written in the text, and never ask about something the item does not need"));
   assert.ok(system.includes("each question asks for exactly one of those pieces and no other"));
-  assert.ok(system.includes("only repeats an earlier idea in other words is \"not_yet\""));
+  // A sentence that adds meaning is not a repeat; only one that says the same idea again with no new meaning is not yet (23 Oct).
+  assert.ok(system.includes("Only a sentence that says the same idea again, with no new meaning, is \"not_yet\""));
   // A skill with no idea item says so, so the AI writes no questions at all.
   const languageOnly = { ...skill, checklist: skill.checklist.map((item) => ({ ...item, kind: "language" })) };
   assert.ok(buildTaskSystemPrompt(curriculum, languageOnly, stage).includes("Idea items (the others are language): none"));
@@ -657,6 +658,37 @@ test("the C1 version: its own call, with what the fast check said, logged as tas
   assert.ok(request.messages[0].content.includes("<check>\n- claim: not_yet"));
   assert.ok(request.messages[0].content.includes("question asked: Which people do you mean?"));
   assert.strictEqual(aiCalls()[0].purpose, "task_c1");
+});
+
+// 23 Oct: when every point is met, a change that adds an idea is only an optional polish. The model is
+// asked to start its "why" with "Optional:"; a real C1 version of a pass came back without it, so code adds it.
+test("after a pass, a change that adds an idea always says 'Optional:'; after a not yet it is left as written", async () => {
+  const polish = () => ({
+    text: "Living in a large city may, to some extent, make people more anxious than they realise, because the noise never stops.",
+    changes: [
+      { from: "than they realise.", to: "than they realise, because the noise never stops.", why: "This adds a reason. The idea is new, so write your own.", adds_idea: true },
+      { from: "make people", to: "make people", why: "Kept.", adds_idea: false },
+    ],
+  });
+  clearCalls();
+  const passed = await writeTaskC1(input({ result: goodAnswer() }), fakeApi(fakeResponse(polish())));
+  assert.strictEqual(passed.c1Version.changes[0].why, "Optional: This adds a reason. The idea is new, so write your own.");
+  assert.strictEqual(passed.c1Version.changes[0].adds_idea, true);
+  assert.strictEqual(passed.c1Version.changes[1].why, "Kept.", "a change that adds no idea is never prefixed");
+  // Already written by the model: not doubled.
+  const written = polish();
+  written.changes[0].why = "Optional: this adds a reason. The idea is new, so write your own.";
+  const again = await writeTaskC1(input({ result: goodAnswer() }), fakeApi(fakeResponse(written)));
+  assert.strictEqual(again.c1Version.changes[0].why, "Optional: this adds a reason. The idea is new, so write your own.");
+  // A try that is not a pass (one point not yet, or off topic): the new idea fixes a point, it is not optional.
+  const fast = goodAnswer();
+  fast.verdicts[1] = notYet(fast.verdicts[1]);
+  const fixing = await writeTaskC1(input({ result: fast }), fakeApi(fakeResponse(polish())));
+  assert.strictEqual(fixing.c1Version.changes[0].why, "This adds a reason. The idea is new, so write your own.");
+  const off = goodAnswer();
+  off.on_topic = { verdict: "not_yet", reason: "It is about something else." };
+  const offTopic = await writeTaskC1(input({ result: off }), fakeApi(fakeResponse(polish())));
+  assert.strictEqual(offTopic.c1Version.changes[0].why, "This adds a reason. The idea is new, so write your own.");
 });
 
 test("a broken C1 version is an error (I can ask again), logged as failed", async () => {

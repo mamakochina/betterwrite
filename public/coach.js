@@ -75,13 +75,30 @@ const coachPanel = (() => {
     return line;
   }
 
+  // The shown answer, in quotes. When it takes the place of one of my sentences, it is my sentence plus a
+  // small piece: the words that are not in my sentence are bold (answer-diff.js). A new sentence has no
+  // sentence of mine to compare with, so it stays plain; the line under it says where it goes.
+  function answerText(answer) {
+    const p = h("p", "answer-text");
+    p.append("“");
+    if (answer.replaces && typeof answerPieces === "function") {
+      answerPieces(answer.sentence, answer.replaces).forEach((piece, i) => {
+        if (i > 0) p.append(" ");
+        p.append(piece.added ? h("b", "", piece.text) : piece.text);
+      });
+    } else p.append(answer.sentence);
+    p.append("”");
+    return p;
+  }
+
   // One coach bubble. newest = the last coach bubble of the chat: full strength, with its links.
   // key / turn = the point it belongs to and its place in that point's lines: the folded "Rate this"
   // vote at the end of the bubble tells the problem log which line helped (COACHING-CHECK M4).
   function coachBubble(t, point, newest, key, turn) {
     const bubble = h("div", "bubble coach-says" + (newest ? " newest" : ""));
     const rate = () => {
-      if (ctx.taskId()) feedbackButtons(bubble, { where: "coach", taskId: ctx.taskId(), itemId: key, turn }, { folded: "Rate this" });
+      // The offer to practise is not a line of the saved chat, so it has no vote.
+      if (ctx.taskId() && !t.offer) feedbackButtons(bubble, { where: "coach", taskId: ctx.taskId(), itemId: key, turn }, { folded: "Rate this" });
       return bubble;
     };
     const who = h("span", "who");
@@ -104,7 +121,7 @@ const coachPanel = (() => {
     }
     // "Show me the answer": the sentence, why it works, and what it means for the pass.
     if (t.answer) {
-      bubble.append(h("p", "answer-text", "“" + t.answer.sentence + "”"));
+      bubble.append(answerText(t.answer));
       if (t.answer.why) bubble.append(h("p", "small", t.answer.why));
       // Up to `free` answers on a task, a pass still counts; after that it does not (the server decides).
       const free = Number.isInteger(t.free) ? t.free : 2;
@@ -112,7 +129,9 @@ const coachPanel = (() => {
       const rule = used <= free
         ? "Answers used on this task: " + used + " of " + free + ". A pass still counts."
         : "That is more than " + free + " answers on this task, so a pass will not count toward moving up: you prove the skill again on a new topic.";
-      bubble.append(h("p", "small", "Write it in your own words in your text, then check. " + rule));
+      // Where it goes (the server places it: in place of one of my sentences, or right after one), so
+      // it never repeats a sentence I keep.
+      bubble.append(h("p", "small", (t.answer.where || "Write it in your own words in your text.") + " Then check. " + rule));
     }
     if (t.delta) bubble.append(ctx.delta(t.delta.from, t.delta.to));
     if (t.saved) {
@@ -121,11 +140,22 @@ const coachPanel = (() => {
       bubble.append(saved);
     }
     if (t.ending) {
-      bubble.append(h("p", "ending-label", "Finish your sentence like this, " + (wide() ? "on the left:" : "in your text:")));
+      const where = wide() ? "on the left:" : "in your text:";
+      bubble.append(h("p", "ending-label", t.ending.newSentence ? "Add a new sentence like this, " + where : "Finish your sentence like this, " + where));
       bubble.append(endingLine(t.ending));
       if (t.keepNote) bubble.append(h("p", "small", t.ending.replaced ? "Take out the crossed-out words; keep all your other words." : "Keep your words; only the gap is new."));
     }
+    // The task is already as long as it may be: what to take out to make room.
+    if (t.room) bubble.append(h("p", "small room", t.room));
     if (!newest || !point) return rate();
+    // Stuck on a move that has practice: the coach stops pushing the same task and offers 5 minutes of
+    // practice made from my own sentences (move-practice.js). "Keep trying the task" turns it down.
+    if (t.offer && point.practice && point.practice.offer) {
+      const offer = h("div", "pr-offer");
+      const go = btn("Practise it now (5 min)", "btn", () => startPractice(point));
+      offer.append(go, btn("Keep trying the task", "coach-link p", () => send(point, "practice_keep")));
+      bubble.append(offer);
+    }
     const state = point.state;
     if (Array.isArray(state.directions)) {
       const chips = h("div", "coach-chips");
@@ -152,6 +182,12 @@ const coachPanel = (() => {
       }
       if (state.stage === "ask") links.append(btn("I don't know", "coach-link", () => send(point, "dont_know")));
       if (answerLink) links.append(answerLink);
+      // A practice I started and have not finished: the way back to it.
+      if (point.practice && point.practice.setId && !point.practice.ready) {
+        const carry = h("a", "coach-link", "Carry on your practice");
+        carry.href = "practice.html?set=" + point.practice.setId;
+        links.append(carry);
+      }
       bubble.append(links);
     }
     return rate();
@@ -297,6 +333,25 @@ const coachPanel = (() => {
       ctx.onChange(view);
       render();
       announce();
+    } catch (error) {
+      busy = false;
+      ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = false));
+      status.textContent = error.message;
+    }
+  }
+
+  // "Practise it now": the server makes a set for this point (one model call, about 15 to 30 seconds),
+  // then the Practice page opens on step 1. The task stays as it is, so coming back is safe.
+  async function startPractice(point) {
+    if (busy) return;
+    busy = true;
+    // Keep my edit of the text first: the task comes back with it when I return (today.js, restoreEdit()).
+    if (ctx.saveEdit) ctx.saveEdit();
+    ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = true));
+    status.textContent = "Making your practice… this usually takes 15 to 30 seconds.";
+    try {
+      const data = await ctx.api("/api/moves/start", { move: point.practice.move, taskId: ctx.taskId(), key: point.key });
+      window.location.href = "practice.html?set=" + data.setId;
     } catch (error) {
       busy = false;
       ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = false));

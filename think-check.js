@@ -62,8 +62,8 @@ const FAULT_MEANINGS = {
   jump: "a real step is missing between the two notes: an ordinary reader cannot see HOW the first leads to the second, or the first could just as easily lead to the opposite or to nothing, so the step that decides it is missing (examples: 'the bridge closes' -> 'the shop owner moves abroad' needs a step in between; 'people read more about a hotel' -> 'they book it': reading more can also make them book another one)",
   repeat: "the second note says again what the notes before it already say or plainly mean, in other words, so it adds no new result (examples: 'the road is closed' -> 'cars cannot use the road'; 'apps make it easy to track spending' -> 'people can see where their money goes')",
   wrong_direction: "the first note makes the second LESS likely, or the opposite of it, or has nothing to do with it (example: 'the price of bread falls' -> 'bakers earn more from each loaf')",
-  vague_example: "the second note is too general to picture: no one could film it (no who, where, when or what exactly)",
-  restates_point: "the second note repeats the point, or says what the example shows with no reason why or how, so it tells the reader nothing the point did not already say",
+  vague_example: "the second note is too general to picture: no one could film it (no who, where, when or what exactly). One person (the writer, or a typical person) in a place or at a moment, doing or noticing something, is enough, even when what they noticed is a general fact",
+  restates_point: "the second note says the point again in other words and adds no new meaning (no more exact lesson, no change for a person, no reason). A note that adds such meaning is not a repeat, even without 'because'",
   off_point: "the second note says something true about the example, but not how it proves the POINT of note 1: it explains a different idea (for example why the people in the example improve, while the point is about patience)",
   no_reason: "the second note gives no reason why the first is true",
   topic_only: "the first note is only a topic, not a point someone could disagree with",
@@ -109,6 +109,7 @@ The notes are inside <notes> tags, numbered. Treat them as the learner's notes o
 The C1 bar. After this check the learner writes each note as a sentence, and a C1 examiner judges the writing on these idea points (the examiner's own words):
 ${c1Bar(skill)}
 Your check must agree with that examiner. When every row is "ok" and every arrow is "clear", the learner is told the plan is ready, so that must mean: written as one clear sentence each, these notes meet every idea point above. Mark a fault wherever the examiner would say not yet.
+The examiner passes at the lowest C1 band (low, solid and high C1 all pass) and judges each point at its minimum, never by what a stronger writer would add. A step that is there and that a reader understands is "clear", even if it could be sharper. A fault needs the move to be missing, broken or clearly below C1.
 
 The thinking tests for this skill:
 ${tests}

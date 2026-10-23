@@ -7,6 +7,10 @@ primary_region = "cdg"
 
 [env]
   PORT = "8080"
+  # My time zone (the same as my computer). The app counts "different days" (secure, Owned,
+  # Learn words, reviews, "today") in the server's time zone, and a Fly.io machine is on UTC,
+  # so without this a new day started at 8 in the morning for me.
+  TZ = "Asia/Shanghai"
 
 # The permanent disk: the database lives here, so it survives every update.
 [mounts]

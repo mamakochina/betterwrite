@@ -1,0 +1,43 @@
+{
+  "name": "picture-vague-example",
+  "about": "A vague example nobody can picture ('Many people travel to different places and learn many things.').",
+  "move": "picture",
+  "item": { "skillId": "c1-example-comment", "itemId": "specific-example" },
+  "fault": "vague_example",
+  "tries": [
+    {
+      "taskId": "closed-2",
+      "topic": "what travel teaches us",
+      "closed": true,
+      "text": "Travel teaches us about other cultures. Many people travel to different places and learn many things. This shows that travel is important.",
+      "evidence": "Many people travel to different places and learn many things",
+      "questions": ["Who is one person who travelled?"]
+    },
+    {
+      "taskId": "open-2",
+      "topic": "sport at school",
+      "closed": false,
+      "text": "Sport at school is good for pupils. Many pupils do sport and it helps them in many ways. This shows that sport matters.",
+      "evidence": "Many pupils do sport and it helps them in many ways",
+      "hidden": "Last spring a shy pupil called Omar joined the football team and made three friends in a month.",
+      "questions": ["Which pupil is in your example?"]
+    }
+  ],
+  "expect": { "source": "tailored", "minKept": 6, "pair": null },
+  "judge": [
+    {
+      "name": "write-good",
+      "step": "write",
+      "given": { "point": "A good boss makes work easier.", "example": "" },
+      "answer": "Last month my manager, Sara, rebuilt our rota so that nobody works two late shifts in a row.",
+      "expect": "right"
+    },
+    {
+      "name": "write-vague",
+      "step": "write",
+      "given": { "point": "A good boss makes work easier.", "example": "" },
+      "answer": "Many good bosses help many people in many different ways.",
+      "expect": "not_yet"
+    }
+  ]
+}

@@ -28,6 +28,8 @@ const { checkTask, writeTaskC1, checkTaskRecords } = require("./task-check");
 const { openRealApiGate } = require("./real-api-gate");
 const { checkTags } = require("./tag-check");
 const { isIdeaItem } = require("./ladder");
+const { placeAnswer, answerProblem } = require("./coach");
+const { findSentence } = require("./guided-fix");
 
 const TASK_FOLDER = path.join(__dirname, "test-tasks");
 const RESULTS_FOLDER = path.join(__dirname, "test-results");
@@ -78,10 +80,24 @@ function upgradeLine(result) {
 
 // The thinking questions of every not-yet idea item, one line each, so they can be read ("none"
 // means the item is an idea item that came back with no (kept) question).
-function questionLines(skill, result) {
+function questionLines(skill, result, text) {
   return result.verdicts
     .filter((v) => v.verdict === "not_yet" && isIdeaItem(skill, v.id))
-    .map((v) => "  " + v.id + " fault: " + (v.fault || "none") + "\n  questions for " + v.id + ": " + (v.questions.length > 0 ? v.questions.map((q) => '"' + q + '"').join(" ") : "none"));
+    .map(
+      (v) =>
+        "  " + v.id + " fault: " + (v.fault || "none") +
+        "\n  questions for " + v.id + ": " + (v.questions.length > 0 ? v.questions.map((q) => '"' + q + '"').join(" ") : "none") +
+        "\n  hidden answer for " + v.id + ": " + (v.answer ? '"' + v.answer + '" (' + answerNote(text, v) + ")" : "none")
+    );
+}
+
+// What the coach would do with the hidden answer of a not-yet idea item (coach.js): show it as it is, or
+// not show it because it is not my own sentence plus a small piece (answerProblem()).
+function answerNote(text, v) {
+  const place = placeAnswer(text, findSentence(text, v.evidence), v.answer);
+  if (!place) return "would NOT be shown: it repeats words of a sentence that stays";
+  const problem = answerProblem(v.answer, place);
+  return problem ? "would NOT be shown: " + problem : "would be shown " + (place.replaces ? "in place of one of my sentences" : "as a new sentence");
 }
 
 // "C1 version: 2 changes" ("B2 version" for a B2 answer), why there is none (dropped as broken), or that it was not asked for.
@@ -154,7 +170,7 @@ async function main() {
       totalCost += outcome.costUsd || 0;
       const fast = "fast check " + (outcome.ms / 1000).toFixed(1) + " s, " + outcome.outputTokens + " output tokens";
       summary.push(name + (answer.followsFrom ? " (follows " + answer.followsFrom + ")" : "") + " | expected " + expected + " | got " + got + " | " + verdict + " | " + fast + " | " + c1Line(c1, curriculum.level) + " | " + upgradeLine(outcome.result) + " | " + cost + " | cached tokens read: " + outcome.cacheReadTokens);
-      summary.push(...questionLines(skill, outcome.result));
+      summary.push(...questionLines(skill, outcome.result, answer.text));
       console.log(verdict);
     } catch (error) {
       // Save the error too, so a failed answer is visible in the results.

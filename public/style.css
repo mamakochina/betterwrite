@@ -172,6 +172,7 @@
 .pg-warmup, .n-warmup     { --c-hl: var(--o-hl); --c-tint: var(--o-tint); --c-strong: var(--o-strong); --c-under: var(--o-under); --icon: var(--i-warmup); }
 .pg-words, .n-words       { --c-hl: var(--v-hl); --c-tint: var(--v-tint); --c-strong: var(--v-strong); --c-under: var(--v-under); --icon: var(--i-words); }
 .pg-learn, .n-learn       { --c-hl: var(--v-hl); --c-tint: var(--v-tint); --c-strong: var(--v-strong); --c-under: var(--v-under); --icon: var(--i-learn); }
+.pg-practice, .n-practice { --c-hl: var(--p-hl); --c-tint: var(--p-tint); --c-strong: var(--p-strong); --c-under: var(--p-under); --icon: var(--i-target); --band-ink: #4a0f28; }
 .pg-ledger, .n-ledger     { --c-hl: var(--p-hl); --c-tint: var(--p-tint); --c-strong: var(--p-strong); --c-under: var(--p-under); --icon: var(--i-ledger); }
 .pg-progress, .n-progress { --c-hl: var(--g-hl); --c-tint: var(--g-tint); --c-strong: var(--g-strong); --c-under: var(--g-under); --icon: var(--i-progress); }
 .pg-settings, .pg-setup { --c-hl: var(--b-hl); --c-tint: var(--b-tint); --c-strong: var(--b-strong); --c-under: var(--b-under); --c-under: var(--b-under); --icon: var(--i-settings); }
@@ -468,6 +469,10 @@ ul {
   }
   .nav-group { display: none; }
   body { padding-bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }
+  /* Eight tabs (Practice is the eighth): "Free write", "Word bank" and "My ledger" use two lines. */
+  :root { --nav-h: 80px; }
+  .nav { align-items: flex-start; }
+  .nav a.n-write, .nav a.n-words, .nav a.n-ledger { white-space: normal; }
 }
 
 /* From 901px: the header is a fixed, full-height column on the left (the page is pushed
@@ -5713,6 +5718,8 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
 .coach .slip-list li::marker { color: var(--p-strong); }
 /* "Show me the answer": the sentence, in the writing font, on the yellow of a model. */
 .coach .bubble .answer-text { font: 400 17px/1.6 var(--text); padding: 8px 10px; background: var(--y-tint); border-radius: var(--r-chip); }
+/* The words that are not in my own sentence: bold, like the new words of an ending line. */
+.coach .bubble .answer-text b { font-family: var(--display); font-weight: 700; }
 
 /* ---- Coaching check, 2026-10-22 (COACHING-CHECK.md) ---- */
 
@@ -5814,3 +5821,144 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
 .coach .bubble .fb { margin-top: var(--s-2); }
 .think-panel .t-vote { margin-top: var(--s-3); }
 .think-panel .t-vote[hidden] { display: none; }
+
+/* ==== Practice (the thinking moves) ==== The Practice page (practice.html, practice-page.js) and the coach's offer
+   on a stuck point (public/coach.js). Pink = the habit, like My ledger. Built from design/practice-sketch.html. */
+/* The coach's offer: the newest bubble of a stuck point, two actions. */
+.pr-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; }
+.pr-offer .btn { padding-inline: 18px; }
+@media (max-width: 560px) { .pr-offer .btn { width: 100%; } }
+
+/* The offer in the "What to fix" list of a skill without Fix it together (public/today.js, drawPractice()): under a
+   stuck item one quiet line and the button; "Carry on your practice" when one was started; after a Ready practice
+   the line says what to do now. A hairline above, no box: the item is the card. */
+.item .pr-today { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--rule); }
+.item .pr-today[hidden] { display: none; }
+.item .pr-today-line { flex: 1 1 15em; margin: 0; font-size: var(--fs-small); color: var(--pencil); }
+.item .pr-today.is-after .pr-today-line { color: var(--ink); font-weight: 600; }
+.item .pr-today .btn { flex: none; padding-inline: 18px; }
+.item .pr-today-status { flex: 1 0 100%; margin: 0; font-size: var(--fs-small); color: var(--pencil); }
+.item .pr-today-status:empty { display: none; }
+.item .pr-today-link { display: inline-flex; align-items: center; min-height: 44px; font: 600 14px/1.4 var(--ui); color: var(--b-strong); }
+.item .pr-today-link:hover { text-decoration: underline; }
+@media (max-width: 560px) { .item .pr-today .btn { width: 100%; } }
+
+/* ---- The Practice page: Made for you, the other moves, my past practice ---- */
+main.page > section.pr-made { padding: 0; overflow: hidden; background: var(--c-tint); border: 2px solid var(--c-hl); }
+.pr-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; padding: 10px var(--s-5); background: var(--c-hl); color: var(--band-ink); }
+.pr-band-label { display: inline-flex; align-items: center; gap: 10px; font: 700 17px/1.25 var(--ui); }
+.pr-band-label::before { content: ""; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--i-target) center / contain no-repeat; mask: var(--i-target) center / contain no-repeat; }
+.pr-band-meta { font: 600 13px/1.25 var(--ui); }
+.pr-made-body { display: grid; justify-items: start; gap: var(--s-3); padding: var(--s-5); }
+.pr-made h2 { margin: 0; font-size: 26px; line-height: 1.4; }
+.pr-made h2 span { padding: 0 4px 0 0; background: linear-gradient(transparent 56%, var(--c-under) 56%, var(--c-under) 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pr-why { margin: 0; max-width: 52ch; font-size: 16px; color: var(--ink); }
+.pr-path { width: 100%; margin: var(--s-2) 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pr-path li { display: grid; justify-items: center; gap: 6px; text-align: center; font: 600 13px/1.25 var(--display); color: var(--ink); }
+.pr-path .num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--sheet); color: var(--c-strong); font: 700 12px/1 var(--ui); box-shadow: inset 0 0 0 1.5px var(--c-hl); }
+.pr-sub { margin: var(--s-3) 0 calc(-1 * var(--s-2)); font-size: var(--fs-h3); }
+.pr-title { flex: 1 1 auto; min-width: 0; }
+.pr-tag { flex: none; padding: 2px 8px; border-radius: var(--r-tag); font: 700 13px/1.4 var(--ui); }
+.pr-tag.practising { background: var(--y-tint); color: var(--y-strong); }
+.pr-tag.ready { background: var(--g-tint); color: var(--g-strong); }
+.pr-meta { flex: none; font: 500 13px/1.4 var(--ui); color: var(--pencil); }
+.pr-row-body { display: grid; justify-items: start; gap: var(--s-3); }
+.pr-row-body p { margin: 0; }
+.pr-past { width: 100%; margin: 0; padding: 0; list-style: none; display: grid; }
+.pr-past li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: var(--s-2) 0; border-top: 1px solid var(--rule); }
+.pr-past span { color: var(--pencil); font-size: var(--fs-small); }
+@media (max-width: 560px) {
+  .pr-made-body .btn, .pr-row-body .btn { width: 100%; }
+  .pr-made h2 { font-size: 24px; }
+  .pr-band { padding: 10px var(--s-4); }
+  .pr-made-body { padding: var(--s-4); }
+}
+@media (max-width: 420px) {
+  .pr-path { gap: 2px; }
+  .pr-path li { font-size: 12px; }
+}
+
+/* ---- The five steps (Learn's frame, in the page colour) ---- */
+main.page > section.pr-stage { padding: var(--s-5) var(--s-6) var(--s-6); }
+.pr-stage .learn-top { margin-bottom: var(--s-4); }
+.pr-bar { margin: 0 0 var(--s-3); padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pr-bar li { display: grid; gap: 6px; min-width: 0; font: 600 12px/1.3 var(--ui); color: var(--pencil); }
+.pr-bar li::before { content: ""; height: 8px; border-radius: 4px; background: var(--rule); }
+.pr-bar li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-bar li.done { color: var(--g-strong); }
+.pr-bar li.done::before { background: var(--g-hl); }
+.pr-bar li.now { color: var(--ink); font-weight: 700; }
+.pr-bar li.now::before { background: var(--c-hl); box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--c-strong); }
+.pr-count { margin: 0 0 var(--s-5); font: 700 14px/1.3 var(--display); color: var(--c-strong); }
+.pr-count.done { color: var(--g-strong); }
+.is-ready .learn-leave { display: none; }
+.is-ready .learn-path { text-align: left; }
+.pr-stage h2.learn-prompt { margin-bottom: var(--s-3); }
+.pr-stage .learn-meaning { color: var(--pencil); margin-bottom: var(--s-4); }
+.pr-stage .learn-slip { margin-bottom: var(--s-4); }
+.pr-stage .learn-slip-label + .pr-text + .learn-slip-label { margin-top: var(--s-2); }
+.pr-stage .learn-slip .pr-text + .pr-text { padding-top: var(--s-2); border-top: 1px solid var(--rule); }
+.pr-text { margin: 0; font: 400 17px/1.6 var(--text); overflow-wrap: anywhere; }
+.pr-text b, .pr-text .new { padding: 0 2px; border-radius: 3px; background: var(--y-tint); font-weight: 700; }
+.pr-shape { margin: calc(-1 * var(--s-2)) 0 var(--s-5); font: 500 14px/1.5 var(--ui); color: var(--pencil); }
+.pr-shape b { color: var(--ink); }
+.pr-pair { display: grid; gap: var(--s-2); margin: 0 0 var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+.pr-pair-row { display: grid; gap: 4px; padding: var(--s-3) var(--s-4); border-radius: var(--r-chip); background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
+.pr-pair-row.fix { background: var(--g-tint); box-shadow: none; }
+.pr-pair-row.fix .learn-slip-label { color: var(--g-strong); }
+.pr-pair-note { margin: var(--s-1) 0 0; font: 500 14px/1.5 var(--ui); color: var(--pencil); }
+.pr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--s-2); }
+.pr-actions[hidden] { display: none; }
+@media (max-width: 560px) {
+  main.page > section.pr-stage { padding: var(--s-4); }
+  .pr-stage .btn { width: 100%; }
+  .pr-text { font-size: 16px; }
+}
+/* My own colour on what is chrome (hover, picked); right stays green and not yet stays pink. */
+.pr-stage .learn-option:hover:not(:disabled) { background: var(--c-tint); box-shadow: inset 0 0 0 1px var(--c-hl), inset 0 -2px 0 var(--c-hl); }
+.pr-options { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); margin-bottom: var(--s-4); }
+.pr-option { align-items: flex-start; padding-block: 12px; font-family: var(--text); font-weight: 400; font-size: 16px; line-height: 1.55; text-align: left; }
+.pr-option.right::after, .pr-option.wrong::after { margin-top: 5px; }
+.pr-stage .learn-feedback { margin-bottom: var(--s-4); }
+.pr-stage .learn-feedback p { margin: 0; }
+
+/* Finish it: the start of the sentence is fixed, I type the rest in the same paragraph. */
+.pr-finish { margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4); border: 1.5px solid var(--rule); border-radius: var(--r-btn); background: var(--sheet); cursor: text; }
+.pr-finish:focus-within { border-color: var(--pen); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pen) 18%, transparent); }
+.pr-sentence { margin: 0; font: 400 18px/1.7 var(--text); overflow-wrap: anywhere; }
+.pr-prefix { font-weight: 700; }
+.pr-fill { outline: none; }
+.pr-fill:empty::before { content: attr(data-ph); color: var(--pencil); opacity: .8; font: 400 16px/1.7 var(--ui); }
+.pr-nudge { margin: var(--s-3) 0 0; font: 500 14px/1.4 var(--ui); color: var(--pencil); }
+.pr-nudge[hidden] { display: none; }
+.pr-coach { margin-bottom: var(--s-4); }
+.pr-coach .bubble { max-width: 100%; }
+.pr-stage .learn-write textarea:focus { box-shadow: inset 0 0 0 2px var(--pen); }
+.pr-stage .learn-write { margin-bottom: 0; }
+.pr-write-label { font: 700 14px/1.3 var(--display); color: var(--ink); }
+.pr-slip-weak { background: var(--p-tint); }
+.pr-slip-weak .learn-slip-label { color: var(--p-strong); }
+.pr-hint-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.pr-hint-row .hint-btn { margin: 0; }
+.pr-hints { margin: var(--s-3) 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.pr-hints li { padding: var(--s-3) var(--s-4); border-radius: var(--r-chip); background: var(--y-tint); font-size: 15px; overflow-wrap: anywhere; }
+.pr-hints[hidden] { display: none; }
+
+/* Ready: like the "Done for today" card, with my three right answers in my own words. */
+.pr-ready { display: grid; justify-items: start; gap: var(--s-3); }
+.pr-tick { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--g-tint); }
+.pr-tick::before { content: ""; width: 28px; height: 28px; background: var(--g-strong); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+.pr-ready-title { margin: 0; font-size: var(--fs-title); line-height: 1.25; }
+.pr-ready-title span { padding: 0 4px 0 0; background: linear-gradient(transparent 56%, var(--g-under) 56%, var(--g-under) 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pr-ready-line { margin: 0; max-width: 56ch; }
+.pr-proof { width: 100%; margin: var(--s-2) 0; padding: 0; list-style: none; display: grid; border-top: 1px solid var(--rule); }
+.pr-proof li { display: grid; gap: 2px; padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+.pr-proof-k { display: inline-flex; align-items: center; gap: 6px; font: 700 13px/1.4 var(--ui); color: var(--g-strong); }
+.pr-proof-k::before { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+.pr-proof q { quotes: "‘" "’"; font: 400 16px/1.6 var(--text); }
+.pr-ready .btn { padding-block: 10px; line-height: 1.3; }
+@media (max-width: 560px) { .pr-ready .btn { width: 100%; } }
+
+/* The home parts (title, Made for you, other moves, past practice) give way to a practice on screen. */
+main.page.in-stage [data-home] { display: none !important; }
+#others { display: contents; } /* the move rows are flex items of the page, like cards */

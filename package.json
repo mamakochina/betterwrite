@@ -10,6 +10,7 @@
     "test-essays": "node --env-file-if-exists=.env run-test-essays.js",
     "test-tasks": "node --env-file-if-exists=.env run-test-tasks.js",
     "test-think": "node --env-file-if-exists=.env run-test-think.js",
+    "test-practice": "node --env-file-if-exists=.env run-test-practice.js",
     "test-levels": "node --env-file-if-exists=.env run-test-levels.js",
     "usage-report": "node run-usage-report.js"
   },

@@ -289,7 +289,7 @@ test("F3: a full check that sends the same point back again never asks a questio
   const state = stateOf();
   assert.strictEqual(state.question, "", "no question is left, so none is asked again");
   assert.ok(state.rung >= 4, "the coach shows the model line (rung " + state.rung + ")");
-  const last = coachView({ skill: CHAIN, curriculum, result: ctx.result }).points.find((p) => p.key === "c-logical").turns.at(-1).text;
+  const last = coachView({ skill: CHAIN, curriculum, result: ctx.result }).points.find((p) => p.key === "c-logical").turns.filter((t) => !t.offer).at(-1).text;
   assert.match(last, /^Not yet: /);
   assert.match(last, /Look at the same step in the example on another topic/);
 });
