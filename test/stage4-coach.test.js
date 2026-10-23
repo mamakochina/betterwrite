@@ -140,6 +140,29 @@ test("no other view in a B2 paragraph: a new sentence 'Some people argue that __
   assert.strictEqual(t.point().turns[0].ending.newSentence, true, "a met point quotes this sentence");
 });
 
+test("the writer's own view is never written over to answer the other side: the answer is a new sentence next to it", async () => {
+  const skill = skillOf(b2, "b2-other-view");
+  const first = "Cinemas should ban phones during films, and I will explain why.";
+  const closing = "For these reasons, I think every cinema should have a clear rule about phones.";
+  assert.ok(VIEW.includes(closing));
+  const result = resultFor(skill, { answer: { evidence: closing, reason: "The other side is never answered with a reason.", fault: "unanswered", questions: ["Why is your view still stronger than theirs?"] } }, { position: first, "other-view": "Some people say that a phone is needed in an emergency" });
+  // The model says it is a weak try (a wrong guess): the code guard keeps the closing view sentence.
+  const s = session(b2, skill, result, VIEW, { coach_parts: [partsReply("answer", { attempt: true })] });
+  await s.step({ key: "c-answer", action: "start" });
+  const turn = s.point().turns[0];
+  assert.strictEqual(turn.ending.newSentence, true);
+  assert.strictEqual(turn.ending.replacesSentence, undefined);
+  assert.strictEqual(turn.ending.added, " This ignores the fact that ___");
+  assert.match(turn.ending.mine, /clear rule about phones\.$/);
+  // A weak answer that is not a statement of the view is still written again in its place.
+  const weak = "However, that is not right.";
+  const text = VIEW.replace(closing, weak + " " + closing);
+  const r2 = resultFor(skill, { answer: { evidence: weak, reason: "No reason.", questions: ["Why?"] } }, { position: first });
+  const t = session(b2, skill, r2, text, { coach_parts: [partsReply("answer", { attempt: true })] });
+  await t.step({ key: "c-answer", action: "start" });
+  assert.strictEqual(t.point().turns[0].ending.replacesSentence, true);
+});
+
 // ---- c1-formal-register and b2-formal-style: the idea item "still make a point" ----
 
 const FORMAL =

@@ -455,3 +455,85 @@ test("a B2 paragraph (advantages and disadvantages): a plan in B2 words, and the
   await page.screenshot({ path: path.join(folder, "coach-stage3-" + testInfo.project.name + ".png"), fullPage: true, animations: "disabled" });
   expect(task.coachSteps.map((s) => s.action)).toEqual(["start", "dont_know", "answer", "check_sentence"]);
 });
+
+// ---- Think first and Fix it together on a stage 5 skill of B2 (COACH-SPREAD, slice 4): b2-essay-intro ----
+
+const TOURIST_MODEL = require("../curriculum").loadCurriculum(path.join(__dirname, ".."), "B2").curriculum.skills.find((s) => s.id === "b2-essay-intro").model.text;
+const TOURIST_PROMISED = "The second reason is fairness to local residents.";
+const TOURIST_ESSAY = TOURIST_MODEL.replace(TOURIST_PROMISED, "I like to travel by train in the summer.");
+const TOURIST_FIXED = TOURIST_MODEL;
+
+function touristResult() {
+  const met = (id, evidence) => ({ id, verdict: "met", evidence, reason: "Fine.", fault: "", questions: [] });
+  return {
+    verdicts: [
+      met("context", "In many popular cities, crowds of tourists now queue for hours outside famous churches, castles and museums."),
+      met("view", "In my view, tourists should pay, because the money protects the sights"),
+      { id: "delivers", verdict: "not_yet", evidence: "I like to travel by train in the summer.", reason: "This paragraph is not one of the reasons promised in the introduction.", fault: "", questions: ["Which reason from your introduction does this paragraph develop?"] },
+      met("links", "The first reason is"),
+      met("accuracy", "Crowds make the streets noisy"),
+    ],
+    on_topic: { verdict: "met", reason: "On topic." },
+    other_issues: [],
+    small_things: [],
+    word_upgrade: [],
+    summary: "Not yet.",
+  };
+}
+
+test("a B2 essay: an essay plan in B2 words, and a paragraph that is not a promised reason is named by its paragraph (never C1)", async ({ page }, testInfo) => {
+  const task = await setUpStage2(page, {
+    level: "B2", skillId: "b2-essay-intro", topic: "Should tourists pay to visit famous sights?", text: TOURIST_ESSAY, result: touristResult(),
+    model: (request) => ({
+      coach_parts: { parts: [{ ok: false, has: "" }], question: "Which reason from your introduction does this paragraph develop?", frame: "cut", replace: "", lead: "", attempt: true },
+      coach_answer: { answered: "yes", says: "", question: "", after: "" },
+    })[request.purpose],
+    fullCheck: async (text) => {
+      const result = touristResult();
+      if (text.includes("The second reason is fairness")) result.verdicts.forEach((v) => Object.assign(v, { verdict: "met", fault: "", questions: [] }));
+      return { result, passed: result.verdicts.every((v) => v.verdict === "met") };
+    },
+    version: { text: TOURIST_FIXED, changes: [] },
+    think: (body) => {
+      const filled = body.notes.map((n) => n.trim()).filter((n) => n !== "");
+      return {
+        rows: filled.map((n, i) => ({ index: i, id: "r" + i, note: n, ok: true, reason: "" })),
+        arrows: filled.slice(1).map((n, i) => ({ fromIndex: i, toIndex: i + 1, from: filled[i], to: n, status: "clear", questions: [] })),
+        ready: filled.length >= 5, toFix: 0, reused: false, checksLeft: 4,
+      };
+    },
+  });
+  await page.goto("/");
+  await expect(page.locator("#skill-title")).toHaveText("Start an essay and give your view");
+  await expect(page.locator("#tab-think")).toContainText("Think first");
+  if ((await page.locator("#tab-think").getAttribute("aria-selected")) !== "true") await page.locator("#tab-think").click();
+  await expect(page.locator(".t-q")).toHaveText(["What is the topic, in your own words, and why does it matter?", "What is your view on the question, in one sentence?", "What two reasons will you give, in order?", "What is the main idea of your first body paragraph?", "What is the main idea of your second body paragraph?"]);
+  await expect(page.locator(".t-tests")).toContainText("Promise test");
+  const notes = ["Cities have crowds of tourists.", "Tourists should pay.", "Protecting old buildings, and fairness to residents.", "Old buildings cost a lot to look after.", "Crowds make life hard for residents."];
+  for (let i = 0; i < notes.length; i++) await page.locator("#think-note-" + i).fill(notes[i]);
+  await page.getByRole("button", { name: "Check my thinking" }).click();
+  await expect(page.locator("#tab-think")).toContainText("Ready");
+  await expect(page.locator(".t-plan .lw").first()).toContainText("In my view, ...");
+
+  await page.locator("#draft").fill(TOURIST_ESSAY);
+  await page.locator("#check").click();
+  await expect(page.locator(".coach")).toBeVisible();
+  const bubble = page.locator(".coach .bubble.coach-says.newest");
+  await expect(bubble.locator(".say")).toContainText("This sentence in your third paragraph is not one of the reasons you promised in your introduction. Change this paragraph to match, or change the introduction.");
+  await expect(bubble.locator("q")).toHaveText("I like to travel by train in the summer.");
+  await expect(bubble.locator(".ending")).toHaveCount(0);
+  await expect(page.locator(".coach").getByRole("button", { name: "Show me a B2 version (closes this task)" })).toBeVisible();
+  expect(await page.locator("#today-side").innerText()).not.toMatch(/\bC1\b/);
+  await bubble.getByRole("button", { name: "I don't know" }).click();
+  await expect(page.locator(".coach .bubble.coach-says.newest .say")).toHaveText("Which reason from your introduction does this paragraph develop?");
+  await page.locator("#annotated").fill(TOURIST_FIXED);
+  await page.getByRole("button", { name: "Check this sentence" }).click();
+  await expect(page.locator(".coach")).toContainText("the full check agrees");
+  expect(await page.locator(".coach").innerText()).not.toMatch(/\bC1\b/);
+  await expectNoSideScroll(page);
+  const folder = path.join(__dirname, "..", "e2e-output", "b2");
+  fs.mkdirSync(folder, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: path.join(folder, "coach-stage5-" + testInfo.project.name + ".png"), fullPage: true, animations: "disabled" });
+  expect(task.coachSteps.map((s) => s.action)).toEqual(["start", "dont_know", "check_sentence"]);
+});

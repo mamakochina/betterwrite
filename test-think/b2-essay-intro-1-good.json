@@ -1,0 +1,14 @@
+{
+  "skill": "b2-essay-intro",
+  "level": "B2",
+  "topic": "free city bikes",
+  "notes": [
+    "Many cities now lend free bikes, so people ask if they are worth it.",
+    "In my view, free bikes are worth the cost, because they cut traffic.",
+    "The first reason is cost, and the second is health.",
+    "Bikes cost less than building new roads.",
+    "Riding keeps people healthy, so clinics are less busy."
+  ],
+  "expect": "ready",
+  "why": "The topic, a view, two reasons, and two paragraphs that match them."
+}

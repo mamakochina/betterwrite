@@ -2191,3 +2191,28 @@ for (const [level, skillId, topic, title] of [
     await expect(page.locator("#draft")).toBeVisible();
   });
 }
+
+// ---- Stage 5 of both ladders (COACH-SPREAD, slice 4): every essay skill has the Think first tabs and an essay plan ----
+const STAGE5_PAGES = [
+  ["C1", "c1-essay-introduction", "Should advertising be banned in public places?", "Open an essay with a clear answer", 5],
+  ["C1", "c1-essay-paragraphing", "Are online friendships as valuable as real-life ones?", "Organise and link body paragraphs", 5],
+  ["C1", "c1-essay-conclusion", "Should schools start later in the morning?", "End an essay without repeating yourself", 5],
+  ["B2", "b2-essay-intro", "Is it better to live alone or with other people?", "Start an essay and give your view", 5],
+  ["B2", "b2-essay-body", "Is reading books better than watching films?", "Write clear body paragraphs", 5],
+  ["B2", "b2-essay-conclusion", "Should shops close on Sundays?", "End your essay clearly", 4],
+];
+for (const [level, skillId, topic, title, rows] of STAGE5_PAGES) {
+  test("stage 5 skill (" + skillId + "): the Think first tab with its essay plan of " + rows + " steps, and a writing box", async ({ page }) => {
+    await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: level, goal: "General" } } }));
+    await page.route("**/api/today", (route) => route.fulfill({ json: todayPageFor(level, skillId, topic) }));
+    await page.goto("/");
+    await expect(page.locator("#skill-title")).toHaveText(title);
+    await expect(page.locator("#tab-think")).toBeVisible();
+    if ((await page.locator("#tab-think").getAttribute("aria-selected")) !== "true") await page.locator("#tab-think").click();
+    await expect(page.locator(".t-q")).toHaveCount(rows);
+    await expect(page.locator(".t-how")).toHaveText(new Array(rows - 1).fill("does it fit?"));
+    await expect(page.locator("#draft")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}

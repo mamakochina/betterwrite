@@ -1,0 +1,9 @@
+{
+  "skill": "c1-essay-introduction",
+  "topic": "Should public libraries be replaced by digital services?",
+  "expect": [
+    "context"
+  ],
+  "why": "The model essay with its opening replaced by 'Nowadays technology is very important in our lives.': a general statement, not a situation a reader can point to. 'context' is not yet.",
+  "text": "Nowadays technology is very important in our lives. This raises the question of whether the physical library still deserves public money. This essay argues that it does, because libraries guarantee equal access to information and remain one of the few free public spaces in most towns.\n\nThe first reason is access. Digital services assume every user owns a reliable device, has a stable connection and knows how to search effectively. For many older residents, low-income families and recent migrants, none of these can be taken for granted. A library, by contrast, offers computers and printers and, crucially, staff who can help people use them.\n\nBeyond access to information, libraries offer something no website can: a quiet, warm space anyone may use free. Students without a desk at home revise there, parents bring young children to reading sessions, and isolated people find a reason to leave the house. Replacing this with an app would save money only by moving the cost elsewhere, into weaker exam results and greater loneliness.\n\nAdmittedly, digital services are valuable, and libraries should expand them. Yet they work best as an addition to the building, not a replacement.\n\nIn short, closing libraries in the name of efficiency would widen the very inequalities that public services exist to reduce."
+}

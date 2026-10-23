@@ -1,0 +1,18 @@
+{
+  "skill": "b2-essay-intro",
+  "level": "B2",
+  "topic": "free city bikes",
+  "notes": [
+    "Bikes are popular.",
+    "Bikes are good.",
+    "I like bikes.",
+    "My uncle has a red bike.",
+    "Summer is hot."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2,
+    4
+  ],
+  "why": "No real view, no reasons, and body paragraphs that are not reasons."
+}

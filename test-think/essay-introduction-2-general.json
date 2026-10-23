@@ -1,0 +1,17 @@
+{
+  "skill": "c1-essay-introduction",
+  "topic": "free city bikes",
+  "notes": [
+    "Nowadays bikes are important.",
+    "Bikes are nice.",
+    "There are many points.",
+    "Cars are loud.",
+    "My cousin lives in Spain."
+  ],
+  "expect": "not_ready",
+  "flag": [
+    2,
+    5
+  ],
+  "why": "A general opening, no answer, and body paragraphs that are not points of a plan."
+}

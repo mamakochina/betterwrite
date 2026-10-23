@@ -188,6 +188,11 @@ const NEW_SENTENCE_KINDS = ["proves", "turn", "add", "other_view", "answer", "we
 // The kinds that, in a paragraph or an essay, take the PLACE of a weak sentence of mine (written again in its place)
 // instead of being added as one more sentence, so the text does not grow. Never a kind that adds a second piece
 // ("In addition, ___", "For example, ___", "This shows that ___"): the sentence before it is fine as it is.
+// A sentence that states the writer's own view ('In my view, ...', 'I think ...') is never written over to answer the other side or to
+// state another view: the new sentence is written next to it. (23 Oct, B2 other view: the coach replaced the writer's closing view
+// sentence with 'This ignores the fact that ___'.) The kinds that state a view themselves may still write it again.
+const OWN_VIEW = /\b(in my (view|opinion)|i (think|believe|feel|agree|disagree|would argue)|my (view|opinion)|to my mind)\b/i;
+const OWN_VIEW_GUARDED = ["answer", "other_view"];
 const IN_PLACE_KINDS = ["claim", "problem", "cause", "solve", "ifthen", "define", "distinguish", "position", "thesis", "signpost", "context", "link_back", "sum_up", "conclude", "answer", "other_view", "weigh", "follows"];
 // What each new kind is, for the part list the model reads (only the kinds the pilots do not use are described,
 // so the message a C1 pilot learner's point sends stays as it was).
@@ -947,7 +952,7 @@ function placeFor(ctx, point, sentence) {
     const first = splitSentences(paragraphsOf(ctx.writing)[found.index])[0];
     if (first === sentence) place.before = "";
   }
-  return { ...place, long, replaceable: replaceable(ctx, point, sentence) };
+  return { ...place, long, replaceable: replaceable(ctx, point, sentence), ownView: OWN_VIEW.test(String(sentence || "")) };
 }
 
 // True when no other met idea point of the newest check quotes this sentence: it is a weak try at this point's job (or
@@ -1345,7 +1350,7 @@ Return:
 
 // withAttempt: in a paragraph or an essay the model also says whether the sentence is a weak try at this point's job (so it may
 // be written again in its place) or does another job (so it must stay). Never in the schema of a short text.
-const ATTEMPT_RULE = "- attempt: true when the sentence sits where the job of the FIRST part that is not ok belongs and is a weak try at it, so it can be written again in its place (for example a closing sentence that only says 'there are good and bad points' where the learner should say which side matters more, or an opening sentence that only announces the topic); false when the sentence does another job (for example it is the learner's own view, a reason or a different point) and must stay as it is. When every part is ok, or you are not sure, false.";
+const ATTEMPT_RULE = "- attempt: true when the sentence sits where the job of the FIRST part that is not ok belongs and is a weak try at it, so it can be written again in its place (for example a closing sentence that only says 'there are good and bad points' where the learner should say which side matters more, or an opening sentence that only announces the topic); false when the sentence does another job (for example it is the learner's own view, a reason or a different point) and must stay as it is. A sentence that states the learner's own view ('In my view', 'I think') is never a weak try at answering the other side: false. When every part is ok, or you are not sure, false.";
 function partsSchema(kinds, withAttempt = false) {
   return {
     type: "object",
@@ -1446,7 +1451,7 @@ function frameAnchor(sentence, point, kind, reply, others, keepAll = false, plac
     const shortReplaces = short && (kind === "turn" || kind === "add" || (kind === "follows" && place.last));
     // In a paragraph or an essay (place.long): a sentence that no other met point quotes, and whose job none of the
     // point's parts has yet, is a weak try at this job: it is written again in its place, so the text does not grow.
-    const longReplaces = place.long === true && place.replaceable === true && !keepAll && place.index >= 0 && IN_PLACE_KINDS.includes(kind);
+    const longReplaces = place.long === true && place.replaceable === true && !keepAll && place.index >= 0 && IN_PLACE_KINDS.includes(kind) && !(place.ownView === true && OWN_VIEW_GUARDED.includes(kind));
     if (!shortReplaces && !longReplaces) return { ...appended, newSentence: true };
     return { keep: appended.keep, replace: sentence, lead: "", end: true, add: false, replacesSentence: true, before: place.before || "" };
   }

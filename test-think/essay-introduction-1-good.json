@@ -1,0 +1,14 @@
+{
+  "skill": "c1-essay-introduction",
+  "topic": "free city bikes",
+  "notes": [
+    "Many cities now lend free bikes at every station.",
+    "This essay argues that free bikes are worth the cost, because they cut traffic.",
+    "The first point is cost and the second is health.",
+    "Free bikes cost the city less than the road space they save.",
+    "Riding keeps people healthier, which lowers pressure on clinics.",
+    ""
+  ],
+  "expect": "ready",
+  "why": "A real situation, a clear answer, the points in order, and two body paragraphs that match them."
+}

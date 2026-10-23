@@ -38,6 +38,8 @@ Added with stage 3 of the coach (2026-10-23): `counterargument-0-model` and `pro
 
 Added with stage 4 of the coach (2026-10-23): `developed-argument-0-model` and `weigh-and-judge-0-model` (must pass) and four weak answers: `weigh-and-judge-1-no-decision` (judgement, 'it depends on the person'), `developed-argument-3-no-answer` (concession, tagged unanswered), `b2-argue-opinion-1-no-example` (example) and `b2-other-view-1-no-answer` (answer, unanswered). Real-AI run of the 15 answers of stage 4: 15 of 15 as expected (one broken-JSON answer passed on its re-run), $0.74.
 
+Added with stage 5 of the coach (2026-10-23): `essay-introduction-0-model`, `essay-paragraphing-0-model`, `essay-conclusion-0-model` (the models of the three C1 essay skills, must pass) and three weak essays: `essay-introduction-1-general-opening` (context, tagged vague_example), `essay-conclusion-1-new-argument` (no-new) and `b2-essay-intro-1-general-opening` (context; the whole opening paragraph is an empty sentence: with the model's second sentence kept, the B2 check rightly passed it because that sentence states the issue). Real-AI run of the 10 essay answers: 10 of 10 as expected after that one answer was made clearly weak, $0.54.
+
 To run only some answers (and pay for only those), name them: `CONFIRM_REAL_API=yes npm run test-tasks -- example-comment-3 noun-phrase-5` (part of a file name is enough).
 
 Run them all with `npm run test-tasks` from the project folder. Results are saved in `test-results/tasks_<date-time>/`, and `summary.txt` has one line per answer with OK or MISMATCH.

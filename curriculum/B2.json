@@ -1365,7 +1365,9 @@
             "So **opening on Sundays would help families and students**."
           ],
           "exampleShape": "your opinion again in new words, and what follows from it",
-          "faults": []
+          "faults": [
+            "no_new_ending"
+          ]
         }
       ],
       "model": {

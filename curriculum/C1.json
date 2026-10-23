@@ -1383,7 +1383,9 @@
           "text": "The last sentence rounds off the argument (an implication or consequence) instead of repeating the first sentence. A last sentence that says the first sentence again in nearly the same words is not_yet.",
           "examples": ["So a small change in how seats are used could **make long journeys calmer for everyone**.","Planting trees is therefore **an investment, not a cost**, and the town will feel the return for decades."],
           "exampleShape": "something new that follows from your reasons, not your first sentence again",
-          "faults": []
+          "faults": [
+            "no_new_ending"
+          ]
         },
         {
           "id": "flow",
@@ -2132,7 +2134,9 @@
           "text": "It ends with a final thought: an implication, a recommendation or a wider perspective.",
           "examples": ["Cities that start with a few stations **could turn cycling into a habit for everyone**.","Passengers who bring their own food **may even eat better than on board**."],
           "exampleShape": "an effect, a recommendation or a wider view that follows from the essay",
-          "faults": []
+          "faults": [
+            "no_new_ending"
+          ]
         },
         {
           "id": "no-new",

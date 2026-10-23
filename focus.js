@@ -63,6 +63,7 @@ const HABITS = {
     short: "what the example proves",
     plain: "Your comment drifts from your point. At C1 it says which part the example proves, and why.",
   },
+  no_new_ending: { name: "End with something new, not your first sentence again", short: "something new at the end", plain: "Your last sentence says the start again. At C1 it says what follows from your argument." },
   no_reason: { name: "Say why your point is true", short: "the reason why", plain: "You make a point but do not say why it is true." },
   unanswered: { name: "Answer the other side, do not only name it", short: "answer the other side", plain: "You name the other side but never answer it." },
   no_limit: { name: "Say when your idea stops being true", short: "when it stops", plain: "You do not say when your idea stops being true." },

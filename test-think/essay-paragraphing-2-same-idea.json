@@ -1,0 +1,17 @@
+{
+  "skill": "c1-essay-paragraphing",
+  "topic": "free city bikes",
+  "notes": [
+    "Free city bikes are worth the cost to a city.",
+    "The first reason is cost: bikes cost far less than road space.",
+    "Roads cost a lot of money.",
+    "Another reason is cost: bikes are cheap for a city.",
+    "Bikes do not cost much.",
+    ""
+  ],
+  "expect": "not_ready",
+  "flag": [
+    4
+  ],
+  "why": "The second paragraph is the first idea again."
+}
