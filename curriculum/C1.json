@@ -1754,34 +1754,145 @@
           "name": "Open with specific context",
           "kind": "idea",
           "move": "picture",
-          "text": "The introduction opens with specific context for the question (a real development, a typical situation or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded), not a general statement like 'Nowadays ... is very important'."
+          "text": "The introduction opens with specific context for the question (a real development, a typical situation or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded), not a general statement like 'Nowadays ... is very important'.",
+          "examples": ["**Many cities now lend free bikes at stations**, and councils ask who should pay.","**Last year several airlines stopped serving free meals**, and passengers began to ask what a ticket should include."],
+          "exampleShape": "a real development or typical situation, then why it raises the question",
+          "faults": [
+            "vague_example"
+          ]
         },
         {
           "id": "thesis",
           "name": "Give your answer in one sentence",
           "kind": "idea",
           "move": "point",
-          "text": "One clear sentence in the introduction states the writer's position on the question."
+          "text": "One clear sentence in the introduction states the writer's position on the question.",
+          "examples": ["This essay argues that **free bikes are worth the cost**, because they cut traffic and keep people healthy.","In my view, **airlines should end free meals on short flights**, because passengers can bring their own."],
+          "exampleShape": "your answer to the question in one clear sentence that someone could disagree with",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "signpost",
           "name": "Say where the essay goes",
           "kind": "idea",
           "move": "point",
-          "text": "The introduction signals the main points or direction of the essay."
+          "text": "The introduction signals the main points or direction of the essay.",
+          "examples": ["The first reason is **cost**, the second is **health**, and the third is **safety**.","This essay looks first at **the money saved**, then at **the effect on health**."],
+          "exampleShape": "the two or three points your essay will make, in the order it makes them",
+          "faults": []
         },
         {
           "id": "delivers",
           "name": "Do what you promised",
           "kind": "idea",
           "move": "point",
-          "text": "The body of the essay develops the points the introduction promised, in that order, and the position does not change."
+          "text": "The body of the essay develops the points the introduction promised, in that order, and the position does not change.",
+          "examples": ["(Promised: cost, then health.) Paragraph one starts **Bikes cost less than road space**; paragraph two starts **Riding keeps people healthier**.","(Promised: price, then comfort.) The body then argues **tickets cost less**, then **seats are wider**."],
+          "exampleShape": "each body paragraph starts with the next point that the introduction promised",
+          "faults": []
         }
       ],
       "model": {
         "topic": "Should public libraries be replaced by digital services?",
         "text": "In recent years, many local councils have cut library budgets, arguing that e-books and online databases can now do the same job for a fraction of the cost. This raises the question of whether the physical library still deserves public money. This essay argues that it does, because libraries guarantee equal access to information and remain one of the few free public spaces in most towns.\n\nThe first reason is access. Digital services assume every user owns a reliable device, has a stable connection and knows how to search effectively. For many older residents, low-income families and recent migrants, none of these can be taken for granted. A library, by contrast, offers computers and printers and, crucially, staff who can help people use them.\n\nBeyond access to information, libraries offer something no website can: a quiet, warm space anyone may use free. Students without a desk at home revise there, parents bring young children to reading sessions, and isolated people find a reason to leave the house. Replacing this with an app would save money only by moving the cost elsewhere, into weaker exam results and greater loneliness.\n\nAdmittedly, digital services are valuable, and libraries should expand them. Yet they work best as an addition to the building, not a replacement.\n\nIn short, closing libraries in the name of efficiency would widen the very inequalities that public services exist to reduce.",
-        "highlight": ["In recent years", "This raises the question of whether", "This essay argues that it does"]
+        "highlight": ["In recent years", "This raises the question of whether", "This essay argues that it does"],
+        "thinking": [
+          "Context: many councils cut library budgets, arguing that e-books and databases do the same job for less",
+          "Your answer: libraries should stay open, because they give equal access to information and a free public space",
+          "Your plan: first access to information, then the free space, then an answer to the digital argument",
+          "First paragraph: access, because digital services need a device, a connection and skills many people lack",
+          "Second paragraph: the free quiet space that no website offers, used by students, parents and isolated people"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Real-world test",
+            "ask": "Could a reader point to your opening situation in real life, not just 'Nowadays...'?"
+          },
+          {
+            "name": "Disagree test",
+            "ask": "Is your answer one sentence that someone could disagree with?"
+          },
+          {
+            "name": "Promise test",
+            "ask": "Does each body paragraph match a point in your plan, in order?"
+          }
+        ],
+        "linking": [
+          [
+            "This raises the question of ...",
+            "This essay argues that ..."
+          ],
+          [
+            "The first reason is ..., and ...",
+            "This essay will look at ..."
+          ],
+          [
+            "The first point is ...",
+            "To begin with, ..."
+          ],
+          [
+            "Beyond ..., ...",
+            "The second point is ..."
+          ],
+          [
+            "That said, ...",
+            "Finally, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "context",
+            "label": "Context",
+            "ask": "What real development or situation makes this question worth asking?",
+            "example": "Many cities now offer free bikes at every station.",
+            "item": "context"
+          },
+          {
+            "id": "thesis",
+            "label": "Your answer",
+            "ask": "What is your answer to the question, in one clear sentence?",
+            "example": "This essay argues that free bikes are worth the cost, because they cut traffic.",
+            "link": "states",
+            "item": "thesis"
+          },
+          {
+            "id": "signpost",
+            "label": "Your plan",
+            "ask": "What two or three points will your essay make, in order?",
+            "example": "The first point is cost, the second is health, and the third is safety.",
+            "link": "promises",
+            "item": "signpost"
+          },
+          {
+            "id": "body1",
+            "label": "First paragraph",
+            "ask": "What is the main idea of your first body paragraph?",
+            "example": "Free bikes cost the city less than the road space they save.",
+            "link": "delivers",
+            "item": "delivers"
+          },
+          {
+            "id": "body2",
+            "label": "Second paragraph",
+            "ask": "What is the main idea of your second body paragraph?",
+            "example": "Riding also keeps people healthier, which lowers pressure on clinics.",
+            "link": "delivers"
+          },
+          {
+            "id": "body3",
+            "label": "A third paragraph",
+            "ask": "What is the main idea of a third body paragraph? (optional)",
+            "example": "Safe lanes matter, so the scheme must come with new bike paths.",
+            "link": "delivers",
+            "optional": true
+          }
+        ]
       },
       "task": "Write a short essay (220-280 words) for your tutor: {topic} Focus on your introduction.",
       "topics": [
@@ -1819,34 +1930,148 @@
           "name": "One main idea per paragraph",
           "kind": "idea",
           "move": "point",
-          "text": "The essay has 2-3 body paragraphs, each built around one main idea."
+          "text": "The essay has 2-3 body paragraphs, each built around one main idea.",
+          "examples": ["**One paragraph, one idea**: cost in the first, health in the second, never both at once.","Paragraph one is only about **the price of tickets**; paragraph two is only about **how comfortable the seats are**."],
+          "exampleShape": "each body paragraph is about one main idea, and the ideas are different",
+          "faults": []
         },
         {
           "id": "topic-sentences",
           "name": "Start each paragraph with its point",
           "kind": "idea",
           "move": "point",
-          "text": "Each body paragraph begins with a topic sentence that connects to the essay's position."
+          "text": "Each body paragraph begins with a topic sentence that connects to the essay's position.",
+          "examples": ["**The first reason is cost**: bikes cost far less than the road space they replace.","**Airlines gain most from charging for meals**, because passengers pay only for what they eat."],
+          "exampleShape": "the first sentence of a paragraph says its point, and the point fits your position",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "transitions",
           "name": "Link back to the paragraph before",
           "kind": "idea",
           "move": "chain",
-          "text": "Later paragraphs link back to earlier ones (for example 'Beyond the cost, ...'), so the essay reads as one argument, not a list."
+          "text": "Later paragraphs link back to earlier ones (for example 'Beyond the cost, ...'), so the essay reads as one argument, not a list.",
+          "examples": ["**Beyond the cost**, riding keeps people healthier, which lowers pressure on clinics.","**Closely related to this is comfort**, since a wider seat matters on a long flight."],
+          "exampleShape": "the first words of a later paragraph look back at the paragraph before",
+          "faults": []
         },
         {
           "id": "support",
           "name": "Support every idea",
           "kind": "idea",
           "move": "because",
-          "text": "Each main idea is supported with an explanation, example or evidence. Support is concrete (a real or clearly typical case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) or explains how and why; a general statement ('this is important for everyone') is not support."
+          "text": "Each main idea is supported with an explanation, example or evidence. Support is concrete (a real or clearly typical case, or a well-known fact; an invented study, figure, place or date presented as fact is not needed and must not be rewarded) or explains how and why; a general statement ('this is important for everyone') is not support.",
+          "examples": ["A daily ride works the heart, **so healthier workers take fewer days off**.","A bike lane needs only paint, but **a new road needs land and years**."],
+          "exampleShape": "the idea of the paragraph, then an explanation or an example that backs it up",
+          "faults": [
+            "no_reason",
+            "vague_example"
+          ]
         }
       ],
       "model": {
         "topic": "Do professional athletes earn too much?",
         "text": "Top footballers and basketball players now earn more in a week than many nurses earn in a year, and the gap keeps growing. Critics see this as proof that society values entertainment over essential work. I believe athletes' pay reflects how the sports market works rather than a moral failure, and that the comparison with other professions is misleading.\n\nThe main reason is the enormous income elite sport generates. Broadcasting deals, sponsorship and ticket sales bring billions into the leading leagues, and the players are the reason fans pay. If clubs did not pass much of that money to the players, it would simply go to owners and shareholders instead.\n\nThis market logic also explains why comparing athletes with nurses or teachers is unfair. Their pay is set mainly by public budgets, not by global audiences. The real issue, therefore, is not what athletes earn but how little governments choose to spend on public services, a political decision rather than a sporting one.\n\nThat said, very few athletes ever reach these heights. Most professionals in smaller sports earn modest wages, and careers often end in their early thirties. Focusing on a handful of superstars therefore gives a distorted picture of the profession.\n\nOverall, huge salaries at the top are a symptom of the commercial power of sport. If they make us uncomfortable, the more useful question is why essential workers are paid so little.",
-        "highlight": ["The main reason is", "This market logic also explains why", "That said"]
+        "highlight": ["The main reason is", "This market logic also explains why", "That said"],
+        "thinking": [
+          "Your position: athletes' pay reflects how the sports market works, not a moral failure",
+          "First paragraph idea: elite sport earns billions, and the players are the reason fans pay",
+          "First paragraph support: without big salaries that money would go to owners and shareholders",
+          "Second paragraph idea: the market logic explains why comparing athletes with nurses is unfair",
+          "Second paragraph support: their pay is set by public budgets, so the real issue is how little governments spend"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "One-idea test",
+            "ask": "Can you say what each paragraph is about in five words?"
+          },
+          {
+            "name": "Link test",
+            "ask": "Does the second paragraph start by linking back to the first?"
+          },
+          {
+            "name": "Support test",
+            "ask": "Does each idea have an explanation or an example behind it?"
+          }
+        ],
+        "linking": [
+          [
+            "The main reason is that ...",
+            "First, ..."
+          ],
+          [
+            "For example, ...",
+            "This is because ..."
+          ],
+          [
+            "Beyond ..., ...",
+            "Closely related to this is ..."
+          ],
+          [
+            "For example, ...",
+            "This is because ..."
+          ],
+          [
+            "That said, ...",
+            "Finally, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "position",
+            "label": "Your position",
+            "ask": "What is your position on the question, in one sentence?",
+            "example": "Free city bikes are worth the cost to a city."
+          },
+          {
+            "id": "idea1",
+            "label": "First paragraph: its idea",
+            "ask": "What is the main idea of your first body paragraph?",
+            "example": "The first reason is cost: bikes cost far less than the road space they replace.",
+            "link": "supports",
+            "item": "topic-sentences"
+          },
+          {
+            "id": "support1",
+            "label": "First paragraph: its support",
+            "ask": "What explanation or example backs up that idea?",
+            "example": "A bike lane moves many riders on a strip so narrow that cars could not use it.",
+            "link": "supports",
+            "item": "support"
+          },
+          {
+            "id": "idea2",
+            "label": "Second paragraph: its idea",
+            "ask": "What is the main idea of your second paragraph? Begin by linking it to the first.",
+            "example": "Beyond the cost, riding keeps people healthier, which lowers pressure on clinics.",
+            "link": "different",
+            "item": [
+              "one-idea",
+              "transitions"
+            ]
+          },
+          {
+            "id": "support2",
+            "label": "Second paragraph: its support",
+            "ask": "What explanation or example backs up that idea?",
+            "example": "A daily ride works the heart, and healthier workers take fewer days off.",
+            "link": "supports"
+          },
+          {
+            "id": "idea3",
+            "label": "A third paragraph",
+            "ask": "What is the main idea of a third paragraph? (optional)",
+            "example": "That said, a bike scheme only works with safe lanes.",
+            "link": "different",
+            "optional": true
+          }
+        ]
       },
       "task": "Write a short essay (220-280 words) for your tutor: {topic} Focus on your body paragraphs and how they link.",
       "topics": [
@@ -1884,28 +2109,40 @@
           "name": "Answer the question in new words",
           "kind": "idea",
           "move": "point",
-          "text": "The conclusion clearly answers the question, restating the position in new words (not copied from the introduction)."
+          "text": "The conclusion clearly answers the question, restating the position in new words (not copied from the introduction).",
+          "examples": ["**Free bikes are a sound use of money**, and the essay has shown why.","**Airlines can end free meals on short flights**, so the answer to the question is yes."],
+          "exampleShape": "the answer to the question, in new words, not copied from the introduction",
+          "faults": []
         },
         {
           "id": "synthesis",
           "name": "Bring the main points together",
           "kind": "idea",
           "move": "what_follows",
-          "text": "It briefly draws the main points together."
+          "text": "It briefly draws the main points together.",
+          "examples": ["Taken together, **lower cost and better health** make the scheme pay for itself.","Taken together, **savings for airlines and choice for passengers** point the same way."],
+          "exampleShape": "the main points of the essay together in one sentence, not listed again",
+          "faults": []
         },
         {
           "id": "final-thought",
           "name": "End with a final thought",
           "kind": "idea",
           "move": "what_follows",
-          "text": "It ends with a final thought: an implication, a recommendation or a wider perspective."
+          "text": "It ends with a final thought: an implication, a recommendation or a wider perspective.",
+          "examples": ["Cities that start with a few stations **could turn cycling into a habit for everyone**.","Passengers who bring their own food **may even eat better than on board**."],
+          "exampleShape": "an effect, a recommendation or a wider view that follows from the essay",
+          "faults": []
         },
         {
           "id": "no-new",
           "name": "No new arguments",
           "kind": "idea",
           "move": "what_follows",
-          "text": "No new argument or evidence appears for the first time in the conclusion."
+          "text": "No new argument or evidence appears for the first time in the conclusion.",
+          "examples": ["The conclusion only gathers earlier ideas: **no new reason appears for the first time**.","In short, **cost and health** have both been shown, and the closing line adds nothing new to the case."],
+          "exampleShape": "gather the points you have already made: add no new reason or example",
+          "faults": []
         },
         {
           "id": "whole",
@@ -1917,7 +2154,94 @@
       "model": {
         "topic": "Should children learn to cook at school?",
         "text": "As ready meals and food delivery apps become part of everyday life, fewer young people learn to cook at home. Many educators therefore argue that cooking should become a compulsory school subject. I believe that it should, provided it is taught as a practical life skill rather than as an occasional treat.\n\nThe strongest argument is health. Children who can prepare simple meals from fresh ingredients are less dependent on processed food, which is often high in salt, sugar and fat. Habits formed early tend to last, so a few hours of cooking each term could bring benefits that continue well into adulthood.\n\nCooking also connects naturally with other subjects. Measuring ingredients uses maths, following a recipe practises careful reading, and planning a meal on a budget teaches basic money skills. Cooking lessons therefore need not take time from the core curriculum; they can reinforce it.\n\nThe main obstacle is practical. Many schools lack suitable kitchens, and teachers would need training. These costs are real, but they could be reduced by sharing facilities between schools or by starting with simple dishes.\n\nIn conclusion, cooking deserves a regular place in the timetable because it protects children's health and builds skills they will use every day. Schools that teach children to feed themselves well are not adding one more subject; they are preparing a generation to rely less on convenience food and more on itself.",
-        "highlight": ["In conclusion", "are not adding one more subject"]
+        "highlight": ["In conclusion", "are not adding one more subject"],
+        "thinking": [
+          "Your position: cooking should be a compulsory school subject, taught as a practical life skill",
+          "Main point one: it protects children's health, because they depend less on processed food",
+          "Main point two: it connects with maths, reading and money skills, so it supports the core curriculum",
+          "Your answer: cooking deserves a regular place in the timetable because it protects health and builds everyday skills",
+          "A final thought: schools that teach children to feed themselves well prepare a generation to rely less on convenience food"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Question test",
+            "ask": "Does your conclusion answer the question you were asked?"
+          },
+          {
+            "name": "Together test",
+            "ask": "Does it bring your main points together, not list them again?"
+          },
+          {
+            "name": "Nothing-new test",
+            "ask": "Is every point in your ending already in a body paragraph?"
+          }
+        ],
+        "linking": [
+          [
+            "The strongest argument is ...",
+            "First, ..."
+          ],
+          [
+            "Cooking also ...",
+            "In addition, ..."
+          ],
+          [
+            "In conclusion, ...",
+            "Overall, ..."
+          ],
+          [
+            "This means that ...",
+            "Ultimately, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "position",
+            "label": "Your position",
+            "ask": "What was your position in the introduction?",
+            "example": "Free city bikes are worth the cost to a city."
+          },
+          {
+            "id": "main1",
+            "label": "Main point one",
+            "ask": "What was your first main point?",
+            "example": "Bikes cost the city far less than road space.",
+            "link": "supports"
+          },
+          {
+            "id": "main2",
+            "label": "Main point two",
+            "ask": "What was your second main point?",
+            "example": "Riding keeps people healthier, so clinics are less busy.",
+            "link": "different"
+          },
+          {
+            "id": "answer",
+            "label": "Your answer",
+            "ask": "What is your answer to the question, now that you have shown your points?",
+            "example": "So a free bike scheme is a sound use of public money.",
+            "link": "concludes",
+            "item": [
+              "answers",
+              "synthesis"
+            ]
+          },
+          {
+            "id": "final",
+            "label": "A final thought",
+            "ask": "What follows from all this: an effect, a recommendation or a wider view?",
+            "example": "Cities that start with a few stations could grow it into a habit.",
+            "link": "follows",
+            "item": [
+              "final-thought",
+              "no-new"
+            ]
+          }
+        ]
       },
       "task": "Write a short essay (220-280 words) for your tutor: {topic} Focus on your conclusion.",
       "topics": [

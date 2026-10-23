@@ -122,6 +122,13 @@ const MORE_FRAMES = {
   distinguish: ["This is not the same as ___, because ___"], // how an idea differs from a similar one
   // Full paragraphs (slice 3): a clear position.
   position: ["In my view, ___"], // the side the writer takes
+  // Essays (slice 4): the parts of an introduction and a conclusion, and a paragraph that links back.
+  thesis: ["This essay argues that ___"], // the answer to the question, in one sentence
+  signpost: ["The first point is ___, and the second is ___"], // where the essay goes
+  context: ["In recent years, ___"], // a real situation that makes the question worth asking
+  link_back: ["Beyond ___, ___"], // a paragraph that starts by linking back to the one before
+  sum_up: ["To sum up, ___"], // the main points together
+  conclude: ["In conclusion, ___"], // the answer to the question, in new words
 };
 const MORE_FRAME_LEADS = {
   turn: "C1 writers often turn an idea round with:",
@@ -139,6 +146,12 @@ const MORE_FRAME_LEADS = {
   define: "C1 writers often say what a word means with:",
   distinguish: "C1 writers often separate two ideas with:",
   position: "C1 writers often state their side with:",
+  thesis: "C1 writers often state their answer with:",
+  signpost: "C1 writers often say where the essay goes with:",
+  context: "C1 writers often open with real context like:",
+  link_back: "C1 writers often link a paragraph back with:",
+  sum_up: "C1 writers often bring the points together with:",
+  conclude: "C1 writers often answer the question again with:",
 };
 const MORE_FRAME_MEANINGS = {
   turn: "Turns the idea the other way.",
@@ -156,6 +169,12 @@ const MORE_FRAME_MEANINGS = {
   define: "Says what a key word means in your text.",
   distinguish: "Shows how an idea differs from a similar one.",
   position: "States your side clearly.",
+  thesis: "States your answer to the essay question in one sentence.",
+  signpost: "Says which points the essay will make, in order.",
+  context: "Opens with a real situation that makes the question worth asking.",
+  link_back: "Starts a paragraph by linking back to the one before.",
+  sum_up: "Brings the main points together.",
+  conclude: "Gives the answer to the question again, in new words.",
 };
 const ALL_FRAMES = { ...FRAMES, ...MORE_FRAMES };
 // True when a skill has an idea item whose move uses the frames of the other moves (turn, limit, ...).
@@ -165,11 +184,11 @@ const usesMoreFrames = (skill) =>
       (FRAME_KINDS_BY_MOVE[item.move] || []).some((kind) => kind in MORE_FRAMES) ||
       Object.values(ITEM_PARTS[skill.id] || {}).flat().some((part) => (part.kinds || []).some((kind) => kind in MORE_FRAMES))
   );
-const NEW_SENTENCE_KINDS = ["proves", "turn", "add", "other_view", "answer", "weigh", "follows", "claim", "problem", "cause", "solve", "ifthen", "define", "distinguish", "position"]; // never added to the end of a sentence of mine
+const NEW_SENTENCE_KINDS = ["proves", "turn", "add", "other_view", "answer", "weigh", "follows", "claim", "problem", "cause", "solve", "ifthen", "define", "distinguish", "position", "thesis", "signpost", "context", "link_back", "sum_up", "conclude"]; // never added to the end of a sentence of mine
 // The kinds that, in a paragraph or an essay, take the PLACE of a weak sentence of mine (written again in its place)
 // instead of being added as one more sentence, so the text does not grow. Never a kind that adds a second piece
 // ("In addition, ___", "For example, ___", "This shows that ___"): the sentence before it is fine as it is.
-const IN_PLACE_KINDS = ["claim", "problem", "cause", "solve", "ifthen", "define", "distinguish", "position", "answer", "other_view", "weigh", "follows"];
+const IN_PLACE_KINDS = ["claim", "problem", "cause", "solve", "ifthen", "define", "distinguish", "position", "thesis", "signpost", "context", "link_back", "sum_up", "conclude", "answer", "other_view", "weigh", "follows"];
 // What each new kind is, for the part list the model reads (only the kinds the pilots do not use are described,
 // so the message a C1 pilot learner's point sends stays as it was).
 const KIND_HELP = {
@@ -189,6 +208,12 @@ const KIND_HELP = {
   define: "a sentence that says what the key word means in the text ('By ..., I mean ...')",
   distinguish: "a sentence that says how the idea differs from a similar one ('This is not the same as ..., because ...')",
   position: "a first sentence that takes ONE clear side ('In my view, ...')",
+  thesis: "one sentence in the introduction that gives the answer to the essay question ('This essay argues that ...')",
+  signpost: "a sentence in the introduction that says which points the essay will make, in order ('The first point is ..., and the second is ...')",
+  context: "an opening sentence about a real situation that makes the question worth asking ('In recent years, ...')",
+  link_back: "the first sentence of a body paragraph, which starts by linking back to the paragraph before ('Beyond ..., ...')",
+  sum_up: "a sentence in the conclusion that brings the main points together ('To sum up, ...')",
+  conclude: "a sentence in the conclusion that gives the answer to the question again in new words ('In conclusion, ...')",
 };
 // The kinds of frame that fit an item's thinking move; the model may only choose among them, and
 // code falls back to the first one. A comment (so_what) names what the example did for someone (a
@@ -317,6 +342,40 @@ const ITEM_PARTS = {
   "b2-formal-style": {
     argument: [part("A clear point with a reason", "a point with a reason", ["claim", "reason"], { ask: "What do you want to happen, and why would it help?" })],
   },
+  // Short essays (slice 4). The sentence of the essay that the check names sits in one paragraph: the lines name it.
+  "c1-essay-introduction": {
+    context: [part("Specific context", "specific context", ["context"], { ask: "What real development or situation raises this question?" })],
+    thesis: [part("Your answer in one sentence", "your answer in one sentence", ["thesis"], { ask: "What is your answer to the question, in one sentence?" })],
+    signpost: [part("Where the essay goes", "where the essay goes", ["signpost"], { ask: "What points will your essay make, in order?" })],
+    delivers: [part("A body that matches your plan", "a body that matches your plan", [CUT], { cut: "is not one of the points you promised in your introduction. Change this paragraph to match, or change the introduction.", ask: "Which point from your introduction does this paragraph develop?" })],
+  },
+  "c1-essay-paragraphing": {
+    "one-idea": [part("One idea in each paragraph", "one idea in each paragraph", [CUT], { cut: "mixes two ideas. Keep one idea in this paragraph, and give the other its own paragraph.", ask: "What is the one idea this paragraph is about?" })],
+    "topic-sentences": [part("A topic sentence", "a topic sentence", ["claim"], { ask: "What is the main point of this paragraph, in one sentence?" })],
+    transitions: [part("A link back to the paragraph before", "a link back to the paragraph before", ["link_back"], { ask: "How does this paragraph follow from the one before?" })],
+    support: [part("Support for the idea", "support for the idea", ["example", "reason"], { ask: "What example or explanation backs up this idea?" })],
+  },
+  "c1-essay-conclusion": {
+    answers: [part("Your answer, in new words", "your answer in new words", ["conclude"], { ask: "What is your answer to the question, in new words?" })],
+    synthesis: [part("The main points together", "the main points together", ["sum_up"], { ask: "What do your main points show, taken together?" })],
+    "final-thought": [part("A final thought", "a final thought", ["follows"], { ask: "What follows from everything you wrote?" })],
+    "no-new": [part("No new argument", "no new argument", [CUT], { cut: "brings a new argument into the conclusion. Take it out, or move it into a body paragraph.", ask: "Which body paragraph does this argument belong in?" })],
+  },
+  "b2-essay-intro": {
+    context: [part("The topic and why it matters", "the topic and why it matters", ["context"], { ask: "Why do people ask this question today?" })],
+    view: [part("Your view", "your view", ["position"], { ask: "What is your view on the question, in one sentence?" })],
+    delivers: [part("A body that matches your introduction", "a body that matches your introduction", [CUT], { cut: "is not one of the reasons you promised in your introduction. Change this paragraph to match, or change the introduction.", ask: "Which reason from your introduction does this paragraph develop?" })],
+  },
+  "b2-essay-body": {
+    "one-idea": [part("One idea in each paragraph", "one idea in each paragraph", [CUT], { cut: "mixes two ideas. Keep one idea in this paragraph, and give the other its own paragraph.", ask: "What is the one idea this paragraph is about?" })],
+    "topic-sentences": [part("A topic sentence", "a topic sentence", ["claim"], { ask: "What is the main idea of this paragraph, in one sentence?" })],
+    support: [part("Support for the idea", "support for the idea", ["example", "reason"], { ask: "What reason or example explains this idea?" })],
+  },
+  "b2-essay-conclusion": {
+    "sums-up": [part("The main points together", "the main points together", ["sum_up"], { ask: "What do your two main points show, taken together?" })],
+    answers: [part("Your final answer", "your final answer", ["conclude"], { ask: "What is your final answer to the question?" })],
+    "no-new": [part("No new argument", "no new argument", [CUT], { cut: "brings a new argument into the conclusion. Take it out, or move it into a body paragraph.", ask: "Which body paragraph does this argument belong in?" })],
+  },
 };
 // What the lead line calls a met part of an item whose move names it badly (three items of one move in a skill).
 const ITEM_WORDS = {
@@ -333,6 +392,12 @@ const ITEM_WORDS = {
   "b2-argue-opinion/position": "your opinion", "b2-argue-opinion/two-reasons": "your reasoning", "b2-argue-opinion/example": "your example", "b2-argue-opinion/close": "your close",
   "b2-other-view/position": "your view", "b2-other-view/other-view": "your other view", "b2-other-view/answer": "your answer",
   "b2-formal-style/argument": "your point",
+  "c1-essay-introduction/context": "your opening", "c1-essay-introduction/thesis": "your answer", "c1-essay-introduction/signpost": "your plan", "c1-essay-introduction/delivers": "your body",
+  "c1-essay-paragraphing/one-idea": "your focus", "c1-essay-paragraphing/topic-sentences": "your topic sentence", "c1-essay-paragraphing/transitions": "your link", "c1-essay-paragraphing/support": "your support",
+  "c1-essay-conclusion/answers": "your answer", "c1-essay-conclusion/synthesis": "your summary", "c1-essay-conclusion/final-thought": "your final thought", "c1-essay-conclusion/no-new": "your ending",
+  "b2-essay-intro/context": "your opening", "b2-essay-intro/view": "your view", "b2-essay-intro/delivers": "your body",
+  "b2-essay-body/one-idea": "your focus", "b2-essay-body/topic-sentences": "your topic sentence", "b2-essay-body/support": "your support",
+  "b2-essay-conclusion/sums-up": "your summary", "b2-essay-conclusion/answers": "your final answer", "b2-essay-conclusion/no-new": "your ending",
 };
 // An item with no entry in ITEM_PARTS has ONE part, named by its move (the item's own name is an instruction,
 // "Show a real contrast", which does not read after "does not say ... yet"). `called` is what the coach's lines
@@ -976,6 +1041,12 @@ const NEW_SENTENCE_FRAMES = {
   define: "By ___, I mean ___",
   distinguish: "This is not the same as ___, because ___",
   position: "In my view, ___",
+  thesis: "This essay argues that ___",
+  signpost: "The first point is ___, and the second is ___",
+  context: "In recent years, ___",
+  link_back: "Beyond ___, ___",
+  sum_up: "To sum up, ___",
+  conclude: "In conclusion, ___",
 };
 const MAX_REPLACE_WORDS = 6; // longer "replace" words: the frame is added after my words instead
 const MAX_REPLACE_TEXT_SENTENCES = 3; // a whole sentence is only written again in its place in a text of at most this many sentences
@@ -1058,11 +1129,19 @@ const NEW_SENTENCE_OPENINGS = {
   define: "Your text does not say what the word means yet. Add one new sentence:",
   distinguish: "Your text does not say how the idea differs yet. Add one new sentence:",
   position: "Your text does not state your side yet. Add one new sentence:",
+  thesis: "Your introduction does not give your answer yet. Add one new sentence:",
+  signpost: "Your introduction does not say where the essay goes yet. Add one new sentence:",
+  context: "Your text does not open with real context yet. Add one new sentence:",
+  link_back: "Your paragraph does not link back yet. Add one new sentence:",
+  sum_up: "Your conclusion does not bring the points together yet. Add one new sentence:",
+  conclude: "Your conclusion does not answer the question yet. Add one new sentence:",
 };
 const REPLACE_JOBS = {
   turn: "go the other way", add: "add a new point", follows: "say anything new", answer: "answer the other side", weigh: "say which side matters more",
   other_view: "say what the other side thinks", claim: "make a clear point", problem: "name the problem", cause: "say why it happens", solve: "suggest a solution",
   ifthen: "say how it would help", define: "say what the word means", distinguish: "show how it differs", position: "state your side",
+  thesis: "give your answer", signpost: "say where the essay goes", context: "open with real context", link_back: "link back to the paragraph before",
+  sum_up: "bring the points together", conclude: "answer the question again",
 };
 
 // The coach's opening sentence of an idea point, from the parts (code template, at most 20 words),
@@ -1073,7 +1152,7 @@ function openingLine(state, quote = "") {
   const present = state.parts.filter((p) => p.ok);
   const missing = state.parts[state.missing] || state.parts[0];
   // A sentence that does not do its job here: take it out or change it (no frame; the bubble quotes the sentence).
-  if (state.anchor && state.anchor.cut) return "This sentence " + state.anchor.cut;
+  if (state.anchor && state.anchor.cut) return "This sentence" + (state.paragraph ? " in your " + state.paragraph : "") + " " + state.anchor.cut;
   if (state.anchor && state.anchor.newSentence) {
     if (state.frameKind === "proves") return "Your example has no comment after it yet. Add one new sentence after it:";
     return NEW_SENTENCE_OPENINGS[state.frameKind] || "Your text has no example a reader can picture yet. Add one new sentence:";

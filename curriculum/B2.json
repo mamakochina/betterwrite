@@ -1726,21 +1726,41 @@
           "name": "Introduce the topic in your own words",
           "kind": "idea",
           "move": "so_what",
-          "text": "The introduction introduces the topic in the writer's own words and says why it matters or what the issue is. Copying the question, or opening with an empty sentence ('Nowadays technology is very important'), is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask why the topic matters to ordinary people today, or what is happening that makes people ask this question. Never ask for a number, a date or a real name."
+          "text": "The introduction introduces the topic in the writer's own words and says why it matters or what the issue is. Copying the question, or opening with an empty sentence ('Nowadays technology is very important'), is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask why the topic matters to ordinary people today, or what is happening that makes people ask this question. Never ask for a number, a date or a real name.",
+          "examples": [
+            "**Many cities now lend free bikes**, so people ask if the idea is worth the money.",
+            "**More cinemas now sell tickets only online**, so people ask if that is fair."
+          ],
+          "exampleShape": "a real situation in your own words, then why it makes people ask the question",
+          "faults": []
         },
         {
           "id": "view",
           "name": "Give your view",
           "kind": "idea",
           "move": "point",
-          "text": "One clear sentence in the introduction states the writer's view on the question. 'There are two sides' or 'It depends' with no view is not_yet. Questions for this item ask what the learner thinks, and what they would say first if someone asked them."
+          "text": "One clear sentence in the introduction states the writer's view on the question. 'There are two sides' or 'It depends' with no view is not_yet. Questions for this item ask what the learner thinks, and what they would say first if someone asked them.",
+          "examples": [
+            "In my view, **free bikes are worth the cost**, because they cut traffic.",
+            "I believe that **cinemas should keep a ticket desk**, because many older people need help."
+          ],
+          "exampleShape": "your view on the question in one clear sentence",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "delivers",
           "name": "The essay does what you said",
           "kind": "idea",
           "move": "point",
-          "text": "The essay does what the introduction promised: when the introduction gives a view and names the main reasons or direction, the body paragraphs develop them in the same order, and the view does not change. A body that argues something different from the introduction, or that ignores a main point named there, is not_yet."
+          "text": "The essay does what the introduction promised: when the introduction gives a view and names the main reasons or direction, the body paragraphs develop them in the same order, and the view does not change. A body that argues something different from the introduction, or that ignores a main point named there, is not_yet.",
+          "examples": [
+            "(Reasons: cost, health.) The body then says **bikes cost less than roads**, then **riding keeps people healthy**.",
+            "(Reasons: help, fairness.) The body then says **a desk helps older people**, then **it is fairer to everyone**."
+          ],
+          "exampleShape": "each body paragraph develops one reason from the introduction, in the same order",
+          "faults": []
         }
       ],
       "model": {
@@ -1749,6 +1769,88 @@
         "highlight": [
           "In many popular cities",
           "In my view, tourists should pay"
+        ],
+        "thinking": [
+          "The topic: crowds of tourists queue for hours outside famous sights, so people ask who should pay",
+          "Your view: tourists should pay, because the money protects the sights and helps local people",
+          "Your reasons: protecting old buildings, and being fair to local residents",
+          "First paragraph: old buildings cost a lot to look after, and fees pay for the repairs",
+          "Second paragraph: crowds make life hard for residents, and part of the fee can pay for cleaning and transport"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Own-words test",
+            "ask": "Is the topic in your own words, not copied from the question?"
+          },
+          {
+            "name": "Disagree test",
+            "ask": "Is your view one sentence that someone could disagree with?"
+          },
+          {
+            "name": "Promise test",
+            "ask": "Does each body paragraph match a reason in your introduction?"
+          }
+        ],
+        "linking": [
+          [
+            "In my view, ...",
+            "I believe that ..."
+          ],
+          [
+            "The first reason is ..., and ...",
+            "I have two reasons: ..."
+          ],
+          [
+            "The first reason is that ...",
+            "First, ..."
+          ],
+          [
+            "The second reason is ...",
+            "Another reason is that ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "context",
+            "label": "The topic",
+            "ask": "What is the topic, in your own words, and why does it matter?",
+            "example": "Many cities now lend free bikes, so people ask if they are worth it.",
+            "item": "context"
+          },
+          {
+            "id": "view",
+            "label": "Your view",
+            "ask": "What is your view on the question, in one sentence?",
+            "example": "In my view, free bikes are worth the cost, because they cut traffic.",
+            "link": "states",
+            "item": "view"
+          },
+          {
+            "id": "reasons",
+            "label": "Your reasons",
+            "ask": "What two reasons will you give, in order?",
+            "example": "The first reason is cost, and the second is health.",
+            "link": "promises"
+          },
+          {
+            "id": "body1",
+            "label": "First paragraph",
+            "ask": "What is the main idea of your first body paragraph?",
+            "example": "Bikes cost less than building new roads.",
+            "link": "delivers",
+            "item": "delivers"
+          },
+          {
+            "id": "body2",
+            "label": "Second paragraph",
+            "ask": "What is the main idea of your second body paragraph?",
+            "example": "Riding keeps people healthy, so clinics are less busy.",
+            "link": "delivers"
+          }
         ]
       },
       "task": "Write a short essay (140-220 words) for your teacher: {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your introduction.",
@@ -1786,21 +1888,44 @@
           "name": "One main idea per paragraph",
           "kind": "idea",
           "move": "point",
-          "text": "Each body paragraph is about ONE main idea, and the ideas are different from each other. A paragraph that mixes two ideas, or two paragraphs that make the same point, is not_yet. Questions for this item ask what the one thing is that the paragraph wants the reader to understand."
+          "text": "Each body paragraph is about ONE main idea, and the ideas are different from each other. A paragraph that mixes two ideas, or two paragraphs that make the same point, is not_yet. Questions for this item ask what the one thing is that the paragraph wants the reader to understand.",
+          "examples": [
+            "**One paragraph, one idea**: cost in the first, health in the second.",
+            "Paragraph one is only about **price**; paragraph two is only about **comfort**."
+          ],
+          "exampleShape": "each body paragraph is about one main idea, and the ideas are different",
+          "faults": []
         },
         {
           "id": "topic-sentences",
           "name": "Each paragraph opens with its idea",
           "kind": "idea",
           "move": "point",
-          "text": "Each body paragraph opens with a sentence that states its main idea (a point). A paragraph that opens with a label ('Now I will talk about money') or a small detail instead of its idea is not_yet."
+          "text": "Each body paragraph opens with a sentence that states its main idea (a point). A paragraph that opens with a label ('Now I will talk about money') or a small detail instead of its idea is not_yet.",
+          "examples": [
+            "The first reason is that **bikes cost less than roads**.",
+            "Another reason is that **riding keeps people healthy**."
+          ],
+          "exampleShape": "the first sentence of each paragraph says its main idea",
+          "faults": [
+            "topic_only"
+          ]
         },
         {
           "id": "support",
           "name": "Each idea explained and supported",
           "kind": "idea",
           "move": "because",
-          "text": "In each body paragraph the main idea is explained and supported with a reason, an explanation or a typical example that adds new information and is not the idea repeated. A paragraph that is only a claim, or only a list of examples with no explanation, is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask why the idea is true and what a typical person or moment would show it. Never ask for a number, a date or a real name."
+          "text": "In each body paragraph the main idea is explained and supported with a reason, an explanation or a typical example that adds new information and is not the idea repeated. A paragraph that is only a claim, or only a list of examples with no explanation, is not_yet. Honest rule: a real case, a clearly typical case or a well-known fact is fine; an invented study, figure, place or date presented as fact is not needed and must not be rewarded. Questions for this item ask why the idea is true and what a typical person or moment would show it. Never ask for a number, a date or a real name.",
+          "examples": [
+            "A new road needs land and years of work, **but a bike lane needs only paint**.",
+            "Riders get exercise every day, **so they need fewer visits to the doctor**."
+          ],
+          "exampleShape": "the idea, then a reason or an example that explains it",
+          "faults": [
+            "no_reason",
+            "vague_example"
+          ]
         },
         {
           "id": "links",
@@ -1815,6 +1940,88 @@
         "highlight": [
           "The first reason is that",
           "Another reason is that"
+        ],
+        "thinking": [
+          "Your view: buying is the better choice for most people",
+          "First paragraph idea: buying gives security",
+          "First paragraph support: an owner cannot be told to leave, so a family can stay near the same school",
+          "Second paragraph idea: buying can cost less over time",
+          "Second paragraph support: rent never comes back, but money paid for a flat becomes something the owner keeps"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "One-idea test",
+            "ask": "Can you say what each paragraph is about in five words?"
+          },
+          {
+            "name": "Different test",
+            "ask": "Is the second paragraph a different idea from the first?"
+          },
+          {
+            "name": "Support test",
+            "ask": "Does each idea have a reason or an example behind it?"
+          }
+        ],
+        "linking": [
+          [
+            "The first reason is that ...",
+            "First, ..."
+          ],
+          [
+            "For example, ...",
+            "This is because ..."
+          ],
+          [
+            "Another reason is that ...",
+            "In addition, ..."
+          ],
+          [
+            "For example, ...",
+            "This is because ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "view",
+            "label": "Your view",
+            "ask": "What is your view on the question?",
+            "example": "Free bikes are worth the cost to a city."
+          },
+          {
+            "id": "idea1",
+            "label": "First paragraph: its idea",
+            "ask": "What is the main idea of your first paragraph?",
+            "example": "Bikes cost the city less than new roads.",
+            "link": "supports",
+            "item": "topic-sentences"
+          },
+          {
+            "id": "support1",
+            "label": "First paragraph: its support",
+            "ask": "What reason or example explains that idea?",
+            "example": "A new road needs land and years of work, but a bike lane needs only paint.",
+            "link": "supports",
+            "item": "support"
+          },
+          {
+            "id": "idea2",
+            "label": "Second paragraph: its idea",
+            "ask": "What is the main idea of your second paragraph? It must be a different idea.",
+            "example": "Riding also keeps people healthy.",
+            "link": "different",
+            "item": "one-idea"
+          },
+          {
+            "id": "support2",
+            "label": "Second paragraph: its support",
+            "ask": "What reason or example explains that idea?",
+            "example": "People who ride every day get exercise without paying for a gym.",
+            "link": "supports"
+          }
         ]
       },
       "task": "Write a short essay (140-220 words) for your teacher: {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your body paragraphs.",
@@ -1852,21 +2059,39 @@
           "name": "Sum up in new words",
           "kind": "idea",
           "move": "what_follows",
-          "text": "The conclusion sums up the main points in new words, in one or two sentences. A conclusion that copies the introduction or the body almost word for word, or that lists the points in the same words, is not_yet. Questions for this item ask what the two most important points were, in the learner's own new words, and what follows from them. Never ask for a number, a date or a real name."
+          "text": "The conclusion sums up the main points in new words, in one or two sentences. A conclusion that copies the introduction or the body almost word for word, or that lists the points in the same words, is not_yet. Questions for this item ask what the two most important points were, in the learner's own new words, and what follows from them. Never ask for a number, a date or a real name.",
+          "examples": [
+            "In short, **bikes save money and keep people healthy**.",
+            "To sum up, **tickets cost less and seats feel wider**."
+          ],
+          "exampleShape": "your two main points together, in new words and in one or two sentences",
+          "faults": []
         },
         {
           "id": "answers",
           "name": "Give your final answer",
           "kind": "idea",
           "move": "point",
-          "text": "The conclusion gives the writer's final answer to the question clearly, and it agrees with the view in the introduction. A missing answer, a vague one ('it depends') with no reason, or a view that differs from the introduction is not_yet. Questions for this item ask what the learner's final answer is, in one sentence."
+          "text": "The conclusion gives the writer's final answer to the question clearly, and it agrees with the view in the introduction. A missing answer, a vague one ('it depends') with no reason, or a view that differs from the introduction is not_yet. Questions for this item ask what the learner's final answer is, in one sentence.",
+          "examples": [
+            "So **free bikes are a good idea** for any busy city.",
+            "For these reasons, **cinemas should keep a ticket desk**."
+          ],
+          "exampleShape": "your final answer to the question, the same view as in the introduction",
+          "faults": []
         },
         {
           "id": "no-new",
           "name": "No new argument at the end",
           "kind": "idea",
           "move": "what_follows",
-          "text": "No new argument, example or evidence appears for the first time in the conclusion. A new reason or a new example in the last paragraph is not_yet."
+          "text": "No new argument, example or evidence appears for the first time in the conclusion. A new reason or a new example in the last paragraph is not_yet.",
+          "examples": [
+            "The ending gathers earlier ideas: **no new reason or example appears here**.",
+            "Only cost and health are named, **both from the paragraphs before**."
+          ],
+          "exampleShape": "gather the points you have already made: add no new reason or example",
+          "faults": []
         },
         {
           "id": "signal",
@@ -1882,6 +2107,78 @@
           "In conclusion",
           "For these reasons",
           "every child should have the chance"
+        ],
+        "thinking": [
+          "Your view: every child should learn an instrument",
+          "Main point one: practice teaches patience",
+          "Main point two: playing with others teaches cooperation",
+          "Your conclusion: learning an instrument teaches patience and cooperation, so every child should have the chance"
+        ]
+      },
+      "think": {
+        "arrow": "does it fit?",
+        "relation": "plan",
+        "tests": [
+          {
+            "name": "Question test",
+            "ask": "Does your ending answer the question?"
+          },
+          {
+            "name": "Together test",
+            "ask": "Does it sum up your two points in new words?"
+          },
+          {
+            "name": "Nothing-new test",
+            "ask": "Is every point in your ending already in a body paragraph?"
+          }
+        ],
+        "linking": [
+          [
+            "The first benefit is ...",
+            "First, ..."
+          ],
+          [
+            "The second benefit is ...",
+            "Also, ..."
+          ],
+          [
+            "In conclusion, ...",
+            "To sum up, ..."
+          ]
+        ],
+        "rows": [
+          {
+            "id": "view",
+            "label": "Your view",
+            "ask": "What was your view in the introduction?",
+            "example": "Free bikes are worth the cost to a city."
+          },
+          {
+            "id": "point1",
+            "label": "Main point one",
+            "ask": "What was your first main point?",
+            "example": "Bikes cost less than new roads.",
+            "link": "supports"
+          },
+          {
+            "id": "point2",
+            "label": "Main point two",
+            "ask": "What was your second main point?",
+            "example": "Riding keeps people healthy, so clinics are less busy.",
+            "link": "different"
+          },
+          {
+            "id": "conclusion",
+            "label": "Your conclusion",
+            "ask": "What is your final answer, and what follows from it?",
+            "example": "So free bikes are a good idea, and cities could start with the busiest streets.",
+            "link": "concludes",
+            "item": [
+              "sums-up",
+              "answers",
+              "no-new"
+            ]
+          }
         ]
       },
       "task": "Write a short essay (140-220 words) for your teacher: {topic} Use an introduction, two body paragraphs and a conclusion, and focus on your conclusion.",
