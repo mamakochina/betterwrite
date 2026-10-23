@@ -17,6 +17,12 @@ const { getSet, listSets } = require("../move-practice-store");
 const { HINT_MODEL, TASK_MODEL } = require("../config");
 const mp = require("../move-practice");
 
+// The offer tests below are about the list of a skill WITHOUT "Fix it together". c1-weigh-and-judge and
+// b2-pros-cons now have the coach (stages 3-5, slices 2-4), so for this file they are taken out of the coach
+// skills: the tests then check the list path with the same items as before.
+const today = require("../today");
+for (const id of ["c1-weigh-and-judge", "b2-pros-cons"]) today.COACH_SKILLS.splice(today.COACH_SKILLS.indexOf(id), 1);
+
 // The tailored sets the fake model writes (every rule of move-practice-set.js accepts them).
 const WEIGH_SPOT = (point, right, again, vague) => ({ point, example: "", options: [{ text: right, kind: "move" }, { text: again, kind: "repeat" }, { text: vague, kind: "general" }] });
 const WEIGH_REPLY = {
