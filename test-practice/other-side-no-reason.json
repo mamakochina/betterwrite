@@ -1,0 +1,33 @@
+{
+  "name": "other-side-no-reason",
+  "about": "A C1 learner who names the other side but only says it is wrong ('However, this view is simply wrong.'): the practice for answering the other side with a reason. One closed task and the task that is still open (its hidden answer must never reach the practice). The judge is at the lowest band of C1.",
+  "move": "other_side",
+  "item": { "skillId": "c1-counterargument", "itemId": "rebuttal" },
+  "fault": "unanswered",
+  "tries": [
+    {
+      "taskId": "closed-4",
+      "topic": "remote work and teamwork",
+      "closed": true,
+      "text": "Some critics argue that remote work damages team spirit. However, this view is simply wrong. Remote teams can be as close as any office team.",
+      "evidence": "this view is simply wrong",
+      "questions": ["Why do they think so?"]
+    },
+    {
+      "taskId": "open-4",
+      "topic": "a four-day working week",
+      "closed": false,
+      "text": "Many people believe a four-day week would harm business. That is not true. Companies would do well with it.",
+      "evidence": "That is not true.",
+      "hidden": "Rested staff make fewer mistakes, so output stays high even with a shorter week.",
+      "questions": ["What would a thoughtful critic say?"]
+    }
+  ],
+  "expect": { "source": "tailored", "minKept": 6, "pair": true },
+  "judge": [
+    { "name": "finish-good", "step": "finish", "given": { "point": "Pupils should choose their own books.", "example": "Some say they would only pick easy ones.", "frame": "But" }, "answer": "a book they chose themselves is one they finish, and finishing builds confidence", "expect": "right" },
+    { "name": "finish-no-reason", "step": "finish", "given": { "point": "Pupils should choose their own books.", "example": "Some say they would only pick easy ones.", "frame": "But" }, "answer": "they are simply wrong about pupils and books", "expect": "not_yet" },
+    { "name": "fix-good", "step": "fix", "given": { "sentence": "However, this view is simply wrong.", "before": "Some critics argue that remote work damages team spirit." }, "answer": "However, team spirit depends on how people talk, and video calls can do that as well as an office.", "expect": "right" },
+    { "name": "fix-still-no-reason", "step": "fix", "given": { "sentence": "However, this view is simply wrong.", "before": "Some critics argue that remote work damages team spirit." }, "answer": "However, this view is completely and totally wrong.", "expect": "not_yet" }
+  ]
+}

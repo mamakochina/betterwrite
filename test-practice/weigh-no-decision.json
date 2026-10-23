@@ -1,0 +1,33 @@
+{
+  "name": "weigh-no-decision",
+  "about": "A C1 learner whose paragraph ends 'it depends on the person' after naming two sides: the practice for choosing the side that matters more, with a reason. One closed task and the task that is still open (its hidden answer must never reach the practice). The judge is at the lowest band of C1.",
+  "move": "weigh",
+  "item": { "skillId": "c1-weigh-and-judge", "itemId": "judgement" },
+  "fault": "no_comparison",
+  "tries": [
+    {
+      "taskId": "closed-5",
+      "topic": "remote work",
+      "closed": true,
+      "text": "Remote work saves time but can feel lonely. Many people value both sides. In the end, it depends on the person.",
+      "evidence": "In the end, it depends on the person",
+      "questions": ["Which side would matter more to you?"]
+    },
+    {
+      "taskId": "open-5",
+      "topic": "electric cars",
+      "closed": false,
+      "text": "Electric cars are clean but expensive. Some drivers prefer them. Others do not. Both views are important.",
+      "evidence": "Both views are important.",
+      "hidden": "Clean air matters more than a high price, because prices fall as more people buy them.",
+      "questions": ["Which side is stronger for most drivers?"]
+    }
+  ],
+  "expect": { "source": "tailored", "minKept": 6, "pair": true },
+  "judge": [
+    { "name": "finish-good", "step": "finish", "given": { "point": "Nuclear power is clean but risky.", "frame": "Overall," }, "answer": "clean air matters more, because careful design makes accidents very rare", "expect": "right" },
+    { "name": "finish-it-depends", "step": "finish", "given": { "point": "Nuclear power is clean but risky.", "frame": "Overall," }, "answer": "it depends on what each country needs", "expect": "not_yet" },
+    { "name": "write-good", "step": "write", "given": { "point": "Gap years give experience but delay careers." }, "answer": "Experience matters more, because a career is long and one year is short.", "expect": "right" },
+    { "name": "write-both-equal", "step": "write", "given": { "point": "Gap years give experience but delay careers." }, "answer": "Both sides are equally important, so nobody can really say which wins.", "expect": "not_yet" }
+  ]
+}
