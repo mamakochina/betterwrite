@@ -950,7 +950,7 @@
             "id": "support2",
             "label": "A second, different support",
             "ask": "What is a second reason or example, different from the first?",
-            "example": "Looking after a pet also teaches children to be gentle and patient.",
+            "example": "A pet also needs a regular routine, so children learn to plan their day.",
             "link": "different",
             "item": "support"
           }
