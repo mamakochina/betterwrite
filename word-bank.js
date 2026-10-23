@@ -203,6 +203,7 @@ function upgradeWithPartners(upgrade, partnersOf) {
 function sourceLabel(entry, curriculum, coreWords) {
   if (entry.source === "learn") return "From Learn";
   if (entry.source === "coach") return "A frame from the coach";
+  if (entry.source === "stepup") return "From your step-up version";
   if (entry.upgradeFrom) return "Upgrade for “" + entry.upgradeFrom + "”";
   if (entry.source === "core") {
     const group = coreWords.groups.find((g) => g.id === entry.groupId);

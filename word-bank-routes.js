@@ -11,7 +11,7 @@
 // phrase up there, so the meaning and example always come from our own files.
 const { AnalysisError } = require("./analyze");
 const { checkOwnTopic } = require("./ladder");
-const { bankPage, phraseKey, partnerLookup } = require("./word-bank");
+const { bankPage, phraseKey, partnerLookup, sentencesOf } = require("./word-bank");
 const { savePhrase, getBank, getOwnTopicWords, getMoreTopicWords, fillUpgradeFrom } = require("./word-bank-store");
 const { getAttempts } = require("./task-store");
 const { wordsForTopic, builtInWords } = require("./topic-words");
@@ -71,6 +71,16 @@ function findSavable(body, { curriculum, coreWords, topicWords }) {
     if (!upgrade) throw notFound();
     const core = coreEntry(coreWords, upgrade.to);
     return core ? { ...core, upgradeFrom: upgrade.from } : { phrase: upgrade.to, meaning: upgrade.meaning, source: "upgrade", upgradeFrom: upgrade.from };
+  }
+
+  // Words of the one-step-up version (task-stepup.js): only a "to" of a change of a try that passed. The
+  // sentence of the version that holds the words is the example.
+  if (body.source === "stepup") {
+    const passed = getAttempts(currentUserId()).filter((a) => a.taskId === body.taskId && a.passed);
+    const version = passed.map((a) => a.result && a.result.step_up).find((v) => v && Array.isArray(v.changes) && v.changes.some((c) => c.to === body.phrase));
+    if (!version) throw notFound();
+    const example = sentencesOf(version.text).find((s) => s.includes(body.phrase)) || "";
+    return { phrase: body.phrase, example, source: "stepup", skillId: passed[0].skillId };
   }
 
   throw new AnalysisError("Unknown source.", 400);

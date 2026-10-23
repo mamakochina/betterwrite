@@ -7,6 +7,8 @@
 //   POST /api/today/fix    -> "What to do" and an example for one point, when I open it (small model)
 //   POST /api/today/reveal -> "Show me a C1 version": writes the C1 version (if needed), closes the task
 //   POST /api/today/c1     -> the C1 version after a pass or my last try (usually written ahead)
+//   POST /api/today/stepup -> the "one step up" version of a try that PASSED (task-stepup.js): written when I open
+//                             its tab, saved with the try, so opening it again is free; refused on any try that did not pass
 //   POST /api/today/upgrade -> the word upgrade of the newest try, or null: waits for the background records (no AI call)
 //   POST /api/today/explain -> "I don't understand": one point explained another way (small model, task-explain.js)
 //   POST /api/today/rewrite -> two short lines (small model) about my rewrite after the C1 version
@@ -519,6 +521,46 @@ async function c1(body, curriculum, ai) {
   return { taskId: body.taskId, c1Version };
 }
 
+// The one-step-up version of one try: the saved one, the one being written right now, or a new one (the
+// step-up call, then saved into the try's result as step_up). attempt = a row of getAttempts() that passed.
+// Counted like the C1 version (its own ai_calls purpose, not a daily check), but the budget gate still runs
+// before the call. Returns { myBand, band, touches, bandReason, text, changes }.
+const stepUpJobs = new Map(); // attempt id -> the promise of its step-up version
+function ensureStepUp(curriculum, ai, userId, skill, attempt) {
+  if (attempt.result && attempt.result.step_up && attempt.result.step_up.text) return Promise.resolve(attempt.result.step_up);
+  if (!stepUpJobs.has(attempt.id)) {
+    checkDailyLimit(userId);
+    const job = ai
+      .writeTaskStepUp({ curriculum, skill, topic: attempt.topic, text: attempt.text, result: attempt.result, userId })
+      .then(({ stepUp: written }) => {
+        updateAttemptResult(userId, attempt.id, (result) => {
+          result.step_up = written;
+        });
+        logUsage(userId, "action", "stepup_written", { skillId: skill.id, taskId: attempt.taskId, myBand: written.myBand, band: written.band });
+        return written;
+      })
+      .finally(() => stepUpJobs.delete(attempt.id));
+    stepUpJobs.set(attempt.id, job);
+  }
+  return stepUpJobs.get(attempt.id);
+}
+
+// POST /api/today/stepup { taskId } -> { taskId, stepUp }
+// Only on a try that passed (also a practice pass): after a "not yet", the last try or "Show me a C1 version"
+// there is nothing to show (golden rule 3), and a pass the coach helped too much with is saved as not passed,
+// so it has none either. It never changes progress, the ledger or the word bank.
+async function stepUp(body, curriculum, ai) {
+  const userId = currentUserId();
+  const tries = getAttempts(userId).filter((a) => a.taskId === body.taskId);
+  if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
+  const last = tries[tries.length - 1];
+  if (!last.passed || !last.result || !Array.isArray(last.result.verdicts)) {
+    throw new AnalysisError("The next-step version comes only after you pass a task.", 409);
+  }
+  const written = await ensureStepUp(curriculum, ai, userId, findSkill(curriculum, last.skillId), last);
+  return { taskId: body.taskId, stepUp: written };
+}
+
 // POST /api/today/upgrade { taskId } -> { taskId, word_upgrade }
 // The word upgrade of the newest try of the task: { from, to, meaning, partners? } (partners: "Goes with", see
 // withPartners()) or null. The records call that writes it runs in the background after the check answer was
@@ -702,12 +744,16 @@ async function rewrite(body, curriculum, ai) {
   const tries = attempts.filter((a) => a.taskId === body.taskId);
   if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
   const last = tries[tries.length - 1];
-  if (!hasC1(last.result) || !canSeeC1(taskState(attempts, body.taskId))) {
-    throw new AnalysisError("Rewriting comes after you have seen the " + versionName(curriculum) + ".", 409);
+  // The rewrite is judged against the version it is about: the C1 version, or (version "stepup") the
+  // one-step-up version of a try that passed.
+  const stepUpVersion = body.version === "stepup";
+  const version = stepUpVersion ? last.result && last.result.step_up : last.result && last.result.c1_version;
+  if (!(version && version.text) || !canSeeC1(taskState(attempts, body.taskId)) || (stepUpVersion && !last.passed)) {
+    throw new AnalysisError("Rewriting comes after you have seen the " + (stepUpVersion ? "next-step version" : versionName(curriculum)) + ".", 409);
   }
   checkDailyLimit(currentUserId());
   const skill = findSkill(curriculum, last.skillId);
-  const c1 = last.result.c1_version;
+  const c1 = version;
   const feedback = await getRewriteFeedback(ai.askModel, {
     skillTitle: skill.title,
     canDo: skill.canDo,
@@ -737,6 +783,7 @@ const POST_ROUTES = {
   "/api/today/hint": hint,
   "/api/today/reveal": reveal,
   "/api/today/c1": c1,
+  "/api/today/stepup": stepUp,
   "/api/today/upgrade": upgrade,
   "/api/today/fix": fix,
   "/api/today/explain": explain,

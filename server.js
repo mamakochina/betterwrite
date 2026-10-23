@@ -22,6 +22,7 @@ const { makeProgress } = require("./progress");
 const { getProfile, saveProfile } = require("./profile");
 const { loadLevels, contentFor } = require("./curriculum");
 const { checkTask, writeTaskC1, checkTaskRecords } = require("./task-check");
+const { writeTaskStepUp } = require("./task-stepup");
 const { handleTodayRoute } = require("./today-routes");
 const { handleDailyWarmupRoute } = require("./daily-warmup-routes");
 const { handleWordBankRoute } = require("./word-bank-routes");
@@ -53,6 +54,7 @@ const { handleProfilesRoute } = require("./profiles-routes");
 const ai = {
   analyze: analyzeEssay,
   writeTaskC1: (input) => writeTaskC1(input),
+  writeTaskStepUp: (input) => writeTaskStepUp(input),
   checkTaskRecords: (input) => checkTaskRecords(input),
   askModel: askSmallModel,
   writeTopic,

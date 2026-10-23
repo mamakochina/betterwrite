@@ -52,6 +52,7 @@ const SLIP_KINDS = {
   copied_example: "Example copied my words (example removed)",
   duplicate_issue: "Other issue was the same slip as a not-yet item (dropped)",
   c1_dropped: "C1 version broken (dropped)",
+  stepup_dropped: "One-step-up version: a change, or the whole version, was dropped or cut",
   plain_word_swapped: "Grammar word swapped for plain words",
   correct_dropped: "Right words for an issue were no good (dropped)",
   phrase_use_dropped: "Word bank phrase judgement dropped",
@@ -84,6 +85,7 @@ function noteKind(note) {
   if (/: example removed, it shares words/.test(text)) return "copied_example";
   if (/^other_issues\[\d+\] dropped, the same slip/.test(text)) return "duplicate_issue";
   if (/^c1_version dropped/.test(text)) return "c1_dropped";
+  if (/^step_up(\.changes\[\d+\])? dropped|^step_up: \d+ changes cut/.test(text)) return "stepup_dropped";
   if (/: grammar words swapped for plain words/.test(text)) return "plain_word_swapped";
   if (/: correct dropped:/.test(text)) return "correct_dropped";
   if (/^phrase_uses: dropped/.test(text)) return "phrase_use_dropped";

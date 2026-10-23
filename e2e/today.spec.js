@@ -524,7 +524,10 @@ test("meets C1: an even stronger version, no try line, then next skill or done f
   await expect(page.locator("#count")).toHaveText("8 words (aim for 8 to 50)");
 
   // The C1 version sits right under the verdict, with every change numbered and explained.
-  await expect(page.locator(".verdict-box + .c1-version .label")).toHaveText("Optional polish");
+  // After a pass the card has two tabs (the second is the one-step-up version, see e2e/stepup.spec.js):
+  // the first is the C1 version, and it is the one that is open.
+  await expect(page.locator(".verdict-box + .c1-version .c1-tab").first()).toHaveText("Optional polish");
+  await expect(page.locator(".verdict-box + .c1-version .c1-tab").first()).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".c1-version h2")).toHaveText("How a C1 writer might write it");
   await expect(page.locator(".version.mine del")).toHaveText(["Online shopping", "destroys small shops in every town"]);
   await expect(page.locator(".version.c1 ins")).toHaveText(["The rapid rise of online shopping", "is forcing small shops to close in many towns"]);
