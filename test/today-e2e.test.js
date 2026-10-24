@@ -483,9 +483,9 @@ const SINCE = "2000-01-01T00:00:00.000Z";
 const usage = (kind) => listUsage(1, SINCE).filter((row) => row.kind === kind);
 
 // A practice task for skill 1 (a passed skill, so it can always be started), checked once with WEAK.
-async function startPractice() {
+async function startPractice(text = WEAK) {
   const page = await get("/api/today?skill=" + SKILL1.id);
-  const first = await post("/api/today/check", { skillId: SKILL1.id, topic: page.data.topic, text: WEAK, practice: true });
+  const first = await post("/api/today/check", { skillId: SKILL1.id, topic: page.data.topic, text, practice: true });
   assert.strictEqual(first.status, 200);
   return { taskId: first.data.taskId, topic: page.data.topic };
 }
@@ -714,6 +714,22 @@ test("POST /api/today/fix: what to do for one point, written once when I open it
     assert.strictEqual((await post("/api/today/fix", { taskId, key: "c-accuracy" })).status, 400);
     assert.strictEqual((await post("/api/today/fix", { taskId, key: "o-0" })).status, 400);
     assert.strictEqual((await post("/api/today/fix", { taskId: "nope", key: "c-" + itemId })).status, 400);
+  } finally {
+    ai.askModel = original;
+  }
+});
+
+test("POST /api/today/fix: the example may share a word the skill teaches ('a lack of'), never a word of my topic", async () => {
+  assert.ok(SKILL1.usefulLanguage.includes("a lack of ..."), "the first skill teaches 'a lack of ...'");
+  const original = ai.askModel;
+  const fixWith = async (example) => {
+    const { taskId } = await startPractice("Online shopping keeps growing, and a lack of shops hurts towns.");
+    ai.askModel = async () => ({ how_to_fix: "Start with the change as one idea.", example, correct: "", questions: [] });
+    return (await post("/api/today/fix", { taskId, key: "c-" + SKILL1.checklist[0].id })).data.example;
+  };
+  try {
+    assert.strictEqual(await fixWith("A lack of buses leaves villages cut off."), "A lack of buses leaves villages cut off.");
+    assert.strictEqual(await fixWith("A lack of shops leaves villages cut off."), "", "'shops' is a word of my topic");
   } finally {
     ai.askModel = original;
   }

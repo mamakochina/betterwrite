@@ -84,6 +84,16 @@ test("an example on my own topic is removed; the right words only for an other i
   assert.strictEqual((await getPointFix(fakeModel(reply({ correct: "gave him joy" })), point())).correct, "");
 });
 
+test("the example may share the words the skill teaches ('a case in point'), never my topic", async () => {
+  const mine = "Small shops struggle online. A case in point is my uncle's bakery, which lost half its customers.";
+  const example = "A case in point is the night bus, which now carries nurses home safely.";
+  const asked = (skillWords) => getPointFix(fakeModel(reply({ example })), point({ writing: mine, skillWords }));
+  assert.strictEqual((await asked(undefined)).example, "", "without the skill's words, 'case' and 'point' count as my topic");
+  assert.strictEqual((await asked(["cas", "point", "show"])).example, example);
+  const onMyTopic = "A case in point is a bakery that lost its customers.";
+  assert.strictEqual((await getPointFix(fakeModel(reply({ example: onMyTopic })), point({ writing: mine, skillWords: ["cas", "point"] }))).example, "");
+});
+
 test("what to do may never hold a whole sentence of my writing: one more try, then an error", async () => {
   const giveaway = reply({ how_to_fix: "Write: 'My grandfather lives alone in a small village.' again." });
   const second = fakeModel(giveaway, reply());

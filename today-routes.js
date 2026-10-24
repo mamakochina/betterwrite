@@ -48,6 +48,7 @@ const { keepEarlierVerdicts } = require("./verdict-keep");
 const { builtInWords } = require("./topic-words");
 const { saveAttempt, updateAttemptResult, getAttempts, saveReveal, savePractice } = require("./task-store");
 const { getPointFix } = require("./task-fix");
+const { skillWords } = require("./task-validate");
 const { explainPoint, MAX_EXPLAINS_PER_ITEM, EXPLAIN_QUESTION } = require("./task-explain");
 const { getSkillUseCounts } = require("./skill-use-store");
 const { getTaskHint, firstRung } = require("./task-hint");
@@ -618,6 +619,7 @@ async function fix(body, curriculum, ai) {
     goal: curriculum.level,
     userId,
     skillId: skill.id,
+    skillWords: skillWords(skill),
   });
   const updated = updateAttemptResult(userId, last.id, (r) => {
     const target = isItem ? r.verdicts.find((v) => "c-" + v.id === key) : r.other_issues[Number(issueAt[1])];

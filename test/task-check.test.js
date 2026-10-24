@@ -11,7 +11,7 @@ const { PROVIDER_PRICE_FACTOR } = require("../config");
 const { loadCurriculum } = require("../curriculum");
 const prompts = require("../task-prompt");
 const { buildTaskSystemPrompt, buildTaskUserMessage, buildTaskSchema } = prompts;
-const { validateTaskCheck, validateC1Version, tidyTaskCheck, tidyRecords, tidyC1, tidyExample, tidyCorrect, sharedContentWords } = require("../task-validate");
+const { validateTaskCheck, validateC1Version, tidyTaskCheck, tidyRecords, tidyC1, tidyExample, tidyCorrect, sharedContentWords, skillWords } = require("../task-validate");
 const { checkTask, writeTaskC1, checkTaskRecords, buildRequest, MAX_TASK_WORDS } = require("../task-check");
 const { RECORDS_MODEL } = require("../config");
 const { listUsage } = require("../usage-log");
@@ -414,6 +414,32 @@ test("tidy: an example may keep the one key word of a short slip, nothing more",
   assert.strictEqual(withExample("more anxious", "The city was quiet at night."), "");
   // A long quote (the whole sentence) points at no slip in particular: no key word allowed.
   assert.strictEqual(withExample(text, "She felt anxious before the exam."), "");
+});
+
+test("tidy: linking words and the words the skill teaches never count as my topic", () => {
+  const writing = "Many shops in my town have closed. This trend has hurt older residents; therefore, the council is worried.";
+  // "therefore" only links ideas: an example may share it.
+  const linked = "Rain fell all day; therefore, the match was stopped.";
+  assert.strictEqual(tidyExample(linked, writing, writing, "x", []), linked);
+  // "trend" is what the skill teaches ("This trend ..."): shared only when the skill says so.
+  const example = "Cinemas keep losing viewers. This trend puts film jobs at risk.";
+  assert.strictEqual(tidyExample(example, writing, writing, "x", []), "");
+  assert.strictEqual(tidyExample(example, writing, writing, "x", [], ["trend", "shift"]), example);
+  // A word of my topic still removes it, even next to a word the skill teaches.
+  assert.strictEqual(tidyExample("Cinemas keep losing viewers. This trend hurts small shops.", writing, writing, "x", [], ["trend"]), "");
+});
+
+test("skillWords: the content words of a skill's useful language, without brackets and grammar notes", () => {
+  const words = skillWords({ usefulLanguage: ["As a result, ...", "owing / due to + noun", "address (a problem)", "This trend / shift ..."] });
+  assert.deepStrictEqual(words.sort(), ["address", "due", "owing", "result", "shift", "trend"]);
+  assert.deepStrictEqual(skillWords(null), []);
+  // The real skills: the words their examples need.
+  const { curriculum } = loadCurriculum();
+  const of = (id) => skillWords(curriculum.skills.find((s) => s.id === id));
+  assert.ok(of("c1-summary-nouns").includes("trend"));
+  assert.ok(of("c1-cause-chain").includes("result") && of("c1-cause-chain").includes("lead"));
+  assert.ok(of("c1-example-comment").includes("cas") && of("c1-example-comment").includes("point"));
+  assert.ok(of("c1-concession").includes("admittedly"));
 });
 
 test("tidy: which grammar words are swapped depends on my level", () => {

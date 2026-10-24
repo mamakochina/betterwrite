@@ -5,7 +5,8 @@
 // issues only, shown when I ask) and, for an idea item that has none yet, 2-3 "Ask yourself"
 // questions. Code checks it all before it is shown (task-validate.js, think-questions.js):
 // - what to do must not hold a whole sentence of my writing, original or fixed (one more try, then an error),
-// - an example that shares content words with my writing is removed (tidyExample()),
+// - an example that shares content words with my writing is removed (tidyExample(); the words the
+//   skill teaches, point.skillWords, may be shared),
 // - the right words are kept only when short and different from my words (tidyCorrect()),
 // - questions follow the question rule and never copy the C1 version (when there is one),
 // - grammar words too hard for my level are swapped for plain words.
@@ -51,8 +52,9 @@ const FIX_SCHEMA = {
 
 // point = { kind: "item" | "issue", skillTitle, point (what C1 writing does, for an item), title
 // (an other issue's title), quote, reason, writing, topic, idea, askQuestions, c1Text?, level?,
-// goal?, userId?, skillId? }. quote and reason are the check's words. askQuestions = an idea item
+// goal?, userId?, skillId?, skillWords? }. quote and reason are the check's words. askQuestions = an idea item
 // with no questions yet. c1Text = the C1 version when there is one (the questions must not copy it).
+// skillWords = the words the skill teaches (skillWords() in task-validate.js), which the example may share.
 // goal = the curriculum's level ("C1" or "B2", nothing = C1); level = my target level.
 // Returns { how_to_fix, example, correct, questions }.
 async function getPointFix(askModel, point) {
@@ -82,7 +84,7 @@ async function getPointFix(askModel, point) {
 
   const notes = [];
   const howToFix = plainWords(answer.how_to_fix.trim(), point.writing, point.level).text;
-  const example = tidyExample(answer.example, point.writing, point.quote, "fix", notes);
+  const example = tidyExample(answer.example, point.writing, point.quote, "fix", notes, point.skillWords || []);
   const correct = issue ? tidyCorrect({ correct: answer.correct, quote: point.quote }, notes, "fix") : "";
   const leak = point.c1Text ? leakRuns(point.c1Text, point.writing) : null;
   const questions = point.askQuestions ? tidyQuestionList(answer.questions, { label: "fix.questions", notes, leak }) : [];

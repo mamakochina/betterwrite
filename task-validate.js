@@ -12,7 +12,8 @@
 // - tidyC1() checks the C1 version: every "from" in my text, every "to" in the C1 text; a broken
 //   one is dropped.
 // - tidyExample() removes an example that shares content words with my writing (beyond the one
-//   key word of the slip), and tidyCorrect() a broken "correct" (both used by task-fix.js).
+//   key word of the slip and the words the skill teaches), and tidyCorrect() a broken "correct"
+//   (both used by task-fix.js).
 // Each tidy function returns or adds notes on what it removed, so the server can log why.
 const { squash, isNonEmptyString } = require("./validate");
 const { PATTERN_IDS, CORRECT_USE_IDS } = require("./patterns");
@@ -29,7 +30,8 @@ const MAX_UPGRADE_WORDS = 4; // the C1 word of a word upgrade is a word or a sho
 const MAX_PINPOINT_WORDS = 8;
 
 // Small everyday words that do not count as "content words" when an example is compared
-// with my writing. Everything else of 3 letters or more counts.
+// with my writing. Everything else of 3 letters or more counts. The last line holds linking
+// words and small adverbs: they show how ideas connect, never what a text is about.
 const FUNCTION_WORDS = new Set(
   (
     "a an the and or but if so as at by for from in into of on onto to with without about above after before " +
@@ -37,7 +39,9 @@ const FUNCTION_WORDS = new Set(
     "they them their we us our you your he him his she her me my is am are was were be been being have has " +
     "had do does did can could may might must shall should will would not no nor all any both each few more " +
     "most other some such only own same too very just also what which who whom whose when where why how " +
-    "because while although though since until unless whether yet even ever often many much one lot lots"
+    "because while although though since until unless whether yet even ever often many much one lot lots " +
+    "now still already again instead rather quite less least however therefore thus hence moreover " +
+    "furthermore nevertheless nonetheless whereas whilst indeed perhaps"
   ).split(" ")
 );
 
@@ -70,13 +74,25 @@ function sharedContentWords(example, writing) {
   return [...contentWords(example)].filter((w) => mine.has(w));
 }
 
+// The words a skill teaches, as stems: the content words of its useful language ("This trend /
+// shift ...", "As a result, ...", "A case in point is ..."). An example that shows the skill's
+// pattern needs them, and they say nothing about my topic. Brackets and "+ grammar notes" are
+// left out, as in word-bank.js ("owing / due to + noun" gives "owing" and "due", not "noun").
+function skillWords(skill) {
+  const lines = skill && Array.isArray(skill.usefulLanguage) ? skill.usefulLanguage : [];
+  const text = lines.map((line) => String(line).replace(/\([^)]*\)/g, " ").replace(/\+[^.,/]*/g, " ")).join(" ");
+  return [...contentWords(text)];
+}
+
 // The content words an example shares with my writing that it may NOT share. An example may
 // keep ONE word of the slip itself, so it can show the right pattern: for "a ban of cars" the
 // example "The new ban on phones starts in May." keeps "ban". That word must be in a short quote
 // (one slip, at most MAX_PINPOINT_WORDS words); any second shared word, or a word from the rest
-// of my writing, means the example is about my topic again.
-function sharedTooMuch(example, writing, quote) {
-  const shared = sharedContentWords(example, writing);
+// of my writing, means the example is about my topic again. "allowed" = the words the skill
+// teaches (skillWords()): an example may share any of them, they never count.
+function sharedTooMuch(example, writing, quote, allowed = []) {
+  const free = new Set(allowed);
+  const shared = sharedContentWords(example, writing).filter((word) => !free.has(word));
   const quoteWords = typeof quote === "string" && quote.trim().split(/\s+/).length <= MAX_PINPOINT_WORDS ? contentWords(quote) : new Set();
   if (shared.length === 1 && quoteWords.has(shared[0])) return [];
   return shared;
@@ -291,11 +307,11 @@ function tidyC1(c1, text, level, passed = false) {
 }
 
 // An example of a point that shares content words with my writing is removed (it must be on
-// another topic), except the one key word of a short quote (sharedTooMuch()). Returns the example
-// to keep ("" when removed) and adds a note.
-function tidyExample(example, text, quote, label, notes) {
+// another topic), except the one key word of a short quote and the words the skill teaches
+// (sharedTooMuch()). Returns the example to keep ("" when removed) and adds a note.
+function tidyExample(example, text, quote, label, notes, allowed = []) {
   if (!isNonEmptyString(example)) return "";
-  const shared = sharedTooMuch(example, text, quote);
+  const shared = sharedTooMuch(example, text, quote, allowed);
   if (shared.length === 0) return example.trim();
   notes.push(label + ": example removed, it shares words with the writing: " + shared.join(", "));
   return "";
@@ -474,6 +490,7 @@ module.exports = {
   tidyCorrect,
   tidyPhraseUses,
   sharedContentWords,
+  skillWords,
   sameWords,
   markSameWords,
   stem,
