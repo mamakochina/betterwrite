@@ -57,7 +57,7 @@
         { "prompt": "Please close ___ door behind you.", "answers": ["the"] }
       ],
       "rewrite": [
-        { "prompt": "She has car but no license.", "answers": ["She has a car but no license."] },
+        { "prompt": "She has car but no licence.", "answers": ["She has a car but no licence."] },
         { "prompt": "Can you open window, please?", "answers": ["Can you open the window, please?", "Can you open a window, please?"] }
       ],
       "own": "Write one sentence about something you own or bought, using a singular noun with a, an or the."
@@ -168,7 +168,7 @@
       "examples": [
         "I depend on my parents.",
         "She is interested in art.",
-        "He is good at math."
+        "He is good at maths."
       ],
       "traps": [
         "Do not translate the preposition from your own language.",
@@ -181,7 +181,7 @@
         { "prompt": "Choose the correct sentence.", "options": ["She is interested on art.", "She is interested in art.", "She is interested at art."], "answer": 1 }
       ],
       "fill": [
-        { "prompt": "He is good ___ math.", "answers": ["at"] },
+        { "prompt": "He is good ___ maths.", "answers": ["at"] },
         { "prompt": "We arrived ___ the airport early.", "answers": ["at"] }
       ],
       "rewrite": [
@@ -250,7 +250,7 @@
       ],
       "rewrite": [
         { "prompt": "My phone died, I could not call you.", "answers": ["My phone died, so I could not call you.", "My phone died. I could not call you.", "My phone died; I could not call you.", "My phone died and I could not call you.", "My phone died, and I could not call you.", "Because my phone died, I could not call you.", "I could not call you because my phone died.", "My phone died, which is why I could not call you."] },
-        { "prompt": "Use a semicolon: The museum is free, however, few people visit it.", "answers": ["The museum is free; however, few people visit it.", "The museum is free; however few people visit it."] }
+        { "prompt": "Use a semicolon: The museum is free, however, few people visit it.", "answers": ["The museum is free; however, few people visit it."] }
       ],
       "own": "Write one sentence that joins two ideas about travel, with a semicolon or a joining word like so, but or because."
     }

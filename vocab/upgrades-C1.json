@@ -958,7 +958,7 @@
         "usually"
       ],
       "c1": "typically",
-      "meaning": "in the usual way",
+      "meaning": "usually, in most cases",
       "example": "University courses typically last three or four years.",
       "weakSentence": "University courses usually last three or four years.",
       "partners": [
@@ -3014,7 +3014,7 @@
         "key"
       ],
       "c1": "pivotal",
-      "meaning": "a turning point that changes what happens next",
+      "meaning": "very important, because it changes what happens next",
       "example": "The 1989 agreement was a pivotal moment in the country's history.",
       "weakSentence": "The 1989 agreement was a key moment in the country's history.",
       "partners": [
@@ -4515,7 +4515,7 @@
       "example": "The council launched a new initiative to reduce traffic in the centre.",
       "weakSentence": "The council launched a new plan to reduce traffic in the centre.",
       "partners": [
-        "take the initiative",
+        "a local initiative",
         "launch an initiative",
         "a new initiative"
       ],
@@ -5321,8 +5321,8 @@
       ],
       "c1": "raise",
       "meaning": "bring a subject up for discussion",
-      "example": "Several members raise concerns about the cost of the project.",
-      "weakSentence": "Several members bring up concerns about the cost of the project.",
+      "example": "Several members may raise concerns about the cost of the project.",
+      "weakSentence": "Several members may bring up concerns about the cost of the project.",
       "partners": [
         "raise concerns",
         "raise the issue",
@@ -5651,7 +5651,7 @@
         "stepping up"
       ],
       "c1": "intensify",
-      "meaning": "become stronger or more serious",
+      "meaning": "make something stronger or more serious",
       "example": "Police may intensify patrols in the city centre this winter.",
       "weakSentence": "Police may step up patrols in the city centre this winter.",
       "partners": [

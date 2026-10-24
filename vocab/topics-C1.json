@@ -1,6 +1,6 @@
 {
   "level": "C1",
-  "about": "Words for each task topic in curriculum/C1.json, written by Claude. 6 per topic (95 topics): the verbs, word partnerships and judging phrases a C1 writer uses to argue about the topic (not plain topic nouns), each with a plain meaning. Shown folded under the task; each can be saved to the word bank.",
+  "about": "Words for each task topic in curriculum/C1.json, written by Claude. 6 per topic (105 topics): the verbs, word partnerships and judging phrases a C1 writer uses to argue about the topic (not plain topic nouns), each with a plain meaning. Shown folded under the task; each can be saved to the word bank.",
   "topics": {
     "online shopping": [
       {
@@ -700,8 +700,8 @@
         "meaning": "become a full part of a community"
       },
       {
-        "phrase": "leave a comfort zone",
-        "meaning": "try things that feel difficult or new"
+        "phrase": "make a fresh start",
+        "meaning": "begin a new part of life in a new place"
       }
     ],
     "the first year in a new job": [
@@ -1205,7 +1205,7 @@
       },
       {
         "phrase": "be self-reliant",
-        "meaning": "have to manage without help"
+        "meaning": "be able to manage without help from others"
       },
       {
         "phrase": "a sense of solitude",
@@ -1403,7 +1403,7 @@
       },
       {
         "phrase": "a transformative experience",
-        "meaning": "completely change how you see things"
+        "meaning": "an experience that completely changes how you see things"
       }
     ],
     "what makes a good teacher": [
@@ -2001,7 +2001,7 @@
       },
       {
         "phrase": "be hounded by the press",
-        "meaning": "follow and bother again and again"
+        "meaning": "be followed and bothered again and again by reporters"
       }
     ],
     "Are exams a fair way to measure ability?": [

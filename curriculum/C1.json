@@ -873,7 +873,7 @@
             "id": "support1",
             "label": "A first support",
             "ask": "What reason, detail or example backs up your point?",
-            "example": "Walkers pass the same shops and neighbours every day, and start to know them.",
+            "example": "Walkers pass the same shops and neighbours every day, and get to know them.",
             "link": "supports",
             "item": "unity"
           },
@@ -1528,7 +1528,7 @@
         "It is widely accepted that ...",
         "This suggests that ...",
         "a considerable number of ...",
-        "obtain / increase / children (not get / go up / kids)"
+        "obtain / receive (not get)"
       ],
       "checklist": [
         {
@@ -1975,14 +1975,14 @@
       ],
       "model": {
         "topic": "Do professional athletes earn too much?",
-        "text": "Top footballers and basketball players now earn more in a week than many nurses earn in a year, and the gap keeps growing. Critics see this as proof that society values entertainment over essential work. I believe athletes' pay reflects how the sports market works rather than a moral failure, and that the comparison with other professions is misleading.\n\nThe main reason is the enormous income elite sport generates. Broadcasting deals, sponsorship and ticket sales bring billions into the leading leagues, and the players are the reason fans pay. If clubs did not pass much of that money to the players, it would simply go to owners and shareholders instead.\n\nThis market logic also explains why comparing athletes with nurses or teachers is unfair. Their pay is set mainly by public budgets, not by global audiences. The real issue, therefore, is not what athletes earn but how little governments choose to spend on public services, a political decision rather than a sporting one.\n\nThat said, very few athletes ever reach these heights. Most professionals in smaller sports earn modest wages, and careers often end in their early thirties. Focusing on a handful of superstars therefore gives a distorted picture of the profession.\n\nOverall, huge salaries at the top are a symptom of the commercial power of sport. If they make us uncomfortable, the more useful question is why essential workers are paid so little.",
+        "text": "Top footballers and basketball players now earn more in a week than many nurses earn in a year, and the gap keeps growing. Critics see this as proof that society values entertainment over essential work. I believe athletes' pay reflects how the sports market works rather than a moral failure, and that the comparison with other professions is misleading.\n\nThe main reason is the enormous income elite sport generates. Broadcasting deals, sponsorship and ticket sales bring billions into the leading leagues, and the players are the reason fans pay. If clubs did not pass much of that money to the players, it would go to owners and shareholders instead.\n\nThis market logic also explains why comparing athletes with nurses or teachers is unfair. Nurses' and teachers' pay is set mainly by public budgets, not by global audiences. The real issue, therefore, is not what athletes earn but how little governments choose to spend on public services, a political decision rather than a sporting one.\n\nThat said, very few athletes ever reach these heights. Most professionals in smaller sports earn modest wages, and careers often end in their early thirties. Focusing on a handful of superstars gives a distorted picture of the profession.\n\nOverall, huge salaries at the top are a symptom of the commercial power of sport. If they make us uncomfortable, the more useful question is why essential workers are paid so little.",
         "highlight": ["The main reason is", "This market logic also explains why", "That said"],
         "thinking": [
           "Your position: athletes' pay reflects how the sports market works, not a moral failure",
           "First paragraph idea: elite sport earns billions, and the players are the reason fans pay",
           "First paragraph support: without big salaries that money would go to owners and shareholders",
           "Second paragraph idea: the market logic explains why comparing athletes with nurses is unfair",
-          "Second paragraph support: their pay is set by public budgets, so the real issue is how little governments spend"
+          "Second paragraph support: nurses' and teachers' pay is set by public budgets, so the real issue is how little governments spend"
         ]
       },
       "think": {
@@ -2238,7 +2238,7 @@
             "id": "final",
             "label": "A final thought",
             "ask": "What follows from all this: an effect, a recommendation or a wider view?",
-            "example": "Cities that start with a few stations could grow it into a habit.",
+            "example": "Cities that start with a few stations could make cycling a daily habit.",
             "link": "follows",
             "item": [
               "final-thought",

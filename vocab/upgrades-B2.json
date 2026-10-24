@@ -647,7 +647,7 @@
       "c1": "elderly",
       "meaning": "old, used for people who are no longer young",
       "example": "Many charities help the elderly with shopping and medical visits.",
-      "weakSentence": "Many charities help the old people with shopping and medical visits.",
+      "weakSentence": "Many charities help old people with shopping and medical visits.",
       "partners": [
         "help the elderly",
         "elderly people",
@@ -666,7 +666,7 @@
       "c1": "key",
       "meaning": "the most important",
       "example": "Cheap housing is a key factor in attracting young families to the city.",
-      "weakSentence": "Cheap housing is a main factor in attracting young families to the city.",
+      "weakSentence": "Cheap housing is one of the main factors in attracting young families to the city.",
       "partners": [
         "a key factor",
         "a key role",
@@ -745,8 +745,8 @@
       ],
       "c1": "unclear",
       "meaning": "hard to understand or not yet known",
-      "example": "It is unclear whether the patient understood the dose, so the nurse asked again.",
-      "weakSentence": "It is not clear whether the patient understood the dose, so the nurse asked again.",
+      "example": "It is unclear whether the new rule will help, so the council will review it next year.",
+      "weakSentence": "It is not clear whether the new rule will help, so the council will review it next year.",
       "partners": [
         "it is unclear whether",
         "remain unclear",
@@ -1666,7 +1666,7 @@
       "c1": "provide",
       "meaning": "supply something that someone needs or wants",
       "example": "Libraries can provide free internet access for people without computers.",
-      "weakSentence": "Libraries can give free internet access for people without computers.",
+      "weakSentence": "Libraries can give free internet access to people without computers.",
       "partners": [
         "provide information",
         "provide support",
@@ -2500,10 +2500,10 @@
       ],
       "c1": "otherwise",
       "meaning": "if that does not happen, or in other cases",
-      "example": "Students must hand in their essays on time, otherwise they lose marks.",
+      "example": "Students must hand in their essays on time; otherwise, they lose marks.",
       "weakSentence": "Students must hand in their essays on time, or else they lose marks.",
       "partners": [
-        "otherwise they",
+        "otherwise, they",
         "would otherwise",
         "unless otherwise stated"
       ],
@@ -2538,7 +2538,7 @@
         "most importantly"
       ],
       "c1": "above all",
-      "meaning": "more than anything else, first of all",
+      "meaning": "more than anything else; most importantly",
       "example": "Students need good teachers and above all a calm place to study.",
       "weakSentence": "Students need good teachers and most of all a calm place to study.",
       "partners": [
@@ -2959,8 +2959,8 @@
       ],
       "c1": "employer",
       "meaning": "a company or person who pays workers",
-      "example": "A good employer offers flexible hours to keep its staff happy.",
-      "weakSentence": "A good boss offers flexible hours to keep its staff happy.",
+      "example": "A good employer offers flexible hours to keep staff happy.",
+      "weakSentence": "A good boss offers flexible hours to keep staff happy.",
       "partners": [
         "a good employer",
         "a potential employer",
@@ -3063,7 +3063,7 @@
       "partners": [
         "plastic waste",
         "household waste",
-        "a waste of time"
+        "food waste"
       ],
       "distractors": [
         "energy",

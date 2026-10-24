@@ -423,7 +423,7 @@
         }
       ],
       "finish": [
-        { "topic": "mobile games", "point": "Mobile games are fun but take much time.", "example": "" },
+        { "topic": "mobile games", "point": "Mobile games are fun but take a lot of time.", "example": "" },
         { "topic": "a big garden", "point": "A big garden is lovely but needs work.", "example": "" },
         { "topic": "eating out", "point": "Eating out is easy but expensive.", "example": "" },
         { "topic": "flying", "point": "Flying is fast but bad for the air.", "example": "" }

@@ -994,7 +994,7 @@
           "text": "The paragraph names an advantage of the topic and gives a reason that explains why it is an advantage (who benefits and how). An advantage with no reason ('it is good') is not_yet, and so is a reason that only repeats the advantage in other words. Questions for this item ask who benefits and in what way. Never ask for a number, a date or a real name.",
           "examples": [
             "A rooftop garden gives city flats cool air, **so residents spend less on cooling in summer**.",
-            "Night buses are cheap, so **students can get home safely after class**."
+            "Night buses run late, so **students can get home safely after evening classes**."
           ],
           "exampleShape": "the advantage, then 'so' and who gains and how",
           "faults": [
@@ -1558,7 +1558,7 @@
         "thinking": [
           "Your view: shops should keep some staffed tills, even if self-service checkouts are cheaper",
           "The other view: some people argue the machines are better for customers, because they are quick and there are fewer queues",
-          "Your answer: the speed is a small gain for most people, and an elderly customer may need a cashier to help"
+          "Your answer: the speed matters little to people who need help, and an elderly customer may need a cashier"
         ]
       },
       "think": {

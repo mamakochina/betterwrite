@@ -120,7 +120,7 @@ test("the skill card phrases with a slash find natural sentences", () => {
     "Rarely / Seldom / Never + auxiliary + subject": "Seldom have prices risen so fast.",
     "This trend / shift / development ...": "This shift has changed how we shop.",
     "owing / due to + noun": "Flights were cancelled due to fog.",
-    "obtain / increase / children (not get / go up / kids)": "Many people obtain news online.",
+    "obtain / receive (not get)": "Many people obtain news online.",
   };
   for (const chip of chips) {
     assert.ok(samples[chip], "no sample sentence for the chip: " + chip);

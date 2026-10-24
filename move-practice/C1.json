@@ -15,7 +15,7 @@
           "example": "At our library, a teenager helped an old man send an email.",
           "options": [
             { "text": "This shows that libraries also teach new skills.", "kind": "move" },
-            { "text": "This suggests that libraries do many things.", "kind": "repeat" },
+            { "text": "This shows that libraries do many things.", "kind": "repeat" },
             { "text": "This shows that libraries are important to everyone.", "kind": "general" }
           ]
         },
@@ -24,7 +24,7 @@
           "point": "Reading before bed helps me sleep.",
           "example": "Last night I read a book and fell asleep fast.",
           "options": [
-            { "text": "This suggests that reading is good for sleep.", "kind": "repeat" },
+            { "text": "This shows that reading is good for sleep.", "kind": "repeat" },
             { "text": "This shows that a book calms the mind.", "kind": "move" },
             { "text": "This shows that books are important.", "kind": "general" }
           ]
@@ -35,7 +35,7 @@
           "example": "Since we put four bins by the door, nobody forgets.",
           "options": [
             { "text": "This shows that recycling is good for the planet.", "kind": "general" },
-            { "text": "This suggests that routines make recycling easy.", "kind": "repeat" },
+            { "text": "This shows that routines make recycling easy.", "kind": "repeat" },
             { "text": "This shows that an easy habit sticks.", "kind": "move" }
           ]
         },
@@ -210,7 +210,7 @@
           "point": "Fast fashion",
           "example": "",
           "options": [
-            { "text": "Fast fashion is a much discussed topic.", "kind": "repeat" },
+            { "text": "Fast fashion is a much-discussed topic.", "kind": "repeat" },
             { "text": "Fast fashion brands sell cheap clothes.", "kind": "general" },
             { "text": "Fast fashion is a luxury we cannot afford.", "kind": "move" }
           ]
