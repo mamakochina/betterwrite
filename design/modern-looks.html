@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sketch: three modern looks</title>
+  <!-- Sketch, 2026-10-24. The owner: "can that new look be more modern? something like 2026 apps look? you can break
+       the rules". Three looks of the SAME real screens (the session of design/session-sketch.html), to pick one:
+         Glass       like Apple's 2026 apps (Liquid Glass): see-through frosted layers over soft colour, floating
+                     capsule tab bar, very round corners.
+         Expressive  like Android 16 / Material 3 Expressive and Duolingo: bold colour blocks, big heavy type, fun
+                     shapes (a scalloped badge, a wavy progress line), springy motion.
+         Minimal     like Linear, Arc, Things: calm, precise, hairlines, a bento grid, colour only as small accents
+                     and soft glows; very strong in dark.
+       The highlighter colours keep their meaning in all three (yellow Today, blue writing, violet words, pink not
+       yet, green progress, orange warm-up). Nothing here is wired to the app; sample content. Self-contained (no
+       app CSS); fonts are the app's own (public/fonts). Address: #compare/start, #look/glass ... -->
+  <style>
+    @font-face { font-family: "Literata"; src: url("../public/fonts/literata.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+    @font-face { font-family: "Schibsted Grotesk"; src: url("../public/fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+
+    /* ---------- the sketch's own frame (not part of any look) ---------- */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: #e6e4e0; color: #1d1d1f; font: 14px/1.4 "Segoe UI Variable Text", -apple-system, system-ui, sans-serif; }
+    body.studio-dark { background: #1b1b1e; color: #e8e8ea; }
+    .chrome { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; padding: 10px 14px; background: rgba(28, 29, 34, 0.92); color: #fff; backdrop-filter: blur(12px); }
+    .chrome .grp { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .chrome .lbl { color: #9ea3b0; font-weight: 600; margin-right: 4px; }
+    .chrome button { font: 600 13px/1 inherit; font-family: inherit; color: #fff; background: transparent; border: 1px solid #4a4f5c; border-radius: 999px; padding: 8px 12px; cursor: pointer; }
+    .chrome button:hover { background: #333845; }
+    .chrome button[aria-pressed="true"] { background: #fff; color: #111; border-color: #fff; }
+    .chrome button.go { background: #ffd84d; color: #111; border-color: #ffd84d; }
+    .chrome :focus-visible { outline: 2px solid #ffd84d; outline-offset: 2px; }
+    .intro { max-width: 980px; margin: 18px auto 0; padding: 0 16px; text-align: center; }
+    .intro h1 { margin: 0 0 6px; font: 700 26px/1.2 "Schibsted Grotesk", system-ui; letter-spacing: -0.02em; }
+    .intro p { margin: 0 auto; max-width: 70ch; color: #5d5a55; }
+    body.studio-dark .intro p { color: #a7a49c; }
+    .board { display: flex; flex-wrap: wrap; gap: 34px 30px; justify-content: center; align-items: flex-start; padding: 26px 16px 60px; }
+    .slot { display: grid; gap: 12px; justify-items: center; }
+    .slot .cap { max-width: 360px; text-align: center; }
+    .slot .cap b { display: block; font: 700 17px/1.3 "Schibsted Grotesk", system-ui; }
+    .slot .cap span { color: #6b6863; font-size: 13px; }
+    body.studio-dark .slot .cap span { color: #a7a49c; }
+
+    /* The phone: 390 x 844, the look's canvas behind a scrolling screen. */
+    .device { position: relative; width: 390px; height: 844px; border-radius: 52px; overflow: hidden; box-shadow: 0 0 0 11px #0d0d10, 0 0 0 12px #3a3a40, 0 40px 80px rgba(0, 0, 0, 0.28); isolation: isolate; }
+    @media (max-width: 440px) { .device { width: 350px; height: 760px; } }
+    .device .scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+    .device .scroll::-webkit-scrollbar { display: none; }
+    .status { position: absolute; top: 0; left: 0; right: 0; z-index: 6; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0; font: 600 15px/1 var(--ui); color: var(--ink); pointer-events: none; }
+    .status .isl { position: absolute; left: 50%; top: 11px; width: 118px; height: 34px; margin-left: -59px; border-radius: 20px; background: #000; }
+    .status .ind { display: flex; gap: 6px; align-items: center; }
+    .status .ind i { display: block; width: 17px; height: 11px; border-radius: 3px; border: 1.6px solid currentColor; opacity: 0.9; }
+    .status .ind i::after { content: ""; display: block; height: 100%; width: 70%; background: currentColor; }
+    .screen { padding: 60px 18px 130px; }
+    .fx { position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+    .fx i { position: absolute; display: block; border-radius: 3px; }
+    .icon { width: 20px; height: 20px; flex: none; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+    /* =====================================================================
+       Shared shapes of the screens (each look restyles them)
+       ===================================================================== */
+    .device { font-family: var(--ui); color: var(--ink); background: var(--canvas); }
+    .hello { margin: 0 2px 4px; font-size: 14px; font-weight: 600; color: var(--ink2); }
+    .title { margin: 0 2px 10px; font-family: var(--display, var(--ui)); }
+    .coachline { display: flex; gap: 10px; align-items: flex-start; margin: 0 2px 16px; font-size: 15px; line-height: 1.45; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; }
+    .step { display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; align-items: center; }
+    .step-t { font-weight: 650; font-size: 15.5px; line-height: 1.3; }
+    .step-s { font-size: 13px; color: var(--ink2); margin-top: 2px; }
+    .lit { font-family: "Literata", Georgia, serif; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+    .row2 { display: flex; gap: 10px; }
+    .ladder { display: flex; gap: 6px; width: 100%; }
+    .ladder .stg { display: flex; gap: 3px; min-width: 0; }
+    .ladder .seg { height: 8px; border-radius: 4px; flex: 1 1 0; min-width: 0; }
+    .sbar { display: grid; grid-template-columns: 36px 1fr 36px; gap: 10px; align-items: center; margin: 0 0 14px; }
+    .sbar .ib { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; }
+    .route { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .route .r { height: 7px; border-radius: 4px; }
+    .route-lab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 5px; font-size: 11px; font-weight: 700; text-align: center; }
+    .paper { font-family: "Literata", Georgia, serif; font-size: 18px; line-height: 32px; margin: 0; }
+    .bad { text-decoration: underline wavy; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+    .frame { font-family: "Literata", Georgia, serif; font-size: 16px; line-height: 1.6; }
+    .frame b { font-family: var(--ui); }
+    .gap { display: inline-block; width: 3em; height: 1em; vertical-align: -3px; border-bottom: 2.5px solid currentColor; }
+    .moved { list-style: none; margin: 0; padding: 0; display: grid; }
+    .moved li { display: grid; grid-template-columns: 36px 1fr 24px; gap: 12px; align-items: center; }
+    .tn-row { display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: baseline; }
+    .tn-row p { margin: 0; font-family: "Literata", Georgia, serif; font-size: 16px; line-height: 1.5; }
+    .tn-when { font-size: 12px; font-weight: 700; }
+    .tabbar { position: absolute; z-index: 5; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; }
+    .tab { display: grid; justify-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; }
+    .tab .icon { width: 22px; height: 22px; }
+    .homebar { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--ink); opacity: 0.85; z-index: 7; }
+
+    /* =====================================================================
+       Look 1: Glass (Apple 2026, Liquid Glass)
+       ===================================================================== */
+    .glass {
+      --ui: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --display: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+      --ink: #0f1014; --ink2: rgba(15, 16, 20, 0.6); --line: rgba(15, 16, 20, 0.08);
+      --glass: rgba(255, 255, 255, 0.5); --glass2: rgba(255, 255, 255, 0.72); --edge: rgba(255, 255, 255, 0.85);
+      --shadow: 0 14px 40px rgba(46, 40, 90, 0.16);
+      --canvas:
+        radial-gradient(75% 40% at 0% 0%, #ffe08c 0%, rgba(255, 224, 140, 0) 70%),
+        radial-gradient(65% 38% at 105% 14%, #b9d0ff 0%, rgba(185, 208, 255, 0) 72%),
+        radial-gradient(75% 45% at 100% 100%, #d9c7ff 0%, rgba(217, 199, 255, 0) 70%),
+        radial-gradient(60% 40% at 0% 82%, #ffc4d9 0%, rgba(255, 196, 217, 0) 70%),
+        radial-gradient(50% 30% at 40% 55%, #c9f1dc 0%, rgba(201, 241, 220, 0) 70%),
+        #f3f1ee;
+    }
+    .glass.dark {
+      --ink: #f5f5f7; --ink2: rgba(245, 245, 247, 0.62); --line: rgba(255, 255, 255, 0.1);
+      --glass: rgba(42, 44, 62, 0.45); --glass2: rgba(58, 60, 82, 0.6); --edge: rgba(255, 255, 255, 0.16);
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+      --canvas:
+        radial-gradient(75% 40% at 0% 0%, rgba(255, 196, 64, 0.45) 0%, rgba(255, 196, 64, 0) 70%),
+        radial-gradient(65% 38% at 105% 14%, rgba(80, 120, 255, 0.55) 0%, rgba(80, 120, 255, 0) 72%),
+        radial-gradient(75% 45% at 100% 100%, rgba(150, 100, 255, 0.5) 0%, rgba(150, 100, 255, 0) 70%),
+        radial-gradient(60% 40% at 0% 82%, rgba(255, 90, 150, 0.4) 0%, rgba(255, 90, 150, 0) 70%),
+        #07070c;
+    }
+    .glass .card, .glass .tabbar, .glass .sbar-glass {
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--edge);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.03), var(--shadow);
+    }
+    .glass.dark .card, .glass.dark .tabbar, .glass.dark .sbar-glass { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--shadow); }
+    .glass .card { border-radius: 30px; padding: 18px; margin-bottom: 14px; }
+    .glass .title { font-size: 34px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; }
+    .glass .hl { padding: 0 4px; margin: 0 -2px; border-radius: 8px; background: linear-gradient(90deg, rgba(255, 216, 77, 0), rgba(255, 216, 77, 0.65) 8%, rgba(255, 216, 77, 0.65) 92%, rgba(255, 216, 77, 0)); box-shadow: 0 0 18px rgba(255, 216, 77, 0.45); }
+    .glass.dark .hl { background: linear-gradient(90deg, rgba(255, 216, 77, 0), rgba(255, 216, 77, 0.35) 8%, rgba(255, 216, 77, 0.35) 92%, rgba(255, 216, 77, 0)); }
+    .glass .hl.g { background: linear-gradient(90deg, rgba(76, 214, 140, 0), rgba(76, 214, 140, 0.55) 8%, rgba(76, 214, 140, 0.55) 92%, rgba(76, 214, 140, 0)); box-shadow: 0 0 18px rgba(76, 214, 140, 0.45); }
+    .glass .coachline .dot { width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: #ffcf2e; box-shadow: 0 0 12px #ffcf2e; flex: none; }
+    .glass .steps { gap: 2px; }
+    .glass .step { padding: 10px 2px; border-top: 1px solid var(--line); }
+    .glass .step:first-child { border-top: 0; }
+    .glass .lens { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--c-strong); background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 46%), var(--c-tint); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 6px 16px var(--c-glow); }
+    .glass.dark .lens { background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 46%), var(--c-tint-d); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 6px 16px var(--c-glow); color: #fff; }
+    .glass .tag { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--glass2); border: 1px solid var(--edge); }
+    .glass .btn.primary { height: 56px; border-radius: 999px; color: #fff; font-size: 17px; background: linear-gradient(180deg, #4c78ff, #2a52e8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 12px 26px rgba(42, 82, 232, 0.38); }
+    .glass .btn.primary.green { background: linear-gradient(180deg, #2fc77b, #149a5a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 12px 26px rgba(20, 154, 90, 0.35); }
+    .glass .btn.quiet { height: 52px; border-radius: 999px; color: var(--ink); background: var(--glass2); border: 1px solid var(--edge); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+    .glass .ladder .seg { background: rgba(120, 120, 140, 0.22); }
+    .glass .ladder .seg.done { background: linear-gradient(90deg, #3ed38b, #23b874); box-shadow: 0 0 8px rgba(62, 211, 139, 0.6); }
+    .glass .ladder .seg.now { background: #ffcf2e; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 10px #ffcf2e; }
+    .glass .jhead { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--ink2); margin-bottom: 10px; }
+    .glass .tabbar { left: 14px; right: 14px; bottom: 24px; height: 66px; border-radius: 33px; padding: 0 6px; }
+    .glass .tab { color: var(--ink2); padding: 8px 0; border-radius: 26px; }
+    .glass .tab.on { color: #7a5700; background: rgba(255, 216, 77, 0.38); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+    .glass.dark .tab.on { color: #ffd75a; background: rgba(255, 216, 77, 0.18); }
+    .glass .sbar-glass { border-radius: 26px; padding: 10px 12px 9px; margin-bottom: 14px; }
+    .glass .sbar { margin: 0; }
+    .glass .sbar .ib { background: var(--glass2); border: 1px solid var(--edge); color: var(--ink); }
+    .glass .route .r { background: rgba(120, 120, 140, 0.22); }
+    .glass .route .r.done { background: linear-gradient(90deg, #3ed38b, #23b874); box-shadow: 0 0 8px rgba(62, 211, 139, 0.55); }
+    .glass .route .r.now { background: #ffcf2e; box-shadow: 0 0 10px rgba(255, 207, 46, 0.7); }
+    .glass .route-lab .done { color: #149a5a; }
+    .glass.dark .route-lab .done { color: #5be3a0; }
+    .glass .route-lab .now { color: #7a5700; }
+    .glass.dark .route-lab .now { color: #ffd75a; }
+    .glass .route-lab .later { color: var(--ink2); }
+    .glass .lab { font-size: 13px; font-weight: 700; color: #2a52e8; margin: 0 0 6px; }
+    .glass.dark .lab { color: #9db6ff; }
+    .glass .tasktext { margin: 0; font-family: "Literata", Georgia, serif; font-size: 17px; line-height: 1.45; }
+    .glass .paper-card { background: rgba(255, 255, 255, 0.82); }
+    .glass.dark .paper-card { background: rgba(30, 31, 44, 0.7); }
+    .glass .paper { background-image: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px); }
+    .glass .bad { text-decoration-color: #e0457f; background: rgba(255, 120, 170, 0.18); border-radius: 4px; }
+    .glass .verdict.no { background: linear-gradient(135deg, rgba(255, 182, 210, 0.75), rgba(255, 214, 230, 0.55)); }
+    .glass.dark .verdict.no { background: linear-gradient(135deg, rgba(160, 40, 90, 0.5), rgba(90, 30, 70, 0.4)); }
+    .glass .verdict.ok { background: linear-gradient(135deg, rgba(150, 240, 196, 0.8), rgba(210, 250, 228, 0.55)); }
+    .glass.dark .verdict.ok { background: linear-gradient(135deg, rgba(30, 150, 95, 0.55), rgba(20, 80, 60, 0.45)); }
+    .glass .vword { margin: 0 0 6px; font-family: "Literata", Georgia, serif; font-weight: 700; font-size: 34px; letter-spacing: -0.01em; }
+    .glass .vlead { margin: 0; font-size: 15px; line-height: 1.45; }
+    .glass .vnote { margin: 8px 0 0; font-size: 14px; font-weight: 650; }
+    .glass .bubble { border-radius: 24px 24px 24px 8px; }
+    .glass .who { font-size: 12px; font-weight: 700; color: var(--ink2); margin: 0 0 4px; display: flex; gap: 6px; align-items: center; }
+    .glass .who::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ff7aa8; box-shadow: 0 0 8px #ff7aa8; }
+    .glass .frame { margin: 8px 0 0; padding: 10px 12px; border-radius: 16px; background: rgba(255, 216, 77, 0.28); border: 1px solid rgba(255, 255, 255, 0.6); }
+    .glass.dark .frame { background: rgba(255, 216, 77, 0.12); border-color: rgba(255, 255, 255, 0.12); }
+    .glass .bloom { position: absolute; left: 50%; top: 170px; width: 420px; height: 420px; margin-left: -210px; border-radius: 50%; background: radial-gradient(circle, rgba(80, 230, 150, 0.55), rgba(80, 230, 150, 0) 65%); filter: blur(10px); opacity: 0; pointer-events: none; z-index: 0; }
+    .glass .done-title { font-size: 46px; }
+    .glass .moved li { padding: 10px 0; border-top: 1px solid var(--line); }
+    .glass .moved li:first-child { border-top: 0; }
+    .glass .tick { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(180deg, #3ed38b, #149a5a); box-shadow: 0 4px 10px rgba(20, 154, 90, 0.35); }
+    .glass .tn-row.then p { color: var(--ink2); }
+    .glass .tn-when.then { color: var(--ink2); }
+    .glass .tn-when.now { color: #149a5a; }
+    .glass.dark .tn-when.now { color: #5be3a0; }
+
+    /* =====================================================================
+       Look 2: Expressive (Android 16, Material 3 Expressive; Duolingo energy)
+       ===================================================================== */
+    .expressive {
+      --ui: "Schibsted Grotesk", system-ui, sans-serif;
+      --ink: #1d1b20; --ink2: #5d5a66; --canvas: #fdf7f0; --surface: #ffffff; --line: #ece5dc;
+      --primary: #3346ea; --on-primary: #ffffff;
+      --y: #ffdd6e; --on-y: #2a2100; --g: #6fe0a3; --on-g: #002d18; --p: #ffc6da; --on-p: #4a0020;
+      --b: #d9e2ff; --on-b: #0b1e6b; --v: #e3d8ff; --on-v: #25105c; --o: #ffd2b0; --on-o: #3d1900;
+    }
+    .expressive.dark {
+      --ink: #f4eff6; --ink2: #c8c2d0; --canvas: #131118; --surface: #211e27; --line: #332f3b;
+      --primary: #a9b6ff; --on-primary: #0a1450;
+      --y: #4a3b00; --on-y: #ffe48a; --g: #0f6b40; --on-g: #c9ffe1; --p: #7a2244; --on-p: #ffd9e6;
+      --b: #22306b; --on-b: #dbe3ff; --v: #3b2a73; --on-v: #e8deff; --o: #6e3510; --on-o: #ffdcc3;
+    }
+    .expressive .title { font-size: 44px; font-weight: 900; letter-spacing: -0.035em; line-height: 0.98; }
+    .expressive .hero { background: var(--y); color: var(--on-y); border-radius: 38px; padding: 22px 18px 18px; margin-bottom: 14px; }
+    .expressive.dark .hero { background: linear-gradient(160deg, #6a5200 0%, #3a2d00 100%); }
+    .expressive .hero .hello, .expressive .hero .coachline { color: var(--on-y); }
+    .expressive .coachline { font-weight: 500; font-size: 16px; }
+    .expressive .coachline .dot { display: none; }
+    .expressive .steps { gap: 8px; margin-bottom: 16px; }
+    .expressive .step { background: var(--surface); border-radius: 26px; padding: 10px 12px 10px 10px; color: var(--ink); }
+    .expressive .cookie { width: 42px; height: 42px; display: grid; place-items: center; color: var(--c-on); }
+    .expressive .cookie svg.shape { position: absolute; width: 42px; height: 42px; }
+    .expressive .cookie { position: relative; }
+    .expressive .cookie .icon { position: relative; }
+    .expressive .tag { font-size: 12.5px; font-weight: 800; padding: 6px 11px; border-radius: 999px; background: var(--c-fill); color: var(--c-on); }
+    .expressive .btn.primary { height: 62px; border-radius: 999px; color: var(--on-primary); background: var(--primary); font-size: 19px; font-weight: 800; justify-content: space-between; padding: 0 8px 0 26px; }
+    .expressive .btn.primary .go { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.22); }
+    .expressive.dark .btn.primary .go { background: rgba(10, 20, 80, 0.18); }
+    .expressive .btn.primary.green { background: #10915a; color: #fff; }
+    .expressive.dark .btn.primary.green { background: #6fe0a3; color: #002d18; }
+    .expressive .btn.quiet { height: 56px; border-radius: 999px; background: var(--b); color: var(--on-b); font-size: 17px; }
+    .expressive .card { background: var(--surface); border-radius: 32px; padding: 18px; margin-bottom: 12px; }
+    .expressive .jcard { background: var(--surface); border-radius: 32px; padding: 16px 18px; }
+    .expressive .jhead { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; margin-bottom: 12px; }
+    .expressive .ladder .seg { height: 12px; border-radius: 6px; background: var(--line); }
+    .expressive .ladder .seg.done { background: #2dbd77; }
+    .expressive .ladder .seg.now { background: #ffc61a; flex-grow: 2.2; }
+    .expressive .hl { background: linear-gradient(transparent 52%, var(--y) 52%, var(--y) 96%, transparent 96%); padding: 0 3px; }
+    .expressive .hl.g { background: linear-gradient(transparent 52%, var(--g) 52%, var(--g) 96%, transparent 96%); }
+    .expressive .tabbar { left: 0; right: 0; bottom: 0; height: 92px; padding: 10px 6px 26px; background: var(--surface); border-top: 1px solid var(--line); }
+    .expressive .tab { color: var(--ink2); font-size: 11.5px; font-weight: 700; }
+    .expressive .tab .pill { width: 60px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+    .expressive .tab.on { color: var(--ink); }
+    .expressive .tab.on .pill { background: var(--y); color: var(--on-y); }
+    .expressive .sbar .ib { background: var(--surface); color: var(--ink); }
+    .expressive .wave { display: block; width: 100%; height: 22px; }
+    .expressive .route-lab .done { color: #10915a; } .expressive.dark .route-lab .done { color: #6fe0a3; }
+    .expressive .route-lab .now { color: var(--ink); }
+    .expressive .route-lab .later { color: var(--ink2); }
+    .expressive .taskcard { background: var(--b); color: var(--on-b); border-radius: 32px 32px 0 0; padding: 18px; }
+    .expressive .lab { font-size: 13px; font-weight: 800; margin: 0 0 6px; }
+    .expressive .tasktext { margin: 0; font-family: "Literata", Georgia, serif; font-size: 17px; line-height: 1.45; }
+    .expressive .paper-card { background: var(--surface); border-radius: 0 0 32px 32px; padding: 14px 18px 18px; margin-bottom: 12px; }
+    .expressive .paper { background-image: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px); }
+    .expressive .bad { text-decoration-color: #d22d6a; background: var(--p); color: var(--on-p); border-radius: 6px; padding: 0 2px; }
+    .expressive .verdict { border-radius: 32px; padding: 18px; margin-bottom: 12px; }
+    .expressive .verdict.no { background: var(--p); color: var(--on-p); }
+    .expressive .verdict.ok { background: var(--g); color: var(--on-g); position: relative; overflow: hidden; }
+    .expressive .vword { margin: 0 0 6px; font-weight: 900; font-size: 40px; letter-spacing: -0.03em; line-height: 1; }
+    .expressive .vlead { margin: 0; font-size: 15.5px; line-height: 1.45; font-weight: 500; }
+    .expressive .vnote { margin: 10px 0 0; font-size: 15px; font-weight: 800; }
+    .expressive .bubble { background: var(--surface); border-radius: 28px 28px 28px 8px; padding: 16px 18px; margin-bottom: 12px; }
+    .expressive .who { font-size: 12px; font-weight: 800; color: var(--ink2); margin: 0 0 4px; }
+    .expressive .frame { margin: 10px 0 0; padding: 12px 14px; border-radius: 20px; background: var(--y); color: var(--on-y); }
+    .expressive .badge { position: relative; width: 120px; height: 120px; margin: 4px auto 10px; display: grid; place-items: center; }
+    .expressive .badge svg.shape { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .expressive .badge .icon { position: relative; width: 52px; height: 52px; color: #fff; }
+    .expressive .done-title { font-size: 52px; text-align: center; }
+    .expressive .center { text-align: center; }
+    .expressive .moved { gap: 8px; }
+    .expressive .moved li { background: var(--surface); border-radius: 24px; padding: 10px 12px; }
+    .expressive .tick { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #2dbd77; color: #fff; }
+    .expressive .tn { background: var(--g); color: var(--on-g); border-radius: 32px; padding: 16px 18px; margin: 12px 0; }
+    .expressive .tn h3 { margin: 0 0 10px; font-size: 20px; font-weight: 900; }
+    .expressive .tn-row + .tn-row { margin-top: 8px; }
+    .expressive .tn-row.then p { opacity: 0.7; }
+
+    /* =====================================================================
+       Look 3: Minimal (Linear, Arc, Things)
+       ===================================================================== */
+    .minimal {
+      --ui: "Segoe UI Variable Text", "Inter", -apple-system, "SF Pro Text", system-ui, sans-serif;
+      --display: "Segoe UI Variable Display", "Inter", -apple-system, "SF Pro Display", system-ui, sans-serif;
+      --ink: #111113; --ink2: #6e6e75; --ink3: #a1a1a8; --canvas: #f7f7f5; --surface: #ffffff; --line: #e8e8e5;
+      --accent-glow: rgba(255, 216, 77, 0.35);
+    }
+    .minimal.dark {
+      --ink: #ededf0; --ink2: #8b8b93; --ink3: #5c5c64; --canvas: #08080a; --surface: #121215; --line: rgba(255, 255, 255, 0.08);
+      --accent-glow: rgba(255, 216, 77, 0.18);
+    }
+    .minimal .title { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+    .minimal .hello { font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink3); }
+    .minimal .coachline { font-size: 14.5px; color: var(--ink2); }
+    .minimal .coachline .dot { width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: #f5c400; flex: none; box-shadow: 0 0 10px #f5c400; }
+    .minimal .card, .minimal .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
+    .minimal.dark .card, .minimal.dark .tile { background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 40%), var(--surface); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+    .minimal .card { padding: 16px; margin-bottom: 12px; }
+    .minimal .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .minimal .tile { padding: 14px; position: relative; overflow: hidden; min-height: 116px; display: flex; flex-direction: column; gap: 6px; }
+    .minimal .tile.wide { grid-column: 1 / -1; min-height: 0; }
+    .minimal .tile .k { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--ink2); }
+    .minimal .tile .k i { width: 7px; height: 7px; border-radius: 50%; background: var(--c-hl); box-shadow: 0 0 10px var(--c-hl); }
+    .minimal .tile .v { font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+    .minimal .tile .m { margin-top: auto; font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+    .minimal .tile.glow::after { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, var(--c-glow), transparent 70%); }
+    .minimal .btn.primary { height: 48px; border-radius: 12px; background: var(--ink); color: var(--canvas); font-size: 15px; font-weight: 600; justify-content: space-between; padding: 0 16px; }
+    .minimal .btn.primary .kbd { font: 600 11px/1 var(--ui); padding: 4px 6px; border-radius: 5px; border: 1px solid rgba(127, 127, 127, 0.45); opacity: 0.8; }
+    .minimal .btn.primary.green { background: var(--ink); }
+    .minimal .btn.quiet { height: 48px; border-radius: 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+    .minimal .ladder .seg { height: 4px; border-radius: 2px; background: var(--line); }
+    .minimal.dark .ladder .seg { background: rgba(255, 255, 255, 0.1); }
+    .minimal .ladder .seg.done { background: #3ccf8e; }
+    .minimal .ladder .seg.now { background: #f5c400; box-shadow: 0 0 10px #f5c400; }
+    .minimal .hl { box-shadow: inset 0 -0.42em 0 rgba(255, 216, 77, 0.55); padding: 0 1px; }
+    .minimal.dark .hl { box-shadow: inset 0 -0.42em 0 rgba(255, 216, 77, 0.3); }
+    .minimal .hl.g { box-shadow: inset 0 -0.42em 0 rgba(60, 207, 142, 0.45); }
+    .minimal .tabbar { left: 0; right: 0; bottom: 0; height: 84px; padding: 8px 8px 30px; background: color-mix(in srgb, var(--canvas) 86%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid var(--line); }
+    .minimal .tab { color: var(--ink3); font-size: 10.5px; }
+    .minimal .tab.on { color: var(--ink); }
+    .minimal .tab.on .icon { filter: drop-shadow(0 0 6px rgba(245, 196, 0, 0.6)); color: #e0b000; }
+    .minimal .sbar .ib { border: 1px solid var(--line); color: var(--ink2); background: var(--surface); }
+    .minimal .route .r { height: 3px; border-radius: 2px; background: var(--line); }
+    .minimal.dark .route .r { background: rgba(255, 255, 255, 0.1); }
+    .minimal .route .r.done { background: #3ccf8e; }
+    .minimal .route .r.now { background: linear-gradient(90deg, #f5c400 45%, rgba(245, 196, 0, 0.25) 45%); }
+    .minimal .route-lab { font-weight: 600; }
+    .minimal .route-lab .done { color: #3ccf8e; } .minimal .route-lab .now { color: var(--ink); } .minimal .route-lab .later { color: var(--ink3); }
+    .minimal .lab { font-size: 12px; font-weight: 600; color: var(--ink2); margin: 0 0 6px; display: flex; gap: 6px; align-items: center; }
+    .minimal .lab i { width: 6px; height: 6px; border-radius: 50%; background: #4d7cff; }
+    .minimal .tasktext { margin: 0; font-family: "Literata", Georgia, serif; font-size: 16.5px; line-height: 1.5; }
+    .minimal .paper { background-image: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px); }
+    .minimal .bad { text-decoration-color: #ff4f8b; }
+    .minimal .verdict { position: relative; overflow: hidden; }
+    .minimal .verdict::before { content: ""; position: absolute; left: -30px; top: -60px; width: 220px; height: 160px; border-radius: 50%; background: radial-gradient(circle, var(--v-glow), transparent 70%); pointer-events: none; }
+    .minimal .verdict.no { --v-glow: rgba(255, 79, 139, 0.22); }
+    .minimal .verdict.ok { --v-glow: rgba(60, 207, 142, 0.3); }
+    .minimal .vword { position: relative; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+    .minimal .vword .vd { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+    .minimal .verdict.no .vd { background: rgba(255, 79, 139, 0.16); color: #ff4f8b; }
+    .minimal .verdict.ok .vd { background: rgba(60, 207, 142, 0.18); color: #23b874; }
+    .minimal .vlead { position: relative; margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink2); }
+    .minimal .vlead b { color: var(--ink); }
+    .minimal .vnote { position: relative; margin: 8px 0 0; font-size: 13.5px; font-weight: 600; color: #23b874; }
+    .minimal .bubble { padding: 14px; }
+    .minimal .who { font-size: 12px; font-weight: 600; color: var(--ink2); margin: 0 0 4px; display: flex; gap: 6px; align-items: center; }
+    .minimal .who::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #ff4f8b; }
+    .minimal .frame { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px dashed rgba(245, 196, 0, 0.7); background: rgba(255, 216, 77, 0.08); }
+    .minimal .done-title { font-size: 34px; }
+    .minimal .moved li { padding: 9px 0; border-top: 1px solid var(--line); }
+    .minimal .moved li:first-child { border-top: 0; }
+    .minimal .mdot { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--c-strong-m); }
+    .minimal .tick { color: #23b874; }
+    .minimal .tn-row.then p { color: var(--ink2); }
+    .minimal .tn-when { font-weight: 600; color: var(--ink3); }
+    .minimal .tn-when.now { color: #23b874; }
+
+    /* The colour of each part of the day (the app's highlighters), per look. */
+    .k-o { --c-hl: #ffb478; --c-tint: rgba(255, 180, 120, 0.55); --c-tint-d: rgba(232, 146, 90, 0.5); --c-strong: #a5520f; --c-glow: rgba(255, 150, 80, 0.35); --c-fill: var(--o); --c-on: var(--on-o); --c-strong-m: #ff9a4d; }
+    .k-y { --c-hl: #ffd84d; --c-tint: rgba(255, 216, 77, 0.6); --c-tint-d: rgba(255, 200, 40, 0.45); --c-strong: #7a5700; --c-glow: rgba(255, 200, 40, 0.4); --c-fill: var(--y); --c-on: var(--on-y); --c-strong-m: #f5c400; }
+    .k-v { --c-hl: #c0aaff; --c-tint: rgba(192, 170, 255, 0.6); --c-tint-d: rgba(154, 131, 236, 0.5); --c-strong: #6541d1; --c-glow: rgba(150, 110, 255, 0.35); --c-fill: var(--v); --c-on: var(--on-v); --c-strong-m: #a98bff; }
+    .k-g { --c-hl: #7fdcaa; --c-tint: rgba(127, 220, 170, 0.6); --c-tint-d: rgba(76, 191, 134, 0.5); --c-strong: #13744a; --c-glow: rgba(60, 200, 130, 0.35); --c-fill: var(--g); --c-on: var(--on-g); --c-strong-m: #3ccf8e; }
+    .k-b { --c-hl: #94bfff; --c-tint: rgba(148, 191, 255, 0.6); --c-tint-d: rgba(111, 151, 240, 0.5); --c-strong: #2945c9; --c-glow: rgba(90, 140, 255, 0.35); --c-fill: var(--b); --c-on: var(--on-b); --c-strong-m: #6f97f0; }
+
+    /* Motion: a springy entrance for the moment's badge (Expressive), a bloom (Glass), a glow (Minimal). */
+    @keyframes spring { 0% { transform: scale(0.4) rotate(-20deg); } 55% { transform: scale(1.12) rotate(6deg); } 75% { transform: scale(0.96) rotate(-2deg); } 100% { transform: scale(1) rotate(0); } }
+    @keyframes bloom { 0% { opacity: 0; transform: scale(0.6); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+    @keyframes glowpulse { 0% { opacity: 0.4; } 40% { opacity: 1; } 100% { opacity: 0.6; } }
+    .play-badge { animation: spring 900ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+    .play-bloom { animation: bloom 1400ms ease-out both; }
+    .play-glow::before { animation: glowpulse 1400ms ease-out both; }
+    @media (prefers-reduced-motion: reduce) { .play-badge, .play-bloom, .play-glow::before { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="chrome" role="toolbar" aria-label="Sketch controls">
+    <div class="grp"><span class="lbl">View</span>
+      <button type="button" data-view="compare" aria-pressed="true">Compare the 3 looks</button>
+      <button type="button" data-view="look" aria-pressed="false">One look, every screen</button>
+    </div>
+    <div class="grp" id="g-screen"><span class="lbl">Screen</span>
+      <button type="button" data-screen="start" aria-pressed="true">Start</button>
+      <button type="button" data-screen="write" aria-pressed="false">Writing</button>
+      <button type="button" data-screen="pass" aria-pressed="false">Meets C1</button>
+      <button type="button" data-screen="done" aria-pressed="false">Day done</button>
+    </div>
+    <div class="grp" id="g-look" hidden><span class="lbl">Look</span>
+      <button type="button" data-look="glass" aria-pressed="true">Glass</button>
+      <button type="button" data-look="expressive" aria-pressed="false">Expressive</button>
+      <button type="button" data-look="minimal" aria-pressed="false">Minimal</button>
+    </div>
+    <div class="grp">
+      <button type="button" id="dark" aria-pressed="false">Dark</button>
+      <button type="button" class="go" id="play">Play the moment</button>
+    </div>
+  </div>
+
+  <div class="intro">
+    <h1>Three 2026 looks for BetterWrite</h1>
+    <p id="intro-line">The same screens in each look, with real content. Scroll inside a phone to see the whole screen. The colours keep their meaning: yellow Today, blue writing, violet words, pink not yet, green progress, orange warm-up.</p>
+  </div>
+  <div class="board" id="board"></div>
+
+  <script>
+  (() => {
+    "use strict";
+    const LOOKS = {
+      glass: { name: "Glass", line: "Like Apple's 2026 apps: frosted see-through layers over soft colour, a floating tab bar, very round corners." },
+      expressive: { name: "Expressive", line: "Like Android 16 and Duolingo: bold colour blocks, big heavy type, fun shapes and springy motion." },
+      minimal: { name: "Minimal", line: "Like Linear, Arc and Things: calm and precise, hairlines and a bento grid, colour as small glows." },
+    };
+    const SCREENS = { start: "Start", write: "Writing, not yet", pass: "Meets C1", done: "Day done" };
+    const state = { view: "compare", screen: "start", look: "glass", dark: false };
+
+    /* ---------- icons (2px line icons, like the app's) ---------- */
+    const P = {
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+      flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+      book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+      pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+      spark: '<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>',
+      target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+      chart: '<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>',
+      check: '<path d="M20 6 9 17l-5-5"/>',
+      x: '<path d="M18 6 6 18M6 6l12 12"/>',
+      sound: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+      arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    };
+    const ic = (name, extra = "") => '<svg class="icon ' + extra + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[name] + "</svg>";
+
+    // Material 3 Expressive shapes: a scalloped "cookie" and a soft 12-point "sunny" burst.
+    function scallop(points, depth) {
+      let d = "";
+      const n = points * 2;
+      for (let i = 0; i <= 360; i += 3) {
+        const a = (i * Math.PI) / 180;
+        const r = 50 - depth + depth * Math.cos(a * points);
+        const x = 50 + r * Math.cos(a), y = 50 + r * Math.sin(a);
+        d += (i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2);
+      }
+      return d + "Z";
+    }
+    const COOKIE = scallop(9, 4);
+    const SUNNY = scallop(12, 6);
+    const shape = (path, fill) => '<svg class="shape" viewBox="0 0 100 100" aria-hidden="true"><path d="' + path + '" fill="' + fill + '"/></svg>';
+
+    /* ---------- shared bits ---------- */
+    const status = () => '<div class="status"><span>9:41</span><span class="isl"></span><span class="ind"><span>5G</span><i></i></span></div>';
+    function tabbar(look) {
+      const tabs = [["sun", "Today"], ["flame", "Warm-up"], ["pen", "Write"], ["spark", "Learn"], ["chart", "Progress"]];
+      return '<nav class="tabbar" aria-label="Main">' + tabs.map(([i, t], k) =>
+        '<span class="tab' + (k === 0 ? " on" : "") + '">' + (look === "expressive" ? '<span class="pill">' + ic(i) + "</span>" : ic(i)) + "<span>" + t + "</span></span>").join("") + "</nav>";
+    }
+    function ladder(passed, cur) {
+      const stages = [6, 5, 4, 3, 3];
+      let k = 0;
+      return '<div class="ladder" aria-label="' + passed + ' of 21 skills passed">' + stages.map((n) => {
+        let s = '<span class="stg" style="flex:' + n + '">';
+        for (let j = 0; j < n; j++) { k++; s += '<span class="seg' + (k <= passed ? " done" : k === cur ? " now" : "") + '"></span>'; }
+        return s + "</span>";
+      }).join("") + "</div>";
+    }
+    function route(look, st) {
+      const labels = ["Warm-up", "Skill", "Word"];
+      if (look === "expressive") {
+        // The wavy progress line of Material 3 Expressive: the done part waves, the rest is straight.
+        const doneParts = st.filter((s) => s === "done").length + (st.includes("now") ? 0.5 : 0);
+        const w = 300, end = (w * doneParts) / 3;
+        let wave = "";
+        for (let x = 0; x <= end; x += 2) wave += (x === 0 ? "M" : "L") + x + " " + (11 + 4 * Math.sin(x / 7)).toFixed(2);
+        const rest = end < w ? '<path d="M' + (end + 8) + ' 11 L' + w + ' 11" stroke="var(--line)" stroke-width="6" stroke-linecap="round" fill="none"/>' : "";
+        return '<svg class="wave" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><path d="' + wave + '" stroke="#2dbd77" stroke-width="6" stroke-linecap="round" fill="none"/>' + rest + "</svg>" +
+          '<div class="route-lab">' + labels.map((l, i) => '<span class="' + st[i] + '">' + l + "</span>").join("") + "</div>";
+      }
+      return '<div class="route">' + st.map((s) => '<span class="r ' + s + '"></span>').join("") + "</div>" +
+        '<div class="route-lab">' + labels.map((l, i) => '<span class="' + st[i] + '">' + l + "</span>").join("") + "</div>";
+    }
+    function sbar(look, st) {
+      const inner = '<div class="sbar"><span class="ib">' + ic("x") + "</span><div>" + route(look, st) + '</div><span class="ib">' + ic("sound") + "</span></div>";
+      return look === "glass" ? '<div class="sbar-glass">' + inner + "</div>" : inner;
+    }
+
+    /* ---------- the screens ---------- */
+    const STEPS = [
+      { k: "k-o", icon: "flame", t: "Fix 3 of your old mistakes", s: "Warm-up · from your writing this week", tag: "2 min" },
+      { k: "k-y", icon: "sun", t: "Give an example, then comment on it", s: "Skill 9 of 21 · next on your ladder", tag: "15 min", lit: true },
+      { k: "k-v", icon: "book", t: "Use “a sense of” in your task", s: "You saved it on 22 Oct", tag: "In task" },
+    ];
+
+    function stepRow(look, s) {
+      const mark = look === "glass" ? '<span class="lens">' + ic(s.icon) + "</span>"
+        : look === "expressive" ? '<span class="cookie">' + shape(COOKIE, "var(--c-fill)") + ic(s.icon) + "</span>"
+        : '<span class="mdot">' + ic(s.icon) + "</span>";
+      return '<li class="step ' + s.k + '">' + mark + '<div><div class="step-t' + (s.lit ? " lit" : "") + '">' + s.t + '</div><div class="step-s">' + s.s + '</div></div><span class="tag">' + s.tag + "</span></li>";
+    }
+
+    function start(look) {
+      const coach = '<p class="coachline"><span class="dot"></span><span>Yesterday you passed skill 8. Today: fix three old mistakes, then learn to say what an example proves.</span></p>';
+      const jour = '<div class="jhead"><span>C1 · Stage 2: Linked sentences</span><span>9 of 21</span></div>' + ladder(8, 9);
+      if (look === "minimal") {
+        return status() + '<div class="screen">' +
+          '<p class="hello">SATURDAY 24 OCT</p><h2 class="title">Your session today</h2>' + coach +
+          '<div class="bento">' +
+            '<div class="tile glow k-o"><span class="k"><i></i>Warm-up</span><span class="v">Fix 3 of your old mistakes</span><span class="m">2 min</span></div>' +
+            '<div class="tile glow k-v"><span class="k"><i></i>Word</span><span class="v">Use <span class="lit">“a sense of”</span></span><span class="m">In your task</span></div>' +
+            '<div class="tile wide glow k-y"><span class="k"><i></i>Today\'s skill · 15 min</span><span class="v lit" style="font-size:17px">Give an example, then comment on it</span><span class="m">Skill 9 of 21 · next on your ladder</span></div>' +
+            '<div class="tile wide"><span class="k">Your ladder</span>' + ladder(8, 9) + '<span class="m">Stage 2 of 5 · Linked sentences · 8 passed</span></div>' +
+          "</div>" +
+          '<button class="btn primary" type="button">Start session<span class="kbd">↵</span></button>' +
+          "</div>" + tabbar(look);
+      }
+      if (look === "expressive") {
+        return status() + '<div class="screen">' +
+          '<div class="hero"><p class="hello">Good morning, AYB</p><h2 class="title">Your session today</h2>' + coach +
+          '<ul class="steps">' + STEPS.map((s) => stepRow(look, s)).join("") + "</ul>" +
+          '<button class="btn primary" type="button">Start · 20 min<span class="go">' + ic("arrow") + "</span></button></div>" +
+          '<div class="jcard">' + jour + "</div>" +
+          "</div>" + tabbar(look);
+      }
+      return status() + '<div class="screen">' +
+        '<p class="hello">Good morning, AYB</p><h2 class="title">Your session today</h2>' + coach +
+        '<div class="card"><ul class="steps">' + STEPS.map((s) => stepRow(look, s)).join("") + "</ul></div>" +
+        '<button class="btn primary" type="button" style="margin-bottom:14px">Start · about 20 min</button>' +
+        '<div class="card">' + jour + "</div>" +
+        "</div>" + tabbar(look);
+    }
+
+    const TASK = 'Write 2-3 sentences about <b class="hl">technology helping older people</b>: make a point, give a specific example, then comment on it.';
+    const TEXT_START = "Technology can make old age less lonely. For example, my grandfather calls my uncle in Canada every Sunday on video. This shows that ";
+
+    function write(look) {
+      const verdict = '<div class="verdict no ' + (look === "expressive" ? "" : "card") + '">' +
+        (look === "minimal" ? '<p class="vword"><span class="vd">' + ic("x") + "</span>Not yet</p>" : '<p class="vword">Not yet</p>') +
+        '<p class="vlead"><b>Nearly there!</b> 2 of 3 points already meet C1. One idea to add.</p></div>';
+      const bubble = '<div class="bubble card"><p class="who">Coach</p><p style="margin:0;font-size:15.5px;line-height:1.45"><span class="lit">‘improved his life’</span> could fit any topic. What exactly changed for him, and why?</p>' +
+        '<p class="frame">…This shows that the calls give him <b>a sense of</b> <span class="gap"></span>, <b>because</b> <span class="gap"></span>.</p></div>';
+      const paper = (look === "expressive"
+        ? '<div class="taskcard"><p class="lab">Your task · 2-3 sentences</p><p class="tasktext">' + TASK + '</p></div><div class="paper-card">'
+        : '<div class="card"><p class="lab">' + (look === "minimal" ? "<i></i>" : "") + 'Your task · 2-3 sentences</p><p class="tasktext" style="margin-bottom:12px">' + TASK + "</p></div>" + '<div class="card paper-card">') +
+        '<p class="paper">' + TEXT_START + '<span class="bad">technology has improved his life</span>.</p></div>';
+      const btn = '<button class="btn primary" type="button">Check this sentence</button>';
+      return status() + '<div class="screen">' + sbar(look, ["done", "now", "later"]) + verdict + bubble + paper + btn + "</div>";
+    }
+
+    function pass(look) {
+      const quote = '<span class="lit">‘the calls give him a sense of belonging, because he still feels part of the family’</span>';
+      let head;
+      if (look === "expressive") {
+        head = '<div class="verdict ok center"><div class="badge" data-badge>' + shape(SUNNY, "#10915a") + ic("check") + '</div><p class="vword" data-vword>Meets C1!</p>' +
+          '<p class="vlead">' + quote + ": a reader sees exactly what changed, and why.</p>" +
+          '<p class="vnote">Secure! You proved this skill on two different days.</p></div>';
+      } else if (look === "minimal") {
+        head = '<div class="verdict ok card" data-glow><p class="vword" data-vword><span class="vd">' + ic("check") + "</span>Meets C1</p>" +
+          '<p class="vlead">' + quote + ": a reader sees exactly what changed, and why.</p>" +
+          '<p class="vnote">Secure · proven on two different days</p></div>';
+      } else {
+        head = '<div class="bloom" data-bloom></div><div class="verdict ok card"><p class="vword" data-vword><span class="hl g">Meets C1!</span></p>' +
+          '<p class="vlead">' + quote + ": a reader sees exactly what changed, and why.</p>" +
+          '<p class="vnote">Secure! You proved this skill on two different days.</p></div>';
+      }
+      const c1 = '<div class="card"><p class="lab">' + (look === "minimal" ? "<i></i>" : "") + 'Your text, one step up</p><p class="tasktext">This shows that the calls give him <span class="hl g">a sense of belonging</span>, because he still feels part of the family.</p></div>';
+      const btns = look === "minimal"
+        ? '<button class="btn primary green" type="button">Next skill<span class="kbd">↵</span></button>'
+        : '<div class="row2"><button class="btn quiet" type="button">Done</button><button class="btn primary green" type="button">Next skill</button></div>';
+      return status() + '<div class="screen" style="position:relative">' + sbar(look, ["done", "done", "done"]) + head + c1 + btns + "</div>";
+    }
+
+    function done(look) {
+      const rows = [
+        { k: "k-o", icon: "flame", t: "Fixed 3 old mistakes", s: "3 of 3 right · ‘interested in’ is sticking" },
+        { k: "k-y", icon: "sun", t: "Passed a new skill", s: "Give an example, then comment on it" },
+        { k: "k-v", icon: "book", t: "Used ‘a sense of’ right", s: "Day 1 of 2 to own it" },
+      ];
+      const mark = (r) => look === "glass" ? '<span class="lens">' + ic(r.icon) + "</span>" : look === "expressive" ? '<span class="cookie">' + shape(COOKIE, "var(--c-fill)") + ic(r.icon) + "</span>" : '<span class="mdot">' + ic(r.icon) + "</span>";
+      const tick = '<span class="tick">' + ic("check") + "</span>";
+      const moved = '<ul class="moved">' + rows.map((r) => '<li class="' + r.k + '">' + mark(r) + '<div><div class="step-t">' + r.t + '</div><div class="step-s">' + r.s + "</div></div>" + tick + "</li>").join("") + "</ul>";
+      const thenNow = '<div class="tn-row then"><span class="tn-when then">21 Oct</span><p>This shows that technology has improved his life.</p></div>' +
+        '<div class="tn-row now" style="margin-top:8px"><span class="tn-when now">Today</span><p>This shows that the calls give him <span class="hl g">a sense of belonging</span>.</p></div>';
+      const title = look === "minimal" ? '<p class="hello">ALL THREE STEPS</p><h2 class="title done-title" data-vword>Day done</h2>' : '<h2 class="title done-title' + (look === "expressive" ? " center" : "") + '" data-vword>' + (look === "glass" ? '<span class="hl g">Day done!</span>' : "Day done!") + "</h2>";
+      const sub = '<p class="coachline' + (look === "expressive" ? " center" : "") + '" style="' + (look === "expressive" ? "justify-content:center" : "") + '"><span>Three steps, all done by you. Here is what moved.</span></p>';
+      const tnBlock = look === "expressive" ? '<div class="tn"><h3>Then and now</h3>' + thenNow + "</div>" : '<div class="card"><p class="lab">' + (look === "minimal" ? "<i></i>" : "") + "Then and now</p>" + thenNow + "</div>";
+      const lad = '<div class="' + (look === "expressive" ? "jcard" : "card") + '" style="margin-bottom:12px"><div class="jhead"' + (look === "minimal" ? ' style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:10px"' : "") + "><span>C1 · Stage 2</span><span>9 of 21 passed</span></div>" + ladder(9, 10) + "</div>";
+      return status() + '<div class="screen" style="position:relative">' + sbar(look, ["done", "done", "done"]) +
+        (look === "glass" ? '<div class="bloom" data-bloom></div>' : "") + title + sub +
+        (look === "expressive" ? moved : '<div class="card">' + moved + "</div>") + lad + tnBlock +
+        '<button class="btn primary green" type="button">Done for today</button></div>';
+    }
+
+    const RENDER = { start, write, pass, done };
+
+    /* ---------- the board ---------- */
+    function device(look, screen) {
+      const d = document.createElement("div");
+      d.className = "device " + look + (state.dark ? " dark" : "");
+      d.dataset.look = look;
+      d.dataset.screen = screen;
+      d.innerHTML = '<div class="scroll">' + RENDER[screen](look) + '</div><div class="fx"></div><span class="homebar"></span>';
+      d.setAttribute("role", "img");
+      d.setAttribute("aria-label", LOOKS[look].name + " look: " + SCREENS[screen] + " screen");
+      return d;
+    }
+    function draw() {
+      const board = document.getElementById("board");
+      board.textContent = "";
+      const pairs = state.view === "compare"
+        ? Object.keys(LOOKS).map((look) => [look, state.screen])
+        : Object.keys(SCREENS).map((screen) => [state.look, screen]);
+      for (const [look, screen] of pairs) {
+        const slot = document.createElement("div");
+        slot.className = "slot";
+        const cap = document.createElement("div");
+        cap.className = "cap";
+        cap.innerHTML = state.view === "compare" ? "<b>" + LOOKS[look].name + "</b><span>" + LOOKS[look].line + "</span>" : "<b>" + SCREENS[screen] + "</b><span>" + LOOKS[look].name + "</span>";
+        slot.append(device(look, screen), cap);
+        board.append(slot);
+      }
+      document.getElementById("g-screen").hidden = state.view !== "compare";
+      document.getElementById("g-look").hidden = state.view !== "look";
+      document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
+      document.querySelectorAll("[data-screen]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.screen === state.screen)));
+      document.querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === state.look)));
+      document.getElementById("dark").setAttribute("aria-pressed", String(state.dark));
+      document.body.classList.toggle("studio-dark", state.dark);
+      try { history.replaceState(null, "", "#" + (state.view === "compare" ? "compare/" + state.screen : "look/" + state.look) + (state.dark ? "/dark" : "")); } catch (e) {}
+    }
+
+    /* ---------- the moment: the strokes burst, plus each look's own touch, and a bell ---------- */
+    let ctx = null;
+    function bell(f, at, len, vol) {
+      try {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === "suspended") ctx.resume();
+        const t = ctx.currentTime + 0.02 + at;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + len + 0.05);
+      } catch (e) {}
+    }
+    const chime = () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(f, 0.1 + i * 0.09, 0.85, 0.12));
+    const fanfare = () => { [523.25, 587.33, 659.25, 783.99, 880, 1046.5].forEach((f, i) => bell(f, i * 0.085, 0.5, 0.1)); [523.25, 659.25, 783.99, 1046.5].forEach((f) => bell(f, 0.6, 1.6, 0.06)); };
+    const COLS = ["#ffd84d", "#94bfff", "#c0aaff", "#ff94bb", "#7fdcaa", "#ffb478"];
+    function burst(dev, from, n) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const fx = dev.querySelector(".fx");
+      const dr = dev.getBoundingClientRect(), r = from.getBoundingClientRect();
+      const x = r.left - dr.left + Math.min(r.width, 200) / 2, y = r.top - dr.top + r.height / 2;
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("i");
+        s.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + (14 + Math.random() * 18) + "px;height:" + (6 + Math.random() * 4) + "px;background:" + COLS[i % 6];
+        fx.append(s);
+        const a = ((-165 + Math.random() * 150) * Math.PI) / 180, dist = 50 + Math.random() * 130;
+        const px = Math.cos(a) * dist, py = Math.sin(a) * dist * 0.85, r0 = Math.random() * 360, sp = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 240);
+        s.animate([
+          { transform: "translate(-50%,-50%) rotate(" + r0 + "deg) scale(.5)", opacity: 0, easing: "cubic-bezier(.16,1,.3,1)" },
+          { transform: "translate(-50%,-50%) translate(" + px + "px," + py + "px) rotate(" + (r0 + sp * 0.4) + "deg)", opacity: 1, offset: 0.36, easing: "cubic-bezier(.45,0,.85,.6)" },
+          { transform: "translate(-50%,-50%) translate(" + (px + (Math.random() - 0.5) * 70) + "px," + (py + 120 + Math.random() * 150) + "px) rotate(" + (r0 + sp) + "deg)", opacity: 0 },
+        ], { duration: 1300 + Math.random() * 500, delay: Math.random() * 90, fill: "both" }).onfinish = () => s.remove();
+      }
+    }
+    function play() {
+      let any = false;
+      document.querySelectorAll(".device").forEach((dev) => {
+        const sc = dev.dataset.screen;
+        if (sc !== "pass" && sc !== "done") return;
+        any = true;
+        const word = dev.querySelector("[data-vword]");
+        if (!word) return;
+        dev.querySelector(".scroll").scrollTo({ top: 0 });
+        const restart = (el, cls) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+        restart(dev.querySelector("[data-badge]"), "play-badge");
+        restart(dev.querySelector("[data-bloom]"), "play-bloom");
+        restart(dev.querySelector("[data-glow]"), "play-glow");
+        setTimeout(() => burst(dev, word, sc === "done" ? 40 : 28), 60);
+      });
+      if (!any) { state.screen = "pass"; if (state.view !== "compare") state.view = "compare"; draw(); setTimeout(play, 50); return; }
+      (state.screen === "done" || (state.view === "look")) ? fanfare() : chime();
+    }
+
+    /* ---------- controls ---------- */
+    document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; draw(); }));
+    document.querySelectorAll("[data-screen]").forEach((b) => b.addEventListener("click", () => { state.screen = b.dataset.screen; draw(); }));
+    document.querySelectorAll("[data-look]").forEach((b) => b.addEventListener("click", () => { state.look = b.dataset.look; draw(); }));
+    document.getElementById("dark").addEventListener("click", () => { state.dark = !state.dark; draw(); });
+    document.getElementById("play").addEventListener("click", play);
+
+    const h = location.hash.slice(1).split("/");
+    if (h[0] === "look" && LOOKS[h[1]]) { state.view = "look"; state.look = h[1]; }
+    if (h[0] === "compare" && RENDER[h[1]]) state.screen = h[1];
+    if (h.includes("dark")) state.dark = true;
+    draw();
+  })();
+  </script>
+</body>
+</html>
