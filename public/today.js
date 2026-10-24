@@ -383,6 +383,8 @@ function drawFocus() {
   if (!focus || practiceId || !page.skill) return;
   drawFocusCard(panel, focus, { titleId: "focus-title", level: page.level });
   const line = focusLineButton(focus, () => {
+    // In a coached session the focus panel is on the skill screen: go there first.
+    if (typeof coachedSession !== "undefined" && coachedSession.isOn()) coachedSession.openFocus();
     if (thinkFirst.isOn()) {
       thinkFirst.selectFocus();
     } else {

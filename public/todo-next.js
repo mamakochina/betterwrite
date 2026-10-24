@@ -128,6 +128,7 @@ const todoNext = (() => {
     // In a coached session (session.js) the button at the bottom of the step says what comes next, and the Day done
     // screen is where the day ends: no second "Next" row, and no "Day done!" moment played on a hidden one.
     if (typeof coachedSession !== "undefined" && coachedSession.isOn()) return null;
+    if (document.body.classList.contains("session-frame")) return null; // a page a step opened: the bar's cross leads back
     const todo = await fetchTodo();
     if (!todo || !Array.isArray(todo.items) || todo.items.length === 0) return null;
     // Only a box with something in it gets the look (a rule above it): an empty one stays invisible.

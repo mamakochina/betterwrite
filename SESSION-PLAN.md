@@ -72,6 +72,8 @@ The session only exists when all three are true: (1) the server sent a to-do wit
 - "See the example" copies the model, its topic line and the tip into the strip instead of opening the skill card, so the Think first tab code is not touched in 3b.
 - A coached skill keeps its tab bar on the skill screen and the pink Fix it together chat in the feedback column; their polish is 3c.
 
+**3c, built (2026-10-24).** Coached skills and the page steps, as planned, with these choices: the cross on the page steps goes straight back to `index.html` (the session then opens on the next step), `session-route.js` is the one drawing of the route (so the bar on Today and the bar on the Practice and level-check pages cannot drift apart), and the frame only exists with `?from=session` (a reload of `practice.html?set=...` after a set was opened loses it, and the page is then the normal Practice page). The `Your focus` tab for coached skills is the old tab; the start screen's focus line opens the skill screen first.
+
 Each sub-slice ships by itself with the switch off by default until 3d. You can try 3a today and 3b a few days later, on your own account, before it is the default for anyone.
 
 ## 5. Risks

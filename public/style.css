@@ -6523,3 +6523,12 @@ body.session-on.t-write:not(.fb-on) .today-side { display: none; }
 .strip-model > * { margin: 0; }
 /* On the skill screen the example and tips are the screen, not something to open: no button to fold them. */
 body.session-on.t-learn #skill-more > summary { display: none; }
+
+/* ---- Slice 3c ---- */
+/* The pages a step opens (Practice, the level check) wear the session bar instead of the menu (session-frame.js). */
+body.session-frame > .site-header { display: none; }
+body.session-frame { padding-left: 0 !important; padding-bottom: 0 !important; } /* beats the sidebar and tab bar padding */
+body.session-frame > main.page.col { margin-inline: auto !important; }
+a.session-ibtn { text-decoration: none; }
+/* A coached skill's feedback on the writing screen has no tab above it: a plain card all round. */
+body.session-on.t-write #today-side.tabs-on > #verdict { border-radius: var(--r-card); }

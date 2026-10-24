@@ -22,9 +22,7 @@ const coachedSession = (() => {
   const { h, quoted, tellOpened } = todoParts;
   const el = (id) => document.getElementById(id);
   const KEY = "betterwrite-session" + (window.profileKeySuffix ? window.profileKeySuffix() : "");
-  const CLOSED = ["done", "skipped", "off", "missed"]; // a line in one of these does not wait for me any more
-  const KIND_CLASS = { warmup: "k-warmup", practice: "k-practice", review: "k-task", task: "k-task", word: "k-word", learn: "k-learn", write: "k-write", fix: "k-fix", level: "k-level" };
-  const LABEL = { warmup: "Warm-up", practice: "Practise", review: "Review", task: "Skill", word: "Word", level: "Level check" };
+  const { CLOSED, KIND_CLASS } = sessionRoute; // CLOSED: a line in one of these states does not wait for me any more
   const NEXT_WORDS = { warmup: "the warm-up", practice: "the practice", review: "the review", task: "today's skill", level: "the level check" };
   const STEP_OF_KIND = { warmup: "warmup", review: "task", task: "task" }; // the word has no step: it ticks inside the task
   const STEP_OF_SCROLL = { "daily-warmup": "warmup", "write-step": "task" }; // where a line of the list used to scroll to
@@ -262,19 +260,8 @@ const coachedSession = (() => {
     const inStep = screen === "warmup" || screen === "task";
     bar.hidden = !inStep;
     if (!inStep) return;
-    const route = el("session-route");
-    route.replaceChildren();
     const now = currentLine();
-    for (const item of core()) {
-      const state = item.state === "done" || item.state === "skipped" ? "done" : closed(item) ? "missed" : item === now ? "now" : "later";
-      const li = h("li", (KIND_CLASS[item.kind] || "k-task") + " " + state);
-      const label = h("span", "lab", LABEL[item.kind] || "");
-      label.append(h("span", "sr-only", " " + (state === "done" ? "done" : state === "missed" ? "not used" : state === "now" ? "now" : "later")));
-      const fill = h("span", "bar");
-      fill.append(h("i"));
-      li.append(fill, label);
-      route.append(li);
-    }
+    sessionRoute.draw(el("session-route"), core(), now);
     const steps = stepNumbers();
     const at = now ? steps.indexOf(now) : -1;
     el("session-note").textContent = now && at >= 0 ? "Step " + (at + 1) + " of " + steps.length + " · " + now.title : "";
@@ -356,8 +343,14 @@ const coachedSession = (() => {
   const HEADINGS = { start: "session-title", done: "session-done-title", warmup: "daily-warmup" };
   const ANNOUNCE = { start: "Your session today.", done: "Day done!", warmup: "Warm-up." };
 
+  // A coached skill has tabs (The skill, Think first): the skill screen opens on The skill, Think first is the page after.
+  function skillTab() {
+    if (screen === "task" && taskPhase === "learn" && typeof thinkFirst !== "undefined" && thinkFirst.isOn()) thinkFirst.selectTab("skill");
+  }
+
   // Moves the keyboard and the screen reader to the top of what is new on screen.
   function arrive() {
+    skillTab();
     window.scrollTo(0, 0);
     const id = screen === "task" ? (taskPhase === "learn" ? "skill-title" : "write-step") : HEADINGS[screen];
     const heading = el(id);
@@ -373,6 +366,13 @@ const coachedSession = (() => {
     paint();
     arrive();
     if (screen === "done") playDayDone();
+  }
+
+  // The "Your focus" line on the journey card (start and Day done): it shows on the skill screen, where the panel is.
+  function openFocus() {
+    if (!on || !data || data.coreDone) return;
+    taskPhase = "learn";
+    show("task");
   }
 
   // "I'm ready to write": from the skill to my writing.
@@ -408,7 +408,9 @@ const coachedSession = (() => {
       show(step);
     } else if (item.link && item.link.href) {
       markStarted();
-      window.location.href = item.link.href;
+      // A practice or the level check is a page: it wears the session bar and comes back to the session.
+      const toPage = ["practice", "level"].includes(item.kind) && !item.link.href.includes("?");
+      window.location.href = item.link.href + (toPage ? "?from=session" : "");
     } else {
       show("start");
     }
@@ -530,6 +532,7 @@ const coachedSession = (() => {
       pendingTask = false;
       lastSkillId = info.skillId;
       paint();
+      skillTab();
       if (screen === "done") playDayDone(); // Today opened with the day done: the moment runs here, once a day
       return true;
     } catch (error) {
@@ -538,5 +541,5 @@ const coachedSession = (() => {
     }
   }
 
-  return { draw, open, isOn: () => on };
+  return { draw, open, openFocus, isOn: () => on };
 })();

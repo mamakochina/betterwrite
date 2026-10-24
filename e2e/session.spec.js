@@ -418,10 +418,10 @@ test("a line of the menu's to-do opens its step; a line on another page is a rea
 test("Start on a list whose next line is a practice goes to its page", async ({ page }) => {
   const list = { ...MORNING, items: [{ ...WARM_DONE }, { ...PRACTICE, next: true }, TASK, WORD], next: "practice", total: 4, done: 1 };
   await setUp(page, { todo: list });
-  await page.route("**/practice.html", (route) => route.fulfill({ contentType: "text/html", body: "<title>practice</title><p>practice page</p>" }));
+  await page.route("**/practice.html*", (route) => route.fulfill({ contentType: "text/html", body: "<title>practice</title><p>practice page</p>" }));
   await page.goto("/");
   await page.locator("#session-start").click();
-  await expect(page).toHaveURL(/practice\.html$/);
+  await expect(page).toHaveURL(/practice\.html\?from=session$/); // the page wears the session bar and leads back
 });
 
 test("the sound button in the bar mutes and unmutes", async ({ page }) => {
@@ -676,4 +676,46 @@ test("a task I already checked opens on my writing and its feedback, not on the 
   await expect(body(page)).toHaveClass(/s-task.*t-write/);
   await expect(page.locator(".verdict-word")).toHaveText("Not yet");
   await expect(body(page)).toHaveClass(/fb-on/);
+});
+
+// ---- Slice 3c: the pages a step opens wear the session bar ----
+
+test("the Practice page opened from the session has the session bar, no menu, and a way back", async ({ page }, testInfo) => {
+  await setUp(page, { todo: { ...MORNING, items: [WARM_DONE, { ...PRACTICE, next: true }, TASK, WORD], next: "practice", total: 4, done: 1 } });
+  await page.goto("/practice.html?from=session");
+  await expect(page.locator("body")).toHaveClass(/session-frame/);
+  await expect(page.locator(".site-header")).toBeHidden();
+  await expect(page.locator("#session-bar")).toBeVisible();
+  await expect(page.locator("#session-route li")).toHaveCount(4);
+  await expect(page.locator("#session-route li").nth(1)).toHaveClass(/now/);
+  await expect(page.locator(".session-note")).toHaveText("Step 2 of 3 · Practise: Say what your example proves");
+  await expect(page.getByRole("link", { name: "Back to your session" })).toHaveAttribute("href", "index.html");
+  await expectNoSideScroll(page);
+  fs.mkdirSync(OUT, { recursive: true });
+  await page.screenshot({ path: path.join(OUT, `practice-frame-${testInfo.project.name}.png`) });
+  // Without ?from=session the page is the page it was.
+  await page.goto("/practice.html");
+  await expect(page.locator("body")).not.toHaveClass(/session-frame/);
+  await expect(page.locator("#session-bar")).toHaveCount(0);
+  await expect(page.locator(".site-header")).toBeVisible();
+});
+
+test("the level check opened from the session has the session bar too", async ({ page }) => {
+  const LEVEL = line({ key: "level", kind: "level", title: "C1 level check", why: "One essay on a new question. It shows your band.", minutes: 20, link: { href: "level.html" }, next: true });
+  await setUp(page, { todo: { ...MORNING, items: [LEVEL], next: "level", total: 1 } });
+  await page.goto("/level.html?from=session");
+  await expect(page.locator("body")).toHaveClass(/session-frame/);
+  await expect(page.locator("#session-bar")).toBeVisible();
+  await expect(page.locator("#session-route li")).toHaveCount(1);
+  await expect(page.locator("#session-route li").nth(0)).toHaveClass(/k-level/);
+  await expect(page.locator("#session-route li").nth(0)).toHaveClass(/now/);
+  await expect(page.locator(".site-header")).toBeHidden();
+  await expectNoSideScroll(page);
+});
+
+test("a page with the session bar draws no second 'Next on your to-do' row", async ({ page }) => {
+  await setUp(page, { todo: MORNING });
+  await page.goto("/practice.html?from=session");
+  await expect(page.locator("#session-bar")).toBeVisible();
+  await expect(page.locator(".todo-next")).toHaveCount(0);
 });

@@ -534,5 +534,6 @@ const thinkFirst = (() => {
     if (on && !tabs.focus.hidden) select("focus", true);
   }
 
-  return { setup, showFeedback, hideFeedback, reset, notes, isOn, selectFocus };
+  // selectTab: the coached session shows The skill first on its skill screen (session.js).
+  return { setup, showFeedback, hideFeedback, reset, notes, isOn, selectFocus, selectTab: select };
 })();
