@@ -3,7 +3,8 @@
 // keeps the warm-up; this file only draws it and sends my answers. One sentence at a time: I read it
 // (the kind of slip is named, but not where it is), type the whole sentence again, fixed, press Check,
 // and see right or not yet and the right version. When all are done, or after "Skip today", the card
-// folds to one line. My words are only ever added as plain text, never as HTML.
+// folds to one line; the next time Today loads it is not drawn at all (the day's to-do keeps the result).
+// My words are only ever added as plain text, never as HTML.
 // Each sentence names its own kind of slip, with the rule and the link to its grammar fix: a warm-up can mix
 // patterns, so the card's top row only says "Warm-up" and has "Skip today".
 // today.js calls dailyWarmup.draw(page.warmup) when the page loads (null on a practice task).
@@ -229,17 +230,28 @@ const dailyWarmup = (() => {
     post("/api/today/warmup/seen", { id: data.id }).catch(() => {});
   }
 
+  function hide() {
+    box.hidden = true;
+    box.replaceChildren();
+  }
+
   // warmup = page.warmup from GET /api/today, or null (nothing due, or a practice task).
   function draw(warmup) {
     if (!warmup) {
       data = null;
-      box.hidden = true;
-      box.replaceChildren();
+      hide();
       return;
     }
     // The same warm-up in the same state (the page loads again after "Try it on a new topic"): leave
     // the card as it is, so a sentence I am typing is not lost.
     if (data && !box.hidden && data.id === warmup.id && data.state === warmup.state && data.answered === warmup.answered) return;
+    // Done or skipped before this page loaded: no card (2026-10-24: the folded line on every visit was
+    // annoying; the day's to-do shows the result). The folded line only shows right after Finish or Skip.
+    if (warmup.state === "done" || warmup.state === "skipped") {
+      data = warmup;
+      hide();
+      return;
+    }
     data = warmup;
     box.hidden = false;
     paint();

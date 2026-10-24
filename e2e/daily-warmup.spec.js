@@ -390,17 +390,19 @@ test("Skip today folds the card to one line", async ({ page }) => {
   expect((await card(page).boundingBox()).height).toBeLessThan(80);
 });
 
-test("a warm-up that is done loads folded, with the right count", async ({ page }) => {
+test("a warm-up that was done before Today loads is not drawn (the day's to-do keeps its result)", async ({ page }) => {
   await setUp(page, { warmup: after(RIGHT_1, WRONG_2, RIGHT_3) });
   await page.goto("/");
-  await expect(card(page).locator(".dw-folded")).toHaveText("Warm-up done: 2 of 3 right");
-  await expect(card(page).getByRole("button", { name: "Skip today" })).toHaveCount(0);
+  await expect(page.locator("#draft")).toBeVisible();
+  await expect(card(page)).toBeHidden();
+  await expect(card(page).locator(".dw-folded")).toHaveCount(0);
 });
 
-test("a warm-up that was skipped loads folded", async ({ page }) => {
+test("a warm-up that was skipped before Today loads is not drawn", async ({ page }) => {
   await setUp(page, { warmup: { ...WARMUP, state: "skipped" } });
   await page.goto("/");
-  await expect(card(page).locator(".dw-folded")).toHaveText("Warm-up skipped for today. It comes back tomorrow.");
+  await expect(page.locator("#draft")).toBeVisible();
+  await expect(card(page)).toBeHidden();
 });
 
 test("the card is keyboard friendly: the textarea has a label, and Skip today is reachable", async ({ page }) => {
@@ -464,9 +466,14 @@ for (const scheme of ["light", "dark"]) {
     });
 
     test("folded to one line", async ({ page }, testInfo) => {
-      await setUp(page, { warmup: after(RIGHT_1, WRONG_2, RIGHT_3) });
+      // The folded line only shows right after Finish (a warm-up done before the page loads is not drawn).
+      await setUp(page, { warmup: after(RIGHT_1, WRONG_2), answers: { 3: { json: { item: RIGHT_3, warmup: after(RIGHT_1, WRONG_2, RIGHT_3) } } } });
       await page.goto("/");
+      await card(page).getByLabel("Your sentence").fill("I bought a laptop last week.");
+      await card(page).getByRole("button", { name: "Check" }).click();
+      await card(page).getByRole("button", { name: "Finish" }).click();
       await expect(card(page).locator(".dw-folded")).toBeVisible();
+      await page.evaluate(() => document.activeElement.blur());
       await snap(page, testInfo, "daily-warmup-folded-" + scheme);
     });
   });
