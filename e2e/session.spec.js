@@ -232,11 +232,12 @@ test("a tick never moves the screen: the button appears and I press it to go to 
   await expect(page.locator("#ladder")).toBeHidden();
   await expect(page.locator("#session-route li").nth(1)).toHaveClass(/now/);
   await expect(page.locator("#session-note")).toHaveText("Step 2 of 2 · Today's skill: Turn an action into one idea");
-  await expect(page.locator("#session-act")).toBeHidden(); // the skill is not done yet
   await expect.poll(() => focusedId(page)).toBe("skill-title");
-  // The task is the whole task layout of the long page: the skill card, the task, the writing box.
+  // The task step opens on the skill screen: the skill card alone, and the button that leads to my writing.
+  await expect(body(page)).toHaveClass(/t-learn/);
   await expect(page.locator("#skill")).toBeVisible();
-  await expect(page.locator("#draft")).toBeVisible();
+  await expect(page.locator("#draft")).toBeHidden();
+  await expect(page.locator("#session-act-btn")).toHaveText("I'm ready to write");
   await expectNoSideScroll(page);
 });
 
@@ -249,6 +250,8 @@ for (const scheme of ["light", "dark"]) {
     await expect(page.locator("#session-start")).toHaveText("Continue · about 5 min");
     await page.locator("#session-start").click();
     await expect(body(page)).toHaveClass(/s-task/);
+    await page.locator("#session-act-btn").click(); // I'm ready to write
+    await expect(body(page)).toHaveClass(/t-write/);
     await tick(page, sent, CORE_DONE);
     await expect(page.locator("#session-act-btn")).toHaveText("Finish today");
     await expect(body(page)).toHaveClass(/s-task/); // still here: the learner moves on, not the tick
@@ -332,7 +335,9 @@ test("a real check in the task step: the pass ticks the line, the screen stays, 
   await page.route("**/api/today/check", (route) => route.fulfill({ json: passAnswer(sent.skill) }));
   await page.goto("/");
   await page.locator("#session-start").click();
-  await expect(body(page)).toHaveClass(/s-task/);
+  await expect(body(page)).toHaveClass(/t-learn/);
+  await page.locator("#session-act-btn").click();
+  await expect(body(page)).toHaveClass(/t-write/);
   await page.locator("#draft").fill(WRITING);
   sent.next = CORE_DONE; // what the server will say once the check has passed the task
   await page.locator("#check").click();
@@ -354,6 +359,7 @@ test("pause goes back to the start with Continue, and the words I typed stay", a
   await page.goto("/");
   await page.locator("#session-start").click();
   await expect(body(page)).toHaveClass(/s-task/);
+  await page.locator("#session-act-btn").click();
   await page.locator("#draft").fill("The rapid rise in prices forced shops to close.");
   await page.getByRole("button", { name: "Pause and go back to the start" }).click();
   await expect(body(page)).toHaveClass(/s-start/);
@@ -448,4 +454,226 @@ test("a broken list never stops Today: the whole page shows", async ({ page }) =
   await expect(body(page)).not.toHaveClass(/session-on/);
   await expect(page.locator("#grid")).toBeVisible();
   await expect(page.locator("#draft")).toBeVisible();
+});
+
+// ---- Slice 3b: the task step has two screens, the skill and my writing ----
+
+// A check answer that is not yet: the first point of the real skill is not met (same shape as the server's).
+function notYetAnswer(skill) {
+  const [first, ...rest] = skill.checklist;
+  const met = (id) => ({ id, verdict: "met", evidence: WRITING, reason: "That works.", how_to_fix: "", example: "" });
+  return {
+    taskId: "task-session",
+    tries: 1,
+    triesLeft: 4,
+    hintItem: first.id,
+    passed: false,
+    passDays: 0,
+    secure: false,
+    wordNote: null,
+    c1Available: true,
+    result: {
+      verdicts: [
+        { id: first.id, verdict: "not_yet", evidence: "forced many shops", reason: "This sentence names the change but not what it leads to.", how_to_fix: "Say what the rise leads to, in your own words.", example: "The sudden arrival of e-scooters has changed how streets are shared." },
+        ...rest.map((item) => met(item.id)),
+        met("accuracy"),
+      ],
+      on_topic: { verdict: "met", reason: "You write about the topic." },
+      other_issues: [],
+      mistakes: [],
+      correct_uses: [],
+      summary: "Nearly there.",
+      small_things: [],
+    },
+  };
+}
+
+// Start, then "I'm ready to write": the writing screen of today's skill.
+async function toWriting(page) {
+  await page.locator("#session-start").click();
+  await expect(body(page)).toHaveClass(/t-learn/);
+  await page.locator("#session-act-btn").click();
+  await expect(body(page)).toHaveClass(/t-write/);
+}
+
+for (const scheme of ["light", "dark"]) {
+  test(`the skill screen: the skill alone and one button; I'm ready to write opens my writing (${scheme})`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await setUp(page, { todo: HALF });
+    await page.goto("/");
+    await page.locator("#session-start").click();
+    await expect(body(page)).toHaveClass(/s-task.*t-learn/);
+    // The skill card is the screen: its title, the can-do line, the example and the tips (open, no button to open them).
+    await expect(page.locator("#skill")).toBeVisible();
+    await expect(page.locator("#skill-title")).not.toBeEmpty();
+    await expect(page.locator("#skill-more")).toHaveJSProperty("open", true);
+    await expect(page.locator("#model")).toBeVisible();
+    // Nothing of the writing, the feedback or the strip yet.
+    await expect(page.locator("#write-step")).toBeHidden();
+    await expect(page.locator("#draft")).toBeHidden();
+    await expect(page.locator("#verdict")).toBeHidden();
+    await expect(page.locator("#session-strip")).toBeHidden();
+    await expect(page.locator("#session-act-btn")).toHaveText("I'm ready to write");
+    await expect(page.locator(".site-header")).toBeHidden();
+    await expectNoSideScroll(page);
+    fs.mkdirSync(OUT, { recursive: true });
+    await page.screenshot({ path: path.join(OUT, `learn-${testInfo.project.name}-${scheme}.png`) });
+    // Ready: my writing, the task, the strip with the skill's title; the skill card is gone, and the key goes to the task.
+    await page.locator("#session-act-btn").click();
+    await expect(body(page)).toHaveClass(/s-task.*t-write/);
+    await expect(page.locator("#skill")).toBeHidden();
+    await expect(page.locator("#write-step")).toBeVisible();
+    await expect(page.locator("#draft")).toBeVisible();
+    await expect(page.locator("#session-strip")).toBeVisible();
+    await expect(page.locator("#session-strip-title")).toHaveText(/\S/);
+    await expect(page.locator("#session-act")).toBeHidden(); // Check is the button of my writing
+    await expect.poll(() => focusedId(page)).toBe("write-step");
+    await expect(page.locator("#session-note")).toHaveText("Step 2 of 2 · Today's skill: Turn an action into one idea");
+    await expectNoSideScroll(page);
+    await page.screenshot({ path: path.join(OUT, `write-${testInfo.project.name}-${scheme}.png`) });
+  });
+}
+
+test("See the example in the strip shows the skill's example and tip, and Hide closes it", async ({ page }) => {
+  await setUp(page, { todo: HALF });
+  await page.goto("/");
+  await toWriting(page);
+  const toggle = page.locator("#session-strip-toggle");
+  await expect(toggle).toHaveText("See the example");
+  await expect(page.locator("#session-strip-model")).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveText("Hide the example");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#session-strip-model")).toBeVisible();
+  await expect(page.locator("#session-strip-model .model")).not.toBeEmpty();
+  await expect(page.locator("#session-strip-model .tip")).not.toBeEmpty();
+  // The copy has no ids, so the page never has two elements with the same id.
+  expect(await page.evaluate(() => document.querySelectorAll("#model").length)).toBe(1);
+  await expect(page.locator("#skill")).toBeHidden(); // the skill card itself stays put
+  await toggle.click();
+  await expect(page.locator("#session-strip-model")).toBeHidden();
+});
+
+test("a not-yet check: the feedback is above my writing on a phone and beside it on a wide screen", async ({ page }) => {
+  const sent = await setUp(page, { todo: HALF });
+  await page.route("**/api/today/check", (route) => route.fulfill({ json: notYetAnswer(sent.skill) }));
+  await page.goto("/");
+  await toWriting(page);
+  // Before a check my writing has the whole screen: no empty column beside it.
+  await expect(body(page)).not.toHaveClass(/fb-on/);
+  const before = await page.locator("#write-step").boundingBox();
+  await page.locator("#draft").fill(WRITING);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(body(page)).toHaveClass(/fb-on/);
+  await expect(body(page)).toHaveClass(/t-write/); // the screen stays: no button, no jump to another step
+  await expect(page.locator("#session-act")).toBeHidden();
+  const writing = await page.locator("#write-step").boundingBox();
+  const feedback = await page.locator("#verdict").boundingBox();
+  if (page.viewportSize().width >= 1200) {
+    expect(feedback.x).toBeGreaterThan(writing.x + writing.width - 4); // beside it, on the right
+    expect(writing.width).toBeLessThan(before.width);
+  } else {
+    expect(feedback.y).toBeLessThan(writing.y); // above it
+  }
+  await expectNoSideScroll(page);
+});
+
+test("a pass: Next skill and Done for today are not on the page; the one button leads on", async ({ page }) => {
+  const sent = await setUp(page, { todo: HALF });
+  await page.route("**/api/today/check", (route) => route.fulfill({ json: passAnswer(sent.skill) }));
+  await page.goto("/");
+  await toWriting(page);
+  sent.next = CORE_DONE;
+  await page.locator("#draft").fill(WRITING);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
+  await expect(page.getByRole("button", { name: "Next skill" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Done for today" })).toBeHidden();
+  await expect(page.locator("#session-act-btn")).toHaveText("Finish today");
+  // The verdict is in view (above my writing on a phone, beside it on a wide screen).
+  await expect(page.locator(".verdict-word")).toBeInViewport();
+});
+
+test("a review, then today's skill: the button asks Today for the next task, which opens on its skill screen", async ({ page }) => {
+  const REVIEW = line({ key: "review", kind: "review", skillTitle: "Give an example, then comment on it", title: "Review: Give an example, then comment on it", why: "A pass today makes it secure.", minutes: 8, link: { scroll: "write-step" } });
+  // The review is the task on screen: its line carries the page's own skill id.
+  const listFor = (skillId, reviewDone) => ({
+    ...MORNING,
+    items: reviewDone ? [{ ...REVIEW, skillId, state: "done", result: "Done: passed" }, { ...TASK, next: true }, WORD] : [{ ...REVIEW, skillId, next: true }, TASK, WORD],
+    next: reviewDone ? "task" : "review",
+    done: reviewDone ? 1 : 0,
+    total: 3,
+  });
+  const sent = await setUp(page, { todo: listFor("x", false), warmup: null });
+  let todayLoads = 0;
+  let reviewDone = false;
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    todayLoads++;
+    const url = new URL(route.request().url());
+    const response = await route.fetch({ url: url.origin + "/api/today" + url.search });
+    const json = await response.json();
+    sent.skill = json.skill;
+    await route.fulfill({ response, json: { ...json, todo: listFor(json.skill.id, reviewDone), warmup: null } });
+  });
+  await page.goto("/");
+  await page.locator("#session-start").click();
+  await page.locator("#session-act-btn").click(); // I'm ready to write
+  await expect(page.locator("#session-act")).toBeHidden();
+  const before = todayLoads;
+  // The review passes: its line is done and today's skill is next.
+  reviewDone = true;
+  await tick(page, sent, listFor(sent.skill.id, true));
+  await expect(page.locator("#session-act-btn")).toHaveText("Next: today's skill");
+  await expect(body(page)).toHaveClass(/t-write/); // a tick never moves the screen
+  await page.locator("#session-act-btn").click();
+  // Today drew the next task again (the same skill in this test: the server is the shared one).
+  await expect.poll(() => todayLoads).toBeGreaterThan(before);
+  await expect(body(page)).toHaveClass(/s-task/);
+  await page.waitForLoadState("networkidle");
+});
+
+test("Next skill under Want more? asks Today for the next task", async ({ page }) => {
+  const sent = await setUp(page, { todo: CORE_DONE });
+  let loads = 0;
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    loads++;
+    const url = new URL(route.request().url());
+    const response = await route.fetch({ url: url.origin + "/api/today" + url.search });
+    await route.fulfill({ response, json: { ...(await response.json()), todo: CORE_DONE, warmup: WARMUP } });
+  });
+  await page.goto("/");
+  await expect(body(page)).toHaveClass(/s-done/);
+  const before = loads;
+  await page.locator("#session-after .todo-item", { hasText: "Next skill: Link ideas with a noun" }).locator("a").click();
+  await expect.poll(() => loads).toBeGreaterThan(before);
+  await expect(body(page)).toHaveClass(/s-task/);
+  expect(sent.opened.some((body) => body.key === "more-task")).toBe(true);
+});
+
+test("#write-step in the address opens my writing, not the skill screen", async ({ page }) => {
+  await setUp(page, { todo: HALF });
+  await page.goto("/#write-step");
+  await expect(body(page)).toHaveClass(/s-task.*t-write/);
+  await expect(page.locator("#draft")).toBeVisible();
+});
+
+test("a task I already checked opens on my writing and its feedback, not on the skill screen", async ({ page }) => {
+  const sent = await setUp(page, { todo: HALF });
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    const url = new URL(route.request().url());
+    const response = await route.fetch({ url: url.origin + "/api/today" + url.search });
+    const json = await response.json();
+    sent.skill = json.skill;
+    const answer = notYetAnswer(json.skill);
+    await route.fulfill({
+      response,
+      json: { ...json, todo: HALF, warmup: null, open: { taskId: answer.taskId, tries: 1, triesLeft: 4, text: WRITING, result: answer.result, hintItem: answer.hintItem, c1Available: true, topic: json.topic } },
+    });
+  });
+  await page.goto("/");
+  await page.locator("#session-start").click();
+  await expect(body(page)).toHaveClass(/s-task.*t-write/);
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(body(page)).toHaveClass(/fb-on/);
 });

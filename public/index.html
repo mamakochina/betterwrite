@@ -86,6 +86,17 @@
     <p class="page-message" id="page-message" hidden></p>
     <p class="budget-note" id="budget-note" role="status" hidden></p>
 
+    <!-- The coached session, the writing screen (session.js): the skill's title and "See the example". Hidden unless
+         a session is on and I am on the writing screen of the task step. -->
+    <div class="session-strip" id="session-strip" hidden>
+      <div class="strip-row">
+        <span class="strip-ic" aria-hidden="true"></span>
+        <span class="strip-title" id="session-strip-title"></span>
+        <button type="button" class="session-link strip-toggle" id="session-strip-toggle" aria-expanded="false" aria-controls="session-strip-model">See the example</button>
+      </div>
+      <div class="strip-model" id="session-strip-model" hidden></div>
+    </div>
+
     <!-- The same order on every screen: the skill (a yellow card), the task and my writing (one
          card: the task on a blue band, then the lined paper), then the feedback. From 1200px wide
          my writing is the left column and the skill and the feedback share a sticky panel. -->

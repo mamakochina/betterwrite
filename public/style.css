@@ -6490,3 +6490,36 @@ body.session-on .daily-warmup .todo-next { display: none; }
   .tn-row { grid-template-columns: 1fr; gap: 2px; }
   .tn-arrow { margin-left: 0; }
 }
+
+/* ---- The task step has two screens (slice 3b): the skill, then my writing ---- */
+/* The two buttons of the long page that the button at the bottom of the step (and Day done) replace. */
+body.session-on .session-hide { display: none; }
+/* Learn: the skill card alone, in one column (a coached skill keeps its tabs there: The skill, Think first). */
+body.session-on.t-learn .today-main,
+body.session-on.t-learn .today-side > .feedback { display: none; }
+body.session-on.t-learn .today { grid-template-columns: minmax(0, 1fr); max-width: 688px; margin-inline: auto; }
+body.session-on.t-learn .today-side { position: static; max-height: none; overflow: visible; grid-column: 1; }
+/* Write: no skill card and no tabs, only my writing. The feedback column is there once there is feedback: above my
+   writing on a phone (so the verdict is the first thing seen), beside it from 1200px. */
+body.session-on.t-write .today-side > #skill,
+body.session-on.t-write .today-side > .side-tabs,
+body.session-on.t-write .today-side > .think-panel,
+body.session-on.t-write .today-side > .focus-card { display: none; }
+body.session-on.t-write:not(.fb-on) .today { grid-template-columns: minmax(0, 1fr); max-width: 688px; margin-inline: auto; }
+body.session-on.t-write:not(.fb-on) .today-side { display: none; }
+@media (max-width: 1199px) {
+  body.session-on.t-write .today-side > .feedback { order: 1; }
+  body.session-on.t-write .today-main > .write-step { order: 2; }
+  body.session-on.t-write .today-main > .skill-history { order: 3; }
+}
+/* The slim strip above my writing: the skill and "See the example". */
+.session-strip { margin-top: var(--s-4); padding: 6px 14px; background: var(--y-tint); border: 1px solid var(--y-hl); border-radius: var(--r-card); }
+.strip-row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.strip-ic { flex: none; width: 18px; height: 18px; background: var(--y-strong); -webkit-mask: var(--i-today) center / contain no-repeat; mask: var(--i-today) center / contain no-repeat; }
+.strip-title { flex: 1; min-width: 0; font: 700 15px/1.3 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip-toggle { flex: none; color: var(--pen); }
+.strip-toggle:hover { color: var(--pen-hover); }
+.strip-model { display: grid; gap: var(--s-2); margin: 0; padding: var(--s-3) 0 var(--s-2); border-top: 1px solid var(--y-hl); }
+.strip-model > * { margin: 0; }
+/* On the skill screen the example and tips are the screen, not something to open: no button to fold them. */
+body.session-on.t-learn #skill-more > summary { display: none; }

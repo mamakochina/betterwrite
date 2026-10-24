@@ -67,6 +67,11 @@ The session only exists when all three are true: (1) the server sent a to-do wit
 - Settings changed (a new switch under "Look"), so its screenshot baselines were made again. No other existing baseline changed.
 - Not in 3a, as planned: the task step is still the whole task layout of the long page, the in-card "Next skill" and "Done for today" are still there, a practice and the level check are plain pages, and Day done has no "Then and now", "Tomorrow" or ladder light-up. `session.js` has no AI call and no new route.
 
+**3b, built (2026-10-24).** The skill screen and the writing screen for all skills, with the normal feedback, the pass and the button that leads on. Where it differs from the plan above:
+- The two-column layout keeps the breakpoint of the long page, 1200px (not 1100px): the coach's wording ("on the left" or "below") already switches there.
+- "See the example" copies the model, its topic line and the tip into the strip instead of opening the skill card, so the Think first tab code is not touched in 3b.
+- A coached skill keeps its tab bar on the skill screen and the pink Fix it together chat in the feedback column; their polish is 3c.
+
 Each sub-slice ships by itself with the switch off by default until 3d. You can try 3a today and 3b a few days later, on your own account, before it is the default for anyone.
 
 ## 5. Risks

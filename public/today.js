@@ -1605,7 +1605,7 @@ function showClosedButtons() {
 // Brings the green next-step button into view (and the feedback beside or under it).
 // Returns false when there is none (not yet), so the caller scrolls to the verdict instead.
 function viewClosedButton() {
-  const main = document.querySelector(".composer-foot .closed-action.go");
+  const main = document.querySelector(".composer-foot .closed-action.go:not(.session-hide)");
   if (!main) return false;
   const behavior = reducedMotion() ? "auto" : "smooth";
   if (window.matchMedia("(min-width: 1200px)").matches) {
@@ -1978,11 +1978,14 @@ function drawFeedback(check, previous = null) {
   } else if (check.passed && practiceId) {
     showNextButtons(["Back to today's task", backToToday], ["Practise it again", () => load()], "");
   } else if (check.passed) {
-    showNextButtons(
+    const nextButton = showNextButtons(
       ["Next skill", () => load()],
       ["Done for today", () => showRest("Done for today", "Your next task will be here when you come back.")],
       "",
     );
+    // In a coached session the button at the bottom of the step leads on (and Day done has "Next skill"): these two go.
+    nextButton.classList.add("session-hide");
+    if (nextButton.nextElementSibling) nextButton.nextElementSibling.classList.add("session-hide");
     const offer = drawFixOffer();
     if (offer) feedback.append(offer);
   } else if (lastTry) {
@@ -2392,7 +2395,11 @@ async function load() {
   // stop Today either.
   let inSession = false;
   try {
-    inSession = coachedSession.draw(practiceId ? null : page.todo);
+    inSession = coachedSession.draw(practiceId ? null : page.todo, {
+      skillId: page.skill ? page.skill.id : null,
+      skillTitle: page.skill ? page.skill.title : "",
+      started: Boolean(page.open && page.open.result), // this task has been checked: it opens on my writing
+    });
   } catch (error) {
     console.error("The session could not be drawn:", error);
   }
@@ -2453,5 +2460,8 @@ async function load() {
     showWriting();
   }
 }
+
+// The coached session asks for the next task ("Next: today's skill" after a review, "Next skill" on Day done).
+document.addEventListener("session:reload", () => load());
 
 load();
