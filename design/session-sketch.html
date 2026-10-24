@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sketch: Today as a coached session</title>
+  <!-- Sketch, 2026-10-24. The owner asked for "a revolutionary new UI UX design" and language that is "very
+       motivating for the students with effects and sound effects". Nothing here is wired to the app: the content
+       is a sample and the check is scripted. It uses the real style.css (tokens, fonts, buttons, the sidebar);
+       everything new is styled in this file with an sk- prefix.
+       Views (the buttons on top, or the address): #idea, #session, #moments, #words.
+       The session's screens: #s-start, #s-warmup, #s-skill, #s-write, #s-notyet, #s-pass, #s-done.
+       Sounds are made in the browser with the Web Audio API: no sound files, no library. -->
+  <link rel="stylesheet" href="../public/style.css">
+  <script src="../public/theme.js"></script>
+  <style>
+    /* ================= The sketch's own bar (not part of the app) ================= */
+    .proto-bar { z-index: 60; display: grid; gap: 6px; padding: 10px 16px; background: #1f2430; color: #fff; font: 600 14px/1.3 "Schibsted Grotesk", system-ui, sans-serif; }
+    .proto-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+    .proto-bar button { font: inherit; min-height: 0; padding: 7px 12px; border-radius: 10px; border: 1px solid #5b6478; background: transparent; color: #fff; cursor: pointer; box-shadow: none; }
+    .proto-bar button:hover { background: #2d3446; }
+    .proto-bar button[aria-pressed="true"] { background: #ffd84d; color: #1f2430; border-color: #ffd84d; }
+    .proto-bar .t { color: #cfd5e3; font-weight: 600; margin-right: 2px; }
+    .proto-sep { width: 1px; height: 22px; background: #5b6478; margin: 0 4px; }
+    .proto-bar :focus-visible { outline: 2px solid #ffd84d; outline-offset: 2px; }
+    @media (min-width: 901px) { .proto-bar { position: sticky; top: 0; } }
+    @media (max-width: 560px) {
+      .proto-bar { padding: 8px 10px; }
+      .proto-bar .t, .proto-sep { display: none; }
+      .proto-bar button { padding: 6px 9px; font-size: 13px; }
+    }
+
+    /* ================= Tokens this sketch adds ================= */
+    :root {
+      --stick-top: 0px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --i-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+      --i-sound: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
+      --i-mute: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='m22 9-6 6M16 9l6 6'/%3E%3C/svg%3E");
+      --i-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4.5v15l12-7.5z'/%3E%3C/svg%3E");
+      --i-cal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E");
+      --i-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+      --i-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E");
+    }
+    @media (min-width: 901px) {
+      :root { --stick-top: var(--proto-h, 0px); }
+      body.sk .site-header.sidebar { top: var(--proto-h, 0px); }
+      /* The body is pushed right for the sidebar; the sketch bar still spans the whole window. */
+      body.sk.app-shell .proto-bar { margin-left: calc(-1 * var(--sidebar-w)); }
+    }
+    /* The app's sidebar and tab bar only show on the session's start screen; every step is full focus. */
+    body.sk:not(.app-shell) { padding-left: 0 !important; padding-bottom: 0 !important; }
+    body.sk:not(.app-shell) > .site-header { display: none; }
+
+    /* Each part of the day takes the highlighter of the page it belongs to (DESIGN.md). */
+    .k-warmup { --k-hl: var(--o-hl); --k-tint: var(--o-tint); --k-strong: var(--o-strong); --k-under: var(--o-under); --k-icon: var(--i-warmup); }
+    .k-task   { --k-hl: var(--y-hl); --k-tint: var(--y-tint); --k-strong: var(--y-strong); --k-under: var(--y-under); --k-icon: var(--i-today); }
+    .k-word   { --k-hl: var(--v-hl); --k-tint: var(--v-tint); --k-strong: var(--v-strong); --k-under: var(--v-under); --k-icon: var(--i-words); }
+    .k-write  { --k-hl: var(--b-hl); --k-tint: var(--b-tint); --k-strong: var(--b-strong); --k-under: var(--b-under); --k-icon: var(--i-write); }
+    .k-done   { --k-hl: var(--g-hl); --k-tint: var(--g-tint); --k-strong: var(--g-strong); --k-under: var(--g-under); --k-icon: var(--i-progress); }
+
+    .sk-lit { font-family: var(--text); }
+    .sk-ic { display: inline-block; flex: none; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+
+    /* ================= The signature, now moving: a highlighter stroke that draws itself ================= */
+    .sk-stroke {
+      --sc: var(--y-under);
+      padding-inline: 2px;
+      margin-inline: -1px;
+      background-image: linear-gradient(transparent 56%, var(--sc) 56%, var(--sc) 94%, transparent 94%);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      -webkit-box-decoration-break: slice;
+      box-decoration-break: slice;
+    }
+    .sk-stroke.anim { background-size: 0% 100%; }
+    .sk-stroke.anim.on { background-size: 100% 100%; transition: background-size var(--draw, 650ms) var(--ease-out); }
+    .rm .sk-stroke.anim.on { transition: none; }
+
+    /* A view or a screen arrives with a short rise; with reduced motion it only fades. */
+    .sk-enter { animation: sk-in 340ms var(--ease-out) both; }
+    @keyframes sk-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .rm .sk-enter { animation: sk-fade 160ms ease both; }
+    @keyframes sk-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* The highlighter strokes that burst out at a pass (drawn by script into this layer). */
+    .sk-fx { position: fixed; inset: 0; z-index: 80; overflow: hidden; pointer-events: none; }
+    .sk-fx i { position: absolute; display: block; border-radius: 3px; will-change: transform, opacity; }
+
+    /* ================= Shared pieces ================= */
+    .sk-doc { max-width: 1000px; margin: 0 auto; padding: var(--s-8) 20px 72px; }
+    .sk-hero { font-size: clamp(32px, 5.4vw, 52px); line-height: 1.06; letter-spacing: -0.035em; margin: 0 0 var(--s-4); max-width: 16ch; }
+    .sk-hero.sm { font-size: clamp(30px, 4.4vw, 42px); max-width: 20ch; }
+    .sk-big { font-size: 18px; line-height: 1.55; max-width: 58ch; margin: 0 0 var(--s-6); }
+    .sk-h2 { font-size: 22px; margin: var(--s-8) 0 var(--s-3); }
+    .sk-foot { margin: var(--s-7) 0 0; font-size: 13px; color: var(--pencil); }
+    .sk-card { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); }
+
+    .sk-ibtn { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: transparent; color: var(--pencil); box-shadow: none; display: grid; place-items: center; }
+    .sk-ibtn::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+    .sk-ibtn:hover { background: color-mix(in srgb, var(--rule) 60%, transparent); color: var(--ink); }
+    .sk-ibtn[aria-pressed="true"] { color: var(--p-strong); }
+
+    .sk-tlink { min-height: 0; padding: 4px 0; background: none; box-shadow: none; color: var(--pen); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+    .sk-tlink:hover { background: none; color: var(--pen-hover); }
+    .sk-tlink.quiet { color: var(--pencil); }
+    @media (pointer: coarse) { .sk-tlink { padding: 12px 0; } }
+
+    .btn.sk-warm { background: var(--o-strong); color: var(--sheet); }
+    .btn.sk-warm:hover { background: color-mix(in srgb, var(--o-strong) 85%, var(--ink)); }
+    .btn .sk-dim { font-weight: 500; opacity: 0.85; }
+    .btn.sk-arrow::after { content: ""; display: inline-block; width: 18px; height: 18px; margin-left: 8px; vertical-align: -3px; background: currentColor; -webkit-mask: var(--i-arrow) center / contain no-repeat; mask: var(--i-arrow) center / contain no-repeat; }
+
+    .sk-tag { display: inline-block; padding: 2px 8px; border-radius: var(--r-tag); font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--k-tint, var(--paper)); color: var(--k-strong, var(--pencil)); }
+
+    /* The ticking circle: a green disc whose check draws itself. */
+    .sk-tick { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--g-strong); }
+    .sk-tick svg { width: 26px; height: 26px; }
+    .sk-tick path { fill: none; stroke: var(--sheet); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
+    .sk-tick.on path { stroke-dashoffset: 0; transition: stroke-dashoffset 380ms var(--ease-out) 120ms; }
+    .sk-tick.on { animation: sk-pop 420ms var(--ease-out); }
+    .sk-tick.sm { width: 30px; height: 30px; background: var(--rule); transition: background-color 200ms; }
+    .sk-tick.sm svg { width: 18px; height: 18px; }
+    .sk-tick.sm.on { background: var(--g-strong); }
+    @keyframes sk-pop { 0% { transform: scale(0.7); } 65% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    .rm .sk-tick.on { animation: none; }
+    .rm .sk-tick.on path { transition: none; }
+
+    /* The C1 ladder, as on Today: one segment per skill, grouped by stage. */
+    .sk-journey { padding: 14px 18px 12px; }
+    .sk-jhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0 0 10px; font-size: 14px; }
+    .sk-lvl { display: inline-block; padding: 1px 6px; margin-right: 6px; border-radius: var(--r-tag); background: var(--pen); color: var(--pen-on); font-size: 11px; font-weight: 800; vertical-align: 1px; }
+    .sk-ladder { display: flex; gap: 8px; }
+    .sk-stage { display: grid; gap: 6px; min-width: 0; }
+    .sk-ticks { display: flex; gap: 3px; }
+    .sk-tk { position: relative; flex: 1; height: 10px; border-radius: 5px; background: var(--rule); overflow: hidden; }
+    .sk-tk::after { content: ""; position: absolute; inset: 0; background: var(--g-hl); transform: scaleX(0); transform-origin: left center; transition: transform 460ms var(--ease-out); }
+    .sk-tk.done::after { transform: scaleX(1); }
+    .sk-tk.cur { background: var(--y-hl); box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--y-strong); }
+    .sk-tk.cur.done { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--g-strong); }
+    .rm .sk-tk::after, .sk-ladder.instant .sk-tk::after { transition: none; }
+    .sk-sname { font-size: 11.5px; color: var(--pencil); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sk-stage.curstage .sk-sname { color: var(--ink); font-weight: 700; }
+    .sk-stage.donestage .sk-sname { color: var(--g-strong); }
+    @media (max-width: 640px) { .sk-sname { display: none; } .sk-ladder { gap: 5px; } }
+
+    /* ================= View 1: the idea ================= */
+    .sk-compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: var(--s-5); margin: 0 0 var(--s-4); }
+    @media (max-width: 760px) { .sk-compare { grid-template-columns: 1fr; } }
+    .sk-cmp { margin: 0; padding: 20px 22px 22px; display: flex; flex-direction: column; }
+    .sk-cmp h2 { font-size: 18px; margin: 0 0 var(--s-4); }
+    .sk-cmp figcaption { margin-top: auto; padding-top: var(--s-4); font-size: 14px; color: var(--pencil); max-width: 46ch; }
+    .sk-viz { display: flex; justify-content: center; align-items: flex-start; gap: 18px; }
+    .sk-long { position: relative; width: 64px; padding-top: 2px; }
+    .blk { display: block; border-radius: 3px; margin-bottom: 3px; }
+    .b-w { background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); }
+    .b-y { background: var(--y-tint); box-shadow: inset 0 0 0 1px var(--y-hl); }
+    .b-b { background: var(--b-tint); }
+    .b-p { background: var(--p-tint); box-shadow: inset 0 0 0 1px var(--p-hl); }
+    .b-g { background: var(--g-tint); box-shadow: inset 0 0 0 1px var(--g-hl); }
+    .b-o { background: var(--o-tint); box-shadow: inset 0 0 0 1px var(--o-hl); }
+    .b-v { background: var(--v-tint); box-shadow: inset 0 0 0 1px var(--v-hl); }
+    .b-btn { background: var(--pen); }
+    .b-lines { background-color: var(--sheet); background-image: repeating-linear-gradient(transparent 0 6px, var(--rule) 6px 7px); box-shadow: inset 0 0 0 1px var(--rule); }
+    .b-route { height: 5px; background: linear-gradient(90deg, var(--g-hl) 0 31%, transparent 31% 34.5%, var(--y-hl) 34.5% 65.5%, transparent 65.5% 69%, var(--rule) 69%); }
+    .b-route.all { background: linear-gradient(90deg, var(--g-hl) 0 31%, transparent 31% 34.5%, var(--g-hl) 34.5% 65.5%, transparent 65.5% 69%, var(--g-hl) 69%); }
+    .sk-vp { position: absolute; left: -7px; right: -7px; top: -5px; height: 124px; border: 2px solid var(--ink); border-radius: 12px; }
+    .sk-longlabels { position: relative; width: 112px; height: 488px; font-size: 12px; color: var(--pencil); }
+    .sk-longlabels span { position: absolute; left: 0; white-space: nowrap; }
+    .sk-longlabels span::before { content: ""; display: inline-block; width: 10px; height: 1px; margin-right: 6px; vertical-align: middle; background: var(--pencil); }
+    .sk-longlabels .vp { color: var(--ink); font-weight: 700; }
+    .sk-minis { align-items: center; flex-wrap: wrap; gap: 10px; }
+    .sk-miniwrap { display: grid; justify-items: center; gap: 8px; }
+    .sk-mini { width: 64px; height: 124px; padding: 6px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+    .sk-mini .blk { margin: 0; flex: none; }
+    .sk-minilab { font-size: 12px; font-weight: 700; }
+    .sk-miniarrow { width: 18px; height: 18px; margin-bottom: 26px; background: var(--pencil); -webkit-mask: var(--i-arrow) center / contain no-repeat; mask: var(--i-arrow) center / contain no-repeat; }
+    .sk-changes { list-style: none; margin: 0; padding: 0; }
+    .sk-changes li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 16px 0; border-top: 1px solid var(--rule); font-size: 16px; max-width: 72ch; }
+    .sk-changes li:last-child { border-bottom: 1px solid var(--rule); }
+    .sk-changes .sk-ic { width: 22px; height: 22px; margin-top: 1px; }
+    .sk-changes b { display: block; font-family: var(--display); font-size: 17px; margin-bottom: 2px; }
+    .sk-stays { margin: var(--s-5) 0 0; max-width: 72ch; color: var(--pencil); }
+    .sk-stays b { color: var(--ink); }
+    .sk-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: var(--s-7) 0 0; }
+    @media (max-width: 560px) { .sk-cta .btn { flex: 1 1 100%; } }
+
+    /* ================= View 2: the session ================= */
+    /* --- Start (the new Today: inside the app's normal frame) --- */
+    .sk-startcol { padding-top: var(--s-6); padding-bottom: var(--s-8); display: grid; gap: var(--s-4); }
+    .sk-sess { padding: 24px 24px 20px; }
+    .sk-sess h1 { width: fit-content; font-size: 30px; margin: 0 0 var(--s-2); }
+    .sk-coach { display: flex; gap: 10px; align-items: baseline; margin: 0 0 var(--s-5); font-size: 16px; max-width: 58ch; }
+    .sk-coach::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--y-hl); box-shadow: 0 0 0 3px var(--y-tint); transform: translateY(-1px); }
+    .sk-stops { list-style: none; margin: 0 0 var(--s-5); padding: 0; display: grid; gap: 0; }
+    .sk-stops li { position: relative; display: grid; grid-template-columns: 36px 1fr auto; gap: 14px; align-items: start; padding: 10px 0; }
+    /* The line that joins one stop to the next, from under its circle to the next circle. */
+    .sk-stops li:not(:last-child)::after { content: ""; position: absolute; left: 17px; top: 50px; bottom: -6px; width: 2px; border-radius: 1px; background: var(--rule); }
+    .sk-stops .sk-tag { margin-top: 3px; }
+    .sk-stopic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--k-tint); box-shadow: inset 0 0 0 1.5px var(--k-hl); }
+    .sk-stopic::before { content: ""; width: 18px; height: 18px; background: var(--k-strong); -webkit-mask: var(--k-icon) center / contain no-repeat; mask: var(--k-icon) center / contain no-repeat; }
+    .sk-stops b { display: block; font-size: 16px; line-height: 1.3; }
+    .sk-stops .why { display: block; font-size: 14px; color: var(--pencil); }
+    .sk-startbtn { width: 100%; min-height: 56px; font-size: 17px; }
+    .sk-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: var(--s-3) 0 0; font-size: 14px; color: var(--pencil); }
+    .sk-ask .sk-ic { color: var(--pencil); }
+    .sk-seg2 { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
+    .sk-seg2 button { min-height: 32px; padding: 0 12px; border-radius: 8px; background: transparent; color: var(--pencil); box-shadow: none; font-size: 13px; }
+    .sk-seg2 button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 1px var(--rule); }
+    .sk-seg2 button:hover { background: var(--sheet); color: var(--ink); }
+    @media (pointer: coarse) { .sk-seg2 button { min-height: 40px; } }
+    .sk-extras { margin: 0; font-size: 14px; color: var(--pencil); }
+    @media (max-width: 560px) { .sk-sess { padding: 18px 16px 16px; } .sk-sess h1 { font-size: 25px; } .sk-stops li { grid-template-columns: 36px 1fr; } .sk-stops .sk-tag { grid-column: 2; justify-self: start; } }
+
+    /* --- The session bar: pause, the route of today's steps, sound --- */
+    .sk-sbar { position: sticky; top: var(--stick-top); z-index: 15; background: var(--paper); border-bottom: 1px solid var(--rule); }
+    .sk-sbar-in { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: var(--s-3); padding: 8px 12px 4px; }
+    .sk-route { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sk-route li { display: grid; gap: 5px; min-width: 0; }
+    .sk-route .bar { position: relative; height: 8px; border-radius: 4px; background: var(--rule); overflow: hidden; transition: background-color 300ms; }
+    .sk-route .bar i { position: absolute; inset: 0; background: var(--g-hl); transform: scaleX(0); transform-origin: left center; transition: transform 560ms var(--ease-out); }
+    .sk-route li.now .bar { background: var(--k-hl); }
+    .sk-route li.done .bar i { transform: scaleX(1); }
+    .sk-route.instant .bar i, .sk-route.instant .bar, .rm .sk-route .bar i { transition: none; }
+    .sk-route .lab { display: flex; justify-content: center; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--pencil); white-space: nowrap; }
+    .sk-route li.now .lab { color: var(--k-strong); font-weight: 700; }
+    .sk-route li.done .lab { color: var(--g-strong); }
+    .sk-route li.done .lab::before { content: ""; width: 12px; height: 12px; background: currentColor; -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+    .sk-sbar-note { margin: 0; padding: 0 16px 8px; text-align: center; font-size: 13px; color: var(--pencil); }
+
+    /* --- A step: one column, one job, the main button at the bottom --- */
+    .sk-focus { max-width: 640px; margin: 0 auto; padding: var(--s-7) 16px var(--s-4); }
+    .sk-steph { width: fit-content; max-width: 100%; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 var(--s-3); }
+    .sk-steph:focus { outline: none; }
+    .sk-act { max-width: 640px; margin: 0 auto; padding: var(--s-2) 16px var(--s-8); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    @media (max-width: 900px) {
+      .sk-act { position: sticky; bottom: 0; z-index: 12; padding: var(--s-3) 16px calc(var(--s-3) + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
+      .sk-act > .btn { flex: 1 1 100%; }
+    }
+    @media (max-width: 560px) { .sk-steph { font-size: 25px; } .sk-focus { padding-top: var(--s-5); } }
+    .sk-rule { margin: 0 0 var(--s-4); font-size: 16px; max-width: 60ch; }
+    .sk-find { margin: 0 0 var(--s-2); font-weight: 600; }
+    .sk-slip { margin: 0 0 var(--s-4); padding: 14px 16px; border-radius: var(--r-chip); font-family: var(--text); font-size: 19px; line-height: 1.5; }
+    .sk-slip.pink { background: var(--p-tint); }
+    .sk-slip.right { background: var(--sheet); box-shadow: inset 0 0 0 1.5px var(--g-hl); }
+    .sk-label { display: block; margin: var(--s-4) 0 var(--s-2); font-weight: 700; font-size: 14px; }
+    textarea.sk-answer { font-size: 19px; line-height: 1.5; padding: 12px 14px; border-radius: var(--r-btn); min-height: 92px; }
+    .sk-demo { margin: var(--s-2) 0 0; }
+    .sk-hint { min-height: 1.3em; margin: 6px 0 0; font-size: 14px; color: var(--p-strong); }
+
+    .sk-result { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; align-items: center; padding: 16px 18px; border-radius: var(--r-card); margin: 0 0 var(--s-4); }
+    .sk-result.ok { background: var(--g-tint); }
+    .sk-result.no { background: var(--p-tint); }
+    .sk-result .big { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: -0.02em; line-height: 1.15; }
+    .sk-result.ok .big { color: var(--g-strong); }
+    .sk-result.no .big { color: var(--p-strong); }
+    .sk-result .say { grid-column: 2; margin: 0; font-size: 16px; }
+    .sk-result .sk-tick { grid-row: span 2; }
+    .sk-result.no .sk-tick { display: none; }
+    .sk-result.no { grid-template-columns: 1fr; }
+    .sk-result.no .say { grid-column: 1; }
+    .sk-stepdone { display: flex; align-items: center; gap: 10px; margin: var(--s-4) 0 0; padding: 12px 14px; border-radius: var(--r-btn); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); font-weight: 700; }
+    .sk-stepdone .sk-ic { color: var(--g-strong); }
+
+    /* The skill: the model text, with its three moves marked one after another. */
+    .sk-cando { display: flex; gap: 8px; align-items: baseline; margin: 0 0 var(--s-5); font-size: 16px; max-width: 60ch; }
+    .sk-cando .sk-ic { color: var(--y-strong); transform: translateY(3px); }
+    .sk-minih { font-size: 15px; margin: var(--s-5) 0 var(--s-2); color: var(--y-strong); }
+    .sk-model { margin: 0; padding: 16px 18px 12px; }
+    .sk-model p { margin: 0; font-family: var(--text); font-size: 19px; line-height: 1.75; }
+    .sk-model figcaption { margin-top: 8px; font-size: 13px; color: var(--pencil); }
+    .sk-n { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 4px; border-radius: 50%; background: var(--y-strong); color: var(--sheet); font: 800 12px/1 var(--ui); vertical-align: 2px; transform: scale(0); transition: transform 260ms var(--ease-out); }
+    .sk-mv.shown .sk-n { transform: scale(1); }
+    .rm .sk-n { transition: none; }
+    .sk-moves { list-style: none; margin: var(--s-4) 0 0; padding: 0; counter-reset: mv; }
+    .sk-moves li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--rule); color: var(--pencil); transition: color 250ms; }
+    .sk-moves li::before { counter-increment: mv; content: counter(mv); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--rule); color: var(--ink); font: 800 12px/1 var(--ui); transform: translateY(3px); transition: background-color 250ms, color 250ms; }
+    .sk-moves li.lit { color: var(--ink); }
+    .sk-moves li.lit::before { background: var(--y-strong); color: var(--sheet); }
+    .sk-moves b { font-size: 16px; }
+    .sk-tip { display: flex; gap: 10px; margin: var(--s-5) 0 0; padding: 12px 14px; border-radius: var(--r-btn); background: var(--y-tint); font-size: 15px; }
+    .sk-tip .sk-ic { color: var(--y-strong); margin-top: 2px; }
+
+    /* --- Write: the task and the paper; after a check, the verdict and the coach beside it --- */
+    .sk-write { max-width: 1120px; margin: 0 auto; padding: var(--s-5) 16px var(--s-8); }
+    .sk-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: 720px; margin: 0 auto var(--s-4); padding: 8px 8px 8px 14px; border-radius: var(--r-btn); background: var(--y-tint); box-shadow: inset 0 0 0 1px var(--y-hl); font-weight: 700; font-size: 15px; }
+    .sk-strip .sk-ic { color: var(--y-strong); }
+    .sk-strip .sk-tlink { margin-left: auto; padding: 6px 8px; }
+    .sk-strip-model { flex-basis: 100%; margin: 4px 0 4px; padding-right: 8px; font: 400 16px/1.6 var(--text); }
+    .sk-wgrid { display: grid; gap: var(--s-4); grid-template-areas: "verdict" "coach" "card"; max-width: 720px; margin: 0 auto; }
+    .sk-vzone { grid-area: verdict; }
+    .sk-wcard { grid-area: card; overflow: hidden; }
+    .sk-czone { grid-area: coach; }
+    @media (min-width: 1100px) {
+      .sk-wgrid.has-result { max-width: none; grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr); grid-template-areas: "card verdict" "card coach"; grid-template-rows: auto 1fr; align-items: start; }
+      .sk-wgrid.has-result .sk-strip { max-width: none; }
+    }
+    .sk-wtask { padding: 16px 20px 14px; background: var(--b-tint); }
+    .sk-wtask-label { margin: 0 0 6px; font-weight: 700; font-size: 14px; color: var(--b-strong); }
+    .sk-wtask-text { margin: 0 0 12px; font-family: var(--text); font-size: 19px; line-height: 1.45; }
+    .sk-topic { font-weight: 700; background: linear-gradient(transparent 56%, var(--topic-under, var(--y-under)) 56%, var(--topic-under, var(--y-under)) 94%, transparent 94%); }
+    .sk-tryword { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 700; color: var(--v-strong); }
+    .sk-wordchip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-chip); background: var(--v-tint); box-shadow: inset 0 0 0 1px var(--v-hl); font: 600 15px/1.4 var(--text); color: var(--ink); transition: background-color 300ms, box-shadow 300ms; }
+    .sk-wordchip::before { content: ""; width: 0; height: 14px; background: var(--g-strong); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; transition: width 260ms var(--ease-out); }
+    .sk-wordchip.used { background: var(--g-tint); box-shadow: inset 0 0 0 1.5px var(--g-hl); animation: sk-pop 420ms var(--ease-out); }
+    .sk-wordchip.used::before { width: 14px; }
+    .rm .sk-wordchip.used { animation: none; }
+    .sk-wordnote { font-weight: 600; color: var(--g-strong); }
+    .sk-wpaper { padding: 14px 20px 10px; }
+    .sk-wlabel { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--pencil); }
+    .sk-paper { margin: 0; min-height: 144px; font-family: var(--text); font-size: 21px; line-height: 36px; background-image: repeating-linear-gradient(transparent 0 35px, var(--rule) 35px 36px); }
+    @media (max-width: 560px) { .sk-paper { font-size: 19px; } .sk-wtask-text { font-size: 18px; } }
+    .sk-wfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px 16px; border-top: 1px solid var(--rule); }
+    .sk-count { font-size: 13px; color: var(--pencil); }
+    .sk-count b { color: var(--ink); }
+    .sk-try { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: var(--r-tag); background: var(--p-tint); color: var(--p-strong); font-weight: 700; font-size: 12px; }
+    .sk-sample { margin: 0; padding: 0 20px 12px; font-size: 12px; color: var(--pencil); }
+    @media (max-width: 560px) { .sk-wfoot .btn, .sk-wfoot .sk-wait { flex: 1 1 100%; } }
+
+    /* Marks on my text. Not yet: the pink wave, drawn in with the evidence sweep (the one motion the app already has). */
+    .sk-mark { border-radius: 3px; outline: none; }
+    .sk-mark.bad { text-decoration: underline wavy var(--p-strong); text-decoration-thickness: 1.5px; text-underline-offset: 6px; text-decoration-skip-ink: none; background-image: linear-gradient(color-mix(in srgb, var(--p-hl) 22%, transparent), color-mix(in srgb, var(--p-hl) 22%, transparent)); background-repeat: no-repeat; background-size: 100% 100%; -webkit-box-decoration-break: slice; box-decoration-break: slice; }
+    .sk-mark.bad.sweep { animation: sk-wash 700ms var(--ease-out) both; }
+    @keyframes sk-wash { from { background-size: 0% 100%; text-decoration-color: transparent; } to { background-size: 100% 100%; text-decoration-color: var(--p-strong); } }
+    .rm .sk-mark.bad.sweep { animation: none; }
+    .sk-mark.bad[data-n]::after { content: attr(data-n); display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; background: var(--p-strong); color: var(--sheet); font: 800 11px/1 var(--ui); vertical-align: 4px; text-decoration: none; }
+    .sk-mark.bad[contenteditable="true"], .sk-mark.bad[contenteditable="plaintext-only"] { cursor: text; }
+    .sk-mark.bad.editing { text-decoration-color: var(--pen); background-image: none; background-color: var(--sheet); box-shadow: 0 0 0 2px var(--pen); }
+    .sk-mark.bad.editing::after { display: none; }
+    .sk-mark.fixed { --sc: var(--g-under); }
+    .sk-edit-hint { margin: 0; padding: 0 20px 12px; font-size: 13px; color: var(--pen); font-weight: 600; }
+
+    /* The verdict: calm pink for not yet, green for a pass. */
+    .sk-verdict { padding: 18px 20px; border-radius: var(--r-card); transition: background-color 450ms; }
+    .sk-verdict.no { background: var(--p-tint); }
+    .sk-verdict.ok { background: var(--g-tint); }
+    .sk-vword { display: block; width: fit-content; margin: 0 0 8px; font-family: var(--text); font-weight: 700; font-size: 34px; line-height: 1.15; }
+    @media (max-width: 560px) { .sk-vword { font-size: 29px; } }
+    .sk-verdict p { margin: 0 0 6px; }
+    .sk-verdict p:last-child { margin-bottom: 0; }
+    .sk-vlead { font-size: 17px; }
+    .sk-vlead b { font-family: var(--display); }
+    .sk-vgood { font-size: 15px; color: var(--pencil); }
+    .sk-vgood q, .sk-vlead q { font-family: var(--text); color: var(--ink); }
+    .sk-vnext { display: flex; gap: 8px; align-items: flex-start; padding-top: 6px; font-size: 15px; font-weight: 600; color: var(--g-strong); }
+    .sk-vnext .sk-ic { margin-top: 2px; }
+
+    /* The coach: one point at a time, like Fix it together. */
+    .sk-czhead { margin: 0 0 var(--s-3); font-family: var(--display); font-weight: 700; font-size: 14px; }
+    .sk-bubble { margin: 0 0 var(--s-3); padding: 14px 16px; border-radius: 14px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); font-size: 16px; line-height: 1.5; transition: opacity 300ms; }
+    .sk-bubble.old { opacity: 0.7; }
+    .sk-bubble.ok { box-shadow: inset 0 0 0 1.5px var(--g-hl); }
+    .sk-bubble p { margin: 0 0 6px; }
+    .sk-bubble p:last-child { margin-bottom: 0; }
+    .sk-who { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--pencil); }
+    .sk-who::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--p-hl); }
+    .sk-bubble.ok .sk-who::before { background: var(--g-hl); }
+    .sk-bubble q { font-family: var(--text); }
+    .sk-framelabel { font-size: 13px; color: var(--pencil); }
+    .sk-frame { padding: 10px 12px; border-radius: var(--r-chip); background: var(--y-tint); font-family: var(--text); font-size: 17px; line-height: 1.55; }
+    .sk-frame b { font-family: var(--ui); }
+    .sk-gap { display: inline-block; width: 3.4em; height: 1.1em; border-bottom: 3px solid var(--ink); vertical-align: -2px; }
+    .sk-nw { white-space: nowrap; }
+    .sk-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
+    .sk-cact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: var(--s-2); }
+    @media (max-width: 560px) { .sk-cact .btn, .sk-cact .sk-wait { flex: 1 1 100%; } }
+    .sk-scripted { margin: var(--s-3) 0 0; font-size: 12px; color: var(--pencil); }
+
+    /* The wait while a check runs: the button becomes a blue capsule that fills (as in the app). */
+    .sk-wait { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 1 380px; min-height: 48px; padding: 0 16px; border-radius: var(--r-btn); background: var(--b-tint); color: var(--b-strong); overflow: hidden; font-weight: 700; }
+    .sk-wait i { position: absolute; inset: 0; background: color-mix(in srgb, var(--b-strong) 18%, transparent); transform: scaleX(0); transform-origin: left center; }
+    .sk-wait span, .sk-wait small { position: relative; }
+    .sk-wait small { font-weight: 500; opacity: 0.85; white-space: nowrap; }
+
+    /* --- Day done --- */
+    .sk-doneh { width: fit-content; margin: 0 0 var(--s-2); font-size: clamp(36px, 7vw, 52px); line-height: 1.05; letter-spacing: -0.035em; }
+    .sk-donesub { margin: 0 0 var(--s-5); font-size: 17px; }
+    .sk-moved { margin: 0 0 var(--s-4); padding: 4px 18px; list-style: none; }
+    .sk-moved li { display: grid; grid-template-columns: 36px 1fr 30px; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--rule); opacity: 0; transform: translateY(6px); }
+    .sk-moved li:first-child { border-top: 0; }
+    .sk-moved li.in { opacity: 1; transform: none; transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out); }
+    .rm .sk-moved li.in { transition: opacity 160ms ease; transform: none; }
+    .sk-moved .why { display: block; font-size: 14px; color: var(--pencil); }
+    .sk-moved .sk-tick { width: 26px; height: 26px; }
+    .sk-moved .sk-tick svg { width: 16px; height: 16px; }
+    .sk-moved .sk-tick path { stroke-width: 3.4; }
+    .sk-tn { margin: var(--s-4) 0; padding: 18px 20px; }
+    .sk-tn h2 { width: fit-content; font-size: 20px; margin: 0 0 var(--s-4); }
+    .sk-tnrow { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: baseline; }
+    .sk-tnwhen { font-size: 13px; font-weight: 700; color: var(--pencil); }
+    .sk-tnrow.now .sk-tnwhen { color: var(--g-strong); }
+    .sk-tnrow p { margin: 0; font-family: var(--text); font-size: 18px; line-height: 1.55; }
+    .sk-tnrow.then p { color: var(--pencil); }
+    .sk-tnarrow { width: 18px; height: 18px; margin: 6px 0 6px 76px; background: var(--rule); -webkit-mask: var(--i-down) center / contain no-repeat; mask: var(--i-down) center / contain no-repeat; }
+    .sk-tnnote { margin: var(--s-4) 0 0; font-size: 14px; color: var(--pencil); }
+    .sk-tomorrow { display: flex; gap: 10px; align-items: flex-start; margin: var(--s-4) 0 0; font-size: 15px; }
+    .sk-tomorrow .sk-ic { color: var(--y-strong); margin-top: 2px; }
+
+    /* ================= View 3: moments and sounds ================= */
+    .sk-sndline { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--s-5); font-size: 14px; color: var(--pencil); }
+    .sk-molist { overflow: hidden; }
+    .sk-mo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) auto; gap: 14px 24px; align-items: center; padding: 20px 22px; border-top: 1px solid var(--rule); }
+    .sk-mo:first-child { border-top: 0; }
+    @media (max-width: 760px) { .sk-mo { grid-template-columns: 1fr; } .sk-mo .sk-play { justify-self: start; } }
+    .sk-mo h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 19px; margin: 0 0 4px; }
+    .sk-size { font: 700 12px/1 var(--ui); padding: 4px 8px; border-radius: var(--r-tag); background: var(--paper); color: var(--pencil); box-shadow: inset 0 0 0 1px var(--rule); }
+    .sk-motext p { margin: 0 0 6px; font-size: 15px; max-width: 46ch; }
+    .sk-mosnd { display: flex; align-items: center; gap: 6px; color: var(--pencil); font-size: 13px !important; }
+    .sk-mosnd .sk-ic { width: 15px; height: 15px; }
+    .sk-stagebox { position: relative; min-height: 104px; padding: 14px 16px; border-radius: var(--r-btn); background: var(--paper); display: grid; place-items: center; text-align: center; }
+    .sk-play::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -1px; background: currentColor; -webkit-mask: var(--i-play) center / contain no-repeat; mask: var(--i-play) center / contain no-repeat; }
+    .sk-ansrow { display: inline-flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: var(--r-btn); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); font: 400 18px/1.4 var(--text); transition: background-color 250ms, box-shadow 250ms; }
+    .sk-ansrow.ok { background: var(--g-tint); box-shadow: inset 0 0 0 1.5px var(--g-hl); }
+    .sk-fixdemo { margin: 0; font: 400 18px/1.7 var(--text); }
+    .sk-stage5 { display: grid; gap: 8px; width: min(100%, 280px); justify-items: center; }
+    .sk-stage5 .sk-ticks { width: 100%; }
+    .sk-stage5 .sk-tk { height: 12px; }
+    .sk-stage5 .lbl { font-size: 13px; color: var(--pencil); }
+    .sk-stage5 .won { font-family: var(--display); font-weight: 800; font-size: 20px; }
+    .sk-quiet { display: grid; gap: 8px; justify-items: center; }
+    .sk-quiet .lines { width: 220px; height: 36px; border-radius: 4px; background-color: var(--sheet); background-image: repeating-linear-gradient(transparent 0 17px, var(--rule) 17px 18px); box-shadow: inset 0 0 0 1px var(--rule); position: relative; }
+    .sk-quiet .lines::after { content: ""; position: absolute; left: 14px; top: 3px; width: 2px; height: 13px; background: var(--pen); animation: sk-caret 1.1s steps(1) infinite; }
+    @keyframes sk-caret { 50% { opacity: 0; } }
+    .rm .sk-quiet .lines::after { animation: none; }
+    .sk-notyetmini { padding: 6px 12px; border-radius: var(--r-chip); background: var(--p-tint); font: 700 16px/1.3 var(--text); }
+    .sk-morules { margin: var(--s-5) 0 0; padding: 18px 22px; }
+    .sk-morules h2 { font-size: 18px; margin: 0 0 var(--s-2); }
+    .sk-morules ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
+
+    /* ================= View 4: the coach's words ================= */
+    .sk-rules { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+    .sk-rules li { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 4px 24px; padding: 16px 22px; border-top: 1px solid var(--rule); }
+    .sk-rules li:first-child { border-top: 0; }
+    .sk-rules b { font-family: var(--display); font-size: 17px; }
+    .sk-rules span { color: var(--pencil); }
+    .sk-rules q { font-family: var(--text); color: var(--ink); }
+    @media (max-width: 760px) { .sk-rules li { grid-template-columns: 1fr; } }
+    .sk-ba { display: grid; gap: var(--s-3); }
+    .sk-barow { padding: 16px 22px 18px; }
+    .sk-barow h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; font-size: 16px; }
+    .sk-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .sk-pair { grid-template-columns: 1fr; } }
+    .sk-pair div { padding: 10px 12px; border-radius: var(--r-chip); font-size: 15px; }
+    .sk-pair .was { background: var(--paper); color: var(--pencil); }
+    .sk-pair .will { background: var(--y-tint); color: var(--ink); }
+    .sk-pair small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 700; }
+    .sk-pair .will small { color: var(--y-strong); }
+    .sk-pair q { font-family: var(--text); }
+    .sk-why { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 10px 0 0; font-size: 14px; color: var(--pencil); max-width: 80ch; }
+    .sk-ev { display: inline-block; padding: 2px 8px; border-radius: var(--r-tag); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .sk-ev.strong { background: var(--g-tint); color: var(--g-strong); }
+    .sk-ev.mod { background: var(--y-tint); color: var(--y-strong); }
+    .sk-ev.weak { background: var(--paper); color: var(--pencil); box-shadow: inset 0 0 0 1px var(--rule); }
+    .sk-sources { margin: var(--s-4) 0 0; padding-left: 20px; font-size: 13px; color: var(--pencil); display: grid; gap: 4px; max-width: 90ch; }
+  </style>
+</head>
+<body class="pg-today sk">
+  <div class="proto-bar" id="proto">
+    <div class="proto-row">
+      <span class="t">Sketch: Today as a coached session</span>
+      <button type="button" data-go="idea" aria-pressed="true">The idea</button>
+      <button type="button" data-go="session" aria-pressed="false">Try the session</button>
+      <button type="button" data-go="moments" aria-pressed="false">Moments and sounds</button>
+      <button type="button" data-go="words" aria-pressed="false">The coach's words</button>
+      <span class="proto-sep" aria-hidden="true"></span>
+      <button type="button" id="p-sound" aria-pressed="true">Sound on</button>
+      <button type="button" id="p-motion" aria-pressed="false">Reduce motion</button>
+      <button type="button" id="p-dark" aria-pressed="false">Dark</button>
+    </div>
+    <div class="proto-row" id="proto-steps" hidden>
+      <span class="t">Jump to:</span>
+      <button type="button" data-jump="start">Start</button>
+      <button type="button" data-jump="warmup">Warm-up</button>
+      <button type="button" data-jump="skill">Skill</button>
+      <button type="button" data-jump="write">Write</button>
+      <button type="button" data-jump="notyet">Not yet</button>
+      <button type="button" data-jump="pass">Meets C1</button>
+      <button type="button" data-jump="done">Day done</button>
+    </div>
+  </div>
+  <p class="sr-only" id="announce" aria-live="polite"></p>
+
+  <!-- The app's own header, copied from index.html (shown only on the session's start screen). -->
+  <header class="site-header sidebar">
+    <div class="col">
+      <a class="brand" href="#s-start"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
+      <nav class="nav" aria-label="Main">
+        <span class="nav-group">Practise</span>
+        <a href="#s-start" class="n-today" aria-current="page">Today</a>
+        <a href="#s-start" class="n-warmup">Warm-up</a>
+        <a href="#s-start" class="n-write">Free write</a>
+        <a href="#s-start" class="n-learn">Learn</a>
+        <a href="#s-start" class="n-practice">Practice</a>
+        <span class="nav-group">Review</span>
+        <a href="#s-start" class="n-words">Word bank</a>
+        <a href="#s-start" class="n-ledger">My ledger</a>
+        <a href="#s-start" class="n-progress">Progress</a>
+      </nav>
+      <a href="#s-start" class="settings-link" aria-label="Settings"><span>Settings</span></a>
+    </div>
+  </header>
+
+  <!-- ================================================================== -->
+  <!-- View 1: the idea                                                   -->
+  <!-- ================================================================== -->
+  <section class="sk-view sk-enter" data-view="idea" aria-labelledby="idea-title">
+    <div class="sk-doc">
+      <h1 class="sk-hero" id="idea-title">Today, <span class="sk-stroke" style="--sc: var(--y-under)">one step at a time</span></h1>
+      <p class="sk-big">Your Today page becomes a short session that the coach leads: one screen per step, one button, and every real step forward lights up in your highlighter colours, with a soft sound.</p>
+
+      <div class="sk-compare">
+        <figure class="sk-cmp sk-card">
+          <h2>Now: one long page</h2>
+          <div class="sk-viz" aria-hidden="true">
+            <div class="sk-long">
+              <span class="blk b-w" style="height: 12px"></span>
+              <span class="blk b-w" style="height: 18px"></span>
+              <span class="blk b-y" style="height: 194px"></span>
+              <span class="blk b-b" style="height: 30px"></span>
+              <span class="blk b-lines" style="height: 46px"></span>
+              <span class="blk b-p" style="height: 30px"></span>
+              <span class="blk b-w" style="height: 104px"></span>
+              <span class="blk b-w" style="height: 10px"></span>
+              <span class="blk b-w" style="height: 18px"></span>
+              <span class="sk-vp"></span>
+            </div>
+            <div class="sk-longlabels">
+              <span class="vp" style="top: 52px">One screen</span>
+              <span style="top: 160px">Skill card</span>
+              <span style="top: 282px">Your writing</span>
+              <span style="top: 330px">Verdict</span>
+              <span style="top: 395px">What to fix</span>
+            </div>
+          </div>
+          <figcaption>After a “not yet” on a phone, Today is about four screens tall: the skill card, the task, your writing and the feedback, all stacked.</figcaption>
+        </figure>
+        <figure class="sk-cmp sk-card">
+          <h2>New: one step per screen</h2>
+          <div class="sk-viz sk-minis" aria-hidden="true">
+            <div class="sk-miniwrap">
+              <div class="sk-mini">
+                <span class="blk b-w" style="height: 16px"></span>
+                <span class="blk b-o" style="height: 12px"></span>
+                <span class="blk b-y" style="height: 12px"></span>
+                <span class="blk b-v" style="height: 12px"></span>
+                <span class="blk b-btn" style="height: 12px"></span>
+                <span class="blk b-w" style="height: 14px"></span>
+              </div>
+              <span class="sk-minilab">Start</span>
+            </div>
+            <span class="sk-miniarrow"></span>
+            <div class="sk-miniwrap">
+              <div class="sk-mini">
+                <span class="blk b-route"></span>
+                <span class="blk b-p" style="height: 18px"></span>
+                <span class="blk b-lines" style="height: 38px"></span>
+                <span class="blk b-w" style="height: 30px"></span>
+              </div>
+              <span class="sk-minilab">One step</span>
+            </div>
+            <span class="sk-miniarrow"></span>
+            <div class="sk-miniwrap">
+              <div class="sk-mini">
+                <span class="blk b-route all"></span>
+                <span class="blk b-g" style="height: 22px"></span>
+                <span class="blk b-w" style="height: 30px"></span>
+                <span class="blk b-w" style="height: 28px"></span>
+              </div>
+              <span class="sk-minilab">Day done</span>
+            </div>
+          </div>
+          <figcaption>Start, one step at a time, then what moved today. Your writing always fits on the first screen, and the next step is one button away.</figcaption>
+        </figure>
+      </div>
+
+      <h2 class="sk-h2">What changes</h2>
+      <ul class="sk-changes">
+        <li><span class="sk-ic" style="--icon: var(--i-today); color: var(--y-strong)"></span><div><b>Your to-do becomes the session.</b>One button starts your day. Each step gets the whole screen, and the coach always says what comes next.</div></li>
+        <li><span class="sk-ic" style="--icon: var(--i-check); color: var(--g-strong)"></span><div><b>Real steps light up.</b>A highlighter swipe, a burst of colour, a soft chime: only when the code says you really moved forward. Nothing while you write.</div></li>
+        <li><span class="sk-ic" style="--icon: var(--i-write); color: var(--b-strong)"></span><div><b>The coach cheers, with evidence.</b>Warm, short words that quote your writing, name the move you made and say how close you are.</div></li>
+        <li><span class="sk-ic" style="--icon: var(--i-progress); color: var(--g-strong)"></span><div><b>Then and now.</b>At the end of the day, your old sentence next to today's. Proof, in your own words, that you are getting better.</div></li>
+      </ul>
+      <p class="sk-stays"><b>What stays:</b> your highlighter colours and fonts, the flat look, no points, streaks or leaderboards, you always write first, and the code (never the AI) decides when you move up.</p>
+      <div class="sk-cta">
+        <button type="button" class="btn sk-arrow" data-go="session">Try the session</button>
+        <button type="button" class="btn quiet" data-go="moments">Hear the moments</button>
+      </div>
+      <p class="sk-foot">Sketch only: sample content and a scripted check. Nothing here changes the app.</p>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- View 2: the session                                                -->
+  <!-- ================================================================== -->
+  <section class="sk-view" data-view="session" aria-label="The session" hidden>
+
+    <!-- The session bar: pause, the route of today's steps, sound. Shown on every step, not on the start screen. -->
+    <div class="sk-sbar" id="sbar" hidden>
+      <div class="sk-sbar-in">
+        <button type="button" class="sk-ibtn" id="pause" aria-label="Pause and go back to the start" style="--icon: var(--i-x)"></button>
+        <ol class="sk-route" id="route" aria-label="Today's steps">
+          <li class="k-warmup now" data-seg="warmup"><span class="bar"><i></i></span><span class="lab">Warm-up<span class="sr-only st"></span></span></li>
+          <li class="k-task later" data-seg="skill"><span class="bar"><i></i></span><span class="lab">Skill<span class="sr-only st"></span></span></li>
+          <li class="k-word later" data-seg="word"><span class="bar"><i></i></span><span class="lab">Word<span class="sr-only st"></span></span></li>
+        </ol>
+        <button type="button" class="sk-ibtn" id="mute" aria-pressed="false" aria-label="Mute sounds" style="--icon: var(--i-sound)"></button>
+      </div>
+      <p class="sk-sbar-note" id="sbar-note">Warm-up · sentence 3 of 3</p>
+    </div>
+
+    <!-- Screen: start (the new Today, inside the app's own frame) -->
+    <div class="sk-screen" data-screen="start">
+      <div class="col sk-startcol">
+        <section class="sk-sess sk-card" aria-labelledby="sess-title">
+          <h1 id="sess-title" class="sk-stroke" style="--sc: var(--y-under)" tabindex="-1" data-focus>Your session today</h1>
+          <p class="sk-coach">Yesterday you passed skill 8. Today: fix three old mistakes, then learn to say what an example proves.</p>
+          <ol class="sk-stops">
+            <li class="k-warmup">
+              <span class="sk-stopic" aria-hidden="true"></span>
+              <div><b>Fix 3 of your old mistakes</b><span class="why">Warm-up · from your own writing this week</span></div>
+              <span class="sk-tag">2 min</span>
+            </li>
+            <li class="k-task">
+              <span class="sk-stopic" aria-hidden="true"></span>
+              <div><b>Today's skill: <span class="sk-lit">Give an example, then comment on it</span></b><span class="why">Skill 9 of 21, the next step on your ladder</span></div>
+              <span class="sk-tag">15 min</span>
+            </li>
+            <li class="k-word">
+              <span class="sk-stopic" aria-hidden="true"></span>
+              <div><b>Use <q class="sk-lit">a sense of</q> in your writing</b><span class="why">You saved it to your word bank on 22 Oct</span></div>
+              <span class="sk-tag">In your task</span>
+            </li>
+          </ol>
+          <button type="button" class="btn sk-startbtn" id="start-go">Start <span class="sk-dim">· about 20 min</span></button>
+          <div class="sk-ask" role="group" aria-labelledby="ask-q">
+            <span class="sk-ic" style="--icon: var(--i-sound)" aria-hidden="true"></span>
+            <span id="ask-q">Soft sounds when you move forward?</span>
+            <span class="sk-seg2"><button type="button" data-sound="on" aria-pressed="true">On</button><button type="button" data-sound="off" aria-pressed="false">Off</button></span>
+          </div>
+        </section>
+
+        <section class="sk-journey sk-card" aria-label="Where you are">
+          <div class="sk-jhead"><span><span class="sk-lvl">C1</span>Stage 2 of 5: <b>Linked sentences</b></span><span>Skill 9 of 21</span></div>
+          <div class="sk-ladder" id="ladder-start"></div>
+        </section>
+
+        <p class="sk-extras">If you have time after: Learn 5 words · Free write</p>
+      </div>
+    </div>
+
+    <!-- Screen: warm-up -->
+    <div class="sk-screen" data-screen="warmup" hidden>
+      <div class="sk-focus">
+        <h1 class="sk-steph sk-stroke" style="--sc: var(--o-under)" tabindex="-1" data-focus>Fixed prepositions</h1>
+        <p class="sk-rule">Some words always take the same small word after them: <i>depend on</i>, <i>interested in</i>, <i>good at</i>, <i>afraid of</i>. Learn them as pairs.</p>
+        <div id="wu-form">
+          <p class="sk-find">This sentence has a mistake with a small word like <i>in</i>, <i>on</i> or <i>at</i>. Find it.</p>
+          <p class="sk-slip pink">Many older people are not interested on video calls at first.</p>
+          <label class="sk-label" for="wu-answer">Write the sentence again, fixed</label>
+          <textarea id="wu-answer" class="sk-answer" rows="2" spellcheck="false"></textarea>
+          <p class="sk-hint" id="wu-hint" aria-live="polite"></p>
+          <p class="sk-demo"><button type="button" class="sk-tlink quiet" id="wu-demo">Sketch only: type it for me</button></p>
+        </div>
+        <div id="wu-result" hidden>
+          <div class="sk-result ok" id="wu-verdict">
+            <span class="sk-tick" id="wu-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <p class="big" id="wu-big">Right!</p>
+            <p class="say" id="wu-say"></p>
+          </div>
+          <p class="sk-label">The right version</p>
+          <p class="sk-slip right">Many older people are not <span class="sk-stroke anim" id="wu-fixword" style="--sc: var(--g-under)">interested in</span> video calls at first.</p>
+          <p class="sk-stepdone" id="wu-done" hidden><span class="sk-ic" style="--icon: var(--i-check)"></span><span id="wu-donetext">Warm-up done: 3 of 3 right.</span></p>
+        </div>
+      </div>
+      <div class="sk-act">
+        <button type="button" class="btn sk-warm" id="wu-check">Check</button>
+        <button type="button" class="btn sk-arrow" id="wu-next" hidden>Next: today's skill</button>
+      </div>
+    </div>
+
+    <!-- Screen: the skill (see it done) -->
+    <div class="sk-screen" data-screen="skill" hidden>
+      <div class="sk-focus">
+        <h1 class="sk-steph sk-stroke" style="--sc: var(--y-under)" tabindex="-1" data-focus>Give an example, then comment on it</h1>
+        <p class="sk-cando"><span class="sk-ic" style="--icon: var(--i-target)"></span>I can support a point with a specific example and say why the example matters.</p>
+        <h2 class="sk-minih">See it done</h2>
+        <figure class="sk-model sk-card" id="model">
+          <p><span class="sk-mv" data-n="1"><span class="sk-n" aria-hidden="true">1</span><span class="sk-stroke anim">Public libraries now do more than lend books.</span></span> For example, <span class="sk-mv" data-n="2"><span class="sk-n" aria-hidden="true">2</span><span class="sk-stroke anim">a small-town library runs a Saturday coding club</span></span> and helps older residents with online forms. <span class="sk-mv" data-n="3"><span class="sk-n" aria-hidden="true">3</span><span class="sk-stroke anim">This shows how</span></span> libraries fill gaps other services miss, <span class="sk-mv" data-n="3"><span class="sk-stroke anim">because</span></span> anyone can walk in and ask for help.</p>
+          <figcaption>An example on another topic: public libraries</figcaption>
+        </figure>
+        <ol class="sk-moves" id="moves" aria-label="What the check looks at">
+          <li data-n="1"><div><b>Make a clear point first</b></div></li>
+          <li data-n="2"><div><b>Give a specific example</b> · one a reader can picture</div></li>
+          <li data-n="3"><div><b>Say what it proves, and why</b> · <q class="sk-lit">This shows how … because …</q></div></li>
+        </ol>
+        <p class="sk-tip"><span class="sk-ic" style="--icon: var(--i-bulb)"></span><span>After the example, say what it shows, and why. A comment that only repeats your point adds nothing.</span></p>
+      </div>
+      <div class="sk-act">
+        <button type="button" class="btn sk-arrow" id="sk-ready">I'm ready to write</button>
+      </div>
+    </div>
+
+    <!-- Screen: write (and, after the check, not yet and meets C1) -->
+    <div class="sk-screen" data-screen="write" hidden>
+      <div class="sk-write">
+        <div class="sk-strip">
+          <span class="sk-ic" style="--icon: var(--i-today)"></span>
+          <span id="w-title" tabindex="-1" data-focus>Give an example, then comment on it</span>
+          <button type="button" class="sk-tlink" id="strip-toggle" aria-expanded="false" aria-controls="strip-model">See the example</button>
+          <p class="sk-strip-model" id="strip-model" hidden>Public libraries now do more than lend books. <b>For example</b>, a small-town library runs a Saturday coding club. <b>This shows how</b> libraries fill gaps, <b>because</b> anyone can walk in and ask for help.</p>
+        </div>
+        <div class="sk-wgrid" id="wgrid">
+          <div class="sk-vzone" id="vzone" hidden>
+            <div class="sk-verdict no" id="verdict"></div>
+          </div>
+
+          <article class="sk-wcard sk-card" aria-label="Your task and your writing">
+            <div class="sk-wtask">
+              <p class="sk-wtask-label">Your task: 2-3 sentences, 25 to 90 words</p>
+              <p class="sk-wtask-text">Write 2-3 sentences about <span class="sk-topic">technology helping older people</span>: make a point, give a specific example, then comment on it.</p>
+              <p class="sk-tryword">Try to use <span class="sk-wordchip" id="wordchip">a sense of</span> <span class="sk-wordnote" id="wordnote"></span></p>
+            </div>
+            <div class="sk-wpaper">
+              <p class="sk-wlabel">Your sentences</p>
+              <p class="sk-paper" id="paper"></p>
+            </div>
+            <p class="sk-edit-hint" id="edit-hint" hidden>Tap the pink words and fix them right here.</p>
+            <p class="sk-sample" id="sample-note">Sample writing for the sketch. Press Check.</p>
+            <div class="sk-wfoot">
+              <span class="sk-count" id="count"><b>28</b> words (aim for 25 to 90)</span>
+              <div class="btns" id="wfoot-btns">
+                <button type="button" class="btn" id="w-check">Check my sentences</button>
+                <div class="sk-wait" id="w-wait" hidden><i></i><span>Reading your sentences…</span><small>about 10 seconds</small></div>
+                <button type="button" class="btn" id="c-check" hidden disabled>Check this sentence</button>
+                <div class="sk-wait" id="c-wait" hidden><i></i><span>Checking your whole text…</span><small>like the full check</small></div>
+                <button type="button" class="btn go sk-arrow" id="w-finish" hidden>Finish today</button>
+              </div>
+            </div>
+          </article>
+
+          <section class="sk-czone" id="czone" aria-label="Fix it together" hidden>
+            <p class="sk-czhead" id="czhead">Point 1 of 1 · Say what it proves, and why</p>
+            <div id="bubbles"></div>
+            <div class="sk-cact" id="cact">
+              <button type="button" class="sk-tlink quiet" id="c-demo">Sketch only: type a fix for me</button>
+            </div>
+            <p class="sk-scripted">In this sketch the check is scripted: any change you make passes.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen: day done -->
+    <div class="sk-screen" data-screen="done" hidden>
+      <div class="sk-focus">
+        <h1 class="sk-doneh" tabindex="-1" data-focus><span class="sk-stroke anim" id="done-stroke" style="--sc: var(--g-under)">Day done!</span></h1>
+        <p class="sk-donesub">Three steps, all done by you. Here is what moved today.</p>
+        <ul class="sk-moved sk-card" id="moved">
+          <li class="k-warmup"><span class="sk-stopic" aria-hidden="true"></span><div><b>Fixed 3 old mistakes</b><span class="why" id="moved-wu">3 of 3 right. <q class="sk-lit">interested in</q> is sticking.</span></div><span class="sk-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></li>
+          <li class="k-task"><span class="sk-stopic" aria-hidden="true"></span><div><b>Passed a new skill</b><span class="why"><span class="sk-lit">Give an example, then comment on it</span> · first pass</span></div><span class="sk-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></li>
+          <li class="k-word" id="moved-word"><span class="sk-stopic" aria-hidden="true"></span><div><b>Used <q class="sk-lit">a sense of</q> right</b><span class="why">Day 1 of 2 to own it</span></div><span class="sk-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></li>
+        </ul>
+        <section class="sk-journey sk-card" aria-label="Where you are now">
+          <div class="sk-jhead"><span><span class="sk-lvl">C1</span>Stage 2 of 5: <b>Linked sentences</b></span><span id="done-count">Skill 9 of 21</span></div>
+          <div class="sk-ladder" id="ladder-done"></div>
+        </section>
+        <section class="sk-tn sk-card" aria-labelledby="tn-title">
+          <h2 id="tn-title" class="sk-stroke" style="--sc: var(--g-under)">Then and now</h2>
+          <div class="sk-tnrow then"><span class="sk-tnwhen">21 Oct</span><p>This shows that technology has improved his life.</p></div>
+          <div class="sk-tnarrow" aria-hidden="true"></div>
+          <div class="sk-tnrow now"><span class="sk-tnwhen">Today</span><p>This shows that <span class="sk-stroke anim" id="tn-now" style="--sc: var(--g-under)">the calls give him a sense of belonging, because he still feels part of the family</span>.</p></div>
+          <p class="sk-tnnote">Same idea, now said like a C1 writer. That is your progress, in your own words.</p>
+        </section>
+        <p class="sk-tomorrow"><span class="sk-ic" style="--icon: var(--i-cal)"></span><span>Tomorrow: a quick review of skill 8 on a new topic, then skill 10.</span></p>
+      </div>
+      <div class="sk-act">
+        <button type="button" class="btn go" id="done-go">Done for today</button>
+        <button type="button" class="btn quiet" id="done-more">Write more in Free write</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- View 3: moments and sounds                                         -->
+  <!-- ================================================================== -->
+  <section class="sk-view" data-view="moments" aria-labelledby="mo-title" hidden>
+    <div class="sk-doc">
+      <h1 class="sk-hero sm" id="mo-title"><span class="sk-stroke" style="--sc: var(--g-under)">Moments</span> you can see and hear</h1>
+      <p class="sk-big">Five sizes. The bigger the step, the bigger the moment, so a pass still feels special on day 100. Press Play on each one.</p>
+      <p class="sk-sndline"><span class="sk-ic" style="--icon: var(--i-sound)"></span><span class="sk-sndstate">Sound on</span> · the switch is in the dark bar on top.</p>
+      <div class="sk-molist sk-card">
+        <article class="sk-mo">
+          <div class="sk-motext">
+            <h2>A right answer <span class="sk-size">Tiny</span></h2>
+            <p>Warm-up, Learn, Practice. A tick draws itself and the answer turns green.</p>
+            <p class="sk-mosnd"><span class="sk-ic" style="--icon: var(--i-sound)"></span>One soft note</p>
+          </div>
+          <div class="sk-stagebox"><span class="sk-ansrow" id="mo-ans"><span class="sk-tick sm" id="mo-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>not interested <b>in</b> video calls</span></div>
+          <button type="button" class="btn quiet sk-play" data-demo="tiny">Play</button>
+        </article>
+        <article class="sk-mo">
+          <div class="sk-motext">
+            <h2>A point fixed <span class="sk-size">Small</span></h2>
+            <p>Fix it together, or a mark you fixed. A green highlighter swipes over your new words.</p>
+            <p class="sk-mosnd"><span class="sk-ic" style="--icon: var(--i-sound)"></span>A marker stroke, then two rising notes</p>
+          </div>
+          <div class="sk-stagebox"><p class="sk-fixdemo">This shows that <span class="sk-mark bad" id="mo-old">technology has improved his life</span><span class="sk-stroke anim" id="mo-new" style="--sc: var(--g-under)" hidden>the calls give him a sense of belonging</span>.</p></div>
+          <button type="button" class="btn quiet sk-play" data-demo="fix">Play</button>
+        </article>
+        <article class="sk-mo">
+          <div class="sk-motext">
+            <h2>A word used right <span class="sk-size">Small</span></h2>
+            <p>A word from your word bank, used correctly. The chip turns green and gets a tick.</p>
+            <p class="sk-mosnd"><span class="sk-ic" style="--icon: var(--i-sound)"></span>Three quick high notes</p>
+          </div>
+          <div class="sk-stagebox"><span><span class="sk-wordchip" id="mo-chip">a sense of</span> <span class="sk-wordnote" id="mo-chipnote"></span></span></div>
+          <button type="button" class="btn quiet sk-play" data-demo="word">Play</button>
+        </article>
+        <article class="sk-mo">
+          <div class="sk-motext">
+            <h2>Meets C1 <span class="sk-size">Medium</span></h2>
+            <p>The verdict is highlighted, and highlighter strokes in your six colours burst out.</p>
+            <p class="sk-mosnd"><span class="sk-ic" style="--icon: var(--i-sound)"></span>Four rising notes, like a bell</p>
+          </div>
+          <div class="sk-stagebox"><p class="sk-vword" style="margin: 0"><span class="sk-stroke anim" id="mo-pass" style="--sc: var(--g-under)">Meets C1!</span></p></div>
+          <button type="button" class="btn quiet sk-play" data-demo="pass">Play</button>
+        </article>
+        <article class="sk-mo">
+          <div class="sk-motext">
+            <h2>A real milestone <span class="sk-size">Big</span></h2>
+            <p>A skill secure, a stage done, a mistake retired, a word owned, the day done. Your ladder lights up, segment by segment.</p>
+            <p class="sk-mosnd"><span class="sk-ic" style="--icon: var(--i-sound)"></span>A rising scale, then a short tune</p>
+          </div>
+          <div class="sk-stagebox">
+            <div class="sk-stage5">
+              <div class="sk-ticks" id="mo-stage"><span class="sk-tk"></span><span class="sk-tk"></span><span class="sk-tk"></span><span class="sk-tk"></span><span class="sk-tk"></span></div>
+              <span class="lbl" id="mo-stagelbl">Stage 2: Linked sentences</span>
+              <span class="won" id="mo-won" hidden><span class="sk-stroke anim" id="mo-wonstroke" style="--sc: var(--g-under)">Stage 2 done!</span></span>
+            </div>
+          </div>
+          <button type="button" class="btn quiet sk-play" data-demo="big">Play</button>
+        </article>
+        <article class="sk-mo">
+          <div class="sk-motext">
+            <h2>While you write, and at “not yet” <span class="sk-size">None</span></h2>
+            <p>Nothing moves and nothing plays while you write or read feedback. “Not yet” arrives quietly, in calm pink: a mistake is a step, not a failure. No buzzer.</p>
+            <p class="sk-mosnd"><span class="sk-ic" style="--icon: var(--i-mute)"></span>Silence, on purpose</p>
+          </div>
+          <div class="sk-stagebox"><div class="sk-quiet"><span class="lines"></span><span class="sk-notyetmini" id="mo-ny" hidden>Not yet</span></div></div>
+          <button type="button" class="btn quiet sk-play" data-demo="none">Play</button>
+        </article>
+      </div>
+      <section class="sk-morules sk-card" aria-labelledby="morules-title">
+        <h2 id="morules-title">Rules for every moment</h2>
+        <ul>
+          <li>Only the code starts a moment: a real pass, a real secure skill, a right answer. The AI never triggers a celebration.</li>
+          <li>Sounds are short (under two seconds), soft, and use notes that always sound good together. Never while you write or read.</li>
+          <li>Asked once, the first time. One tap mutes them everywhere, and the choice is remembered.</li>
+          <li>Reduce motion (your device's setting) turns the flying parts into a simple colour change. The words always say what happened, for screen readers too.</li>
+          <li>Size follows the step: a right answer gets one note, a pass gets a bell, a stage gets a tune. Nothing for ordinary taps.</li>
+        </ul>
+      </section>
+      <p class="sk-foot">Sketch only. In the app this would be one small sound file of code (Web Audio), no downloads and no library.</p>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- View 4: the coach's words                                          -->
+  <!-- ================================================================== -->
+  <section class="sk-view" data-view="words" aria-labelledby="w-title2" hidden>
+    <div class="sk-doc">
+      <h1 class="sk-hero sm" id="w-title2">The coach's <span class="sk-stroke" style="--sc: var(--y-under)">voice</span></h1>
+      <p class="sk-big">Warm, energetic and always true. It praises what you did, quotes your words, and says how close you are.</p>
+
+      <h2 class="sk-h2" style="margin-top: 0">Six rules</h2>
+      <ol class="sk-rules sk-card">
+        <li><b>Start with what works.</b><span><q>Your example works: ‘my grandfather calls my uncle every Sunday’.</q></span></li>
+        <li><b>Name the move, not the person.</b><span><q>That's the move!</q> Never <q>You're so smart!</q> Praise about the person, not the task, can even lower performance.</span></li>
+        <li><b>Say how close you are.</b><span><q>2 of 3 points already meet C1. One idea to add.</q></span></li>
+        <li><b>Big words only for real steps.</b><span><q>Right!</q> <q>Meets C1!</q> <q>Secure!</q> <q>Day done!</q> One exclamation mark, only after real progress.</span></li>
+        <li><b>A mistake is a step.</b><span>“Not yet” stays calm and pink, with no buzzer, and always comes with the next small step.</span></li>
+        <li><b>Never cheer for what did not happen.</b><span>Every cheer comes from a code decision. “Nearly there” only when one point is left.</span></li>
+      </ol>
+
+      <h2 class="sk-h2">Before and after</h2>
+      <div class="sk-ba">
+        <article class="sk-barow sk-card">
+          <h3>Start of the day</h3>
+          <div class="sk-pair"><div class="was"><small>Now</small>Start with 3 of your old mistakes, then today's skill.</div><div class="will"><small>New</small>Yesterday you passed skill 8. Today: fix three old mistakes, then learn to say what an example proves.</div></div>
+          <p class="sk-why"><span class="sk-ev mod">Moderate</span>Seeing yesterday's real progress and today's clear goal is one of the strongest everyday motivators (Amabile and Kramer, 2011).</p>
+        </article>
+        <article class="sk-barow sk-card">
+          <h3>Warm-up, right</h3>
+          <div class="sk-pair"><div class="was"><small>Now</small>Right.</div><div class="will"><small>New</small>Right! <q>interested in</q>, two days in a row. It's sticking.</div></div>
+          <p class="sk-why"><span class="sk-ev strong">Strong</span>Feedback works best when it says exactly what was right about the task (Hattie and Timperley, 2007).</p>
+        </article>
+        <article class="sk-barow sk-card">
+          <h3>Warm-up, not yet</h3>
+          <div class="sk-pair"><div class="was"><small>Now</small>Not yet.</div><div class="will"><small>New</small>Not yet. Here are the right words: trying first helps you remember them. It comes back tomorrow.</div></div>
+          <p class="sk-why"><span class="sk-ev strong">Strong</span>A wrong try followed by the right answer still helps memory more than just reading the answer (Kornell, Hays and Bjork, 2009).</p>
+        </article>
+        <article class="sk-barow sk-card">
+          <h3>The check: not yet</h3>
+          <div class="sk-pair"><div class="was"><small>Now</small>Not yet. 4 of 5 points are right. One to fix: …</div><div class="will"><small>New</small>Nearly there! 2 of 3 points already meet C1. One idea to add.</div></div>
+          <p class="sk-why"><span class="sk-ev mod">Moderate</span>People try harder when they can see the goal is close (the goal-gradient effect, Kivetz, Urminsky and Zheng, 2006). Code picks the line: “Nearly there” only when one point is left.</p>
+        </article>
+        <article class="sk-barow sk-card">
+          <h3>A point fixed</h3>
+          <div class="sk-pair"><div class="was"><small>Now</small>That works.</div><div class="will"><small>New</small>That's the move! You said what changed, and why.</div></div>
+          <p class="sk-why"><span class="sk-ev strong">Strong</span>Naming the strategy you used tells you what to do again next time (Hattie and Timperley, 2007).</p>
+        </article>
+        <article class="sk-barow sk-card">
+          <h3>Meets C1</h3>
+          <div class="sk-pair"><div class="was"><small>Now</small>Meets C1. One more pass on another day makes this skill secure.</div><div class="will"><small>New</small>Meets C1! <q>a sense of belonging</q> shows exactly what changed. First pass: once more on another day and it's secure.</div></div>
+          <p class="sk-why"><span class="sk-ev strong">Strong</span>Evidence from your own text, then the next small goal.</p>
+        </article>
+        <article class="sk-barow sk-card">
+          <h3>Five tries, no pass</h3>
+          <div class="sk-pair"><div class="was"><small>Now</small>This task is closed. Try it on a new topic.</div><div class="will"><small>New</small>Five tries on one task is real practice. Learn from the C1 version, then try this skill on a fresh topic.</div></div>
+          <p class="sk-why"><span class="sk-ev mod">Moderate</span>Praise for effort and strategy keeps people trying after a failure; praise for talent makes them give up (Mueller and Dweck, 1998, with children).</p>
+        </article>
+        <article class="sk-barow sk-card">
+          <h3>Day done</h3>
+          <div class="sk-pair"><div class="was"><small>Now</small>All done for today.</div><div class="will"><small>New</small>Day done! On 21 Oct you wrote <q>improved his life</q>. Today: <q>a sense of belonging</q>.</div></div>
+          <p class="sk-why"><span class="sk-ev mod">Moderate</span>Your own past successes are the strongest source of belief that you can do it (Bandura, 1997). Ending on the best moment also shapes how you remember the session (Kahneman and others, 1993).</p>
+        </article>
+        <article class="sk-barow sk-card">
+          <h3>Skill secure</h3>
+          <div class="sk-pair"><div class="was"><small>Now</small>Secure: passed on 2 different days.</div><div class="will"><small>New</small>Secure! You proved it on two different days. This skill is yours.</div></div>
+          <p class="sk-why"><span class="sk-ev weak">Design practice</span>A real milestone gets the biggest moment, so it keeps its meaning.</p>
+        </article>
+      </div>
+
+      <h2 class="sk-h2">Effects and sounds: what research says</h2>
+      <div class="sk-ba">
+        <article class="sk-barow sk-card">
+          <h3>Sound while learning</h3>
+          <p class="sk-why" style="margin: 0"><span class="sk-ev strong">Strong</span>Extra sounds and music during a lesson made people learn less (Moreno and Mayer, 2000). So: sounds only after a step, never while you write or read.</p>
+        </article>
+        <article class="sk-barow sk-card">
+          <h3>Points, streaks and badges</h3>
+          <p class="sk-why" style="margin: 0"><span class="sk-ev strong">Strong</span>Rewards you expect for doing a task tend to lower interest in the task itself, while honest, specific praise raises it (Deci, Koestner and Ryan, 1999). So still no XP, streaks or leaderboards: the moment is the real progress.</p>
+        </article>
+        <article class="sk-barow sk-card">
+          <h3>Confetti and chimes</h3>
+          <p class="sk-why" style="margin: 0"><span class="sk-ev weak">Weak: test it</span>Little research on learning itself. They make real progress feel real. The app can test it: compare how often people come back with sounds on and off (the usage log already records sessions).</p>
+        </article>
+      </div>
+
+      <ul class="sk-sources">
+        <li>Amabile, T. and Kramer, S. (2011). The Progress Principle. Harvard Business Review Press.</li>
+        <li>Bandura, A. (1997). Self-efficacy: The exercise of control. Freeman.</li>
+        <li>Deci, E. L., Koestner, R. and Ryan, R. M. (1999). A meta-analytic review of experiments examining the effects of extrinsic rewards on intrinsic motivation. Psychological Bulletin, 125(6).</li>
+        <li>Hattie, J. and Timperley, H. (2007). The power of feedback. Review of Educational Research, 77(1).</li>
+        <li>Kahneman, D., Fredrickson, B. L., Schreiber, C. A. and Redelmeier, D. A. (1993). When more pain is preferred to less: Adding a better end. Psychological Science, 4(6).</li>
+        <li>Kivetz, R., Urminsky, O. and Zheng, Y. (2006). The goal-gradient hypothesis resurrected. Journal of Marketing Research, 43(1).</li>
+        <li>Kluger, A. N. and DeNisi, A. (1996). The effects of feedback interventions on performance. Psychological Bulletin, 119(2).</li>
+        <li>Kornell, N., Hays, M. J. and Bjork, R. A. (2009). Unsuccessful retrieval attempts enhance subsequent learning. Journal of Experimental Psychology: Learning, Memory, and Cognition, 35(4).</li>
+        <li>Moreno, R. and Mayer, R. E. (2000). A coherence effect in multimedia learning. Journal of Educational Psychology, 92(1).</li>
+        <li>Mueller, C. M. and Dweck, C. S. (1998). Praise for intelligence can undermine children's motivation and performance. Journal of Personality and Social Psychology, 75(1).</li>
+      </ul>
+      <p class="sk-foot">Sketch only. The evidence labels follow the research report of 23 Oct: strong, moderate, weak.</p>
+    </div>
+  </section>
+
+  <div class="sk-fx" id="fx" aria-hidden="true"></div>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+    const root = document.documentElement;
+    const body = document.body;
+
+    /* ---------- The sketch bar's height: on wide screens the sidebar and the session bar sit under it ---------- */
+    const proto = $("#proto");
+    const setProtoH = () => root.style.setProperty("--proto-h", proto.offsetHeight + "px");
+    setProtoH();
+    if ("ResizeObserver" in window) new ResizeObserver(setProtoH).observe(proto);
+
+    /* ---------- Motion: follows the device, and the "Reduce motion" switch in the bar ---------- */
+    let reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+    const beat = (ms) => sleep(reduce ? Math.min(ms, 140) : ms);
+    function applyMotion() {
+      root.classList.toggle("rm", reduce);
+      $("#p-motion").setAttribute("aria-pressed", String(reduce));
+    }
+    applyMotion();
+
+    /* ---------- One line for screen readers ---------- */
+    function say(text) {
+      const el = $("#announce");
+      el.textContent = "";
+      setTimeout(() => { el.textContent = text; }, 60);
+    }
+
+    /* ---------- Sound: soft bells and a marker swish, made in the browser (no files) ---------- */
+    const Sound = (() => {
+      const KEY = "bw-sketch-sound";
+      let on = true;
+      try { on = localStorage.getItem(KEY) !== "off"; } catch (e) { /* storage blocked: keep the default */ }
+      let ctx = null;
+      let out = null;
+      function ready() {
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -20;
+            comp.ratio.value = 4;
+            out = ctx.createGain();
+            out.gain.value = 0.55;
+            out.connect(comp);
+            comp.connect(ctx.destination);
+          }
+          if (ctx.state === "suspended") ctx.resume();
+          return ctx;
+        } catch (e) { return null; }
+      }
+      // A soft bell: a sine with two quiet overtones that die away faster.
+      function bell(freq, at, len, vol) {
+        const c = ready();
+        if (!c) return;
+        const t = c.currentTime + 0.02 + at;
+        [[1, 1, "sine"], [2, 0.22, "sine"], [3.01, 0.06, "triangle"]].forEach(([mult, amp, type]) => {
+          const o = c.createOscillator();
+          const g = c.createGain();
+          const d = mult === 1 ? len : len / (mult * 0.8);
+          o.type = type;
+          o.frequency.value = freq * mult;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(vol * amp, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+          o.connect(g);
+          g.connect(out);
+          o.start(t);
+          o.stop(t + d + 0.05);
+        });
+      }
+      // The marker: a short burst of noise through a filter that sweeps up.
+      function swish(at, len, vol) {
+        const c = ready();
+        if (!c) return;
+        const t = c.currentTime + 0.02 + at;
+        const n = Math.floor(c.sampleRate * len);
+        const buf = c.createBuffer(1, n, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const f = c.createBiquadFilter();
+        f.type = "bandpass";
+        f.Q.value = 1.1;
+        f.frequency.setValueAtTime(900, t);
+        f.frequency.exponentialRampToValueAtTime(5200, t + len);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + len * 0.3);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        src.connect(f);
+        f.connect(g);
+        g.connect(out);
+        src.start(t);
+        src.stop(t + len + 0.05);
+      }
+      // Notes of the major pentatonic scale: any two of them sound good together.
+      const N = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51 };
+      const SCALE = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6, N.E6];
+      const sounds = {
+        tick: () => bell(N.C6, 0, 0.34, 0.28),
+        step: () => { bell(N.G5, 0, 0.3, 0.2); bell(N.C6, 0.09, 0.42, 0.22); },
+        fix: () => { swish(0, 0.26, 0.09); bell(N.E5, 0.16, 0.3, 0.22); bell(N.A5, 0.25, 0.45, 0.24); },
+        word: () => { bell(N.G5, 0, 0.26, 0.17); bell(N.C6, 0.07, 0.26, 0.17); bell(N.E6, 0.14, 0.55, 0.19); },
+        chime: () => { swish(0, 0.3, 0.07); [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => bell(f, 0.12 + i * 0.09, 0.85, 0.25)); },
+        fanfare: () => {
+          [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6].forEach((f, i) => bell(f, i * 0.085, 0.5, 0.21));
+          [N.C5, N.E5, N.G5, N.C6, N.E6].forEach((f) => bell(f, 0.6, 1.7, 0.12));
+        },
+        note: (i) => bell(SCALE[Math.max(0, Math.min(i, SCALE.length - 1))], 0, 0.38, 0.21),
+      };
+      return {
+        get on() { return on; },
+        set(value) {
+          on = value;
+          try { localStorage.setItem(KEY, value ? "on" : "off"); } catch (e) { /* not kept: fine for a sketch */ }
+          if (on) ready();
+          syncSound();
+        },
+        unlock() { if (on) ready(); },
+        play(name, arg) {
+          if (!on) return;
+          try { if (sounds[name]) sounds[name](arg); } catch (e) { /* a sound never breaks the page */ }
+        },
+      };
+    })();
+
+    function syncSound() {
+      const on = Sound.on;
+      const p = $("#p-sound");
+      p.setAttribute("aria-pressed", String(on));
+      p.textContent = on ? "Sound on" : "Sound off";
+      const m = $("#mute");
+      m.setAttribute("aria-pressed", String(!on));
+      m.style.setProperty("--icon", on ? "var(--i-sound)" : "var(--i-mute)");
+      $$("[data-sound]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.sound === "on") === on)));
+      $$(".sk-sndstate").forEach((el) => { el.textContent = on ? "Sound on" : "Sound off"; });
+    }
+
+    /* ---------- Effects ---------- */
+    // The highlighter draws itself from left to right (line by line when it wraps).
+    function draw(el, ms) {
+      if (!el) return;
+      el.classList.add("anim");
+      el.classList.remove("on");
+      void el.offsetWidth;
+      el.style.setProperty("--draw", (ms || 650) + "ms");
+      el.classList.add("on");
+    }
+    function undraw(el) {
+      if (!el) return;
+      el.classList.add("anim");
+      el.classList.remove("on");
+    }
+    // Short highlighter strokes in the app's six colours burst out from an element, then fall and fade.
+    function burst(from, count) {
+      if (reduce || !from) return;
+      const r = from.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const cs = getComputedStyle(root);
+      const colours = ["--y-hl", "--b-hl", "--v-hl", "--p-hl", "--g-hl", "--o-hl"].map((v) => cs.getPropertyValue(v).trim());
+      const layer = $("#fx");
+      const total = count || 28;
+      for (let i = 0; i < total; i++) {
+        const s = document.createElement("i");
+        const w = 14 + Math.random() * 20;
+        const h = 6 + Math.random() * 4;
+        Object.assign(s.style, { width: w + "px", height: h + "px", left: x + "px", top: y + "px", background: colours[i % colours.length] });
+        layer.appendChild(s);
+        const ang = (-165 + Math.random() * 150) * Math.PI / 180;
+        const dist = 60 + Math.random() * (Math.min(r.width, 360) * 0.45 + 70);
+        const px = Math.cos(ang) * dist;
+        const py = Math.sin(ang) * dist * 0.85;
+        const fall = 110 + Math.random() * 170;
+        const drift = (Math.random() - 0.5) * 80;
+        const r0 = Math.random() * 360;
+        const spin = (Math.random() < 0.5 ? -1 : 1) * (160 + Math.random() * 260);
+        const anim = s.animate([
+          { transform: `translate(-50%, -50%) translate(0px, 0px) rotate(${r0}deg) scale(0.5)`, opacity: 0, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+          { transform: `translate(-50%, -50%) translate(${px}px, ${py}px) rotate(${r0 + spin * 0.4}deg) scale(1)`, opacity: 1, offset: 0.36, easing: "cubic-bezier(0.45, 0, 0.85, 0.6)" },
+          { transform: `translate(-50%, -50%) translate(${px + drift}px, ${py + fall}px) rotate(${r0 + spin}deg) scale(0.9)`, opacity: 0 },
+        ], { duration: 1250 + Math.random() * 600, delay: Math.random() * 90, fill: "both" });
+        anim.onfinish = () => s.remove();
+      }
+    }
+    // The wait capsule fills slowly while a (pretend) check runs.
+    async function waitIn(el, ms) {
+      const fill = el.querySelector("i");
+      el.hidden = false;
+      if (fill.animate) fill.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(0.94)" }], { duration: ms, easing: "cubic-bezier(0.2, 0.6, 0.3, 1)", fill: "forwards" });
+      await sleep(ms);
+      el.hidden = true;
+    }
+
+    /* ---------- The ladder (21 skills in 5 stages, as in curriculum/C1.json) ---------- */
+    const STAGES = [["Sentence", 6], ["Linked sentences", 5], ["Short paragraph", 4], ["Full paragraph", 3], ["Short essay", 3]];
+    function buildLadder(el, passed, current) {
+      el.textContent = "";
+      el.classList.add("instant");
+      let k = 0;
+      STAGES.forEach(([name, n]) => {
+        const g = document.createElement("div");
+        g.className = "sk-stage";
+        g.style.flex = String(n);
+        const ticks = document.createElement("div");
+        ticks.className = "sk-ticks";
+        let allDone = true;
+        let hasCur = false;
+        for (let j = 0; j < n; j++) {
+          k += 1;
+          const t = document.createElement("span");
+          t.className = "sk-tk";
+          t.dataset.i = String(k);
+          if (k <= passed) t.classList.add("done"); else allDone = false;
+          if (k === current) { t.classList.add("cur"); hasCur = true; }
+          ticks.appendChild(t);
+        }
+        const nm = document.createElement("span");
+        nm.className = "sk-sname";
+        nm.textContent = name;
+        if (allDone) g.classList.add("donestage");
+        if (hasCur) g.classList.add("curstage");
+        g.append(ticks, nm);
+        el.appendChild(g);
+      });
+      el.setAttribute("role", "img");
+      el.setAttribute("aria-label", passed + " of 21 skills passed. Skill " + current + " is next.");
+      void el.offsetWidth;
+      el.classList.remove("instant");
+    }
+
+    /* ---------- Views and screens ---------- */
+    let view = "idea";
+    let screen = "start";
+    function setHash(h) { try { history.replaceState(null, "", "#" + h); } catch (e) { /* file: pages may refuse */ } }
+    function showView(name) {
+      view = name;
+      $$(".sk-view").forEach((v) => {
+        const show = v.dataset.view === name;
+        v.hidden = !show;
+        if (show) { v.classList.remove("sk-enter"); void v.offsetWidth; v.classList.add("sk-enter"); }
+      });
+      $$("#proto [data-go]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.go === name)));
+      $("#proto-steps").hidden = name !== "session";
+      body.classList.toggle("app-shell", name === "session" && screen === "start");
+      setProtoH();
+      if (name !== "session") { setHash(name); window.scrollTo(0, 0); }
+    }
+    function showScreen(name) {
+      screen = name;
+      $$(".sk-screen").forEach((s) => { s.hidden = s.dataset.screen !== name; });
+      body.classList.toggle("app-shell", view === "session" && name === "start");
+      $("#sbar").hidden = name === "start";
+      const s = $(`.sk-screen[data-screen="${name}"]`);
+      s.classList.remove("sk-enter");
+      void s.offsetWidth;
+      s.classList.add("sk-enter");
+      window.scrollTo(0, 0);
+      const f = s.querySelector("[data-focus]");
+      if (f) f.focus({ preventScroll: true });
+      setProtoH();
+    }
+    function markJump(name) {
+      $$("[data-jump]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.jump === name)));
+      setHash("s-" + name);
+    }
+
+    /* ---------- The route in the session bar ---------- */
+    const route = { warmup: "now", skill: "later", word: "later" };
+    const ROUTE_WORDS = { now: ", now", done: ", done", later: ", next" };
+    function setRoute(next, instant) {
+      Object.assign(route, next);
+      const ol = $("#route");
+      if (instant) ol.classList.add("instant");
+      $$("#route li").forEach((li) => {
+        const st = route[li.dataset.seg];
+        li.classList.remove("now", "done", "later");
+        li.classList.add(st);
+        li.querySelector(".st").textContent = ROUTE_WORDS[st];
+        if (st === "now") li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      });
+      if (instant) { void ol.offsetWidth; ol.classList.remove("instant"); }
+    }
+    const note = (t) => { $("#sbar-note").textContent = t; };
+
+    /* ---------- Screen 1: start ---------- */
+    function enterStart() {
+      setRoute({ warmup: "now", skill: "later", word: "later" }, true);
+      buildLadder($("#ladder-start"), 8, 9);
+      showScreen("start");
+      markJump("start");
+    }
+
+    /* ---------- Screen 2: warm-up ---------- */
+    const WU_RIGHT = "Many older people are not interested in video calls at first.";
+    const squash = (t) => t.toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
+    function resetWarmup() {
+      $("#wu-form").hidden = false;
+      $("#wu-result").hidden = true;
+      $("#wu-answer").value = "";
+      $("#wu-hint").textContent = "";
+      $("#wu-check").hidden = false;
+      $("#wu-check").disabled = false;
+      $("#wu-next").hidden = true;
+      $("#wu-done").hidden = true;
+      $("#wu-tick").classList.remove("on");
+      undraw($("#wu-fixword"));
+    }
+    function enterWarmup() {
+      resetWarmup();
+      setRoute({ warmup: "now", skill: "later", word: "later" }, true);
+      note("Warm-up · sentence 3 of 3");
+      showScreen("warmup");
+      markJump("warmup");
+    }
+    async function checkWarmup() {
+      Sound.unlock();
+      const answer = squash($("#wu-answer").value);
+      if (!answer) { $("#wu-hint").textContent = "Write the sentence first."; $("#wu-answer").focus(); return; }
+      $("#wu-check").disabled = true;
+      const right = answer.includes("interested in") && !answer.includes("interested on");
+      $("#wu-form").hidden = true;
+      $("#wu-result").hidden = false;
+      $("#wu-check").hidden = true;
+      const box = $("#wu-verdict");
+      box.className = "sk-result " + (right ? "ok" : "no");
+      if (right) {
+        $("#wu-big").textContent = "Right!";
+        $("#wu-say").innerHTML = "<q class=\"sk-lit\">interested in</q>, two days in a row. It's sticking.";
+        $("#wu-tick").classList.add("on");
+        Sound.play("tick");
+        say("Right! Interested in, two days in a row. It's sticking.");
+      } else {
+        $("#wu-big").textContent = "Not yet.";
+        $("#wu-say").textContent = "Here are the right words: trying first helps you remember them. This sentence comes back tomorrow.";
+        say("Not yet. Here are the right words. This sentence comes back tomorrow.");
+      }
+      draw($("#wu-fixword"), 600);
+      await beat(1000);
+      setRoute({ warmup: "done", skill: "now" });
+      Sound.play("step");
+      $("#wu-donetext").textContent = right ? "Warm-up done: 3 of 3 right." : "Warm-up done: 2 of 3 right.";
+      $("#moved-wu").innerHTML = right ? "3 of 3 right. <q class=\"sk-lit\">interested in</q> is sticking." : "2 of 3 right. One comes back tomorrow.";
+      $("#wu-done").hidden = false;
+      note("Warm-up done");
+      $("#wu-next").hidden = false;
+      $("#wu-next").focus({ preventScroll: true });
+      say((right ? "Warm-up done: 3 of 3 right." : "Warm-up done: 2 of 3 right.") + " Next: today's skill.");
+    }
+    async function typeWarmup() {
+      Sound.unlock();
+      const box = $("#wu-answer");
+      box.value = "";
+      box.focus();
+      for (const ch of WU_RIGHT) { box.value += ch; await sleep(reduce ? 0 : 16); }
+    }
+
+    /* ---------- Screen 3: the skill ---------- */
+    async function enterSkill() {
+      setRoute({ warmup: "done", skill: "now", word: "later" }, true);
+      note("Today's skill · read it, then write");
+      showScreen("skill");
+      markJump("skill");
+      const parts = $$("#model .sk-mv");
+      parts.forEach((p) => { p.classList.remove("shown"); undraw(p.querySelector(".sk-stroke")); });
+      $$("#moves li").forEach((li) => li.classList.remove("lit"));
+      for (const p of parts) {
+        await beat(420);
+        if (screen !== "skill") return;
+        p.classList.add("shown");
+        draw(p.querySelector(".sk-stroke"), 560);
+        const li = $(`#moves li[data-n="${p.dataset.n}"]`);
+        if (li) li.classList.add("lit");
+      }
+    }
+
+    /* ---------- Screen 4: write, not yet, meets C1 ---------- */
+    const BEFORE = "Technology can make old age less lonely. For example, my grandfather calls my uncle in Canada every Sunday on video. This shows that ";
+    const OLD = "technology has improved his life";
+    const NEW = "the calls give him a sense of belonging, because he still feels part of the family";
+    let fixedText = NEW;
+    const words = (t) => t.trim().split(/\s+/).filter(Boolean).length;
+
+    function paperPlain() {
+      const p = $("#paper");
+      p.textContent = BEFORE + OLD + ".";
+    }
+    function paperMarked() {
+      const p = $("#paper");
+      p.textContent = BEFORE;
+      const m = document.createElement("span");
+      m.className = "sk-mark bad";
+      m.id = "mark";
+      m.dataset.n = "1";
+      m.textContent = OLD;
+      p.append(m, ".");
+      return m;
+    }
+    function resetWrite() {
+      paperPlain();
+      $("#wgrid").classList.remove("has-result");
+      $("#vzone").hidden = true;
+      $("#czone").hidden = true;
+      $("#verdict").className = "sk-verdict no";
+      $("#verdict").textContent = "";
+      $("#bubbles").textContent = "";
+      $("#w-check").hidden = false;
+      $("#w-check").disabled = false;
+      $("#w-wait").hidden = true;
+      $("#w-finish").hidden = true;
+      $("#c-check").hidden = true;
+      $("#c-check").disabled = true;
+      $("#c-demo").hidden = false;
+      $("#c-wait").hidden = true;
+      $("#edit-hint").hidden = true;
+      $("#sample-note").hidden = false;
+      $("#wordchip").classList.remove("used");
+      $("#wordnote").textContent = "";
+      $("#count").innerHTML = "<b>" + words(BEFORE + OLD) + "</b> words (aim for 25 to 90)";
+      fixedText = NEW;
+    }
+    function enterWrite() {
+      resetWrite();
+      setRoute({ warmup: "done", skill: "now", word: "later" }, true);
+      note("Today's skill · try 1 of 5");
+      showScreen("write");
+      markJump("write");
+    }
+    function bubble(kind, html) {
+      $$("#bubbles .sk-bubble").forEach((b) => b.classList.add("old"));
+      if (kind === "ok") $$("#bubbles .sk-links").forEach((l) => l.remove());
+      const b = document.createElement("div");
+      b.className = "sk-bubble sk-enter" + (kind ? " " + kind : "");
+      b.innerHTML = html;
+      $("#bubbles").appendChild(b);
+      return b;
+    }
+    function renderNotYet(animate) {
+      $("#wgrid").classList.add("has-result");
+      $("#vzone").hidden = false;
+      $("#czone").hidden = false;
+      $("#sample-note").hidden = true;
+      const v = $("#verdict");
+      v.className = "sk-verdict no" + (animate ? " sk-enter" : "");
+      v.innerHTML =
+        '<p class="sk-vword sk-stroke" style="--sc: var(--p-under)">Not yet</p>' +
+        '<p class="sk-vlead"><b>Nearly there!</b> 2 of 3 points already meet C1. One idea to add.</p>' +
+        '<p class="sk-vgood">Your example works: <q>my grandfather calls my uncle in Canada every Sunday on video</q>.</p>';
+      const m = paperMarked();
+      if (animate) m.classList.add("sweep");
+      try { m.contentEditable = "plaintext-only"; } catch (e) { m.contentEditable = "true"; }
+      if (m.contentEditable !== "plaintext-only") m.contentEditable = "true";
+      m.spellcheck = false;
+      m.setAttribute("role", "textbox");
+      m.setAttribute("aria-label", "Point 1, the words to fix: " + OLD + ". Type to change them.");
+      m.addEventListener("focus", () => m.classList.add("editing"));
+      m.addEventListener("blur", () => m.classList.remove("editing"));
+      m.addEventListener("input", onMarkInput);
+      $("#edit-hint").hidden = false;
+      $("#w-check").hidden = true;
+      $("#bubbles").textContent = "";
+      $("#czhead").textContent = "Point 1 of 1 · Say what it proves, and why";
+      bubble("",
+        '<p class="sk-who">Coach</p>' +
+        '<p><q>improved his life</q> could fit any topic. What exactly changed for him, and why?</p>' +
+        '<p class="sk-framelabel">Finish your sentence like this, in your text:</p>' +
+        '<p class="sk-frame">…This shows that the calls give him <span class="sk-nw"><b>a sense of</b> <span class="sk-gap"></span>,</span> <span class="sk-nw"><b>because</b> <span class="sk-gap"></span>.</span></p>' +
+        '<p class="sk-framelabel">Keep your words; only the gaps are new.</p>' +
+        '<p class="sk-links"><button type="button" class="sk-tlink" data-coach="example">See an example</button><button type="button" class="sk-tlink" data-coach="idk">I don\'t know</button></p>');
+      $("#c-check").hidden = false;
+      $("#c-check").disabled = true;
+      $("#c-demo").hidden = false;
+      $("#count").innerHTML = "<b>" + words(BEFORE + OLD) + "</b> words (aim for 25 to 90)<span class=\"sk-try\">Try 1 of 5</span>";
+      note("Today's skill · not yet, 1 point to fix");
+    }
+    async function checkWrite() {
+      Sound.unlock();
+      $("#w-check").hidden = true;
+      await waitIn($("#w-wait"), reduce ? 900 : 2300);
+      renderNotYet(true);
+      say("Not yet. Nearly there: 2 of 3 points already meet C1. One idea to add. Your example works.");
+      markJump("notyet");
+      const v = $("#verdict");
+      if (window.matchMedia("(max-width: 1099px)").matches) v.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    }
+    function onMarkInput() {
+      const m = $("#mark");
+      if (!m) return;
+      const t = m.textContent.replace(/\s+/g, " ").trim();
+      $("#c-check").disabled = !t || t === OLD;
+      $("#count").innerHTML = "<b>" + words(BEFORE + t) + "</b> words (aim for 25 to 90)<span class=\"sk-try\">Try 1 of 5</span>";
+    }
+    async function typeFix() {
+      Sound.unlock();
+      const m = $("#mark");
+      if (!m) return;
+      m.textContent = "";
+      for (const ch of NEW) { m.textContent += ch; await sleep(reduce ? 0 : 14); }
+      onMarkInput();
+      $("#c-check").focus({ preventScroll: true });
+    }
+    async function checkSentence() {
+      Sound.unlock();
+      const m = $("#mark");
+      fixedText = m ? m.textContent.replace(/\s+/g, " ").trim() || NEW : NEW;
+      $("#c-check").hidden = true;
+      $("#c-demo").hidden = true;
+      await waitIn($("#c-wait"), reduce ? 700 : 1700);
+      await passMoment(true);
+    }
+    // The fix, then the pass, then the word: three moments in a row, each in its own size.
+    async function passMoment(fromFix) {
+      const m = $("#mark") || paperMarked();
+      m.removeAttribute("contenteditable");
+      m.removeAttribute("role");
+      m.removeAttribute("aria-label");
+      m.className = "sk-mark fixed sk-stroke anim";
+      delete m.dataset.n;
+      m.textContent = fixedText;
+      $("#edit-hint").hidden = true;
+      $("#czhead").textContent = "Point 1 of 1 · fixed by you";
+      draw(m, 750);
+      Sound.play("fix");
+      bubble("ok", '<p class="sk-who">Coach</p><p><b>That\'s the move!</b> You said what changed for him, and why.</p>');
+      $$("#bubbles .sk-bubble.old").forEach((b) => { b.hidden = true; });
+      say("That's the move! You said what changed for him, and why.");
+      await beat(fromFix ? 1000 : 500);
+      const v = $("#verdict");
+      v.className = "sk-verdict ok";
+      v.innerHTML =
+        '<p class="sk-vword"><span class="sk-stroke anim" id="vword" style="--sc: var(--g-under)">Meets C1!</span></p>' +
+        '<p class="sk-vlead"><q></q>: a reader sees exactly what changed, and why.</p>' +
+        '<p class="sk-vnext"><span class="sk-ic" style="--icon: var(--i-up)"></span><span><b>First pass!</b> Pass it once more on another day and this skill is secure.</span></p>';
+      v.querySelector(".sk-vlead q").textContent = fixedText;
+      const vw = $("#vword");
+      draw(vw, 700);
+      burst(vw, 30);
+      Sound.play("chime");
+      say("Meets C1! First pass. Pass it once more on another day and this skill is secure.");
+      if (window.matchMedia("(max-width: 1099px)").matches) v.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      $("#count").innerHTML = "<b>" + words(BEFORE + fixedText) + "</b> words (aim for 25 to 90)";
+      await beat(900);
+      const usedWord = /a sense of/i.test(fixedText);
+      if (usedWord) {
+        $("#wordchip").classList.add("used");
+        $("#wordnote").textContent = "Used right";
+        Sound.play("word");
+        say("You used a sense of correctly.");
+      }
+      $("#moved-word").hidden = !usedWord;
+      setRoute({ skill: "done", word: usedWord ? "done" : "later" });
+      note(usedWord ? "All three steps done" : "Skill passed");
+      await beat(500);
+      $("#w-finish").hidden = false;
+      $("#w-finish").focus({ preventScroll: true });
+      markJump("pass");
+    }
+
+    /* ---------- Screen 5: day done ---------- */
+    async function enterDone() {
+      setRoute({ warmup: "done", skill: "done", word: route.word === "later" && screen === "write" ? "later" : "done" }, true);
+      note("Today's session");
+      showScreen("done");
+      markJump("done");
+      const rows = $$("#moved li").filter((li) => !li.hidden);
+      rows.forEach((li) => { li.classList.remove("in"); li.querySelector(".sk-tick").classList.remove("on"); });
+      undraw($("#done-stroke"));
+      undraw($("#tn-now"));
+      $("#tn-now").textContent = fixedText;
+      const lad = $("#ladder-done");
+      buildLadder(lad, 8, 9);
+      $("#done-count").textContent = "Skill 9 of 21";
+      await beat(250);
+      draw($("#done-stroke"), 700);
+      for (let i = 0; i < rows.length; i++) {
+        await beat(300);
+        if (screen !== "done") return;
+        rows[i].classList.add("in");
+        rows[i].querySelector(".sk-tick").classList.add("on");
+        Sound.play("note", i * 2);
+      }
+      await beat(380);
+      if (screen !== "done") return;
+      const t9 = lad.querySelector('[data-i="9"]');
+      const t10 = lad.querySelector('[data-i="10"]');
+      t9.classList.add("done");
+      t9.classList.remove("cur");
+      t10.classList.add("cur");
+      lad.querySelectorAll(".sk-stage")[1].classList.remove("curstage");
+      lad.querySelectorAll(".sk-stage")[1].classList.add("curstage");
+      lad.setAttribute("aria-label", "9 of 21 skills passed. Skill 10 is next.");
+      $("#done-count").textContent = "Skill 9 of 21 passed";
+      Sound.play("fanfare");
+      burst($("#done-stroke"), 36);
+      await beat(700);
+      draw($("#tn-now"), 1000);
+      const wordLine = $("#moved-word").hidden ? "" : " Used a sense of right.";
+      say("Day done! Fixed 3 old mistakes. Passed a new skill." + wordLine + " Skill 9 of 21 passed.");
+    }
+
+    /* ---------- Jumps from the sketch bar ---------- */
+    async function jump(name) {
+      Sound.unlock();
+      if (view !== "session") showView("session");
+      if (name === "start") return enterStart();
+      if (name === "warmup") return enterWarmup();
+      if (name === "skill") return enterSkill();
+      if (name === "write") return enterWrite();
+      if (name === "notyet") { enterWrite(); renderNotYet(true); markJump("notyet"); return; }
+      if (name === "pass") {
+        enterWrite();
+        renderNotYet(false);
+        fixedText = NEW;
+        $("#c-check").hidden = true;
+        $("#c-demo").hidden = true;
+        await beat(250);
+        return passMoment(false);
+      }
+      if (name === "done") {
+        $("#moved-word").hidden = false;
+        fixedText = NEW;
+        return enterDone();
+      }
+    }
+
+    /* ---------- View 3: the moments board ---------- */
+    let moBusy = false;
+    const demos = {
+      async tiny() {
+        const row = $("#mo-ans");
+        const t = $("#mo-tick");
+        row.classList.remove("ok");
+        t.classList.remove("on");
+        await sleep(80);
+        row.classList.add("ok");
+        t.classList.add("on");
+        Sound.play("tick");
+        say("Right!");
+      },
+      async fix() {
+        const old = $("#mo-old");
+        const neu = $("#mo-new");
+        old.hidden = false;
+        neu.hidden = true;
+        undraw(neu);
+        old.classList.remove("sweep");
+        void old.offsetWidth;
+        old.classList.add("sweep");
+        await beat(800);
+        old.hidden = true;
+        neu.hidden = false;
+        draw(neu, 750);
+        Sound.play("fix");
+        say("That's the move!");
+      },
+      async word() {
+        const c = $("#mo-chip");
+        c.classList.remove("used");
+        $("#mo-chipnote").textContent = "";
+        void c.offsetWidth;
+        await sleep(80);
+        c.classList.add("used");
+        $("#mo-chipnote").textContent = "Used right: day 1 of 2";
+        Sound.play("word");
+        say("Used right: day 1 of 2.");
+      },
+      async pass() {
+        const s = $("#mo-pass");
+        undraw(s);
+        await sleep(60);
+        draw(s, 700);
+        burst(s, 30);
+        Sound.play("chime");
+        say("Meets C1!");
+      },
+      async big() {
+        const ticks = $$("#mo-stage .sk-tk");
+        ticks.forEach((t) => t.classList.remove("done"));
+        $("#mo-won").hidden = true;
+        $("#mo-stagelbl").hidden = false;
+        undraw($("#mo-wonstroke"));
+        await sleep(120);
+        for (let i = 0; i < ticks.length; i++) {
+          ticks[i].classList.add("done");
+          Sound.play("note", i);
+          await beat(170);
+        }
+        await beat(150);
+        $("#mo-stagelbl").hidden = true;
+        $("#mo-won").hidden = false;
+        draw($("#mo-wonstroke"), 700);
+        burst($("#mo-wonstroke"), 36);
+        Sound.play("fanfare");
+        say("Stage 2 done!");
+      },
+      async none() {
+        const ny = $("#mo-ny");
+        ny.hidden = true;
+        await beat(600);
+        ny.hidden = false;
+        say("Not yet. No sound, on purpose.");
+      },
+    };
+
+    /* ---------- Wiring ---------- */
+    $$("[data-go]").forEach((b) => b.addEventListener("click", () => {
+      Sound.unlock();
+      const name = b.dataset.go;
+      if (name === "session") { showView("session"); enterStart(); }
+      else showView(name);
+    }));
+    $$("[data-jump]").forEach((b) => b.addEventListener("click", () => jump(b.dataset.jump)));
+    $("#p-sound").addEventListener("click", () => Sound.set(!Sound.on));
+    $("#mute").addEventListener("click", () => Sound.set(!Sound.on));
+    $$("[data-sound]").forEach((b) => b.addEventListener("click", () => {
+      Sound.set(b.dataset.sound === "on");
+      if (Sound.on) Sound.play("tick");
+    }));
+    $("#p-motion").addEventListener("click", () => { reduce = !reduce; applyMotion(); });
+    const darkMQ = window.matchMedia("(prefers-color-scheme: dark)");
+    const isDark = () => root.getAttribute("data-theme") === "dark" || (!root.hasAttribute("data-theme") && darkMQ.matches);
+    const syncDark = () => $("#p-dark").setAttribute("aria-pressed", String(isDark()));
+    $("#p-dark").addEventListener("click", () => {
+      root.setAttribute("data-theme", isDark() ? "light" : "dark");
+      syncDark();
+    });
+    if (darkMQ.addEventListener) darkMQ.addEventListener("change", syncDark);
+    syncDark();
+
+    $("#start-go").addEventListener("click", () => { Sound.unlock(); enterWarmup(); });
+    $("#pause").addEventListener("click", () => enterStart());
+    $("#wu-check").addEventListener("click", checkWarmup);
+    $("#wu-demo").addEventListener("click", typeWarmup);
+    $("#wu-answer").addEventListener("input", () => { $("#wu-hint").textContent = ""; });
+    $("#wu-answer").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); checkWarmup(); } });
+    $("#wu-next").addEventListener("click", () => enterSkill());
+    $("#sk-ready").addEventListener("click", () => enterWrite());
+    $("#w-check").addEventListener("click", checkWrite);
+    $("#c-check").addEventListener("click", checkSentence);
+    $("#c-demo").addEventListener("click", typeFix);
+    $("#w-finish").addEventListener("click", () => enterDone());
+    $("#done-go").addEventListener("click", () => enterStart());
+    $("#done-more").addEventListener("click", () => enterStart());
+    $("#strip-toggle").addEventListener("click", () => {
+      const open = $("#strip-toggle").getAttribute("aria-expanded") === "true";
+      $("#strip-toggle").setAttribute("aria-expanded", String(!open));
+      $("#strip-toggle").textContent = open ? "See the example" : "Hide the example";
+      $("#strip-model").hidden = open;
+    });
+    $("#bubbles").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-coach]");
+      if (!b) return;
+      if (b.dataset.coach === "example") {
+        bubble("", '<p class="sk-who">Coach</p><p>An example on another topic:</p><p class="sk-frame">The library\'s coding club is full every Saturday. This shows that teenagers <b>feel welcome there</b>, <b>because</b> nobody laughs at beginners.</p>');
+      } else {
+        bubble("", '<p class="sk-who">Coach</p><p>A smaller question: how did he feel on Sundays before the calls?</p>');
+      }
+      b.remove();
+    });
+    $$("[data-demo]").forEach((b) => b.addEventListener("click", async () => {
+      if (moBusy) return;
+      moBusy = true;
+      Sound.unlock();
+      try { await demos[b.dataset.demo](); } finally { moBusy = false; }
+    }));
+
+    syncSound();
+
+    /* ---------- Open the view named in the address (also when only the #part changes) ---------- */
+    function route_() {
+      const h = (location.hash || "#idea").slice(1);
+      if (h.startsWith("s-")) {
+        showView("session");
+        const name = h.slice(2);
+        if (["start", "warmup", "skill", "write", "notyet", "pass", "done"].includes(name)) jump(name); else enterStart();
+      } else if (["idea", "session", "moments", "words"].includes(h)) {
+        if (h === "session") { showView("session"); enterStart(); } else showView(h);
+      } else {
+        showView("idea");
+      }
+    }
+    window.addEventListener("hashchange", route_);
+    route_();
+  })();
+  </script>
+</body>
+</html>

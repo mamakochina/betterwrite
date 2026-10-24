@@ -13,6 +13,13 @@
       "runtimeArgs": ["server.js"],
       "env": { "PORT": "3200", "BETTERWRITE_DB": ":memory:", "ANTHROPIC_API_KEY": "", "BETTERWRITE_FAKE_AI": "1" },
       "port": 3200
+    },
+    {
+      "name": "design-sketches",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "const http=require('http'),fs=require('fs'),path=require('path');const root=process.cwd();const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png','.ico':'image/x-icon'};http.createServer((q,s)=>{let p;try{p=decodeURIComponent(q.url.split('?')[0]);}catch(e){s.writeHead(400);return s.end();}if(p==='/')p='/design/';if(!/^\\/(design|public)\\//.test(p)){s.writeHead(404);return s.end('Only design/ and public/ are served.');}let f=path.join(root,p);if(!f.startsWith(path.join(root,'design'))&&!f.startsWith(path.join(root,'public'))){s.writeHead(403);return s.end();}if(p.endsWith('/')){s.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return s.end(fs.readdirSync(f).filter(n=>n.endsWith('.html')).map(n=>'<p><a href=\"'+n+'\">'+n+'</a></p>').join(''));}fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end('Not found');}s.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Cache-Control':'no-cache'});s.end(d);});}).listen(3300,'127.0.0.1');"],
+      "port": 3300,
+      "url": "http://localhost:3300"
     }
   ]
 }
