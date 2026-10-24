@@ -43,6 +43,12 @@ function showResult(data) {
   again.href = "level.html";
   btns.append(progress, again);
   next.append(btns);
+  // The next line of the day's to-do (todo-next.js), in one tap.
+  if (typeof todoNext !== "undefined") {
+    const todo = make("div");
+    next.append(todo);
+    todoNext.show(todo, { from: "level" });
+  }
   result.append(next);
 
   // The essay stays on the page as it was checked; a new check starts on a new question.

@@ -548,6 +548,12 @@ function drawEnd(data) {
   }
   actions.append(btn("Back to Practice", "btn quiet", goHome));
   box.append(actions);
+  // The next line of the day's to-do (todo-next.js), in one tap.
+  if (typeof todoNext !== "undefined") {
+    const next = h("div");
+    box.append(next);
+    todoNext.show(next, { from: "practice" });
+  }
   stage.append(box);
 }
 

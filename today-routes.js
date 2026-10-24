@@ -61,7 +61,7 @@ const { pickGrammarFix } = require("./grammar-fix");
 const { LESSONS } = require("./practice");
 const { checkDailyLimit } = require("./cost-guard");
 const { dailyWarmupFor } = require("./daily-warmup-store");
-const { todoFor } = require("./todo-store");
+const { todoFor, TODO_ON } = require("./todo-store");
 const { squash } = require("./validate");
 const { findPhraseUses, todayWords, partnerLookup, upgradeWithPartners } = require("./word-bank");
 const { logUsage, logRouteError } = require("./usage-log");
@@ -92,10 +92,7 @@ function safeWarmup(userId) {
 // Today's to-do (todo-store.js), made on the first call of the day and kept; warmup = the warm-up just read, so it
 // is not read twice. Like the warm-up, a problem here never stops the Today page from loading: it is logged and
 // the page has no to-do.
-// BETTERWRITE_TODO=off leaves it out: only the browser tests set it (playwright.config.js), because on their one
-// shared test server the list would change with the order the tests run in; e2e/todo.spec.js gives the page fixed
-// lists instead.
-const TODO_ON = process.env.BETTERWRITE_TODO !== "off";
+// BETTERWRITE_TODO=off leaves it out (TODO_ON in todo-store.js: only the browser tests set it).
 function safeTodo(userId, content, warmup) {
   if (!TODO_ON) return null;
   try {

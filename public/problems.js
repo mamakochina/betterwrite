@@ -1,4 +1,4 @@
-// The private Problem log page: shows the 6 sections of GET /api/usage-report (what went wrong
+// The private Problem log page: shows the 7 sections of GET /api/usage-report (what went wrong
 // in my checks and where I get stuck), with a 7 / 30 / all days choice and a download of the
 // same report as Markdown. Reading only: nothing here changes any result.
 const statusLine = document.getElementById("pl-status");
@@ -158,6 +158,21 @@ function drawSpeed(box, speed) {
   box.append(rowList(speed.map((s) => [CHECK_NAMES[s.kind] || s.kind, "average " + seconds(s.averageMs) + ", slowest " + seconds(s.slowestMs), plural(s.count, "check", "checks")])));
 }
 
+// 7. The to-do: how often there was a list, which lines get done or are left, and where lines were opened from.
+function drawTodo(box, todo) {
+  box.textContent = "";
+  if (!todo || todo.lists === 0) {
+    box.append(quiet("No to-do lists in this time."));
+    return;
+  }
+  box.append(makeElement("p", "Lists on " + plural(todo.lists, "day", "days") + ", all done on " + todo.allDone + ". About " + todo.averageLines + " lines a list.", "pl-detail"));
+  box.append(rowList(todo.kinds.map((k) => [k.label, "done " + k.done + " of " + k.onList, "opened " + k.opened + " · not today " + k.notToday + " · left " + k.left])));
+  if (todo.openedFrom.length > 0) {
+    box.append(makeElement("h3", "Opened from"));
+    box.append(rowList(todo.openedFrom.map((f) => [f.label, String(f.count)])));
+  }
+}
+
 // A failed load is news, not a mistake of mine: the soft blue panel, with a way to try again.
 function showLoadError() {
   statusLine.textContent = "";
@@ -206,6 +221,7 @@ async function load() {
       (e) => "Latest: " + shortDate(e.latest)
     );
     drawSpeed(document.getElementById("pl-speed"), report.speed);
+    drawTodo(document.getElementById("pl-todo"), report.todo);
     sections.hidden = false;
   } catch (error) {
     if (days === chosenDays()) showLoadError();

@@ -4246,14 +4246,14 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   box-shadow: var(--shadow);
   min-width: 0;
 }
-.todo .k-warmup   { --k-hl: var(--o-hl); --k-tint: var(--o-tint); --k-strong: var(--o-strong); --k-icon: var(--i-warmup); }
-.todo .k-practice { --k-hl: var(--p-hl); --k-tint: var(--p-tint); --k-strong: var(--p-strong); --k-icon: var(--i-target); }
-.todo .k-task     { --k-hl: var(--y-hl); --k-tint: var(--y-tint); --k-strong: var(--y-strong); --k-icon: var(--i-today); }
-.todo .k-word     { --k-hl: var(--v-hl); --k-tint: var(--v-tint); --k-strong: var(--v-strong); --k-icon: var(--i-words); }
-.todo .k-learn    { --k-hl: var(--v-hl); --k-tint: var(--v-tint); --k-strong: var(--v-strong); --k-icon: var(--i-learn); }
-.todo .k-write    { --k-hl: var(--b-hl); --k-tint: var(--b-tint); --k-strong: var(--b-strong); --k-icon: var(--i-write); }
-.todo .k-fix      { --k-hl: var(--p-hl); --k-tint: var(--p-tint); --k-strong: var(--p-strong); --k-icon: var(--i-ledger); }
-.todo .k-level    { --k-hl: var(--g-hl); --k-tint: var(--g-tint); --k-strong: var(--g-strong); --k-icon: var(--i-progress); }
+.todo-item.k-warmup   { --k-hl: var(--o-hl); --k-tint: var(--o-tint); --k-strong: var(--o-strong); --k-icon: var(--i-warmup); }
+.todo-item.k-practice { --k-hl: var(--p-hl); --k-tint: var(--p-tint); --k-strong: var(--p-strong); --k-icon: var(--i-target); }
+.todo-item.k-task     { --k-hl: var(--y-hl); --k-tint: var(--y-tint); --k-strong: var(--y-strong); --k-icon: var(--i-today); }
+.todo-item.k-word     { --k-hl: var(--v-hl); --k-tint: var(--v-tint); --k-strong: var(--v-strong); --k-icon: var(--i-words); }
+.todo-item.k-learn    { --k-hl: var(--v-hl); --k-tint: var(--v-tint); --k-strong: var(--v-strong); --k-icon: var(--i-learn); }
+.todo-item.k-write    { --k-hl: var(--b-hl); --k-tint: var(--b-tint); --k-strong: var(--b-strong); --k-icon: var(--i-write); }
+.todo-item.k-fix      { --k-hl: var(--p-hl); --k-tint: var(--p-tint); --k-strong: var(--p-strong); --k-icon: var(--i-ledger); }
+.todo-item.k-level    { --k-hl: var(--g-hl); --k-tint: var(--g-tint); --k-strong: var(--g-strong); --k-icon: var(--i-progress); }
 
 .todo-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .todo-title { margin: 0 auto 0 0; font: 700 var(--fs-h2)/1.3 var(--display); }
@@ -4281,7 +4281,7 @@ button.todo-skip { min-height: 40px; padding: 0 10px; }
 
 .todo-coach { display: flex; gap: 10px; max-width: 62ch; margin: var(--s-2) 0 var(--s-4); font: 400 15px/1.5 var(--ui); color: var(--ink); }
 .todo-coach::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--y-hl); box-shadow: 0 0 0 3px var(--y-tint); }
-.todo .todo-q { font-family: var(--text); }
+.todo-q { font-family: var(--text); }
 
 .todo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .todo-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -4360,9 +4360,22 @@ button.todo-fold:focus-visible { outline: 3px solid var(--b-strong); outline-off
 .todo-more > p { margin: 0 0 var(--s-2); font: 700 13px/1.3 var(--ui); color: var(--pencil); }
 .todo-more .todo-list { gap: 6px; }
 
+/* "Next on your to-do" (public/todo-next.js) at the end of an activity: a quiet line ("Next on your to-do · 3 of
+   5 done" and "See the whole list"), then the next line as the same row as on Today, marked as next. When the list
+   is done, one quiet line with a link. Under a rule, so it reads as the way on, not as part of the result. */
+.todo-next { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--rule); text-align: left; }
+.todo-next[hidden] { display: none; }
+.todo-next-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: 0 0 var(--s-2); font: 700 13px/1.3 var(--ui); color: var(--pencil); }
+.todo-next-head a,
+.todo-next-done a { font-weight: 600; color: var(--pen); }
+.todo-next-done { margin: 0; font: 400 14px/1.45 var(--ui); color: var(--pencil); }
+.daily-warmup .todo-next { border-top-color: color-mix(in srgb, var(--o-hl) 60%, transparent); }
+
 @media (pointer: coarse) {
   button.todo-hide,
   button.todo-skip { min-height: 44px; }
+  .todo-next-head a,
+  .todo-next-done a { display: inline-block; padding-block: 12px; }
 }
 @media (max-width: 560px) {
   .todo { margin-top: var(--s-3); padding: var(--s-4); }

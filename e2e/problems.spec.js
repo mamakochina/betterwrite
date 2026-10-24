@@ -34,6 +34,10 @@ const ROWS = [
   row("error", "browser", { message: "Cannot read properties of null (reading 'value')", page: "/index.html", line: 42 }),
   check("t3", { try: 1, passed: true, notYet: [], ms: 9000 }),
   row("check", "free_write", { band: "solid B2", issues: 3, mistakes: [], words: 200, ms: 34000 }),
+  // The day's to-do (section 7).
+  row("action", "todo_made", { day: "2026-10-12", level: "C1", items: ["warmup", "task", "learn"], minutes: 12 }),
+  row("action", "todo_done", { key: "task", kind: "task", result: "Done: passed" }),
+  row("action", "todo_opened", { key: "learn", kind: "learn", more: false, from: "practice" }),
 ];
 
 const FILLED = buildReport(ROWS, { since: "2026-09-15T00:00:00.000Z", now: new Date("2026-10-15T08:00:00Z"), names: NAMES });
@@ -82,6 +86,9 @@ test("shows the six sections with the numbers and every Not helpful in full", as
   await expect(page.locator("#pl-errors")).toContainText("browser: /index.html");
   await expect(page.locator("#pl-speed")).toContainText("Today checks");
   await expect(page.locator("#pl-speed")).toContainText("average 18.0 s, slowest 21.0 s");
+  await expect(page.locator("#pl-todo")).toContainText("Lists on 1 day, all done on 0. About 3 lines a list.");
+  await expect(page.locator("#pl-todo")).toContainText("Today's skill");
+  await expect(page.locator("#pl-todo")).toContainText("After a practice");
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -139,6 +146,7 @@ test("an empty section says so in one quiet sentence", async ({ page }) => {
   await expect(page.locator("#pl-mistakes")).toContainText("No mistakes saved yet.");
   await expect(page.locator("#pl-slips")).toContainText("No AI slips caught.");
   await expect(page.locator("#pl-speed")).toContainText("No timed checks yet.");
+  await expect(page.locator("#pl-todo")).toContainText("No to-do lists in this time.");
 });
 
 test("a failed load is a calm blue panel with Try again, and it recovers", async ({ page }) => {

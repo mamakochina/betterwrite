@@ -1,18 +1,20 @@
 // The problem log report: reads the rows of the usage_log table (see usage-log.js) and sorts
-// them into 6 sections, so I can see what to improve in the prompts and the curriculum.
+// them into 7 sections, so I can see what to improve in the prompts and the curriculum.
 // Pure code: no database, no AI, no files. The rows come in as a list (listUsage()).
 //
 //   buildReport(rows, { since, now, names }) -> the report (an object)
 //   reportToMarkdown(report)                 -> the same report as Markdown text
 //   draftOf(entry)                           -> a draft test-task for a "Not helpful" vote (or null)
 //
-// The 6 sections:
+// The 7 sections:
 //   1 feedback  "Helpful" / "Not helpful" per place and per checklist item, every "Not helpful" in full
 //   2 stuck     where I get stuck, per skill
 //   3 mistakes  the most common mistake patterns, with example sentences
 //   4 slips     AI slips the code caught or fixed quietly, counted by kind
 //   5 errors    errors, grouped by route and message
 //   6 speed     how long checks take
+//   7 todo      the day's to-do: lists made and all done, per kind of line how often it was on the list, done,
+//               opened, put aside and left, and where lines were opened from (the card or the end of an activity)
 // names (optional) = { skills: { id: title }, items: { "skillId|itemId": name } }, see
 // namesFromCurriculum(). Without it the ids are shown as they are.
 
@@ -390,7 +392,58 @@ function speedSection(rows) {
     .sort((a, b) => a.kind.localeCompare(b.kind));
 }
 
-// Sorts the rows into the 6 sections. since = ISO date text (rows before it are left out) or null
+// The lines of the day's to-do (the kinds of todo.js) and the places a line can be opened from (OPENED_FROM in
+// todo-store.js), in plain words, for section 7.
+const TODO_KINDS = { warmup: "Warm-up", practice: "Practice", review: "Review", task: "Today's skill", word: "The word to use", learn: "Learn", write: "Free write", fix: "Grammar fix", level: "Level check" };
+const TODO_FROM = { card: "The to-do card on Today", warmup: "After the warm-up", task: "After a task", learn: "After a Learn round", practice: "After a practice", write: "After a Free write check", fix: "After a grammar fix", level: "After a level check" };
+
+// 7. The to-do, from its action rows (todo-store.js): how many days had a list, and on how many everything was done;
+// per kind of line how often it was on the list, done, opened, put aside ("Not today") and left (on the list but
+// not done), the most often left first; and where lines were opened from.
+function todoSection(rows) {
+  const kinds = new Map();
+  const entry = (kind) => {
+    if (!kinds.has(kind)) kinds.set(kind, { kind, label: TODO_KINDS[kind] || kind, onList: 0, done: 0, opened: 0, notToday: 0 });
+    return kinds.get(kind);
+  };
+  const from = new Map();
+  let lists = 0;
+  let allDone = 0;
+  let lines = 0;
+  for (const row of rows) {
+    if (row.kind !== "action" || !String(row.name).startsWith("todo_")) continue;
+    const d = row.details || {};
+    if (row.name === "todo_made") {
+      lists += 1;
+      for (const kind of Array.isArray(d.items) ? d.items : []) {
+        entry(kind).onList += 1;
+        lines += 1;
+      }
+    } else if (row.name === "todo_done" && d.kind) {
+      entry(d.kind).done += 1;
+    } else if (row.name === "todo_opened") {
+      if (TODO_KINDS[d.kind]) entry(d.kind).opened += 1;
+      increase(from, d.from || "card");
+    } else if (row.name === "todo_not_today" && d.kind) {
+      entry(d.kind).notToday += 1;
+    } else if (row.name === "todo_all_done") {
+      allDone += 1;
+    }
+  }
+  return {
+    lists,
+    allDone,
+    averageLines: lists === 0 ? 0 : Math.round((lines / lists) * 10) / 10,
+    kinds: [...kinds.values()]
+      .map((k) => ({ ...k, left: Math.max(0, k.onList - k.done) }))
+      .sort((a, b) => b.left - a.left || b.onList - a.onList || a.label.localeCompare(b.label)),
+    openedFrom: [...from.entries()]
+      .map(([place, count]) => ({ from: place, label: TODO_FROM[place] || place, count }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
+  };
+}
+
+// Sorts the rows into the 7 sections. since = ISO date text (rows before it are left out) or null
 // for all rows. now = the date shown as "made on" (default: now).
 function buildReport(rows, options = {}) {
   const { since = null, now = new Date(), names = {} } = options;
@@ -405,6 +458,7 @@ function buildReport(rows, options = {}) {
     slips: slipsSection(mine),
     errors: errorsSection(mine),
     speed: speedSection(mine),
+    todo: todoSection(mine),
   };
 }
 
@@ -573,6 +627,25 @@ function reportToMarkdown(report) {
     line("| Check | Checks | Average | Slowest |");
     line("|---|---|---|---|");
     for (const s of report.speed) line("| " + s.kind + " | " + s.count + " | " + seconds(s.averageMs) + " | " + seconds(s.slowestMs) + " |");
+  }
+
+  line();
+  line("## 7. The to-do");
+  const todo = report.todo;
+  if (todo.lists === 0) {
+    line();
+    line("No to-do lists in this time.");
+  } else {
+    line();
+    line("Lists on " + todo.lists + (todo.lists === 1 ? " day" : " days") + ", all done on " + todo.allDone + ". About " + todo.averageLines + " lines a list.");
+    line();
+    line("| Line | On the list | Done | Opened | Not today | Left |");
+    line("|---|---|---|---|---|---|");
+    for (const k of todo.kinds) line("| " + k.label + " | " + k.onList + " | " + k.done + " | " + k.opened + " | " + k.notToday + " | " + k.left + " |");
+    if (todo.openedFrom.length > 0) {
+      line();
+      line("Opened from: " + todo.openedFrom.map((f) => f.label + " " + f.count).join(", ") + ".");
+    }
   }
   line();
   return out.join("\n");

@@ -580,6 +580,7 @@ function showResult(analysis, text, heading = "") {
   drawBackdrop();
   showFirstMark();
   drawNextStep(notes);
+  showTodoNext(heading);
   drawMeter(document.getElementById("band-meter"), analysis.band);
   drawMeter(document.getElementById("strip-meter"), analysis.band);
   document.getElementById("strip-band").textContent = analysis.band;
@@ -627,6 +628,22 @@ function drawNextStep(notes) {
   next.textContent = marked === 1
     ? "Next: fix the marked words in your writing box, then press Check my writing again."
     : "Next: fix the " + marked + " marked places in your writing box, then press Check my writing again.";
+}
+
+// Under "Next: fix the marked places", the next line of the day's to-do (todo-next.js), after a fresh check only:
+// a past check opened from "Past writing" did not just happen.
+function showTodoNext(heading) {
+  let slot = document.getElementById("fw-todo-next");
+  if (!slot) {
+    slot = document.createElement("div");
+    slot.id = "fw-todo-next";
+    document.getElementById("next-step").after(slot);
+  }
+  slot.replaceChildren();
+  slot.className = "";
+  slot.hidden = true; // empty: no room taken until todoNext.show() fills it
+  if (heading || typeof todoNext === "undefined") return;
+  todoNext.show(slot, { from: "write" });
 }
 
 // When "Check my writing" is clicked: check the length, then ask the server to analyze the essay.

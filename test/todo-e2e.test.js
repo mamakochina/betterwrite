@@ -242,3 +242,11 @@ test("a broken to-do never stops the Today page: it loads with no to-do and the 
   assert.strictEqual(listUsage(1, "2000-01-01T00:00:00.000Z").filter((row) => row.kind === "error" && row.name === "todo").length, 1);
   db.prepare("UPDATE daily_todos SET items = ? WHERE user_id = 1 AND day = ?").run(saved, day);
 });
+
+test("opening a line says where from: the card or the end of an activity; See what moved too", async () => {
+  assert.deepStrictEqual((await post("/api/todo/opened", { key: "learn", from: "learn" })).data, { ok: true });
+  assert.deepStrictEqual((await post("/api/todo/opened", { key: "all-done", from: "practice" })).data, { ok: true });
+  assert.deepStrictEqual((await post("/api/todo/opened", { key: "write", from: "somewhere" })).data, { ok: true });
+  const rows = usage("todo_opened").slice(-3);
+  assert.deepStrictEqual(rows.map((r) => [r.details.key, r.details.kind, r.details.from]), [["learn", "learn", "learn"], ["all-done", "all-done", "practice"], ["write", "write", "card"]]);
+});

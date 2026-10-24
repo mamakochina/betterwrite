@@ -1584,6 +1584,12 @@ function showNextButtons(main, second, note) {
   row.append(mainButton);
   if (second) row.append(button(second[0], "btn quiet closed-action", second[1]));
   if (note) document.querySelector(".composer-foot").after(make("p", "closed-note closed-action", note));
+  // Under the buttons, the next line of the day's to-do (todo-next.js); never on a practice task.
+  if (!practiceId && typeof todoNext !== "undefined") {
+    const next = make("div", "closed-action");
+    (document.querySelector(".composer-foot ~ .closed-note") || document.querySelector(".composer-foot")).after(next);
+    todoNext.show(next, { from: "task" });
+  }
   return mainButton;
 }
 

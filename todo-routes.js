@@ -7,7 +7,7 @@
 //   POST /api/todo/opened     -> { key }: I opened a line (logged only)
 // No AI, no cost.
 const { AnalysisError } = require("./analyze");
-const { todoFor, setNotToday, markOpened } = require("./todo-store");
+const { todoFor, setNotToday, markOpened, TODO_ON } = require("./todo-store");
 const { logRouteError } = require("./usage-log");
 const { currentUserId } = require("./people");
 
@@ -31,7 +31,7 @@ function handleTodoRoute(request, response, urlPath, readBody, content, now = ()
   (async () => {
     try {
       if (isGet) {
-        sendJson(response, 200, todoFor(currentUserId(), content, now()));
+        sendJson(response, 200, TODO_ON ? todoFor(currentUserId(), content, now()) : null);
         return;
       }
       const body = JSON.parse(await readBody(request));

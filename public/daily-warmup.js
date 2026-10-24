@@ -72,6 +72,12 @@ const dailyWarmup = (() => {
     box.replaceChildren(line, announce);
     announce.textContent = "";
     if (fromMe) line.focus({ preventScroll: true });
+    // Finished or skipped just now: the next line of the day's to-do, in one tap (todo-next.js).
+    if (fromMe && typeof todoNext !== "undefined") {
+      const next = h("div");
+      box.append(next);
+      todoNext.show(next, { from: "warmup" });
+    }
   }
 
   // ---- The open card ----

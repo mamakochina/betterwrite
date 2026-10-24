@@ -930,6 +930,12 @@ function drawSummary() {
   for (const state of states) list.append(summaryRow(state));
   stage.append(list);
   stage.append(make("p", "learn-note", "A word is learned when you type it right in a game that counts, on 2 different days. It is Owned when you use it right in your own writing, on 2 different days."));
+  // The next line of the day's to-do (todo-next.js), in one tap.
+  if (typeof todoNext !== "undefined") {
+    const next = make("div");
+    stage.append(next);
+    todoNext.show(next, { from: "learn" });
+  }
   const use = make("div", "learn-use");
   use.append(make("h3", "", "Now use them in your writing"));
   use.append(make("p", "", "A word you use right in Today, Free write or any writing the coach checks becomes Owned. Write two or three sentences with today's words."));

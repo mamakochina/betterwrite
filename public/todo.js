@@ -14,31 +14,12 @@
 // version shown). My data is only ever added as plain text, never as HTML.
 const todoCard = (() => {
   const box = document.getElementById("todo");
-  const KIND_CLASS = { warmup: "k-warmup", practice: "k-practice", review: "k-task", task: "k-task", word: "k-word", learn: "k-learn", write: "k-write", fix: "k-fix", level: "k-level" };
-  const STATE_CLASS = { done: "is-done", off: "is-off", skipped: "is-off", missed: "is-off" };
+  const { h, quoted } = todoParts; // shared with "Next on your to-do" (todo-next.js, loaded first)
   const KEY = "betterwrite-todo" + (window.profileKeySuffix ? window.profileKeySuffix() : "");
   let data = null; // the to-do on screen, as the server sent it
   let open = null; // whether the list is open: decided when the page loads, then only my taps change it
   let busy = false;
   let refreshTimer = null;
-
-  function h(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-  }
-
-  // Text with “quoted words” (a phrase, a skill title) set in the writing font. The quotes stay real text, so a
-  // screen reader reads them and copying keeps them.
-  function quoted(node, text) {
-    for (const part of String(text || "").split(/(“[^”]*”)/)) {
-      if (part === "") continue;
-      if (part.startsWith("“") && part.endsWith("”")) node.append(h("span", "todo-q", part));
-      else node.append(part);
-    }
-    return node;
-  }
 
   // What this browser remembers about today's list: { open } (my choice) and { seenAllDone }. Storage can be
   // blocked (a private window): the card then works the same, it only does not remember.
@@ -81,34 +62,7 @@ const todoCard = (() => {
     return answer;
   }
 
-  // The page says which line I opened (logged on the server). Never waited for, never in the way.
-  function tellOpened(key) {
-    try {
-      fetch("/api/todo/opened", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }), keepalive: true }).catch(() => {});
-    } catch (error) {
-      // nothing to do
-    }
-  }
-
   // ---- One line ----
-
-  // A line on this page (the warm-up, my task) scrolls there; a line on another page is a normal link.
-  function openLine(event, item) {
-    tellOpened(item.key);
-    if (!item.link.scroll) return;
-    event.preventDefault();
-    const shown = (id) => {
-      const node = document.getElementById(id);
-      return node && !node.hidden && node.offsetParent !== null ? node : null;
-    };
-    // The writing card is hidden on a day with nothing more to write: the calm card in its place is the answer.
-    const target = shown(item.link.scroll) || (item.link.scroll === "write-step" ? shown("rest") : null);
-    if (!target) return; // not on screen today
-    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
-    target.focus({ preventScroll: true });
-  }
 
   // "Not today" on an extra, or "Put it back" on one I put aside.
   function skipButton(item) {
@@ -135,32 +89,9 @@ const todoCard = (() => {
     return button;
   }
 
+  // A line as a row (todoParts.row, shared with "Next on your to-do"), and "Not today" beside an extra.
   function row(item) {
-    const li = h("li", "todo-item " + (KIND_CLASS[item.kind] || "k-task"));
-    li.dataset.key = item.key;
-    if (item.next) li.classList.add("is-next");
-    if (STATE_CLASS[item.state]) li.classList.add(STATE_CLASS[item.state]);
-    const link = h("a", "todo-row");
-    link.href = item.link.href || "#" + item.link.scroll;
-    if (item.next) link.setAttribute("aria-current", "step");
-    const ring = h("span", "todo-state");
-    ring.setAttribute("aria-hidden", "true");
-    const text = h("span", "todo-text");
-    text.append(quoted(h("span", "todo-name"), item.title), quoted(h("span", "todo-why"), item.state === "todo" ? item.why : item.result));
-    const side = h("span", "todo-side");
-    side.append(h("span", "todo-min", item.minutes > 0 ? item.minutes + " min" : "In your task"));
-    if (item.next) {
-      const go = h("span", "todo-go", "Start");
-      go.append(h("span", "todo-go-arrow", " →"));
-      side.append(go);
-    } else {
-      const chevron = h("span", "todo-chev");
-      chevron.setAttribute("aria-hidden", "true");
-      side.append(chevron);
-    }
-    link.append(ring, text, side);
-    link.addEventListener("click", (event) => openLine(event, item));
-    li.append(link);
+    const li = todoParts.row(item, "card");
     if (item.extra && (item.state === "todo" || item.state === "off")) li.append(skipButton(item));
     return li;
   }
@@ -318,6 +249,17 @@ const todoCard = (() => {
       return;
     }
     forgetOldDays();
+    // Arriving from another page ("See the whole list" or a line of "Next on your to-do": index.html#todo,
+    // #daily-warmup or #write-step): #todo opens the list, and once Today has drawn, the page goes to that part and
+    // the mark leaves the address (a reload starts at the top).
+    const target = location.hash.slice(1);
+    if (["todo", "daily-warmup", "write-step"].includes(target)) {
+      if (target === "todo") open = true;
+      setTimeout(() => {
+        todoParts.scrollTo(target);
+        history.replaceState(null, "", location.pathname + location.search);
+      }, 0);
+    }
     if (open === null) open = startsOpen(data);
     paint();
   }

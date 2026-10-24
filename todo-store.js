@@ -22,7 +22,14 @@ const { pickGrammarFix, fixDoneToday, finishedFixes } = require("./grammar-fix")
 const { LESSONS } = require("./practice");
 const { logUsage } = require("./usage-log");
 
+// BETTERWRITE_TODO=off leaves the to-do out (GET /api/today sends null, GET /api/todo answers null). Only the browser
+// tests set it (playwright.config.js): on their one shared test server the list would change with the order the tests
+// run in, so their own to-do tests give the page fixed lists instead.
+const TODO_ON = process.env.BETTERWRITE_TODO !== "off";
+
 const MORE_KEYS = ["more-task", "more-write", "more-learn"]; // the rows under "Want more?" (todo.js moreRows)
+// Where a line can be opened from: the card on Today, or "Next on your to-do" at the end of an activity (todo-next.js).
+const OPENED_FROM = ["card", "warmup", "task", "learn", "practice", "write", "fix", "level"];
 
 const rowFor = (userId, day, level) => db.prepare("SELECT * FROM daily_todos WHERE user_id = ? AND day = ? AND level = ?").get(userId, day, level);
 const lastOf = (list) => (list.length > 0 ? list[list.length - 1] : null);
@@ -236,15 +243,18 @@ function setNotToday(userId, content, body, now = new Date()) {
   return todoFor(userId, content, now);
 }
 
-// POST /api/todo/opened { key } -> { ok: true }. The page says which line I opened (a line of the list, or a row
-// under "Want more?"), so the problem log can say which lines are used.
+// POST /api/todo/opened { key, from } -> { ok: true }. The page says which line I opened (a line of the list, a row
+// under "Want more?", or "See what moved" when everything is done: the key "all-done") and from where (OPENED_FROM;
+// anything else counts as the card), so the problem log can say which lines are used and which pages hand on.
 function markOpened(userId, content, body, now = new Date()) {
   if (typeof body.key !== "string") throw new AnalysisError("Say which line.", 400);
   const row = todaysRow(userId, content, now);
   const item = JSON.parse(row.items).find((i) => i.key === body.key);
-  if (!item && !MORE_KEYS.includes(body.key)) throw new AnalysisError("That line is not on today's to-do.", 400);
-  logUsage(userId, "action", "todo_opened", { key: body.key, kind: item ? item.kind : body.key.slice("more-".length), more: !item });
+  if (!item && !MORE_KEYS.includes(body.key) && body.key !== "all-done") throw new AnalysisError("That line is not on today's to-do.", 400);
+  const kind = item ? item.kind : body.key === "all-done" ? "all-done" : body.key.slice("more-".length);
+  const from = OPENED_FROM.includes(body.from) ? body.from : "card";
+  logUsage(userId, "action", "todo_opened", { key: body.key, kind, more: !item, from });
   return { ok: true };
 }
 
-module.exports = { todoFor, setNotToday, markOpened };
+module.exports = { todoFor, setNotToday, markOpened, TODO_ON, OPENED_FROM };

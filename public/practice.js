@@ -95,6 +95,12 @@ function runQuiz(box, pattern, quiz, onFinish, finishLabel = "Close") {
       again.type = "button";
       again.addEventListener("click", onFinish);
       box.appendChild(again);
+      // On the grammar fix page: the next line of the day's to-do (todo-next.js; My ledger's quizzes have none).
+      if (typeof todoNext !== "undefined") {
+        const next = document.createElement("div");
+        box.appendChild(next);
+        todoNext.show(next, { from: "fix" });
+      }
       return;
     }
 

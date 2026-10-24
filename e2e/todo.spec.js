@@ -296,3 +296,97 @@ async function clipTop(page) {
   const size = page.viewportSize();
   return { x: 0, y: 0, width: size.width, height: Math.min(Math.ceil(box.y + box.height + 120), 2400) };
 }
+
+// ---- "Next on your to-do" at the end of an activity (public/todo-next.js) ----
+
+// Fills an empty box on the page with todoNext.show() and returns what it showed ("done", a line's key, or null).
+async function showNext(page, from) {
+  return page.evaluate(async (place) => {
+    const box = document.createElement("div");
+    box.id = "handoff";
+    document.querySelector("main, .col, body").append(box);
+    return todoNext.show(box, { from: place });
+  }, from);
+}
+
+test("every page that ends an activity loads the handoff", async ({ page }) => {
+  await setUp(page);
+  for (const url of ["/learn.html", "/practice.html", "/write.html", "/fix.html?pattern=missing_article", "/level.html", "/"]) {
+    await page.goto(url);
+    await page.waitForFunction(() => typeof todoNext !== "undefined" && typeof todoParts !== "undefined");
+  }
+});
+
+test("Next on your to-do: the next line in one tap, never the line just done or the word", async ({ page }) => {
+  const sent = await setUp(page, { todo: HALF });
+  await page.goto("/learn.html");
+  expect(await showNext(page, "learn")).toBe("task");
+  const box = page.locator("#handoff");
+  await expect(box).toHaveClass(/todo-next/);
+  await expect(box.locator(".todo-next-head span")).toHaveText("Next on your to-do · 2 of 5 done");
+  await expect(box.getByRole("link", { name: "See the whole list" })).toHaveAttribute("href", "index.html#todo");
+  await expect(box.locator(".todo-item")).toHaveCount(1);
+  await expect(box.locator(".todo-item")).toHaveClass(/is-next/);
+  await expect(box.locator(".todo-name")).toHaveText(TASK.title);
+  await expect(box.locator(".todo-go")).toContainText("Start");
+  // From another page, a line of Today goes to Today, to that part.
+  await expect(box.locator("a.todo-row")).toHaveAttribute("href", "index.html#write-step");
+  // After a task, the next line is not the task again: here only the word and an extra put aside are left.
+  expect(await showNext(page, "task")).toBe(null);
+  await expect(page.locator("#handoff").last()).toBeEmpty();
+
+  // The click is told to the server with the page it came from, and Today opens at that part.
+  await page.locator("#handoff").first().locator("a.todo-row").click();
+  await expect.poll(() => sent.opened).toContainEqual({ key: "task", from: "learn" });
+  await page.waitForURL(/index\.html/);
+  await expect.poll(() => page.evaluate(() => document.activeElement && document.activeElement.id)).toBe("write-step");
+  expect(new URL(page.url()).hash).toBe(""); // the mark left the address: a reload starts at the top
+});
+
+test("Next on your to-do: one quiet line when everything is done, and nothing without a list", async ({ page }) => {
+  await setUp(page, { todo: ALL_DONE });
+  await page.goto("/practice.html");
+  expect(await showNext(page, "practice")).toBe("done");
+  const box = page.locator("#handoff");
+  await expect(box.locator(".todo-next-done")).toHaveText("Your to-do: all done for today. See what moved");
+  await expect(box.getByRole("link", { name: "See what moved" })).toHaveAttribute("href", "index.html#todo");
+  await page.unroute("**/api/todo");
+  await page.route("**/api/todo", (route) => route.fulfill({ json: null }));
+  await page.evaluate(() => document.getElementById("handoff").remove());
+  expect(await showNext(page, "practice")).toBe(null);
+  await expect(page.locator("#handoff")).toBeEmpty();
+});
+
+test("See the whole list opens the list on Today, even when it would start folded", async ({ page }) => {
+  await setUp(page, { todo: HALF });
+  await page.goto("/index.html#todo");
+  await expect(rows(page)).toHaveCount(5);
+  await expect(card(page)).not.toHaveClass(/is-folded/);
+  await expect.poll(() => page.evaluate(() => document.activeElement && document.activeElement.id)).toBe("todo");
+});
+
+test("the warm-up: Finish folds the card and the next line of the to-do is right under it", async ({ page }) => {
+  const done = { ...WARMUP, state: "done", answered: 1, right: 1, items: [{ ...WARMUP.items[0], answered: true, answer: "She bought a car yesterday.", correct: true, note: "", rightVersion: "She bought a car yesterday.", rightMarks: [{ start: 11, end: 16 }] }] };
+  await setUp(page, { warmup: WARMUP });
+  await page.route("**/api/today/warmup/answer", (route) => route.fulfill({ json: { warmup: done } }));
+  await page.goto("/");
+  const warmup = page.locator("#daily-warmup");
+  await warmup.getByLabel("Write the sentence again, fixed").fill("She bought a car yesterday.");
+  await warmup.getByRole("button", { name: "Check" }).click();
+  await warmup.getByRole("button", { name: "Finish" }).click();
+  await expect(warmup.locator(".dw-folded")).toBeVisible();
+  const next = warmup.locator(".todo-next");
+  await expect(next.locator(".todo-name")).toHaveText(PRACTICE.title); // the warm-up itself is not "next"
+  await expect(next.locator("a.todo-row")).toHaveAttribute("href", "practice.html");
+});
+
+for (const scheme of ["light", "dark"]) {
+  test(`a picture of Next on your to-do (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await setUp(page, { todo: HALF });
+    await page.goto("/learn.html");
+    await showNext(page, "learn");
+    await page.mouse.move(0, 0);
+    await expect(page.locator("#handoff")).toHaveScreenshot(`todo-next-${scheme}.png`, { animations: "disabled" });
+  });
+}

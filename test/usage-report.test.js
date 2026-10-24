@@ -421,3 +421,40 @@ test("run-usage-report: writes the report file and one draft per Today Not helpf
     fs.rmSync(folder, { recursive: true, force: true });
   }
 });
+
+test("section 7, the to-do: lists, all done, each kind of line, and where lines were opened from", () => {
+  const rows = [
+    row("action", "todo_made", { day: "2026-10-10", level: "C1", items: ["warmup", "task", "word", "learn"], minutes: 12 }),
+    row("action", "todo_made", { day: "2026-10-11", level: "C1", items: ["task", "write"], minutes: 23 }),
+    row("action", "todo_done", { key: "warmup", kind: "warmup", result: "Done: 2 of 3 right" }),
+    row("action", "todo_done", { key: "task", kind: "task", result: "Done: passed" }),
+    row("action", "todo_done", { key: "task", kind: "task", result: "Done: passed" }),
+    row("action", "todo_opened", { key: "learn", kind: "learn", more: false, from: "card" }),
+    row("action", "todo_opened", { key: "write", kind: "write", more: false, from: "learn" }),
+    row("action", "todo_opened", { key: "all-done", kind: "all-done", more: true, from: "practice" }),
+    row("action", "todo_opened", { key: "task", kind: "task", more: false }), // an older row without "from": the card
+    row("action", "todo_not_today", { key: "learn", kind: "learn" }),
+    row("action", "todo_all_done", { day: "2026-10-11", done: 2, total: 2 }),
+    row("action", "reused", { where: "level_check" }), // not a to-do row
+  ];
+  const report = buildReport(rows);
+  const todo = report.todo;
+  assert.deepStrictEqual([todo.lists, todo.allDone, todo.averageLines], [2, 1, 3]);
+  // The line left most often first; then the line on more lists; then by name.
+  assert.deepStrictEqual(todo.kinds.map((k) => [k.label, k.onList, k.done, k.opened, k.notToday, k.left]), [
+    ["Free write", 1, 0, 1, 0, 1],
+    ["Learn", 1, 0, 1, 1, 1],
+    ["The word to use", 1, 0, 0, 0, 1],
+    ["Today's skill", 2, 2, 1, 0, 0],
+    ["Warm-up", 1, 1, 0, 0, 0],
+  ]);
+  assert.deepStrictEqual(todo.openedFrom.map((f) => [f.label, f.count]), [["The to-do card on Today", 2], ["After a Learn round", 1], ["After a practice", 1]]);
+  const md = reportToMarkdown(report);
+  assert.ok(md.includes("## 7. The to-do"));
+  assert.ok(md.includes("Lists on 2 days, all done on 1. About 3 lines a list."));
+  assert.ok(md.includes("| Today's skill | 2 | 2 | 1 | 0 | 0 |"));
+  assert.ok(md.includes("Opened from: The to-do card on Today 2, After a Learn round 1, After a practice 1."));
+  const empty = buildReport([]);
+  assert.deepStrictEqual([empty.todo.lists, empty.todo.kinds, empty.todo.openedFrom], [0, [], []]);
+  assert.ok(reportToMarkdown(empty).includes("No to-do lists in this time."));
+});
