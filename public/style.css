@@ -3358,7 +3358,9 @@ body[data-stage="5"] .annotated {
 .item .yours q { background: var(--marker-soft); border-radius: 3px; padding: 0 3px; }
 .item .right-words { margin-top: 10px; }
 .item .right-words q { background: var(--g-tint); color: var(--g-strong); border-radius: 3px; padding: 0 3px; font-weight: 600; }
+.item .right-words s { color: var(--pencil); text-decoration-color: var(--p-strong); }
 .item .right-words[hidden] { display: none; }
+.item .right-slot:empty { display: none; }
 .quiet-note {
   display: flex;
   gap: 8px;
@@ -3469,6 +3471,9 @@ body[data-stage="5"] .annotated {
   -webkit-mask-image: var(--i-eye);
   mask-image: var(--i-eye);
 }
+/* "I think this is right" in the coach's verdict box: the quiet button and its one-line note. */
+.verdict-box .recheck-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: var(--s-2); }
+.verdict-box .recheck-row .small { margin: 0; color: var(--pencil); }
 .hint-status, .reveal-status { margin: 6px 0 0; font-size: var(--fs-small); color: var(--pencil); }
 .hint-status:empty, .reveal-status:empty { display: none; }
 
@@ -6115,6 +6120,13 @@ button.focus-line:focus-visible { outline: 3px solid var(--b-strong); outline-of
 .coach .coach-optional ul { margin: 0; padding-left: 18px; }
 .coach .coach-optional li { margin: 2px 0; overflow-wrap: anywhere; }
 .coach .coach-optional q { quotes: none; font-family: var(--text); color: var(--ink); background: var(--marker-soft); border-radius: 3px; padding: 0 3px; }
+
+/* The right words for a slip (from the records): after its row, or one line under the list for the rest. */
+.coach .right-inline:empty { display: none; }
+.coach .right-inline { color: var(--pencil); font-size: 14px; }
+.coach p.right-rest { margin: 6px 0 0 18px; }
+.coach .right-inline s { color: var(--pencil); text-decoration-color: var(--p-strong); }
+.coach .right-inline q.right, .coach .coach-optional q.right { quotes: none; font-family: var(--text); background: var(--g-tint); color: var(--g-strong); border-radius: 3px; padding: 0 3px; font-weight: 600; }
 
 /* The folded vote on a coach line and on a Think first result (M4, F6): quiet, after the text. */
 .coach .bubble .fb { margin-top: var(--s-2); }

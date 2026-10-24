@@ -137,7 +137,7 @@ test("a list without partners: the word upgrade and the Word bank are sent exact
   assert.ok(!("word_upgrade" in first.data.result), "a fresh answer has no word upgrade yet: the records call writes it");
 
   // The page asks for it; the route waits for the records of that try.
-  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId })).data, { taskId, word_upgrade: PLAIN });
+  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId })).data, { taskId, word_upgrade: PLAIN, slips: [] });
   await settleBackground();
   assert.deepStrictEqual((await get("/api/today")).data.open.result.word_upgrade, [PLAIN]);
 
@@ -164,7 +164,7 @@ test("a Learn list word with partners: the upgrade route, the same text again an
   assert.strictEqual(second.status, 200);
   assert.ok(!second.data.reused);
   assert.ok(!("word_upgrade" in second.data.result));
-  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId })).data, { taskId, word_upgrade: { ...PLAIN, partners: NUMEROUS_PARTNERS } });
+  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId })).data, { taskId, word_upgrade: { ...PLAIN, partners: NUMEROUS_PARTNERS }, slips: [] });
   await settleBackground();
 
   // The saved tries are not changed, so the list can grow later.

@@ -7,6 +7,9 @@ const {
   getLadder,
   isPass,
   isTaskPass,
+  slipsBlock,
+  markSlips,
+  SLIPS_BLOCK_FROM_STAGE,
   isIdeaItem,
   nextTopic,
   checkOwnTopic,
@@ -192,18 +195,47 @@ test("the real curriculum starts at its first skill", () => {
 const met = (id) => ({ id, verdict: "met" });
 const notYet = (id) => ({ id, verdict: "not_yet" });
 
+const STAGE3 = skill("s4", 3); // a paragraph skill: here slips still stop the pass
+
 test("a pass needs every checklist item and the accuracy line met", () => {
   assert.strictEqual(isPass(SKILLS[0], [met("a"), met("b"), met("accuracy")]), true);
+  assert.strictEqual(isPass(STAGE3, [met("a"), met("b"), met("accuracy")]), true);
 });
 
-test("one not-yet item, or not-yet accuracy, is not a pass", () => {
+test("one not-yet item is not a pass; not-yet accuracy is not a pass from stage 3 on", () => {
   assert.strictEqual(isPass(SKILLS[0], [met("a"), notYet("b"), met("accuracy")]), false);
-  assert.strictEqual(isPass(SKILLS[0], [met("a"), met("b"), notYet("accuracy")]), false);
+  assert.strictEqual(isPass(STAGE3, [met("a"), met("b"), notYet("accuracy")]), false);
+});
+
+test("stages 1 and 2: slips alone never block a pass (24 Oct: 34 of my 103 not-yet tries were one slip)", () => {
+  assert.strictEqual(SLIPS_BLOCK_FROM_STAGE, 3);
+  assert.strictEqual(slipsBlock(SKILLS[0]), false, "stage 1");
+  assert.strictEqual(slipsBlock(SKILLS[2]), false, "stage 2");
+  assert.strictEqual(slipsBlock(STAGE3), true, "stage 3");
+  assert.strictEqual(slipsBlock({ id: "x", checklist: [] }), true, "a skill with no stage keeps the strict rule");
+  assert.strictEqual(isPass(SKILLS[0], [met("a"), met("b"), notYet("accuracy")]), true, "stage 1");
+  assert.strictEqual(isPass(SKILLS[2], [met("a"), met("b"), notYet("accuracy")]), true, "stage 2");
+  assert.strictEqual(isPass(SKILLS[0], [met("a"), met("b")]), true, "no accuracy verdict at all is not needed either");
+  assert.strictEqual(isPass(SKILLS[0], [met("a"), notYet("b"), notYet("accuracy")]), false, "a skill point still blocks");
+});
+
+test("markSlips: a not-yet accuracy line on stages 1-2 gets blocks: false; met, or stage 3, is left alone", () => {
+  const result = { verdicts: [met("a"), { id: "accuracy", verdict: "not_yet", reason: "One slip." }] };
+  assert.strictEqual(markSlips(SKILLS[0], result), result);
+  assert.strictEqual(result.verdicts[1].blocks, false);
+  assert.strictEqual("blocks" in result.verdicts[0], false);
+  const strict = { verdicts: [{ id: "accuracy", verdict: "not_yet" }] };
+  markSlips(STAGE3, strict);
+  assert.strictEqual("blocks" in strict.verdicts[0], false);
+  const fine = { verdicts: [{ id: "accuracy", verdict: "met" }] };
+  markSlips(SKILLS[0], fine);
+  assert.strictEqual("blocks" in fine.verdicts[0], false);
+  assert.strictEqual(markSlips(SKILLS[0], null), null, "no result, no error");
 });
 
 test("a missing item is not a pass", () => {
   assert.strictEqual(isPass(SKILLS[0], [met("a"), met("accuracy")]), false);
-  assert.strictEqual(isPass(SKILLS[0], [met("a"), met("b")]), false);
+  assert.strictEqual(isPass(STAGE3, [met("a"), met("b")]), false);
   assert.strictEqual(isPass(SKILLS[0], []), false);
 });
 
@@ -219,6 +251,11 @@ test("a task pass also needs on topic met and no blocking small thing", () => {
   assert.strictEqual(isTaskPass(SKILLS[0], result({ verdict: "met" }), "Remote work  may reduce stress."), true, "a double space is only a note");
   assert.strictEqual(isTaskPass(SKILLS[0], { verdicts: [met("a"), notYet("b"), met("accuracy")], on_topic: { verdict: "met" } }, good), false);
   assert.strictEqual(isTaskPass(SKILLS[0], null, good), false);
+  // Stage 1: a slip alone does not stop the pass; a missing capital (code) still does.
+  const slip = { verdicts: [met("a"), met("b"), notYet("accuracy")], on_topic: { verdict: "met" } };
+  assert.strictEqual(isTaskPass(SKILLS[0], slip, good), true);
+  assert.strictEqual(isTaskPass(SKILLS[0], slip, "remote work may reduce stress."), false);
+  assert.strictEqual(isTaskPass(STAGE3, slip, good), false);
 });
 
 // ---- Topic choice ----

@@ -46,11 +46,33 @@ function attemptsOfSkills(attempts, skills) {
   return attempts.filter((a) => ids.has(a.skillId));
 }
 
-// Every checklist item AND the accuracy line are "met" (one part of the pass, see isTaskPass).
+// Small slips (the accuracy line) stop a pass only from this stage on. On stages 1 and 2 (one sentence,
+// two to three sentences) a slip is "Good to fix", never the reason for a "not yet": the audit of my 137
+// live tries (2026-10-24, reports/verdict-audit-2026-10-24.md) found 34 of 103 not-yet tries blocked by
+// one small slip alone, with every skill point met. The slips are still named, with their right words.
+const SLIPS_BLOCK_FROM_STAGE = 3;
+
+// True when a not-yet accuracy line stops a pass on this skill (a skill with no stage: yes, the strict rule).
+function slipsBlock(skill) {
+  return !Number.isInteger(skill.stage) || skill.stage >= SLIPS_BLOCK_FROM_STAGE;
+}
+
+// Marks a check's accuracy verdict with `blocks: false` when its slips do not stop the pass on this skill,
+// so the page and the coach can show it as "Good to fix" (they read the flag, isPass() reads the stage: both
+// follow slipsBlock()). A met accuracy line, or a skill where slips block, is left as it is.
+function markSlips(skill, result) {
+  const verdicts = result && Array.isArray(result.verdicts) ? result.verdicts : [];
+  const accuracy = verdicts.find((v) => v.id === ACCURACY_ID);
+  if (accuracy && accuracy.verdict === "not_yet" && !slipsBlock(skill)) accuracy.blocks = false;
+  return result;
+}
+
+// Every checklist item AND the accuracy line are "met" (one part of the pass, see isTaskPass); on stages
+// 1 and 2 the accuracy line is not needed (slipsBlock()).
 // verdicts = [{ id, verdict: "met" | "not_yet" }] from the task check.
 // A missing item counts as not yet, so a half answer from the AI can never be a pass.
 function isPass(skill, verdicts) {
-  const needed = [...skill.checklist.map((item) => item.id), ACCURACY_ID];
+  const needed = [...skill.checklist.map((item) => item.id), ...(slipsBlock(skill) ? [ACCURACY_ID] : [])];
   return needed.every((id) => verdicts.some((v) => v.id === id && v.verdict === "met"));
 }
 
@@ -177,6 +199,9 @@ module.exports = {
   skillStates,
   isPass,
   isTaskPass,
+  slipsBlock,
+  markSlips,
+  SLIPS_BLOCK_FROM_STAGE,
   isIdeaItem,
   nextTopic,
   checkOwnTopic,

@@ -15,6 +15,9 @@ const coachPanel = (() => {
   // The points I already asked the server to open since the last draw(): "start" goes at most once
   // per point, so a start that comes back without a line can never be sent again and again.
   let started = new Set();
+  // The slip rows on screen that can show the right words (from the records, ctx.rightWords(quote)): the
+  // records come a few seconds after the check, so today.js calls refreshRightWords() when they arrive.
+  let slipRows = [];
 
   function h(tag, className, text) {
     const node = document.createElement(tag);
@@ -111,16 +114,17 @@ const coachPanel = (() => {
     if (t.quote) p.append(h("q", "", t.quote), ": ");
     p.append(t.text);
     bubble.append(p);
-    // The small slips: one short row each (my words, then what is wrong), fixed together.
+    // The small slips: one short row each (my words, then what is wrong, then the right words once the
+    // records know them), fixed together.
     if (Array.isArray(t.list) && t.list.length > 0) {
       const list = h("ul", "slip-list");
       for (const slip of t.list) {
         const row = h("li");
         if (slip.quote) row.append(h("q", "", slip.quote), " ");
-        row.append(slip.line);
+        row.append(slip.line, rightInline(slip.quote));
         list.append(row);
       }
-      bubble.append(list);
+      bubble.append(list, rightRest(t.list));
     }
     // "Show me the answer": the sentence, why it works, and what it means for the pass.
     if (t.answer) {
@@ -207,11 +211,48 @@ const coachPanel = (() => {
     for (const slip of items) {
       const li = h("li");
       if (slip.quote) li.append(h("q", "", slip.quote), " ");
-      li.append(slip.line);
+      li.append(slip.line, rightInline(slip.quote));
       list.append(li);
     }
-    wrap.append(list);
+    wrap.append(list, rightRest(items));
     return wrap;
+  }
+
+  // ---- The right words for the slips (from the records call, today.js) ----
+  // A slip is not the skill, so it gets the right word, not a riddle (2026-10-24). Each slip row gets the pairs
+  // whose wrong words sit in its quote (" Right: ‘a results’ → ‘a result’"); the pairs no row of the list
+  // matched (the accuracy line quotes one slip and names the others) go in one line under the list.
+  function rightInline(quote) {
+    const span = h("span", "right-inline");
+    const row = { span, quote, all: false };
+    slipRows.push(row);
+    fillRight(row);
+    return span;
+  }
+
+  function rightRest(list) {
+    const span = h("p", "right-inline right-rest");
+    const row = { span, quote: "", all: true, except: list.map((s) => s.quote) };
+    slipRows.push(row);
+    fillRight(row);
+    return span;
+  }
+
+  function fillRight(row) {
+    row.span.replaceChildren();
+    if (!ctx || typeof ctx.rightWords !== "function") return;
+    let entries = row.all ? ctx.rightWords("", true).filter((e) => !row.except.some((q) => ctx.rightWords(q).includes(e))) : ctx.rightWords(row.quote);
+    if (entries.length === 0) return;
+    row.span.append(row.all ? "Right words: " : " Right: ");
+    entries.forEach((e, i) => {
+      if (i > 0) row.span.append("; ");
+      row.span.append(h("s", "", e.words), " → ", h("q", "right", e.fix));
+    });
+  }
+
+  // today.js calls this when the records arrive (or a newer list is known).
+  function refreshRightWords() {
+    for (const row of slipRows) fillRight(row);
   }
 
   function myBubble(t) {
@@ -257,6 +298,7 @@ const coachPanel = (() => {
   function render() {
     const box = ctx.container;
     box.textContent = "";
+    slipRows = []; // every row is drawn again below
     const current = view.current;
     const point = current === -1 ? null : view.points[current];
     // One compact header line under the pink verdict line: "Point 1 of 2 · Say what it proves, and why".
@@ -412,7 +454,8 @@ const coachPanel = (() => {
   const pointsLeft = () => (view ? view.points.filter((p) => p.state.stage !== "done").length : 0);
   const clear = () => {
     view = null;
+    slipRows = [];
   };
 
-  return { draw, blocksCheck, pointsLeft, clear };
+  return { draw, blocksCheck, pointsLeft, clear, refreshRightWords };
 })();

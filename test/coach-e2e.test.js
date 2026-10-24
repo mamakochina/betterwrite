@@ -172,7 +172,10 @@ test("check this sentence on an idea point runs the full check of my whole text,
   assert.strictEqual(data.outcome, "correct");
   assert.strictEqual(fullChecks, before + 1);
   assert.deepStrictEqual(db.prepare("SELECT purpose FROM ai_calls").all().map((r) => r.purpose), ["coach_full_check"]);
-  assert.strictEqual(data.coach.current, 1);
+  // The full check still finds the slip ('in USA'), but this is a stage 2 skill: slips alone never stop the pass
+  // (2026-10-24, ladder.js markSlips()), so the slips point ticks "Fixed on the way" and nothing is left to do.
+  assert.strictEqual(data.coach.current, -1);
+  assert.strictEqual(data.coach.points.find((p) => p.key === "slips").state.stage, "done");
   assert.strictEqual(data.coach.text, FIXED);
   // No answer was confirmed on this point, so no frame: nothing goes into the word bank.
   assert.strictEqual(data.savedFrame, undefined);
@@ -184,12 +187,11 @@ test("check this sentence on an idea point runs the full check of my whole text,
 
 test("Check my sentences on the text the coach checked last uses that full check (no second call, the same verdicts); another text gets its own", async () => {
   newTask("open-6");
+  // The comment is the last point that stops the pass (a stage 2 skill: the slip 'in USA' never does), so this
+  // full check of the final text is the one the end of the chat holds.
+  const final = FIXED;
   nextCheck = fullAnswer(COMMENT_MET);
-  await call("POST", "/api/today/coach", { taskId: "open-6", key: "c-comment", action: "check_sentence", text: FIXED });
-  // The last point is judged by the full check too, so the end of the chat holds the check of the final text.
-  const final = FIXED.replace("in USA", "in the USA");
-  nextCheck = fullAnswer({ ...COMMENT_MET, "specific-example": { verdict: "met", evidence: "call his son in the USA" }, accuracy: { verdict: "met", evidence: "in the USA", reason: "Every article is right." } });
-  const last = await call("POST", "/api/today/coach", { taskId: "open-6", key: "slips", action: "check_sentence", text: final });
+  const last = await call("POST", "/api/today/coach", { taskId: "open-6", key: "c-comment", action: "check_sentence", text: final });
   assert.strictEqual(last.data.outcome, "correct");
   assert.strictEqual(last.data.coach.current, -1);
   const before = fullChecks;

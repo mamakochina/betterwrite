@@ -123,6 +123,52 @@ function firstUnmet(skill, verdicts) {
   return order.find((id) => !verdicts.some((v) => v.id === id && v.verdict === "met")) || null;
 }
 
+// The right words for the slips of a try, from the records call's mistakes (`words` = my wrong words,
+// `fix` = the right words that replace them; ledger-store.js keeps the same pair for My ledger):
+// [{ words, fix }], once per wrong words, only pairs that really change something. Shown under the
+// accuracy line and the other issues (2026-10-24: a slip is not the skill, so its riddle is replaced
+// by the right word; the skill's own points still never get the words, golden rule 3).
+function rightWordsOf(result) {
+  const mistakes = result && Array.isArray(result.mistakes) ? result.mistakes : [];
+  const out = [];
+  for (const m of mistakes) {
+    const words = m && typeof m.words === "string" ? m.words.trim() : "";
+    const fix = m && typeof m.fix === "string" ? m.fix.trim() : "";
+    if (words === "" || fix === "" || words.toLowerCase() === fix.toLowerCase()) continue;
+    if (out.some((e) => e.words.toLowerCase() === words.toLowerCase())) continue;
+    out.push({ words, fix });
+  }
+  return out;
+}
+
+// "I think this is right" (2026-10-24): the same text is checked once more and the kinder verdict of the two
+// counts, so the model's own noise (the audit found the same text judged pass and not yet on one day) costs me
+// a button, not a try. first = the try's result, second = the new check's result (both tidied). Returns
+// { result, flipped }: result is the first result with every point the second check met now met (its
+// evidence and reason), "on topic" the same way, and the second check's summary when something flipped;
+// flipped = the ids that moved ("topic" for on topic). A point met in the first check is never made not yet:
+// kinder, never stricter. A not-yet item whose same_as pointed at a point that is met now stands alone.
+// The pass is worked out afterwards by isTaskPass() (code decides, never the AI). Nothing else changes.
+function mergeKinder(first, second) {
+  const result = JSON.parse(JSON.stringify(first || {}));
+  const flipped = [];
+  const after = second && Array.isArray(second.verdicts) ? second.verdicts : [];
+  result.verdicts = (Array.isArray(result.verdicts) ? result.verdicts : []).map((v) => {
+    const s = after.find((x) => x.id === v.id);
+    if (v.verdict === "met" || !s || s.verdict !== "met") return v;
+    flipped.push(v.id);
+    return { ...s, verdict: "met", fault: "", questions: [] };
+  });
+  const metNow = new Set(result.verdicts.filter((v) => v.verdict === "met").map((v) => v.id));
+  for (const v of result.verdicts) if (v.same_as && metNow.has(v.same_as)) delete v.same_as;
+  if (result.on_topic && result.on_topic.verdict !== "met" && second && second.on_topic && second.on_topic.verdict === "met") {
+    result.on_topic = { ...second.on_topic };
+    flipped.push("topic");
+  }
+  if (flipped.length > 0 && second && typeof second.summary === "string" && second.summary !== "") result.summary = second.summary;
+  return { result, flipped };
+}
+
 // True when I may practise this skill again: it is a skill I have passed (secure or not).
 function canPractise(skills, attempts, skillId) {
   return getLadder(skills, attempts).skills.some((s) => s.id === skillId && s.passed);
@@ -309,6 +355,8 @@ module.exports = {
   taskState,
   canPractise,
   firstUnmet,
+  rightWordsOf,
+  mergeKinder,
   canSeeC1,
   publicResult,
   hasC1,

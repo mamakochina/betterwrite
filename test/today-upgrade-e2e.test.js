@@ -53,7 +53,15 @@ function fakeCreateMessage(request) {
     };
   } else if (schema.properties.mistakes) {
     recordsCalls++;
-    answer = { mistakes: [], correct_uses: [], phrase_uses: [], word_upgrade: writing.includes("many") ? [PLAIN] : [] };
+    // A text with "a results" gets two tagged mistakes, one with the right words and one without.
+    const mistakes = writing.includes("a results")
+      ? [
+          { pattern: "missing_article", sentence: writing, words: "a results", fix: "a result" },
+          { pattern: "spelling", sentence: writing, words: "ilnesses", fix: "" },
+          { pattern: "other", sentence: writing, words: "in USA", fix: "in USA" },
+        ]
+      : [];
+    answer = { mistakes, correct_uses: [], phrase_uses: [], word_upgrade: writing.includes("many") ? [PLAIN] : [] };
   } else {
     answer = { text: "In better words: " + writing, changes: [] };
   }
@@ -97,13 +105,24 @@ test("the answer of a fresh check has no word upgrade; the route gives it once t
 
   const answer = await post("/api/today/upgrade", { taskId: check.data.taskId });
   assert.strictEqual(answer.status, 200);
-  assert.deepStrictEqual(answer.data, { taskId: check.data.taskId, word_upgrade: PLAIN });
+  assert.deepStrictEqual(answer.data, { taskId: check.data.taskId, word_upgrade: PLAIN, slips: [] });
   assert.deepStrictEqual([fastCalls, recordsCalls], before, "the route makes no AI call");
   await settleBackground();
 
   // Asked again (or after a reload), it is the saved upgrade, still with no new call.
   assert.deepStrictEqual((await post("/api/today/upgrade", { taskId: check.data.taskId })).data.word_upgrade, PLAIN);
   assert.deepStrictEqual([fastCalls, recordsCalls], before);
+});
+
+test("the right words for the slips come with the same answer: only pairs that change something, once each", async () => {
+  const check = await checkText("NOTYET: online shopping grows fast. As a results, shops in USA close and ilnesses rise.");
+  assert.strictEqual(check.status, 200);
+  const answer = await post("/api/today/upgrade", { taskId: check.data.taskId });
+  assert.deepStrictEqual(answer.data.slips, [{ words: "a results", fix: "a result" }], "no fix, or the same words, is not a pair");
+  // After a reload the saved result carries the records, so the page can read them without the route.
+  const today = await (await fetch(baseUrl + "/api/today")).json();
+  assert.strictEqual(today.open.taskId, check.data.taskId);
+  assert.deepStrictEqual(today.open.result.mistakes.map((m) => m.words), ["a results", "ilnesses", "in USA"]);
 });
 
 test("the route waits for the records of the try, and answers when they are saved", async () => {
@@ -124,19 +143,19 @@ test("the route waits for the records of the try, and answers when they are save
   release();
   recordsGate = null;
   const reply = await asking;
-  assert.deepStrictEqual(reply.data, { taskId: check.data.taskId, word_upgrade: PLAIN });
+  assert.deepStrictEqual(reply.data, { taskId: check.data.taskId, word_upgrade: PLAIN, slips: [] });
   await settleBackground();
 });
 
 test("no upgrade, an unknown task and a failed records call all answer null, never an error", async () => {
   // The records have no upgrade for this text.
   const none = await checkText("NOTYET: small shops close in some towns every year.");
-  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId: none.data.taskId })).data, { taskId: none.data.taskId, word_upgrade: null });
+  assert.deepStrictEqual((await post("/api/today/upgrade", { taskId: none.data.taskId })).data, { taskId: none.data.taskId, word_upgrade: null, slips: [] });
 
   // A task the server does not know.
   const unknown = await post("/api/today/upgrade", { taskId: "no-such-task" });
   assert.strictEqual(unknown.status, 200);
-  assert.deepStrictEqual(unknown.data, { taskId: "no-such-task", word_upgrade: null });
+  assert.deepStrictEqual(unknown.data, { taskId: "no-such-task", word_upgrade: null, slips: [] });
 
   // The records call fails (logged, never shown): the check still worked, and the route says null.
   recordsFail = true;
@@ -144,7 +163,7 @@ test("no upgrade, an unknown task and a failed records call all answer null, nev
   assert.strictEqual(failed.status, 200);
   const reply = await post("/api/today/upgrade", { taskId: none.data.taskId });
   assert.strictEqual(reply.status, 200);
-  assert.deepStrictEqual(reply.data, { taskId: none.data.taskId, word_upgrade: null });
+  assert.deepStrictEqual(reply.data, { taskId: none.data.taskId, word_upgrade: null, slips: [] });
   await settleBackground();
   recordsFail = false;
 });

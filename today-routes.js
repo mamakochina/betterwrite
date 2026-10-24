@@ -3,6 +3,7 @@
 //   GET  /api/today?skill=<id> -> a practice task for a skill I passed, picked from the ladder
 //   POST /api/today/topic  -> another topic from the list, or my own topic (no AI)
 //   POST /api/today/check  -> checks one try with the AI (the fast check), saves it, says if it is a pass
+//   POST /api/today/recheck -> "I think this is right": the same text checked once more, the kinder verdict counts (no try used)
 //   POST /api/today/hint   -> one hint (small model) for the first "not yet" item of a task
 //   POST /api/today/fix    -> "What to do" and an example for one point, when I open it (small model)
 //   POST /api/today/reveal -> "Show me a C1 version": writes the C1 version (if needed), closes the task
@@ -39,14 +40,14 @@
 const crypto = require("node:crypto");
 const { AnalysisError } = require("./analyze");
 const { nextTopic, checkOwnTopic, fillTask, getLadder, wordCountNote, isIdeaItem, isTaskPass, ACCURACY_ID } = require("./ladder");
-const { todayPage, planToday, taskState, firstUnmet, publicResult, hasC1, canSeeC1, canPractise, coachModeFor, MAX_TRIES_PER_TASK, FREE_ANSWERS_PER_TASK, COACH_SAYS_I, FRAME_BEFORE_ANSWER, SHOW_POINT_COUNT } = require("./today");
+const { todayPage, planToday, taskState, firstUnmet, rightWordsOf, mergeKinder, publicResult, hasC1, canSeeC1, canPractise, coachModeFor, MAX_TRIES_PER_TASK, FREE_ANSWERS_PER_TASK, COACH_SAYS_I, FRAME_BEFORE_ANSWER, SHOW_POINT_COUNT } = require("./today");
 const { coachView, runCoach, hasCoachTurn, sameFullCheck, NO_START } = require("./coach");
 const { thinkNotesOf } = require("./task-check");
 const { copyCheck } = require("./coach-copy");
 const { normaliseSpacing } = require("./small-things");
 const { keepEarlierVerdicts } = require("./verdict-keep");
 const { builtInWords } = require("./topic-words");
-const { saveAttempt, updateAttemptResult, getAttempts, saveReveal, savePractice } = require("./task-store");
+const { saveAttempt, updateAttemptResult, setAttemptPassed, getAttempts, saveReveal, savePractice } = require("./task-store");
 const { getPointFix } = require("./task-fix");
 const { skillWords } = require("./task-validate");
 const { explainPoint, MAX_EXPLAINS_PER_ITEM, EXPLAIN_QUESTION } = require("./task-explain");
@@ -381,6 +382,73 @@ async function check(sent, curriculum, ai, content) {
   );
 }
 
+// POST /api/today/recheck { taskId } -> the same answer as POST /api/today/check, plus recheck: { flipped, agreed }
+// "I think this is right" (2026-10-24): the newest try of the task is checked once more, on the very same text,
+// and the kinder verdict of the two counts (mergeKinder() in today.js; the pass is still isTaskPass(), code).
+// The audit of my live tries found the same text judged pass and not yet on one day, so the model's own noise
+// should cost me a button, not a try: no try is used, the try's saved result is replaced by the merged one and
+// its pass set by code. Once per try (change something and check again for a new verdict); only while the
+// task is open (a try left, not passed, not revealed). The second check counts as a check in the daily limit
+// and the cost log (purpose task_recheck). A pass here is like any pass (C1 version written ahead, the
+// coach's answers rule), and the coach's own full check of this text follows the merged verdicts, so
+// "Check my sentences" and the coach never disagree with it.
+async function recheck(body, curriculum, ai, content) {
+  const userId = currentUserId();
+  const attempts = getAttempts(userId);
+  const tries = attempts.filter((a) => a.taskId === body.taskId);
+  if (typeof body.taskId !== "string" || tries.length === 0) throw new AnalysisError("Unknown task. Reload the page.", 400);
+  const last = tries[tries.length - 1];
+  const state = taskState(attempts, body.taskId);
+  if (state.passed) throw new AnalysisError("This task is already passed.", 409);
+  if (state.revealed || state.usedUp) throw new AnalysisError("This task is closed. Try the skill on a new topic.", 409);
+  if (!last.result || !Array.isArray(last.result.verdicts)) throw new AnalysisError("There is no check to look at again. Check your writing first.", 409);
+  if (last.result.recheck) throw new AnalysisError("This text was already checked twice. Change something, then check again.", 409);
+  checkDailyLimit(userId);
+  const skill = findSkill(curriculum, last.skillId);
+
+  const started = Date.now();
+  const second = await ai.checkTask({ curriculum, skill, topic: last.topic, text: last.text, userId, purpose: "task_recheck" });
+  const ms = Date.now() - started;
+  const { result: merged, flipped } = mergeKinder(last.result, second.result);
+  merged.recheck = { flipped, agreed: flipped.length === 0, date: new Date().toISOString() };
+  const wouldPass = isTaskPass(skill, merged, last.text);
+  // A pass after the coach gave more than FREE_ANSWERS_PER_TASK answers does not count (as in check()).
+  const helpedPass = wouldPass && coachAnswers(attempts, body.taskId) > FREE_ANSWERS_PER_TASK;
+  const passed = wouldPass && !helpedPass;
+  if (helpedPass) merged.helped_pass = true;
+  // The coach's own full check of this very text follows the kinder verdicts too (one judge).
+  if (merged.coach && merged.coach.checked && merged.coach.checked.result && sameFullCheck(merged.coach.checked, last.text, merged.coach.checked.notes)) {
+    merged.coach.checked.result = mergeKinder(merged.coach.checked.result, second.result).result;
+    merged.coach.checked.passed = wouldPass;
+  }
+  updateAttemptResult(userId, last.id, (saved) => {
+    saved.verdicts = merged.verdicts;
+    saved.on_topic = merged.on_topic;
+    saved.summary = merged.summary;
+    saved.recheck = merged.recheck;
+    if (merged.coach) saved.coach = merged.coach;
+    if (helpedPass) saved.helped_pass = true;
+  });
+  setAttemptPassed(userId, last.id, passed);
+  if (helpedPass) saveReveal(userId, body.taskId);
+  for (const id of flipped) {
+    logUsage(userId, "quality", "verdict_flip", { skillId: skill.id, taskId: body.taskId, itemId: id, from: "not_yet", to: "met", kept: false, where: "recheck", tryNumber: tries.length });
+  }
+  logUsage(userId, "action", "recheck", { skillId: skill.id, taskId: body.taskId, tryNumber: tries.length, flipped, agreed: flipped.length === 0, passed, ms, ...(helpedPass ? { helpedPass: true } : {}) });
+  if (canSeeC1(taskState(getAttempts(userId), body.taskId))) {
+    const attempt = getAttempts(userId).find((a) => a.id === last.id);
+    inBackground(ensureC1(curriculum, ai, userId, skill, attempt));
+  }
+  const saved = getAttempts(userId).find((a) => a.id === last.id);
+  return answerForPage(
+    checkAnswer(curriculum, skill, body.taskId, last.text, saved.result, passed, {
+      recheck: { flipped, agreed: flipped.length === 0 },
+      ...(helpedPass ? { helpedPass: true } : {}),
+    }),
+    content
+  );
+}
+
 // How many answers the coach showed on all tries of this task (coach.js, store.answers; a store
 // saved with the older yes/no flag `answered` counts as one).
 function coachAnswers(attempts, taskId, exceptId = null) {
@@ -602,15 +670,17 @@ async function stepUp(body, curriculum, ai) {
 // sent (startRecords()), so this waits for it, like /api/today/c1 waits for the C1 version. The upgrade is a
 // bonus: no upgrade, an unknown task or a records call that failed (logged, never shown) all answer null,
 // never an error. No AI call here.
+// The answer also carries `slips`: the right words for the try's slips ([{ words, fix }], rightWordsOf() in
+// today.js), from the same records, so the page can show them under the accuracy line and the other issues.
 async function upgrade(body, curriculum, ai, content) {
   if (typeof body.taskId !== "string") throw new AnalysisError("Send a taskId.", 400);
   const userId = currentUserId();
   const last = getAttempts(userId).filter((a) => a.taskId === body.taskId).pop();
-  if (!last) return { taskId: body.taskId, word_upgrade: null };
+  if (!last) return { taskId: body.taskId, word_upgrade: null, slips: [] };
   await recordsJobs.get(last.id); // never rejects
   const saved = getAttempts(userId).find((a) => a.id === last.id);
   const upgrades = saved && saved.result ? withPartners({ word_upgrade: saved.result.word_upgrade }, content).word_upgrade : null;
-  return { taskId: body.taskId, word_upgrade: Array.isArray(upgrades) && upgrades.length > 0 ? upgrades[0] : null };
+  return { taskId: body.taskId, word_upgrade: Array.isArray(upgrades) && upgrades.length > 0 ? upgrades[0] : null, slips: rightWordsOf(saved && saved.result) };
 }
 
 // POST /api/today/fix { taskId, key } -> { key, how_to_fix, example, correct, questions }
@@ -817,6 +887,7 @@ const POST_ROUTES = {
   "/api/today/topic": changeTopic,
   "/api/today/think": think,
   "/api/today/check": check,
+  "/api/today/recheck": recheck,
   "/api/today/hint": hint,
   "/api/today/reveal": reveal,
   "/api/today/c1": c1,

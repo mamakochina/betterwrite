@@ -175,17 +175,19 @@ async function expectNoSideScroll(page) {
 
 const newest = (page) => page.locator(".coach .bubble.coach-says.newest");
 
-test("Fix it together draws no word upgrade and does not ask for one", async ({ page }) => {
+// Since 24 Oct the page asks the records route once in Fix it together too, for the right words of the slips
+// (they go after the slip rows); the word upgrade itself is still not drawn in the chat.
+test("Fix it together draws no word upgrade, though it asks the records for the slips' right words", async ({ page }) => {
   const task = await setUpCoach(page);
   delete task.result.word_upgrade; // a fresh answer has none: the records call writes it a few seconds later
   const asked = [];
   await page.route("**/api/today/upgrade", async (route) => {
     asked.push(route.request().postDataJSON());
-    await route.fulfill({ json: { taskId: "task-1", word_upgrade: { from: "many", to: "numerous", meaning: "a large number of" } } });
+    await route.fulfill({ json: { taskId: "task-1", word_upgrade: { from: "many", to: "numerous", meaning: "a large number of" }, slips: [] } });
   });
   await checkFirstTry(page);
+  await expect.poll(() => asked.length).toBe(1);
   await page.waitForTimeout(400);
-  expect(asked).toHaveLength(0);
   await expect(page.locator(".upgrade")).toHaveCount(0);
 });
 

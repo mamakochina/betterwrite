@@ -15,7 +15,7 @@ const Anthropic = require("@anthropic-ai/sdk");
 const db = require("./db");
 const { TASK_MODEL, TASK_EFFORT, RECORDS_MODEL, MAX_TOKENS } = require("./config");
 const { AnalysisError, countWords, getClient, workOutCost, parseJsonAnswer } = require("./analyze");
-const { isTaskPass, fillTask, wordCountNote } = require("./ladder");
+const { isTaskPass, markSlips, fillTask, wordCountNote } = require("./ladder");
 const prompts = require("./task-prompt");
 const { validateTaskCheck, tidyTaskCheck, tidyRecords, tidyC1 } = require("./task-validate");
 const { findSmallThings, normaliseSpacing } = require("./small-things");
@@ -191,6 +191,7 @@ async function checkTask(input, createMessage = callTheApi) {
     slip("tidied", { notes });
   }
   result.small_things = findSmallThings(typed);
+  markSlips(skill, result); // stages 1-2: a not-yet accuracy line is "Good to fix", it does not stop the pass
 
   logCall(true);
   return {

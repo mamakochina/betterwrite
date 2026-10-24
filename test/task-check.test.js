@@ -749,11 +749,24 @@ test("one checklist item not yet: not a pass, even if the AI's summary sounds po
   assert.strictEqual(outcome.passed, false);
 });
 
-test("accuracy not yet: not a pass", async () => {
+test("accuracy not yet on a stage 1 skill: still a pass, and the verdict is marked blocks: false (slips alone never block on stages 1-2)", async () => {
   const answer = goodAnswer();
   answer.verdicts[3] = notYet(answer.verdicts[3]);
   const outcome = await checkTask(input(), fakeApi(fakeResponse(answer)));
+  assert.strictEqual(skill.stage, 1);
+  assert.strictEqual(outcome.passed, true);
+  assert.strictEqual(outcome.result.verdicts[3].blocks, false, "the page and the coach read the flag");
+  assert.strictEqual("blocks" in outcome.result.verdicts[0], false, "only the accuracy line carries it");
+});
+
+test("accuracy not yet on a stage 3 skill: not a pass, and no blocks flag", async () => {
+  const paragraph = curriculum.skills.find((s) => s.stage === 3);
+  const ids = [...paragraph.checklist.map((i) => i.id), "accuracy"];
+  const answer = goodAnswer();
+  answer.verdicts = ids.map((id) => ({ id, verdict: id === "accuracy" ? "not_yet" : "met", evidence: "Living in a large city", reason: "A plain reason.", fault: "", questions: [] }));
+  const outcome = await checkTask(input({ skill: paragraph }), fakeApi(fakeResponse(answer)));
   assert.strictEqual(outcome.passed, false);
+  assert.strictEqual("blocks" in outcome.result.verdicts[ids.length - 1], false);
 });
 
 test("off topic: not a pass, even when every checklist item and accuracy are met", async () => {

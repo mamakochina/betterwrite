@@ -64,6 +64,12 @@ function getAttempts(userId) {
     }));
 }
 
+// Sets whether one try passed. Only the second check ("I think this is right", today-routes.js) uses it: the
+// kinder of two checks on the same text decides, so a try saved as not passed can become a pass.
+function setAttemptPassed(userId, id, passed) {
+  db.prepare("UPDATE task_attempts SET passed = ? WHERE id = ? AND user_id = ?").run(passed ? 1 : 0, id, userId);
+}
+
 // Saves that I asked to see the C1 version of a task (once per task; a second time does nothing).
 function saveReveal(userId, taskId, date = new Date().toISOString()) {
   if (typeof taskId !== "string" || taskId === "") throw new Error("Reveal has no taskId.");
@@ -76,4 +82,4 @@ function savePractice(userId, taskId, date = new Date().toISOString()) {
   db.prepare("INSERT OR IGNORE INTO task_practice (user_id, task_id, date) VALUES (?, ?, ?)").run(userId, taskId, date);
 }
 
-module.exports = { saveAttempt, updateAttemptResult, getAttempts, saveReveal, savePractice };
+module.exports = { saveAttempt, updateAttemptResult, setAttemptPassed, getAttempts, saveReveal, savePractice };

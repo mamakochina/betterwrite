@@ -602,12 +602,13 @@ function slipsOf(result) {
   return list;
 }
 
-// The slips a full check still needs fixed for a pass: none when the accuracy line is met and no
+// The slips a full check still needs fixed for a pass: none when the accuracy line is met (or not yet but
+// marked `blocks: false`: on a stage 1-2 skill slips never stop the pass, markSlips() in ladder.js) and no
 // small thing blocks (an other issue alone never stops a pass), else all its slips.
 function slipsLeft(result) {
   const accuracy = (Array.isArray(result.verdicts) ? result.verdicts : []).find((v) => v.id === ACCURACY_ID);
   const blocking = (Array.isArray(result.small_things) ? result.small_things : []).some((t) => t.blocking);
-  if ((!accuracy || accuracy.verdict === "met") && !blocking) return [];
+  if ((!accuracy || accuracy.verdict === "met" || accuracy.blocks === false) && !blocking) return [];
   return slipsOf(result);
 }
 

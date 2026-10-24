@@ -360,7 +360,7 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   // The C1 version is not on the page yet; I can ask for it. The try line says what that means.
   await expect(page.locator(".c1-version")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Show me a C1 version" })).toBeVisible();
-  await expect(page.locator(".next .small")).toHaveText("Try 1 of 5. Seeing the C1 version ends this task, and you practise on a new topic instead.");
+  await expect(page.locator(".next .small")).toHaveText("Try 1 of 5. Not sure the check is right? A second check runs, and the kinder answer counts. Seeing the C1 version ends this task, and you practise on a new topic instead.");
   await expect(page.locator("#count")).toHaveText("8 words (aim for 8 to 50)Try 1 of 5");
 
   // Focusing an item lights up its words.
@@ -2350,3 +2350,77 @@ for (const scheme of ["light", "dark"]) {
     });
   });
 }
+
+// ---- Slips: the right words, "Good to fix" on stages 1-2, and "I think this is right" (2026-10-24) ----
+// The audit of the owner's 137 live tries found a third of the not-yets blocked by one small slip alone, riddles
+// instead of the right word for a slip, and the same text judged pass and not yet on one day.
+
+// A stage 1 not-yet whose only not-yet point is the accuracy line (marked blocks: false by the server) plus one
+// other issue: nothing stops the pass but the missing capital, so both slips are "Good to fix".
+function slipsAnswer() {
+  const answer = notYetAnswer();
+  answer.result.on_topic = { verdict: "met", reason: "About working from home." };
+  answer.result.verdicts[3] = { id: "accuracy", verdict: "not_yet", evidence: "has caused", reason: "Two slips, one is allowed: 'a results' and 'in USA'.", blocks: false };
+  return answer;
+}
+
+test("a stage 1 slip is 'Good to fix', never 'Needed to pass'; the right words come from the records and replace the riddle button", async ({ page }) => {
+  await setUp(page, slipsAnswer());
+  let asked = 0;
+  await page.route("**/api/today/upgrade", async (route) => {
+    asked++;
+    await route.fulfill({ json: { taskId: "task-1", word_upgrade: null, slips: [{ words: "a results", fix: "a result" }, { words: "major shift", fix: "major change" }] } });
+  });
+  await writePrototypeText(page);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  const items = page.locator(".items .item");
+  // The missing capital is the one thing needed; the accuracy line and the other issue are good to fix.
+  await expect(items.nth(0)).toContainText("Capital letter at the start");
+  await expect(items.nth(0).locator(".need")).toHaveText("Needed to pass");
+  await expect(items.nth(1).locator(".need")).toHaveText("Good to fix");
+  await expect(items.nth(2).locator(".need")).toHaveText("Good to fix");
+  await expect(page.locator(".group-lead")).toContainText("Fix every “Needed to pass” point");
+  // The right words: all pairs under the accuracy line, the matching pair under the other issue, shown at once.
+  await expect.poll(() => asked).toBe(1);
+  await items.nth(1).getByRole("button").first().click(); // open the folded accuracy item
+  await expect(items.nth(1).locator(".right-words")).toContainText("Right words: a results → a result; major shift → major change");
+  await items.nth(2).getByRole("button").first().click();
+  await expect(items.nth(2).locator(".right-slot .right-words")).toHaveText("Right words: major shift → major change");
+  await expect(items.nth(2).getByRole("button", { name: "Show the right words" })).toBeHidden();
+});
+
+test("“I think this is right”: a second check of the same text, the kinder verdict counts, no try used", async ({ page }) => {
+  const sent = await setUp(page, notYetAnswer());
+  const rechecks = [];
+  await page.route("**/api/today/recheck", async (route) => {
+    rechecks.push(JSON.parse(route.request().postData()));
+    await route.fulfill({ json: { ...passAnswer(), tries: 1, triesLeft: 4, recheck: { flipped: ["topic"], agreed: false } } });
+  });
+  await writePrototypeText(page);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  const again = page.getByRole("button", { name: "I think this is right" });
+  await expect(again).toBeVisible();
+  await expect(page.locator(".next .small")).toContainText("A second check runs, and the kinder answer counts.");
+  await again.click();
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
+  expect(rechecks).toEqual([{ taskId: "task-1" }]);
+  expect(sent).toHaveLength(1); // no new check, no try used
+});
+
+test("a second check that agrees: the points stand, the button is gone and the line says so", async ({ page }) => {
+  await setUp(page, notYetAnswer());
+  await page.route("**/api/today/recheck", async (route) => {
+    const answer = notYetAnswer();
+    answer.result.recheck = { flipped: [], agreed: true };
+    await route.fulfill({ json: { ...answer, recheck: { flipped: [], agreed: true } } });
+  });
+  await writePrototypeText(page);
+  await page.locator("#check").click();
+  await page.getByRole("button", { name: "I think this is right" }).click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(page.getByRole("button", { name: "I think this is right" })).toHaveCount(0);
+  await expect(page.locator(".next .small")).toContainText("A second check agreed: not yet. The points above stand.");
+  await expect(page.locator("#message")).toContainText("A second check agreed");
+});

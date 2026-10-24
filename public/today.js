@@ -9,7 +9,7 @@
 // Word bank pieces: the useful-language chips save a phrase (word-chips.js), "Words for this
 // topic" opens 6 words for the topic, "Try to use" shows up to 2 phrases from my bank, and a
 // check may end its verdict with a word upgrade that I can save (it arrives a few seconds after
-// the verdict: loadUpgrade()).
+// the verdict: loadRecords()).
 //
 // Practice: tapping the ladder bar opens the list of skills I have passed. Picking one opens
 // index.html?skill=<id>: a practice task for that skill, with a link back to today's task.
@@ -46,6 +46,12 @@ let closed = false; // the task on screen is closed (last try used, or I asked f
 // check can say what I changed since then. Kept on this page only, not after a reload.
 let lastChecked = null;
 let coaching = false; // the feedback on screen is "Fix it together" (coach mode, public/coach.js)
+// The right words for the slips of the check on screen: [{ words, fix }] from the records call (the same pair
+// My ledger keeps). A slip is not the skill, so it gets the right word, not a riddle (2026-10-24); the skill's own
+// points never get the words (golden rule 3). The records come a few seconds after the check, so the items
+// that can show them register in rightSlots and are filled when the list arrives (setRightWords()).
+let rightWords = [];
+const rightSlots = new Set();
 // My edit of the checked text, kept in this browser while I am away (for example on the Practice page): the
 // task comes back with my words in the editable text and its marks drawn on them. One record, for the one open
 // task: { taskId, base (the text the check read), text (my edit) }. Kept apart for each profile like the Free
@@ -660,6 +666,9 @@ function judgedPoints(result) {
       key: "c-" + item.id, name: item.name, met: v.verdict === "met", quote: v.evidence || "", why: v.reason || "",
       fix: v.how_to_fix || "", example: v.example || "", questions: Array.isArray(v.questions) ? v.questions : [],
       sameAs: v.same_as || "", vocab: Boolean(item.vocab), explained: explainedOf(result, "c-" + item.id),
+      // The accuracy line on a stage 1-2 skill: its slips are "Good to fix", they do not stop the pass (the server
+      // marks it, markSlips() in ladder.js).
+      blocks: v.blocks !== false,
     });
   }
   if (result.on_topic) {
@@ -926,6 +935,14 @@ function drawItem(list, item) {
   body.append(head, rest);
   if (item.quote && !item.met) rest.append(yoursLine(item.quote));
   if (item.why) rest.append(make("p", "why", item.why));
+  // A slip (the accuracy line, an other issue) shows its right words as soon as the records know them; the
+  // skill's own points never do (golden rule 3).
+  if (!item.met && (item.key === "c-" + ACCURACY_ID || item.key.startsWith("o-"))) {
+    item.rightSlot = make("div", "right-slot");
+    rest.append(item.rightSlot);
+    rightSlots.add(item);
+    fillRightSlot(item);
+  }
   // "What to do", "Ask yourself" and the example: written by the fast check's follow-up when I
   // first open the item (POST /api/today/fix), so the check itself is quick.
   const advice = make("div", "advice");
@@ -968,7 +985,12 @@ function fillAdvice(advice, item) {
   advice.append(shows);
   // From try 2 the example is open at once (S6); on try 1 it waits until I ask.
   if (item.example) item.revealExample = drawExample(shows, advice, item.example, { open: tries >= 2, onOpen: () => logHelp(item, "example") });
-  if (item.correct) drawRightWords(shows, advice, item.correct, () => logHelp(item, "right_words"));
+  // The small model's right words, behind a button, only when the records gave none for this slip.
+  if (item.correct) {
+    drawRightWords(shows, advice, item.correct, () => logHelp(item, "right_words"));
+    item.rightButton = shows.lastElementChild;
+    if (item.rightSlot && item.rightSlot.childElementCount > 0) item.rightButton.hidden = true;
+  }
   drawExplain(shows, advice, item);
   if (shows.childElementCount === 0) shows.remove();
   if (item.vocab && !item.met) drawVocabWords(advice);
@@ -1136,11 +1158,70 @@ function drawExample(buttons, body, sentence, options = {}) {
   return drawShow(buttons, body, "See an example", example, options);
 }
 
-// "Show the right words": the right form of my words.
+// "Show the right words": the right form of my words (the small model's, behind a button; only when the
+// records gave none for this slip).
 function drawRightWords(buttons, body, correct, onOpen) {
   const words = make("p", "right-words");
   words.append(make("span", "", "Right words: "), make("q", "", correct));
   return drawShow(buttons, body, "Show the right words", words, { onOpen });
+}
+
+// ---- The right words for slips (from the records call, shown at once) ----
+
+// [{ words, fix }] from a result's mistakes: only pairs that really change something, once per wrong words.
+function rightWordsFrom(mistakes) {
+  if (!Array.isArray(mistakes)) return [];
+  const out = [];
+  for (const m of mistakes) {
+    const words = m && typeof m.words === "string" ? m.words.trim() : "";
+    const fix = m && typeof m.fix === "string" ? m.fix.trim() : "";
+    if (words === "" || fix === "" || words.toLowerCase() === fix.toLowerCase()) continue;
+    if (out.some((e) => e.words.toLowerCase() === words.toLowerCase())) continue;
+    out.push({ words, fix });
+  }
+  return out;
+}
+
+// The right words for one slip: every pair whose wrong words sit inside the quote (or the other way round).
+// all = the accuracy line, which stands for every slip: all the pairs.
+function rightWordsFor(quote, all = false) {
+  if (all) return rightWords;
+  const q = String(quote || "").trim().toLowerCase();
+  if (q === "") return [];
+  return rightWords.filter((e) => {
+    const w = e.words.toLowerCase();
+    return q.includes(w) || w.includes(q);
+  });
+}
+
+// "Right words: ‘a results’ → ‘a result’; ‘in USA’ → ‘in the USA’".
+function drawRightList(entries) {
+  const p = make("p", "right-words");
+  p.append(make("span", "", "Right words: "));
+  entries.forEach((e, i) => {
+    if (i > 0) p.append("; ");
+    p.append(make("s", "", e.words), " → ", make("q", "", e.fix));
+  });
+  return p;
+}
+
+// Fills (or empties) the right-words slot of one "What to fix" item. When the records give the words, the
+// small model's "Show the right words" button for that item is not needed.
+function fillRightSlot(item) {
+  if (!item.rightSlot) return;
+  const entries = rightWordsFor(item.quote, item.key === "c-" + ACCURACY_ID);
+  item.rightSlot.replaceChildren();
+  if (entries.length === 0) return;
+  item.rightSlot.append(drawRightList(entries));
+  if (item.rightButton) item.rightButton.hidden = true;
+}
+
+// The list arrived (with the check answer, or from the records a few seconds later): every item and coach
+// row that can show the right words draws them.
+function setRightWords(list) {
+  rightWords = Array.isArray(list) ? list : [];
+  for (const item of rightSlots) fillRightSlot(item);
+  if (coachPanel.refreshRightWords) coachPanel.refreshRightWords();
 }
 
 // "What to fix": one numbered list. The points that stop the pass come first ("Needed to
@@ -1523,18 +1604,21 @@ function drawUpgrade(upgrade) {
   return box;
 }
 
-// The word upgrade is written by the records call, which runs in the background after the check answer is
-// sent, so a fresh answer has none yet: once the verdict is on screen the page asks for it, once
-// (POST /api/today/upgrade waits for the records), and an upgrade that comes back joins the end of that
-// verdict box (after a pass too). An answer that already has the list (a saved result) is not asked about,
-// and "Fix it together" shows no word upgrade. It is a bonus: no upgrade, or any failure, says nothing.
-async function loadUpgrade(check) {
-  if (coaching || !check.result || Array.isArray(check.result.word_upgrade)) return;
+// The word upgrade and the right words for the slips are written by the records call, which runs in the
+// background after the check answer is sent, so a fresh answer has none yet: once the verdict is on screen
+// the page asks for them, once (POST /api/today/upgrade waits for the records). The upgrade joins the end of
+// that verdict box (after a pass too; not in "Fix it together"); the right words go under the slips (the
+// accuracy line, the other issues, the coach's slip rows). An answer that already has the records (a saved
+// result) is not asked about. It is a bonus: no upgrade, or any failure, says nothing.
+async function loadRecords(check) {
+  if (!check.result || Array.isArray(check.result.word_upgrade)) return; // the records are in the result already
   const verdict = feedback.querySelector(".verdict-box");
   if (!verdict) return;
   try {
     const data = await api("/api/today/upgrade", { taskId: check.taskId });
-    if (data.word_upgrade && verdict.isConnected) verdict.append(drawUpgrade(data.word_upgrade)); // not if a newer check replaced this verdict
+    if (!verdict.isConnected) return; // a newer check replaced this verdict
+    setRightWords(data.slips);
+    if (data.word_upgrade && !coaching) verdict.append(drawUpgrade(data.word_upgrade));
   } catch (error) {
     // nothing to say
   }
@@ -1675,6 +1759,49 @@ async function reveal(revealButton, status) {
     status.textContent = error.message;
     revealButton.disabled = false;
     revealButton.textContent = lv("Show me a C1 version");
+  }
+}
+
+// ---- "I think this is right": a second check of the same text, the kinder verdict counts ----
+// The audit of my live tries (24 Oct) found the same text judged pass and not yet on one day: the model's own
+// noise. So after a "not yet" one button runs the check once more on the very same text, and every point either
+// check met is met (the server merges: mergeKinder() in today.js; the pass is still code's). No try is used, and
+// it can be asked once per try. Returns the button, or null when it was already used on this try.
+function recheckButton(check, status) {
+  if (!check.result || check.result.recheck) return null;
+  const again = button("I think this is right", "btn quiet");
+  again.addEventListener("click", () => recheckNow(again, status));
+  return again;
+}
+
+// What a second check found, for the line under the buttons and for the message after it ran.
+function recheckLine(recheck) {
+  const n = Array.isArray(recheck.flipped) ? recheck.flipped.length : 0;
+  if (n === 0) return "A second check agreed: not yet. The points above stand.";
+  return "A second check passed " + (n === 1 ? "one point" : n + " points") + "; the rest still stands.";
+}
+
+async function recheckNow(again, status) {
+  again.disabled = true;
+  again.textContent = "Checking once more…";
+  status.textContent = "";
+  startWait();
+  try {
+    const check = await api("/api/today/recheck", { taskId });
+    stopWait();
+    tries = check.tries; // unchanged: no try is used
+    clearEdit();
+    editRestored = false;
+    showChecked(check, null); // the same text: nothing changed since the last try
+    if (check.passed) celebrate(check);
+    else showMessage(recheckLine(check.recheck || {}));
+    document.dispatchEvent(new CustomEvent("todo:refresh")); // a pass ticks a line of the to-do
+    loadRecords(check);
+  } catch (error) {
+    stopWait();
+    status.textContent = error.message;
+    again.disabled = false;
+    again.textContent = "I think this is right";
   }
 }
 
@@ -1868,6 +1995,10 @@ document.addEventListener("visibilitychange", () => {
 // check = { passed, result, wordNote, secure, triesLeft, hintItem, c1Available }.
 // previous = my last check of this task ({ text, items }), to show what I changed, or null.
 function drawFeedback(check, previous = null) {
+  // The right words for this check's slips: known at once for a saved result (its records are in it), else
+  // they come with loadRecords() a few seconds later.
+  rightSlots.clear();
+  rightWords = rightWordsFrom(check.result && check.result.mistakes);
   // Coach mode: after a "not yet" with a try left, the feedback is "Fix it together" instead.
   coaching = Boolean(check.coach) && !check.passed && check.triesLeft > 0;
   if (coaching) {
@@ -1937,12 +2068,14 @@ function drawFeedback(check, previous = null) {
   // 2. What to fix: first the points that stop the pass, in the skill's order (so number 1 is
   // the one the hints are about), then off topic, then the small things code found; after
   // them the other issues, which do not stop the pass.
+  // A not-yet accuracy line that does not stop the pass (stages 1 and 2) goes with the other issues: "Good to fix".
   const toFix = [
-    ...mergeSameWords(points.filter((p) => !p.met && p.key !== "topic")),
+    ...mergeSameWords(points.filter((p) => !p.met && p.key !== "topic" && p.blocks !== false)),
     ...points.filter((p) => !p.met && p.key === "topic"),
     ...blocking.map((t) => ({ key: "s-" + t.id, name: t.title, met: false, quote: "", why: "", fix: t.howToFix, example: "" })),
   ].map((item) => ({ ...item, needed: true }));
-  const fixList = [...toFix, ...others.map((item) => ({ ...item, needed: false }))].map((item, i) => ({ ...item, n: i + 1 }));
+  const slipsOnly = points.filter((p) => !p.met && p.blocks === false);
+  const fixList = [...toFix, ...slipsOnly, ...others].map((item, i) => ({ ...item, needed: Boolean(item.needed), n: i + 1 }));
   for (const item of fixList) item.practice = practiceFor(item, check.practice); // a stuck item offers practice
   // Before the fix list: what I changed since my last try, and what I did well.
   if (previous) {
@@ -2025,6 +2158,12 @@ function drawFeedback(check, previous = null) {
     const status = make("p", "reveal-status");
     status.setAttribute("role", "status");
     let line = "Try " + tries + " of " + maxTries() + ".";
+    // "I think this is right": the same text checked once more, the kinder verdict counts (once per try).
+    const again = recheckButton(check, status);
+    if (again) {
+      buttons.push(again);
+      line += " Not sure the check is right? A second check runs, and the kinder answer counts.";
+    } else if (check.result.recheck) line += " " + recheckLine(check.result.recheck);
     if (check.c1Available) {
       const show = button(lv("Show me a C1 version"), "btn quiet");
       show.addEventListener("click", () => reveal(show, status));
@@ -2156,6 +2295,18 @@ function drawCoach(check) {
   const lead = make("p", "verdict-lead");
   lead.append(make("b", "", "Not yet. "), view.lead);
   verdict.append(lead);
+  // "I think this is right": only while the chat is about the checked text (before any sentence check of an edit).
+  if (!view.text) {
+    const status = make("p", "reveal-status");
+    status.setAttribute("role", "status");
+    const again = recheckButton(check, status);
+    if (again) {
+      again.className = "btn quiet slim";
+      const row = make("div", "recheck-row");
+      row.append(again, make("span", "small", "Not sure the check is right? A second check runs, and the kinder answer counts."));
+      verdict.append(row, status);
+    } else if (check.result && check.result.recheck) verdict.append(make("p", "small", recheckLine(check.result.recheck)));
+  }
   const container = make("div", "coach");
   container.setAttribute("aria-label", "Fix it together");
   feedback.append(verdict, container);
@@ -2192,6 +2343,7 @@ function drawCoach(check) {
     checkLabel: () => el("check").textContent,
     habitName: page.focus && page.focus.habit ? lowerFirst(page.focus.habit.name) : "",
     c1Available: check.c1Available !== false,
+    rightWords: rightWordsFor, // the right words for a slip row, from the records (" Right: ‘a results’ → ‘a result’")
     reveal,
     delta: drawDelta,
     onChange,
@@ -2335,7 +2487,7 @@ el("check").addEventListener("click", async () => {
     showChecked(check, check.reused ? null : previous);
     if (!check.reused) celebrate(check); // a new pass is a moment (the same text again is not news)
     document.dispatchEvent(new CustomEvent("todo:refresh")); // a pass, or a task that closed, ticks a line of the to-do
-    loadUpgrade(check); // the word upgrade comes a few seconds later (not waited for)
+    loadRecords(check); // the word upgrade and the right words for the slips come a few seconds later (not waited for)
     // Same text as the last check: the server showed the saved result (no try used).
     if (check.reused) showMessage("Your text has not changed since the last check, so this is the same result. No try was used.");
     const box = feedback.querySelector(".verdict-box");
