@@ -85,8 +85,8 @@ async function call(method, path, body) {
   return { status: response.status, data: await response.json() };
 }
 
-const RIGHT = { verdict: "right", line: "That works: you say what changed.", question: "" };
-const NOT_YET = { verdict: "not_yet", line: "Not yet: it says the point again.", question: "What changed for the person in your example?" };
+const RIGHT = { fault: "none", line: "That works: you say what changed.", question: "" };
+const NOT_YET = { fault: "repeats", line: "Not yet: it says the point again.", question: "What changed for the person in your example?" };
 const rightIndex = (setId, itemIndex) => getSet(1, setId).set.spot[itemIndex].options.findIndex((o) => o.kind === "move");
 const purposes = () => db.prepare("SELECT purpose FROM ai_calls ORDER BY id").all().map((r) => r.purpose);
 const usage = (name) => db.prepare("SELECT * FROM usage_log WHERE name = ? ORDER BY id").all(name);

@@ -1,7 +1,7 @@
 {
   "name": "b2-chain-no-exact-result",
   "level": "B2",
-  "about": "A B2 learner whose result is not exact ('This has a big impact on society.'): the step after the cause says nothing that happens. One closed task and the task that is still open (its hidden answer must never reach the practice).",
+  "about": "A B2 learner whose result is not exact ('This has a big impact on society.'): the step after the cause says nothing that happens. One closed task and the task that is still open (its hidden answer must never reach the practice). Also one-step answers in Finish it and Write it (24 Oct): the B2 checklist says a text with only one real step is not_yet, and the judge said 'You show one step, but need a second step after it'. One next step is all a writing step asks, so the two one-step answers are right and the two weak ones stay not yet.",
   "move": "chain",
   "item": { "skillId": "b2-cause-result", "itemId": "exact-result" },
   "fault": "jump",
@@ -38,6 +38,34 @@
       "step": "fix",
       "given": { "sentence": "This has a big impact on society.", "before": "Because of this, more people travel." },
       "answer": "This is very important for the world and for many people.",
+      "expect": "not_yet"
+    },
+    {
+      "name": "finish-rain-stayed-home",
+      "step": "finish",
+      "given": { "point": "It rained all summer this year.", "frame": "As a result," },
+      "answer": "people spent more time at home.",
+      "expect": "right"
+    },
+    {
+      "name": "write-power-cut",
+      "step": "write",
+      "given": { "point": "A power cut hit our street last night.", "example": "" },
+      "answer": "We could not cook dinner.",
+      "expect": "right"
+    },
+    {
+      "name": "finish-same-again",
+      "step": "finish",
+      "given": { "point": "It rained all summer this year.", "frame": "As a result," },
+      "answer": "there was a lot of rain in the summer.",
+      "expect": "not_yet"
+    },
+    {
+      "name": "finish-too-general",
+      "step": "finish",
+      "given": { "point": "It rained all summer this year.", "frame": "As a result," },
+      "answer": "it had a big impact on society.",
       "expect": "not_yet"
     }
   ]

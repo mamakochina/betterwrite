@@ -30,7 +30,7 @@ test("there is a C1 fixture for each of the first three moves and for two of the
   for (const f of fixtures) {
     const verdicts = f.judge.map((j) => j.expect);
     assert.ok(verdicts.includes("right") && verdicts.includes("not_yet"), f.name + ": a good and a weak answer");
-    // The everyday-links fixture (the owner's live bug, 23 Oct) is on purpose four right answers to two not yet: it checks that the bar is not too hard.
+    // The everyday-links fixture (the owner's live bugs, 23 and 24 Oct) is on purpose six right answers to three not yet: it checks that the bar is not too hard.
     if (f.name !== "chain-everyday-links") assert.strictEqual(verdicts.filter((v) => v === "right").length, verdicts.filter((v) => v === "not_yet").length, f.name + ": as many good as weak answers");
   }
   // The new moves have two good and two weak answers each (Finish it, Write it or Fix yours).

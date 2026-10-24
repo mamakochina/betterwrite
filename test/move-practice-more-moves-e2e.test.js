@@ -80,8 +80,8 @@ async function call(method, path, body) {
   return { status: response.status, data: await response.json() };
 }
 const chooseTarget = (targetLevel) => call("PUT", "/api/profile", { targetLevel, goal: "General" });
-const RIGHT = { verdict: "right", line: "That works: you choose a side and say why.", question: "" };
-const NOT_YET = { verdict: "not_yet", line: "Not yet: you do not choose a side.", question: "Which side would matter more to you?" };
+const RIGHT = { fault: "none", line: "That works: you choose a side and say why.", question: "" };
+const NOT_YET = { fault: "it_depends", line: "Not yet: you do not choose a side.", question: "Which side would matter more to you?" };
 const rightIndex = (setId, itemIndex) => getSet(1, setId).set.spot[itemIndex].options.findIndex((o) => o.kind === "move");
 const usage = (name) => db.prepare("SELECT * FROM usage_log WHERE name = ? ORDER BY id").all(name);
 const count = (table) => db.prepare("SELECT COUNT(*) AS n FROM " + table + " WHERE user_id = 1").get().n;
@@ -129,7 +129,7 @@ test("Spot it, Finish it and Write it for weigh: the choice is checked by code, 
   assert.deepStrictEqual([spot.data.result.correct, spot.data.result.line], [true, "It chooses a side and says why."]);
   assert.strictEqual(spot.data.view.step, "finish");
   assert.strictEqual(spot.data.view.item.frame, "Overall,");
-  assert.strictEqual(spot.data.view.prompt, "Finish it: say which matters more.");
+  assert.strictEqual(spot.data.view.prompt, "Finish it: say which matters more, and why.");
   assert.strictEqual(spot.data.view.itemLabels.point, "The two sides");
   calls = [];
   const finish = await call("POST", "/api/moves/answer", { setId: weighId, answer: "fun matters more, because wet clothes dry quickly" });
@@ -225,7 +225,7 @@ test("a B2 profile: the other-side set is told it is a B2 learner, the page gets
 });
 
 test("the B2 answers are judged at the lowest band of B2 with the view and what they say, and 2 right make me Ready", async () => {
-  judge = [{ verdict: "right", line: "That works: you give a reason.", question: "" }];
+  judge = [{ fault: "none", line: "That works: you give a reason.", question: "" }];
   await call("GET", "/api/moves/set?id=" + otherId + "&seen=1");
   const spot = await call("POST", "/api/moves/answer", { setId: otherId, choice: rightIndex(otherId, 0) });
   assert.strictEqual(spot.data.view.step, "finish");

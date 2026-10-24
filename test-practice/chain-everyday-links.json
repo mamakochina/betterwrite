@@ -1,6 +1,6 @@
 {
   "name": "chain-everyday-links",
-  "about": "The owner's live bug (23 Oct, practice_answers rows 14 and 15): the chain judge said 'so people took the stairs' was not yet for 'The lift in our building broke.' and asked why a broken lift makes people use the stairs. An obvious everyday link is RIGHT with no reason given (the logical item says a link a reader follows at once is met). The set part only needs to build; the point is the six judged answers: four everyday links are right (one with the doubled 'so' the frame causes, one that is the same step in other words must stay not yet) and one real jump that no reader can fill in stays not yet, so the bar did not turn soft. Run it twice: the small model varies.",
+  "about": "The owner's live bug (23 Oct, practice_answers rows 14 and 15): the chain judge said 'so people took the stairs' was not yet for 'The lift in our building broke.' and asked why a broken lift makes people use the stairs. An obvious everyday link is RIGHT with no reason given (the logical item says a link a reader follows at once is met). The set part only needs to build; the point is the six judged answers: four everyday links are right (one with the doubled 'so' the frame causes, one that is the same step in other words must stay not yet) and one real jump that no reader can fill in stays not yet, so the bar did not turn soft. Run it twice: the small model varies. Second live bug (24 Oct, set 3): 'The river flooded the main road. As a result, people stopped going to work on that day.' was not yet with 'What result does that have for the town or the business?' (a step after the answer) or 'How does a flooded road stop people going to work?'. One next step is all a writing step asks: river-stopped-work and pool-nowhere-to-swim are right, river-too-general stays not yet.",
   "move": "chain",
   "item": { "skillId": "c1-cause-chain", "itemId": "logical" },
   "fault": "jump",
@@ -30,6 +30,9 @@
     { "name": "lift-same-thing-again", "step": "finish", "given": { "point": "The lift in our building broke.", "frame": "As a result," }, "answer": "people can no longer use it to travel between floors", "expect": "not_yet" },
     { "name": "power-cut-candles", "step": "finish", "given": { "point": "The power went out in our street.", "frame": "As a result," }, "answer": "we lit candles", "expect": "right" },
     { "name": "rain-match-cancelled", "step": "finish", "given": { "point": "It rained all day on Saturday.", "frame": "As a result," }, "answer": "the football match was cancelled", "expect": "right" },
-    { "name": "cycle-lane-jump", "step": "finish", "given": { "point": "The city built a new cycle lane.", "frame": "As a result," }, "answer": "the whole country's economy grew faster than ever before", "expect": "not_yet" }
+    { "name": "cycle-lane-jump", "step": "finish", "given": { "point": "The city built a new cycle lane.", "frame": "As a result," }, "answer": "the whole country's economy grew faster than ever before", "expect": "not_yet" },
+    { "name": "river-stopped-work", "step": "finish", "given": { "point": "The river flooded the main road.", "frame": "As a result," }, "answer": "people stopped going to work on that day.", "expect": "right" },
+    { "name": "pool-nowhere-to-swim", "step": "finish", "given": { "point": "The pool closed for a month.", "frame": "As a result," }, "answer": "the children had nowhere to swim.", "expect": "right" },
+    { "name": "river-too-general", "step": "finish", "given": { "point": "The river flooded the main road.", "frame": "As a result," }, "answer": "things changed a lot.", "expect": "not_yet" }
   ]
 }

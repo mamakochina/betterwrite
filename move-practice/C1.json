@@ -186,7 +186,7 @@
         { "topic": "a car park", "point": "The car park is now full by nine.", "example": "" },
         { "topic": "a factory", "point": "The factory switched to night shifts.", "example": "" }
       ],
-      "hints": ["What happens right after that?", "Why does that step lead to the next one?"]
+      "hints": ["What changes because of the step before?", "Who does something different because of it?"]
     },
     "point": {
       "see": [

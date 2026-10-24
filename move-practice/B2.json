@@ -186,7 +186,7 @@
         { "topic": "a sunny week", "point": "The sun shone all week in May.", "example": "" },
         { "topic": "a power cut", "point": "A power cut hit our street last night.", "example": "" }
       ],
-      "hints": ["What happens right after that?", "Why does that step lead to the next one?"]
+      "hints": ["What changes because of the step before?", "Who does something different because of it?"]
     },
     "point": {
       "see": [

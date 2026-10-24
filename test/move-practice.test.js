@@ -189,8 +189,9 @@ test("a Spot it item gives no clue: the right option never starts differently fr
 });
 
 test("every new move has plain page names and sets the words above the given point and example", () => {
-  assert.strictEqual(mp.runView(makeSet({ move: "so_what" }), mp.emptyRun()).itemLabels.point, "Point", "the first three moves keep Point and Example");
-  assert.deepStrictEqual(mp.runView(makeSet({ move: "chain" }), mp.emptyRun()).itemLabels, mp.DEFAULT_ITEM_LABELS);
+  assert.strictEqual(mp.runView(makeSet({ move: "so_what" }), mp.emptyRun()).itemLabels.point, "Point", "a comment keeps Point and Example");
+  assert.deepStrictEqual(mp.runView(makeSet({ move: "picture" }), mp.emptyRun()).itemLabels, mp.DEFAULT_ITEM_LABELS);
+  assert.deepStrictEqual(mp.runView(makeSet({ move: "chain" }), mp.emptyRun()).itemLabels, { point: "First step", example: "Example" }, "a chain's given sentence is its first step, not a point");
   const names = {};
   for (const move of NEW_MOVES) {
     const view = mp.runView(makeSet({ move }), mp.emptyRun());
@@ -224,6 +225,31 @@ test("every move's lines for the pages are short: an instruction line is at most
   assert.strictEqual(mp.AFTER_LINE, "You practised this move. Now fix your sentence on the left.", "the manager's words, two short sentences");
   assert.ok(mp.wordsIn(mp.AFTER_LINE) <= mp.MAX_COACH_LINE_WORDS);
   assert.strictEqual(mp.END_MESSAGE, "Good practice. One more round tomorrow.");
+});
+
+// 24 Oct, the owner: "Finish the chain: what happens next?" did not say how far to go, and the judge then asked what my
+// right next step meant "for the town or the business". Each writing step asks for ONE new step, and says so.
+test("the chain's words ask for one new step, never 'what happens next', and never why an everyday link happens", () => {
+  const info = mp.MOVE_INFO.chain;
+  assert.strictEqual(info.lines.finish, "Finish it: say one thing that happens because of this.");
+  assert.strictEqual(info.lines.write, "Write one thing that happens because of this.");
+  assert.strictEqual(info.lines.fix, "Rewrite your step: one exact result of the step before.");
+  assert.strictEqual(info.labels.fill, "what happens because of it");
+  assert.strictEqual(info.shape, "First step. So … (one new result)", "the examples show one step, so the shape does too");
+  assert.doesNotMatch(JSON.stringify(info), /what happens next|A, so B, so C/i);
+  for (const content of [CONTENT, B2_CONTENT]) {
+    for (const question of [...info.questions, ...content.moves.chain.hints]) assert.doesNotMatch(question, /^Why\b|after that|next one/, question);
+  }
+});
+
+test("a move whose judge needs a reason asks for it in every writing line, and See it says so too", () => {
+  for (const move of ["weigh", "other_side"]) {
+    for (const step of mp.WRITING_STEPS) assert.match(mp.MOVE_INFO[move].lines[step], /why|reason/, move + "." + step);
+  }
+  assert.strictEqual(mp.MOVE_INFO.weigh.lines.see, "A good decision chooses one side and says why.", "the reason is not only 'Stronger'");
+  assert.doesNotMatch(mp.MOVE_INFO.weigh.lines.stronger, /reason/);
+  // A "Write it" line says what to write, not only "yourself".
+  for (const move of mp.PRACTICE_MOVES) assert.doesNotMatch(mp.MOVE_INFO[move].lines.write, /^Write (the|your) \w+ yourself\.$/, move);
 });
 
 test("the view carries the labels, what to pick in a Spot it item, and how many tries the item had", () => {

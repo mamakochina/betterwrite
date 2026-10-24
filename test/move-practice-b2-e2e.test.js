@@ -123,7 +123,7 @@ async function call(method, path, body) {
 }
 const chooseTarget = (targetLevel) => call("PUT", "/api/profile", { targetLevel, goal: "General" });
 
-const RIGHT = { verdict: "right", line: "That works: you say what the example shows.", question: "" };
+const RIGHT = { fault: "none", line: "That works: you say what the example shows.", question: "" };
 const rightIndex = (setId, itemIndex) => getSet(1, setId).set.spot[itemIndex].options.findIndex((o) => o.kind === "move");
 const usage = (name) => db.prepare("SELECT * FROM usage_log WHERE name = ? ORDER BY id").all(name);
 const count = (table) => db.prepare("SELECT COUNT(*) AS n FROM " + table + " WHERE user_id = 1").get().n;
@@ -185,7 +185,7 @@ test("the answers are judged at the lowest band of B2; three right answers make 
   const judgeCall = calls.find((c) => c.system.includes("You judge ONE answer"));
   assert.match(judgeCall.system, /LOWEST band of B2: a plain, honest sentence/);
   assert.match(judgeCall.system, /Write for a reader at B1\./);
-  assert.match(judgeCall.system, /The real check's own words for this point: After the example, a sentence says what the example shows/);
+  assert.match(judgeCall.system, /The real check's own words for this point, as background: After the example, a sentence says what the example shows/);
   assert.doesNotMatch(judgeCall.system, /C1/);
   const fix = await call("POST", "/api/moves/answer", { setId, answer: "This shows that a neighbour who helps makes the street feel safe." });
   assert.strictEqual(fix.data.view.step, "write");
