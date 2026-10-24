@@ -2,7 +2,7 @@
 
 Approved design: the first sketch, `design/todo-sketch.html` (moments A to D). A more compact second version was tried and declined on 2026-10-24 ("I like the first design better").
 
-Status: **slice 1 built (2026-10-24)**: the list on Today. Slices 2 and 3 are not built yet.
+Status: **slice 1 built and deployed (2026-10-24, release v58)**: the list on Today. Slices 2 and 3 are not built yet.
 
 ## The idea in one paragraph
 
