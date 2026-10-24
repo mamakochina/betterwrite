@@ -490,3 +490,104 @@ for (const scheme of ["light", "dark"]) {
     await expect(pop(page)).toHaveScreenshot(`todo-pop-${scheme}.png`, { animations: "disabled" });
   });
 }
+
+// ---- Then and now on the "Day done!" card (public/then-now.js) ----
+// The server (todo-store.js) sends `thenNow` with the finished to-do: my old sentence next to the one I passed
+// with today, for the newest skill passed today that has a pair. It sits under "What moved today".
+const PAIR = {
+  skillId: "c1-example-comment",
+  item: "comment",
+  itemName: "Say what it proves, and why",
+  sameTopic: true,
+  then: { label: "21 Oct", sentence: "This shows that technology has improved his life." },
+  now: { sentence: "This shows that the calls give him a sense of belonging, because he still feels part of the family." },
+  changed: [{ start: 16, end: 98 }],
+};
+const ALL_DONE_PAIR = { ...ALL_DONE, thenNow: PAIR };
+
+test("Day done: the old sentence next to today's, under What moved today and before Want more?", async ({ page }) => {
+  await setUp(page, { todo: ALL_DONE_PAIR });
+  await page.goto("/");
+  const then = card(page).locator(".then-now");
+  await expect(then).toBeVisible();
+  await expect(then.locator(".then-now-title")).toHaveText("Then and now");
+  await expect(then.locator(".then-now-title")).toHaveJSProperty("tagName", "H3"); // it sits under "What moved today" (an h3)
+  await expect(then.locator(".tn-then .tn-when")).toHaveText("21 Oct");
+  await expect(then.locator(".tn-then p")).toHaveText(PAIR.then.sentence);
+  await expect(then.locator(".tn-now .tn-when")).toHaveText("Today");
+  await expect(then.locator(".tn-now p")).toHaveText(PAIR.now.sentence);
+  await expect(then.locator(".tn-new")).toHaveText("the calls give him a sense of belonging, because he still feels part of the family");
+  await expect(then.locator(".tn-note")).toHaveText("Same idea, now said like a C1 writer. That is your progress, in your own words.");
+  // Order inside the card: What moved today, then the pair, then Want more?.
+  expect(await page.evaluate(() => [...document.querySelector("#todo").children].map((el) => el.className.split(" ")[0]).filter((c) => ["todo-moved", "then-now", "todo-more"].includes(c)))).toEqual(["todo-moved", "then-now", "todo-more"]);
+  await expectNoSideScroll(page);
+});
+
+test("Day done: no pair, no card (the card is exactly as before)", async ({ page }) => {
+  await setUp(page, { todo: ALL_DONE });
+  await page.goto("/");
+  await expect(card(page)).toHaveClass(/is-all-done/);
+  await expect(card(page).locator(".then-now")).toHaveCount(0);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await setUp(page, { todo: { ...ALL_DONE, thenNow: null } });
+  await page.evaluate(() => localStorage.clear()); // so the card starts open again (it is folded after the first look)
+  await page.reload();
+  await expect(card(page)).toHaveClass(/is-all-done/);
+  await expect(card(page).locator(".then-now")).toHaveCount(0);
+});
+
+test("Day done: a B2 learner reads B2, and a pair on another topic says 'same skill'", async ({ page }) => {
+  await setUp(page, { todo: { ...ALL_DONE_PAIR, level: "B2" } });
+  await page.goto("/");
+  await expect(card(page).locator(".tn-note")).toHaveText("Same idea, now said like a B2 writer. That is your progress, in your own words.");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await setUp(page, { todo: { ...ALL_DONE, thenNow: { ...PAIR, sameTopic: false } } });
+  await page.reload();
+  await expect(card(page).locator(".tn-note")).toHaveText("Same skill, now said like a C1 writer. That is your progress, in your own words.");
+});
+
+test("Day done: the pair stays after the card is folded and opened again", async ({ page }) => {
+  await setUp(page, { todo: ALL_DONE_PAIR });
+  await page.goto("/");
+  await expect(card(page).locator(".then-now")).toBeVisible();
+  await page.reload(); // shown open once, then folded
+  await expect(card(page)).toHaveClass(/is-folded/);
+  await card(page).locator("button.todo-fold").click();
+  await expect(card(page).locator(".then-now .tn-now p")).toHaveText(PAIR.now.sentence);
+});
+
+test("Day done: label beside the sentence on a wide screen, above it on a phone", async ({ page }) => {
+  await setUp(page, { todo: ALL_DONE_PAIR });
+  await page.goto("/");
+  await expect(card(page).locator(".then-now")).toBeVisible();
+  const { label, sentence } = await page.evaluate(() => {
+    const row = document.querySelector("#todo .then-now .tn-then");
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    };
+    return { label: box(row.querySelector(".tn-when")), sentence: box(row.querySelector("p")) };
+  });
+  if (page.viewportSize().width > 560) {
+    expect(sentence.x).toBeGreaterThan(label.x + label.width - 1);
+    expect(Math.abs(sentence.y - label.y)).toBeLessThan(12);
+  } else {
+    expect(sentence.y).toBeGreaterThanOrEqual(label.y + label.height - 1);
+    expect(Math.abs(sentence.x - label.x)).toBeLessThan(2);
+  }
+  await expectNoSideScroll(page);
+});
+
+for (const scheme of ["light", "dark"]) {
+  test(`picture of the Day done card with Then and now (${scheme})`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    fs.mkdirSync(OUT, { recursive: true });
+    await setUp(page, { todo: ALL_DONE_PAIR });
+    await page.goto("/");
+    await expect(card(page).locator(".then-now")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.mouse.move(0, 0);
+    await expect(card(page)).toHaveScreenshot(`todo-then-now-${scheme}.png`, { animations: "disabled" });
+    await page.screenshot({ path: path.join(OUT, `then-now-${testInfo.project.name}-${scheme}.png`), clip: await clipTop(page) });
+  });
+}

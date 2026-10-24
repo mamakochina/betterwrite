@@ -2216,3 +2216,137 @@ for (const [level, skillId, topic, title, rows] of STAGE5_PAGES) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+// ---- Then and now (public/then-now.js, then-now.js on the server) ----
+// After a pass the check answer may carry `thenNow`: my old sentence next to today's on the same point. The server
+// finds it (code only); the page draws it under the verdict, before the C1 version. The check is faked here.
+const OLD_SENTENCE = "Remote work has changed how companies treat employees.";
+const THEN_NOW = {
+  skillId: "c1-noun-phrase",
+  item: "noun-phrase",
+  itemName: "Start with the idea as a noun",
+  sameTopic: true,
+  then: { label: "21 Oct", sentence: OLD_SENTENCE },
+  now: { sentence: PASS_TEXT },
+  changed: [{ start: 0, end: 19 }, { start: 36, end: 47 }, { start: 58, end: 106 }],
+};
+const NEW_WORDS = ["The rapid spread of", "forced many", "to rethink how they manage and trust their staff"];
+const SAME_IDEA = "Same idea, now said like a C1 writer. That is your progress, in your own words.";
+
+function passWithPair(pair = THEN_NOW) {
+  const answer = passAnswer();
+  if (pair) answer.thenNow = pair;
+  return answer;
+}
+
+async function passOnToday(page, answer) {
+  await setUp(page, answer);
+  await page.goto("/");
+  await openTopicMenu(page);
+  await page.getByRole("button", { name: "Different topic" }).click();
+  await page.locator("#draft").fill(PASS_TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText(/^Meets (C1|B2)!$/);
+}
+
+test("Then and now: after a pass the old sentence sits next to today's, right under the verdict", async ({ page }) => {
+  await passOnToday(page, passWithPair());
+  const card = page.locator("#verdict .then-now");
+  await expect(card).toBeVisible();
+  await expect(card.locator(".then-now-title")).toHaveText("Then and now");
+  await expect(card.locator(".tn-then .tn-when")).toHaveText("21 Oct");
+  await expect(card.locator(".tn-then p")).toHaveText(OLD_SENTENCE);
+  await expect(card.locator(".tn-now .tn-when")).toHaveText("Today");
+  await expect(card.locator(".tn-now p")).toHaveText(PASS_TEXT);
+  await expect(card.locator(".tn-now .tn-new")).toHaveText(NEW_WORDS); // only the new words carry the stroke
+  await expect(card.locator(".tn-then .tn-new")).toHaveCount(0);
+  await expect(card.locator(".tn-note")).toHaveText(SAME_IDEA);
+  // Between the verdict and the C1 version.
+  expect(await page.evaluate(() => {
+    const kids = [...document.getElementById("verdict").children];
+    return [kids.findIndex((el) => el.classList.contains("verdict-box")), kids.findIndex((el) => el.classList.contains("then-now")), kids.findIndex((el) => el.classList.contains("c1-version"))];
+  })).toEqual([0, 1, 2]);
+  await expectNoSideScroll(page);
+});
+
+test("Then and now: the new words sweep with the green highlighter as part of the pass moment", async ({ page }) => {
+  await passOnToday(page, passWithPair());
+  const fresh = page.locator("#verdict .then-now .tn-new");
+  await expect(fresh).toHaveCount(3);
+  for (const span of await fresh.all()) await expect(span).toHaveClass(/moment-swipe/);
+  // One moment for the pass (medium), no extra moment and no extra sound for the card.
+  expect(await page.evaluate(() => window.Moments.played.map((m) => m.size))).toEqual(["medium"]);
+});
+
+test("Then and now: a pair on another topic says 'same skill', not 'same idea'", async ({ page }) => {
+  await passOnToday(page, passWithPair({ ...THEN_NOW, sameTopic: false }));
+  await expect(page.locator("#verdict .then-now .tn-note")).toHaveText("Same skill, now said like a C1 writer. That is your progress, in your own words.");
+});
+
+test("Then and now: a B2 learner reads B2", async ({ page }) => {
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), level: "B2" } });
+  });
+  await passOnToday(page, passWithPair());
+  await expect(page.locator(".verdict-word")).toHaveText("Meets B2!");
+  await expect(page.locator("#verdict .then-now .tn-note")).toHaveText("Same idea, now said like a B2 writer. That is your progress, in your own words.");
+});
+
+test("Then and now: no card without a pair, after a not-yet, or after a pass the coach helped with", async ({ page }) => {
+  await passOnToday(page, passWithPair(null));
+  await expect(page.locator(".then-now")).toHaveCount(0);
+  await expect(page.locator("#verdict .c1-version")).toBeVisible();
+
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await setUp(page, { ...checkAnswer({ passed: false }), thenNow: THEN_NOW }); // never sent for a not-yet; the page ignores it too
+  await page.goto("/");
+  await page.locator("#draft").fill(TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toHaveText("Not yet");
+  await expect(page.locator(".then-now")).toHaveCount(0);
+
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await setUp(page, { ...passWithPair(), passed: false, helpedPass: true }); // saved as not passed, closed
+  await page.goto("/");
+  await page.locator("#draft").fill(PASS_TEXT);
+  await page.locator("#check").click();
+  await expect(page.locator(".verdict-word")).toContainText("with help");
+  await expect(page.locator(".then-now")).toHaveCount(0);
+});
+
+test("Then and now: the label sits beside the sentence on a wide screen and above it on a phone, with no side scroll", async ({ page }) => {
+  await passOnToday(page, passWithPair());
+  // Both boxes in one go: the page may still be scrolling to the verdict between two separate measurements.
+  const { label, sentence } = await page.evaluate(() => {
+    const row = document.querySelector("#verdict .then-now .tn-then");
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    };
+    return { label: box(row.querySelector(".tn-when")), sentence: box(row.querySelector("p")) };
+  });
+  if (page.viewportSize().width > 560) {
+    expect(sentence.x).toBeGreaterThan(label.x + label.width - 1); // beside it
+    expect(Math.abs(sentence.y - label.y)).toBeLessThan(12);
+  } else {
+    expect(sentence.y).toBeGreaterThanOrEqual(label.y + label.height - 1); // stacked
+    expect(Math.abs(sentence.x - label.x)).toBeLessThan(2);
+  }
+  await expectNoSideScroll(page);
+});
+
+for (const scheme of ["light", "dark"]) {
+  test.describe(scheme + " screenshots, Then and now", () => {
+    test.use({ colorScheme: scheme });
+
+    test("the Then and now card under the verdict", async ({ page }, testInfo) => {
+      await passOnToday(page, passWithPair());
+      await page.locator("#check").blur();
+      await page.evaluate(() => document.fonts.ready);
+      const card = page.locator("#verdict .then-now");
+      await card.screenshot({ path: "e2e-output/today-then-now-" + scheme + "-" + testInfo.project.name + ".png", animations: "disabled" });
+      await expect(card).toHaveScreenshot("today-then-now-" + scheme + ".png", { animations: "disabled" });
+    });
+  });
+}
