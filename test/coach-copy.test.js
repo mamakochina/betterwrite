@@ -66,3 +66,15 @@ test("my own text from an earlier try is never a copy, even when the C1 version 
   const attempts = [attempt("t1", TRY1, TRY1.replace("bypass", "exceed"), { revealed: true })];
   assert.deepStrictEqual(copyCheck(attempts, "  " + TRY1.toUpperCase() + " ", []), { score: 0, copy: false });
 });
+
+test("a text closer to my own earlier writing than to the C1 version is never a copy", () => {
+  // The C1 version only fixed a comma in my passed text; my new try changes a few more words of mine.
+  const mineBefore = "Take my friend for example when he was doing an online degree, he used to drift away and scroll on his phone for hours, which he considered flexible pacing.";
+  const c1 = mineBefore.replace("for example when", "for example: when");
+  const attempts = [attempt("t1", mineBefore, c1, { passed: true })];
+  const now = "Take my friend, for example while he was doing an online degree, he used to drift away and scroll on his phone for hours, which he considered flexible pacing.";
+  assert.strictEqual(copyCheck(attempts, now, []).copy, false);
+  // Still a copy when I take the C1 version and it is closer to it than to anything I wrote.
+  const shown = [attempt("t1", TRY1, C1, { revealed: true })];
+  assert.strictEqual(copyCheck(shown, C1, []).copy, true);
+});

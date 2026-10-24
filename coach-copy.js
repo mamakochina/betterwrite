@@ -70,7 +70,13 @@ function copyCheck(attempts, text, phrases) {
   const mine = ownWords(text, phrases);
   let score = 0;
   for (const c1 of shownC1Texts(attempts)) score = Math.max(score, wordSimilarity(mine, ownWords(c1, phrases)));
-  return { score, copy: score >= COPY_THRESHOLD };
+  // A text at least as close to one of my own earlier texts as to the C1 version grew out of my
+  // own writing, not out of the C1 version. 24 Oct (live): a practice try on a skill I had passed
+  // was refused, because my new text was close to my own passed text, which its C1 version had
+  // only polished a little.
+  let own = 0;
+  for (const a of attempts) own = Math.max(own, wordSimilarity(mine, ownWords(a.text, phrases)));
+  return { score, copy: score >= COPY_THRESHOLD && score > own };
 }
 
 module.exports = { copyCheck, shownC1Texts, ownWords, wordSimilarity, COPY_THRESHOLD };
