@@ -273,6 +273,7 @@ function drawLadder() {
     for (const skill of stage.skills) {
       const segment = make("button", "tick");
       segment.type = "button";
+      segment.dataset.skill = skill.id; // the coached session lights up the skills I passed today (session.js)
       if (skill.freeWriting > 0) segment.classList.add("free"); // a dot: the check found it in my free writing
       segment.setAttribute("aria-label", skill.title + ". " + tickStatus(skill, onScreen) + (skill.freeWriting > 0 ? ". Used in free writing in " + skill.freeWriting + (skill.freeWriting === 1 ? " text" : " texts") : "") + (canOpen(skill, onScreen) ? (isNext(skill, onScreen) ? ". Opens today's task." : ". Opens it as practice.") : ""));
       segment.setAttribute("aria-describedby", "tick-tip");

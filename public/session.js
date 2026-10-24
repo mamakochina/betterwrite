@@ -38,25 +38,29 @@ const coachedSession = (() => {
   let info = { skillId: null, skillTitle: "", started: false }; // the task the page shows (today.js)
   let lastSkillId;
   let wantWrite = false; // the address asked for the writing itself (#write-step)
-  let pendingTask = false; // the next task was asked for (page.load() is running): show it when it has come
+  let pendingTask = false;
+  let lightPending = false; // the day is done: the ladder lights up once Today has drawn it again
+  let swiped = false; // the new words of "Then and now" were swept this visit // the next task was asked for (page.load() is running): show it when it has come
 
   // ---- What this browser remembers about today ----
 
   const dayKey = () => KEY + "-" + data.day + "-" + data.level;
-  function started() {
+  function memory() {
     try {
-      return JSON.parse(localStorage.getItem(dayKey()) || "{}").started === true;
+      return JSON.parse(localStorage.getItem(dayKey()) || "{}");
     } catch (error) {
-      return false;
+      return {};
     }
   }
-  function markStarted() {
+  function remember(change) {
     try {
-      localStorage.setItem(dayKey(), JSON.stringify({ started: true }));
+      localStorage.setItem(dayKey(), JSON.stringify({ ...memory(), ...change }));
     } catch (error) {
       // storage is blocked: the session still works, it just starts at the first screen after a reload
     }
   }
+  const started = () => memory().started === true;
+  const markStarted = () => remember({ started: true });
   // Another day's note is of no use any more.
   function forgetOldDays() {
     try {
@@ -204,6 +208,20 @@ const coachedSession = (() => {
       return;
     }
     if (screen !== "done") return;
+    // My old sentence next to today's (slice 2: then-now.js), and what waits tomorrow.
+    if (data.thenNow && typeof drawThenNow === "function") {
+      const card = drawThenNow(data.thenNow, data.level, { headingTag: "h2" });
+      if (!swiped) {
+        swiped = true;
+        card.querySelectorAll(".tn-new").forEach((words) => words.classList.add("moment-swipe"));
+      }
+      box.append(card);
+    }
+    if (data.tomorrow) {
+      const line = h("p", "session-tomorrow");
+      line.append(h("span", "stm-ic"), quoted(h("span"), data.tomorrow));
+      box.append(line);
+    }
     if (seeYou) {
       box.append(h("p", "session-see", "See you tomorrow."));
       return;
@@ -362,10 +380,32 @@ const coachedSession = (() => {
   }
 
   function show(next) {
+    const fromStep = screen === "warmup" || screen === "task";
     screen = next === "start" && data.coreDone ? "done" : next;
     paint();
     arrive();
-    if (screen === "done") playDayDone();
+    if (screen !== "done") return;
+    playDayDone();
+    if (fromStep && (data.passedToday || []).length > 0) {
+      // The ladder on this page is from before the pass: Today draws it again, then it lights up (draw() below).
+      lightPending = true;
+      document.dispatchEvent(new CustomEvent("session:reload"));
+    } else {
+      lightLadder();
+    }
+  }
+
+  // The skills I passed today light up on the journey card, one after the other (once a day; reduced motion: no light).
+  function lightLadder() {
+    const ids = data.passedToday || [];
+    if (ids.length === 0 || memory().lit === true) return;
+    remember({ lit: true });
+    ids.forEach((id, i) => {
+      const tick = document.querySelector('#ladder .tick[data-skill="' + CSS.escape(id) + '"]');
+      if (!tick) return;
+      tick.style.setProperty("--lit-delay", i * 140 + "ms");
+      tick.classList.add("lit");
+    });
   }
 
   // The "Your focus" line on the journey card (start and Day done): it shows on the skill screen, where the panel is.
@@ -533,7 +573,11 @@ const coachedSession = (() => {
       lastSkillId = info.skillId;
       paint();
       skillTab();
-      if (screen === "done") playDayDone(); // Today opened with the day done: the moment runs here, once a day
+      if (screen === "done") {
+        playDayDone(); // Today opened with the day done: the moment runs here, once a day
+        lightPending = false;
+        lightLadder();
+      }
       return true;
     } catch (error) {
       stopSession();

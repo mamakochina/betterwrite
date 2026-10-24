@@ -385,6 +385,19 @@ function coachLine(day) {
   return line + (word ? ", and try “" + word.phrase + "” in it." : ".");
 }
 
+// ---- Tomorrow ----
+
+// One plain sentence about tomorrow, for the Day done screen: the review that waits and the skill that follows it
+// (facts made by todo-store.js from the ladder as it will be tomorrow). again = the skill was on today's list and
+// is not passed, so it comes back instead of "the next skill". "" when there is nothing to say.
+function tomorrowLine({ review, task, again } = {}) {
+  const quote = (title) => "“" + title + "”";
+  if (review && task) return "Tomorrow: a quick review of " + quote(review.title) + " on a new topic, then " + quote(task.title) + (again ? " again." : ".");
+  if (review) return "Tomorrow: a quick review of " + quote(review.title) + " on a new topic.";
+  if (task) return again ? "Tomorrow: " + quote(task.title) + " again, on a new topic." : "Tomorrow: " + quote(task.title) + ", the next skill on your ladder.";
+  return "";
+}
+
 // ---- When everything is done ----
 
 // "What moved today": only facts, at most MAX_MOVED, in this order. moved = { level, passed: [{ title, secure }],
@@ -436,6 +449,7 @@ module.exports = {
   coachLine,
   movedLines,
   moreRows,
+  tomorrowLine,
   pickPractice,
   learnFacts,
   daysBetween,

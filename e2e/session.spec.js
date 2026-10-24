@@ -49,6 +49,14 @@ const CORE_DONE = {
     "Warm-up: 3 of 3 mistakes fixed.",
     "“mitigate the risk”: used right today. One more day and it is yours.",
   ],
+  passedToday: ["c1-noun-phrase"],
+  tomorrow: "Tomorrow: a quick review of “Turn an action into one idea” on a new topic, then “Link ideas with a noun”.",
+  thenNow: {
+    then: { label: "21 Oct", sentence: "This shows that technology has improved his life." },
+    now: { sentence: "This shows that the calls give him a sense of belonging." },
+    changed: [{ start: 16, end: 55 }],
+    sameTopic: true,
+  },
   more: [
     { key: "more-task", kind: "task", title: "Next skill: Link ideas with a noun", why: "It opened when you passed “Turn an action into one idea”.", minutes: 8, link: { scroll: "write-step" } },
     { key: "more-write", kind: "write", title: "Free write a paragraph", why: "Last time: 8 days ago. Free writing shows what you really know.", minutes: 15, link: { href: "write.html" } },
@@ -70,16 +78,17 @@ const WARMUP = {
 
 // The Today page is the real one with `todo` (and `warmup`) set. GET /api/todo answers with sent.next (a test sets
 // it right before a refresh) or the list the test started with.
+// on: true or false saves the Coached session switch that way; null saves nothing (the default, which is on).
 async function setUp(page, { todo = MORNING, warmup = WARMUP, on = true } = {}) {
   const sent = { opened: [], gets: 0 };
-  if (on) await page.addInitScript(() => localStorage.setItem("bw-session", "on"));
+  if (on !== null) await page.addInitScript((value) => localStorage.setItem("bw-session", value), on ? "on" : "off");
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
   await page.route(/\/api\/today(\?.*)?$/, async (route) => {
     const url = new URL(route.request().url());
     const response = await route.fetch({ url: url.origin + "/api/today" + url.search });
     const json = await response.json();
     sent.skill = json.skill; // the real skill of the page: a check answer is made from its checklist
-    await route.fulfill({ response, json: { ...json, todo, warmup } });
+    await route.fulfill({ response, json: { ...json, todo: "next" in sent ? sent.next : todo, warmup } });
   });
   await page.route("**/api/today/warmup/seen", (route) => route.fulfill({ json: { ok: true } }));
   await page.route("**/api/todo", async (route) => {
@@ -106,7 +115,14 @@ async function expectNoSideScroll(page) {
 }
 const focusedId = (page) => page.evaluate(() => document.activeElement && document.activeElement.id);
 
-test("the session is off by default: Today is the whole page", async ({ page }) => {
+test("the session is on when nothing is saved: it is the default", async ({ page }) => {
+  await setUp(page, { on: null });
+  await page.goto("/");
+  await expect(body(page)).toHaveClass(/session-on/);
+  await expect(page.locator("#session")).toBeVisible();
+});
+
+test("the session can be turned off: Today is the whole page", async ({ page }) => {
   await setUp(page, { on: false });
   await page.goto("/");
   await expect(page.locator("#todo")).toBeVisible();
@@ -272,6 +288,13 @@ for (const scheme of ["light", "dark"]) {
     await expect(page.locator("#session-after")).toContainText("Want more? (not on your list)");
     // The day's big moment runs once, on this screen.
     expect(await page.evaluate(() => Moments.played.map((p) => p.size))).toEqual(["big"]);
+    // Slice 2's card: my old sentence next to today's, with the new words marked; and what waits tomorrow.
+    await expect(page.locator("#session-after .then-now")).toBeVisible();
+    await expect(page.locator("#session-after .tn-then")).toContainText("technology has improved his life");
+    await expect(page.locator("#session-after .tn-new")).toHaveText("the calls give him a sense of belonging");
+    await expect(page.locator(".session-tomorrow")).toContainText("a quick review of “Turn an action into one idea” on a new topic, then “Link ideas with a noun”");
+    // The skill I passed lights up on the journey card (Today drew the ladder again first).
+    await expect(page.locator('#ladder .tick[data-skill="c1-noun-phrase"]')).toHaveClass(/lit/);
     await expectNoSideScroll(page);
     fs.mkdirSync(OUT, { recursive: true });
     await expect(page.locator("#session-done")).toHaveScreenshot(`session-done-${scheme}.png`, { animations: "disabled" });
@@ -284,7 +307,9 @@ test("Done for today is a calm full stop; a row under Want more? opens its step"
   await page.goto("/");
   await expect(body(page)).toHaveClass(/s-done/); // the day was already done when Today loaded
   await page.getByRole("button", { name: "Done for today" }).click();
-  await expect(page.locator("#session-after")).toHaveText("See you tomorrow.");
+  await expect(page.locator("#session-after")).toContainText("See you tomorrow.");
+  await expect(page.getByRole("button", { name: "Done for today" })).toBeHidden(); // the buttons give way; Then and now and Tomorrow stay
+  await expect(page.locator("#session-after .then-now")).toBeVisible();
   expect(await focusedId(page)).toBe("session-done-title");
   // Reloading puts the buttons back; the "Next skill" row opens the task step.
   await page.reload();
@@ -439,13 +464,13 @@ test("the Coached session switch in Settings is kept in this browser", async ({ 
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
   await page.goto("/settings.html");
   const toggle = page.locator("#session-toggle");
-  await expect(toggle).not.toBeChecked(); // off until I turn it on
-  await toggle.check();
-  expect(await page.evaluate(() => localStorage.getItem("bw-session"))).toBe("on");
-  await page.reload();
-  await expect(toggle).toBeChecked();
+  await expect(toggle).toBeChecked(); // on until I turn it off
   await toggle.uncheck();
   expect(await page.evaluate(() => localStorage.getItem("bw-session"))).toBe("off");
+  await page.reload();
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  expect(await page.evaluate(() => localStorage.getItem("bw-session"))).toBe("on");
 });
 
 test("a broken list never stops Today: the whole page shows", async ({ page }) => {

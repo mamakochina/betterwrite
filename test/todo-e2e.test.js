@@ -79,6 +79,7 @@ test("a first day: today's skill, then the two extras that fit (Free write and n
   assert.strictEqual(todo.level, "C1");
   assert.deepStrictEqual(todo.moved, []);
   assert.deepStrictEqual(todo.more, []);
+  assert.deepStrictEqual([todo.passedToday, todo.tomorrow], [[], ""], "nothing to say before the core lines are done");
 
   const again = await get("/api/todo");
   assert.strictEqual(again.status, 200);
@@ -267,4 +268,8 @@ test("core lines done while an extra still waits: coreDone, with what moved and 
   assert.strictEqual(todo.allDone, false, "the extras still wait, so the whole list is not done");
   assert.deepStrictEqual(todo.moved, ["You passed “" + skills[0].title + "”. One more pass on another day makes it secure."]);
   assert.deepStrictEqual(todo.more.map((row) => row.key), ["more-task"], "Free write and Learn are already on the list, so only the next skill is new");
+  // For the Day done screen: the skill passed today lights up on the ladder, and one sentence says what waits tomorrow
+  // (skill 1 was passed once today, so it is not secure: it comes back as a review, then skill 2).
+  assert.deepStrictEqual(todo.passedToday, [skills[0].id]);
+  assert.strictEqual(todo.tomorrow, "Tomorrow: a quick review of “" + skills[0].title + "” on a new topic, then “" + skills[1].title + "”.");
 });

@@ -1,6 +1,6 @@
 # Today as a coached session: the build plan (slice 3)
 
-Status: **approved on 2026-10-24 with all five recommendations; 3a built (see the end of part 4); 3b to 3d not started.** Approved direction: `design/session-sketch.html`. Slice 1 (moments, sounds, the coach's words) is live. Slice 2 ("Then and now") is being built in another session. This is the big one: it changes what every Today screen looks like, so it needs the owner's OK before any code.
+Status: **approved on 2026-10-24 with all five recommendations; 3a, 3b, 3c and 3d are built (see the end of part 4); not deployed yet.** Approved direction: `design/session-sketch.html`. Slice 1 (moments, sounds, the coach's words) is live. Slice 2 ("Then and now") is being built in another session. This is the big one: it changes what every Today screen looks like, so it needs the owner's OK before any code.
 
 ## The idea in plain words
 
@@ -73,6 +73,8 @@ The session only exists when all three are true: (1) the server sent a to-do wit
 - A coached skill keeps its tab bar on the skill screen and the pink Fix it together chat in the feedback column; their polish is 3c.
 
 **3c, built (2026-10-24).** Coached skills and the page steps, as planned, with these choices: the cross on the page steps goes straight back to `index.html` (the session then opens on the next step), `session-route.js` is the one drawing of the route (so the bar on Today and the bar on the Practice and level-check pages cannot drift apart), and the frame only exists with `?from=session` (a reload of `practice.html?set=...` after a set was opened loses it, and the page is then the normal Practice page). The `Your focus` tab for coached skills is the old tab; the start screen's focus line opens the skill screen first.
+
+**3d, built (2026-10-24).** Day done in full (Then and now from slice 2, the Tomorrow line, the ladder light-up) and the session as the default. The three small server fields of the plan are `coreDone` (3a), `passedToday` and `tomorrow` (3d), all pure code. The old long page stays behind "Show the whole page", `?page=1` and the Settings switch, and its code is untouched.
 
 Each sub-slice ships by itself with the switch off by default until 3d. You can try 3a today and 3b a few days later, on your own account, before it is the default for anyone.
 
