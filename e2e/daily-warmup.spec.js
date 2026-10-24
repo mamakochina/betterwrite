@@ -135,7 +135,9 @@ test("the card is the first thing after the journey card: a top row, then the fi
   });
   expect(order.warmup).toBeGreaterThanOrEqual(order.ladder);
   expect(order.grid).toBeGreaterThan(order.warmup);
-  expect(await page.evaluate(() => document.querySelector("#ladder").nextElementSibling.id)).toBe("daily-warmup");
+  // Right after the journey card, or after the day's to-do when there is one (todo.js puts it first).
+  expect(await page.evaluate(() => document.querySelector("#todo").nextElementSibling.id)).toBe("daily-warmup");
+  expect(await page.evaluate(() => document.querySelector("#ladder").nextElementSibling.id)).toBe("todo");
 
   // The top row only says what this is and has "Skip today": a warm-up can mix patterns, so no pattern is named there.
   await expect(card(page).locator(".dw-head .dw-label")).toHaveText("Warm-up · about 2 minutes");
@@ -195,7 +197,9 @@ test("the card also shows when there is nothing more to do today", async ({ page
   await expect(page.locator("#rest")).toBeVisible();
   await expect(card(page)).toBeVisible();
   await expect(card(page).locator(".dw-title")).toHaveText("Articles (a, an, the)");
-  expect(await page.evaluate(() => document.querySelector("#ladder").nextElementSibling.id)).toBe("daily-warmup");
+  // Right after the journey card, or after the day's to-do when there is one (todo.js puts it first).
+  expect(await page.evaluate(() => document.querySelector("#todo").nextElementSibling.id)).toBe("daily-warmup");
+  expect(await page.evaluate(() => document.querySelector("#ladder").nextElementSibling.id)).toBe("todo");
 });
 
 test("an empty answer is not sent", async ({ page }) => {

@@ -42,6 +42,11 @@
     <!-- Where I am on the C1 ladder: one segment per skill, grouped by stage. Filled by today.js. -->
     <div class="progress" id="ladder" hidden></div>
 
+    <!-- The day's to-do (todo.js): the coach's short list of what to do today, in order, each line with why it is
+         there; lines tick themselves when I have really done them. Right after the journey card, before the warm-up
+         (its usual first line). Empty and hidden unless the server sends one; never on a practice task. -->
+    <section class="todo" id="todo" aria-labelledby="todo-title" hidden></section>
+
     <!-- The daily warm-up (daily-warmup.js): fix my own old slips, about 2 minutes. Orange = Warm-up.
          Right after the journey card, before the skill and the task. Empty and hidden unless the server
          sends one; never on a practice task. -->
@@ -105,7 +110,7 @@
       </div>
 
       <div class="today-main">
-      <div class="write-step">
+      <div class="write-step" id="write-step" tabindex="-1">
         <section class="task-block" aria-labelledby="task-meta">
           <p class="label" id="task-meta"></p>
           <p class="task" id="task"></p>
@@ -184,6 +189,7 @@
   <script src="answer-diff.js"></script>
   <script src="coach.js"></script>
   <script src="daily-warmup.js"></script>
+  <script src="todo.js"></script>
   <script src="today.js"></script>
 </body>
 </html>

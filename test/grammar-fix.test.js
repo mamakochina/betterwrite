@@ -1,7 +1,7 @@
 // Tests for grammar-fix.js: which recurring mistake the Today page offers a fix for.
 const test = require("node:test");
 const assert = require("node:assert");
-const { pickGrammarFix, fixDoneToday, rankPatterns, GRAMMAR_FIX_MIN_ERRORS } = require("../grammar-fix");
+const { pickGrammarFix, fixDoneToday, finishedFixes, rankPatterns, GRAMMAR_FIX_MIN_ERRORS } = require("../grammar-fix");
 const LESSONS = require("../lessons.json");
 
 const NOW = new Date(2026, 9, 12, 18, 0); // 12 October 2026, 18:00 local time
@@ -120,4 +120,15 @@ test("fixDoneToday: a finished run today counts; a half run, another day or avoi
   // Guided-fix and warm-up answers are practice too, but not quiz runs.
   const warmup = quizRun("tense_error", 12, "warmup-7");
   assert.strictEqual(fixDoneToday(warmup, NOW), false);
+});
+
+test("finishedFixes: every finished quiz run with its pattern and the moment it was finished, oldest first", () => {
+  const half = quizRun("spelling", 9).slice(0, 3); // three of four steps: not finished
+  const avoided = [...quizRun("word_order", 8).slice(0, 3), event("word_order", "avoided", "practice", day(8, 13), "quiz-word_order8")];
+  const runs = finishedFixes([...quizRun("missing_article", 10), ...quizRun("comma_splice", 4), ...half, ...avoided, ...errors("spelling", 3)]);
+  assert.deepStrictEqual(runs, [
+    { pattern: "comma_splice", date: day(4, 12) },
+    { pattern: "missing_article", date: day(10, 12) },
+  ]);
+  assert.deepStrictEqual(finishedFixes([]), []);
 });

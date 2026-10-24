@@ -1,0 +1,298 @@
+// Browser tests for the day's to-do on the Today page, at phone (360px) and desktop (1280px) width.
+// The Today page comes from the real test server; the to-do is faked in the browser with fixed lists shaped like
+// the server's (todo-store.js todoFor()), so the pictures never depend on what other tests did on the shared
+// server. The rules (which lines, ticks, the coach's line) are tested in test/todo*.test.js.
+const fs = require("node:fs");
+const path = require("node:path");
+const { test, expect } = require("@playwright/test");
+
+const OUT = path.join(__dirname, "..", "e2e-output", "todo");
+
+const line = (fields) => ({ extra: false, state: "todo", result: "", next: false, ...fields });
+
+// The morning of the approved sketch: the warm-up first, a practice before the skill it trains, the skill, the
+// word to use, and Learn under "If you have time".
+const MORNING = {
+  day: "2026-10-24",
+  level: "C1",
+  items: [
+    line({ key: "warmup", kind: "warmup", count: 3, title: "Fix 3 of your old mistakes", why: "They come back today: articles (a, an, the) and fixed prepositions.", minutes: 2, link: { scroll: "daily-warmup" }, next: true }),
+    line({ key: "practice", kind: "practice", move: "so_what", skillId: "c1-example-comment", forWhat: "task", title: "Practise: Say what your example proves", why: "This point stopped 10 of your 14 tries on today's skill.", minutes: 5, link: { href: "practice.html" } }),
+    line({ key: "task", kind: "task", skillId: "c1-example-comment", skillTitle: "Give an example, then comment on it", title: "Today's skill: Give an example, then comment on it", why: "Skill 9 of 21. One pass opens the next skill.", minutes: 8, link: { scroll: "write-step" } }),
+    line({ key: "word", kind: "word", phrase: "mitigate the risk", title: "Use “mitigate the risk” in your writing", why: "You are learning it in Learn. Use it right on 2 days and it is yours.", minutes: 0, link: { scroll: "write-step" } }),
+    line({ key: "learn", kind: "learn", title: "Learn 5 words", why: "2 words need their second day: substantial, detrimental.", minutes: 5, link: { href: "learn.html" }, extra: true }),
+  ],
+  next: "warmup",
+  done: 0,
+  total: 5,
+  minutesLeft: 20,
+  allDone: false,
+  coach: "Start with 3 of your old mistakes. Then practise the point that stops you most, and use it straight away in today's skill.",
+  moved: [],
+  more: [],
+};
+const [WARM, PRACTICE, TASK, WORD, LEARN] = MORNING.items;
+
+// The same list with Learn put aside ("Not today").
+const LEARN_OFF = { ...MORNING, items: [WARM, PRACTICE, TASK, WORD, { ...LEARN, state: "off", result: "Not today. The words wait for you." }], minutesLeft: 15 };
+
+// Later the same day: the warm-up and the practice are done, today's skill is next.
+const HALF = {
+  ...MORNING,
+  items: [
+    { ...WARM, state: "done", result: "Done: 2 of 3 right", next: false },
+    { ...PRACTICE, state: "done", result: "Done: Ready" },
+    { ...TASK, next: true },
+    WORD,
+    { ...LEARN, state: "off", result: "Not today. The words wait for you." },
+  ],
+  next: "task",
+  done: 2,
+  minutesLeft: 8,
+  coach: "Now use what you just practised: write today's skill, and try “mitigate the risk” in it.",
+};
+
+// Everything done: what moved today, and "Want more?".
+const ALL_DONE = {
+  ...MORNING,
+  items: [
+    { ...WARM, state: "done", result: "Done: 2 of 3 right", next: false },
+    { ...PRACTICE, state: "done", result: "Done: Ready" },
+    { ...TASK, state: "done", result: "Done: passed" },
+    { ...WORD, state: "done", result: "Done: used right" },
+    { ...LEARN, state: "off", result: "Not today. The words wait for you." },
+  ],
+  next: null,
+  done: 4,
+  minutesLeft: 0,
+  allDone: true,
+  coach: "",
+  moved: [
+    "You passed “Give an example, then comment on it”. One more pass on another day makes it secure.",
+    "Warm-up: 2 of 3 mistakes fixed. The rest come back tomorrow.",
+    "You are Ready in “Say what your example proves”.",
+    "“mitigate the risk”: used right today. One more day and it is yours.",
+  ],
+  more: [
+    { key: "more-task", kind: "task", title: "Next skill: Contrast ideas across sentences", why: "It opened when you passed “Give an example, then comment on it”.", minutes: 8, link: { scroll: "write-step" } },
+    { key: "more-write", kind: "write", title: "Free write a paragraph", why: "Last time: 8 days ago. Free writing shows what you really know.", minutes: 15, link: { href: "write.html" } },
+  ],
+};
+
+// A small warm-up, so the warm-up line has its card to scroll to (daily-warmup-store.js view() shape).
+const WARMUP = {
+  id: "w-todo",
+  day: "2026-10-24",
+  state: "open",
+  shown: true,
+  total: 1,
+  answered: 0,
+  right: 0,
+  items: [{ n: 1, kind: "find", pattern: "missing_article", title: "Articles (a, an, the)", rule: "Use a or an for one thing the reader does not know yet.", find: "a mistake with a, an or the", answered: false, sentence: "She bought car yesterday." }],
+};
+
+// The Today page is the real one with `todo` (and `warmup`) set. GET /api/todo answers with the next list of
+// `refreshes` (or the same list), and the posts are recorded and faked.
+async function setUp(page, { todo = MORNING, warmup = null, refreshes = [], notToday = () => todo } = {}) {
+  await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
+  await page.route(/\/api\/today(\?.*)?$/, async (route) => {
+    const url = new URL(route.request().url());
+    const response = await route.fetch({ url: url.origin + "/api/today" + url.search });
+    await route.fulfill({ response, json: { ...(await response.json()), todo, warmup } });
+  });
+  const sent = { opened: [], notToday: [], gets: 0 };
+  await page.route("**/api/today/warmup/seen", (route) => route.fulfill({ json: { ok: true } }));
+  await page.route("**/api/todo", async (route) => {
+    sent.gets++;
+    await route.fulfill({ json: refreshes.length > 0 ? refreshes.shift() : todo });
+  });
+  await page.route("**/api/todo/opened", async (route) => {
+    sent.opened.push(route.request().postDataJSON());
+    await route.fulfill({ json: { ok: true } });
+  });
+  await page.route("**/api/todo/not-today", async (route) => {
+    const body = route.request().postDataJSON();
+    sent.notToday.push(body);
+    await route.fulfill({ json: notToday(body) });
+  });
+  return sent;
+}
+
+const card = (page) => page.locator("#todo");
+const rows = (page) => page.locator("#todo .todo-item");
+
+async function expectNoSideScroll(page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+test("morning: the list right after the journey card, the coach's line, the next line marked, the extras apart", async ({ page }) => {
+  await setUp(page, { warmup: WARMUP });
+  await page.goto("/");
+  await expect(card(page)).toBeVisible();
+  // Between the journey card and the warm-up card.
+  expect(await page.evaluate(() => document.querySelector("#ladder").nextElementSibling.id)).toBe("todo");
+  expect(await page.evaluate(() => document.querySelector("#todo").nextElementSibling.id)).toBe("daily-warmup");
+  await expect(card(page).locator(".todo-title")).toHaveText("Your to-do today");
+  await expect(card(page).locator(".todo-meta")).toHaveText("0 of 5 done · about 20 min");
+  await expect(card(page).locator(".todo-pips i")).toHaveCount(5);
+  await expect(card(page).locator(".todo-coach")).toHaveText(MORNING.coach);
+
+  await expect(rows(page)).toHaveCount(5);
+  const first = rows(page).nth(0);
+  await expect(first).toHaveClass(/k-warmup/);
+  await expect(first).toHaveClass(/is-next/);
+  await expect(first.locator("a")).toHaveAttribute("aria-current", "step");
+  await expect(first.locator(".todo-name")).toHaveText("Fix 3 of your old mistakes");
+  await expect(first.locator(".todo-why")).toHaveText(WARM.why);
+  await expect(first.locator(".todo-min")).toHaveText("2 min");
+  await expect(first.locator(".todo-go")).toContainText("Start");
+  // The others wait: a chevron, no "Start", no aria-current.
+  await expect(rows(page).nth(2).locator(".todo-go")).toHaveCount(0);
+  await expect(rows(page).nth(2).locator("a")).not.toHaveAttribute("aria-current", "step");
+  // The word: its phrase in the writing font, "In your task" instead of a time.
+  await expect(rows(page).nth(3).locator(".todo-q")).toHaveText("“mitigate the risk”");
+  await expect(rows(page).nth(3).locator(".todo-min")).toHaveText("In your task");
+  // The links: a line on another page is a real link.
+  await expect(rows(page).nth(1).locator("a")).toHaveAttribute("href", "practice.html");
+  await expect(rows(page).nth(4).locator("a")).toHaveAttribute("href", "learn.html");
+  // Only the extra has "Not today", under "If you have time".
+  await expect(card(page).locator(".todo-sub")).toHaveText("If you have time");
+  await expect(card(page).locator(".todo-skip")).toHaveCount(1);
+  await expect(card(page).getByRole("button", { name: "Not today: Learn 5 words" })).toBeVisible();
+  await expectNoSideScroll(page);
+});
+
+test("a line on Today scrolls to its card and takes the keyboard; opening a line is told to the server", async ({ page }) => {
+  const sent = await setUp(page, { warmup: WARMUP });
+  await page.goto("/");
+  await rows(page).nth(0).locator("a").click();
+  await expect.poll(() => page.evaluate(() => document.activeElement && document.activeElement.id)).toBe("daily-warmup");
+  await rows(page).nth(2).locator("a").click();
+  await expect.poll(() => page.evaluate(() => document.activeElement && document.activeElement.id)).toBe("write-step");
+  await expect.poll(() => sent.opened.map((body) => body.key)).toEqual(["warmup", "task"]);
+  expect(page.url()).not.toContain("#"); // no jump in the address: a reload starts at the top
+});
+
+test("Not today puts an extra aside and Put it back brings it back; the keyboard stays on the button", async ({ page }) => {
+  const sent = await setUp(page, { notToday: (body) => (body.back ? MORNING : LEARN_OFF) });
+  await page.goto("/");
+  await card(page).getByRole("button", { name: "Not today: Learn 5 words" }).click();
+  const learn = rows(page).nth(4);
+  await expect(learn).toHaveClass(/is-off/);
+  await expect(learn.locator(".todo-why")).toHaveText("Not today. The words wait for you.");
+  const back = card(page).getByRole("button", { name: "Put it back: Learn 5 words" });
+  await expect(back).toBeFocused();
+  await expect(card(page).locator(".todo-meta")).toHaveText("0 of 5 done · about 15 min");
+  await back.click();
+  await expect(rows(page).nth(4)).not.toHaveClass(/is-off/);
+  await expect(card(page).getByRole("button", { name: "Not today: Learn 5 words" })).toBeFocused();
+  expect(sent.notToday).toEqual([{ key: "learn" }, { key: "learn", back: true }]);
+});
+
+test("after something is done the card starts folded; it opens with a tap, folds with Hide, and remembers", async ({ page }) => {
+  await setUp(page, { todo: HALF });
+  await page.goto("/");
+  const fold = card(page).locator("button.todo-fold");
+  await expect(card(page)).toHaveClass(/is-folded/);
+  await expect(fold).toHaveAttribute("aria-expanded", "false");
+  await expect(fold).toHaveText("To-do2 of 5 done · Next: Today's skill: Give an example, then comment on it");
+  await expect(rows(page)).toHaveCount(0);
+  // Folded, the card gives the room back: on a wide screen the writing box is on the first screen again
+  // (the same rule as the Today test of the skill card). Open in the morning, the list comes first on purpose.
+  if (page.viewportSize().width >= 1200) {
+    const box = await page.locator("#draft").boundingBox();
+    expect(box.y).toBeLessThan(page.viewportSize().height - 200);
+  }
+
+  await fold.click();
+  await expect(rows(page)).toHaveCount(5);
+  await expect(card(page).locator(".todo-hide")).toBeFocused();
+  await expect(rows(page).nth(0)).toHaveClass(/is-done/);
+  await expect(rows(page).nth(0).locator(".todo-why")).toHaveText("Done: 2 of 3 right");
+  await expect(rows(page).nth(2)).toHaveClass(/is-next/);
+  await expect(card(page).locator(".todo-coach")).toHaveText(HALF.coach);
+  await page.reload();
+  await expect(rows(page)).toHaveCount(5); // I opened it today: it stays open
+
+  await card(page).locator(".todo-hide").click();
+  await expect(card(page).locator("button.todo-fold")).toBeFocused();
+  await page.reload();
+  await expect(card(page)).toHaveClass(/is-folded/);
+});
+
+test("a line that ticks while I am on the page updates the open list and never folds it", async ({ page }) => {
+  const sent = await setUp(page, { refreshes: [HALF] });
+  await page.goto("/");
+  await expect(rows(page).nth(0)).toHaveClass(/is-next/);
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("todo:refresh")));
+  await expect(rows(page).nth(0)).toHaveClass(/is-done/);
+  await expect(card(page)).not.toHaveClass(/is-folded/);
+  await expect(card(page).locator(".todo-meta")).toHaveText("2 of 5 done · about 8 min");
+  expect(sent.gets).toBe(1);
+});
+
+test("all done: what moved today and Want more?, shown open once, then folded", async ({ page }) => {
+  await setUp(page, { todo: ALL_DONE });
+  await page.goto("/");
+  await expect(card(page)).toHaveClass(/is-all-done/);
+  await expect(card(page).locator("h2")).toHaveText("All done for today");
+  await expect(card(page).locator(".todo-lead")).toContainText("Your next to-do comes tomorrow.");
+  await expect(card(page).locator(".todo-moved li")).toHaveText(ALL_DONE.moved);
+  await expect(card(page).locator(".todo-more > p")).toHaveText("Want more? (not on your list)");
+  await expect(card(page).locator(".todo-more .todo-name")).toHaveText(ALL_DONE.more.map((row) => row.title));
+  await expect(card(page).locator(".todo-skip")).toHaveCount(0);
+  await page.reload();
+  await expect(card(page)).toHaveClass(/is-folded/);
+  await expect(card(page).locator("button.todo-fold")).toContainText("All done for today");
+});
+
+test("the last line done while the list is folded opens it, so I see what moved", async ({ page }) => {
+  await setUp(page, { todo: HALF, refreshes: [ALL_DONE] });
+  await page.goto("/");
+  await expect(card(page)).toHaveClass(/is-folded/);
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("todo:refresh")));
+  await expect(card(page)).toHaveClass(/is-all-done/);
+  await expect(card(page).locator(".todo-moved li")).toHaveCount(4);
+});
+
+test("no list today, or an empty one: no card", async ({ page }) => {
+  await setUp(page, { todo: null });
+  await page.goto("/");
+  await expect(page.locator("#ladder")).toBeVisible();
+  await expect(card(page)).toBeHidden();
+  await page.unroute(/\/api\/today(\?.*)?$/);
+  await setUp(page, { todo: { ...MORNING, items: [], total: 0, next: null } });
+  await page.reload();
+  await expect(page.locator("#ladder")).toBeVisible();
+  await expect(card(page)).toBeHidden();
+});
+
+// ---- Pictures (light and dark): the baselines of the card, and full pictures of the top of Today to look at ----
+
+for (const scheme of ["light", "dark"]) {
+  test(`pictures of the to-do (${scheme})`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    fs.mkdirSync(OUT, { recursive: true });
+    const states = [["morning", MORNING], ["folded", HALF], ["half-open", HALF], ["all-done", ALL_DONE]];
+    for (const [name, todo] of states) {
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+      await setUp(page, { todo, warmup: name === "morning" ? WARMUP : null });
+      await page.goto("/");
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      if (name === "half-open") await card(page).locator("button.todo-fold").click();
+      await expect(card(page)).toBeVisible();
+      await page.mouse.move(0, 0); // no row under the pointer: a picture shows no hover
+      await expect(card(page)).toHaveScreenshot(`todo-${name}-${scheme}.png`, { animations: "disabled" });
+      await page.screenshot({ path: path.join(OUT, `${name}-${testInfo.project.name}-${scheme}.png`), clip: await clipTop(page) });
+    }
+  });
+}
+
+// The top of the page down to a little below the to-do card (for the pictures to look at).
+async function clipTop(page) {
+  const box = await card(page).boundingBox();
+  const size = page.viewportSize();
+  return { x: 0, y: 0, width: size.width, height: Math.min(Math.ceil(box.y + box.height + 120), 2400) };
+}

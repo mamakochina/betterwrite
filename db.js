@@ -449,4 +449,25 @@ if (!db.prepare("PRAGMA table_info(practice_answers)").all().some((column) => co
 }
 db.exec("CREATE INDEX IF NOT EXISTS practice_answers_set ON practice_answers (set_id)");
 
+// The daily to-do on Today (todo-store.js): one list per user, day and level, made on the first visit of the
+// day and kept all day ("day" is the local calendar day, "YYYY-MM-DD"). "items" is JSON text: the lines of
+// todo.js planDay() ({ key, kind, title, why, minutes, extra, link, ... }); their ticks are worked out again on
+// every visit from what I really did, so they are not saved. "off" = the keys of the extras I put aside with
+// "Not today" (JSON); "logged" = the keys already logged as done (each "todo_done" row is made once);
+// all_done_at = when every line was done (the "todo_all_done" row is made then).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS daily_todos (
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(user_id),
+    day         TEXT NOT NULL,
+    level       TEXT NOT NULL,
+    created_at  TEXT NOT NULL,
+    items       TEXT NOT NULL,
+    off         TEXT NOT NULL DEFAULT '[]',
+    logged      TEXT NOT NULL DEFAULT '[]',
+    all_done_at TEXT,
+    UNIQUE (user_id, day, level)
+  )
+`);
+
 module.exports = db;

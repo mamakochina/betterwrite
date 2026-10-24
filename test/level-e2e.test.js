@@ -195,5 +195,6 @@ test("the placement check and the level check each wrote a check row, and the re
   assert.ok(Number.isInteger(placement.ms));
   assert.deepStrictEqual([level.band, level.words], ["high B2", ESSAY.split(" ").length]);
   assert.ok(!JSON.stringify(checks).includes(ESSAY), "the log keeps no essay text");
-  assert.deepStrictEqual(rows.filter((r) => r.kind === "action").map((r) => [r.name, r.details.where]), [["reused", "level_check"]]);
+  // (The Today page's to-do logs its own action rows, "todo_...": not part of this flow.)
+  assert.deepStrictEqual(rows.filter((r) => r.kind === "action" && !r.name.startsWith("todo_")).map((r) => [r.name, r.details.where]), [["reused", "level_check"]]);
 });

@@ -25,6 +25,7 @@ const { checkTask, writeTaskC1, checkTaskRecords } = require("./task-check");
 const { writeTaskStepUp } = require("./task-stepup");
 const { handleTodayRoute } = require("./today-routes");
 const { handleDailyWarmupRoute } = require("./daily-warmup-routes");
+const { handleTodoRoute } = require("./todo-routes");
 const { handleWordBankRoute } = require("./word-bank-routes");
 const { handleLearnRoute } = require("./learn-routes");
 const { handleMovesRoute } = require("./move-practice-routes");
@@ -293,6 +294,9 @@ function handleRequest(request, response) {
   // The daily warm-up on Today: its answers and "Skip today". (The warm-up itself comes with GET /api/today.)
   // The two AI functions are looked up when they are used, so a test can replace them.
   if (handleDailyWarmupRoute(request, response, urlPath, readBody, { judgeAnswers: (...args) => warmupAi.judgeAnswers(...args), askModel: (...args) => ai.askModel(...args) })) return;
+
+  // The daily to-do on Today: the list, "Not today" and which line I opened. (Today also gets it with GET /api/today.)
+  if (handleTodoRoute(request, response, urlPath, readBody, content)) return;
 
   if (handleWordBankRoute(request, response, urlPath, readBody, content, ai)) return;
 

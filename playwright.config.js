@@ -4,6 +4,8 @@
 // so these tests can never touch your real data or call the real AI.
 // Port 3100 is the normal test server. Port 3101 has a monthly budget of $0, so the
 // "budget is used" message can be tested without spending anything (e2e/budget.spec.js).
+// Both leave out the day's to-do on Today (BETTERWRITE_TODO=off): on a shared server its list would change with the
+// order the tests run in. e2e/todo.spec.js gives the page fixed lists instead.
 const { defineConfig } = require("@playwright/test");
 
 // Uses Microsoft Edge, which Windows already has, so nothing extra to download.
@@ -32,13 +34,13 @@ module.exports = defineConfig({
       command: "node server.js",
       url: "http://localhost:3100",
       reuseExistingServer: false,
-      env: { PORT: "3100", BETTERWRITE_DB: ":memory:", ANTHROPIC_API_KEY: "", BETTERWRITE_FAKE_AI: "1" },
+      env: { PORT: "3100", BETTERWRITE_DB: ":memory:", ANTHROPIC_API_KEY: "", BETTERWRITE_FAKE_AI: "1", BETTERWRITE_TODO: "off" },
     },
     {
       command: "node server.js",
       url: "http://localhost:3101",
       reuseExistingServer: false,
-      env: { PORT: "3101", BETTERWRITE_DB: ":memory:", ANTHROPIC_API_KEY: "", BETTERWRITE_FAKE_AI: "1", BETTERWRITE_BUDGET_USD: "0" },
+      env: { PORT: "3101", BETTERWRITE_DB: ":memory:", ANTHROPIC_API_KEY: "", BETTERWRITE_FAKE_AI: "1", BETTERWRITE_BUDGET_USD: "0", BETTERWRITE_TODO: "off" },
     },
   ],
 });

@@ -16,6 +16,7 @@ function fill(userId) {
   db.prepare("INSERT INTO events (user_id, pattern, sentence, outcome, session_id, source, date) VALUES (?, 'articles', 's', 'error', 'x', 'task', ?)").run(userId, d);
   db.prepare("INSERT INTO warmups (id, user_id, created_at, items) VALUES (?, ?, ?, '[]')").run("w" + userId, userId, d);
   db.prepare("INSERT INTO daily_warmups (id, user_id, day, created_at, items) VALUES (?, ?, ?, ?, '[]')").run("dw" + userId, userId, d, d);
+  db.prepare("INSERT INTO daily_todos (user_id, day, level, created_at, items) VALUES (?, ?, 'C1', ?, '[]')").run(userId, d, d);
   db.prepare("INSERT INTO analyses (user_id, session_id, band, date) VALUES (?, 'x', 'B2', ?)").run(userId, d);
   db.prepare("INSERT INTO profile (user_id, target_level, goal) VALUES (?, 'C1', 'General')").run(userId);
   db.prepare("INSERT INTO task_attempts (user_id, task_id, skill_id, topic, text, passed, date) VALUES (?, 't', 'k', 'p', 'x', 1, ?)").run(userId, d);

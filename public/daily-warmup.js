@@ -178,6 +178,8 @@ const dailyWarmup = (() => {
       } else {
         data = result.warmup;
         showItem(item.n);
+        // The last answer finishes the warm-up: its line on the day's to-do (todo.js) ticks.
+        if (data.state !== "open") document.dispatchEvent(new CustomEvent("todo:refresh"));
       }
     } catch (error) {
       status.textContent = error.message;
@@ -197,6 +199,7 @@ const dailyWarmup = (() => {
       const result = await post("/api/today/warmup/skip", { id: data.id });
       data = result.warmup;
       paint(true);
+      document.dispatchEvent(new CustomEvent("todo:refresh")); // its line on the day's to-do says "Skipped"
     } catch (error) {
       skipButton.disabled = false;
       let status = body.querySelector(".dw-status");

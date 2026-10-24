@@ -61,6 +61,7 @@ const { pickGrammarFix } = require("./grammar-fix");
 const { LESSONS } = require("./practice");
 const { checkDailyLimit } = require("./cost-guard");
 const { dailyWarmupFor } = require("./daily-warmup-store");
+const { todoFor } = require("./todo-store");
 const { squash } = require("./validate");
 const { findPhraseUses, todayWords, partnerLookup, upgradeWithPartners } = require("./word-bank");
 const { logUsage, logRouteError } = require("./usage-log");
@@ -84,6 +85,24 @@ function safeWarmup(userId) {
   } catch (error) {
     console.error("Could not make the daily warm-up:", error.message);
     logUsage(userId, "error", "warmup", { message: error.message });
+    return null;
+  }
+}
+
+// Today's to-do (todo-store.js), made on the first call of the day and kept; warmup = the warm-up just read, so it
+// is not read twice. Like the warm-up, a problem here never stops the Today page from loading: it is logged and
+// the page has no to-do.
+// BETTERWRITE_TODO=off leaves it out: only the browser tests set it (playwright.config.js), because on their one
+// shared test server the list would change with the order the tests run in; e2e/todo.spec.js gives the page fixed
+// lists instead.
+const TODO_ON = process.env.BETTERWRITE_TODO !== "off";
+function safeTodo(userId, content, warmup) {
+  if (!TODO_ON) return null;
+  try {
+    return todoFor(userId, content, new Date(), warmup);
+  } catch (error) {
+    console.error("Could not make the to-do:", error.message);
+    logUsage(userId, "error", "todo", { message: error.message });
     return null;
   }
 }
@@ -811,6 +830,7 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
         const attempts = getAttempts(currentUserId());
         const practiceId = new URL(request.url, "http://localhost").searchParams.get("skill");
         if (practiceId !== null) checkPractice(curriculum, attempts, practiceId);
+        const warmup = practiceId === null ? safeWarmup(currentUserId()) : null;
         const page = todayPage(curriculum, attempts, new Date(), practiceId, getSkillUseCounts(currentUserId()));
         // A task left open comes back with its checked result: the word upgrade goes with its partner phrases.
         if (page.open) page.open.result = withPartners(page.open.result, content);
@@ -825,8 +845,9 @@ function handleTodayRoute(request, response, urlPath, readBody, content, ai) {
         sendJson(response, 200, {
           ...page,
           words: todayWords(getBank(currentUserId()), coreWords, page.skill ? page.skill.id : null),
-          // Today's daily warm-up (my own old slips), never on a practice task.
-          warmup: practiceId === null ? safeWarmup(currentUserId()) : null,
+          // Today's daily warm-up (my own old slips) and the day's to-do, never on a practice task.
+          warmup,
+          todo: practiceId === null ? safeTodo(currentUserId(), content, warmup) : null,
           grammarFix: pickGrammarFix(getEvents(currentUserId()), LESSONS),
           // "Your focus": my main thinking habit from my last tries, or null (focus.js, code only).
           focus: focusView(curriculum, attempts, getReasoningEvents(currentUserId()), getEvents(currentUserId()), LESSONS),

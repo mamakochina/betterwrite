@@ -1535,6 +1535,8 @@ async function loadUpgrade(check) {
   } catch (error) {
     // nothing to say
   }
+  // The records of the try are saved now, with the phrases I used: the to-do's word line may tick.
+  document.dispatchEvent(new CustomEvent("todo:refresh"));
 }
 
 // The grammar fix offer (build step 8): one recurring mistake from my ledger, shown once
@@ -1659,6 +1661,7 @@ async function reveal(revealButton, status) {
     feedback.append(drawC1(data.c1Version, mine, "Learn from a stronger version"));
     showClosedButtons().focus({ preventScroll: true });
     viewClosedButton();
+    document.dispatchEvent(new CustomEvent("todo:refresh")); // the task is closed: its to-do line ticks
   } catch (error) {
     status.textContent = error.message;
     revealButton.disabled = false;
@@ -2280,6 +2283,7 @@ el("check").addEventListener("click", async () => {
     editRestored = false;
     drawTask(el("task").textContent);
     showChecked(check, check.reused ? null : previous);
+    document.dispatchEvent(new CustomEvent("todo:refresh")); // a pass, or a task that closed, ticks a line of the to-do
     loadUpgrade(check); // the word upgrade comes a few seconds later (not waited for)
     // Same text as the last check: the server showed the saved result (no try used).
     if (check.reused) showMessage("Your text has not changed since the last check, so this is the same result. No try was used.");
@@ -2337,6 +2341,12 @@ async function load() {
     dailyWarmup.draw(practiceId ? null : page.warmup);
   } catch (error) {
     console.error("The daily warm-up could not be drawn:", error);
+  }
+  // The day's to-do, right after the journey card (todo.js). Like the warm-up, a problem in it must never stop Today.
+  try {
+    todoCard.draw(practiceId ? null : page.todo);
+  } catch (error) {
+    console.error("The to-do could not be drawn:", error);
   }
   window.scrollTo(0, 0);
 

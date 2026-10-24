@@ -30,6 +30,20 @@ function fixDoneToday(events, now = new Date()) {
   return [...answers.values()].some((count) => count >= FIX_STEPS);
 }
 
+// Every quiz run I finished, oldest first: [{ pattern, date }] (date = the answer that finished it). The to-do on
+// Today reads it: when I last did a grammar fix, and which one I did today.
+function finishedFixes(events) {
+  const runs = new Map();
+  for (const event of events) {
+    if (event.source !== "practice" || event.outcome === "avoided" || !String(event.sessionId).startsWith("quiz-")) continue;
+    const run = runs.get(event.sessionId) || { pattern: event.pattern, count: 0, date: "" };
+    run.count++;
+    if (run.count === FIX_STEPS) run.date = event.date;
+    runs.set(event.sessionId, run);
+  }
+  return [...runs.values()].filter((run) => run.count >= FIX_STEPS).map((run) => ({ pattern: run.pattern, date: run.date })).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
 // The patterns I could work on, in the order they are offered: most errors in real writing, then the
 // most recent error, then alphabetical. events = all my ledger events; lessons = lessons.json (only
 // patterns with a lesson qualify, so never "other").
@@ -64,4 +78,4 @@ function pickGrammarFix(events, lessons, now = new Date()) {
   return { pattern: first.pattern, title: first.title, errors: first.errors };
 }
 
-module.exports = { pickGrammarFix, rankPatterns, fixDoneToday, GRAMMAR_FIX_MIN_ERRORS, FIX_STEPS };
+module.exports = { pickGrammarFix, rankPatterns, fixDoneToday, finishedFixes, GRAMMAR_FIX_MIN_ERRORS, FIX_STEPS };

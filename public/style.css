@@ -2523,7 +2523,7 @@ section.your-words .btns { margin: var(--s-4) 0 0; }
 .today-main > .skill-history { order: 4; }
 @media (min-width: 1200px) {
   .pg-today > .col { max-width: 1120px; }
-  .pg-today > .col > :not(#ladder):not(.practice-back):not(.budget-note):not(.daily-warmup):not(.today) { max-width: 688px; margin-inline: auto; }
+  .pg-today > .col > :not(#ladder):not(.practice-back):not(.budget-note):not(.daily-warmup):not(.todo):not(.today) { max-width: 688px; margin-inline: auto; }
   .today {
     grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
     column-gap: var(--s-6);
@@ -4225,6 +4225,155 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   .daily-warmup { margin-top: var(--s-3); padding: var(--s-3) var(--s-4); }
   .daily-warmup .dw-sentence,
   .daily-warmup .dw-right { padding: var(--s-3); font-size: 17px; }
+}
+
+/* =====================================================================
+   The day's to-do on Today (public/todo.js; rules in todo.js; approved sketch design/todo-sketch.html):
+   the coach's short list of what to do today, right after the journey card and as wide as it. A white
+   card: "Your to-do today" with a yellow stroke, one small bar per line (green when done), the coach's
+   line, then one boxed row per line in the colour of the part of the app it opens (orange warm-up, pink
+   practice and grammar fix, yellow today's skill, violet words and Learn, blue Free write, green level
+   check): a ring, the icon and the name, why it is there, the time. The next line has a 2px border and
+   its tint, and says "Start". A done line has a green tick and says what happened; a line put aside or
+   skipped has a dashed ring. Folded, the card is one line; all done, it shows what moved today.
+   ===================================================================== */
+.todo {
+  margin-top: var(--s-4);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.todo .k-warmup   { --k-hl: var(--o-hl); --k-tint: var(--o-tint); --k-strong: var(--o-strong); --k-icon: var(--i-warmup); }
+.todo .k-practice { --k-hl: var(--p-hl); --k-tint: var(--p-tint); --k-strong: var(--p-strong); --k-icon: var(--i-target); }
+.todo .k-task     { --k-hl: var(--y-hl); --k-tint: var(--y-tint); --k-strong: var(--y-strong); --k-icon: var(--i-today); }
+.todo .k-word     { --k-hl: var(--v-hl); --k-tint: var(--v-tint); --k-strong: var(--v-strong); --k-icon: var(--i-words); }
+.todo .k-learn    { --k-hl: var(--v-hl); --k-tint: var(--v-tint); --k-strong: var(--v-strong); --k-icon: var(--i-learn); }
+.todo .k-write    { --k-hl: var(--b-hl); --k-tint: var(--b-tint); --k-strong: var(--b-strong); --k-icon: var(--i-write); }
+.todo .k-fix      { --k-hl: var(--p-hl); --k-tint: var(--p-tint); --k-strong: var(--p-strong); --k-icon: var(--i-ledger); }
+.todo .k-level    { --k-hl: var(--g-hl); --k-tint: var(--g-tint); --k-strong: var(--g-strong); --k-icon: var(--i-progress); }
+
+.todo-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.todo-title { margin: 0 auto 0 0; font: 700 var(--fs-h2)/1.3 var(--display); }
+.todo-title span,
+.todo-fold-label span { padding: 0 3px; background: linear-gradient(transparent 52%, var(--y-under) 52%, var(--y-under) 92%, transparent 92%); }
+.todo-meta { display: inline-flex; align-items: center; gap: 10px; font: 600 13px/1.3 var(--ui); color: var(--pencil); font-variant-numeric: tabular-nums; }
+.todo-pips { display: inline-flex; gap: 3px; }
+.todo-pips i { width: 18px; height: 6px; border-radius: 3px; background: var(--rule); }
+.todo-pips i.on { background: var(--g-hl); }
+button.todo-hide,
+button.todo-skip {
+  min-height: 32px;
+  padding: 0 6px;
+  background: none;
+  box-shadow: none;
+  color: var(--pencil);
+  font: 600 13px/1 var(--ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button.todo-hide:hover,
+button.todo-skip:hover { background: none; color: var(--ink); }
+button.todo-skip { min-height: 40px; padding: 0 10px; }
+.todo-head button.todo-hide { margin-left: auto; } /* on a phone the head wraps: Hide stays on the right */
+
+.todo-coach { display: flex; gap: 10px; max-width: 62ch; margin: var(--s-2) 0 var(--s-4); font: 400 15px/1.5 var(--ui); color: var(--ink); }
+.todo-coach::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--y-hl); box-shadow: 0 0 0 3px var(--y-tint); }
+.todo .todo-q { font-family: var(--text); }
+
+.todo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.todo-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+a.todo-row {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 56px;
+  padding: 8px 12px;
+  background: var(--sheet);
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+a.todo-row:hover { background: var(--k-tint); border-color: var(--k-hl); color: var(--ink); }
+a.todo-row:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
+.todo-item.is-next a.todo-row { padding: 7px 11px; border: 2px solid var(--k-hl); background: var(--k-tint); }
+.todo-state { box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--k-hl); }
+.todo-item.is-done .todo-state { position: relative; border-color: var(--g-strong); background: var(--g-strong); }
+.todo-item.is-done .todo-state::after { content: ""; position: absolute; inset: 3px; background: var(--sheet); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+.todo-item.is-off .todo-state { border: 2px dashed var(--rule); }
+.todo-text { display: grid; min-width: 0; }
+.todo-name { font: 700 16px/1.3 var(--display); }
+.todo-name::before { content: ""; display: inline-block; vertical-align: -2px; width: 16px; height: 16px; margin-right: 8px; background: var(--k-strong); -webkit-mask: var(--k-icon) center / contain no-repeat; mask: var(--k-icon) center / contain no-repeat; }
+.todo-why { margin-top: 2px; font: 400 14px/1.4 var(--ui); color: var(--pencil); }
+.todo-item.is-done .todo-name,
+.todo-item.is-off .todo-name { color: var(--pencil); }
+.todo-item.is-done .todo-why { color: var(--g-strong); font-weight: 600; }
+.todo-side { display: inline-flex; align-items: center; gap: 8px; }
+.todo-min { padding: 3px 7px; border-radius: var(--r-tag); background: var(--k-tint); color: var(--k-strong); font: 700 12px/1.2 var(--ui); white-space: nowrap; }
+.todo-item.is-done .todo-min,
+.todo-item.is-off .todo-min { display: none; }
+.todo-go { font: 700 14px/1 var(--ui); color: var(--pen); white-space: nowrap; }
+.todo-chev { width: 16px; height: 16px; background: var(--pencil); -webkit-mask: var(--i-chev) center / contain no-repeat; mask: var(--i-chev) center / contain no-repeat; }
+.todo-sub { margin: var(--s-4) 0 var(--s-2); font: 700 13px/1.3 var(--ui); color: var(--pencil); }
+.todo-note { margin: var(--s-3) 0 0; font: 400 14px/1.4 var(--ui); color: var(--pencil); }
+
+/* Folded: one line, the whole line is the button that opens the list. */
+.todo.is-folded { padding: 0; overflow: hidden; }
+button.todo-fold {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: 700 15px/1.3 var(--display);
+  text-align: left;
+}
+button.todo-fold:hover { background: var(--y-tint); color: var(--ink); }
+button.todo-fold:focus-visible { outline: 3px solid var(--b-strong); outline-offset: -3px; }
+.todo-fold-next { flex: 1; min-width: 0; font: 500 14px/1.3 var(--ui); color: var(--pencil); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.todo-fold-next b { color: var(--ink); }
+
+/* All done: what moved today, then "Want more?". */
+.todo.is-all-done { padding: var(--s-6) var(--s-5); text-align: center; }
+.todo-tick { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto var(--s-3); border-radius: 50%; background: var(--g-tint); }
+.todo-tick::after { content: ""; width: 26px; height: 26px; background: var(--g-strong); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+.todo-done-title { margin: 0; font: 700 24px/1.3 var(--display); }
+.todo-done-title span { padding: 0 3px; background: linear-gradient(transparent 52%, var(--g-under) 52%, var(--g-under) 92%, transparent 92%); }
+.todo-lead { margin: 4px 0 0; font: 400 15px/1.5 var(--ui); color: var(--pencil); }
+.todo-moved { max-width: 520px; margin: var(--s-5) auto 0; text-align: left; }
+.todo-moved h3 { margin: 0 0 var(--s-2); font: 700 var(--fs-h3)/1.3 var(--display); }
+.todo-moved ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.todo-moved li { display: flex; gap: 10px; font: 400 15px/1.45 var(--ui); }
+.todo-moved li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--g-strong); }
+.todo-more { max-width: 520px; margin: var(--s-5) auto 0; padding-top: var(--s-4); border-top: 1px solid var(--rule); text-align: left; }
+.todo-more > p { margin: 0 0 var(--s-2); font: 700 13px/1.3 var(--ui); color: var(--pencil); }
+.todo-more .todo-list { gap: 6px; }
+
+@media (pointer: coarse) {
+  button.todo-hide,
+  button.todo-skip { min-height: 44px; }
+}
+@media (max-width: 560px) {
+  .todo { margin-top: var(--s-3); padding: var(--s-4); }
+  a.todo-row { flex-basis: 100%; grid-template-columns: 26px minmax(0, 1fr); align-items: start; }
+  .todo-state { margin-top: 1px; }
+  .todo-side { grid-column: 2; justify-self: start; margin-top: 6px; }
+  .todo-chev,
+  .todo-go-arrow { display: none; }
+  .todo-item:has(.todo-skip) { justify-content: flex-end; }
+  .todo-fold .todo-pips { display: none; }
+  .todo.is-all-done { padding: var(--s-5) var(--s-4); }
 }
 
 /* =====================================================================
