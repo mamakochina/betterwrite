@@ -62,6 +62,27 @@
       return null;
     }
   }
+  // Wake the sound up inside a real tap or key press. A moment plays later, after a check comes back, and
+  // Firefox and Safari only let a page start its sound inside a tap: a sound started later stays silent.
+  // So every tap or key makes sure the sound is ready (a silent note the first time), and nothing else.
+  function unlock() {
+    if (!soundOn) return;
+    const c = audio();
+    if (!c || unlocked) return;
+    unlocked = true;
+    try {
+      const src = c.createBufferSource();
+      src.buffer = c.createBuffer(1, 1, c.sampleRate);
+      src.connect(c.destination);
+      src.start(0);
+    } catch {
+      // A sound never breaks the page.
+    }
+  }
+  let unlocked = false;
+  for (const type of ["pointerdown", "keydown", "touchend"]) {
+    window.addEventListener(type, unlock, { capture: true, passive: true });
+  }
   // A soft bell: a sine with two quiet overtones that die away sooner.
   function bell(freq, at, len, vol) {
     const c = audio();
