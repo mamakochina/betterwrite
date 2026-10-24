@@ -2,7 +2,7 @@
 
 Approved design: the first sketch, `design/todo-sketch.html` (moments A to D). A more compact second version was tried and declined on 2026-10-24 ("I like the first design better").
 
-Status: **slices 1 and 2 built (2026-10-24)**: the list on Today (live since release v58), and "Next on your to-do" at the end of each activity with the To-do section in the Problem log. Slice 3 is not built yet.
+Status: **slices 1 and 2 built and live (2026-10-24, releases v58 and v60)**: the list on Today, and "Next on your to-do" at the end of each activity with the To-do section in the Problem log. Slice 3 is not built yet.
 
 ## The idea in one paragraph
 
