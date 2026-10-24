@@ -23,9 +23,9 @@ const skills = C1.curriculum.skills;
 let baseUrl;
 
 test.before(async () => {
-  // Profiles 2 to 4 (profile 1 is made by the database itself): each test below that calls todo-store.js
+  // Profiles 2 to 5 (profile 1 is made by the database itself): each test below that calls todo-store.js
   // directly uses its own, so their days do not mix.
-  for (const userId of [2, 3, 4]) db.prepare("INSERT OR IGNORE INTO users (user_id) VALUES (?)").run(userId);
+  for (const userId of [2, 3, 4, 5]) db.prepare("INSERT OR IGNORE INTO users (user_id) VALUES (?)").run(userId);
   await new Promise((resolve) => server.listen(0, resolve));
   baseUrl = "http://localhost:" + server.address().port;
 });
@@ -73,7 +73,7 @@ test("a first day: today's skill, then the two extras that fit (Free write and n
   assert.strictEqual(line(todo, "task").title, "Today's skill: " + skills[0].title);
   assert.strictEqual(line(todo, "task").why, "Skill 1 of 21. One pass opens the next skill.");
   assert.deepStrictEqual(todo.items.map((item) => [item.state, item.next]), [["todo", true], ["todo", false], ["todo", false]]);
-  assert.deepStrictEqual({ next: todo.next, done: todo.done, total: todo.total, minutesLeft: todo.minutesLeft, allDone: todo.allDone }, { next: "task", done: 0, total: 3, minutesLeft: 5 + 15 + 5, allDone: false });
+  assert.deepStrictEqual({ next: todo.next, done: todo.done, total: todo.total, minutesLeft: todo.minutesLeft, allDone: todo.allDone, coreDone: todo.coreDone }, { next: "task", done: 0, total: 3, minutesLeft: 5 + 15 + 5, allDone: false, coreDone: false });
   assert.strictEqual(todo.coach, "Start with today's skill.");
   assert.strictEqual(todo.day, dayOf(new Date()));
   assert.strictEqual(todo.level, "C1");
@@ -149,6 +149,7 @@ test("all done: what moved today, and Want more? with the skill my pass opened",
   for (const id of ["up-substantial", "up-mitigate", "up-foster", "up-exacerbate", "up-detrimental"]) saveAnswer(1, id, "gap", true);
   const { data } = await get("/api/todo");
   assert.strictEqual(data.allDone, true);
+  assert.strictEqual(data.coreDone, true);
   assert.strictEqual(data.next, null);
   assert.strictEqual(data.coach, "");
   assert.deepStrictEqual(data.items.map((item) => item.result), ["Done: passed", "Done: solid B2", "Done: 5 words"]);
@@ -254,4 +255,16 @@ test("opening a line says where from: the card or the end of an activity; See wh
 test("a line opened from the to-do under the menu is logged as from nav", async () => {
   assert.deepStrictEqual((await post("/api/todo/opened", { key: "learn", from: "nav" })).data, { ok: true });
   assert.strictEqual(usage("todo_opened").slice(-1)[0].details.from, "nav");
+});
+
+test("core lines done while an extra still waits: coreDone, with what moved and Want more?, but not allDone", () => {
+  const userId = 5;
+  addTry(userId, skills[0].id, { passed: true });
+  const todo = todoFor(userId, C1, new Date());
+  assert.deepStrictEqual(kinds(todo), ["task", "write", "learn"]);
+  assert.deepStrictEqual(todo.items.map((item) => item.state), ["done", "todo", "todo"]);
+  assert.strictEqual(todo.coreDone, true);
+  assert.strictEqual(todo.allDone, false, "the extras still wait, so the whole list is not done");
+  assert.deepStrictEqual(todo.moved, ["You passed “" + skills[0].title + "”. One more pass on another day makes it secure."]);
+  assert.deepStrictEqual(todo.more.map((row) => row.key), ["more-task"], "Free write and Learn are already on the list, so only the next skill is new");
 });

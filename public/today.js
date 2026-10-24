@@ -2382,9 +2382,18 @@ async function load() {
   } catch (error) {
     console.error("The daily warm-up could not be drawn:", error);
   }
+  // The coached session (session.js): when it is on, it shows one step at a time and takes the place of the to-do
+  // card. Off (the default), on a practice task or with no list, Today is the whole page. A problem in it must never
+  // stop Today either.
+  let inSession = false;
+  try {
+    inSession = coachedSession.draw(practiceId ? null : page.todo);
+  } catch (error) {
+    console.error("The session could not be drawn:", error);
+  }
   // The day's to-do, right after the journey card (todo.js). Like the warm-up, a problem in it must never stop Today.
   try {
-    todoCard.draw(practiceId ? null : page.todo);
+    todoCard.draw(practiceId || inSession ? null : page.todo);
   } catch (error) {
     console.error("The to-do could not be drawn:", error);
   }

@@ -386,6 +386,30 @@ test("tickDay: all done when every line is done, skipped, off or missed", () => 
   assert.strictEqual(tickDay([], nothing, []).allDone, false, "an empty list is never 'all done'");
 });
 
+test("tickDay: coreDone when every line that is not an extra is closed, however many extras wait", () => {
+  const core = {
+    ...nothing,
+    warmup: { state: "done", right: 3, total: 3 },
+    practiceRuns: [{ move: "so_what", status: "ready" }],
+    tasks: { "c1-example-comment": { passed: true, closed: false } },
+  };
+  // The learn extra still waits: the whole list is not done, but the session's day is.
+  const day = tickDay(morning(), core, []);
+  assert.strictEqual(day.coreDone, true);
+  assert.strictEqual(day.allDone, false);
+  assert.strictEqual(day.items[4].state, "todo", "the extra still waits");
+  // A missing core line (the task) keeps it open; a skipped warm-up and a word never used both count as closed.
+  assert.strictEqual(tickDay(morning(), { ...core, tasks: {} }, []).coreDone, false);
+  assert.strictEqual(tickDay(morning(), { ...core, warmup: { state: "skipped", right: 0, total: 3 } }, []).coreDone, true);
+  // Nothing to do at all, or only extras: there is no day to finish.
+  assert.strictEqual(tickDay([], nothing, []).coreDone, false);
+  const onlyExtras = planDay(facts({ warmup: null, task: null, ladderDone: false, learn: { waiting: ["substantial"], secondDay: true, due: [], lastDay: dayAgo(1) } }));
+  assert.ok(onlyExtras.length > 0 && onlyExtras.every((item) => item.extra));
+  assert.strictEqual(tickDay(onlyExtras, nothing, []).coreDone, false);
+  // The morning: not done.
+  assert.strictEqual(tickDay(morning(), nothing, []).coreDone, false);
+});
+
 test("tickDay: Free write, grammar fix and level check lines", () => {
   // The level check (20 min) leaves no room for Free write (15 min), but a grammar fix fits.
   const level = planDay(facts({ task: null, ladderDone: true, lastFreeWriteDay: null, fix: { pattern: "spelling", title: "spelling", errors: 5 } }));

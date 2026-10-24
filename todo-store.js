@@ -184,7 +184,7 @@ function logProgress(userId, row, day) {
 }
 
 // Today's to-do as the page draws it: { day, level, items (each with state, result and next), next, done, total,
-// minutesLeft, allDone, coach, moved, more }. The list is made on the first call of the day and kept.
+// minutesLeft, allDone, coreDone, coach, moved, more }. The list is made on the first call of the day and kept.
 // warmup = today's warm-up when the caller already has it (GET /api/today); otherwise it is read here (and made,
 // on the first visit of the day, like GET /api/today does).
 function todoFor(userId, content, now = new Date(), warmup = undefined) {
@@ -206,7 +206,9 @@ function todoFor(userId, content, now = new Date(), warmup = undefined) {
   const facts = todayFacts(content, data, todaysWarmup, now);
   const ticked = todo.tickDay(JSON.parse(row.items), facts, JSON.parse(row.off));
   logProgress(userId, row, ticked);
-  const end = ticked.allDone ? endOfDay(content, data, facts, ticked, now) : { moved: [], more: [] };
+  // "What moved today" and "Want more?" are made once the core lines are done (the coached session's Day done
+  // screen), not only when the extras are done too. The card on Today shows them only when allDone.
+  const end = ticked.allDone || ticked.coreDone ? endOfDay(content, data, facts, ticked, now) : { moved: [], more: [] };
   return {
     day: row.day,
     level: row.level,
@@ -216,6 +218,7 @@ function todoFor(userId, content, now = new Date(), warmup = undefined) {
     total: ticked.total,
     minutesLeft: ticked.minutesLeft,
     allDone: ticked.allDone,
+    coreDone: ticked.coreDone,
     coach: todo.coachLine(ticked),
     moved: end.moved,
     more: end.more,

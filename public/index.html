@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
   <script src="theme.js"></script>
+  <script src="session-pref.js"></script>
   <script src="profile-menu.js"></script>
   <script src="profile-guard.js"></script>
   <script src="error-report.js"></script>
@@ -35,9 +36,34 @@
     </div>
   </header>
 
+  <!-- The coached session's slim bar (session.js, SESSION-PLAN.md): pause, the route of today's steps, the sound
+       switch. Shown on the warm-up and task steps only, and only when a session is on. -->
+  <div class="session-bar" id="session-bar" role="region" aria-label="Your session" hidden>
+    <div class="session-bar-in">
+      <button type="button" class="session-ibtn is-pause" id="session-pause" aria-label="Pause and go back to the start"></button>
+      <ol class="session-route" id="session-route" aria-label="Today's steps"></ol>
+      <button type="button" class="session-ibtn is-sound" id="session-sound" aria-pressed="false" aria-label="Mute sounds"></button>
+    </div>
+    <p class="session-note" id="session-note"></p>
+  </div>
+  <p class="sr-only" id="session-announce" role="status"></p>
+
   <div class="col">
     <!-- Above the ladder, left-aligned like a breadcrumb. Shown while I practise a passed skill I picked from the ladder. -->
     <p class="practice-back" id="practice-back" hidden><a href="index.html">Back to today's task</a></p>
+
+    <!-- The coached session (session.js): the start screen and the Day done screen. Hidden unless a session is on. -->
+    <section class="session" id="session" aria-labelledby="session-title" hidden>
+      <h1 class="session-title" id="session-title" tabindex="-1"><span>Your session today</span></h1>
+      <p class="session-coach" id="session-coach" hidden></p>
+      <ol class="session-stops" id="session-stops" aria-label="Today's steps"></ol>
+      <button type="button" class="btn session-startbtn" id="session-start"></button>
+    </section>
+    <section class="session-done" id="session-done" aria-labelledby="session-done-title" hidden>
+      <h1 class="session-done-title" id="session-done-title" tabindex="-1"><span id="session-done-words">Day done!</span></h1>
+      <p class="session-done-sub" id="session-done-sub"></p>
+      <div class="session-moved" id="session-moved"></div>
+    </section>
 
     <!-- Where I am on the C1 ladder: one segment per skill, grouped by stage. Filled by today.js. -->
     <div class="progress" id="ladder" hidden></div>
@@ -51,6 +77,11 @@
          Right after the journey card, before the skill and the task. Empty and hidden unless the server
          sends one; never on a practice task. -->
     <section class="daily-warmup" id="daily-warmup" aria-label="Warm-up" hidden></section>
+
+    <!-- The coached session (session.js): under the journey card on the start and Day done screens (the extras, the
+         ways to the whole list, "Want more?", the Day done buttons). After the warm-up card, so the old page's order
+         stays: the journey card, the to-do card, the warm-up card. -->
+    <div class="session-after" id="session-after" hidden></div>
 
     <p class="page-message" id="page-message" hidden></p>
     <p class="budget-note" id="budget-note" role="status" hidden></p>
@@ -173,6 +204,11 @@
       <p class="btns rest-actions" id="rest-actions" data-level-text hidden><a class="btn" href="level.html">Take the C1 level check</a></p>
     </section>
     <div id="rest-fix"></div>
+
+    <!-- The one button at the bottom of a step (session.js): it shows when the step is done. -->
+    <div class="session-act" id="session-act" hidden>
+      <button type="button" class="btn go session-arrow" id="session-act-btn"></button>
+    </div>
   </div>
 
   <script src="level-name.js"></script>
@@ -193,6 +229,7 @@
   <script src="daily-warmup.js"></script>
   <script src="todo-next.js"></script>
   <script src="todo.js"></script>
+  <script src="session.js"></script>
   <script src="today.js"></script>
   <script src="todo-nav.js"></script>
 </body>

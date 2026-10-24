@@ -6299,3 +6299,151 @@ main.page.in-stage [data-home] { display: none !important; }
 .todo-day-done { font-weight: 700; color: var(--ink); }
 .todo-next-done b { color: var(--ink); }
 
+
+/* =====================================================================
+   Session (public/session.js, SESSION-PLAN.md slice 3a; approved sketch design/session-sketch.html): Today as a
+   coached session. A start screen ("Your session today": the coach's line, the steps, one Start button), one
+   screen per step with a slim bar (pause, the route, the sound switch) and one button at the bottom, and a
+   "Day done!" screen. Slice 3a only shows and hides the parts of the long page; every rule that touches an
+   existing part is under body.session-on, so with the switch off nothing here applies. Each step takes the
+   highlighter of the page it belongs to (orange warm-up, pink practice, yellow the skill, violet the word).
+   ===================================================================== */
+:root {
+  --i-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+  --i-mute: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='m22 9-6 6M16 9l6 6'/%3E%3C/svg%3E");
+  --i-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+}
+
+/* The part of the day a stop or a route segment stands for. */
+.session-stop.k-warmup,   .session-route li.k-warmup   { --k-hl: var(--o-hl); --k-tint: var(--o-tint); --k-strong: var(--o-strong); --k-icon: var(--i-warmup); }
+.session-stop.k-practice, .session-route li.k-practice { --k-hl: var(--p-hl); --k-tint: var(--p-tint); --k-strong: var(--p-strong); --k-icon: var(--i-target); }
+.session-stop.k-task,     .session-route li.k-task     { --k-hl: var(--y-hl); --k-tint: var(--y-tint); --k-strong: var(--y-strong); --k-icon: var(--i-today); }
+.session-stop.k-word,     .session-route li.k-word     { --k-hl: var(--v-hl); --k-tint: var(--v-tint); --k-strong: var(--v-strong); --k-icon: var(--i-words); }
+.session-stop.k-level,    .session-route li.k-level    { --k-hl: var(--g-hl); --k-tint: var(--g-tint); --k-strong: var(--g-strong); --k-icon: var(--i-progress); }
+
+/* ---- What shows on which screen. These only hide: a part that hides itself (the hidden attribute) stays hidden. ---- */
+/* The long page's to-do card is not part of a session; "See the whole list" brings it back on the start screen. */
+body.session-on #todo { display: none; }
+body.session-on.s-start.show-todo #todo { display: block; }
+body.session-on.s-start #daily-warmup,
+body.session-on.s-start #grid,
+body.session-on.s-start #rest,
+body.session-on.s-start #rest-fix,
+body.session-on.s-done #daily-warmup,
+body.session-on.s-done #grid,
+body.session-on.s-done #rest,
+body.session-on.s-done #rest-fix,
+body.session-on.s-warmup #ladder,
+body.session-on.s-warmup #grid,
+body.session-on.s-warmup #rest,
+body.session-on.s-warmup #rest-fix,
+body.session-on.s-task #ladder,
+body.session-on.s-task #daily-warmup { display: none; }
+/* A step is full focus: no sidebar, no tab bar. The start and Day done screens keep them. */
+body.session-on.s-step > .site-header { display: none; }
+body.session-on.s-step { padding-left: 0; padding-bottom: 0; }
+/* The screens that are not the task are one centred column. */
+body.session-on.s-start .session,
+body.session-on.s-start #ladder,
+body.session-on.s-start .session-after,
+body.session-on.s-done .session-done,
+body.session-on.s-done #ladder,
+body.session-on.s-done .session-after { max-width: 688px; margin-inline: auto; }
+body.session-on.s-warmup .daily-warmup { max-width: 640px; margin-inline: auto; }
+/* In a session the button at the bottom says what comes next; the warm-up's own "Next on your to-do" row is not needed. */
+body.session-on .daily-warmup .todo-next { display: none; }
+
+/* ---- The slim bar: pause, the route of today's steps, the sound switch ---- */
+.session-bar { position: sticky; top: 0; z-index: 15; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.session-bar-in { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: var(--s-3); padding: 8px 12px 4px; }
+.session-ibtn { display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: transparent; color: var(--pencil); box-shadow: none; }
+.session-ibtn::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.session-ibtn.is-pause { --icon: var(--i-x); }
+.session-ibtn.is-sound { --icon: var(--i-sound); }
+.session-ibtn.is-sound.is-muted { --icon: var(--i-mute); color: var(--p-strong); }
+.session-ibtn:hover { background: color-mix(in srgb, var(--rule) 60%, transparent); color: var(--ink); }
+.session-ibtn:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+.session-route { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.session-route li { display: grid; gap: 5px; min-width: 0; }
+.session-route .bar { position: relative; height: 8px; border-radius: 4px; background: var(--rule); overflow: hidden; transition: background-color 300ms; }
+.session-route .bar i { position: absolute; inset: 0; background: var(--g-hl); transform: scaleX(0); transform-origin: left center; transition: transform 560ms cubic-bezier(0.16, 1, 0.3, 1); }
+.session-route li.now .bar { background: var(--k-hl); }
+.session-route li.done .bar i { transform: scaleX(1); }
+.session-route li.missed .bar { background: color-mix(in srgb, var(--rule) 70%, var(--pencil)); }
+.session-route .lab { display: flex; justify-content: center; align-items: center; gap: 4px; font: 600 12px/1.3 var(--ui); color: var(--pencil); white-space: nowrap; }
+.session-route li.now .lab { color: var(--k-strong); font-weight: 700; }
+.session-route li.done .lab { color: var(--g-strong); }
+.session-route li.done .lab::before { content: ""; width: 12px; height: 12px; background: currentColor; -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+.session-note { margin: 0; padding: 0 16px 8px; text-align: center; font: 400 13px/1.4 var(--ui); color: var(--pencil); }
+/* Narrow phones: the bars carry the route, and the note line names the step. */
+@media (max-width: 479px) {
+  .session-route .lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .session-route .bar, .session-route .bar i { transition: none; }
+}
+
+/* ---- The start screen ---- */
+.session { margin-top: var(--s-4); padding: 24px 24px 20px; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); box-shadow: var(--shadow); }
+.session-title, .session-done-title { margin: 0 0 var(--s-2); width: fit-content; max-width: 100%; font: 700 30px/1.15 var(--display); letter-spacing: -0.02em; }
+.session-title:focus, .session-done-title:focus { outline: none; }
+.session-title span { padding: 0 3px; background: linear-gradient(transparent 52%, var(--y-under) 52%, var(--y-under) 92%, transparent 92%); }
+.session-coach { display: flex; gap: 10px; align-items: baseline; max-width: 58ch; margin: 0 0 var(--s-5); font: 400 16px/1.5 var(--ui); }
+.session-coach::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--y-hl); box-shadow: 0 0 0 3px var(--y-tint); transform: translateY(-1px); }
+.session-stops { list-style: none; margin: 0 0 var(--s-5); padding: 0; display: grid; }
+.session-stop { position: relative; display: grid; grid-template-columns: 36px 1fr auto; gap: 14px; align-items: start; padding: 10px 0; }
+/* The line that joins one stop to the next, from under its circle to the next circle. */
+.session-stop:not(:last-child)::after { content: ""; position: absolute; left: 17px; top: 50px; bottom: -6px; width: 2px; border-radius: 1px; background: var(--rule); }
+.stop-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--k-tint); box-shadow: inset 0 0 0 1.5px var(--k-hl); }
+.stop-ic::before { content: ""; width: 18px; height: 18px; background: var(--k-strong); -webkit-mask: var(--k-icon) center / contain no-repeat; mask: var(--k-icon) center / contain no-repeat; }
+.session-stop.is-next .stop-ic { box-shadow: inset 0 0 0 3px var(--k-hl); }
+.session-stop.is-done .stop-ic { background: var(--g-strong); box-shadow: none; }
+.session-stop.is-done .stop-ic::before { background: var(--sheet); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+.session-stop.is-off .stop-ic { background: var(--sheet); box-shadow: inset 0 0 0 1.5px var(--rule); }
+.session-stop.is-off .stop-ic::before { background: var(--pencil); }
+.stop-text { display: grid; min-width: 0; }
+.stop-name { font: 700 16px/1.3 var(--display); }
+.stop-why { margin-top: 2px; font: 400 14px/1.4 var(--ui); color: var(--pencil); }
+.session-stop.is-done .stop-name, .session-stop.is-off .stop-name { color: var(--pencil); }
+.session-stop.is-done .stop-why { color: var(--g-strong); font-weight: 600; }
+.stop-min { margin-top: 3px; padding: 2px 8px; border-radius: var(--r-tag); background: var(--k-tint); color: var(--k-strong); font: 700 12px/1.4 var(--ui); white-space: nowrap; }
+.session-stop.is-done .stop-min, .session-stop.is-off .stop-min { display: none; }
+.session-startbtn { width: 100%; min-height: 56px; font-size: 17px; }
+.session-dim { font-weight: 500; opacity: 0.85; }
+@media (max-width: 560px) {
+  .session { padding: 18px 16px 16px; }
+  .session-title, .session-done-title { font-size: 25px; }
+  .session-stop { grid-template-columns: 36px 1fr; }
+  .stop-min { grid-column: 2; justify-self: start; margin-top: 0; }
+}
+
+/* Under the journey card: the extras, the way to the whole list or the whole page, and the Day done buttons. */
+.session-after { margin-top: var(--s-4); }
+.session-extras { margin: 0 0 var(--s-2); font: 400 14px/1.5 var(--ui); color: var(--pencil); }
+.session-extras a { color: var(--pen); font-weight: 600; }
+.session-foot { display: flex; flex-wrap: wrap; gap: 4px var(--s-5); margin: 0; }
+.session-link { min-height: 0; padding: 4px 0; background: none; box-shadow: none; color: var(--pencil); font: 600 14px/1.4 var(--ui); text-decoration: underline; text-underline-offset: 3px; }
+.session-link:hover { background: none; color: var(--ink); }
+@media (pointer: coarse) { .session-link { padding: 12px 0; } }
+.session-see { margin: 0; font: 600 16px/1.5 var(--ui); color: var(--g-strong); }
+.session-done-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--s-5); }
+@media (max-width: 560px) { .session-done-btns .btn { flex: 1 1 100%; } }
+
+/* ---- The one button at the bottom of a step ---- */
+.session-act { display: flex; max-width: 640px; margin: 0 auto; padding: var(--s-4) 0 var(--s-8); }
+.session-act .btn { flex: 1 1 auto; }
+.session-arrow::after { content: ""; display: inline-block; width: 18px; height: 18px; margin-left: 8px; vertical-align: -3px; background: currentColor; -webkit-mask: var(--i-arrow) center / contain no-repeat; mask: var(--i-arrow) center / contain no-repeat; }
+@media (max-width: 900px) {
+  .session-act { position: sticky; bottom: 0; z-index: 12; margin-inline: -16px; padding: var(--s-3) 16px calc(var(--s-3) + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
+}
+
+/* ---- The Day done screen ---- */
+.session-done { margin-top: var(--s-6); }
+.session-done-title { font-size: clamp(36px, 7vw, 52px); line-height: 1.05; letter-spacing: -0.035em; }
+.session-done-title span { padding: 0 3px; background: linear-gradient(transparent 52%, var(--g-under) 52%, var(--g-under) 92%, transparent 92%); }
+.session-done-sub { margin: 0 0 var(--s-5); font: 400 17px/1.5 var(--ui); }
+.session-moved { margin: 0 0 var(--s-4); padding: 16px 20px; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); box-shadow: var(--shadow); }
+.session-moved h2 { margin: 0 0 var(--s-2); font: 700 var(--fs-h3)/1.3 var(--display); }
+.session-moved ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.session-moved li { display: flex; gap: 10px; font: 400 15px/1.45 var(--ui); }
+.session-moved li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--g-hl); }
