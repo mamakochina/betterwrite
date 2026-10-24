@@ -62,6 +62,7 @@ const { LESSONS } = require("./practice");
 const { checkDailyLimit } = require("./cost-guard");
 const { dailyWarmupFor } = require("./daily-warmup-store");
 const { todoFor, TODO_ON } = require("./todo-store");
+const { findThenNow } = require("./then-now");
 const { squash } = require("./validate");
 const { findPhraseUses, todayWords, partnerLookup, upgradeWithPartners } = require("./word-bank");
 const { logUsage, logRouteError } = require("./usage-log");
@@ -200,8 +201,25 @@ function checkAnswer(curriculum, skill, taskId, text, lastResult, lastPassed, ex
     // Practice for the thinking moves in the "What to fix" list of a skill without the coach: the items that
     // are stuck (still not yet on the 2nd try, or after hint 2), or already practised (move-practice-offer.js).
     ...practiceField(offersForTask({ userId: currentUserId(), curriculum, attempts: after, taskId, noteOffers: true })),
+    // "Then and now": after a pass, my old sentence next to today's (then-now.js; code only, no AI).
+    ...thenNowField(skill, after, taskId, lastPassed),
     ...extra,
   };
+}
+
+// The page gets `thenNow` only after a pass that has a pair. A problem here never fails a check: it is logged and
+// the card is simply not shown.
+function thenNowField(skill, attempts, taskId, passed) {
+  if (!passed) return {};
+  try {
+    const mine = attempts.filter((a) => a.taskId === taskId);
+    const pair = findThenNow({ skill, attempts, passing: mine[mine.length - 1], now: new Date() });
+    return pair ? { thenNow: pair } : {};
+  } catch (error) {
+    console.error("Could not make the then-and-now pair:", error.message);
+    logUsage(currentUserId(), "error", "then_now", { message: error.message });
+    return {};
+  }
 }
 
 // The page gets `practice` only when there is an offer to draw (a missing field is an empty list).

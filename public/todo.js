@@ -218,6 +218,8 @@ const todoCard = (() => {
       moved.append(h("h3", "", "What moved today"), ul);
       box.append(moved);
     }
+    // My old sentence next to the one I passed with today (then-now.js on the server; then-now.js in public draws it).
+    if (data.thenNow && typeof drawThenNow === "function") box.append(drawThenNow(data.thenNow, data.level, { headingTag: "h3" }));
     if (data.more.length > 0) {
       const more = h("div", "todo-more");
       more.append(h("p", "", "Want more? (not on your list)"), list(data.more.map((rowItem) => ({ ...rowItem, state: "todo", next: false, extra: false }))));
