@@ -383,9 +383,11 @@ async function sendSentence(data, text, status, check, onReply) {
   }
 }
 
-// After a reply: the coach's line under the box, then either "Next" (right, or the step is over) or
-// another try (a not-yet on the same item).
-function showReply(reply, { box, checkRow, actions, status, slot }) {
+// After a reply: the coach's line under the box, then either "Next" (right, or the item is given up) or
+// another try (a not-yet on the same item). step = the step this box belongs to: when the server's view
+// is on another step, the item was given up and the run went on, so this box must close (an answer typed
+// into it would be judged as the next step's answer).
+function showReply(reply, { box, checkRow, actions, status, slot, step }) {
   const result = reply.result;
   if (result.counts === false) {
     tell(status, result.line);
@@ -397,7 +399,7 @@ function showReply(reply, { box, checkRow, actions, status, slot }) {
   announce(result.line + " " + (result.question || ""));
   // A right answer in a writing step is a small moment (the judge said "right"; code counts the steps).
   if (result.verdict === "right" && typeof Moments !== "undefined") Moments.small({ pop: bubble });
-  const goOn = result.verdict === "right" || reply.view.easier || reply.view.ended;
+  const goOn = result.verdict === "right" || reply.view.easier || reply.view.ended || reply.view.step !== step;
   if (goOn) {
     // A right answer ends the step: my words stay on screen but cannot be changed.
     for (const node of box) {
@@ -430,7 +432,7 @@ function drawFinish(data) {
   field.append(sentence);
   field.addEventListener("click", () => fill.focus());
   const checkRow = h("div", "pr-actions");
-  const check = btn(view.labels.check, "btn", () => sendSentence(data, fill.textContent, status, check, (reply) => showReply(reply, { box: [fill], checkRow, actions, status, slot })));
+  const check = btn(view.labels.check, "btn", () => sendSentence(data, fill.textContent, status, check, (reply) => showReply(reply, { box: [fill], checkRow, actions, status, slot, step: view.step })));
   checkRow.append(check);
   const status = statusLine();
   const slot = h("div");
@@ -474,7 +476,7 @@ function drawFix(data) {
   const slot = h("div");
   const actions = h("div", "pr-actions");
   actions.hidden = true;
-  const check = btn("Check my sentence", "btn", () => sendSentence(data, box.value, status, check, (reply) => showReply(reply, { box: [box], checkRow, actions, status, slot })));
+  const check = btn("Check my sentence", "btn", () => sendSentence(data, box.value, status, check, (reply) => showReply(reply, { box: [box], checkRow, actions, status, slot, step: view.step })));
   row.append(check);
   // The hint link: the questions I may ask myself, one at a time (no answer is ever shown here).
   const hints = view.item.hints || [];
@@ -510,7 +512,7 @@ function drawWrite(data) {
   const slot = h("div");
   const actions = h("div", "pr-actions");
   actions.hidden = true;
-  const check = btn(view.labels.check, "btn", () => sendSentence(data, box.value, status, check, (reply) => showReply(reply, { box: [box], checkRow, actions, status, slot })));
+  const check = btn(view.labels.check, "btn", () => sendSentence(data, box.value, status, check, (reply) => showReply(reply, { box: [box], checkRow, actions, status, slot, step: view.step })));
   checkRow.append(check);
   box.addEventListener("input", () => tell(status, ""));
   wrap.append(checkRow);

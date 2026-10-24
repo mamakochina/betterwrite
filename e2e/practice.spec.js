@@ -277,6 +277,40 @@ test("two wrong answers in a row on a step: one easier Spot it item, then the st
   await expect(page.locator(".pr-fill")).toHaveText("");
 });
 
+// The owner's live bug (24 Oct, practice_answers rows 19 and 20): two wrong answers on the step again give the item up
+// and the run goes on to Fix yours, but the page kept the Finish it box open, so the next answers were judged against
+// my own sentence about 'fresher air' while the screen still showed 'Rain fell all weekend'.
+test("two wrong answers on the step again give the item up: the page goes on to the next step and closes the old box", async ({ page }) => {
+  const state = await fakePractice(page);
+  await page.goto("/practice.html");
+  await playToFinish(page);
+  for (const text of ["nothing special here", "nothing special at all"]) {
+    await page.locator(".pr-fill").fill(text);
+    await next(page, "Check my comment").click();
+    await expect(page.locator(".pr-coach .say")).toContainText("Not yet");
+  }
+  await next(page, "Try an easier one").click();
+  await page.locator(".pr-option").nth(rightIndex(SET.spot[1])).click();
+  await next(page, "Next: Finish it").click();
+  await expect(page.locator("#stage .learn-slip")).toContainText(SET.finish[1].point);
+  // The step again: two wrong answers give this item up, and there is no second easier item.
+  await page.locator(".pr-fill").fill("nothing special here");
+  await next(page, "Check my comment").click();
+  await expect(page.locator(".pr-coach .say")).toContainText("Not yet");
+  await expect(page.locator(".pr-fill")).toHaveAttribute("contenteditable", "plaintext-only");
+  await page.locator(".pr-fill").fill("nothing special at all");
+  await next(page, "Check my comment").click();
+  await expect(page.locator(".pr-coach .say")).toContainText("Not yet");
+  // The old box is closed and the way on is a button (it used to stay open for another "try").
+  await expect(page.getByRole("button", { name: "Check my comment" })).toBeHidden();
+  await expect(page.locator(".pr-fill")).toHaveAttribute("contenteditable", "false");
+  const answersSent = state.posts.length;
+  await next(page, "Next: Fix yours").click();
+  await expect(page.locator(".pr-count")).toHaveText("Step 4 of 5");
+  await expect(page.locator("#stage .pr-slip-weak")).toContainText(SET.fix[0].sentence);
+  expect(state.posts.length).toBe(answersSent);
+});
+
 test("a practice that ends without 3 right says one more round tomorrow", async ({ page }) => {
   // 11 wrong answers are on record; the next one is the 12th and ends the run.
   await fakePractice(page, { answers: Array(11).fill(false) });
