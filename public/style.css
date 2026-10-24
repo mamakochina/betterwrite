@@ -4371,6 +4371,77 @@ button.todo-fold:focus-visible { outline: 3px solid var(--b-strong); outline-off
 .todo-next-done { margin: 0; font: 400 14px/1.45 var(--ui); color: var(--pencil); }
 .daily-warmup .todo-next { border-top-color: color-mix(in srgb, var(--o-hl) 60%, transparent); }
 
+/* The to-do on every page (public/todo-nav.js): one button, placed by the header. From 901px a small white block right
+   under the menu in the sidebar ("To-do" with its yellow stroke and "2/5", the bars, "Next: ..."); on phones a pill in
+   the top bar before Settings ("2/5", and the word "To-do" from 420px). It opens the whole list in a pop-up. */
+.site-header .todo-nav {
+  display: grid;
+  gap: 6px;
+  min-height: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-btn);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  font: 600 13px/1.3 var(--ui);
+  text-align: left;
+}
+.site-header .todo-nav:hover { background: var(--y-tint); color: var(--ink); box-shadow: inset 0 0 0 2px var(--y-hl); }
+.site-header .todo-nav:focus-visible { outline: 3px solid var(--b-strong); outline-offset: 2px; }
+.todo-nav[hidden] { display: none; }
+.todo-nav-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.todo-nav-word { padding: 0 3px; font: 700 15px/1.3 var(--display); background: linear-gradient(transparent 52%, var(--y-under) 52%, var(--y-under) 92%, transparent 92%); }
+.todo-nav-count { color: var(--pencil); font-variant-numeric: tabular-nums; }
+.todo-nav-next { color: var(--pencil); font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.todo-nav.is-all-done .todo-nav-word { background: linear-gradient(transparent 52%, var(--g-under) 52%, var(--g-under) 92%, transparent 92%); }
+.todo-nav.is-all-done .todo-nav-next { color: var(--g-strong); font-weight: 700; }
+@media (min-width: 901px) {
+  .sidebar .todo-nav { width: 100%; margin-top: var(--s-3); }
+}
+@media (max-width: 900px) {
+  .site-header .todo-nav { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-right: 6px; padding: 4px 10px; flex: none; }
+  .site-header .todo-nav .todo-pips,
+  .site-header .todo-nav .todo-nav-next { display: none; }
+  .site-header .todo-nav-head { gap: 6px; }
+  .site-header .todo-nav-count { color: var(--ink); font-weight: 700; }
+}
+@media (max-width: 479px) {
+  /* Room for the to-do button in a narrow top bar, so the profile name still shows: the logo keeps its "B" mark and
+     the word "BetterWrite" stays for screen readers only (has-todo is set by todo-nav.js while the button shows). */
+  .site-header.has-todo .brand { font-size: 0; gap: 0; }
+  .site-header .todo-nav-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .site-header .todo-nav::before { content: ""; width: 16px; height: 16px; background: var(--y-strong); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+}
+
+/* The pop-up with the whole list (like the profile menu: a native popover, centred). */
+.todo-pop[popover] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(460px, calc(100vw - 32px));
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: var(--s-5);
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-lift, var(--shadow));
+}
+.todo-pop:not(:popover-open) { display: none; }
+.todo-pop::backdrop { background: rgba(20, 22, 30, 0.35); }
+.todo-pop-title { margin: 0; font: 700 var(--fs-h2)/1.3 var(--display); }
+.todo-pop-title span { padding: 0 3px; background: linear-gradient(transparent 52%, var(--y-under) 52%, var(--y-under) 92%, transparent 92%); }
+.todo-pop.is-all-done .todo-pop-title span { background: linear-gradient(transparent 52%, var(--g-under) 52%, var(--g-under) 92%, transparent 92%); }
+.todo-pop-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 var(--s-3); font: 600 13px/1.3 var(--ui); color: var(--pencil); }
+.todo-pop .todo-coach { margin-top: 0; }
+.todo-pop-moved { display: grid; gap: 8px; margin: 0 0 var(--s-4); padding: 0; list-style: none; }
+.todo-pop-moved li { display: flex; gap: 10px; font: 400 15px/1.45 var(--ui); }
+.todo-pop-moved li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--g-strong); }
+.todo-pop-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-4); }
+@media (max-width: 560px) { .todo-pop-foot .btn { flex: 1 1 auto; } }
+
 @media (pointer: coarse) {
   button.todo-hide,
   button.todo-skip { min-height: 44px; }

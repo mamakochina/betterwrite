@@ -10,8 +10,9 @@
 const todoParts = (() => {
   const KIND_CLASS = { warmup: "k-warmup", practice: "k-practice", review: "k-task", task: "k-task", word: "k-word", learn: "k-learn", write: "k-write", fix: "k-fix", level: "k-level" };
   const STATE_CLASS = { done: "is-done", off: "is-off", skipped: "is-off", missed: "is-off" };
-  // The places a line can be opened from, for the problem log ("card" = the to-do card on Today).
-  const FROM = ["card", "warmup", "task", "learn", "practice", "write", "fix", "level"];
+  // The places a line can be opened from, for the problem log ("card" = the to-do card on Today, "nav" = the to-do
+  // under the menu on every page: todo-nav.js).
+  const FROM = ["card", "nav", "warmup", "task", "learn", "practice", "write", "fix", "level"];
 
   function h(tag, className, text) {
     const node = document.createElement(tag);

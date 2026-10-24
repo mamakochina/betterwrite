@@ -250,3 +250,8 @@ test("opening a line says where from: the card or the end of an activity; See wh
   const rows = usage("todo_opened").slice(-3);
   assert.deepStrictEqual(rows.map((r) => [r.details.key, r.details.kind, r.details.from]), [["learn", "learn", "learn"], ["all-done", "all-done", "practice"], ["write", "write", "card"]]);
 });
+
+test("a line opened from the to-do under the menu is logged as from nav", async () => {
+  assert.deepStrictEqual((await post("/api/todo/opened", { key: "learn", from: "nav" })).data, { ok: true });
+  assert.strictEqual(usage("todo_opened").slice(-1)[0].details.from, "nav");
+});

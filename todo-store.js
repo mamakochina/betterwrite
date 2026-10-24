@@ -28,8 +28,9 @@ const { logUsage } = require("./usage-log");
 const TODO_ON = process.env.BETTERWRITE_TODO !== "off";
 
 const MORE_KEYS = ["more-task", "more-write", "more-learn"]; // the rows under "Want more?" (todo.js moreRows)
-// Where a line can be opened from: the card on Today, or "Next on your to-do" at the end of an activity (todo-next.js).
-const OPENED_FROM = ["card", "warmup", "task", "learn", "practice", "write", "fix", "level"];
+// Where a line can be opened from: the card on Today, the to-do under the menu on every page (todo-nav.js), or
+// "Next on your to-do" at the end of an activity (todo-next.js).
+const OPENED_FROM = ["card", "nav", "warmup", "task", "learn", "practice", "write", "fix", "level"];
 
 const rowFor = (userId, day, level) => db.prepare("SELECT * FROM daily_todos WHERE user_id = ? AND day = ? AND level = ?").get(userId, day, level);
 const lastOf = (list) => (list.length > 0 ? list[list.length - 1] : null);

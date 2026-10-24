@@ -2,7 +2,7 @@
 
 Approved design: the first sketch, `design/todo-sketch.html` (moments A to D). A more compact second version was tried and declined on 2026-10-24 ("I like the first design better").
 
-Status: **slices 1 and 2 built and live (2026-10-24, releases v58 and v60)**: the list on Today, and "Next on your to-do" at the end of each activity with the To-do section in the Problem log. Slice 3 is not built yet.
+Status: **all 3 slices built (2026-10-24)**: the list on Today (live since v58), "Next on your to-do" at the end of each activity with the To-do section in the Problem log (live since v60), and the to-do on every page (not deployed yet).
 
 ## The idea in one paragraph
 
@@ -81,4 +81,4 @@ The usage log gets `todo_made`, `todo_opened`, `todo_done`, `todo_all_done`, `to
 
 1. **The list on Today. Built 2026-10-24.** `todo.js` (pure rules, constants at the top, `test/todo.test.js`), `todo-store.js` (table `daily_todos`, emptied by a reset), `todo-routes.js` (`GET /api/todo`, `POST /api/todo/not-today`, `POST /api/todo/opened`; Today gets the list with `GET /api/today`), `public/todo.js` and its styles, `test/todo-e2e.test.js`, `e2e/todo.spec.js`.
 2. **"Next on your to-do" everywhere. Built 2026-10-24** (`public/todo-next.js`). At the end of the warm-up, a passed or closed task, Learn's round, a practice, a Free write check, a grammar fix and the level check, a row with the next line (moment D of the sketch). Plus a "To-do" section in the Problem log.
-3. **The to-do on every page.** A small block under the menu in the left sidebar, and a "To-do 2/5" button in the top bar on phones, both opening the list.
+3. **The to-do on every page. Built 2026-10-24** (`public/todo-nav.js`). A small block under the menu in the left sidebar, and a "To-do 2/5" button in the top bar on phones, both opening the list.

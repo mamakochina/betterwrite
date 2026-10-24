@@ -277,6 +277,14 @@ const todoCard = (() => {
     }
   }
 
+  // "Show it on Today" in the pop-up of the menu's to-do (todo-nav.js): open the list and go to it.
+  document.addEventListener("todo:open", () => {
+    if (!data) return;
+    open = true;
+    paint();
+    todoParts.scrollTo("todo");
+  });
+
   document.addEventListener("todo:refresh", () => {
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(refresh, 250); // a few events at once ask once

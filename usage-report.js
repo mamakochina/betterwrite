@@ -395,7 +395,7 @@ function speedSection(rows) {
 // The lines of the day's to-do (the kinds of todo.js) and the places a line can be opened from (OPENED_FROM in
 // todo-store.js), in plain words, for section 7.
 const TODO_KINDS = { warmup: "Warm-up", practice: "Practice", review: "Review", task: "Today's skill", word: "The word to use", learn: "Learn", write: "Free write", fix: "Grammar fix", level: "Level check" };
-const TODO_FROM = { card: "The to-do card on Today", warmup: "After the warm-up", task: "After a task", learn: "After a Learn round", practice: "After a practice", write: "After a Free write check", fix: "After a grammar fix", level: "After a level check" };
+const TODO_FROM = { card: "The to-do card on Today", nav: "The to-do in the menu", warmup: "After the warm-up", task: "After a task", learn: "After a Learn round", practice: "After a practice", write: "After a Free write check", fix: "After a grammar fix", level: "After a level check" };
 
 // 7. The to-do, from its action rows (todo-store.js): how many days had a list, and on how many everything was done;
 // per kind of line how often it was on the list, done, opened, put aside ("Not today") and left (on the list but

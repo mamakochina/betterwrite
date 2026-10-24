@@ -104,7 +104,8 @@ async function setUp(page, { todo = MORNING, warmup = null, refreshes = [], notT
   await page.route("**/api/today/warmup/seen", (route) => route.fulfill({ json: { ok: true } }));
   await page.route("**/api/todo", async (route) => {
     sent.gets++;
-    await route.fulfill({ json: refreshes.length > 0 ? refreshes.shift() : todo });
+    // sent.next = the answer from now on (a test sets it right before a refresh: the menu's to-do asks on load too).
+    await route.fulfill({ json: "next" in sent ? sent.next : refreshes.length > 0 ? refreshes.shift() : todo });
   });
   await page.route("**/api/todo/opened", async (route) => {
     sent.opened.push(route.request().postDataJSON());
@@ -222,14 +223,15 @@ test("after something is done the card starts folded; it opens with a tap, folds
 });
 
 test("a line that ticks while I am on the page updates the open list and never folds it", async ({ page }) => {
-  const sent = await setUp(page, { refreshes: [HALF] });
+  const sent = await setUp(page);
   await page.goto("/");
   await expect(rows(page).nth(0)).toHaveClass(/is-next/);
+  sent.next = HALF;
   await page.evaluate(() => document.dispatchEvent(new CustomEvent("todo:refresh")));
   await expect(rows(page).nth(0)).toHaveClass(/is-done/);
   await expect(card(page)).not.toHaveClass(/is-folded/);
   await expect(card(page).locator(".todo-meta")).toHaveText("2 of 5 done · about 8 min");
-  expect(sent.gets).toBe(1);
+  expect(sent.gets).toBeGreaterThanOrEqual(2); // the page load, then the card asked again
 });
 
 test("all done: what moved today and Want more?, shown open once, then folded", async ({ page }) => {
@@ -248,9 +250,10 @@ test("all done: what moved today and Want more?, shown open once, then folded", 
 });
 
 test("the last line done while the list is folded opens it, so I see what moved", async ({ page }) => {
-  await setUp(page, { todo: HALF, refreshes: [ALL_DONE] });
+  const sent = await setUp(page, { todo: HALF });
   await page.goto("/");
   await expect(card(page)).toHaveClass(/is-folded/);
+  sent.next = ALL_DONE;
   await page.evaluate(() => document.dispatchEvent(new CustomEvent("todo:refresh")));
   await expect(card(page)).toHaveClass(/is-all-done/);
   await expect(card(page).locator(".todo-moved li")).toHaveCount(4);
@@ -279,6 +282,7 @@ for (const scheme of ["light", "dark"]) {
       await page.unrouteAll({ behavior: "ignoreErrors" });
       await setUp(page, { todo, warmup: name === "morning" ? WARMUP : null });
       await page.goto("/");
+      await expect(card(page)).toBeVisible(); // drawn (and what it keeps saved) before the memory is cleared
       await page.evaluate(() => localStorage.clear());
       await page.reload();
       if (name === "half-open") await card(page).locator("button.todo-fold").click();
@@ -388,5 +392,101 @@ for (const scheme of ["light", "dark"]) {
     await showNext(page, "learn");
     await page.mouse.move(0, 0);
     await expect(page.locator("#handoff")).toHaveScreenshot(`todo-next-${scheme}.png`, { animations: "disabled" });
+  });
+}
+
+// ---- The to-do on every page: under the menu, or in the phone's top bar (public/todo-nav.js) ----
+
+const nav = (page) => page.locator(".site-header .todo-nav");
+const pop = (page) => page.locator("#todo-pop");
+const wide = (page) => page.viewportSize().width > 900;
+
+test("every page with the menu shows the to-do: a block under the menu, or a button in the phone's top bar", async ({ page }) => {
+  await setUp(page, { todo: HALF });
+  await page.goto("/words.html");
+  await expect(nav(page)).toBeVisible();
+  // Right under the menu (before Settings) in the header's own column.
+  expect(await page.evaluate(() => document.querySelector(".site-header .settings-link").previousElementSibling.className)).toContain("todo-nav");
+  await expect(nav(page).locator(".todo-nav-count")).toHaveText("2/5");
+  await expect(nav(page)).toHaveAttribute("aria-label", "Your to-do: 2 of 5 done. Next: " + TASK.title + ". Open the list.");
+  if (wide(page)) {
+    await expect(nav(page).locator(".todo-nav-word")).toHaveText("To-do");
+    await expect(nav(page).locator(".todo-nav-next")).toHaveText("Next: " + TASK.title);
+    await expect(nav(page).locator(".todo-pips i")).toHaveCount(5);
+  } else {
+    await expect(nav(page).locator(".todo-nav-next")).toBeHidden();
+  }
+  await expectNoSideScroll(page);
+});
+
+test("the button opens the whole list in a pop-up; a line opened there is told as from the menu", async ({ page }) => {
+  const sent = await setUp(page, { todo: HALF });
+  await page.goto("/progress.html");
+  await nav(page).click();
+  await expect(pop(page)).toBeVisible();
+  await expect(pop(page).locator(".todo-pop-title")).toHaveText("Your to-do today");
+  await expect(pop(page).locator(".todo-pop-meta")).toHaveText("2 of 5 done · about 8 min");
+  await expect(pop(page).locator(".todo-item")).toHaveCount(5);
+  await expect(pop(page).locator(".todo-item.is-next a")).toBeFocused();
+  await expect(pop(page).getByRole("link", { name: "Open Today" })).toHaveAttribute("href", "index.html#todo");
+  await page.keyboard.press("Escape");
+  await expect(pop(page)).toBeHidden();
+  await nav(page).click();
+  await pop(page).getByRole("button", { name: "Close" }).click();
+  await expect(pop(page)).toBeHidden();
+  // A line of another page is a link there, logged as opened from the menu.
+  await nav(page).click();
+  await pop(page).locator('.todo-item[data-key="learn"] a').click();
+  await page.waitForURL(/learn\.html/);
+  await expect.poll(() => sent.opened).toContainEqual({ key: "learn", from: "nav" });
+});
+
+test("on Today, Show it on Today opens the list on the page and goes to it", async ({ page }) => {
+  await setUp(page, { todo: HALF });
+  await page.goto("/");
+  await expect(card(page)).toHaveClass(/is-folded/);
+  await nav(page).click();
+  await pop(page).getByRole("button", { name: "Show it on Today" }).click();
+  await expect(pop(page)).toBeHidden();
+  await expect(rows(page)).toHaveCount(5);
+  await expect.poll(() => page.evaluate(() => document.activeElement && document.activeElement.id)).toBe("todo");
+});
+
+test("all done: the button says so, and the pop-up shows what moved; no list: no button", async ({ page }) => {
+  await setUp(page, { todo: ALL_DONE });
+  await page.goto("/settings.html");
+  await expect(nav(page)).toHaveClass(/is-all-done/);
+  await expect(nav(page)).toHaveAttribute("aria-label", "Your to-do: all done for today. Open the list.");
+  await nav(page).click();
+  await expect(pop(page).locator(".todo-pop-title")).toHaveText("All done for today");
+  await expect(pop(page).locator(".todo-pop-moved li")).toHaveText(ALL_DONE.moved);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await setUp(page, { todo: null });
+  await page.goto("/settings.html");
+  await expect(page.locator(".site-header .settings-link")).toBeVisible();
+  await expect(nav(page)).toHaveCount(0);
+});
+
+test("a line that ticks on Today updates the button too", async ({ page }) => {
+  const sent = await setUp(page, { todo: MORNING });
+  await page.goto("/");
+  await expect(nav(page).locator(".todo-nav-count")).toHaveText("0/5");
+  sent.next = HALF;
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent("todo:refresh")));
+  await expect(nav(page).locator(".todo-nav-count")).toHaveText("2/5");
+});
+
+for (const scheme of ["light", "dark"]) {
+  test(`pictures of the to-do in the menu and its pop-up (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await setUp(page, { todo: HALF });
+    await page.goto("/words.html");
+    await expect(nav(page)).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect(nav(page)).toHaveScreenshot(`todo-nav-${scheme}.png`, { animations: "disabled" });
+    await nav(page).click();
+    await expect(pop(page)).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect(pop(page)).toHaveScreenshot(`todo-pop-${scheme}.png`, { animations: "disabled" });
   });
 }
