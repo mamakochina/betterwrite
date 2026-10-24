@@ -2,7 +2,7 @@
 
 Approved design: the first sketch, `design/todo-sketch.html` (moments A to D). A more compact second version was tried and declined on 2026-10-24 ("I like the first design better").
 
-Status: **all 3 slices built (2026-10-24)**: the list on Today (live since v58), "Next on your to-do" at the end of each activity with the To-do section in the Problem log (live since v60), and the to-do on every page (not deployed yet).
+Status: **all 3 slices built (2026-10-24)**: the list on Today (live since v58), "Next on your to-do" at the end of each activity with the To-do section in the Problem log (live since v60), and the to-do on every page (live since v61).
 
 ## The idea in one paragraph
 
