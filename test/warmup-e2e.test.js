@@ -191,3 +191,9 @@ test("unusable exercises and judgements are written to the problem log", () => {
     ["quality", "unusable", "warmup_judge"],
   ]);
 });
+
+test("a body that is too big gets a 413 with a message, not a cut connection", async () => {
+  const response = await fetch(base + "/api/warmup/answers", { method: "POST", body: JSON.stringify({ answers: ["x".repeat(200000)] }) });
+  assert.strictEqual(response.status, 413);
+  assert.match((await response.json()).error, /too big/);
+});

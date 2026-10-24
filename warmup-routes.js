@@ -12,18 +12,25 @@ function sendJson(response, status, data) {
   response.end(JSON.stringify(data));
 }
 
+// Like readBody() in server.js: a body that is too big is read to its end and answered with 413. It used to
+// cut the connection (request.destroy()), so the page got no answer at all, only "fetch failed" (2026-10-24).
 function readBody(request) {
   return new Promise((resolve, reject) => {
     request.setEncoding("utf8"); // a letter cut in two between pieces stays whole (see server.js)
     let body = "";
+    let tooBig = false;
     request.on("data", (chunk) => {
+      if (tooBig) return; // ignore the rest, but let it finish arriving
       body += chunk;
       if (body.length > MAX_BODY_BYTES) {
-        request.destroy();
-        reject(new AnalysisError("That request is too big.", 413));
+        tooBig = true;
+        body = "";
       }
     });
-    request.on("end", () => resolve(body));
+    request.on("end", () => {
+      if (tooBig) reject(new AnalysisError("That request is too big.", 413));
+      else resolve(body);
+    });
     request.on("error", reject);
   });
 }
