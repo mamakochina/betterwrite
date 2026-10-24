@@ -63,6 +63,10 @@ function wordSimilarity(a, b) {
 // The highest similarity of my text to a C1 version I have seen, and whether it is a copy.
 // Returns { score, copy }; score is 0 when I have seen no C1 version.
 function copyCheck(attempts, text, phrases) {
+  // Text I wrote myself in an earlier try is never a copy: the C1 version was built from it.
+  const tidy = (x) => String(x).replace(/\s+/g, " ").trim().toLowerCase();
+  const same = (a, b) => tidy(a) === tidy(b);
+  if (attempts.some((a) => same(a.text, text))) return { score: 0, copy: false };
   const mine = ownWords(text, phrases);
   let score = 0;
   for (const c1 of shownC1Texts(attempts)) score = Math.max(score, wordSimilarity(mine, ownWords(c1, phrases)));

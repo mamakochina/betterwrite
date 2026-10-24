@@ -61,3 +61,8 @@ test("word similarity: identical = 1, nothing in common = 0, nothing left = 0", 
   assert.strictEqual(wordSimilarity([], []), 0);
   assert.strictEqual(wordSimilarity(["a", "b", "c", "d"], ["a", "b", "c", "x"]), 0.75);
 });
+
+test("my own text from an earlier try is never a copy, even when the C1 version is almost the same", () => {
+  const attempts = [attempt("t1", TRY1, TRY1.replace("bypass", "exceed"), { revealed: true })];
+  assert.deepStrictEqual(copyCheck(attempts, "  " + TRY1.toUpperCase() + " ", []), { score: 0, copy: false });
+});
