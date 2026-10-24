@@ -193,6 +193,11 @@ const NEW_SENTENCE_KINDS = ["proves", "turn", "add", "other_view", "answer", "we
 // sentence with 'This ignores the fact that ___'.) The kinds that state a view themselves may still write it again.
 const OWN_VIEW = /\b(in my (view|opinion)|i (think|believe|feel|agree|disagree|would argue)|my (view|opinion)|to my mind)\b/i;
 const OWN_VIEW_GUARDED = ["answer", "other_view"];
+// A sentence that states the OTHER side ('Some drivers say that ...', 'Critics argue ...') is never written over by the answer
+// to it either: that would take out the very view the answer is about (2026-10-24, the coach's own fake-AI check: a model
+// that called the objection sentence a weak try had it crossed out for 'This ignores the fact that ___').
+const OTHER_SIDE = /\b(some|many|most|other|these)\s+(\w+\s+){0,3}(say|says|said|argue|argues|claim|claims|believe|believes|think|thinks|feel|feels|fear|fears|worry|worries|object|insist|insists|point out|points out)\b|\b(critics|opponents|others)\b|\bit (is|could be|might be|can be) (said|argued|claimed)\b|\bon the other hand\b/i;
+const OTHER_SIDE_GUARDED = ["answer"];
 const IN_PLACE_KINDS = ["claim", "problem", "cause", "solve", "ifthen", "define", "distinguish", "position", "thesis", "signpost", "context", "link_back", "sum_up", "conclude", "answer", "other_view", "weigh", "follows"];
 // What each new kind is, for the part list the model reads (only the kinds the pilots do not use are described,
 // so the message a C1 pilot learner's point sends stays as it was).
@@ -900,6 +905,19 @@ function roomLine(ctx, writing) {
   return "";
 }
 
+// The sentence of my text a check's quote is in. A quote that runs over two or more sentences is in none of them, so it is
+// the sentence where the quote ENDS: the coach works there, and a new sentence goes after it (2026-10-24, real check: the
+// quote 'Some drivers say ... kept out. In my view, however, ...' left the coach with no sentence, so its first line had
+// no frame and no place to write). "" when the quote is not in my text.
+function quotedSentence(writing, quote) {
+  const whole = findSentence(writing, quote || "");
+  if (whole || !quote) return whole;
+  const pieces = splitSentences(quote);
+  if (pieces.length < 2) return "";
+  const end = findSentence(writing, pieces[pieces.length - 1]);
+  return end && squash(writing).includes(squash(quote)) ? end : "";
+}
+
 // Where a sentence sits in my text: { index (0-based, -1 when it is not one of my sentences), total, last,
 // before (the sentence before it, or "") }.
 function placeOf(writing, sentence) {
@@ -952,7 +970,7 @@ function placeFor(ctx, point, sentence) {
     const first = splitSentences(paragraphsOf(ctx.writing)[found.index])[0];
     if (first === sentence) place.before = "";
   }
-  return { ...place, long, replaceable: replaceable(ctx, point, sentence), ownView: OWN_VIEW.test(String(sentence || "")) };
+  return { ...place, long, replaceable: replaceable(ctx, point, sentence), ownView: OWN_VIEW.test(String(sentence || "")), otherSide: OTHER_SIDE.test(String(sentence || "")) };
 }
 
 // True when no other met idea point of the newest check quotes this sentence: it is a weak try at this point's job (or
@@ -970,7 +988,7 @@ function replaceable(ctx, point, sentence) {
 // sentence after the example says what your dad's case proves").
 function commentMissing(ctx, point, writing) {
   if (point.move !== "so_what") return false;
-  const sentence = findSentence(writing, point.quote);
+  const sentence = quotedSentence(writing, point.quote);
   if (!sentence) return false;
   const sentences = splitSentences(writing);
   if (sentences[sentences.length - 1] !== sentence) return false;
@@ -995,7 +1013,7 @@ const WHERE_AS = {
 };
 function whereLine(ctx, point, state, after) {
   const writing = ctx.writing;
-  const sentence = state.sentence || findSentence(writing, point.quote);
+  const sentence = state.sentence || quotedSentence(writing, point.quote);
   // A sentence that does not do its job: the answer goes into it, or the sentence goes (the "cut" kind).
   if (state.anchor && state.anchor.cut) {
     return sentence ? "Use it to change ‘" + firstWords(sentence) + "’ so it does its job, or take that sentence out." : "";
@@ -1451,7 +1469,7 @@ function frameAnchor(sentence, point, kind, reply, others, keepAll = false, plac
     const shortReplaces = short && (kind === "turn" || kind === "add" || (kind === "follows" && place.last));
     // In a paragraph or an essay (place.long): a sentence that no other met point quotes, and whose job none of the
     // point's parts has yet, is a weak try at this job: it is written again in its place, so the text does not grow.
-    const longReplaces = place.long === true && place.replaceable === true && !keepAll && place.index >= 0 && IN_PLACE_KINDS.includes(kind) && !(place.ownView === true && OWN_VIEW_GUARDED.includes(kind));
+    const longReplaces = place.long === true && place.replaceable === true && !keepAll && place.index >= 0 && IN_PLACE_KINDS.includes(kind) && !(place.ownView === true && OWN_VIEW_GUARDED.includes(kind)) && !(place.otherSide === true && OTHER_SIDE_GUARDED.includes(kind));
     if (!shortReplaces && !longReplaces) return { ...appended, newSentence: true };
     return { keep: appended.keep, replace: sentence, lead: "", end: true, add: false, replacesSentence: true, before: place.before || "" };
   }
@@ -1535,7 +1553,7 @@ function kindHelpLines(kinds) {
 // frame for that part, anchored in my sentence. Changes `state`. Never an error: a failed call gives
 // every part ✗, the first part's frame and a code question.
 async function startPoint(askModel, ctx, point, state) {
-  const sentence = findSentence(ctx.writing, point.quote);
+  const sentence = quotedSentence(ctx.writing, point.quote);
   const parts = partsFor(ctx.skill.id, point);
   const kinds = [...new Set(parts.flatMap((p) => p.kinds))];
   const others = languagePoints(ctx);
@@ -1678,7 +1696,7 @@ async function examplesFor(askModel, ctx, point) {
 async function judgeAnswer(askModel, ctx, point, state, answer) {
   const part = state.parts[state.missing] || { name: point.name };
   const user =
-    pointLines(ctx, point, findSentence(ctx.writing, point.quote)) +
+    pointLines(ctx, point, quotedSentence(ctx.writing, point.quote)) +
     "The missing part: " + part.name + "\nYour question: " + state.question + "\n<answer>" + answer + "</answer>";
   const reply = await asCoach(askModel, "answer")({ system: ANSWER_SYSTEM + "\n\n" + languageRules(ctx.level, ctx.curriculum), user, schema: ANSWER_SCHEMA }, ctx.userId);
   if (!reply || !["yes", "no"].includes(reply.answered)) {
@@ -1708,7 +1726,7 @@ async function judgeAnswer(askModel, ctx, point, state, answer) {
 async function directionQuestion(askModel, ctx, point, state, direction) {
   const leak = ctx.c1Text ? leakRuns(ctx.c1Text, ctx.writing) : null;
   const user =
-    pointLines(ctx, point, findSentence(ctx.writing, point.quote)) +
+    pointLines(ctx, point, quotedSentence(ctx.writing, point.quote)) +
     "The direction the learner chose: " + direction.label + " (it means: " + direction.ask + ")\n" +
     "Questions already asked:\n" + state.asked.map((q) => "- " + q).join("\n");
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -1885,7 +1903,7 @@ function answerProblem(sentence, place) {
 // { problem } with the reason it cannot be shown: it would say again what a sentence of mine that stays
 // already says (placeAnswer()), or it is not my sentence plus a small piece (answerProblem()).
 function placed(ctx, point, answer, wholeTarget = "") {
-  const place = placeAnswer(ctx.writing, findSentence(ctx.writing, point.quote), answer.sentence, answer.replaces, wholeTarget);
+  const place = placeAnswer(ctx.writing, quotedSentence(ctx.writing, point.quote), answer.sentence, answer.replaces, wholeTarget);
   if (!place) return { problem: "it repeats words of a sentence that stays" };
   const problem = answerProblem(answer.sentence, place);
   if (problem) return { problem };
@@ -2029,7 +2047,7 @@ async function stepDown(askModel, ctx, point, state, why = "") {
 // given", the coach said "use 'gave'" and the explanation then said "match 'has improved'", words that
 // were no longer there). text = my edited text (or "" when I have not edited). { sentence, quote, explanation }.
 function currentIssue(ctx, point, state, text) {
-  const old = findSentence(ctx.writing, point.quote);
+  const old = quotedSentence(ctx.writing, point.quote);
   const now = text && old ? editedSentence(text, old) : "";
   if (!now || sameWords(now, old)) {
     return { sentence: old || point.quote || ctx.writing, quote: point.quote, explanation: point.line + (point.itemText && point.itemText !== point.line ? " " + point.itemText : "") };
@@ -2569,7 +2587,7 @@ async function recheckOthers(askModel, ctx, current, text, store) {
     const state = JSON.parse(JSON.stringify(stateOf(store, listed, ctx.result)));
     if (state.stage === "done" || state.stage === "reveal") continue;
     const other = withRedo(listed, state);
-    const old = other.kind === "slips" ? "" : findSentence(contextFor(ctx, state).writing, other.quote);
+    const old = other.kind === "slips" ? "" : quotedSentence(contextFor(ctx, state).writing, other.quote);
     const now = old ? editedSentence(text, old) : "";
     const verdict = full ? verdictFor(full, other.key) : null;
     let done = false;
@@ -2635,7 +2653,7 @@ async function checkSentence(askModel, ctx, point, state, text, store) {
   const here = contextFor(ctx, state);
   if (point.kind === "slips") return checkSlips(ctx, point, state, text, store, here);
 
-  const old = findSentence(here.writing, point.quote) || point.quote;
+  const old = quotedSentence(here.writing, point.quote) || point.quote;
   let shown; // my new words, for my side of the chat
   if (point.kind === "idea") {
     if (squash(text) === squash(here.writing)) {

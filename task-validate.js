@@ -357,17 +357,30 @@ function tidyAnswers(result, skill, notes) {
   });
 }
 
+// The faults that all mean "this says the same thing again, nothing new": the note before (repeat), the point
+// (restates_point), the start of the text at its end (no_new_ending).
+const SAME_AGAIN_FAULTS = ["repeat", "restates_point", "no_new_ending"];
+
 // The fault tag of every verdict. Only a "not yet" idea item keeps one, and only a fault its thinking
-// move can show (an idea item without a move may show any fault). Anything else becomes "" quietly.
+// move can show (an idea item without a move may show any fault). Anything else becomes "" quietly, except
+// one "same thing again" fault given for an item that allows exactly one other of them: it becomes that one
+// (2026-10-24, real check: the closing sentence of an essay that only said the writer's view again was tagged
+// "repeat", the chain's fault, where the item allows only "no_new_ending"; it was dropped, so the habit never
+// reached "Your focus").
 function tidyFaults(result, skill, notes) {
   result.verdicts.forEach((v, i) => {
     const fault = typeof v.fault === "string" ? v.fault : "";
     if (fault === "") return;
     v.fault = "";
     const item = skill && skill.checklist.find((c) => c.id === v.id);
-    const fine = v.verdict === "not_yet" && item && isIdeaItem(skill, v.id) && faultsForItem(item).some((f) => f.id === fault);
-    if (fine) v.fault = fault;
-    else notes.push("verdicts[" + i + "].fault: dropped " + JSON.stringify(fault));
+    const tagged = v.verdict === "not_yet" && item && isIdeaItem(skill, v.id);
+    const allowed = tagged ? faultsForItem(item).map((f) => f.id) : [];
+    const sameAgain = allowed.filter((id) => SAME_AGAIN_FAULTS.includes(id));
+    if (allowed.includes(fault)) v.fault = fault;
+    else if (SAME_AGAIN_FAULTS.includes(fault) && sameAgain.length === 1) {
+      v.fault = sameAgain[0];
+      notes.push("verdicts[" + i + "].fault: " + JSON.stringify(fault) + " read as " + JSON.stringify(sameAgain[0]));
+    } else notes.push("verdicts[" + i + "].fault: dropped " + JSON.stringify(fault));
   });
 }
 

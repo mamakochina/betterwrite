@@ -118,3 +118,31 @@ test("a skill with no idea item with a move: an idea item without a move may use
   tidyTaskCheck(withMove, "Cities are loud.", undefined, hedging);
   assert.strictEqual(withMove.verdicts[0].fault, "");
 });
+
+test("tidy: a 'same thing again' fault on an item that allows exactly one other of them is read as that one (2026-10-24, real check)", () => {
+  const essay = curriculum.skills.find((s) => s.id === "c1-essay-conclusion"); // final-thought allows only no_new_ending
+  const text = "Cooking should be taught at school. That is why I believe that cooking should be taught at school.";
+  const run = (fault) => {
+    const answer = {
+      verdicts: essay.checklist.map((item) => verdict(item.id, item.id === "final-thought" ? "not_yet" : "met", item.id === "final-thought" ? fault : "", "That is why I believe")),
+      on_topic: { verdict: "met", reason: "r" },
+      other_issues: [],
+      mistakes: [],
+      c1_version: null,
+    };
+    answer.verdicts.push(verdict("accuracy", "met", "", "Cooking should"));
+    const notes = tidyTaskCheck(answer, text, undefined, essay);
+    return { fault: answer.verdicts.find((v) => v.id === "final-thought").fault, notes };
+  };
+  const repeat = run("repeat");
+  assert.strictEqual(repeat.fault, "no_new_ending");
+  assert.ok(repeat.notes.some((n) => n.includes('"repeat" read as "no_new_ending"')));
+  assert.strictEqual(run("restates_point").fault, "no_new_ending");
+  assert.strictEqual(run("no_new_ending").fault, "no_new_ending");
+  assert.strictEqual(run("jump").fault, "", "a fault that is not 'the same again' is still dropped");
+  // A chain step that only says the point again is the chain's own "same thing again": repeat.
+  const chainText = "Online reviews are important because people read them. So shops want reviews.";
+  const answer = { verdicts: [verdict("chain", "not_yet", "restates_point", "So shops want reviews"), verdict("varied", "met", "", "because"), verdict("logical", "met", "", "So shops"), verdict("accuracy", "met", "", "Online reviews")], on_topic: { verdict: "met", reason: "r" }, other_issues: [], mistakes: [], c1_version: null };
+  tidyTaskCheck(answer, chainText, undefined, chain);
+  assert.strictEqual(answer.verdicts[0].fault, "repeat");
+});

@@ -184,3 +184,34 @@ test("a formal paragraph with no reason: the idea point is a reason added after 
   // The wording point opens with the check's own line (a language point: no model call).
   assert.strictEqual(s.view().points[1].turns[0].text, "General words.");
 });
+
+// ---- Real-AI check of 2026-10-24: a quote over two sentences, and the other side's sentence ----
+
+const CARS_VIEW =
+  "Cars should be banned from city centres, and the case rests on health and on space. First, traffic fumes are a daily danger to people on the pavement, and children and older residents suffer most, because they breathe more air for their size and cannot avoid the busiest streets at the busiest hours of the day. Second, a car takes up far more room than the person inside it, so streets given back to walkers and cyclists can carry many more people with far less noise and far fewer accidents. Some drivers say that shops will lose customers if cars are kept out. In my view, however, cars should still be banned from the centre. A centre built for people rather than for parked vehicles would be a gift that lasts for many generations to come, and it would be enjoyed by every child who grows up in the city.";
+const DRIVERS_SAY = "Some drivers say that shops will lose customers if cars are kept out.";
+const DRIVERS_VIEW = "In my view, however, cars should still be banned from the centre.";
+
+test("a check quote over two sentences: the coach works on the sentence where it ends, so it still shows a frame and a place", async () => {
+  const skill = skillOf(c1, "c1-developed-argument");
+  for (const attempt of [true, false]) {
+    const result = resultFor(skill, { concession: { evidence: DRIVERS_SAY + " " + DRIVERS_VIEW, reason: "The objection is never answered.", fault: "unanswered", questions: ["Why would shops still have customers?"] } });
+    const s = session(c1, skill, result, CARS_VIEW, { coach_parts: [partsReply("answer", { attempt })] });
+    await s.step({ key: "c-concession", action: "start" });
+    const turn = s.point().turns[0];
+    assert.strictEqual(turn.text, "Your text does not answer the other side yet. Add one new sentence:");
+    assert.strictEqual(turn.ending.newSentence, true, "the own view is the sentence where the quote ends: never written over");
+    assert.match(turn.ending.mine, /banned from the centre\.$/);
+  }
+});
+
+test("the other side's own sentence is never written over by the answer, even when the model calls it a weak try", async () => {
+  const skill = skillOf(c1, "c1-developed-argument");
+  const result = resultFor(skill, { concession: { evidence: DRIVERS_SAY, reason: "The objection is never answered.", fault: "unanswered", questions: ["Why would shops still have customers?"] } });
+  const s = session(c1, skill, result, CARS_VIEW, { coach_parts: [partsReply("answer", { attempt: true })] });
+  await s.step({ key: "c-concession", action: "start" });
+  const turn = s.point().turns[0];
+  assert.strictEqual(turn.ending.newSentence, true);
+  assert.strictEqual(turn.ending.replacesSentence, undefined);
+  assert.match(turn.ending.mine, /if cars are kept out\.$/);
+});

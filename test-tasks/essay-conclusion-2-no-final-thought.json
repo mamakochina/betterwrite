@@ -1,0 +1,14 @@
+{
+  "skill": "c1-essay-conclusion",
+  "topic": "Should children learn to cook at school?",
+  "expect": [
+    "final-thought"
+  ],
+  "why": "The model essay with its final thought swapped for a sentence that only says the writer's view again. The conclusion still sums up, but 'final-thought' is not yet, tagged 'no_new_ending' (nothing new at the end).",
+  "faults": {
+    "final-thought": [
+      "no_new_ending"
+    ]
+  },
+  "text": "As ready meals and food delivery apps become part of everyday life, fewer young people learn to cook at home. Many educators therefore argue that cooking should become a compulsory school subject. I believe that it should, provided it is taught as a practical life skill rather than as an occasional treat.\n\nThe strongest argument is health. Children who can prepare simple meals from fresh ingredients are less dependent on processed food, which is often high in salt, sugar and fat. Habits formed early tend to last, so a few hours of cooking each term could bring benefits that continue well into adulthood.\n\nCooking also connects naturally with other subjects. Measuring ingredients uses maths, following a recipe practises careful reading, and planning a meal on a budget teaches basic money skills. Cooking lessons therefore need not take time from the core curriculum; they can reinforce it.\n\nThe main obstacle is practical. Many schools lack suitable kitchens, and teachers would need training. These costs are real, but they could be reduced by sharing facilities between schools or by starting with simple dishes.\n\nIn conclusion, cooking deserves a regular place in the timetable because it protects children's health and builds skills they will use every day. That is why I believe that cooking should be taught at school."
+}
