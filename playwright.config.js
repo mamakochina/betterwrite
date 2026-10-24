@@ -21,7 +21,16 @@ module.exports = defineConfig({
   testDir: "./e2e",
   outputDir: "./e2e-output", // NOT test-results: that folder holds your essay results
   workers: 1, // the tests share one server and one database
-  use: { baseURL: "http://localhost:3100", channel: BROWSER },
+  // Every test starts with the sounds turned off in Settings (moments.js), so a test never plays a sound by chance.
+  // e2e/moments.spec.js starts with nothing saved to test the sounds themselves.
+  use: {
+    baseURL: "http://localhost:3100",
+    channel: BROWSER,
+    storageState: {
+      cookies: [],
+      origins: ["http://localhost:3100", "http://localhost:3101"].map((origin) => ({ origin, localStorage: [{ name: "bw-sound", value: "off" }] })),
+    },
+  },
   // The phone tab bar is fixed to the screen; screenshot tests pin it to the page so the
   // pictures do not move by a pixel from run to run (see e2e/screenshot.css).
   expect: { toHaveScreenshot: { stylePath: "./e2e/screenshot.css" } },

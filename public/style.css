@@ -106,6 +106,7 @@
   --i-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
   --i-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 7-7 7 7M12 19V5'/%3E%3C/svg%3E");
   --i-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/%3E%3C/svg%3E");
+  --i-sound: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 
@@ -6257,3 +6258,44 @@ main.page > section.pr-stage { padding: var(--s-5) var(--s-6) var(--s-6); }
 /* The home parts (title, Made for you, other moves, past practice) give way to a practice on screen. */
 main.page.in-stage [data-home] { display: none !important; }
 #others { display: contents; } /* the move rows are flex items of the page, like cards */
+
+/* =====================================================================
+   Moments (public/moments.js, DESIGN.md "Moments"): what I see when I really move forward. Five sizes:
+   tiny (a right answer pops), small (a green highlighter sweeps over my new words), medium (the stroke
+   draws itself and highlighter strokes burst out), big (a bigger burst), none (while I write, and at
+   "not yet"). The sounds are in moments.js. Reduce motion: no drawing and no flying strokes.
+   ===================================================================== */
+/* The element's own stroke draws itself (a verdict word, a title): its background grows from the left. */
+.moment-draw {
+  background-repeat: no-repeat !important;
+  animation: moment-draw 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes moment-draw { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+/* A green highlighter sweeps over words that had none, and stays. */
+.moment-swipe {
+  background-image: linear-gradient(transparent 56%, var(--g-under) 56%, var(--g-under) 94%, transparent 94%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
+  animation: moment-draw 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .moment-draw, .moment-swipe { animation: none; }
+}
+/* The short strokes that burst out (drawn by moments.js into this layer, removed when they land). */
+.moment-fx { position: fixed; inset: 0; z-index: 90; overflow: hidden; pointer-events: none; }
+.moment-fx i { position: absolute; display: block; border-radius: 3px; will-change: transform, opacity; }
+
+/* Today: the line under "Meets C1!" (how close "secure" is, or "Secure!"), then the stage (or the whole ladder) done. */
+.verdict-box .verdict-next { color: var(--ink); font-weight: 600; }
+.verdict-news { margin: var(--s-2) 0 0; font: 700 16px/1.45 var(--display); color: var(--ink); }
+/* The warm-up: the coach's second sentence after "Right!" or "Not yet.", quieter than the verdict. */
+.daily-warmup .dw-verdict .dw-after { font-weight: 500; }
+/* Free write: a kind of mistake retired by this text, on the band card. */
+.retired-news { margin: var(--s-2) 0 0; font: 500 15px/1.45 var(--ui); color: var(--ink); }
+.retired-news span { font: 700 16px/1.45 var(--display); }
+/* The day's to-do, folded: "Day done!" in bold. */
+.todo-day-done { font-weight: 700; color: var(--ink); }
+.todo-next-done b { color: var(--ink); }
+

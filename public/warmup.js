@@ -109,7 +109,7 @@ function showResults(data) {
   data.results.forEach((result, index) => {
     const verdict = cards[index].querySelector(".verdict");
     verdict.textContent = "";
-    verdict.append(makeElement("strong", result.correct ? "Correct." : "Not yet."), " " + result.note);
+    verdict.append(makeElement("strong", result.correct ? "Right!" : "Not yet."), " " + result.note);
     verdict.className = "verdict " + (result.correct ? "ok" : "warning");
     cards[index].classList.add(result.correct ? "is-right" : "is-wrong");
     const box = cards[index].querySelector("textarea");
@@ -123,6 +123,8 @@ function showResults(data) {
   let text = right + " of " + data.results.length + " correct.";
   if (data.nextDue) text += " These patterns come back on " + whenText(data.nextDue) + " or later.";
   showMessage(text, right === data.results.length ? "ok" : "mixed", true);
+  // A moment (moments.js): all right is a small one, some right a tiny one, none right has none.
+  if (right > 0 && typeof Moments !== "undefined") Moments[right === data.results.length ? "small" : "tiny"]({ pop: message });
 }
 
 async function loadWarmup() {

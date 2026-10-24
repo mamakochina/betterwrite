@@ -336,11 +336,13 @@ function drawChoice(data) {
         feedback.hidden = false;
         feedback.className = "learn-feedback " + (result.correct ? "right" : "wrong");
         head.textContent = "";
-        head.append(h("strong", "", result.correct ? "Correct." : "Not this time."));
+        head.append(h("strong", "", result.correct ? "Right!" : "Not this time."));
         why.textContent = result.line;
         actions.append(btn(nextLabel(reply.view), "btn", () => showSet(reply, false)));
         actions.hidden = false;
-        announce((result.correct ? "Correct. " : "Not this time. ") + result.line);
+        announce((result.correct ? "Right! " : "Not this time. ") + result.line);
+        // A right choice is a tiny moment (moments.js); a wrong one has none.
+        if (result.correct && typeof Moments !== "undefined") Moments.tiny({ pop: option });
       } catch (error) {
         busy = false;
         buttons.forEach((b) => (b.disabled = false));
@@ -390,8 +392,11 @@ function showReply(reply, { box, checkRow, actions, status, slot }) {
     return;
   }
   slot.textContent = "";
-  slot.append(coachBubble(result.line, result.verdict === "right" ? "" : result.question));
+  const bubble = coachBubble(result.line, result.verdict === "right" ? "" : result.question);
+  slot.append(bubble);
   announce(result.line + " " + (result.question || ""));
+  // A right answer in a writing step is a small moment (the judge said "right"; code counts the steps).
+  if (result.verdict === "right" && typeof Moments !== "undefined") Moments.small({ pop: bubble });
   const goOn = result.verdict === "right" || reply.view.easier || reply.view.ended;
   if (goOn) {
     // A right answer ends the step: my words stay on screen but cannot be changed.
@@ -521,8 +526,11 @@ function drawEnd(data) {
   const box = h("div", "pr-ready");
   if (view.ready) box.append(h("span", "pr-tick"));
   const title = h("h2", "pr-ready-title");
-  title.append(h("span", "", view.message));
+  const words = h("span", "", view.message);
+  title.append(words);
   box.append(title);
+  // Ready just now (this view came with the answer that finished the run, not from a reload): a medium moment.
+  if (view.ready && data.result && typeof Moments !== "undefined") queueMicrotask(() => Moments.medium({ draw: words, burst: words }));
   if (view.ready) box.append(h("p", "pr-ready-line", data.from && data.from.freeWrite ? "Your writing is waiting." : data.from ? "Your task is waiting." : "This move is ready. Use it in your next task."));
   if (view.ready && data.proof.length > 0) {
     const proof = h("ul", "pr-proof");

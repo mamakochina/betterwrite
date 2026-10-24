@@ -107,7 +107,7 @@ test("Today: a passing check says Meets B2", async ({ page }) => {
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets B2");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets B2!");
   expect(sent).toHaveLength(1);
   expect(sent[0].skillId).toBe("b2-joined-ideas");
   await expect(page.locator("body")).not.toContainText("Meets C1");
@@ -203,7 +203,7 @@ test("Practice: a B2 profile gets the B2 practice from the real server, in B2 wo
   expect(item, "the point on screen is a B2 Spot it item").toBeTruthy();
   const right = item.options.find((o) => o.kind === "move").text;
   await page.locator(".pr-option", { hasText: right }).click();
-  await expect(page.locator(".learn-feedback")).toContainText("Correct.");
+  await expect(page.locator(".learn-feedback")).toContainText("Right!");
   await expect(page.locator(".pr-option.right")).toHaveText(right);
   await expect(page.getByRole("button", { name: "Next: Finish it" })).toBeVisible();
   await expect(page.locator("main")).not.toContainText("C1");

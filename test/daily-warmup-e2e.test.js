@@ -170,6 +170,7 @@ test("code first: the right sentence is right with no AI call; capitals, spaces 
   assert.deepStrictEqual(data.item, {
     n: 2, kind: "find", pattern: "missing_article", ...ARTICLES, answered: true, sentence: "She bought car yesterday.",
     answer: "she bought  a car yesterday", correct: true, note: "", rightVersion: "She bought a car yesterday.", rightMarks: [{ start: 11, end: 16 }],
+    rightBefore: 0, // a new sentence: no right answers on earlier days (the page says "it's sticking" when there were)
   });
   assert.deepStrictEqual([data.warmup.state, data.warmup.answered, data.warmup.right], ["open", 1, 1]);
   assert.strictEqual(calls.judge.length, 0);

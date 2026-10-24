@@ -174,9 +174,10 @@ function ownPattern(items, answered, today) {
 // (an item that was not answered is left out or has no answeredAt).
 // A sentence has ONE schedule, whatever tag it was found under: an answer to it under any pattern counts, so a
 // sentence tagged twice does not come back early under its other tag.
-// An item is { n (1, 2, 3), kind: "find", pattern, eventId, sentence, words, fix, others, moreSlips, showFix }
-// or { n, kind: "own", pattern }. showFix = show the wrong and the right words (a rote form the first time).
-// words and fix are this item's own mistake; others and moreSlips are the rest of the sentence (see
+// An item is { n (1, 2, 3), kind: "find", pattern, eventId, sentence, words, fix, others, moreSlips, showFix,
+// rightBefore } or { n, kind: "own", pattern }. showFix = show the wrong and the right words (a rote form the
+// first time). rightBefore = my right answers in a row to this sentence on earlier days (the page says "it's
+// sticking" after a right answer when there was one). words and fix are this item's own mistake; others and moreSlips are the rest of the sentence (see
 // warmupSources()).
 function pickItems({ events, lessons, history = [], now = new Date() }) {
   const today = dayOf(now);
@@ -198,7 +199,7 @@ function pickItems({ events, lessons, history = [], now = new Date() }) {
       const key = plain(source.sentence);
       const when = nextDue(source, answersOf.get(key) || []);
       if (when.stopped || when.dueDay > today) continue;
-      due.push({ source, key, dueDay: when.dueDay, asked: answersOf.has(key) });
+      due.push({ source, key, dueDay: when.dueDay, asked: answersOf.has(key), streak: when.streak || 0 });
     }
     // Sentences that come back first, the most overdue first; then new ones, the newest mistake first.
     due.sort((a, b) => {
@@ -206,7 +207,7 @@ function pickItems({ events, lessons, history = [], now = new Date() }) {
       if (a.asked) return a.dueDay.localeCompare(b.dueDay) || a.source.id - b.source.id;
       return new Date(b.source.date) - new Date(a.source.date) || b.source.id - a.source.id;
     });
-    for (const { source, key, asked } of due) {
+    for (const { source, key, asked, streak } of due) {
       if (items.length >= WARMUP_ITEMS) break;
       if (used.has(key)) continue;
       used.add(key);
@@ -220,6 +221,7 @@ function pickItems({ events, lessons, history = [], now = new Date() }) {
         others: source.others,
         moreSlips: source.moreSlips,
         showFix: !asked && ROTE_PATTERNS.includes(source.pattern) && source.words !== "" && source.fix !== "",
+        rightBefore: streak,
       });
     }
   }

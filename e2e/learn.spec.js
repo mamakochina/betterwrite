@@ -321,7 +321,7 @@ test.describe("Learn words page", () => {
     await expect(bar).toHaveAttribute("aria-valuenow", "17");
     await expect(page.locator(".learn-wordstate .jtag.new")).toHaveText("New"); // where the word is before I answer
     await typeWord(substantial.c1);
-    await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+    await expect(page.locator(".learn-feedback.right")).toContainText("Right!");
     // After the answer: the status tag and one line, in the same words as everywhere.
     await expect(page.locator(".learn-status .jtag.practising")).toHaveText("Practising · right on 1 of 2 days");
     await expect(page.locator(".learn-status-line")).toContainText("Come back on another day and type it right again to learn it.");
@@ -371,7 +371,7 @@ test.describe("Learn words page", () => {
     await expect(page.locator("#stage")).toHaveScreenshot("learn-mine.png");
     await page.locator(".learn-write textarea").fill(upgraded(MIXED[2]));
     await page.locator(".learn-write button").click();
-    await expect(page.locator(".learn-feedback.right")).toContainText("Good.");
+    await expect(page.locator(".learn-feedback.right")).toContainText("Right!");
     await next(page).click();
     await expect(name).toHaveText("Write your own sentence");
     await expect(count).toHaveText("6 of 6");
@@ -490,7 +490,7 @@ test.describe("Learn words page", () => {
       const weakWord = (await c1InPrompt(page)).toLowerCase();
       const word = ROUND.find((w) => w.weak.includes(weakWord));
       await page.locator(".learn-option", { hasText: new RegExp("^" + word.c1 + "$") }).click();
-      await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+      await expect(page.locator(".learn-feedback.right")).toContainText("Right!");
       await expect(page.locator(".learn-feedback .learn-sentence")).toContainText(word.example.slice(0, 12));
       await next(page).click();
     }
@@ -584,7 +584,7 @@ test.describe("Learn words page", () => {
       const word = ROUND.find((w) => w.weakSentence === sentence);
       await page.locator(".learn-write textarea").fill(word.example);
       await page.locator(".learn-write button").click();
-      await expect(page.locator(".learn-feedback.right")).toContainText("Good.");
+      await expect(page.locator(".learn-feedback.right")).toContainText("Right!");
       await next(page).click();
     }
 
@@ -598,7 +598,7 @@ test.describe("Learn words page", () => {
       const word = ROUND.find((w) => w.ownSentence === sentence);
       await page.locator(".learn-write textarea").fill(upgraded(word));
       await page.locator(".learn-write button").click();
-      await expect(page.locator(".learn-feedback.right")).toContainText("Good.");
+      await expect(page.locator(".learn-feedback.right")).toContainText("Right!");
       await next(page).click();
     }
     expect(sent.filter((s) => s.game === "mine")).toHaveLength(2);
@@ -649,7 +649,7 @@ test.describe("Learn words page", () => {
     await expect(page.locator(".learn-slip .learn-sentence")).toHaveText(second.ownSentence);
     await page.locator(".learn-write textarea").fill(upgraded(second));
     await page.locator(".learn-write button").click();
-    await expect(page.locator(".learn-feedback.right")).toContainText("Good.");
+    await expect(page.locator(".learn-feedback.right")).toContainText("Right!");
     await expect(page.locator(".learn-write button")).toBeHidden();
     await next(page).click();
     await expect(page.getByRole("heading", { name: "Round finished" })).toBeVisible();
@@ -1128,7 +1128,7 @@ test.describe("Partners: whole phrases that go with the C1 word", () => {
     await page.locator(".learn-gap input").fill("  A  Substantial Increase. ");
     await page.locator(".learn-gap button").click();
     const right = page.locator(".learn-feedback.right");
-    await expect(right).toContainText("Correct.");
+    await expect(right).toContainText("Right!");
     await expect(right).toContainText("Second chance: this answer is not saved");
     await expect(right).not.toContainText("The phrase is");
     await expect(right.locator("mark")).toHaveText("a substantial increase");
@@ -1153,14 +1153,14 @@ test.describe("Partners: whole phrases that go with the C1 word", () => {
     await expect(input).toHaveAttribute("placeholder", "11 letters, or the phrase");
     await expect(input).toHaveAttribute("aria-label", "The C1 word. It has 11 letters. You can also type the whole phrase.");
     await typeWord("Substantial");
-    await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+    await expect(page.locator(".learn-feedback.right")).toContainText("Right!");
     await expect(page.locator(".learn-feedback.right .learn-goes")).toHaveText("Goes with: a substantial increase · a substantial amount");
     await next(page).click();
 
     // A whole partner is right too (any of them, with an end mark).
     await expect(page.locator(".learn-slip .learn-sentence")).toHaveText("___ the impact");
     await typeWord("Mitigate the risk.");
-    await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+    await expect(page.locator(".learn-feedback.right")).toContainText("Right!");
     await next(page).click();
 
     // A C1 word of two words: the gap hides both. A wrong answer says so and comes back once.
@@ -1224,13 +1224,13 @@ test.describe("Partners: whole phrases that go with the C1 word", () => {
     await expect(page.locator(".learn-gap input")).toHaveAttribute("placeholder", /^\d+ letters$/);
     await page.locator(".learn-gap input").fill("crucial");
     await page.locator(".learn-gap button").click();
-    await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+    await expect(page.locator(".learn-feedback.right")).toContainText("Right!");
     await expect(page.locator(".learn-goes")).toHaveCount(0);
     await next(page).click();
     await expect(page.locator(".learn-count")).toHaveText("Second chance 1 of 1");
     await page.locator(".learn-gap input").fill("detrimental");
     await page.locator(".learn-gap button").click();
-    await expect(page.locator(".learn-feedback.right")).toContainText("Correct.");
+    await expect(page.locator(".learn-feedback.right")).toContainText("Right!");
     expect(sent.map((s) => [s.game, s.answer, s.practice])).toEqual([["gap", "a detrimental effect", false], ["recall", "crucial", false], ["gap", "detrimental", true]]);
   });
 

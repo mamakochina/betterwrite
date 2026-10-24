@@ -151,8 +151,12 @@ const todoCard = (() => {
     label.append(word);
     const line = h("span", "todo-fold-next");
     const next = data.items.find((item) => item.next);
-    if (data.allDone) line.append("All done for today");
-    else {
+    if (data.allDone) {
+      const done = h("span", "todo-day-done", "Day done!");
+      line.append(done);
+      // The day's big moment, once a day (moments.js keeps the date), wherever I first see it.
+      if (typeof Moments !== "undefined") queueMicrotask(() => Moments.dayDone({ swipe: done, burst: done }));
+    } else {
       line.append(data.done + " of " + data.total + " done" + (next ? " · Next: " : ""));
       if (next) line.append(quoted(h("b"), next.title));
     }
@@ -196,7 +200,10 @@ const todoCard = (() => {
     tick.setAttribute("aria-hidden", "true");
     const title = h("h2", "todo-done-title");
     title.id = "todo-title";
-    title.append(h("span", "", "All done for today"));
+    const words = h("span", "", "Day done!");
+    title.append(words);
+    // The day's big moment, once a day (moments.js keeps the date), wherever I first see it.
+    if (typeof Moments !== "undefined") queueMicrotask(() => Moments.dayDone({ draw: words, burst: words }));
     const lead = h("p", "todo-lead", "Your next to-do comes tomorrow. ");
     lead.append(hideButton());
     box.append(tick, title, lead);

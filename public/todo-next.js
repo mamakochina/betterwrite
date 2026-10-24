@@ -133,12 +133,16 @@ const todoNext = (() => {
       return value;
     };
     if (todo.allDone) {
-      const line = h("p", "todo-next-done", "Your to-do: all done for today. ");
+      const words = h("b", "", "Day done!");
+      const line = h("p", "todo-next-done");
+      line.append(words, " Everything on your to-do is done. ");
       const link = h("a", "", "See what moved");
       link.href = "index.html#todo";
       link.addEventListener("click", () => todoParts.tellOpened("all-done", from));
       line.append(link);
       box.append(line);
+      // The last activity of the day finished the to-do: the day's big moment (once a day, moments.js).
+      if (typeof Moments !== "undefined") Moments.dayDone({ swipe: words, burst: words });
       return filled("done");
     }
     const skip = SAME[from] || [];

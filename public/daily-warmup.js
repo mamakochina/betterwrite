@@ -14,6 +14,7 @@ const dailyWarmup = (() => {
   let body = null; // the part of the open card that shows one sentence
   let skipButton = null;
   let busy = false;
+  let justAnswered = 0; // the item I answered just now (its moment plays once)
   // A line only a screen reader hears: the result of the answer just checked. It stays in the card when
   // the rest is drawn again, so the news is read out (a line made together with its text is often missed).
   const announce = document.createElement("p");
@@ -67,11 +68,15 @@ const dailyWarmup = (() => {
   function fold(text, kind, fromMe) {
     box.classList.add("is-folded");
     box.dataset.state = kind;
-    const line = h("p", "dw-folded", text);
+    const line = h("p", "dw-folded");
+    const words = h("span", "", text);
+    line.append(words);
     line.tabIndex = -1;
     box.replaceChildren(line, announce);
     announce.textContent = "";
     if (fromMe) line.focus({ preventScroll: true });
+    // Finished just now: a small moment (the green highlighter sweeps over the line). Skipping is not one.
+    if (fromMe && kind === "done" && typeof Moments !== "undefined") Moments.small({ swipe: words });
     // Finished or skipped just now: the next line of the day's to-do, in one tap (todo-next.js).
     if (fromMe && typeof todoNext !== "undefined") {
       const next = h("div");
@@ -145,11 +150,18 @@ const dailyWarmup = (() => {
   }
 
   function drawResult(item) {
+    // The coach's words (coach-words.js): "Right!", and "it's sticking" when this sentence was right on an
+    // earlier day too; "Not yet." says why trying first helps, and when the sentence comes back.
+    const said = warmupVerdict({ correct: item.correct, kind: item.kind, rightBefore: item.rightBefore || 0 });
     const verdict = h("p", "dw-verdict " + (item.correct ? "ok" : "warn"));
-    verdict.append(h("b", "", item.correct ? "Right." : "Not yet."));
+    verdict.append(h("b", "", said.lead));
     if (item.note) verdict.append(" " + item.note);
+    if (said.after) verdict.append(" ", h("span", "dw-after", said.after));
     body.append(verdict);
     announce.textContent = verdict.textContent;
+    // A right answer is a tiny moment; "not yet" has none (no buzzer).
+    if (item.correct && justAnswered === item.n && typeof Moments !== "undefined") Moments.tiny({ pop: verdict });
+    justAnswered = 0;
     if (!item.correct) body.append(h("p", "dw-yours", "You wrote: " + item.answer));
     if (item.rightVersion) {
       body.append(h("p", "dw-right-label", "The right version"), sentenceWithMarks("dw-right", item.rightVersion, item.rightMarks, "dw-fixed"));
@@ -184,6 +196,7 @@ const dailyWarmup = (() => {
         status.textContent = result.note; // my sentence did not use the rule: try again, nothing is saved
       } else {
         data = result.warmup;
+        justAnswered = item.n; // the result is new: its moment plays (not when the page draws an old answer)
         showItem(item.n);
         // The last answer finishes the warm-up: its line on the day's to-do (todo.js) ticks.
         if (data.state !== "open") document.dispatchEvent(new CustomEvent("todo:refresh"));

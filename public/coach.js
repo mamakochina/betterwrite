@@ -98,6 +98,7 @@ const coachPanel = (() => {
   // vote at the end of the bubble tells the problem log which line helped (COACHING-CHECK M4).
   function coachBubble(t, point, newest, key, turn) {
     const bubble = h("div", "bubble coach-says" + (newest ? " newest" : ""));
+    if (key) bubble.dataset.point = key; // a point fixed just now: its new words get the moment (fixedMoment())
     const rate = () => {
       // The offer to practise is not a line of the saved chat, so it has no vote.
       if (ctx.taskId() && !t.offer) feedbackButtons(bubble, { where: "coach", taskId: ctx.taskId(), itemId: key, turn }, { folded: "Rate this" });
@@ -334,15 +335,34 @@ const coachPanel = (() => {
         status.textContent = data.feedback;
         return;
       }
+      const doneBefore = doneKeys();
       view = data.coach;
       ctx.onChange(view);
       render();
       announce();
+      fixedMoment(doneBefore);
     } catch (error) {
       busy = false;
       ctx.container.querySelectorAll("button, input").forEach((node) => (node.disabled = false));
       status.textContent = error.message;
     }
+  }
+
+  // The keys of the points that are done.
+  function doneKeys() {
+    return new Set(view ? view.points.filter((p) => p.state.stage === "done").map((p) => p.key) : []);
+  }
+
+  // A point done just now is a small moment (moments.js): the green highlighter sweeps over my new words in
+  // the coach's "That's the move!" bubble. The server decided it is done (the full check or the judge).
+  function fixedMoment(before) {
+    if (typeof Moments === "undefined") return;
+    const fixed = view.points.filter((p) => p.state.stage === "done" && !before.has(p.key));
+    if (fixed.length === 0) return;
+    const bubbles = [...ctx.container.querySelectorAll(".bubble.coach-says")].filter((b) => fixed.some((p) => b.dataset.point === p.key));
+    const bubble = bubbles.pop();
+    const words = bubble ? [...bubble.querySelectorAll(".delta ins")] : [];
+    Moments.small({ swipe: words, pop: words.length === 0 ? bubble : undefined });
   }
 
   // "Practise it now": the server makes a set for this point (one model call, about 15 to 30 seconds),

@@ -150,7 +150,7 @@ function feedbackLine(data, word, say = {}) {
   const game = gameInfo(say.game);
   const box = make("div", "learn-feedback " + (data.correct ? "right" : "wrong"));
   const head = make("p", "learn-fb-head");
-  head.append(make("strong", "", say.lead || (data.correct ? "Correct." : "Not this time.")), " ", make("span", "", say.text || meansLine(word)));
+  head.append(make("strong", "", say.lead || (data.correct ? "Right!" : "Not this time.")), " ", make("span", "", say.text || meansLine(word)));
   box.append(head);
   const example = data.example || word.example;
   if (example) {
@@ -167,11 +167,20 @@ function feedbackLine(data, word, say = {}) {
     box.append(statusBlock(data, word, game));
   }
   el("learn-announce").textContent = box.textContent;
+  // A right answer is a tiny moment (moments.js); a word learned just now is a medium one. The box is on the
+  // page once the caller has added it, so the moment waits for that (a microtask).
+  if (data.correct && typeof Moments !== "undefined") {
+    queueMicrotask(() => {
+      const win = box.querySelector(".learn-win-word");
+      if (win) Moments.medium({ swipe: win, burst: win });
+      else Moments.tiny({ pop: head });
+    });
+  }
   return box;
 }
 
 // What the answer did to the word, in the same words as everywhere: a status tag and one line.
-// A word that has just become learned gets a calm highlighted line first (no confetti).
+// A word that has just become learned gets its own line first ("Learned!"), and a moment (feedbackLine()).
 function journeyNote(data, word, game) {
   if (data.justLearned) {
     const underline = (word.source === "list" || word.source === undefined) && word.underline && word.weak[0];
@@ -188,7 +197,11 @@ function journeyNote(data, word, game) {
 
 function statusBlock(data, word, game) {
   const block = make("div", "learn-status");
-  if (data.justLearned) block.append(make("p", "learn-win", "Learned! You remember “" + word.c1 + "” now."));
+  if (data.justLearned) {
+    const win = make("p", "learn-win");
+    win.append(make("span", "learn-win-word", "Learned!"), " You remember “" + word.c1 + "” now.");
+    block.append(win);
+  }
   const line = make("p", "learn-status-line");
   line.append(journeyTag(data.journey, data.correctDays), " ", make("span", "", journeyNote(data, word, game)));
   block.append(line);
@@ -688,7 +701,7 @@ function drawWrite(word, stage, send, config) {
         box.classList.add(data.correct ? "right" : "wrong");
         submit.hidden = true; // the answer is in: Next takes its place below
         feedback.replaceChildren(
-          feedbackLine(data, word, { game: config.game, lead: data.correct ? "Good." : "Not yet.", text: data.correct ? config.right(data) : config.wrong(data), exampleLabel: config.exampleLabel })
+          feedbackLine(data, word, { game: config.game, lead: data.correct ? "Right!" : "Not yet.", text: data.correct ? config.right(data) : config.wrong(data), exampleLabel: config.exampleLabel })
         );
         resolve(data);
       } catch (error) {

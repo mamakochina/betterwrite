@@ -40,7 +40,7 @@ async function setUpToday(page, grammarFix, change = () => {}) {
 async function passTodaysTask(page) {
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
 }
 
 test("Today: no offer while I write; after a pass, one optional grammar fix under the buttons", async ({ page }) => {

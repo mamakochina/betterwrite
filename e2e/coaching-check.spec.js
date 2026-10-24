@@ -122,7 +122,7 @@ test("S2: two points that failed on the same words are ONE entry that names both
   await expect(page.locator(".items .item")).toHaveCount(1);
   await expect(page.locator(".items .item h3")).toHaveText("Start with the idea as a noun + Say what it causes or changes");
   // The count still holds both (3 of 5 points are right: two are not), and there is one thing to fix.
-  await expect(page.locator(".verdict-lead")).toHaveText("3 of 5 points are right. One to fix: Start with the idea as a noun + Say what it causes or changes.");
+  await expect(page.locator(".verdict-lead")).toHaveText("Nearly there! 3 of 5 points already meet C1. One to fix: Start with the idea as a noun + Say what it causes or changes.");
 });
 
 // ---- M3: I don't understand ----

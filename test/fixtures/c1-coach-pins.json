@@ -1122,7 +1122,7 @@
          },
          {
           "who": "coach",
-          "text": "That works.",
+          "text": "That's the move!",
           "delta": {
            "from": "This suggests that technology has not only improved his life but also gave him reminiscence.",
            "to": "This suggests that technology has not only improved his life but also given him a sense of closeness to his son."
@@ -1235,7 +1235,7 @@
         },
         {
          "who": "coach",
-         "text": "That works.",
+         "text": "That's the move!",
          "delta": {
           "from": "This suggests that technology has not only improved his life but also gave him reminiscence.",
           "to": "This suggests that technology has not only improved his life but also given him a sense of closeness to his son."
@@ -2009,7 +2009,7 @@
          },
          {
           "who": "coach",
-          "text": "That works.",
+          "text": "That's the move!",
           "delta": {
            "from": "Planting trees in the city enhances the urban environment.",
            "to": "Planting trees in the city enhances the urban environment, because trees take in dust and fumes."
@@ -2056,7 +2056,7 @@
         },
         {
          "who": "coach",
-         "text": "That works.",
+         "text": "That's the move!",
          "delta": {
           "from": "Planting trees in the city enhances the urban environment.",
           "to": "Planting trees in the city enhances the urban environment, because trees take in dust and fumes."
@@ -2119,7 +2119,7 @@
          },
          {
           "who": "coach",
-          "text": "That works.",
+          "text": "Fixed!",
           "delta": {
            "from": "As result, the city will have a better air quality, leading to less respiratory ilnesses.",
            "to": "As result, the city will have a better air quality, which leads to less respiratory ilnesses."
@@ -2159,7 +2159,7 @@
         },
         {
          "who": "coach",
-         "text": "That works.",
+         "text": "Fixed!",
          "delta": {
           "from": "As result, the city will have a better air quality, leading to less respiratory ilnesses.",
           "to": "As result, the city will have a better air quality, which leads to less respiratory ilnesses."

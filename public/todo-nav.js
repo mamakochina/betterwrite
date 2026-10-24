@@ -39,7 +39,7 @@
     const head = h("span", "todo-nav-head");
     head.append(h("span", "todo-nav-word", "To-do"), h("span", "todo-nav-count", data.done + "/" + data.total));
     const line = h("span", "todo-nav-next");
-    if (data.allDone) line.append("All done for today");
+    if (data.allDone) line.append("Day done!");
     else if (next) line.append("Next: ", quoted(h("span"), next.title));
     else line.append(data.done + " of " + data.total + " done");
     button.append(head, pips(), line);
@@ -57,7 +57,7 @@
     title.id = "todo-pop-title";
     const meta = h("p", "todo-pop-meta");
     if (data.allDone) {
-      title.append(h("span", "", "All done for today"));
+      title.append(h("span", "", "Day done!"));
       meta.textContent = "Your next to-do comes tomorrow.";
     } else {
       title.append(h("span", "", "Your to-do today"));

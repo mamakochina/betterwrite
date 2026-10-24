@@ -43,7 +43,7 @@ test("shows the sentences, sends my fixes, shows the verdicts", async ({ page })
   await page.locator("#answer-0").fill("The club will discuss the trip.");
   await page.locator("#submit").click();
 
-  await expect(page.locator(".verdict").first()).toContainText("Correct");
+  await expect(page.locator(".verdict").first()).toContainText("Right!");
   await expect(page.locator(".verdict").nth(1)).toContainText("Not yet. Still missing an article.");
   await expect(page.locator("#message")).toContainText("1 of 2 correct");
   expect(sent.id).toBe("w-1");

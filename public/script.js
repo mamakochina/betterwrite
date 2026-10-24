@@ -580,6 +580,7 @@ function showResult(analysis, text, heading = "") {
   drawBackdrop();
   showFirstMark();
   drawNextStep(notes);
+  drawRetired(analysis.progress);
   showTodoNext(heading);
   drawMeter(document.getElementById("band-meter"), analysis.band);
   drawMeter(document.getElementById("strip-meter"), analysis.band);
@@ -628,6 +629,27 @@ function drawNextStep(notes) {
   next.textContent = marked === 1
     ? "Next: fix the marked words in your writing box, then press Check my writing again."
     : "Next: fix the " + marked + " marked places in your writing box, then press Check my writing again.";
+}
+
+// A kind of mistake that this text moved to Retired (code decides it: right uses in my own free writing, golden
+// rule 6) gets one line on the band card and the big moment (moments.js). Only a fresh check has `progress`.
+function drawRetired(progress) {
+  let line = document.getElementById("retired-news");
+  if (!line) {
+    line = document.createElement("p");
+    line.id = "retired-news";
+    line.className = "retired-news";
+    document.getElementById("next-step").before(line);
+  }
+  const retired = progress ? progress.moves.filter((m) => m.pattern !== OTHER && m.after === "Retired" && m.before !== "Retired") : [];
+  line.replaceChildren();
+  line.hidden = retired.length === 0;
+  if (retired.length === 0) return;
+  const words = document.createElement("span");
+  words.textContent = "Retired!";
+  const names = retired.map((m) => "“" + patternTitle(m.pattern, lessonTitles).toLowerCase() + "”").join(" and ");
+  line.append(words, " You now use " + names + " right in your own writing.");
+  if (typeof Moments !== "undefined") Moments.big({ swipe: words, burst: words });
 }
 
 // Under "Next: fix the marked places", the next line of the day's to-do (todo-next.js), after a fresh check only:

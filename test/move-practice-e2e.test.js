@@ -206,7 +206,7 @@ test("Fix yours, then Write it: three right answers are Ready, and the run is sa
   const fix = await call("POST", "/api/moves/answer", { setId, answer: "This suggests that technology has brought him close to his son again." });
   assert.deepStrictEqual([fix.data.result.verdict, fix.data.view.step], ["right", "write"]);
   const { data } = await call("POST", "/api/moves/answer", { setId, answer: "it shows the day starts calmly for me" });
-  assert.deepStrictEqual([data.status, data.view.ended, data.view.ready, data.view.message], ["ready", true, true, "3 right. You’re ready."]);
+  assert.deepStrictEqual([data.status, data.view.ended, data.view.ready, data.view.message], ["ready", true, true, "Ready! You did this move on your own."]);
   assert.deepStrictEqual(data.proof.map((p) => [p.step, p.text]), [["Finish it", "the day starts with calm"], ["Fix yours", "This suggests that technology has brought him close to his son again."], ["Write it", "it shows the day starts calmly for me"]]);
   assert.strictEqual(getSet(1, setId).status, "ready");
   assert.ok(getSet(1, setId).finishedAt);

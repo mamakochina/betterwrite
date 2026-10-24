@@ -2694,7 +2694,8 @@ async function checkSentence(askModel, ctx, point, state, text, store) {
     Object.assign(state, { stage: "done", feedback: judged.feedback, from, to: shown });
     const frame = point.kind === "idea" && state.frameKind ? usedFrame(state.frameKind, from, shown) : null;
     if (frame) state.savedFrame = frame.phrase;
-    say(state, "coach", "That works.", { delta: { from, to: shown }, saved: frame ? frame.phrase : "" });
+    // The coach's voice (DESIGN.md "Words"): a thinking move done is "the move"; a wording point is "Fixed!".
+    say(state, "coach", point.kind === "idea" ? "That's the move!" : "Fixed!", { delta: { from, to: shown }, saved: frame ? frame.phrase : "" });
     return { outcome: "correct", feedback: judged.feedback, from, to: shown, frame, alsoFixed };
   }
   // Not yet: the point stays, with the full check's own reason and question, or the language judge's line.

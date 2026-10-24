@@ -37,7 +37,7 @@ const MAX_ITEMS_PER_RUN = 12; // every answer I give counts (spot, easier, and e
 const MIN_STOPPED = 2; // "Made for you" only when a point stopped at least this many of my tries
 const SPOT_ITEMS = 4; // the Spot it item, and up to 3 easier ones
 const END_MESSAGE = "Good practice. One more round tomorrow.";
-const READY_MESSAGE = "3 right. You’re ready.";
+const READY_MESSAGE = "Ready! You did this move on your own.";
 
 // Text limits (the owner, 23 Oct): an example is at most 2 short sentences and 20 words, the bold part
 // of it at most 8 words, one instruction line at most 10 words, a choice at most 10 words, and a coach

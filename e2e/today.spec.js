@@ -189,7 +189,7 @@ test("while the check runs, a bar and the current step show, and they go away af
   // The bar has started to fill, and it never looks finished before the answer.
   await expect.poll(() => page.locator("#wait-fill").evaluate((n) => n.style.transform)).not.toBe("scaleX(0)");
   answer();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
   await expect(page.locator("#wait")).toBeHidden();
   await expect(page.locator(".is-waiting")).toHaveCount(0);
   await expect(page.locator("#message")).toHaveText("");
@@ -308,7 +308,7 @@ test("not yet: one What to fix list, points met, highlights, then revise my own 
   // What I did well after a "not yet": one short line in the verdict box (the met skill points,
   // not accuracy or topic). The reasons are in the folded row further down.
   await expect(page.locator(".did-well")).toHaveCount(0);
-  await expect(page.locator(".verdict-lead")).toHaveText(/^4 of 5 points are right\. (One to fix|\d+ to fix\. Start with): /);
+  await expect(page.locator(".verdict-lead")).toHaveText(/^(Nearly there! 4 of 5 points already meet C1\. One to fix: |4 of 5 points already meet C1\. \w+ to fix, one at a time\. Start with: )/);
   // Nothing changed yet on a first try.
   await expect(page.locator(".changed")).toHaveCount(0);
 
@@ -518,8 +518,8 @@ test("meets C1: an even stronger version, no try line, then next skill or done f
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
-  await expect(page.locator(".verdict-box .small")).toHaveText("One more pass on another day makes this skill secure.");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
+  await expect(page.locator(".verdict-box .small")).toHaveText("Once more on another day and this skill is secure.");
   await expect(page.locator("#revise")).toHaveCount(0);
   await expect(page.locator("#count")).toHaveText("8 words (aim for 8 to 50)");
 
@@ -599,7 +599,7 @@ test("Check my rewrite: a rewrite that only changes spaces or line breaks is not
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
   await page.getByRole("button", { name: "Rewrite it yourself" }).click();
   const feedbackLines = page.locator(".rewrite-feedback");
   const checkRewrite = page.getByRole("button", { name: "Check my rewrite" });
@@ -635,7 +635,7 @@ test("on a phone, after a pass, Next skill is in view and not under the C1 versi
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
   await expect(page.locator(".composer-foot").getByRole("button", { name: "Next skill" })).toBeInViewport();
   await expect(page.locator(".composer-foot").getByRole("button", { name: "Done for today" })).toBeInViewport();
   await expectNoSideScroll(page);
@@ -833,7 +833,7 @@ test("the fast check: after a pass the C1 version is asked for in its own call, 
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
   await expect(page.locator(".c1-loading")).toHaveText("Writing a C1 version of your text…");
   release();
   await expect(page.locator(".c1-version h2")).toHaveText("How a C1 writer might write it");
@@ -868,7 +868,7 @@ test("the last try: the C1 version and the model, no revise, no hints, then try 
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
 
-  await expect(page.locator(".verdict-box .small")).toHaveText("That was your last try, so this task stays not passed. You met 4 of 5 points.");
+  await expect(page.locator(".verdict-box .small")).toHaveText("Five tries on one task is real practice. You met 4 of 5 points. Learn from the C1 version below, then try this skill on a new topic.");
   await expect(page.locator(".c1-version .label")).toHaveText("Learn from a stronger version");
   // The task is closed: the fix list is folded under the C1 version and says so.
   await expect(page.locator(".fix-fold")).not.toHaveAttribute("open", "");
@@ -1225,7 +1225,7 @@ async function checkAndPass(page, answer) {
   await page.getByRole("button", { name: "Different topic" }).click();
   await page.locator("#draft").fill(PASS_TEXT);
   await page.locator("#check").click();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
 }
 
 test("the word upgrade shows the first phrase its stronger word goes with, under the meaning", async ({ page }) => {
@@ -1338,7 +1338,7 @@ for (const [name, reply] of [
     await page.waitForTimeout(300);
     await expect(page.locator(".verdict-box .upgrade")).toHaveCount(0);
     await expect(page.locator("#message")).toHaveText("");
-    await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+    await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
   });
 }
 
@@ -1464,7 +1464,7 @@ test("practise a passed skill: point at its bar segment, click it, practise it, 
   // The check says it is practice; after a pass: back to today's task, or practise it again.
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
   expect(sent[0].practice).toBe(true);
   await expect(page.locator(".composer-foot .closed-action")).toHaveText(["Back to today's task", "Practise it again"]);
   await expect(page.locator("#verdict .next")).toHaveCount(0);
@@ -1734,7 +1734,7 @@ for (const scheme of ["light", "dark"]) {
   await page.getByRole("button", { name: "Different topic" }).click();
       await page.locator("#draft").fill(PASS_TEXT);
       await page.locator("#check").click();
-      await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+      await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
       await expectNoSideScroll(page);
       await snap(page, testInfo, "today-pass-" + scheme);
     });

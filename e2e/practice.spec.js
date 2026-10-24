@@ -236,7 +236,7 @@ test("a practice from See it to Ready: five steps, three right answers in my own
 
   // Ready: my three right answers, and the way back to the task.
   await expect(page.locator(".pr-count")).toHaveText("All 5 steps done");
-  await expect(page.locator(".pr-ready-title")).toHaveText("3 right. You’re ready.");
+  await expect(page.locator(".pr-ready-title")).toHaveText("Ready! You did this move on your own.");
   await expect(page.locator(".pr-ready-line")).toHaveText("Your task is waiting.");
   await expect(page.locator(".pr-proof li")).toHaveCount(3);
   await expect(page.locator(".pr-proof li").nth(0)).toContainText("Finish it");
@@ -494,7 +494,7 @@ test("a new move that gives only a topic: the card says Topic with no Example, a
   await expect(page.locator("#stage .learn-slip .pr-text")).toHaveText([set.spot[0].point]);
   await page.locator(".pr-option").nth(rightIndex(set.spot[0])).click();
   await expect(page.locator(".pr-option.right")).toHaveCount(1);
-  await expect(page.locator(".learn-feedback")).toContainText("Correct.");
+  await expect(page.locator(".learn-feedback")).toContainText("Right!");
   await expect(page.locator(".learn-feedback")).toContainText("It makes a point someone could disagree with.");
   expect(await noSideways(page)).toBe(true);
   await page.screenshot({ path: "e2e-output/practice/point-spot-" + testInfo.project.name + ".png", fullPage: true, animations: "disabled" });

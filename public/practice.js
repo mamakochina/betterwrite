@@ -177,6 +177,8 @@ function runQuiz(box, pattern, quiz, onFinish, finishLabel = "Close") {
         if (data.outcome === "correct") correctCount++;
         feedback.className = data.outcome === "correct" ? "ok" : "warning";
         feedback.textContent = data.feedback + (data.expected ? " A correct version: " + data.expected : "");
+        // A right answer is a tiny moment (moments.js, on the pages that load it); a wrong one has none.
+        if (data.outcome === "correct" && typeof Moments !== "undefined") Moments.tiny({ pop: feedback });
         const next = makeElement("button", stepNumber === STEP_NAMES.length - 1 ? "Finish" : "Next step");
         next.type = "button";
         next.addEventListener("click", () => {

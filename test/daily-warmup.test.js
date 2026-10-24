@@ -222,6 +222,15 @@ test("a mistake from yesterday is due today", () => {
   );
 });
 
+test("rightBefore: my right answers in a row to a sentence on earlier days (the page says 'it's sticking')", () => {
+  const sentence = error("missing_article", 10);
+  // New today: none. Right on day 16 (due again 3 days later, on day 19): one.
+  assert.strictEqual(pick([sentence])[0].rightBefore, 0);
+  assert.strictEqual(pick([sentence], [answer(sentence, 16, true)])[0].rightBefore, 1);
+  // A wrong answer last time starts the count again (due the next day).
+  assert.strictEqual(pick([sentence], [answer(sentence, 16, true), answer(sentence, 19, false)])[0].rightBefore, 0);
+});
+
 test("the focus pattern is the one with the most errors; up to 3 sentences, newest mistake first", () => {
   const events = [...errors("wrong_preposition", 2), ...errors("missing_article", 5)];
   const items = pick(events);

@@ -90,7 +90,7 @@ async function passTheTask(page) {
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
 }
 
 const tabs = (page) => page.locator(".c1-version .c1-tabs [role=tab]");
@@ -317,7 +317,7 @@ test("a B2 learner's tab says B2", async ({ page }) => {
   await page.goto("/");
   await page.locator("#draft").fill(TEXT);
   await page.locator("#check").click();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets B2");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets B2!");
   await expect(tabs(page)).toHaveText(["Optional polish", "One step up"]);
   await tabs(page).nth(1).click();
   await expect(tabs(page).nth(1)).toHaveText("Solid B2 version");

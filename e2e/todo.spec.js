@@ -238,7 +238,7 @@ test("all done: what moved today and Want more?, shown open once, then folded", 
   await setUp(page, { todo: ALL_DONE });
   await page.goto("/");
   await expect(card(page)).toHaveClass(/is-all-done/);
-  await expect(card(page).locator("h2")).toHaveText("All done for today");
+  await expect(card(page).locator("h2")).toHaveText("Day done!");
   await expect(card(page).locator(".todo-lead")).toContainText("Your next to-do comes tomorrow.");
   await expect(card(page).locator(".todo-moved li")).toHaveText(ALL_DONE.moved);
   await expect(card(page).locator(".todo-more > p")).toHaveText("Want more? (not on your list)");
@@ -246,7 +246,7 @@ test("all done: what moved today and Want more?, shown open once, then folded", 
   await expect(card(page).locator(".todo-skip")).toHaveCount(0);
   await page.reload();
   await expect(card(page)).toHaveClass(/is-folded/);
-  await expect(card(page).locator("button.todo-fold")).toContainText("All done for today");
+  await expect(card(page).locator("button.todo-fold")).toContainText("Day done!");
 });
 
 test("the last line done while the list is folded opens it, so I see what moved", async ({ page }) => {
@@ -352,7 +352,7 @@ test("Next on your to-do: one quiet line when everything is done, and nothing wi
   await page.goto("/practice.html");
   expect(await showNext(page, "practice")).toBe("done");
   const box = page.locator("#handoff");
-  await expect(box.locator(".todo-next-done")).toHaveText("Your to-do: all done for today. See what moved");
+  await expect(box.locator(".todo-next-done")).toHaveText("Day done! Everything on your to-do is done. See what moved");
   await expect(box.getByRole("link", { name: "See what moved" })).toHaveAttribute("href", "index.html#todo");
   await page.unroute("**/api/todo");
   await page.route("**/api/todo", (route) => route.fulfill({ json: null }));
@@ -458,7 +458,7 @@ test("all done: the button says so, and the pop-up shows what moved; no list: no
   await expect(nav(page)).toHaveClass(/is-all-done/);
   await expect(nav(page)).toHaveAttribute("aria-label", "Your to-do: all done for today. Open the list.");
   await nav(page).click();
-  await expect(pop(page).locator(".todo-pop-title")).toHaveText("All done for today");
+  await expect(pop(page).locator(".todo-pop-title")).toHaveText("Day done!");
   await expect(pop(page).locator(".todo-pop-moved li")).toHaveText(ALL_DONE.moved);
   await page.unrouteAll({ behavior: "ignoreErrors" });
   await setUp(page, { todo: null });

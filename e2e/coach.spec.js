@@ -336,7 +336,9 @@ test("moment C: the fixed text is judged by the full check, the next point's bub
   await page.getByRole("button", { name: "Check this sentence" }).click();
   await expect(page.locator(".coach .delta s").first()).toHaveText("gave");
   await expect(page.locator(".coach .delta ins").first()).toHaveText("given");
-  await expect(page.locator(".coach")).toContainText("That works.");
+  await expect(page.locator(".coach")).toContainText("That's the move!");
+  // A point fixed is a small moment (moments.js): the green highlighter sweeps over the new words.
+  await expect.poll(() => page.evaluate(() => window.Moments.played.map((m) => m.size))).toEqual(["small"]);
   await expect(page.locator(".coach")).toContainText("Saved to your word bank: a sense of …. Use it on another day and it becomes yours.");
   await expect(page.locator(".coach .coach-head")).toHaveText("Point 2 of 2 · Small slips");
   await expect(newest(page).locator(".say")).toHaveText("One small slip. Fix it in your text, then check.");
@@ -495,7 +497,7 @@ test("stuck: after two not-yet checks the coach offers the answer; with one answ
   await page.getByRole("button", { name: "Check this sentence" }).click();
   await expect(page.locator("#check")).toBeEnabled();
   await page.locator("#check").click();
-  await expect(page.locator(".verdict-word")).toHaveText("Meets C1");
+  await expect(page.locator(".verdict-word")).toHaveText("Meets C1!");
   await expect(page.getByRole("button", { name: "Next skill" })).toBeVisible();
 });
 

@@ -1891,18 +1891,24 @@ function drawFeedback(check, previous = null) {
 
   // 1. The verdict.
   const verdict = make("div", "verdict-box " + (check.passed || helped ? "met" : "notyet"));
-  verdict.append(make("span", "verdict-word", check.passed ? lv("Meets C1") : helped ? lv("Meets C1") + ", with help" : "Not yet"));
+  // The coach's words come from coach-words.js: code picks the line from what it knows, so a cheer is true.
+  verdict.append(make("span", "verdict-word", check.passed ? lv("Meets C1!") : helped ? lv("Meets C1") + ", with help" : "Not yet"));
   if (result.summary) verdict.append(make("p", "", result.summary));
   if (helped) {
     verdict.append(make("p", "small", "The coach gave you an answer on this task, so this pass does not count toward moving up. Try the skill again on a new topic to prove it on your own."));
   } else if (check.passed) {
-    // In practice the skill may have been secure already, so "now" would not be true.
-    const secureLine = practiceId ? "This skill is secure." : "This skill is now secure.";
-    verdict.append(make("p", "small", check.secure ? secureLine : "One more pass on another day makes this skill secure."));
+    // In practice the skill may have been secure already, so "Secure!" would not be news.
+    verdict.append(make("p", "small verdict-next", passLine({ secure: Boolean(check.secure), practice: Boolean(practiceId) })));
+    const news = stageNews(check);
+    if (news && news.stage) {
+      const line = make("p", "verdict-news");
+      line.append(make("span", "", lv(news.ladder ? LADDER_DONE_LINE : stageDoneLine(news.stage.stage, news.stage.name))));
+      verdict.append(line);
+    }
   } else if (lastTry) {
-    // Say what did work, so the last try is not only a "no".
+    // Say what did work, so the last try is not only a "no": the effort counts, and the next step is clear.
     const metCount = points.filter((p) => p.met).length;
-    verdict.append(make("p", "small", "That was your last try, so this task stays not passed. You met " + metCount + " of " + points.length + " points."));
+    verdict.append(make("p", "small", lv(lastTryLine({ met: metCount, total: points.length, tries: maxTries() }))));
   }
   const upgrade = Array.isArray(result.word_upgrade) ? result.word_upgrade[0] : null;
   if (upgrade) verdict.append(drawUpgrade(upgrade));
@@ -1946,10 +1952,9 @@ function drawFeedback(check, previous = null) {
     feedback.append(drawDidWell(didWell));
     shownAbove = didWell;
   } else if (!lastTry && points.length > 0 && fixList.length > 0) {
-    // One clear sentence: how much is right, and the one thing to start with.
+    // One clear sentence: how much already meets the level, how close the pass is, and the one thing to start with.
     const metCount = points.filter((p) => p.met).length;
-    const rest = fixList.length === 1 ? "One to fix: " : fixList.length + " to fix. Start with: ";
-    const line = make("p", "verdict-lead", metCount + " of " + points.length + " points are right. " + rest + entryTitle(fixList[0]) + ".");
+    const line = make("p", "verdict-lead", lv(notYetLead({ met: metCount, total: points.length, needed: Math.max(1, toFix.length), first: entryTitle(fixList[0]) })));
     verdict.insertBefore(line, verdict.querySelector(".upgrade")); // before the word upgrade, if any
   }
 
@@ -2027,7 +2032,7 @@ function drawFeedback(check, previous = null) {
 
   // One short sentence for a screen reader (the feedback region itself is not live, because it
   // would read the whole list aloud).
-  let spoken = check.passed ? lv("Meets C1.") : helped ? lv("Meets C1") + ", with help. This pass does not count: try the skill again on a new topic." : "Not yet.";
+  let spoken = check.passed ? lv("Meets C1!") + " " + passLine({ secure: Boolean(check.secure), practice: Boolean(practiceId) }) : helped ? lv("Meets C1") + ", with help. This pass does not count: try the skill again on a new topic." : "Not yet.";
   if (fixList.length > 0) {
     spoken += " " + fixList.length + (fixList.length === 1 ? " point" : " points") + " to fix.";
     spoken += lastTry ? " This task is closed." : " Start with number 1: " + entryTitle(fixList[0]) + ".";
@@ -2200,6 +2205,34 @@ function addGotHere(node, c1) {
   if (title) title.after(line);
 }
 
+// What this pass changed on the ladder, from the ladder as it was before the check (page.ladder): null, or
+// { secure: true } when it made the skill secure, plus { stage } when every skill of its stage is now secure
+// and { ladder: true } when every stage is. Code decides it (secure = passes on 2 different days), never the AI.
+function stageNews(check) {
+  if (!check.passed || !check.secure || !page || !Array.isArray(page.ladder) || !page.skill) return null;
+  const stage = page.ladder.find((s) => s.skills.some((k) => k.id === page.skill.id));
+  if (!stage) return null;
+  const me = stage.skills.find((k) => k.id === page.skill.id);
+  if (me.secure) return null; // secure before this pass: nothing new
+  if (!stage.skills.every((k) => k.id === me.id || k.secure)) return { secure: true };
+  const ladder = page.ladder.every((s) => s === stage || s.skills.every((k) => k.secure));
+  return { secure: true, stage, ladder };
+}
+
+// A new pass is a moment (moments.js): "Meets C1!" draws its stroke and the highlighter strokes burst out
+// (medium); a pass that made the skill secure, or finished a stage or the ladder, is a big one. A pass the
+// coach helped with does not count, so it has none; "not yet" never has one.
+function celebrate(check) {
+  if (typeof Moments === "undefined" || !check.passed || check.helpedPass) return;
+  const box = feedback.querySelector(".verdict-box");
+  if (!box) return;
+  const word = box.querySelector(".verdict-word");
+  const news = stageNews(check);
+  const parts = { draw: word, burst: word, swipe: box.querySelector(".verdict-news span") || undefined };
+  if (news) Moments.big(parts);
+  else Moments.medium(parts);
+}
+
 // Shows the checked state: my text with highlights in the composer, the feedback under it.
 function showChecked(check, previous = null) {
   passed = Boolean(check.passed);
@@ -2289,6 +2322,7 @@ el("check").addEventListener("click", async () => {
     editRestored = false;
     drawTask(el("task").textContent);
     showChecked(check, check.reused ? null : previous);
+    if (!check.reused) celebrate(check); // a new pass is a moment (the same text again is not news)
     document.dispatchEvent(new CustomEvent("todo:refresh")); // a pass, or a task that closed, ticks a line of the to-do
     loadUpgrade(check); // the word upgrade comes a few seconds later (not waited for)
     // Same text as the last check: the server showed the saved result (no try used).

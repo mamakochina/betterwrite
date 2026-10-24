@@ -49,6 +49,7 @@ function itemView(item) {
   }
   view.answer = item.answer;
   view.correct = item.correct === true;
+  view.rightBefore = Number.isInteger(item.rightBefore) ? item.rightBefore : 0; // a warm-up made before this field: 0
   view.note = item.note || "";
   if (item.kind === "find") {
     // The right version has every fix that is known for the sentence (this item's and the saved ones of the
