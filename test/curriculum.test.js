@@ -54,10 +54,19 @@ test("the real C1 stage 5 is 220-280 words, and the level check stays 220-300", 
   for (const skill of REAL.curriculum.skills.filter((s) => s.stage === 5)) assert.ok(skill.task.includes("(220-280 words)"), skill.id);
 });
 
-test("the real word bank has 95 phrases in 12 groups, and 105 topics have words", () => {
-  assert.strictEqual(REAL.coreWords.items.length, 95);
-  assert.strictEqual(REAL.coreWords.groups.length, 12);
+test("the real word bank has 103 phrases in 13 groups, and 105 topics have words", () => {
+  assert.strictEqual(REAL.coreWords.items.length, 103);
+  assert.strictEqual(REAL.coreWords.groups.length, 13);
   assert.strictEqual(Object.keys(REAL.topicWords.topics).length, 105);
+});
+
+test("every skill of both ladders is linked to at least one group of core phrases", () => {
+  for (const level of ["C1", "B2"]) {
+    const { curriculum, coreWords } = realOf(level);
+    for (const skill of curriculum.skills) {
+      assert.ok(coreWords.groups.some((g) => g.skills.includes(skill.id)), level + ": " + skill.id + " has no group of core phrases");
+    }
+  }
 });
 
 // ---- Curriculum checks ----

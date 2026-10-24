@@ -89,6 +89,20 @@
         "b2-pros-cons",
         "b2-argue-opinion"
       ]
+    },
+    {
+      "id": "b2-detail",
+      "name": "Adding detail",
+      "skills": [
+        "b2-relative-clause"
+      ]
+    },
+    {
+      "id": "b2-done",
+      "name": "Saying what is done",
+      "skills": [
+        "b2-passive"
+      ]
     }
   ],
   "items": [
@@ -686,6 +700,118 @@
       "meaning": "to say it in a few words",
       "example": "In short, free public transport would help both families and the environment.",
       "group": "b2-ending"
+    },
+    {
+      "id": "b2-v-which-means-that",
+      "phrase": "which means that",
+      "meaning": "and this has the result that",
+      "example": "The shop opens at seven, which means that workers can buy breakfast on the way.",
+      "group": "b2-detail"
+    },
+    {
+      "id": "b2-v-which-is-why",
+      "phrase": "which is why",
+      "meaning": "and for this reason",
+      "example": "The town has no cinema, which is why teenagers travel to the city at weekends.",
+      "group": "b2-detail"
+    },
+    {
+      "id": "b2-v-the-reason-why",
+      "phrase": "the reason why",
+      "meaning": "the thing that causes something",
+      "example": "The reason why many people cycle here is that parking is expensive.",
+      "group": "b2-detail"
+    },
+    {
+      "id": "b2-v-at-a-time-when",
+      "phrase": "at a time when",
+      "meaning": "during a period in which",
+      "example": "Prices rose at a time when many families already had less money.",
+      "group": "b2-detail"
+    },
+    {
+      "id": "b2-v-a-place-where",
+      "phrase": "a place where",
+      "meaning": "a building or area in which",
+      "example": "The library is a place where students can work in peace.",
+      "group": "b2-detail"
+    },
+    {
+      "id": "b2-v-people-whose",
+      "phrase": "people whose",
+      "meaning": "people who have (something that belongs to them)",
+      "example": "People whose homes are near the airport often sleep badly.",
+      "group": "b2-detail"
+    },
+    {
+      "id": "b2-v-one-of-the-few",
+      "phrase": "one of the few",
+      "meaning": "one of a small number",
+      "example": "It is one of the few shops in town that still sells local bread.",
+      "group": "b2-detail"
+    },
+    {
+      "id": "b2-v-which-makes-it",
+      "phrase": "which makes it",
+      "meaning": "and this makes it",
+      "example": "The bus is cheap and fast, which makes it popular with students.",
+      "group": "b2-detail"
+    },
+    {
+      "id": "b2-v-it-is-said-that",
+      "phrase": "it is said that",
+      "meaning": "people say that (a more formal way)",
+      "example": "It is said that the castle is more than eight hundred years old.",
+      "group": "b2-done"
+    },
+    {
+      "id": "b2-v-it-is-believed-that",
+      "phrase": "it is believed that",
+      "meaning": "many people think that",
+      "example": "It is believed that the first bridge here was made of wood.",
+      "group": "b2-done"
+    },
+    {
+      "id": "b2-v-is-expected-to",
+      "phrase": "is expected to",
+      "meaning": "people think that it will",
+      "example": "The new train line is expected to open next spring.",
+      "group": "b2-done"
+    },
+    {
+      "id": "b2-v-is-known-for",
+      "phrase": "is known for",
+      "meaning": "is famous because of",
+      "example": "The town is known for its cheese and its old market.",
+      "group": "b2-done"
+    },
+    {
+      "id": "b2-v-is-made-from",
+      "phrase": "is made from",
+      "meaning": "is produced using a material",
+      "example": "This paper is made from old newspapers.",
+      "group": "b2-done"
+    },
+    {
+      "id": "b2-v-was-built-in",
+      "phrase": "was built in",
+      "meaning": "was made (for a building or bridge) in that time",
+      "example": "The station was built in the nineteenth century.",
+      "group": "b2-done"
+    },
+    {
+      "id": "b2-v-it-has-been-shown-that",
+      "phrase": "it has been shown that",
+      "meaning": "facts or tests have proved that",
+      "example": "It has been shown that short breaks help people concentrate.",
+      "group": "b2-done"
+    },
+    {
+      "id": "b2-v-is-used-for",
+      "phrase": "is used for",
+      "meaning": "people use it to do something",
+      "example": "The old school hall is used for concerts and markets.",
+      "group": "b2-done"
     }
   ]
 }

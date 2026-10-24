@@ -16,7 +16,8 @@
       "name": "Cause and effect",
       "skills": [
         "c1-cause-chain",
-        "c1-problem-solution"
+        "c1-problem-solution",
+        "c1-punctuation"
       ]
     },
     {
@@ -26,7 +27,8 @@
         "c1-concession",
         "c1-contrast-linkers",
         "c1-counterargument",
-        "c1-essay-paragraphing"
+        "c1-essay-paragraphing",
+        "c1-punctuation"
       ]
     },
     {
@@ -58,7 +60,8 @@
       "skills": [
         "c1-example-comment",
         "c1-abstract-idea",
-        "c1-essay-paragraphing"
+        "c1-essay-paragraphing",
+        "c1-controlling-idea"
       ]
     },
     {
@@ -100,6 +103,13 @@
       "skills": [
         "c1-collocation",
         "c1-developed-argument"
+      ]
+    },
+    {
+      "id": "opening",
+      "name": "Opening phrases",
+      "skills": [
+        "c1-participle"
       ]
     }
   ],
@@ -768,6 +778,62 @@
       "meaning": "to cause damage slowly over time",
       "example": "Long working hours take a toll on people's health.",
       "group": "vivid"
+    },
+    {
+      "id": "v-faced-with",
+      "phrase": "faced with",
+      "meaning": "when someone has to deal with a problem",
+      "example": "Faced with rising rents, many graduates move back in with their parents.",
+      "group": "opening"
+    },
+    {
+      "id": "v-given-that",
+      "phrase": "given that",
+      "meaning": "because of the fact that",
+      "example": "Given that most staff live far away, an early start makes little sense.",
+      "group": "opening"
+    },
+    {
+      "id": "v-compared-with",
+      "phrase": "compared with",
+      "meaning": "when you look at it next to something else",
+      "example": "Compared with ten years ago, the town centre feels much busier.",
+      "group": "opening"
+    },
+    {
+      "id": "v-judging-by",
+      "phrase": "judging by",
+      "meaning": "if you take this as a sign",
+      "example": "Judging by the long queues, the new bakery is already a success.",
+      "group": "opening"
+    },
+    {
+      "id": "v-seen-in-this-light",
+      "phrase": "seen in this light",
+      "meaning": "looked at in this way",
+      "example": "Seen in this light, the new parking fee looks fairer.",
+      "group": "opening"
+    },
+    {
+      "id": "v-taken-together",
+      "phrase": "taken together",
+      "meaning": "when all of them are considered as one",
+      "example": "Taken together, these small changes have made the streets calmer.",
+      "group": "opening"
+    },
+    {
+      "id": "v-having-considered",
+      "phrase": "having considered",
+      "meaning": "after thinking carefully about",
+      "example": "Having considered both offers, the council chose the cheaper builder.",
+      "group": "opening"
+    },
+    {
+      "id": "v-known-for",
+      "phrase": "known for",
+      "meaning": "famous because of",
+      "example": "Known for its weekly market, the village attracts visitors from far away.",
+      "group": "opening"
     }
   ]
 }
