@@ -46,6 +46,23 @@ function createPerson(rawName) {
   return insertPerson(name);
 }
 
+// One profile found by its name (capitals do not matter), or null.
+function findPersonByName(name) {
+  const row = db.prepare("SELECT user_id, name FROM users WHERE lower(name) = lower(?)").get(String(name ?? "").trim());
+  return row ? toPerson(row) : null;
+}
+
+// A new profile for a person who signed in with Clerk (clerk-accounts.js): their first name, made unique
+// ("Sara 2") and never "Guest". There is no MAX_PEOPLE here: anyone may create an account, and the daily
+// check limit (cost-guard.js) protects the AI money instead.
+function createAccountPerson(rawName) {
+  const cleaned = String(rawName ?? "").trim().replace(/\s+/g, " ").slice(0, MAX_NAME_LENGTH - 3).trim();
+  const base = !cleaned || cleaned.toLowerCase() === GUEST_NAME.toLowerCase() ? "Learner" : cleaned;
+  let name = base;
+  for (let n = 2; nameTaken(name); n++) name = base + " " + n;
+  return insertPerson(name);
+}
+
 // The kept guest: found by its name, or made the first time.
 function getOrCreateGuest() {
   const row = db.prepare("SELECT user_id, name FROM users WHERE lower(name) = lower(?)").get(GUEST_NAME);
@@ -78,6 +95,6 @@ function currentUserId() {
 
 module.exports = {
   GUEST_NAME, MAX_NAME_LENGTH, MAX_PEOPLE, FIRST_USER,
-  listPeople, getPerson, createPerson, getOrCreateGuest,
+  listPeople, getPerson, createPerson, getOrCreateGuest, findPersonByName, createAccountPerson,
   userIdFromCookie, profileCookie, runAs, currentUserId,
 };

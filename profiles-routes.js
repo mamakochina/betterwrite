@@ -4,9 +4,13 @@
 //   POST /api/profiles/switch  { id }    switches to a profile
 //   POST /api/profiles/guest             switches to the kept Guest (made the first time)
 // Switching means sending the cookie "bw_profile" (people.js reads it on every request).
+// With Clerk sign-in on (clerk-auth.js) each account has its own profile: GET answers only that profile
+// (with signedIn and the account's email, for the account menu), and the three POST routes are refused.
 // Nothing here calls the AI.
 const { AnalysisError } = require("./analyze");
 const { currentUserId, listPeople, getPerson, createPerson, getOrCreateGuest, profileCookie } = require("./people");
+const clerkAuth = require("./clerk-auth");
+const { emailOfProfile } = require("./clerk-accounts");
 
 function sendJson(response, status, data, cookieFor = null) {
   const headers = { "Content-Type": "application/json; charset=utf-8" };
@@ -37,10 +41,20 @@ function handleProfilesRoute(request, response, urlPath, readBody) {
   const post = request.method === "POST";
 
   if (request.method === "GET" && urlPath === "/api/profiles") {
-    sendJson(response, 200, profilesView(currentUserId()));
+    if (clerkAuth.isOn()) {
+      // Never the other people's names: everyone who signs in only sees their own profile.
+      const current = getPerson(currentUserId());
+      sendJson(response, 200, { current, people: [current], signedIn: true, email: emailOfProfile(current.id) });
+    } else {
+      sendJson(response, 200, profilesView(currentUserId()));
+    }
     return true;
   }
   if (!post || !["/api/profiles", "/api/profiles/switch", "/api/profiles/guest"].includes(urlPath)) return false;
+  if (clerkAuth.isOn()) {
+    sendJson(response, 403, { error: "Each person has their own account now, so profiles cannot be switched." });
+    return true;
+  }
 
   (async () => {
     try {

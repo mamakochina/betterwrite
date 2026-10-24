@@ -470,4 +470,18 @@ db.exec(`
   )
 `);
 
+// Sign-in with Clerk (clerk-accounts.js): each Clerk account (a person who signs in) opens one profile in
+// "users", so every other table keeps its user_id. clerk_user_id is Clerk's id for the account ("user_2ab...");
+// email is the account's checked email when the link was made (PROFILE_EMAILS matches on it, see clerk-accounts.js).
+// A profile belongs to at most one account. "Reset all my data" keeps this table: a reset empties a profile,
+// it does not take the profile away from its account.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS clerk_accounts (
+    clerk_user_id TEXT PRIMARY KEY,
+    user_id       INTEGER NOT NULL UNIQUE REFERENCES users(user_id),
+    email         TEXT,
+    created_at    TEXT NOT NULL
+  )
+`);
+
 module.exports = db;

@@ -16,9 +16,16 @@ function analysisError(message, status) {
 // and C1 level checks together.
 // Lower it for the SaaS plans later. Failed calls count too, because they are paid for as well.
 const DAILY_CHECK_LIMIT = 20;
-// Off for now (my request, 2026-10-12): no daily limit while I am the only user. The code stays
-// for the SaaS plans: set this to true to turn the limit back on.
+// The limit for me (AYB, user 1) is off (my request, 2026-10-12). Set this to true to limit me too.
 const DAILY_LIMIT_ON = false;
+// Everyone else always has the limit (my request, 2026-10-24): anyone may create an account, and every
+// check runs on my AI key.
+const OWNER_USER_ID = 1;
+
+// Does the daily limit apply to this user?
+function dailyLimitOn(userId) {
+  return DAILY_LIMIT_ON || userId !== OWNER_USER_ID;
+}
 // The monthly budget is off too (my request, 2026-10-13): checks are never paused for cost
 // while I am the only user. The code stays: set this to true to turn it back on. A fake-AI test
 // server turns it on by setting BETTERWRITE_BUDGET_USD (see monthlyBudgetOn), so the "paused" note
@@ -49,9 +56,9 @@ function checksToday(userId, now = new Date()) {
 }
 
 // Call before a check. Throws a calm message (no AI call) once today's checks are used up.
-// Does nothing while the limit is off (on = DAILY_LIMIT_ON; tests pass true).
+// Does nothing while the limit is off for this user (on = dailyLimitOn(userId); tests pass true or false).
 // The monthly budget is checked here too (while it is on), so the routes refuse before any work.
-function checkDailyLimit(userId, now = new Date(), on = DAILY_LIMIT_ON, budgetOn = monthlyBudgetOn()) {
+function checkDailyLimit(userId, now = new Date(), on = dailyLimitOn(userId), budgetOn = monthlyBudgetOn()) {
   checkMonthlyBudget(analysisError, now, monthlyBudget(), budgetOn);
   if (on && checksToday(userId, now) >= DAILY_CHECK_LIMIT) {
     throw analysisError(
@@ -122,7 +129,7 @@ function costSummary(userId, now = new Date(), budgetOn = monthlyBudgetOn()) {
     todayUsd: total(startOfDay(now)),
     monthUsd: total(startOfMonth(now)),
     checksToday: checksToday(userId, now),
-    dailyLimit: DAILY_LIMIT_ON ? DAILY_CHECK_LIMIT : null,
+    dailyLimit: dailyLimitOn(userId) ? DAILY_CHECK_LIMIT : null,
     budgetOn,
     budgetUsd,
     budgetSpentUsd,
@@ -132,6 +139,6 @@ function costSummary(userId, now = new Date(), budgetOn = monthlyBudgetOn()) {
 }
 
 module.exports = {
-  checksToday, checkDailyLimit, checkMonthlyBudget, monthCostUsd, monthlyBudget, monthlyBudgetOn, budgetMessage, budgetResumes, fakeAiOnly,
-  costSummary, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON, MONTHLY_BUDGET_ON, CHECK_PURPOSES,
+  checksToday, checkDailyLimit, dailyLimitOn, checkMonthlyBudget, monthCostUsd, monthlyBudget, monthlyBudgetOn, budgetMessage, budgetResumes, fakeAiOnly,
+  costSummary, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON, OWNER_USER_ID, MONTHLY_BUDGET_ON, CHECK_PURPOSES,
 };

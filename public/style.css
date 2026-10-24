@@ -5426,6 +5426,10 @@ mark.up,
 .profile-add { display: grid; gap: var(--s-2); border-top: 1px solid var(--rule); padding-top: var(--s-4); }
 .profile-add-label { display: grid; gap: 6px; font-weight: 600; }
 .profile-message:empty { display: none; }
+/* The account menu (Clerk sign-in on, 2026-10-24): the name and email, then two buttons side by side. */
+.profile-email { margin: 0 0 var(--s-4); overflow-wrap: anywhere; }
+.profile-account-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.profile-account-buttons button { min-height: 44px; padding: 0 var(--s-3); font-size: 14px; }
 
 /* Today "What to fix" item: Helpful / Not helpful sit at the right edge, away from the actions. */
 .item-rest > .fb .fb-row { justify-content: flex-end; }
@@ -6549,3 +6553,164 @@ body.session-on.t-write #today-side.tabs-on > #verdict { border-radius: var(--r-
 .session-after .then-now { max-width: none; margin: var(--s-4) 0 0; }
 .session-tomorrow { display: flex; gap: 10px; align-items: flex-start; margin: var(--s-4) 0 var(--s-2); font: 400 15px/1.5 var(--ui); }
 .stm-ic { flex: none; width: 18px; height: 18px; margin-top: 3px; background: var(--y-strong); -webkit-mask: var(--i-cal) center / contain no-repeat; mask: var(--i-cal) center / contain no-repeat; }
+
+/* ---- The landing page (welcome.html, 2026-10-24; sketches design/landing-a-sketch.html and landing-b-sketch.html) ----
+   A visitor who is not signed in sees it at "/". The owner chose sketch A's opening (a sentence with the coach's
+   mark, the question and the fixed sentence), then sketch B's ladder, a day, "Then and now", the three rules and
+   the last call. No sidebar and no tab bar: one wide column (max 1120px). Every colour is a token, so dark mode
+   follows. Each part takes the highlighter of the part of the app it shows. */
+.lp-wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
+
+.lp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 72px; }
+.lp-top-actions { display: flex; align-items: center; gap: var(--s-2); }
+.lp-signin { font: 600 15px/1 var(--ui); color: var(--ink); text-decoration: none; padding: 14px 10px; border-radius: var(--r-chip); }
+.lp-signin:hover { background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); }
+a.btn.lp-top-cta { min-height: 44px; padding: 0 var(--s-5); font-size: 15px; }
+@media (max-width: 480px) { a.btn.lp-top-cta:not(.lp-top-open) { display: none; } }
+
+/* The highlighter stroke, in any colour (--mark), also across a line break. */
+.lp-hl {
+  padding: 0 4px;
+  margin: 0 -2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: linear-gradient(transparent 58%, var(--mark, var(--y-under)) 58%, var(--mark, var(--y-under)) 94%, transparent 94%);
+}
+
+/* The opening: the words on the left, the marked page on the right (stacked under 960px). */
+.lp-hero { display: grid; gap: var(--s-8); align-items: center; padding: var(--s-7) 0 var(--s-8); }
+@media (min-width: 960px) { .lp-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); padding: 56px 0 72px; } }
+.lp-eyebrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--s-4); padding: 0; list-style: none; }
+.lp-eyebrow li { font: 700 12px/1 var(--ui); padding: 6px 8px; border-radius: var(--r-tag); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); color: var(--pencil); }
+.lp-hero h1 { font-size: clamp(34px, 5.4vw, 58px); line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 var(--s-5); max-width: 15ch; }
+.lp-lead { font-size: 18px; line-height: 1.6; max-width: 46ch; margin: 0 0 var(--s-6); }
+.lp-cta { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+.lp-cta a.btn { min-height: 52px; padding: 0 var(--s-6); font-size: 16px; }
+.lp-cta-note { margin: var(--s-4) 0 0; font-size: 14px; color: var(--pencil); }
+.lp-auth-note { margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-chip); background: var(--b-tint); color: var(--ink); font-size: 14px; max-width: 46ch; }
+@media (max-width: 560px) { .lp-cta a.btn { width: 100%; } }
+
+/* The marked page: three flat sheets, drawn the way the app shows them. */
+.lp-demo { display: grid; gap: var(--s-3); margin: 0; }
+.lp-sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); box-shadow: var(--shadow); }
+.lp-paper { padding: var(--s-4) var(--s-5) var(--s-5); }
+.lp-paper-label { display: flex; justify-content: space-between; gap: var(--s-3); margin: 0 0 var(--s-2); font: 700 13px/1.3 var(--ui); color: var(--pencil); }
+.lp-paper-label .lp-try { color: var(--p-strong); }
+.lp-lines { margin: 0; font: 400 19px/34px var(--text); background: repeating-linear-gradient(transparent 0 33px, var(--rule) 33px 34px); }
+.lp-mark { padding: 1px 2px; background: var(--p-tint); text-decoration: underline wavy var(--p-strong); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.lp-pill {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 3px;
+  padding: 0 5px;
+  border-radius: 9px;
+  vertical-align: 2px;
+  background: var(--p-strong);
+  color: var(--sheet);
+  font: 700 11px/1 var(--ui);
+}
+.lp-coach { padding: var(--s-4) var(--s-5); }
+.lp-verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 var(--s-3); }
+.lp-verdict b { font: 700 26px/1.2 var(--text); --mark: var(--p-under); }
+.lp-verdict span { font-size: 15px; }
+.lp-bubble { margin: 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--rule); border-radius: 14px; background: var(--paper); }
+.lp-bubble small { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font: 700 11px/1 var(--ui); letter-spacing: 0.06em; color: var(--pencil); }
+.lp-bubble small::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--p-hl); }
+.lp-bubble p { margin: 0; font-size: 16px; }
+.lp-bubble q { font-family: var(--text); quotes: "\2018" "\2019"; }
+.lp-met { padding: var(--s-4) var(--s-5); background: var(--g-tint); border-color: color-mix(in srgb, var(--g-hl) 70%, var(--rule)); }
+.lp-met .lp-word { display: inline-block; margin-bottom: var(--s-2); font: 700 26px/1.2 var(--text); --mark: var(--g-under); }
+.lp-met p { margin: 0; font: 400 18px/1.6 var(--text); }
+.lp-new { padding: 0 2px; background: linear-gradient(transparent 55%, var(--g-under) 55%, var(--g-under) 95%, transparent 95%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lp-demo-note { margin: 0; font-size: 13px; color: var(--pencil); text-align: right; }
+@media (min-width: 960px) {
+  .lp-coach { margin-left: var(--s-7); }
+  .lp-met { margin-left: var(--s-4); margin-right: var(--s-6); }
+}
+
+/* The ladder: one wide sheet, a column per stage (a row per stage under 900px). */
+.lp-journey { margin: 0 0 var(--s-8); padding: var(--s-5); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); box-shadow: var(--shadow); }
+@media (min-width: 960px) { .lp-journey { padding: var(--s-6) var(--s-7) var(--s-7); } }
+.lp-journey-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 0 0 var(--s-5); }
+.lp-journey-head h2 { margin: 0; font-size: var(--fs-h2); }
+.lp-journey-head span { font: 600 14px/1.3 var(--ui); color: var(--pencil); }
+.lp-stages { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-5); }
+@media (min-width: 900px) { .lp-stages { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; } }
+.lp-stage-no { display: block; margin-bottom: 6px; font: 700 13px/1 var(--ui); color: var(--pencil); }
+.lp-stage h3 { margin: 0 0 2px; font-size: 18px; line-height: 1.25; }
+.lp-shape { display: block; margin-bottom: var(--s-3); font-size: 13px; color: var(--pencil); }
+.lp-segs { display: flex; gap: 3px; margin-bottom: var(--s-3); }
+.lp-segs i { flex: 1; height: 12px; border-radius: 6px; background: var(--rule); }
+.lp-stage.is-start .lp-segs i:first-child { background: var(--y-hl); box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--y-strong); }
+.lp-start-tag { display: inline-block; margin: -4px 0 var(--s-3); padding: 3px 7px; border-radius: var(--r-tag); background: var(--y-tint); color: var(--y-strong); font: 700 12px/1.2 var(--ui); box-shadow: inset 0 0 0 1px var(--y-hl); }
+.lp-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lp-skills li { font: 400 14px/1.45 var(--text); }
+.lp-skills li.more { font: 600 13px/1.4 var(--ui); color: var(--pencil); }
+@media (max-width: 899px) {
+  .lp-stage + .lp-stage { padding-top: var(--s-4); border-top: 1px solid var(--rule); }
+  .lp-skills li:nth-child(n + 2):not(.more) { display: none; }
+}
+.lp-goal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: var(--s-5); padding: var(--s-3) var(--s-4); border-radius: var(--r-chip); background: var(--g-tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-hl) 70%, var(--rule)); }
+.lp-goal h3 { margin: 0; font-size: 17px; --mark: var(--g-under); }
+.lp-goal p { margin: 0; font-size: 15px; }
+.lp-b2 { margin: var(--s-4) 0 0; font-size: 14px; color: var(--pencil); }
+
+/* The sections after the ladder: a heading on the left, the content on the right (stacked under 960px). */
+.lp-section { padding: var(--s-8) 0; border-top: 1px solid var(--rule); }
+@media (min-width: 960px) { .lp-section { padding: 72px 0; } }
+.lp-split { display: grid; gap: var(--s-6); }
+@media (min-width: 960px) { .lp-split { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 56px; align-items: start; } }
+.lp-split > div:first-child h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 var(--s-3); max-width: 18ch; }
+.lp-sub { margin: 0; font-size: 17px; color: var(--pencil); max-width: 44ch; }
+
+/* A day: the session's stops, each in the colour of its part of the app. */
+.lp-day { list-style: none; margin: 0; padding: var(--s-5); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); }
+.lp-day li { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 2px 14px; padding: 0 0 var(--s-5); }
+.lp-day li:last-child { padding-bottom: 0; }
+.lp-day li:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 42px; bottom: 4px; width: 2px; background: var(--rule); }
+.lp-dot { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--k-tint); box-shadow: inset 0 0 0 2px var(--k-hl); }
+.lp-dot::before { content: ""; width: 18px; height: 18px; background: var(--k-strong); -webkit-mask: var(--k-icon) center / contain no-repeat; mask: var(--k-icon) center / contain no-repeat; }
+.lp-day h3 { margin: 6px 0 0; font-size: 17px; }
+.lp-day p { grid-column: 2 / -1; margin: 0; font-size: 15px; color: var(--pencil); }
+.lp-time { align-self: start; margin-top: 6px; padding: 3px 8px; border-radius: var(--r-tag); background: var(--k-tint); color: var(--k-strong); font: 700 12px/1.3 var(--ui); white-space: nowrap; }
+@media (max-width: 480px) {
+  .lp-day li { grid-template-columns: 40px minmax(0, 1fr); }
+  .lp-time { grid-column: 2; justify-self: start; margin: 4px 0 2px; }
+}
+.lp-day .k-o { --k-hl: var(--o-hl); --k-tint: var(--o-tint); --k-strong: var(--o-strong); --k-icon: var(--i-warmup); }
+.lp-day .k-y { --k-hl: var(--y-hl); --k-tint: var(--y-tint); --k-strong: var(--y-strong); --k-icon: var(--i-today); }
+.lp-day .k-p { --k-hl: var(--p-hl); --k-tint: var(--p-tint); --k-strong: var(--p-strong); --k-icon: var(--i-again); }
+.lp-day .k-v { --k-hl: var(--v-hl); --k-tint: var(--v-tint); --k-strong: var(--v-strong); --k-icon: var(--i-words); }
+.lp-day .k-g { --k-hl: var(--g-hl); --k-tint: var(--g-tint); --k-strong: var(--g-strong); --k-icon: var(--i-check); }
+
+/* Then and now: the app's own card (then-now.js), with a made-up example. */
+.lp-then { padding: var(--s-5); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); }
+.lp-then h3 { margin: 0 0 var(--s-4); font-size: var(--fs-h2); --mark: var(--g-under); }
+.lp-then dl { margin: 0; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--s-3) var(--s-4); align-items: baseline; }
+.lp-then dt { font: 700 13px/1.3 var(--ui); color: var(--pencil); }
+.lp-then dt.now { color: var(--g-strong); }
+.lp-then dd { margin: 0; font: 400 19px/1.55 var(--text); }
+.lp-then dd.old { color: var(--pencil); }
+.lp-then-note { margin: var(--s-4) 0 0; font-size: 14px; color: var(--pencil); }
+@media (max-width: 560px) {
+  .lp-then dl { grid-template-columns: 1fr; gap: 2px; }
+  .lp-then dd { margin-bottom: var(--s-3); }
+}
+
+/* Three rules: big numbers in the writing font. */
+.lp-rules { list-style: none; margin: 0; padding: 0; counter-reset: rule; }
+.lp-rules li { counter-increment: rule; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 2px var(--s-4); padding: var(--s-5) 0; border-top: 1px solid var(--rule); }
+.lp-rules li:first-child { border-top: 0; padding-top: 0; }
+.lp-rules li::before { content: counter(rule); grid-row: span 2; font: 700 44px/1 var(--text); color: var(--b-strong); }
+.lp-rules h3 { margin: 4px 0 0; font-size: 19px; }
+.lp-rules p { margin: 0; font-size: 16px; color: var(--pencil); }
+
+/* The last call, and the foot. */
+.lp-final { margin: 0 0 var(--s-8); padding: var(--s-8) var(--s-5); text-align: center; border-top: 1px solid var(--rule); }
+.lp-final h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.03em; margin: 0 auto var(--s-3); max-width: 18ch; }
+.lp-final > p { margin: 0 auto var(--s-6); font-size: 17px; max-width: 46ch; color: var(--pencil); }
+.lp-final .lp-cta { justify-content: center; }
+.lp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-4); padding: var(--s-5) 0 var(--s-7); border-top: 1px solid var(--rule); font-size: 13px; color: var(--pencil); }
+.lp-foot a { color: var(--pencil); padding: 6px 0; }

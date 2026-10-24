@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sketch A: Landing page (the marked page)</title>
+  <!-- Landing page sketch A, 2026-10-24. Nothing is wired: the buttons go nowhere.
+       Idea: show the coach's one real moment first. A sentence with a pink mark, the coach's
+       question, and the same sentence fixed by the learner ("Meets C1!"). Then how it works,
+       what is inside, and what the coach never does.
+       Uses the real style.css (tokens, fonts, buttons, the logo); the page parts are styled here
+       with .lp- classes, so they can move into style.css as they are.
+       The example sentences are made up for the sketch and are shown as an example. -->
+  <link rel="stylesheet" href="../public/style.css">
+  <script src="../public/theme.js"></script>
+  <style>
+    /* ---- the sketch's own bar (not part of the page) ---- */
+    .proto-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; padding: 10px 16px; background: #1f2430; color: #fff; font: 600 13px/1.3 "Schibsted Grotesk", system-ui, sans-serif; }
+    .proto-bar a { color: #ffd84d; }
+    .proto-bar button { font: inherit; min-height: 0; padding: 6px 12px; border-radius: 10px; border: 1px solid #5b6478; background: transparent; color: #fff; cursor: pointer; box-shadow: none; }
+    .proto-bar button:hover { background: #2d3446; }
+
+    /* ---- the page ---- */
+    .pg-landing { --c-under: var(--y-under); }
+    .lp-wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
+
+    .lp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 72px; }
+    .lp-top-actions { display: flex; align-items: center; gap: var(--s-2); }
+    .lp-signin { font: 600 15px/1 var(--ui); color: var(--ink); text-decoration: none; padding: 12px 10px; border-radius: var(--r-chip); }
+    .lp-signin:hover { background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); }
+    .lp-top .btn { min-height: 44px; padding: 0 var(--s-5); font-size: 15px; }
+    @media (max-width: 480px) { .lp-top .btn { display: none; } }
+
+    /* The highlighter stroke, in any colour (--mark). */
+    .lp-hl { padding: 0 4px; margin: 0 -2px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+      background: linear-gradient(transparent 58%, var(--mark, var(--y-under)) 58%, var(--mark, var(--y-under)) 94%, transparent 94%); }
+
+    /* Hero: words on the left, the marked page on the right (stacked under 960px). */
+    .lp-hero { display: grid; gap: var(--s-8); align-items: center; padding: var(--s-7) 0 var(--s-8); }
+    @media (min-width: 960px) { .lp-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); padding: 56px 0 72px; } }
+    .lp-eyebrow { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--s-4); padding: 0; list-style: none; }
+    .lp-eyebrow li { font: 700 12px/1 var(--ui); padding: 6px 8px; border-radius: var(--r-tag); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); color: var(--pencil); }
+    .lp-hero h1 { font-size: clamp(34px, 5.4vw, 58px); line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 var(--s-5); max-width: 15ch; }
+    .lp-lead { font-size: 18px; line-height: 1.6; color: var(--ink); max-width: 46ch; margin: 0 0 var(--s-6); }
+    .lp-cta { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+    .lp-cta .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 52px; padding: 0 var(--s-6); font-size: 16px; }
+    .lp-cta-note { margin: var(--s-4) 0 0; font-size: 14px; color: var(--pencil); }
+    @media (max-width: 560px) { .lp-cta .btn { width: 100%; } }
+
+    /* The marked page: three flat sheets, the way the app shows them. */
+    .lp-demo { display: grid; gap: var(--s-3); }
+    .lp-sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); box-shadow: var(--shadow); }
+    .lp-paper { padding: var(--s-4) var(--s-5) var(--s-5); }
+    .lp-paper-label { display: flex; justify-content: space-between; gap: var(--s-3); margin: 0 0 var(--s-2); font: 700 13px/1.3 var(--ui); color: var(--pencil); }
+    .lp-paper-label .lp-try { color: var(--p-strong); }
+    .lp-lines { margin: 0; font: 400 19px/34px var(--text); color: var(--ink);
+      background: repeating-linear-gradient(transparent 0 33px, var(--rule) 33px 34px); }
+    .lp-mark { padding: 1px 2px; background: var(--p-tint); text-decoration: underline wavy var(--p-strong); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+    .lp-pill { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 3px; padding: 0 5px; border-radius: 9px; vertical-align: 2px;
+      background: var(--p-strong); color: var(--sheet); font: 700 11px/1 var(--ui); }
+
+    .lp-coach { padding: var(--s-4) var(--s-5); }
+    .lp-verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 var(--s-3); }
+    .lp-verdict b { font: 700 26px/1.2 var(--text); --mark: var(--p-under); }
+    .lp-verdict span { font-size: 15px; color: var(--ink); }
+    .lp-bubble { position: relative; margin: 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--rule); border-left: 4px solid var(--p-hl); border-radius: 14px; background: var(--paper); }
+    .lp-bubble small { display: flex; align-items: center; gap: 6px; font: 700 11px/1 var(--ui); letter-spacing: 0.06em; color: var(--pencil); margin-bottom: 6px; }
+    .lp-bubble small::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--p-hl); }
+    .lp-bubble p { margin: 0; font-size: 16px; }
+    .lp-bubble q { font-family: var(--text); quotes: "\2018" "\2019"; }
+
+    .lp-met { padding: var(--s-4) var(--s-5); background: var(--g-tint); border-color: color-mix(in srgb, var(--g-hl) 70%, var(--rule)); }
+    .lp-met b.lp-word { display: inline-block; font: 700 26px/1.2 var(--text); --mark: var(--g-under); margin-bottom: var(--s-2); }
+    .lp-met p { margin: 0; font: 400 18px/1.6 var(--text); }
+    .lp-new { padding: 0 2px; background: linear-gradient(transparent 55%, var(--g-under) 55%, var(--g-under) 95%, transparent 95%); }
+    .lp-demo-note { margin: 0; font-size: 13px; color: var(--pencil); text-align: right; }
+    @media (min-width: 960px) {
+      .lp-coach { margin-left: var(--s-7); }
+      .lp-met { margin-left: var(--s-4); margin-right: var(--s-6); }
+    }
+
+    /* Sections */
+    .lp-section { padding: var(--s-8) 0; border-top: 1px solid var(--rule); }
+    @media (min-width: 960px) { .lp-section { padding: 72px 0; } }
+    .lp-section > h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 var(--s-3); max-width: 22ch; }
+    .lp-section > .lp-sub { margin: 0 0 var(--s-7); font-size: 17px; color: var(--pencil); max-width: 56ch; }
+
+    /* How it works: five steps, each in the colour of its part of the app. */
+    .lp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-5); counter-reset: step; }
+    @media (min-width: 760px) { .lp-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-4); } }
+    .lp-steps li { counter-increment: step; padding-top: var(--s-4); border-top: 3px solid var(--k-hl); }
+    .lp-steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 28px; height: 28px; margin-bottom: var(--s-3); border-radius: 50%;
+      background: var(--k-tint); color: var(--k-strong); font: 700 14px/1 var(--ui); box-shadow: inset 0 0 0 1.5px var(--k-hl); }
+    .lp-steps h3 { margin: 0 0 6px; font-size: 18px; }
+    .lp-steps p { margin: 0; font-size: 15px; color: var(--pencil); }
+    .k-y { --k-hl: var(--y-hl); --k-tint: var(--y-tint); --k-strong: var(--y-strong); }
+    .k-b { --k-hl: var(--b-hl); --k-tint: var(--b-tint); --k-strong: var(--b-strong); }
+    .k-p { --k-hl: var(--p-hl); --k-tint: var(--p-tint); --k-strong: var(--p-strong); }
+    .k-o { --k-hl: var(--o-hl); --k-tint: var(--o-tint); --k-strong: var(--o-strong); }
+    .k-g { --k-hl: var(--g-hl); --k-tint: var(--g-tint); --k-strong: var(--g-strong); }
+    .k-v { --k-hl: var(--v-hl); --k-tint: var(--v-tint); --k-strong: var(--v-strong); }
+
+    /* The ladder, small: five stages, one segment per skill. */
+    .lp-ladder { margin: var(--s-7) 0 0; padding: var(--s-5); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); }
+    .lp-ladder-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0 0 var(--s-4); font: 700 15px/1.3 var(--ui); }
+    .lp-ladder-head span { color: var(--pencil); font-weight: 600; }
+    .lp-stages { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+    @media (min-width: 760px) { .lp-stages { grid-template-columns: 6fr 5fr 4fr 3fr 3fr; gap: var(--s-3); } }
+    .lp-segs { display: flex; gap: 3px; margin-bottom: var(--s-2); }
+    .lp-segs i { flex: 1; height: 10px; border-radius: 5px; background: var(--rule); }
+    .lp-stages li:first-child .lp-segs i:first-child { background: var(--y-hl); box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--y-strong); }
+    .lp-stages b { display: block; font: 700 15px/1.3 var(--ui); }
+    .lp-stages span { font-size: 13px; color: var(--pencil); }
+
+    /* What is inside: a list of rows, each with its page's icon and colour (no icon tiles). */
+    .lp-inside { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); }
+    @media (min-width: 760px) { .lp-inside { grid-template-columns: 1fr 1fr; } }
+    .lp-inside li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 4px 12px; padding: var(--s-5); border-top: 1px solid var(--rule); }
+    .lp-inside li:first-child { border-top: 0; }
+    @media (min-width: 760px) {
+      .lp-inside li:nth-child(2) { border-top: 0; }
+      .lp-inside li:nth-child(even) { border-left: 1px solid var(--rule); }
+    }
+    .lp-inside li::before { content: ""; grid-row: span 2; width: 20px; height: 20px; margin-top: 3px; background: var(--k-strong);
+      -webkit-mask: var(--k-icon) center / contain no-repeat; mask: var(--k-icon) center / contain no-repeat; }
+    .lp-inside h3 { margin: 0; font-size: 18px; }
+    .lp-inside h3 span { --mark: var(--k-under); }
+    .lp-inside p { margin: 0; font-size: 15px; color: var(--pencil); }
+    .i-today { --k-icon: var(--i-today); --k-under: var(--y-under); --k-strong: var(--y-strong); }
+    .i-coach { --k-icon: var(--i-again); --k-under: var(--p-under); --k-strong: var(--p-strong); }
+    .i-words { --k-icon: var(--i-learn); --k-under: var(--v-under); --k-strong: var(--v-strong); }
+    .i-practice { --k-icon: var(--i-target); --k-under: var(--p-under); --k-strong: var(--p-strong); }
+    .i-write { --k-icon: var(--i-write); --k-under: var(--b-under); --k-strong: var(--b-strong); }
+    .i-ledger { --k-icon: var(--i-progress); --k-under: var(--g-under); --k-strong: var(--g-strong); }
+
+    /* What the coach never does. */
+    .lp-nevers { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+    @media (min-width: 760px) { .lp-nevers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .lp-nevers li { padding: var(--s-5); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); }
+    .lp-nevers h3 { margin: 0 0 var(--s-2); font-size: 18px; }
+    .lp-nevers h3 s { text-decoration-color: var(--p-strong); text-decoration-thickness: 2px; color: var(--pencil); }
+    .lp-nevers p { margin: 0; font-size: 15px; }
+
+    /* The last call to action. */
+    .lp-final { margin: 0 0 var(--s-8); padding: var(--s-7) var(--s-5); text-align: center; background: var(--y-tint); border: 1px solid color-mix(in srgb, var(--y-hl) 70%, var(--rule)); border-radius: var(--r-card); }
+    .lp-final h2 { font-size: clamp(26px, 3.4vw, 36px); margin: 0 auto var(--s-3); max-width: 20ch; }
+    .lp-final p { margin: 0 auto var(--s-5); font-size: 17px; color: var(--ink); max-width: 48ch; }
+    .lp-final .lp-cta { justify-content: center; }
+
+    .lp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-4); padding: var(--s-5) 0 var(--s-7); border-top: 1px solid var(--rule); font-size: 13px; color: var(--pencil); }
+    .lp-foot a { color: var(--pencil); }
+  </style>
+</head>
+<body class="pg-landing">
+  <div class="proto-bar" role="note">
+    <span>Sketch A: the marked page (nothing works yet)</span>
+    <a href="landing-b-sketch.html">See sketch B: the ladder</a>
+    <button type="button" id="proto-theme">Light / dark</button>
+  </div>
+
+  <div class="lp-wrap">
+    <header class="lp-top">
+      <a class="brand" href="#"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
+      <nav class="lp-top-actions" aria-label="Account">
+        <a class="lp-signin" href="#">Sign in</a>
+        <a class="btn" href="#">Create your account</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="lp-hero" aria-labelledby="lp-title">
+        <div>
+          <ul class="lp-eyebrow" aria-label="Who it is for">
+            <li>English writing coach</li>
+            <li>B1 to B2</li>
+            <li>B2 to C1</li>
+          </ul>
+          <h1 id="lp-title">Write English like a C1 writer, <span class="lp-hl">one skill at a time.</span></h1>
+          <p class="lp-lead">You write. The coach checks your writing against the level, points at your own words, and helps you fix them yourself. It never writes your text for you.</p>
+          <div class="lp-cta">
+            <a class="btn" href="#">Create your account</a>
+            <a class="btn quiet" href="#">Sign in</a>
+          </div>
+          <p class="lp-cta-note">You start with one sentence. Later come paragraphs and a short essay.</p>
+        </div>
+
+        <figure class="lp-demo" aria-label="An example: a sentence, the coach's question, and the sentence fixed">
+          <div class="lp-sheet lp-paper">
+            <p class="lp-paper-label"><span>Your sentences</span><span class="lp-try">Try 1</span></p>
+            <p class="lp-lines">When our town built cycle lanes, my neighbour started cycling to work. This shows that <span class="lp-mark">cycle lanes are good</span><span class="lp-pill" aria-hidden="true">1</span>.</p>
+          </div>
+          <div class="lp-sheet lp-coach">
+            <p class="lp-verdict"><b class="lp-hl">Not yet</b><span>Your example works. One thing to fix.</span></p>
+            <div class="lp-bubble">
+              <small>COACH</small>
+              <p><q>are good</q> does not say what changed. What changed for your neighbour?</p>
+            </div>
+          </div>
+          <div class="lp-sheet lp-met">
+            <b class="lp-word lp-hl">Meets C1!</b>
+            <p>This shows that <span class="lp-new">safe lanes can turn cycling into a daily habit</span>.</p>
+          </div>
+          <figcaption class="lp-demo-note">An example. The new words are the learner's own.</figcaption>
+        </figure>
+      </section>
+
+      <section class="lp-section" aria-labelledby="lp-how">
+        <h2 id="lp-how">How it works</h2>
+        <p class="lp-sub">Every day you practise one skill. It is the way a good teacher works: show, try, check, fix, try again later.</p>
+        <ol class="lp-steps">
+          <li class="k-y"><h3>Learn one skill</h3><p>A short card: what the skill is, when to use it, and a model on another topic.</p></li>
+          <li class="k-b"><h3>Write first</h3><p>One sentence at first. Then a paragraph, then a short essay.</p></li>
+          <li class="k-p"><h3>Get checked</h3><p>“Meets C1” or “Not yet”, with your own words as the evidence. No scores.</p></li>
+          <li class="k-o"><h3>Fix it yourself</h3><p>The coach asks one small question at a time. You write every word.</p></li>
+          <li class="k-g"><h3>Prove it again</h3><p>A skill counts when you pass it on two different days. Then you move up.</p></li>
+        </ol>
+
+        <div class="lp-ladder" aria-label="The C1 ladder">
+          <p class="lp-ladder-head">The C1 ladder <span>5 stages · 21 skills</span></p>
+          <ol class="lp-stages">
+            <li><div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><b>1 Sentence</b><span>one sentence</span></li>
+            <li><div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><b>2 Linked sentences</b><span>2 to 3 sentences</span></li>
+            <li><div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><b>3 Short paragraph</b><span>80 to 130 words</span></li>
+            <li><div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i></div><b>4 Full paragraph</b><span>150 to 220 words</span></li>
+            <li><div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i></div><b>5 Short essay</b><span>220 to 280 words</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lp-section" aria-labelledby="lp-inside">
+        <h2 id="lp-inside">Everything the journey needs</h2>
+        <p class="lp-sub">One coach that remembers you: your mistakes, your words and the skills you have proved.</p>
+        <ul class="lp-inside">
+          <li class="i-today"><h3><span class="lp-hl">Today</span></h3><p>A short daily session: a warm-up with your own old mistakes, today's skill, and one word to use.</p></li>
+          <li class="i-coach"><h3><span class="lp-hl">Fix it together</span></h3><p>When something is not yet, the coach asks small questions until you find the words yourself.</p></li>
+          <li class="i-words"><h3><span class="lp-hl">Word bank and Learn</span></h3><p>Save strong phrases, practise them in quick games, and own them by using them in your writing.</p></li>
+          <li class="i-practice"><h3><span class="lp-hl">Practice</span></h3><p>Stuck on one habit? Five minutes of practice, made from your own sentences.</p></li>
+          <li class="i-write"><h3><span class="lp-hl">Free write</span></h3><p>Write anything up to 1000 words and see your level, from B1 to C1.</p></li>
+          <li class="i-ledger"><h3><span class="lp-hl">My ledger and Progress</span></h3><p>Your mistakes are remembered, so the ones you still make come back until they are gone.</p></li>
+        </ul>
+      </section>
+
+      <section class="lp-section" aria-labelledby="lp-never">
+        <h2 id="lp-never">What the coach never does</h2>
+        <p class="lp-sub">BetterWrite is not a rewriting tool. The point is that you can write it yourself.</p>
+        <ul class="lp-nevers">
+          <li><h3><s>Write your text for you</s></h3><p>You always write first. You see a C1 version of your text only after you have tried.</p></li>
+          <li><h3><s>Give points or streaks</s></h3><p>Only “Meets C1” or “Not yet”, with the words from your text that show it.</p></li>
+          <li><h3><s>Move you up by luck</s></h3><p>One good answer is not enough. You prove each skill on two different days.</p></li>
+        </ul>
+      </section>
+
+      <section class="lp-final" aria-labelledby="lp-start">
+        <h2 id="lp-start">Start with <span class="lp-hl">one sentence</span> today.</h2>
+        <p>Choose your level, write one sentence, and see what the coach says.</p>
+        <div class="lp-cta">
+          <a class="btn" href="#">Create your account</a>
+          <a class="btn quiet" href="#">Sign in</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="lp-foot">
+      <span>BetterWrite · An English writing coach</span>
+      <a href="#">Sign in</a>
+    </footer>
+  </div>
+
+  <script>
+    // The sketch's light / dark switch (the page itself follows the device, like the app).
+    document.getElementById("proto-theme").addEventListener("click", () => {
+      const root = document.documentElement;
+      const dark = root.dataset.theme === "dark" || (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+      root.dataset.theme = dark ? "light" : "dark";
+    });
+  </script>
+</body>
+</html>

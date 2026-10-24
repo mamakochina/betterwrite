@@ -15,7 +15,8 @@
     "usage-report": "node run-usage-report.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.133.0"
+    "@anthropic-ai/sdk": "^0.133.0",
+    "@clerk/backend": "^3.26.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0"

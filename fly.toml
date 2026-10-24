@@ -11,6 +11,8 @@ primary_region = "cdg"
   # Learn words, reviews, "today") in the server's time zone, and a Fly.io machine is on UTC,
   # so without this a new day started at 8 in the morning for me.
   TZ = "Asia/Shanghai"
+  # The live address. Clerk sign-in only accepts sign-in passes made for it (see clerk-auth.js).
+  APP_ORIGIN = "https://betterwrite.fly.dev"
 
 # The permanent disk: the database lives here, so it survives every update.
 [mounts]

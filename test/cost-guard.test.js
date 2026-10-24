@@ -5,7 +5,7 @@ process.env.BETTERWRITE_DB = ":memory:";
 const test = require("node:test");
 const assert = require("node:assert");
 const db = require("../db");
-const { checksToday, checkDailyLimit, costSummary, budgetResumes, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON } = require("../cost-guard");
+const { checksToday, checkDailyLimit, dailyLimitOn, costSummary, budgetResumes, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON } = require("../cost-guard");
 const LIMIT_SHOWN = DAILY_LIMIT_ON ? DAILY_CHECK_LIMIT : null;
 const { MONTHLY_BUDGET_USD } = require("../config");
 
@@ -57,6 +57,21 @@ test("the daily limit (when on) refuses the next check with a calm message", () 
   });
   // Tomorrow it works again.
   assert.doesNotThrow(() => checkDailyLimit(1, new Date(2026, 9, 12, 8, 0), true));
+});
+
+test("everyone except me (AYB, user 1) always has the daily limit, since anyone may create an account", () => {
+  clear();
+  assert.strictEqual(dailyLimitOn(2), true);
+  assert.strictEqual(dailyLimitOn(1), DAILY_LIMIT_ON);
+  for (let i = 1; i < DAILY_CHECK_LIMIT; i++) logCall(new Date(2026, 9, 11, 8, 0, i), "task_check", 0.01, 2);
+  assert.doesNotThrow(() => checkDailyLimit(2, NOW));
+  logCall(new Date(2026, 9, 11, 9, 0), "task_check", 0.01, 2);
+  assert.throws(() => checkDailyLimit(2, NOW), /today's 20 checks/);
+  assert.strictEqual(costSummary(2, NOW).dailyLimit, DAILY_CHECK_LIMIT, "Settings shows the limit to the friend");
+  // The same number of checks for me is fine while my own limit is off.
+  for (let i = 0; i < DAILY_CHECK_LIMIT; i++) logCall(new Date(2026, 9, 11, 10, 0, i), "task_check", 0.01, 1);
+  if (DAILY_LIMIT_ON) assert.throws(() => checkDailyLimit(1, NOW));
+  else assert.doesNotThrow(() => checkDailyLimit(1, NOW));
 });
 
 test("cost summary: today and this month, every call counts", () => {

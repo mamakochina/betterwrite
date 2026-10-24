@@ -1,5 +1,6 @@
-# Secrets (API keys). Never commit this file.
+# Secrets (API keys). Never commit these files (.env.local and the like too).
 .env
+.env.*
 
 # Installed packages (if we add any later)
 node_modules/

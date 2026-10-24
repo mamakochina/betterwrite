@@ -7,7 +7,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 
 require("./db"); // opens the database and creates the tables
-const { isAllowed, askForPassword } = require("./password-gate");
+const clerkAuth = require("./clerk-auth");
 const { analyzeEssay, AnalysisError } = require("./analyze");
 const { askSmallModel } = require("./hint-ai");
 const { handleGuidedFixRoute } = require("./guided-fix-routes");
@@ -262,25 +262,44 @@ async function handleProfile(request, response) {
   }
 }
 
-// Every request runs as the profile named in its cookie (AYB when there is none), so the
-// routes and everything they call can ask currentUserId() instead of passing the user along.
+// Every request runs as one profile, so the routes and everything they call can ask currentUserId()
+// instead of passing the user along. With Clerk sign-in on (clerk-auth.js), the profile is the signed-in
+// account's; a visitor who is not signed in only gets the landing page and the files it needs. Without
+// the Clerk keys (my laptop, the tests) it is the profile named in the cookie (AYB when there is none).
 // A mistake inside one request never stops the whole server: it answers that request with an
 // error and goes on serving everyone else.
 const server = http.createServer((request, response) => {
-  try {
-    runAs(userIdFromCookie(request.headers.cookie), () => handleRequest(request, response));
-  } catch (error) {
-    console.error("Unexpected error:", error);
-    if (!response.headersSent) response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
-    response.end("Something went wrong on the server.");
-  }
+  // What the pages may know about sign-in (public/clerk-load.js): open to everyone, never the secret key.
+  if (request.method === "GET" && request.url.split("?")[0] === "/api/auth/config") return sendJson(response, 200, clerkAuth.publicConfig());
+
+  if (!clerkAuth.inUse()) return serveAs(userIdFromCookie(request.headers.cookie), request, response);
+
+  clerkAuth
+    .gate(request, response)
+    .then((result) => {
+      if (!result) return; // already answered: a redirect, "please sign in", or a refusal
+      if (result.file) return serveFile(result.file, response); // open to everyone: the landing page, styles, scripts
+      serveAs(result.userId, request, response);
+    })
+    .catch((error) => failRequest(response, error));
 });
+
+function serveAs(userId, request, response) {
+  try {
+    runAs(userId, () => handleRequest(request, response));
+  } catch (error) {
+    failRequest(response, error);
+  }
+}
+
+function failRequest(response, error) {
+  console.error("Unexpected error:", error);
+  if (!response.headersSent) response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+  response.end("Something went wrong on the server.");
+}
 
 function handleRequest(request, response) {
   const urlPath = request.url.split("?")[0];
-
-  // Hosted online: ask for the password first (APP_PASSWORD; off when it is not set).
-  if (!isAllowed(request, process.env.APP_PASSWORD)) return askForPassword(response);
 
   // The curriculum and word lists of this profile's level, for the routes that teach.
   const content = contentOfProfile();
@@ -409,7 +428,12 @@ function handleRequest(request, response) {
     return;
   }
 
-  // "/" means the home page. A broken address (like "/%E0%A4%A") is "Not found".
+  serveFile(urlPath, response);
+}
+
+// Sends one file from the public folder. "/" means the home page (Today).
+function serveFile(urlPath, response) {
+  // A broken address (like "/%E0%A4%A") is "Not found".
   let requested;
   try {
     requested = urlPath === "/" ? "/index.html" : decodeURIComponent(urlPath);
@@ -448,5 +472,6 @@ module.exports = { server, ai, allLevels };
 if (require.main === module) {
   server.listen(PORT, () => {
     console.log("BetterWrite is running at http://localhost:" + PORT);
+    console.log(clerkAuth.describe());
   });
 }

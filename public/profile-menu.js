@@ -1,6 +1,8 @@
 // The profile block in the left sidebar (the top bar on phones, and on Setup and Placement): it shows the name of the
 // profile I am in, and opens a small menu to switch profile, open the kept Guest profile, or
 // add a profile for a friend. The server keeps the choice in the cookie "bw_profile".
+// With Clerk sign-in on (the server says signedIn), each person has their own account: the block says "Signed in"
+// and the menu becomes the account menu (the email, "Manage your account" and "Sign out", from clerk-load.js).
 // It also gives the page scripts profileKeySuffix(), so things saved in this browser (the Free
 // write draft and topic) are kept apart for each profile. AYB (profile 1) has no suffix, so
 // what was saved before profiles existed still belongs to AYB.
@@ -80,16 +82,46 @@
     form.append(field, addButton);
     const message = el("p", "form-message profile-message", "");
     message.setAttribute("role", "status");
-    menu.append(title, list, guestButton, guestNote, form, message);
+    // The account menu (Clerk sign-in on): who is signed in, and what they can do.
+    const account = el("div", "profile-account");
+    account.hidden = true;
+    const accountEmail = el("p", "profile-note profile-email", "");
+    const accountButtons = el("div", "profile-account-buttons");
+    const manageButton = el("button", "secondary", "Manage your account");
+    manageButton.type = "button";
+    const signOutButton = el("button", "", "Sign out");
+    signOutButton.type = "button";
+    accountButtons.append(manageButton, signOutButton);
+    account.append(accountEmail, accountButtons);
+    manageButton.addEventListener("click", () => {
+      menu.hidePopover();
+      if (window.bwAuth) window.bwAuth.openAccount();
+    });
+    signOutButton.addEventListener("click", () => {
+      signOutButton.disabled = true;
+      if (window.bwAuth) window.bwAuth.signOut();
+    });
+    menu.append(title, list, guestButton, guestNote, form, account, message);
     document.body.append(menu);
 
     let state = null;
+
+    function drawAccount() {
+      const { current, email } = state;
+      label.textContent = "Signed in";
+      button.setAttribute("aria-label", "Your account: " + current.name + ". Open the account menu.");
+      title.textContent = "Your account";
+      list.hidden = guestButton.hidden = guestNote.hidden = form.hidden = true;
+      accountEmail.textContent = email ? current.name + " · " + email : current.name;
+      account.hidden = false;
+    }
 
     function draw() {
       const { current, people } = state;
       name.textContent = current.name;
       avatar.textContent = current.name.trim().charAt(0).toUpperCase();
       button.dataset.kind = kindOf(current);
+      if (state.signedIn) return drawAccount();
       button.setAttribute("aria-label", "Profile: " + current.name + ". Open the profile menu.");
       list.textContent = "";
       for (const person of people) {
