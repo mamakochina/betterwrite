@@ -175,7 +175,9 @@ async function judge(userId, item, answer, ai) {
   const byCode = checkByCode(item, answer);
   if (byCode) return byCode;
   try {
-    const [judged] = await ai.judgeAnswers([{ pattern: item.pattern, sentence: item.sentence }], [answer], userId);
+    // The judge gets the wrong words and the saved right words, so it judges THOSE words in my answer and takes
+    // any other right fix too ('around the stadium' as well as 'of the stadium').
+    const [judged] = await ai.judgeAnswers([{ pattern: item.pattern, sentence: item.sentence, words: item.words, fix: item.fix }], [answer], userId);
     return { correct: judged.correct, note: judged.note, by: "ai" };
   } catch (error) {
     throw cannotCheck(userId, error, item);

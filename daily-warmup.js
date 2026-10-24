@@ -25,6 +25,7 @@
 const { REAL_WRITING } = require("./ledger");
 const { dayOf } = require("./ladder");
 const { rankPatterns } = require("./grammar-fix");
+const { tagFitsChange } = require("./patterns");
 
 // ---- The numbers (change them here) ----
 const WARMUP_ITEMS = 3; // items in one warm-up
@@ -113,6 +114,9 @@ function warmupSources(events) {
     const first = [...list].sort(oldestFirst)[0];
     const withWords = [...list].sort(newestFirst).find((event) => event.words && event.fix);
     const words = withWords ? withWords.words : "";
+    // A tag the saved fix shows is wrong (an a/an/the mistake whose fix changes no a, an or the) would make
+    // the card say something untrue ("This sentence has a mistake with a, an or the"): that sentence is left out.
+    if (withWords && !tagFitsChange(first.pattern, withWords.words, withWords.fix)) continue;
     const others = [];
     let moreSlips = false;
     for (const event of [...bySentence.get(first.sentence)].sort(newestFirst)) {

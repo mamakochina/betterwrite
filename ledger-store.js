@@ -3,7 +3,7 @@
 const crypto = require("node:crypto");
 const db = require("./db");
 const { checkEvent, summarize, textProgress } = require("./ledger");
-const { PATTERN_IDS } = require("./patterns");
+const { PATTERN_IDS, fitTag } = require("./patterns");
 const { BANDS } = require("./config");
 
 // Turns the database columns into the event shape that ledger.js expects.
@@ -39,6 +39,15 @@ function cleanFix(fix, words, sentence) {
   const trimmed = fix.trim();
   if (trimmed === "" || trimmed.length > MAX_WRONG_WORDS || trimmed === kept) return "";
   return trimmed;
+}
+
+// The AI's mistakes with the tag their kept wrong and right words show (fitTag() in patterns.js): a mistake
+// whose fix only adds a preposition is never saved as an a/an/the mistake. Done before anything compares tags.
+function withFitTags(mistakes) {
+  return (mistakes || []).map((mistake) => {
+    const pattern = fitTag(mistake.pattern, cleanWords(mistake.words, mistake.sentence), cleanFix(mistake.fix, mistake.words, mistake.sentence));
+    return pattern === mistake.pattern ? mistake : { ...mistake, pattern };
+  });
 }
 
 const INSERT_EVENT =
@@ -105,6 +114,7 @@ function alreadySavedInFreeWriting(userId, outcome, pattern, sentence) {
 // Returns the number of events saved. sessionId may be given, so the caller can ask
 // textProgressOf() what this text changed.
 function saveAnalysisEvents(userId, analysis, text = "", sessionId = crypto.randomUUID()) {
+  analysis = { ...analysis, mistakes: withFitTags(analysis.mistakes) };
   const date = new Date().toISOString();
   const corrects = pickCorrectUses(analysis, patternsWithErrors(userId));
   const insert = db.prepare(INSERT_EVENT);
@@ -166,6 +176,7 @@ function alreadySavedElsewhere(userId, sessionId, outcome, pattern, sentence) {
 // "task" events, except a sentence already saved from another task or from free writing for the
 // same pattern (alreadySavedElsewhere). The session id is the task id. Returns the number of events saved.
 function saveTaskEvents(userId, taskId, result) {
+  result = { ...result, mistakes: withFitTags(result.mistakes) };
   const earlier = db
     .prepare("SELECT pattern, sentence, outcome FROM events WHERE user_id = ? AND session_id = ? AND source = 'task'")
     .all(userId, taskId);
@@ -187,7 +198,7 @@ function saveFreeWritingMistakes(userId, sessionId, mistakes) {
   const date = new Date().toISOString();
   const insert = db.prepare(INSERT_EVENT);
   const saved = [];
-  for (const mistake of mistakes) {
+  for (const mistake of withFitTags(mistakes)) {
     if (alreadySavedInFreeWriting(userId, "error", mistake.pattern, mistake.sentence)) continue;
     if (saved.some((m) => m.pattern === mistake.pattern && m.sentence === mistake.sentence)) continue;
     insert.run(userId, mistake.pattern, mistake.sentence, "error", sessionId, "free_writing", date, cleanWords(mistake.words, mistake.sentence), cleanFix(mistake.fix, mistake.words, mistake.sentence));

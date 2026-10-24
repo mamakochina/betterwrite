@@ -6,6 +6,7 @@ const { DatabaseSync } = require("node:sqlite");
 const { PROVIDER_PRICE_FACTOR } = require("./config");
 const { applyPriceFactorFix } = require("./price-factor-fix");
 const { backfillChecks } = require("./usage-backfill");
+const { applyRetagFix } = require("./retag-fix");
 
 // The database file lives in the "data" folder (which Git ignores).
 // A hosted copy sets DATA_DIR to its permanent disk (so the database survives updates).
@@ -370,6 +371,9 @@ applyPriceFactorFix(db, PROVIDER_PRICE_FACTOR, inMemory ? null : path.join(path.
 
 // The tries made before the problem log existed become "check" rows in it, once (usage-backfill.js).
 backfillChecks(db);
+
+// Saved mistakes get the tag their wrong and right words show (a preposition saved as an a/an/the mistake), once (retag-fix.js).
+applyRetagFix(db);
 
 // Think first on Today (think-check.js): my planning notes for a task and the small model's check of them.
 // task_id is the task's id once it has a check, otherwise "<skillId>|<topic>". Several rows per task (at most 5).

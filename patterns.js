@@ -37,4 +37,56 @@ const TAG_RULES = `If a mistake fits two tags, use the most specific one. Use "o
 const PATTERN_IDS = PATTERNS.map((p) => p.id);
 const CORRECT_USE_IDS = PATTERNS.filter((p) => p.correctUse).map((p) => p.id);
 
-module.exports = { TAG_RULES, PATTERNS, PATTERN_IDS, CORRECT_USE_IDS };
+// ---- Does the tag fit the fix? (code, no AI) ----
+// The AI sometimes tags a mistake with the wrong one of two close tags: on 2026-10-23 '20 rounds the stadium'
+// was saved as missing_article with the fix '20 rounds of the stadium', which only adds a preposition. When
+// the wrong words and the right words are both known, code can see which small words really changed.
+const ARTICLES = ["a", "an", "the"];
+const PREPOSITIONS = [
+  "about", "above", "across", "after", "against", "along", "among", "around", "at", "before", "behind", "below",
+  "beside", "between", "beyond", "by", "despite", "during", "for", "from", "in", "inside", "into", "near", "of",
+  "off", "on", "onto", "out", "outside", "over", "past", "round", "since", "through", "throughout", "to", "toward",
+  "towards", "under", "until", "up", "upon", "with", "within", "without",
+];
+
+const wordsOf = (text) => String(text || "").toLowerCase().replace(/[’‘]/g, "'").split(/[^a-z0-9']+/).filter(Boolean);
+
+// The words that changed between the wrong words and the right words: the same words at the start and at the
+// end are left out. '20 rounds the stadium' -> '20 rounds of the stadium' = { removed: [], added: ["of"] }.
+function changedWords(words, fix) {
+  const before = wordsOf(words);
+  const after = wordsOf(fix);
+  let start = 0;
+  while (start < before.length && start < after.length && before[start] === after[start]) start++;
+  let end = 0;
+  while (end < before.length - start && end < after.length - start && before[before.length - 1 - end] === after[after.length - 1 - end]) end++;
+  return { removed: before.slice(start, before.length - end), added: after.slice(start, after.length - end) };
+}
+
+// The tag a mistake should have, given its wrong words and right words: a missing_article whose change is only
+// prepositions is a wrong_preposition, and a wrong_preposition whose change is only a, an or the is a
+// missing_article. Every other tag, an unknown change, or a change of other words too keeps the tag it had.
+function fitTag(pattern, words, fix) {
+  if (!words || !fix) return pattern;
+  const { removed, added } = changedWords(words, fix);
+  const changed = [...removed, ...added];
+  if (changed.length === 0) return pattern;
+  if (pattern === "missing_article" && changed.every((word) => PREPOSITIONS.includes(word))) return "wrong_preposition";
+  if (pattern === "wrong_preposition" && changed.every((word) => ARTICLES.includes(word))) return "missing_article";
+  return pattern;
+}
+
+// False when the change surely does not hold the kind of word the tag is about: a missing_article whose change has
+// no a, an or the, or a wrong_preposition whose change has no preposition. The daily warm-up says "This sentence
+// has a mistake with a, an or the", which would then be untrue. True for every other tag and an unknown change.
+function tagFitsChange(pattern, words, fix) {
+  if (!words || !fix) return true;
+  const { removed, added } = changedWords(words, fix);
+  const changed = [...removed, ...added];
+  if (changed.length === 0) return true;
+  if (pattern === "missing_article") return changed.some((word) => ARTICLES.includes(word));
+  if (pattern === "wrong_preposition") return changed.some((word) => PREPOSITIONS.includes(word));
+  return true;
+}
+
+module.exports = { TAG_RULES, PATTERNS, PATTERN_IDS, CORRECT_USE_IDS, ARTICLES, PREPOSITIONS, changedWords, fitTag, tagFitsChange };

@@ -196,7 +196,8 @@ test("anything else goes to the small model, which sees my old sentence and my a
   assert.strictEqual(data.item.correct, false);
   assert.strictEqual(data.item.note, "'dog' still needs a word like a or the before it.");
   assert.strictEqual(data.item.rightVersion, undefined); // no right words were saved for this one: the note is all there is
-  assert.deepStrictEqual(calls.judge, [{ exercises: [{ pattern: "missing_article", sentence: "He saw dog in the park." }], answers: ["He saw dog in a park."] }]);
+  // No wrong or right words were saved for this one, so the judge gets none (it gets them when they are known).
+  assert.deepStrictEqual(calls.judge, [{ exercises: [{ pattern: "missing_article", sentence: "He saw dog in the park.", words: "", fix: "" }], answers: ["He saw dog in a park."] }]);
   assert.strictEqual(practiceEvents().at(-1).outcome, "error");
 });
 
