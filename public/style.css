@@ -6447,3 +6447,46 @@ body.session-on .daily-warmup .todo-next { display: none; }
 .session-moved ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .session-moved li { display: flex; gap: 10px; font: 400 15px/1.45 var(--ui); }
 .session-moved li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--g-hl); }
+/* "Then and now" (public/then-now.js, DESIGN.md "Then and now"): my old sentence next to the one I wrote today for
+   the same point, in my own words. A white card with a green highlighter title; the old sentence in pencil grey,
+   today's in ink with its new words on the green stroke. Up to 560px the label sits above its sentence. */
+.then-now {
+  margin: var(--s-4) 0;
+  padding: 18px var(--s-5);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+.then-now-title {
+  width: fit-content;
+  margin: 0 0 var(--s-4) -4px;
+  padding-inline: 4px;
+  font: 700 var(--fs-h2)/1.25 var(--display);
+  color: var(--ink);
+  background: linear-gradient(transparent 56%, var(--g-under) 56%, var(--g-under) 94%, transparent 94%);
+}
+.then-now h3.then-now-title { font-size: var(--fs-h3); }
+.tn-row { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: baseline; }
+.tn-when { font: 700 13px/1.3 var(--ui); color: var(--pencil); }
+.tn-now .tn-when { color: var(--g-strong); }
+.tn-row p { margin: 0; font: 400 18px/1.55 var(--text); overflow-wrap: anywhere; }
+.tn-then p { color: var(--pencil); }
+.tn-now p { color: var(--ink); }
+.tn-new {
+  padding-inline: 2px;
+  margin-inline: -1px;
+  background-image: linear-gradient(transparent 56%, var(--g-under) 56%, var(--g-under) 94%, transparent 94%);
+  background-repeat: no-repeat;
+  -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
+}
+.tn-arrow { width: 18px; height: 18px; margin: 6px 0 6px 76px; background: var(--rule); -webkit-mask: var(--i-chev) center / contain no-repeat; mask: var(--i-chev) center / contain no-repeat; transform: rotate(90deg); }
+.tn-note { margin: var(--s-4) 0 0; font: 400 14px/1.5 var(--ui); color: var(--pencil); }
+.todo .then-now { max-width: 520px; margin: var(--s-5) auto 0; }
+@media (max-width: 560px) {
+  .then-now { padding: var(--s-4); }
+  .tn-row { grid-template-columns: 1fr; gap: 2px; }
+  .tn-arrow { margin-left: 0; }
+}

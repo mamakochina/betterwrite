@@ -21,6 +21,7 @@ const { getEvents, getAnalyses } = require("./ledger-store");
 const { pickGrammarFix, fixDoneToday, finishedFixes } = require("./grammar-fix");
 const { LESSONS } = require("./practice");
 const { logUsage } = require("./usage-log");
+const { thenNowForDay } = require("./then-now");
 
 // BETTERWRITE_TODO=off leaves the to-do out (GET /api/today sends null, GET /api/todo answers null). Only the browser
 // tests set it (playwright.config.js): on their one shared test server the list would change with the order the tests
@@ -164,7 +165,18 @@ function endOfDay(content, data, facts, day, now) {
     learn: { doneToday: facts.learnTyped >= ROUND_SIZE },
     today,
   });
-  return { moved, more };
+  return { moved, more, thenNow: thenNowToday(content, data, now) };
+}
+
+// "Then and now": my old sentence next to the one I passed with today (then-now.js), or null. Like the rest of
+// the to-do, a problem here only leaves the card out.
+function thenNowToday(content, data, now) {
+  try {
+    return thenNowForDay({ skills: content.curriculum.skills, attempts: data.attempts, now });
+  } catch (error) {
+    console.error("Could not make the then-and-now pair:", error.message);
+    return null;
+  }
 }
 
 // Each line is logged once when it is done ("todo_done"), and the day once when everything is ("todo_all_done"),
@@ -184,7 +196,7 @@ function logProgress(userId, row, day) {
 }
 
 // Today's to-do as the page draws it: { day, level, items (each with state, result and next), next, done, total,
-// minutesLeft, allDone, coreDone, coach, moved, more }. The list is made on the first call of the day and kept.
+// minutesLeft, allDone, coreDone, coach, moved, more, thenNow }. The list is made on the first call of the day and kept.
 // warmup = today's warm-up when the caller already has it (GET /api/today); otherwise it is read here (and made,
 // on the first visit of the day, like GET /api/today does).
 function todoFor(userId, content, now = new Date(), warmup = undefined) {
@@ -206,9 +218,9 @@ function todoFor(userId, content, now = new Date(), warmup = undefined) {
   const facts = todayFacts(content, data, todaysWarmup, now);
   const ticked = todo.tickDay(JSON.parse(row.items), facts, JSON.parse(row.off));
   logProgress(userId, row, ticked);
-  // "What moved today" and "Want more?" are made once the core lines are done (the coached session's Day done
-  // screen), not only when the extras are done too. The card on Today shows them only when allDone.
-  const end = ticked.allDone || ticked.coreDone ? endOfDay(content, data, facts, ticked, now) : { moved: [], more: [] };
+  // "What moved today", "Want more?" and "Then and now" are made once the core lines are done (the coached session's
+  // Day done screen), not only when the extras are done too. The card on Today shows them only when allDone.
+  const end = ticked.allDone || ticked.coreDone ? endOfDay(content, data, facts, ticked, now) : { moved: [], more: [], thenNow: null };
   return {
     day: row.day,
     level: row.level,
@@ -222,6 +234,7 @@ function todoFor(userId, content, now = new Date(), warmup = undefined) {
     coach: todo.coachLine(ticked),
     moved: end.moved,
     more: end.more,
+    thenNow: end.thenNow,
   };
 }
 

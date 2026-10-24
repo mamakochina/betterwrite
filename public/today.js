@@ -1914,6 +1914,9 @@ function drawFeedback(check, previous = null) {
   if (upgrade) verdict.append(drawUpgrade(upgrade));
   feedback.append(verdict);
 
+  // "Then and now": after a pass, my old sentence next to today's, on the same point (then-now.js on the server).
+  if (check.passed && !helped && check.thenNow) feedback.append(drawThenNow(check.thenNow, page.level));
+
   // After a pass, the C1 version comes right under the verdict (written in its own call: c1Later()).
   // In coach mode the pass says how little the C1 version changes (addGotHere()).
   if (helped) {
@@ -2228,7 +2231,9 @@ function celebrate(check) {
   if (!box) return;
   const word = box.querySelector(".verdict-word");
   const news = stageNews(check);
-  const parts = { draw: word, burst: word, swipe: box.querySelector(".verdict-news span") || undefined };
+  // The highlighter also sweeps over the new words of "Then and now", if the card is there.
+  const swipe = [box.querySelector(".verdict-news span"), ...feedback.querySelectorAll(".then-now .tn-new")].filter(Boolean);
+  const parts = { draw: word, burst: word, swipe };
   if (news) Moments.big(parts);
   else Moments.medium(parts);
 }
