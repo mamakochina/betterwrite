@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const {
-  planDay, tickDay, coachLine, movedLines, moreRows, pickPractice, learnFacts, daysBetween, shortDate,
+  planDay, tickDay, coachLine, movedLines, moreRows, tomorrowLine, pickPractice, learnFacts, daysBetween, shortDate,
   DAY_MINUTES, MAX_EXTRAS, TASK_MINUTES, MINUTES, FREE_WRITE_GAP_DAYS, FIX_GAP_DAYS, LEARN_GAP_DAYS, LEVEL_CHECK_GAP_DAYS, PRACTICE_RECENT_DAYS,
 } = require("../todo");
 const { loadCurriculum } = require("../curriculum");
@@ -384,6 +384,43 @@ test("tickDay: all done when every line is done, skipped, off or missed", () => 
   assert.strictEqual(all.next, null);
   assert.strictEqual(all.done, 2);
   assert.strictEqual(tickDay([], nothing, []).allDone, false, "an empty list is never 'all done'");
+});
+
+test("tickDay: coreDone when every line that is not an extra is closed, however many extras wait", () => {
+  const core = {
+    ...nothing,
+    warmup: { state: "done", right: 3, total: 3 },
+    practiceRuns: [{ move: "so_what", status: "ready" }],
+    tasks: { "c1-example-comment": { passed: true, closed: false } },
+  };
+  // The learn extra still waits: the whole list is not done, but the session's day is.
+  const day = tickDay(morning(), core, []);
+  assert.strictEqual(day.coreDone, true);
+  assert.strictEqual(day.allDone, false);
+  assert.strictEqual(day.items[4].state, "todo", "the extra still waits");
+  // A missing core line (the task) keeps it open; a skipped warm-up and a word never used both count as closed.
+  assert.strictEqual(tickDay(morning(), { ...core, tasks: {} }, []).coreDone, false);
+  assert.strictEqual(tickDay(morning(), { ...core, warmup: { state: "skipped", right: 0, total: 3 } }, []).coreDone, true);
+  // Nothing to do at all, or only extras: there is no day to finish.
+  assert.strictEqual(tickDay([], nothing, []).coreDone, false);
+  const onlyExtras = planDay(facts({ warmup: null, task: null, ladderDone: false, learn: { waiting: ["substantial"], secondDay: true, due: [], lastDay: dayAgo(1) } }));
+  assert.ok(onlyExtras.length > 0 && onlyExtras.every((item) => item.extra));
+  assert.strictEqual(tickDay(onlyExtras, nothing, []).coreDone, false);
+  // The morning: not done.
+  assert.strictEqual(tickDay(morning(), nothing, []).coreDone, false);
+});
+
+test("tomorrowLine: one plain sentence about the review and the skill that wait tomorrow, or nothing", () => {
+  const review = { title: "Link back with this + a noun" };
+  const task = { title: "Give an example, then comment on it" };
+  assert.strictEqual(tomorrowLine({ review, task }), "Tomorrow: a quick review of “Link back with this + a noun” on a new topic, then “Give an example, then comment on it”.");
+  assert.strictEqual(tomorrowLine({ review, task: null }), "Tomorrow: a quick review of “Link back with this + a noun” on a new topic.");
+  assert.strictEqual(tomorrowLine({ review: null, task }), "Tomorrow: “Give an example, then comment on it”, the next skill on your ladder.");
+  // The skill on today's list was not passed: it comes back, it is not "the next skill".
+  assert.strictEqual(tomorrowLine({ review: null, task, again: true }), "Tomorrow: “Give an example, then comment on it” again, on a new topic.");
+  assert.strictEqual(tomorrowLine({ review, task, again: true }), "Tomorrow: a quick review of “Link back with this + a noun” on a new topic, then “Give an example, then comment on it” again.");
+  assert.strictEqual(tomorrowLine({ review: null, task: null }), "", "nothing to say: no line");
+  assert.strictEqual(tomorrowLine({}), "");
 });
 
 test("tickDay: Free write, grammar fix and level check lines", () => {

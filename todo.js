@@ -303,7 +303,7 @@ const CLOSED = ["done", "skipped", "off", "missed"]; // a line in one of these s
 // off = the keys of the extras I put aside with "Not today".
 // Each line gets a state ("todo", "done", "skipped" (the warm-up), "off", "missed" (the word, once the writing is
 // over)) and a short result. Returns { items, next (the key of the first line still to do, never the word: it
-// goes inside the writing), done, total, minutesLeft, allDone }.
+// goes inside the writing), done, total, minutesLeft, allDone, coreDone }.
 function tickDay(items, today, off) {
   const offKeys = new Set(off || []);
   const tasks = today.tasks || {};
@@ -334,6 +334,7 @@ function tickDay(items, today, off) {
 
   const ticked = items.map((item) => ({ ...item, ...stateOf(item) }));
   const next = ticked.find((item) => item.state === "todo" && item.kind !== "word");
+  const core = ticked.filter((item) => !item.extra);
   return {
     items: ticked,
     next: next ? next.key : null,
@@ -341,6 +342,10 @@ function tickDay(items, today, off) {
     total: ticked.length,
     minutesLeft: ticked.filter((item) => item.state === "todo").reduce((sum, item) => sum + item.minutes, 0),
     allDone: ticked.length > 0 && ticked.every((item) => CLOSED.includes(item.state)),
+    // The coached session's "Day done!": every line that is not under "If you have time" is closed. The extras
+    // are optional, so they never hold the day back (allDone still waits for them). A list with no core line
+    // has no day to finish.
+    coreDone: core.length > 0 && core.every((item) => CLOSED.includes(item.state)),
   };
 }
 
@@ -378,6 +383,19 @@ function coachLine(day) {
   const practised = day.items.some((item) => item.kind === "practice" && !item.extra && item.state === "done");
   const line = practised ? "Now use what you just practised: write today's skill" : started ? "Now today's skill" : "Start with today's skill";
   return line + (word ? ", and try “" + word.phrase + "” in it." : ".");
+}
+
+// ---- Tomorrow ----
+
+// One plain sentence about tomorrow, for the Day done screen: the review that waits and the skill that follows it
+// (facts made by todo-store.js from the ladder as it will be tomorrow). again = the skill was on today's list and
+// is not passed, so it comes back instead of "the next skill". "" when there is nothing to say.
+function tomorrowLine({ review, task, again } = {}) {
+  const quote = (title) => "“" + title + "”";
+  if (review && task) return "Tomorrow: a quick review of " + quote(review.title) + " on a new topic, then " + quote(task.title) + (again ? " again." : ".");
+  if (review) return "Tomorrow: a quick review of " + quote(review.title) + " on a new topic.";
+  if (task) return again ? "Tomorrow: " + quote(task.title) + " again, on a new topic." : "Tomorrow: " + quote(task.title) + ", the next skill on your ladder.";
+  return "";
 }
 
 // ---- When everything is done ----
@@ -431,6 +449,7 @@ module.exports = {
   coachLine,
   movedLines,
   moreRows,
+  tomorrowLine,
   pickPractice,
   learnFacts,
   daysBetween,

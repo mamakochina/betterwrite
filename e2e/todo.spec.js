@@ -94,6 +94,8 @@ const WARMUP = {
 // The Today page is the real one with `todo` (and `warmup`) set. GET /api/todo answers with the next list of
 // `refreshes` (or the same list), and the posts are recorded and faked.
 async function setUp(page, { todo = MORNING, warmup = null, refreshes = [], notToday = () => todo } = {}) {
+  // These tests are about the long page's to-do card: the coached session (the default) would replace it.
+  await page.addInitScript(() => localStorage.setItem("bw-session", "off"));
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
   await page.route(/\/api\/today(\?.*)?$/, async (route) => {
     const url = new URL(route.request().url());

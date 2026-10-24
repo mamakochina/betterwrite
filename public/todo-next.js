@@ -89,6 +89,8 @@ const todoParts = (() => {
     link.append(ring, text, side);
     link.addEventListener("click", (event) => {
       tellOpened(item.key, from);
+      // Inside a coached session (session.js, only on Today) a line of Today opens its step.
+      if (typeof coachedSession !== "undefined" && coachedSession.open(item, event)) return;
       if (item.link.scroll && onToday()) {
         event.preventDefault();
         scrollTo(item.link.scroll);
@@ -123,6 +125,10 @@ const todoNext = (() => {
     if (!box) return null;
     box.replaceChildren();
     box.hidden = true; // an empty box takes no room (no gap in a grid or flex parent) until it has something to show
+    // In a coached session (session.js) the button at the bottom of the step says what comes next, and the Day done
+    // screen is where the day ends: no second "Next" row, and no "Day done!" moment played on a hidden one.
+    if (typeof coachedSession !== "undefined" && coachedSession.isOn()) return null;
+    if (document.body.classList.contains("session-frame")) return null; // a page a step opened: the bar's cross leads back
     const todo = await fetchTodo();
     if (!todo || !Array.isArray(todo.items) || todo.items.length === 0) return null;
     // Only a box with something in it gets the look (a rule above it): an empty one stays invisible.

@@ -550,7 +550,8 @@ function drawEnd(data) {
     back.href = "write.html";
     actions.append(back);
   } else if (data.from) {
-    const back = h("a", "btn go", "Back to your task: " + data.from.topic);
+    const inSession = document.body.classList.contains("session-frame");
+    const back = h("a", "btn go", inSession ? "Back to your session" : "Back to your task: " + data.from.topic);
     back.href = "index.html";
     actions.append(back);
   }

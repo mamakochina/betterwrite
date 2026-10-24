@@ -273,6 +273,7 @@ function drawLadder() {
     for (const skill of stage.skills) {
       const segment = make("button", "tick");
       segment.type = "button";
+      segment.dataset.skill = skill.id; // the coached session lights up the skills I passed today (session.js)
       if (skill.freeWriting > 0) segment.classList.add("free"); // a dot: the check found it in my free writing
       segment.setAttribute("aria-label", skill.title + ". " + tickStatus(skill, onScreen) + (skill.freeWriting > 0 ? ". Used in free writing in " + skill.freeWriting + (skill.freeWriting === 1 ? " text" : " texts") : "") + (canOpen(skill, onScreen) ? (isNext(skill, onScreen) ? ". Opens today's task." : ". Opens it as practice.") : ""));
       segment.setAttribute("aria-describedby", "tick-tip");
@@ -383,6 +384,8 @@ function drawFocus() {
   if (!focus || practiceId || !page.skill) return;
   drawFocusCard(panel, focus, { titleId: "focus-title", level: page.level });
   const line = focusLineButton(focus, () => {
+    // In a coached session the focus panel is on the skill screen: go there first.
+    if (typeof coachedSession !== "undefined" && coachedSession.isOn()) coachedSession.openFocus();
     if (thinkFirst.isOn()) {
       thinkFirst.selectFocus();
     } else {
@@ -1605,7 +1608,7 @@ function showClosedButtons() {
 // Brings the green next-step button into view (and the feedback beside or under it).
 // Returns false when there is none (not yet), so the caller scrolls to the verdict instead.
 function viewClosedButton() {
-  const main = document.querySelector(".composer-foot .closed-action.go");
+  const main = document.querySelector(".composer-foot .closed-action.go:not(.session-hide)");
   if (!main) return false;
   const behavior = reducedMotion() ? "auto" : "smooth";
   if (window.matchMedia("(min-width: 1200px)").matches) {
@@ -1978,11 +1981,14 @@ function drawFeedback(check, previous = null) {
   } else if (check.passed && practiceId) {
     showNextButtons(["Back to today's task", backToToday], ["Practise it again", () => load()], "");
   } else if (check.passed) {
-    showNextButtons(
+    const nextButton = showNextButtons(
       ["Next skill", () => load()],
       ["Done for today", () => showRest("Done for today", "Your next task will be here when you come back.")],
       "",
     );
+    // In a coached session the button at the bottom of the step leads on (and Day done has "Next skill"): these two go.
+    nextButton.classList.add("session-hide");
+    if (nextButton.nextElementSibling) nextButton.nextElementSibling.classList.add("session-hide");
     const offer = drawFixOffer();
     if (offer) feedback.append(offer);
   } else if (lastTry) {
@@ -2387,9 +2393,22 @@ async function load() {
   } catch (error) {
     console.error("The daily warm-up could not be drawn:", error);
   }
+  // The coached session (session.js): when it is on, it shows one step at a time and takes the place of the to-do
+  // card. Off (the default), on a practice task or with no list, Today is the whole page. A problem in it must never
+  // stop Today either.
+  let inSession = false;
+  try {
+    inSession = coachedSession.draw(practiceId ? null : page.todo, {
+      skillId: page.skill ? page.skill.id : null,
+      skillTitle: page.skill ? page.skill.title : "",
+      started: Boolean(page.open && page.open.result), // this task has been checked: it opens on my writing
+    });
+  } catch (error) {
+    console.error("The session could not be drawn:", error);
+  }
   // The day's to-do, right after the journey card (todo.js). Like the warm-up, a problem in it must never stop Today.
   try {
-    todoCard.draw(practiceId ? null : page.todo);
+    todoCard.draw(practiceId || inSession ? null : page.todo);
   } catch (error) {
     console.error("The to-do could not be drawn:", error);
   }
@@ -2444,5 +2463,8 @@ async function load() {
     showWriting();
   }
 }
+
+// The coached session asks for the next task ("Next: today's skill" after a review, "Next skill" on Day done).
+document.addEventListener("session:reload", () => load());
 
 load();

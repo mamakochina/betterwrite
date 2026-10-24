@@ -165,7 +165,23 @@ function endOfDay(content, data, facts, day, now) {
     learn: { doneToday: facts.learnTyped >= ROUND_SIZE },
     today,
   });
-  return { moved, more, thenNow: thenNowToday(content, data, now) };
+  return { moved, more, thenNow: thenNowToday(content, data, now), passedToday: passedIds, tomorrow: tomorrowToday(content, data, day, now) };
+}
+
+// What waits tomorrow, in one sentence (todo.js tomorrowLine): the review that comes back and the skill after it, from
+// the ladder as it will be tomorrow. Nothing is saved for tomorrow. A problem here only leaves the line out.
+function tomorrowToday(content, data, day, now) {
+  try {
+    const { skills } = content.curriculum;
+    const after = getLadder(skills, data.attempts, new Date(new Date(now).getTime() + 24 * 60 * 60 * 1000));
+    const skillOf = (id) => (id ? skills.find((s) => s.id === id) || null : null);
+    const task = skillOf(after.current);
+    const onToday = new Set(day.items.filter((item) => item.skillId).map((item) => item.skillId));
+    return todo.tomorrowLine({ review: skillOf(after.review), task, again: Boolean(task && onToday.has(task.id)) });
+  } catch (error) {
+    console.error("Could not make the tomorrow line:", error.message);
+    return "";
+  }
 }
 
 // "Then and now": my old sentence next to the one I passed with today (then-now.js), or null. Like the rest of
@@ -196,7 +212,7 @@ function logProgress(userId, row, day) {
 }
 
 // Today's to-do as the page draws it: { day, level, items (each with state, result and next), next, done, total,
-// minutesLeft, allDone, coach, moved, more, thenNow }. The list is made on the first call of the day and kept.
+// minutesLeft, allDone, coreDone, coach, moved, more, thenNow, passedToday, tomorrow }. The list is made on the first call of the day and kept.
 // warmup = today's warm-up when the caller already has it (GET /api/today); otherwise it is read here (and made,
 // on the first visit of the day, like GET /api/today does).
 function todoFor(userId, content, now = new Date(), warmup = undefined) {
@@ -218,7 +234,9 @@ function todoFor(userId, content, now = new Date(), warmup = undefined) {
   const facts = todayFacts(content, data, todaysWarmup, now);
   const ticked = todo.tickDay(JSON.parse(row.items), facts, JSON.parse(row.off));
   logProgress(userId, row, ticked);
-  const end = ticked.allDone ? endOfDay(content, data, facts, ticked, now) : { moved: [], more: [], thenNow: null };
+  // "What moved today", "Want more?" and "Then and now" are made once the core lines are done (the coached session's
+  // Day done screen), not only when the extras are done too. The card on Today shows them only when allDone.
+  const end = ticked.allDone || ticked.coreDone ? endOfDay(content, data, facts, ticked, now) : { moved: [], more: [], thenNow: null, passedToday: [], tomorrow: "" };
   return {
     day: row.day,
     level: row.level,
@@ -228,10 +246,13 @@ function todoFor(userId, content, now = new Date(), warmup = undefined) {
     total: ticked.total,
     minutesLeft: ticked.minutesLeft,
     allDone: ticked.allDone,
+    coreDone: ticked.coreDone,
     coach: todo.coachLine(ticked),
     moved: end.moved,
     more: end.more,
     thenNow: end.thenNow,
+    passedToday: end.passedToday,
+    tomorrow: end.tomorrow,
   };
 }
 
