@@ -23,6 +23,28 @@ test("a saved profile is loaded back, and saving again replaces it", () => {
   assert.deepStrictEqual(getProfile(1), { targetLevel: "C1", goal: "IELTS/TOEFL" });
 });
 
+test("B1 and C2 are no longer target levels: saving them is refused", () => {
+  for (const level of ["B1", "C2", "A2"]) assert.throws(() => saveProfile(1, level, "General"), /Target level must be one of: B2, C1./, level);
+});
+
+test("a profile saved with B1 or C2 before they were removed is moved to B2 or C1 when the database opens", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { DatabaseSync } = require("node:sqlite");
+  const { execFileSync } = require("node:child_process");
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "bw-levels-")), "old.db");
+  const old = new DatabaseSync(file);
+  old.exec("CREATE TABLE profile (user_id INTEGER PRIMARY KEY, target_level TEXT NOT NULL, goal TEXT NOT NULL)");
+  old.exec("INSERT INTO profile VALUES (1, 'B1', 'General'), (2, 'C2', 'Academic'), (3, 'B2', 'General'), (4, 'C1', 'General')");
+  old.close();
+  execFileSync(process.execPath, ["-e", "require('./db')"], { cwd: path.join(__dirname, ".."), env: { ...process.env, BETTERWRITE_DB: file } });
+  const after = new DatabaseSync(file, { readOnly: true });
+  const levels = after.prepare("SELECT user_id, target_level FROM profile ORDER BY user_id").all().map((row) => row.target_level);
+  after.close();
+  assert.deepStrictEqual(levels, ["B2", "C1", "B2", "C1"]);
+});
+
 test("profiles belong to a user_id", () => {
   assert.strictEqual(getProfile(2), null);
 });
@@ -87,9 +109,9 @@ test("analyzeEssay sends the saved profile in the system prompt", async () => {
   assert.match(seen[0], /target level is B2/);
   assert.match(seen[0], /goal is Academic/);
 
-  saveProfile(1, "C2", "General"); // changing the profile changes the next prompt
+  saveProfile(1, "C1", "General"); // changing the profile changes the next prompt
   await analyzeEssay(essay);
-  assert.match(seen[1], /target level is C2/);
+  assert.match(seen[1], /target level is C1/);
 });
 
 const learning = [

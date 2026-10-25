@@ -198,6 +198,10 @@ async function load() {
   sections.hidden = true;
   try {
     const response = await fetch("/api/usage-report?days=" + days);
+    if (response.status === 403) {
+      statusLine.textContent = "The problem log is for the owner only.";
+      return;
+    }
     if (!response.ok) throw new Error("status " + response.status);
     const report = await response.json();
     if (days !== chosenDays()) return; // I picked another range meanwhile: that load will draw

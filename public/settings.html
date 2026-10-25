@@ -41,10 +41,8 @@
     <form id="profile-form" data-mode="settings">
       <fieldset class="choices">
         <legend>Target level: the level you want to reach</legend>
-        <label><input type="radio" name="targetLevel" value="B1"> B1</label>
         <label><input type="radio" name="targetLevel" value="B2"> B2</label>
         <label><input type="radio" name="targetLevel" value="C1"> C1</label>
-        <label><input type="radio" name="targetLevel" value="C2"> C2</label>
       </fieldset>
 
       <fieldset class="choices">
@@ -74,7 +72,8 @@
       <p class="cost-note">Today opens on a short session the coach leads: one step on each screen, then what moved today. Turn it off to see the whole page. Kept in this browser only.</p>
     </section>
 
-    <section aria-labelledby="cost-title">
+    <!-- Owner-only (the admin, AYB): hidden until costs.js hears from the server that this profile is the admin. -->
+    <section aria-labelledby="cost-title" id="cost-section" hidden>
       <h2 id="cost-title">AI cost</h2>
       <dl class="costs">
         <div><dt>Today</dt><dd id="cost-today">…</dd></div>
@@ -96,7 +95,7 @@
       <p id="backup-message" class="form-message" aria-live="polite"></p>
     </section>
 
-    <section aria-labelledby="improve-title">
+    <section aria-labelledby="improve-title" id="improve-section" hidden>
       <h2 id="improve-title">Improve the coach</h2>
       <p class="cost-note">See where the coach went wrong and where you got stuck, so its prompts and lessons can be improved.</p>
       <div class="btns backup-btns">

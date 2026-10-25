@@ -81,6 +81,13 @@ function profileCookie(id) {
   return COOKIE_NAME + "=" + id + "; Path=/; SameSite=Lax; Max-Age=31536000";
 }
 
+// The admin is AYB (user 1, the owner): the one profile that sees the AI cost, the Problem log and other
+// owner-only data (changed 2026-10-25, at my request). With Clerk sign-in on, that is the account PROFILE_EMAILS
+// links to AYB; every other account is an ordinary learner.
+function isAdmin(userId = currentUserId()) {
+  return userId === FIRST_USER;
+}
+
 // Remembers "this request is for user X" for everything that runs because of it, so route
 // files do not have to pass the user through every function. Outside a request it is AYB.
 const requestUser = new AsyncLocalStorage();
@@ -96,5 +103,5 @@ function currentUserId() {
 module.exports = {
   GUEST_NAME, MAX_NAME_LENGTH, MAX_PEOPLE, FIRST_USER,
   listPeople, getPerson, createPerson, getOrCreateGuest, findPersonByName, createAccountPerson,
-  userIdFromCookie, profileCookie, runAs, currentUserId,
+  userIdFromCookie, profileCookie, runAs, currentUserId, isAdmin,
 };

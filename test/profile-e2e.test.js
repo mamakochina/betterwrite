@@ -60,9 +60,9 @@ test("the blueprint uses the saved profile; changing it gives a new topic", asyn
   await (await fetch(base + "/api/blueprint")).json(); // same profile: cached, no new AI call
   assert.strictEqual(topicCalls.length, 1);
 
-  await put({ targetLevel: "C2", goal: "Academic" });
+  await put({ targetLevel: "C1", goal: "Academic" });
   const second = await (await fetch(base + "/api/blueprint")).json();
   assert.strictEqual(second.topic, "Topic for Academic");
   assert.strictEqual(topicCalls.length, 2);
-  assert.match(second.frames[0], /Having discussed|committee|Not until|What we must/); // harder frames for C2
+  assert.match(second.frames[0], /Having discussed|committee|Not until|What we must/); // harder frames for C1
 });

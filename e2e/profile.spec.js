@@ -70,14 +70,17 @@ test("Settings is in the nav bar, shows the saved choices, and changing the targ
   await expect(page.getByLabel("B2")).toBeChecked();
   await expect(page.getByLabel("Academic")).toBeChecked();
 
-  await page.getByLabel("C2").check();
+  await page.getByLabel("C1").check();
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator("#message")).toContainText("Saved");
-  expect(state.puts).toEqual([{ targetLevel: "C2", goal: "Academic" }]);
+  expect(state.puts).toEqual([{ targetLevel: "C1", goal: "Academic" }]);
 
   // The change is still there after a reload.
   await page.reload();
-  await expect(page.getByLabel("C2")).toBeChecked();
+  await expect(page.getByLabel("C1")).toBeChecked();
+  // B1 and C2 are not offered any more.
+  await expect(page.getByLabel("B1")).toHaveCount(0);
+  await expect(page.getByLabel("C2")).toHaveCount(0);
 });
 
 test("the analysis result shows how the writing compares to the target", async ({ page }) => {
@@ -107,7 +110,7 @@ for (const scheme of ["light", "dark"]) {
     for (const path of ["/setup.html", "/settings.html"]) {
       test(path + " fits the screen and is readable", async ({ page }) => {
         // setup.html skips ahead when a profile exists, so only settings gets one.
-        await fakeProfileApi(page, path === "/settings.html" ? { targetLevel: "B1", goal: "General" } : null);
+        await fakeProfileApi(page, path === "/settings.html" ? { targetLevel: "B2", goal: "General" } : null);
         await page.goto(path);
         await expect(page.locator("fieldset")).toHaveCount(2);
         await expect(page.locator("button[type=submit]")).toBeVisible();

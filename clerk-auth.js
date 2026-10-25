@@ -152,6 +152,23 @@ function passOnHeaders(headers, response) {
 
 const cookieUserId = (request) => Number((/(?:^|;\s*)bw_profile=(\d+)/.exec(request.headers.cookie || "") || [])[1]);
 
+// For finding sign-in trouble on this computer: with CLERK_DEBUG=1 the server window gets one line for every
+// page request that Clerk does not simply call signed in (what it decided and why, and which cookies came).
+// Only cookie NAMES are written, never their values.
+function debugLine(request, urlPath, state) {
+  if (process.env.CLERK_DEBUG !== "1" || (state && state.status === "signed-in" && !state.headers.get("location"))) return;
+  const names = String(request.headers.cookie || "").split(";").map((part) => part.trim().split("=")[0]).filter(Boolean);
+  console.log(
+    "Clerk debug:", request.method, urlPath,
+    "| status:", state ? state.status : "no answer",
+    "| reason:", state ? state.reason : "-",
+    "| redirect:", state && state.headers.get("location") ? new URL(state.headers.get("location"), "http://x").origin + new URL(state.headers.get("location"), "http://x").pathname : "no",
+    "| handshake in address:", /__clerk_handshake/.test(request.url),
+    "| dest:", request.headers["sec-fetch-dest"] || "-",
+    "| cookies:", names.join(",") || "none"
+  );
+}
+
 // What a request may do: { file } (send this open file to anyone), { userId } (run it as this profile), or null
 // (already answered: a redirect, "please sign in", or a refusal).
 async function gate(request, response) {
@@ -169,6 +186,7 @@ async function gate(request, response) {
   } catch (error) {
     console.error("Clerk could not check the sign-in:", error.message); // handled as signed out
   }
+  debugLine(request, urlPath, state);
   const cookies = state ? passOnHeaders(state.headers, response) : [];
 
   // A handshake: Clerk refreshes an old sign-in on its own server and comes back (also the clean address after it).
