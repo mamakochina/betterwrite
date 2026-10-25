@@ -2385,6 +2385,30 @@ section.your-words .btns { margin: var(--s-4) 0 0; }
   font-weight: 700;
 }
 .tick-tip-go::after { content: " \2192"; }
+/* On a phone the row is a real button (today.js): as wide as the tip and 44px tall, with none of the usual button look. */
+.tick-tip button.tick-tip-go {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin: 2px 0 0;
+  padding: var(--s-2) 0 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.tick-tip button.tick-tip-go:hover, .tick-tip button.tick-tip-go:active { background: none; text-decoration: underline; }
+/* The tip lets the pointer through (it must never block what is under it while I point with a mouse), but on a phone
+   it is something to tap: with "pointer-events: none" a tap on its blue row went straight through to the card under
+   it, and "Tap again to practise it" did nothing (2026-10-25). */
+@media (hover: none) {
+  .tick-tip { pointer-events: auto; }
+}
 
 /* The arrows either side of "Skill 3 of 19": the skill before and after this one. */
 .skill-steps { display: inline-flex; align-items: center; gap: var(--s-2); }

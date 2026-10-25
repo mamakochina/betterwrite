@@ -200,6 +200,7 @@ function drawHistory(entries, open = false) {
   return fold;
 }
 
+let ladderOutsideTap = null; // the phone's "tap outside closes the tip" listener of the ladder drawn last
 function drawLadder() {
   const box = el("ladder");
   box.textContent = "";
@@ -253,7 +254,16 @@ function drawLadder() {
     }
     if (canOpen(skill, onScreen)) {
       const verb = isNext(skill, onScreen) ? "go to it" : "practise it";
-      tip.append(make("span", "tick-tip-go", (touch ? "Tap again to " : "Click to ") + verb));
+      if (touch) {
+        // On a phone the blue row is a real button a thumb can hit: it looks like one, so it is the first thing I
+        // tap (a plain line of text there did nothing, and the thin segment is hard to hit a second time).
+        const go = make("button", "tick-tip-go", "Tap here to " + verb);
+        go.type = "button";
+        go.addEventListener("click", () => openSkill(skill, onScreen));
+        tip.append(go);
+      } else {
+        tip.append(make("span", "tick-tip-go", "Click to " + verb));
+      }
     }
     tip.hidden = false;
     // Centred under the segment, kept inside the card; the little arrow still points at the segment.
@@ -270,6 +280,17 @@ function drawLadder() {
     tipFor = null;
     tip.hidden = true;
   };
+
+  // A phone: a tap anywhere outside the bar and its tip closes the tip (the page is drawn again after a check, so the
+  // old listener goes first).
+  if (ladderOutsideTap) document.removeEventListener("pointerdown", ladderOutsideTap);
+  ladderOutsideTap = null;
+  if (touch) {
+    ladderOutsideTap = (event) => {
+      if (!tip.hidden && !box.contains(event.target)) hideTip();
+    };
+    document.addEventListener("pointerdown", ladderOutsideTap);
+  }
 
   const bar = make("div", "bar");
   for (const stage of page.ladder) {
@@ -301,7 +322,9 @@ function drawLadder() {
       // Only a keyboard focus shows the tip: a tap or click also focuses the button, which would
       // make the first tap on a phone open the skill at once.
       segment.addEventListener("focus", () => { if (segment.matches(":focus-visible")) showTip(segment, skill); });
-      segment.addEventListener("blur", hideTip);
+      // A tap on the tip's button moves the focus off the segment before the click arrives: hiding the tip then
+      // would take the button away under my thumb. On a phone the tip closes with a tap outside (below).
+      segment.addEventListener("blur", () => { if (!touch) hideTip(); });
       segment.addEventListener("click", () => {
         // On a phone the first tap only shows the tip, so I see which skill it is.
         if (touch && (tip.hidden || tipFor !== skill.id)) return showTip(segment, skill);

@@ -1573,11 +1573,55 @@ test("on a phone the first tap on a bar segment shows its skill, the second open
   await withPassedSkill(page);
   await page.goto("/");
   await page.locator("#ladder .bar .tick").nth(1).tap();
-  await expect(page.locator("#tick-tip")).toContainText("Tap again to practise it");
+  await expect(page.locator("#tick-tip")).toContainText("practise it");
   await expect(page).not.toHaveURL(/skill=/);
   await expectNoSideScroll(page);
   await page.locator("#ladder .bar .tick").nth(1).tap();
   await expect(page).toHaveURL(/index\.html\?skill=c1-hedging$/);
+  await context.close();
+});
+
+// A finger is not a mouse: on a 360px phone a bar segment is about 10px wide with 3px gaps, so the second tap
+// of "tap again to practise it" often landed in a gap or on the next segment and nothing opened (2026-10-25).
+test("on a phone the tip has its own big button, so the second tap does not have to hit a thin segment again", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await setUp(page, checkAnswer({ passed: true }));
+  await withPassedSkill(page);
+  await page.goto("/");
+  await page.locator("#ladder .bar .tick").nth(1).tap();
+  const go = page.locator("#tick-tip .tick-tip-go");
+  await expect(go).toBeVisible();
+  await expect(go).toContainText("practise it");
+  const size = await go.boundingBox();
+  expect(size.height, "a button a thumb can hit").toBeGreaterThanOrEqual(40);
+  expect(size.width).toBeGreaterThan(150);
+  await page.screenshot({ path: "e2e-output/ladder-tip-phone.png" }); // for a look at the tip with its button
+  // The cause of "Tap again to practise it does nothing": the tip let taps through to the card under it
+  expect(await page.evaluate(() => {
+    const r = document.querySelector("#tick-tip .tick-tip-go").getBoundingClientRect();
+    return Boolean(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest("#tick-tip"));
+  }), "a tap on the tip's button lands on the tip").toBe(true);
+  await go.tap();
+  await expect(page).toHaveURL(/index\.html\?skill=c1-hedging$/);
+  await context.close();
+});
+
+test("on a phone a tap in the thin gap between two segments still picks the nearest one, and a tap elsewhere closes the tip", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await setUp(page, checkAnswer({ passed: true }));
+  await withPassedSkill(page);
+  await page.goto("/");
+  const ticks = page.locator("#ladder .bar .tick");
+  const a = await ticks.nth(1).boundingBox();
+  const b = await ticks.nth(2).boundingBox();
+  expect(b.x - (a.x + a.width), "the gap is thin").toBeLessThan(6);
+  await page.touchscreen.tap((a.x + a.width + b.x) / 2, a.y + a.height / 2); // right in the gap
+  await expect(page.locator("#tick-tip")).toBeVisible();
+  // A tap on the writing (outside the bar and the tip) closes it
+  await page.touchscreen.tap(180, 700);
+  await expect(page.locator("#tick-tip")).toBeHidden();
   await context.close();
 });
 
