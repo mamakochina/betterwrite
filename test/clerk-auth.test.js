@@ -124,7 +124,7 @@ test("a visit with no sign-in cookie (a first-time visitor or a search crawler) 
     "Sec-Fetch-Dest": "document",
   });
   assert.strictEqual(crawler.status, 200);
-  assert.match(crawler.text, /<title>BetterWrite: an English writing coach<\/title>/);
+  assert.match(crawler.text, /<title>BetterWrite: English Writing Coach for B2 and C1<\/title>/);
   assert.strictEqual(seen.length, 0, "Clerk was not asked, so no redirect to Clerk's own domain");
   // Clerk's own box leaves a dev-browser cookie on a visitor, and the app a profile cookie: still anonymous.
   seen.length = 0;

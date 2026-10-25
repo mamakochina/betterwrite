@@ -5,6 +5,7 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const zlib = require("node:zlib");
 
 require("./db"); // opens the database and creates the tables
 const clerkAuth = require("./clerk-auth");
@@ -103,6 +104,9 @@ const FILE_TYPES = {
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
 };
+
+// The text kinds of file worth gzipping.
+const COMPRESSED_TYPES = new Set([".html", ".css", ".js", ".svg", ".txt", ".xml"]);
 
 function sendJson(response, status, data) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -289,7 +293,7 @@ const server = http.createServer((request, response) => {
     .gate(request, response)
     .then((result) => {
       if (!result) return; // already answered: a redirect, "please sign in", or a refusal
-      if (result.file) return serveFile(result.file, response); // open to everyone: the landing page, styles, scripts
+      if (result.file) return serveFile(result.file, response, request); // open to everyone: the landing page, styles, scripts
       serveAs(result.userId, request, response);
     })
     .catch((error) => failRequest(response, error));
@@ -446,11 +450,11 @@ function handleRequest(request, response) {
     return;
   }
 
-  serveFile(urlPath, response);
+  serveFile(urlPath, response, request);
 }
 
 // Sends one file from the public folder. "/" means the home page (Today).
-function serveFile(urlPath, response) {
+function serveFile(urlPath, response, request) {
   // A broken address (like "/%E0%A4%A") is "Not found".
   let requested;
   try {
@@ -479,7 +483,25 @@ function serveFile(urlPath, response) {
     const type = FILE_TYPES[path.extname(filePath)] || "application/octet-stream";
     // "no-cache": the browser always asks for the newest copy, so a new version of a page or
     // script shows at once after a deploy (the files are small).
-    response.writeHead(200, { "Content-Type": type, "Cache-Control": "no-cache" });
+    const headers = { "Content-Type": type, "Cache-Control": "no-cache" };
+    // Text files are sent gzipped when the browser accepts it (style.css is 300 KB; this makes the first page load
+    // much faster, which search engines count). Pictures and fonts are already compressed.
+    if (COMPRESSED_TYPES.has(path.extname(filePath)) && content.length > 1024) {
+      headers["Vary"] = "Accept-Encoding";
+      if (/gzip/.test(String(request.headers["accept-encoding"] || ""))) {
+        zlib.gzip(content, (zipError, zipped) => {
+          if (zipError) {
+            response.writeHead(200, headers);
+            response.end(content);
+            return;
+          }
+          response.writeHead(200, { ...headers, "Content-Encoding": "gzip" });
+          response.end(zipped);
+        });
+        return;
+      }
+    }
+    response.writeHead(200, headers);
     response.end(content);
   });
 }

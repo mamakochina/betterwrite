@@ -67,3 +67,16 @@ test("a file outside the public folder is Not found", async () => {
   const response = await fetch(baseUrl + "/%2e%2e/server.js");
   assert.strictEqual(response.status, 404);
 });
+
+test("text files are gzipped for a browser that accepts it, and sent plain otherwise", async () => {
+  const zipped = await fetch(baseUrl + "/style.css", { headers: { "Accept-Encoding": "gzip" } });
+  assert.strictEqual(zipped.headers.get("content-encoding"), "gzip");
+  assert.strictEqual(zipped.headers.get("vary"), "Accept-Encoding");
+  const text = await zipped.text(); // fetch unzips it
+  assert.match(text, /--paper:/);
+  const raw = await fetch(baseUrl + "/style.css", { headers: { "Accept-Encoding": "identity" } });
+  assert.strictEqual(raw.headers.get("content-encoding"), null);
+  assert.strictEqual((await raw.text()).length, text.length);
+  const font = await fetch(baseUrl + "/fonts/literata.woff2", { headers: { "Accept-Encoding": "gzip" } });
+  assert.strictEqual(font.headers.get("content-encoding"), null, "fonts and pictures are already compressed");
+});

@@ -6778,6 +6778,11 @@ a.btn.lp-top-cta { min-height: 44px; padding: 0 var(--s-5); font-size: 15px; }
 .lp-rules li::before { content: counter(rule); grid-row: span 2; font: 700 44px/1 var(--text); color: var(--b-strong); }
 .lp-rules h3 { margin: 4px 0 0; font-size: 19px; }
 .lp-rules p { margin: 0; font-size: 16px; color: var(--pencil); }
+.lp-faq { list-style: none; margin: 0; padding: 0; }
+.lp-faq li { padding: var(--s-5) 0; border-top: 1px solid var(--rule); }
+.lp-faq li:first-child { border-top: 0; padding-top: 0; }
+.lp-faq h3 { margin: 0 0 4px; font-size: 19px; }
+.lp-faq p { margin: 0; font-size: 16px; color: var(--pencil); }
 
 /* The last call, and the foot. */
 .lp-final { margin: 0 0 var(--s-8); padding: var(--s-8) var(--s-5); text-align: center; border-top: 1px solid var(--rule); }

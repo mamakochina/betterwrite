@@ -12,10 +12,23 @@ async function noSideScroll(page) {
 test("the page tells search engines who it is: one canonical address, share tags, robots.txt and a sitemap", async ({ page, request }) => {
   await page.goto("/welcome.html");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://betterwrite.fly.dev/");
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "BetterWrite: an English writing coach");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "BetterWrite: English Writing Coach for B2 and C1");
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://betterwrite.fly.dev/");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /one skill at a time/);
   expect(await page.locator("h1").count()).toBe(1);
+  // Search engines and share cards: a picture, a large card, and structured data that matches the page.
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://betterwrite.fly.dev/og-image.png");
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+  expect((await request.get("/og-image.png")).status()).toBe(200);
+  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  const kinds = data["@graph"].map((item) => item["@type"]);
+  expect(kinds).toEqual(["WebSite", "Organization", "WebApplication", "FAQPage"]);
+  const faq = data["@graph"].find((item) => item["@type"] === "FAQPage");
+  for (const question of faq.mainEntity) {
+    // every question in the data is also written on the page, with the same answer
+    const item = page.locator(".lp-faq li", { has: page.getByRole("heading", { name: question.name }) });
+    await expect(item).toContainText(question.acceptedAnswer.text);
+  }
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toContain("Sitemap: https://betterwrite.fly.dev/sitemap.xml");
@@ -26,7 +39,7 @@ test("the page tells search engines who it is: one canonical address, share tags
 
 test("the landing page tells what the app is, with the ladder, a day, then and now, and the three rules", async ({ page }) => {
   await page.goto("/welcome.html");
-  await expect(page).toHaveTitle("BetterWrite: an English writing coach");
+  await expect(page).toHaveTitle("BetterWrite: English Writing Coach for B2 and C1");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Write English at your next level, one skill at a time.");
   for (const name of ["Your ladder", "A day with BetterWrite", "Progress you can see in your own words", "Three rules the coach keeps", "Your first step is one sentence."]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
