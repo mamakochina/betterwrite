@@ -13,8 +13,9 @@ const HOUR = 60 * 60 * 1000;
 
 const recent = new Map(); // visitor key -> times of their latest messages
 
+// Only text counts: a number, a list or an object sent by a program is treated as empty (it was saved as "[object Object]").
 function clean(value, max) {
-  return String(value ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
+  return (typeof value === "string" ? value : "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
 }
 
 // { ok: true } (also for a program's message: it is dropped quietly) or { ok: false, status, error } with a calm reason.
@@ -29,6 +30,7 @@ function saveMessage(input, visitorKey, now = new Date()) {
     return { ok: false, status: 400, error: "That email address does not look right. Leave it empty if you prefer." };
   }
 
+  forgetOldVisitors(now);
   const times = (recent.get(visitorKey) || []).filter((time) => now.getTime() - time < HOUR);
   if (times.length >= PER_VISITOR) return { ok: false, status: 429, error: "You have sent several messages already. Please try again later." };
   const dayStart = new Date(now.getTime() - 24 * HOUR).toISOString();
@@ -45,6 +47,12 @@ function saveMessage(input, visitorKey, now = new Date()) {
 // The newest messages first, for the admin.
 function listMessages(limit = 100) {
   return db.prepare("SELECT id, created_at AS createdAt, name, email, message FROM contact_messages ORDER BY id DESC LIMIT ?").all(limit);
+}
+
+// A visitor whose messages are all more than an hour old is forgotten, so the list does not grow for as long as the
+// server runs.
+function forgetOldVisitors(now) {
+  for (const [key, times] of recent) if (times.every((time) => now.getTime() - time >= HOUR)) recent.delete(key);
 }
 
 function forgetVisitors() {

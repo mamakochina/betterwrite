@@ -88,6 +88,7 @@ test("the Contact us form saves a message from a visitor who is not signed in, a
   assert.strictEqual((await send({ message: "hi" })).status, 400, "too short");
   assert.strictEqual((await send({ message: "A good message", email: "not an email" })).status, 400, "a bad email");
   assert.strictEqual((await send({ message: "x".repeat(2001) })).status, 400, "too long");
+  assert.strictEqual((await send({ message: { text: "Hello there, a message" } })).status, 400, "a message that is not text is no message");
   assert.strictEqual((await send({ message: "I am a robot, buy things", website: "http://spam.example" })).status, 200, "a program is thanked and ignored");
   const mine = (await as(1, "/api/admin/messages")).data.messages;
   assert.strictEqual(mine.length, 1);
