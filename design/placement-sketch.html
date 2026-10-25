@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sketch: Placement (your first writing moment)</title>
+  <!-- SKETCH for approval (2026-10-25), nothing is wired. Buttons at the top (or #a ... #f in the address) jump between
+       the six screens; the real buttons inside the page also work, so you can click through it like a new user.
+         A  Welcome: what is about to happen, and a small demo of the ladder lighting up.
+         B  Choose: three big question cards instead of a plain radio list.
+         C  Write: the question stays on top, a calm lined page, a length meter and one coach line that follows you.
+         D  Write, with a paragraph already typed (the meter in its green zone).
+         E  Checking: the wait is a short story, not a spinner.
+         F  Your start: the band, the ladder lighting up with the skills you already show, and one big way on.
+       Uses the real style.css (colours, fonts, buttons) and the real moments.js (the burst and the sound on screen F
+       follow the Sounds switch in Settings). It stays inside DESIGN.md: the set of highlighters, flat sheets with a
+       hairline, no side stripes, no gradients, Literata for the writing. Yellow = placement, green = what you already show. -->
+  <link rel="stylesheet" href="../public/style.css">
+  <script src="../public/theme.js"></script>
+  <style>
+    /* ---- the sketch's own bar (not part of the app) ---- */
+    .proto-bar { position: sticky; top: 0; z-index: 60; display: grid; gap: 8px; padding: 10px 16px; background: #1f2430; color: #fff; font: 600 14px/1.3 "Schibsted Grotesk", system-ui, sans-serif; }
+    .proto-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+    .proto-bar button { font: inherit; min-height: 0; padding: 7px 12px; border-radius: 10px; border: 1px solid #5b6478; background: transparent; color: #fff; cursor: pointer; box-shadow: none; }
+    .proto-bar button:hover { background: #2d3446; }
+    .proto-bar button[aria-pressed="true"] { background: #ffd84d; color: #1f2430; border-color: #ffd84d; }
+    .proto-note { margin: 0; max-width: 80ch; text-align: center; font-weight: 500; font-size: 13px; color: #cfd5e3; }
+    @media (max-width: 900px) { .proto-bar { position: static; } }
+    @media (max-width: 560px) { .proto-bar .t { display: none; } .proto-bar button { padding: 7px 10px; } }
+    [data-screen][hidden] { display: none !important; }
+
+    /* ---- the page ---- */
+    .pl { max-width: 720px; margin: 0 auto; padding-bottom: var(--s-8); }
+    /* the page's own rule turns every top-level section into a white card; here each screen sits on the paper instead,
+       so the cards inside it (the ladder, the questions, the paper) are the only cards (no cards inside a card). */
+    main.pl > section { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; margin: 0; }
+    main.pl > * { margin-block: 0; }
+    /* first launch has no sidebar, so the column sits in the middle of a wide screen */
+    main.col.page.pl { margin-left: auto !important; margin-right: auto !important; max-width: 720px; }
+    .site-header .col { margin-inline: auto; max-width: 720px; }
+    .pl h1 { margin: 0 0 var(--s-3); font: 800 clamp(30px, 7vw, 44px)/1.1 var(--display); letter-spacing: -0.01em; background: none; padding: 0; }
+    .pl h2 { font-family: var(--display); }
+    .pl-kicker { margin: var(--s-5) 0 var(--s-2); font: 700 13px/1.3 var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--y-strong); }
+    .pl-lead { margin: 0 0 var(--s-5); max-width: 56ch; font: 400 17px/1.55 var(--ui); color: var(--pencil); }
+    .pl-mark { background: linear-gradient(transparent 60%, var(--y-under) 60%); padding: 0 .06em; }
+    .pl-mark.g { background: linear-gradient(transparent 60%, var(--g-under) 60%); }
+
+    /* the three steps: one bar, so I always know where I am */
+    .pl-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: var(--s-4) 0 0; padding: 0; list-style: none; }
+    .pl-steps li { display: grid; gap: 6px; font: 600 13px/1.2 var(--ui); color: var(--pencil); }
+    .pl-steps li::before { content: ""; height: 8px; border-radius: 4px; background: var(--rule); }
+    .pl-steps li.done { color: var(--g-strong); }
+    .pl-steps li.done::before { background: var(--g-hl); }
+    .pl-steps li.now { color: var(--ink); }
+    .pl-steps li.now::before { background: var(--y-hl); }
+    .pl-steps[hidden] { display: none; }
+
+    /* big buttons and the quiet skip */
+    .pl-actions { display: grid; gap: var(--s-3); justify-items: stretch; margin-top: var(--s-6); }
+    .btn.big { min-height: 56px; font-size: 18px; border-radius: 14px; }
+    .pl-skip { justify-self: center; min-height: 44px; padding: 0 var(--s-3); border: 0; background: none; box-shadow: none; color: var(--pencil); font: 500 15px/1.3 var(--ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .pl-skip:hover { background: none; color: var(--ink); }
+
+    /* ---- A: welcome ---- */
+    .pl-facts { display: grid; gap: var(--s-3); margin: var(--s-6) 0 0; padding: 0; list-style: none; }
+    .pl-facts li { display: flex; align-items: center; gap: var(--s-3); font: 500 16px/1.4 var(--ui); color: var(--ink); }
+    .pl-facts li > span { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--y-tint); }
+    .pl-facts li > span::before { content: ""; width: 18px; height: 18px; background: var(--y-strong); -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+    .pl-facts li b { font-weight: 700; }
+
+    /* the ladder: 21 skills in 5 stages, the real bar made bigger */
+    .pl-ladder { position: relative; margin: var(--s-6) 0 0; padding: 44px var(--s-4) var(--s-4); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-card); box-shadow: var(--shadow); }
+    .pl-ladder .bar { gap: var(--s-2); }
+    .pl-ladder .bar .tick { height: 16px; transition: background .25s ease, transform .25s ease; }
+    .pl-ladder .bar .tick.done { background: var(--g-hl); transform: scaleY(1.25); }
+    .pl-ladder .bar .tick.now { background: var(--y-hl); box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--y-strong); }
+    .pl-ladder .st-name { display: block; text-align: left; }
+    .pl-ladder figcaption { margin-top: var(--s-3); font: 400 14px/1.45 var(--ui); color: var(--pencil); }
+    .pl-pin { position: absolute; top: 8px; left: 0; display: none; width: max-content; max-width: 160px; transform: translateX(-50%); padding: 5px 10px; border-radius: var(--r-chip); background: var(--y-hl); color: #3a2a00; font: 700 13px/1.2 var(--ui); white-space: nowrap; }
+    .pl-pin::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg); background: var(--y-hl); }
+    .pl-pin.on { display: block; animation: pl-drop .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+    @keyframes pl-drop { from { opacity: 0; translate: 0 -14px; } to { opacity: 1; translate: 0 0; } }
+    @media (max-width: 640px) { .pl-ladder .st-name { font-size: 0; } .pl-ladder .st-name::before { content: attr(data-n); font-size: 12px; } }
+
+    /* ---- B: choose ---- */
+    .pl-cards { display: grid; gap: var(--s-3); margin: var(--s-5) 0 0; }
+    .pl-card { position: relative; display: grid; grid-template-columns: 36px 1fr 28px; align-items: start; gap: var(--s-3); padding: var(--s-4); border: 1.5px solid var(--rule); border-radius: var(--r-card); background: var(--sheet); cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+    .pl-card:hover { border-color: var(--pencil); }
+    .pl-card input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .pl-card:focus-within { outline: 2px solid var(--pen); outline-offset: 2px; }
+    .pl-num { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--y-tint); color: var(--y-strong); font: 800 16px/1 var(--display); }
+    .pl-q { font: 500 19px/1.4 var(--text); color: var(--ink); }
+    .pl-tick { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--rule); display: grid; place-items: center; }
+    .pl-card:has(input:checked) { border-color: var(--y-hl); background: var(--y-tint); transform: translateY(-1px); }
+    .pl-card:has(input:checked) .pl-num { background: var(--y-hl); color: #3a2a00; }
+    .pl-card:has(input:checked) .pl-tick { border-color: var(--y-strong); background: var(--y-strong); }
+    .pl-card:has(input:checked) .pl-tick::before { content: ""; width: 16px; height: 16px; background: var(--sheet); -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+    .pl-hint { margin: var(--s-4) 0 0; font: 400 14px/1.45 var(--ui); color: var(--pencil); }
+
+    /* ---- C and D: write ---- */
+    .pl-task { position: sticky; top: 0; z-index: 6; margin: var(--s-5) 0 0; padding: var(--s-3) var(--s-5) var(--s-3); background: var(--b-tint); border-radius: var(--r-card) var(--r-card) 0 0; box-shadow: 0 1px 0 var(--rule); }
+    .pl-task-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); font: 700 13px/1.3 var(--ui); color: var(--b-strong); }
+    .pl-task-top button { min-height: 36px; padding: 0 var(--s-2); border: 0; background: none; box-shadow: none; color: var(--b-strong); font: 600 13px/1 var(--ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .pl-task-top button:hover { background: none; }
+    .pl-task p { margin: 0; font: 500 20px/1.4 var(--text); color: var(--ink); }
+    .pl-task em { font-style: normal; font-weight: 700; background: linear-gradient(transparent 55%, var(--y-under) 55%); padding: 0 2px; }
+    .pl-task .pl-task-sub { margin-top: var(--s-1); font: 400 13px/1.4 var(--ui); color: var(--pencil); }
+    .pl-paper { padding: var(--s-4) var(--s-5) var(--s-4); background: var(--sheet); border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 var(--r-card) var(--r-card); box-shadow: var(--shadow); }
+    .pl-paper textarea.paper { height: calc(var(--line) * 8); }
+    .pl-meter { margin-top: var(--s-3); display: grid; gap: 6px; }
+    .pl-meter-bar { position: relative; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--b-hl) 40%, var(--sheet)); overflow: hidden; }
+    .pl-meter-zone { position: absolute; top: 0; bottom: 0; background: var(--g-tint); box-shadow: inset 0 0 0 1px var(--g-hl); border-radius: 5px; }
+    .pl-meter-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 5px; background: var(--y-hl); transition: width .25s ease, background .25s ease; }
+    .pl-meter.good .pl-meter-fill { background: var(--g-hl); }
+    .pl-meter.long .pl-meter-fill { background: var(--o-hl); }
+    .pl-meter-row { display: flex; justify-content: space-between; gap: var(--s-3); font: 500 13px/1.3 var(--ui); color: var(--pencil); }
+    .pl-meter-row b { color: var(--ink); font-weight: 700; font-size: 15px; }
+    .pl-coach { display: flex; gap: var(--s-3); align-items: flex-start; margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--rule); border-radius: var(--r-btn); background: var(--paper, var(--sheet)); font: 400 15px/1.5 var(--ui); color: var(--ink); }
+    .pl-coach::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--y-strong); }
+    .pl-coach.good { background: var(--g-tint); border-color: var(--g-hl); }
+    .pl-coach.good::before { background: var(--g-strong); }
+    @media (max-width: 560px) { .pl-task { padding: var(--s-2) var(--s-4) var(--s-3); } .pl-task p { font-size: 17px; } .pl-task .pl-task-sub { display: none; } .pl-paper { padding: var(--s-3) var(--s-4); } }
+    .pl-help { margin-top: var(--s-4); border: 1px solid var(--rule); border-radius: var(--r-btn); background: var(--sheet); }
+    .pl-help summary { display: flex; align-items: center; gap: var(--s-2); min-height: 48px; padding: 0 var(--s-4); cursor: pointer; font: 600 15px/1.3 var(--ui); list-style: none; }
+    .pl-help summary::-webkit-details-marker { display: none; }
+    .pl-help summary::before { content: ""; width: 18px; height: 18px; background: var(--y-strong); -webkit-mask: var(--i-bulb) center / contain no-repeat; mask: var(--i-bulb) center / contain no-repeat; }
+    .pl-help[open] summary { border-bottom: 1px solid var(--rule); }
+    .pl-help-body { padding: var(--s-4); display: grid; gap: var(--s-3); font: 400 15px/1.5 var(--ui); }
+    .pl-help ol { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
+    .pl-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+    .pl-chip { min-height: 40px; padding: 0 var(--s-3); border: 1px solid var(--rule); border-radius: 20px; background: var(--y-tint); box-shadow: none; color: var(--ink); font: 500 14px/1 var(--text); cursor: pointer; }
+    .pl-chip:hover { background: var(--y-hl); }
+    .pl-bar { position: sticky; bottom: 0; z-index: 5; margin: var(--s-4) calc(var(--s-4) * -1) 0; padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--paper, #f4f2ee) 94%, transparent); border-top: 1px solid var(--rule); display: grid; gap: var(--s-1); }
+    .pl-skip-low { display: block; margin: var(--s-3) auto 0; }
+
+    /* ---- E: checking ---- */
+    .pl-wait { text-align: center; padding-top: var(--s-7); }
+    .pl-lines { display: grid; gap: 14px; width: min(320px, 80%); margin: 0 auto var(--s-6); }
+    .pl-lines i { position: relative; display: block; height: 14px; border-radius: 7px; background: var(--rule); overflow: hidden; }
+    .pl-lines i::after { content: ""; position: absolute; inset: 0; width: 0; background: var(--y-hl); border-radius: 7px; animation: pl-sweep 2.4s ease-in-out infinite; }
+    .pl-lines i:nth-child(2)::after { animation-delay: .5s; }
+    .pl-lines i:nth-child(3)::after { animation-delay: 1s; }
+    .pl-lines i:nth-child(3) { width: 70%; }
+    @keyframes pl-sweep { 0% { width: 0; } 55% { width: 100%; } 100% { width: 100%; opacity: 0; } }
+    .pl-wait-steps { display: inline-grid; gap: var(--s-3); margin: var(--s-5) 0 var(--s-4); padding: 0; list-style: none; text-align: left; font: 500 17px/1.3 var(--ui); color: var(--pencil); }
+    .pl-wait-steps li { display: flex; align-items: center; gap: var(--s-3); }
+    .pl-wait-steps li::before { content: ""; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--rule); box-sizing: border-box; }
+    .pl-wait-steps li.on { color: var(--ink); font-weight: 700; }
+    .pl-wait-steps li.on::before { border-color: var(--y-strong); background: var(--y-hl); }
+    .pl-wait-steps li.done { color: var(--g-strong); }
+    .pl-wait-steps li.done::before { border-color: var(--g-strong); background: var(--g-strong) var(--i-check) center / 14px no-repeat; }
+
+    /* ---- F: your start ---- */
+    .pl-band { margin: var(--s-4) 0 0; padding: var(--s-5); background: var(--g-tint); border: 1px solid var(--g-hl); border-radius: var(--r-card); }
+    .pl-band small { display: block; font: 700 13px/1.3 var(--ui); color: var(--g-strong); }
+    .pl-band-word { display: inline-block; margin: var(--s-2) 0; font: 700 clamp(38px, 11vw, 56px)/1.05 var(--text); color: var(--ink); background: linear-gradient(transparent 62%, var(--g-under) 62%); padding: 0 .06em; }
+    .pl-band p { margin: 0; font: 400 16px/1.5 var(--ui); }
+    .pl-count { display: flex; align-items: baseline; gap: var(--s-3); margin: var(--s-6) 0 0; font: 600 18px/1.3 var(--ui); }
+    .pl-count b { font: 800 clamp(44px, 12vw, 64px)/1 var(--display); color: var(--g-strong); }
+    .pl-after { margin: var(--s-3) 0 0; font: 400 15px/1.5 var(--ui); color: var(--pencil); }
+    .pl-evidence { margin-top: var(--s-5); display: grid; gap: var(--s-2); }
+    .pl-ev { border: 1px solid var(--rule); border-radius: var(--r-btn); background: var(--sheet); }
+    .pl-ev summary { display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-2) var(--s-4); cursor: pointer; list-style: none; font: 700 16px/1.3 var(--display); }
+    .pl-ev summary::-webkit-details-marker { display: none; }
+    .pl-ev summary::before { content: ""; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--g-tint) var(--i-check) center / 16px no-repeat; }
+    .pl-ev summary::after { content: ""; margin-left: auto; width: 16px; height: 16px; background: var(--pencil); -webkit-mask: var(--i-chev) center / contain no-repeat; mask: var(--i-chev) center / contain no-repeat; transform: rotate(90deg); transition: transform .15s; }
+    .pl-ev[open] summary::after { transform: rotate(-90deg); }
+    .pl-ev-body { padding: 0 var(--s-4) var(--s-4) calc(var(--s-4) + 28px + var(--s-3)); font: 400 15px/1.5 var(--ui); }
+    .pl-ev-body q { quotes: none; font: 500 16px/1.5 var(--text); background: var(--y-tint); box-shadow: 0 0 0 3px var(--y-tint); border-radius: 3px; }
+    .pl-ev-body p { margin: var(--s-2) 0 0; }
+    .pl-start { margin-top: var(--s-6); padding: var(--s-5); background: var(--y-tint); border: 1px solid var(--y-hl); border-radius: var(--r-card); }
+    .pl-start .label { margin: 0; font: 700 13px/1.3 var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--y-strong); }
+    .pl-start h2 { margin: var(--s-2) 0 var(--s-2); font: 800 clamp(24px, 6vw, 32px)/1.15 var(--display); }
+    .pl-start p.small { margin: 0 0 var(--s-4); font: 400 15px/1.5 var(--ui); color: var(--ink); opacity: .85; }
+    .pl-start .btn { width: 100%; text-align: center; justify-content: center; }
+    @media (prefers-reduced-motion: reduce) {
+      .pl-ladder .bar .tick, .pl-card, .pl-meter-fill { transition: none; }
+      .pl-pin.on { animation: none; }
+      .pl-lines i::after { animation: none; width: 60%; }
+    }
+  </style>
+</head>
+<body class="pg-placement">
+  <div class="proto-bar">
+    <div class="proto-row" id="proto-screens">
+      <button data-go="a" aria-pressed="true">A <span class="t">Welcome</span></button>
+      <button data-go="b">B <span class="t">Choose</span></button>
+      <button data-go="c">C <span class="t">Write</span></button>
+      <button data-go="d">D <span class="t">Written</span></button>
+      <button data-go="e">E <span class="t">Checking</span></button>
+      <button data-go="f">F <span class="t">Your start</span></button>
+      <button id="proto-theme">Dark / light</button>
+    </div>
+    <p class="proto-note" id="proto-note"></p>
+  </div>
+
+  <header class="site-header">
+    <div class="col">
+      <a class="brand" href="#a"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
+    </div>
+  </header>
+
+  <main class="col page pl">
+    <ol class="pl-steps" id="steps" hidden aria-label="Three steps">
+      <li id="s1">Choose</li>
+      <li id="s2">Write</li>
+      <li id="s3">Your start</li>
+    </ol>
+
+    <!-- A: welcome -->
+    <section data-screen="a" aria-labelledby="a-title">
+      <p class="pl-kicker">Welcome to BetterWrite</p>
+      <h1 id="a-title">Let&rsquo;s find <span class="pl-mark">where you start</span></h1>
+      <p class="pl-lead">Write one paragraph. The coach spots the C1 skills you already use, so you skip those lessons and begin at the first one that is new.</p>
+      <figure class="pl-ladder" id="demo-ladder">
+        <span class="pl-pin" id="demo-pin">You start here</span>
+        <div class="bar" id="demo-bar"></div>
+        <figcaption>21 skills in 5 stages. The ones you already show turn green.</figcaption>
+      </figure>
+      <ul class="pl-facts">
+        <li><span style="--ic: var(--i-cal)"></span><div><b>About 5 minutes.</b> One paragraph, 150 to 220 words.</div></li>
+        <li><span style="--ic: var(--i-check)"></span><div><b>Not a test.</b> It only decides where you start.</div></li>
+        <li><span style="--ic: var(--i-ledger)"></span><div><b>Nothing is lost.</b> Skip it any time and start at skill 1.</div></li>
+      </ul>
+      <div class="pl-actions">
+        <button type="button" class="btn big" data-go="b">Let&rsquo;s begin</button>
+        <button type="button" class="pl-skip" data-skip>Skip: start at skill 1</button>
+      </div>
+    </section>
+
+    <!-- B: choose -->
+    <section data-screen="b" aria-labelledby="b-title" hidden>
+      <h1 id="b-title">Pick a question you have <span class="pl-mark">something to say</span> about</h1>
+      <p class="pl-lead">Any of the three works. Take the one where you think &ldquo;I have an opinion&rdquo;.</p>
+      <div class="pl-cards" role="radiogroup" aria-label="Question">
+        <label class="pl-card"><span class="pl-num">1</span><span class="pl-q">Should young people take a gap year before they start university or work?</span><span class="pl-tick"><input type="radio" name="q" value="0"></span></label>
+        <label class="pl-card"><span class="pl-num">2</span><span class="pl-q">How has technology changed the way families spend time together?</span><span class="pl-tick"><input type="radio" name="q" value="1" checked></span></label>
+        <label class="pl-card"><span class="pl-num">3</span><span class="pl-q">Should a town try to attract big companies or support its small local businesses?</span><span class="pl-tick"><input type="radio" name="q" value="2"></span></label>
+      </div>
+      <p class="pl-hint">You can change your mind on the next screen.</p>
+      <div class="pl-actions">
+        <button type="button" class="btn big" data-go="c">Write about this question</button>
+        <button type="button" class="pl-skip" data-skip>Skip: start at skill 1</button>
+      </div>
+    </section>
+
+    <!-- C and D: write -->
+    <section data-screen="c" aria-labelledby="c-title" hidden>
+      <h1 id="c-title" class="sr-only">Write your paragraph</h1>
+      <div class="pl-task">
+        <div class="pl-task-top"><span>Your question</span><button type="button" data-go="b">Change question</button></div>
+        <p id="task"><em id="task-q">How has technology changed the way families spend time together?</em></p>
+        <p class="pl-task-sub">One paragraph, 150 to 220 words. Give your view and support it.</p>
+        <div class="pl-meter" id="meter">
+          <div class="pl-meter-bar" aria-hidden="true"><span class="pl-meter-zone" style="left:57.7%;width:26.9%"></span><span class="pl-meter-fill" id="meter-fill"></span></div>
+          <div class="pl-meter-row"><span><b id="meter-n">0 words</b></span><span id="meter-aim">aim for 150 to 220</span></div>
+        </div>
+      </div>
+      <div class="pl-paper">
+        <label for="draft" class="sr-only">Your paragraph</label>
+        <textarea class="paper" id="draft" placeholder="Start anywhere. Your first sentence can be rough."></textarea>
+        <p class="pl-coach" id="coach" role="status"></p>
+      </div>
+      <details class="pl-help">
+        <summary>Need a way in?</summary>
+        <div class="pl-help-body">
+          <ol><li>Say what you think.</li><li>Give a reason.</li><li>Add an example someone could picture.</li></ol>
+          <div class="pl-chips" aria-label="Ways to start a sentence">
+            <button type="button" class="pl-chip" data-start="In my view, ">In my view,</button>
+            <button type="button" class="pl-chip" data-start="One reason is that ">One reason is that</button>
+            <button type="button" class="pl-chip" data-start="For example, ">For example,</button>
+            <button type="button" class="pl-chip" data-start="However, ">However,</button>
+          </div>
+        </div>
+      </details>
+      <button type="button" class="pl-skip pl-skip-low" data-skip>Skip: start at skill 1</button>
+      <div class="pl-bar">
+        <button type="button" class="btn big" data-go="e">Check my paragraph</button>
+      </div>
+    </section>
+
+    <!-- E: checking -->
+    <section data-screen="e" class="pl-wait" aria-labelledby="e-title" hidden>
+      <div class="pl-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1 id="e-title">Reading your <span class="pl-mark">paragraph</span></h1>
+      <ol class="pl-wait-steps" id="wait-steps" role="status">
+        <li class="on">Reading what you wrote</li>
+        <li>Looking for the C1 skills you use</li>
+        <li>Finding where you start</li>
+      </ol>
+      <p class="pl-lead" style="margin-inline:auto">This usually takes about 30 seconds. Your paragraph is safe.</p>
+    </section>
+
+    <!-- F: your start -->
+    <section data-screen="f" aria-labelledby="f-title" hidden>
+      <p class="pl-kicker" id="f-title">Your starting point</p>
+      <div class="pl-band">
+        <small>Your starting band</small>
+        <span class="pl-band-word" id="band-word">solid B2</span>
+        <p>Your paragraph argues one clear view with good linking, but some sentences are long and loose.</p>
+      </div>
+      <div class="pl-count"><b id="count-n">0</b><span>skills you already show</span></div>
+      <p class="pl-after">That&rsquo;s 3 lessons you can skip. Each one comes back once, as a quick review on another day.</p>
+      <figure class="pl-ladder" id="result-ladder">
+        <span class="pl-pin" id="result-pin">You start here</span>
+        <div class="bar" id="result-bar"></div>
+      </figure>
+      <div class="pl-evidence">
+        <details class="pl-ev" open><summary>Make a careful claim (hedging)</summary><div class="pl-ev-body"><q>it is arguably more common</q><p>You make a careful claim instead of stating a fact.</p></div></details>
+        <details class="pl-ev"><summary>Admit a point, then make yours (concession)</summary><div class="pl-ev-body"><q>Admittedly, technology has also brought distant relatives closer</q><p>You admit the other side, then answer it.</p></div></details>
+        <details class="pl-ev"><summary>Use a participle clause</summary><div class="pl-ev-body"><q>Having noticed this in my own home</q><p>You open with a clause that links two actions.</p></div></details>
+      </div>
+      <div class="pl-start">
+        <p class="label">You start at</p>
+        <h2>Turn an action into one idea</h2>
+        <p class="small">10 skills of stages 1 to 3 to learn, then stages 4 and 5 (full paragraphs and essays) for everyone.</p>
+        <a class="btn big" href="#a">Start with this skill</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="../public/moments.js"></script>
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const STAGES = [6, 5, 4, 3, 3]; // the C1 ladder: 21 skills in 5 stages
+    const NOTES = {
+      a: "A. Welcome: say what is about to happen, and show the promise (the ladder lighting up) before asking for any work.",
+      b: "B. Choose: three big cards you tap, with the chosen one on yellow. The question is in Literata, like the writing.",
+      c: "C. Write: the question stays on top; the meter and one coach line follow you; the check button waits at the bottom of a phone.",
+      d: "D. Written: the meter is in its green zone (150 to 220 words) and the coach line says so.",
+      e: "E. Checking: three short steps tick over while the highlighter sweeps (the real wait takes about 30 seconds).",
+      f: "F. Your start: the band, a number that counts up, the ladder lighting up, the proof folded in rows, one big button. The burst and sound follow Settings.",
+    };
+    const SAMPLE = "Technology has changed family life in ways that are easy to miss. Grandparents who live abroad can now see their grandchildren every week on a video call, something that was unthinkable a generation ago. Even so, I would argue that the overall effect on everyday family life has been negative, because shared attention is what turns time spent in the same room into time spent together. Having noticed this in my own home, my parents introduced a simple rule: no phones at dinner. This small change has, to some extent, brought back the conversations we used to have, which suggests that the problem lies not in the devices themselves but in how we choose to use them. It is also worth saying that the picture is not the same for every family. Parents who work long hours may find that a shared film on a tablet is the only time the whole household is in one place, and for them the same screen that distracts the dinner table can also be a gift.";
+
+    // ---- the ladder (the real bar's classes, made bigger) ----
+    function drawLadder(bar) {
+      bar.textContent = "";
+      STAGES.forEach((n, s) => {
+        const st = document.createElement("div");
+        st.className = "st";
+        st.style.setProperty("--n", n);
+        const ticks = document.createElement("div");
+        ticks.className = "st-ticks";
+        for (let i = 0; i < n; i++) { const t = document.createElement("span"); t.className = "tick"; ticks.append(t); }
+        const name = document.createElement("span");
+        name.className = "st-name";
+        name.dataset.n = s + 1;
+        name.textContent = ["Sentence", "Linked sentences", "Short paragraph", "Full paragraph", "Short essay"][s];
+        st.append(ticks, name);
+        bar.append(st);
+      });
+    }
+    // Lights the skills in `shown` one after another, then drops the pin on `pinAt`.
+    let ladderTimers = [];
+    function playLadder(bar, pin, shown, pinAt, onStep) {
+      ladderTimers.forEach(clearTimeout);
+      ladderTimers = [];
+      const ticks = $$(".tick", bar);
+      ticks.forEach((t) => t.classList.remove("done", "now"));
+      pin.classList.remove("on");
+      const place = () => {
+        const box = pin.parentElement.getBoundingClientRect();
+        const t = ticks[pinAt].getBoundingClientRect();
+        const left = Math.max(70, Math.min(box.width - 70, t.left + t.width / 2 - box.left));
+        pin.style.left = left + "px";
+        pin.classList.add("on");
+      };
+      if (reduce) { shown.forEach((i) => ticks[i].classList.add("done")); ticks[pinAt].classList.add("now"); place(); if (onStep) onStep(shown.length); return; }
+      shown.forEach((index, k) => ladderTimers.push(setTimeout(() => { ticks[index].classList.add("done"); if (onStep) onStep(k + 1); }, 500 + k * 380)));
+      ladderTimers.push(setTimeout(() => { ticks[pinAt].classList.add("now"); place(); }, 500 + shown.length * 380 + 250));
+    }
+    drawLadder($("#demo-bar"));
+    drawLadder($("#result-bar"));
+
+    // ---- screens ----
+    const screens = $$("[data-screen]");
+    const stepFor = { b: 1, c: 2, d: 2, e: 3, f: 3 };
+    let waitTimer = null;
+    function show(id) {
+      if (id === "d") { $("#draft").value = SAMPLE; id = "c"; updateMeter(); }
+      clearInterval(waitTimer);
+      screens.forEach((s) => (s.hidden = s.dataset.screen !== id));
+      const key = id === "c" && $("#draft").value.trim().split(/\s+/).length >= 150 ? "d" : id;
+      $("#proto-note").textContent = NOTES[key];
+      $$("#proto-screens [data-go]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.go === key)));
+      const step = stepFor[id];
+      $("#steps").hidden = !step;
+      ["s1", "s2", "s3"].forEach((sid, i) => { const li = $("#" + sid); li.className = i + 1 < step ? "done" : i + 1 === step ? "now" : ""; });
+      history.replaceState(null, "", "#" + key);
+      window.scrollTo({ top: 0 });
+      if (id === "a") playLadder($("#demo-bar"), $("#demo-pin"), [0, 1, 3, 4, 6, 7], 2);
+      if (id === "c") $("#draft").focus({ preventScroll: true });
+      if (id === "e") runWait();
+      if (id === "f") reveal();
+    }
+    document.addEventListener("click", (event) => {
+      const go = event.target.closest("[data-go]");
+      if (go) show(go.dataset.go);
+      if (event.target.closest("[data-skip]")) alert("Real page: it saves 'skipped' and opens Today at skill 1.");
+      const chip = event.target.closest("[data-start]");
+      if (chip) { const d = $("#draft"); d.value = (d.value + (d.value && !/\s$/.test(d.value) ? " " : "") + chip.dataset.start); d.focus(); updateMeter(); }
+    });
+    $("#proto-theme").addEventListener("click", () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      document.documentElement.dataset.theme = dark ? "light" : "dark";
+    });
+    $$("input[name=q]").forEach((r) => r.addEventListener("change", () => { $("#task-q").textContent = r.closest("label").querySelector(".pl-q").textContent; }));
+
+    // ---- the meter and the coach line (words only: the real page asks for no more) ----
+    const MIN = 150, MAX = 220, SCALE = 260;
+    function coachLine(n) {
+      if (n === 0) return "Start anywhere. Your first sentence can be rough: you can change it later.";
+      if (n < 50) return "Good start. Keep going: say what you think, and why.";
+      if (n < 100) return "Nice. Add a reason, or an example someone could picture.";
+      if (n < MIN) return "Nearly a full paragraph. One more idea, then you can check.";
+      if (n <= MAX) return "That is a full paragraph. Read it once, then check it.";
+      return "A little long. That is fine, or cut the sentence you like least.";
+    }
+    function updateMeter() {
+      const n = $("#draft").value.trim() === "" ? 0 : $("#draft").value.trim().split(/\s+/).length;
+      $("#meter-n").textContent = n + (n === 1 ? " word" : " words");
+      $("#meter-fill").style.width = Math.min(n / SCALE, 1) * 100 + "%";
+      $("#meter").className = "pl-meter" + (n >= MIN && n <= MAX ? " good" : n > MAX ? " long" : "");
+      $("#meter-aim").textContent = n < MIN ? (MIN - n) + " more to reach 150" : n <= MAX ? "right in the zone" : "aim for 150 to 220";
+      $("#coach").textContent = coachLine(n);
+      $("#coach").classList.toggle("good", n >= MIN && n <= MAX);
+      if (!$("[data-screen=c]").hidden) {
+        const key = n >= MIN ? "d" : "c";
+        $("#proto-note").textContent = NOTES[key];
+        $$("#proto-screens [data-go]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.go === key)));
+      }
+    }
+    $("#draft").addEventListener("input", updateMeter);
+    updateMeter();
+
+    // ---- checking ----
+    function runWait() {
+      const steps = $$("#wait-steps li");
+      let i = 0;
+      steps.forEach((li, k) => (li.className = k === 0 ? "on" : ""));
+      waitTimer = setInterval(() => {
+        steps[i].className = "done";
+        i += 1;
+        if (i < steps.length) steps[i].className = "on";
+        else { clearInterval(waitTimer); setTimeout(() => show("f"), 500); }
+      }, 1500);
+    }
+
+    // ---- the reveal ----
+    function reveal() {
+      const word = $("#band-word");
+      const out = $("#count-n");
+      out.textContent = "0";
+      playLadder($("#result-bar"), $("#result-pin"), [1, 6, 8], 0, (k) => { out.textContent = k; });
+      if (window.Moments) setTimeout(() => window.Moments.big({ draw: word, burst: word }), reduce ? 0 : 300);
+    }
+
+    // start on the screen named in the address
+    show(location.hash.replace("#", "") && "abcdef".includes(location.hash.replace("#", "")) ? location.hash.replace("#", "") : "a");
+    window.addEventListener("hashchange", () => { const h = location.hash.replace("#", ""); if ("abcdef".includes(h) && h) show(h); });
+  </script>
+</body>
+</html>
