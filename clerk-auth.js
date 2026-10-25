@@ -91,7 +91,8 @@ function describe() {
 const isApi = (urlPath) => urlPath.startsWith("/api/");
 
 // The kinds of files a page needs: styles, scripts, fonts, icons and pictures (and the fonts' licence texts).
-const OPEN_EXTENSIONS = new Set([".css", ".js", ".woff2", ".svg", ".png", ".ico", ".txt"]);
+// (.txt is robots.txt and the font licences; .xml is sitemap.xml: search engines must be able to read both.)
+const OPEN_EXTENSIONS = new Set([".css", ".js", ".woff2", ".svg", ".png", ".ico", ".txt", ".xml"]);
 
 // Open to everyone: the landing page and those files. The address is decoded first, so a disguised
 // address ("/index%2Ehtml") is judged as the page it really is; a broken one is not open.
@@ -171,6 +172,18 @@ function debugLine(request, urlPath, state) {
 
 // What a request may do: { file } (send this open file to anyone), { userId } (run it as this profile), or null
 // (already answered: a redirect, "please sign in", or a refusal).
+// A visit that carries no sign-in cookie, no sign-in pass in a header and no Clerk answer in the address cannot be
+// a signed-in person. Such a visit (a first-time visitor, or a search crawler) gets the landing page straight away.
+// Without this, Clerk's development keys would first send every first visit to Clerk's own domain to get a "dev
+// browser" cookie (a 307), and a crawler would never see the landing page (found 2026-10-25). Clerk's box in the page
+// makes that cookie by itself, like on any page.
+const SIGN_IN_COOKIES = /(?:^|;\s*)(?:__session|__client_uat|__refresh)/;
+function isAnonymousVisit(request) {
+  if (request.headers.authorization) return false;
+  if (SIGN_IN_COOKIES.test(request.headers.cookie || "")) return false;
+  return !request.url.includes("__clerk");
+}
+
 async function gate(request, response) {
   const urlPath = request.url.split("?")[0];
   if (!settings.on) {
@@ -179,6 +192,7 @@ async function gate(request, response) {
     return null;
   }
   if (isOpen(urlPath)) return { file: urlPath };
+  if (urlPath === "/" && (request.method === "GET" || request.method === "HEAD") && isAnonymousVisit(request)) return { file: LANDING_PAGE };
 
   let state = null;
   try {

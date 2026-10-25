@@ -1,0 +1,6 @@
+# BetterWrite: the landing page is public; the app itself is behind sign-in.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://betterwrite.fly.dev/sitemap.xml

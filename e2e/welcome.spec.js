@@ -9,6 +9,21 @@ async function noSideScroll(page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+test("the page tells search engines who it is: one canonical address, share tags, robots.txt and a sitemap", async ({ page, request }) => {
+  await page.goto("/welcome.html");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://betterwrite.fly.dev/");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "BetterWrite: an English writing coach");
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://betterwrite.fly.dev/");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /one skill at a time/);
+  expect(await page.locator("h1").count()).toBe(1);
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toContain("Sitemap: https://betterwrite.fly.dev/sitemap.xml");
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  expect(await sitemap.text()).toContain("<loc>https://betterwrite.fly.dev/</loc>");
+});
+
 test("the landing page tells what the app is, with the ladder, a day, then and now, and the three rules", async ({ page }) => {
   await page.goto("/welcome.html");
   await expect(page).toHaveTitle("BetterWrite: an English writing coach");

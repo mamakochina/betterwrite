@@ -99,6 +99,44 @@ test("signed out: '/' is the landing page, other pages go back to '/', /api/ cal
   }
 });
 
+test("a visit with no sign-in cookie (a first-time visitor or a search crawler) gets the landing page at once, without asking Clerk", async () => {
+  seen.length = 0;
+  const crawler = await get("/", null, {
+    "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    Accept: "text/html,application/xhtml+xml",
+    "Sec-Fetch-Dest": "document",
+  });
+  assert.strictEqual(crawler.status, 200);
+  assert.match(crawler.text, /<title>BetterWrite: an English writing coach<\/title>/);
+  assert.strictEqual(seen.length, 0, "Clerk was not asked, so no redirect to Clerk's own domain");
+  // Clerk's own box leaves a dev-browser cookie on a visitor, and the app a profile cookie: still anonymous.
+  seen.length = 0;
+  assert.strictEqual((await get("/", null, { Cookie: "__clerk_db_jwt=dvb_x; bw_profile=1" })).status, 200);
+  assert.strictEqual(seen.length, 0);
+  // A sign-in cookie, a pass in a header, or a Clerk answer in the address goes through the normal check.
+  for (const headers of [{ Cookie: "__client_uat_abc=1700000000" }, { Cookie: "__session=x" }, { Authorization: "Bearer user_me" }]) {
+    seen.length = 0;
+    await get("/", null, headers);
+    assert.strictEqual(seen.length, 1, JSON.stringify(headers));
+  }
+  seen.length = 0;
+  await get("/?__clerk_handshake=abc");
+  assert.strictEqual(seen.length, 1);
+});
+
+test("search engines can read robots.txt and sitemap.xml, which point at the landing page", async () => {
+  const robots = await get("/robots.txt");
+  assert.strictEqual(robots.status, 200);
+  assert.match(robots.headers.get("content-type"), /^text\/plain/);
+  assert.match(robots.text, /Allow: \//);
+  assert.match(robots.text, /Disallow: \/api\//);
+  assert.match(robots.text, /Sitemap: https:\/\/betterwrite\.fly\.dev\/sitemap\.xml/);
+  const sitemap = await get("/sitemap.xml");
+  assert.strictEqual(sitemap.status, 200);
+  assert.match(sitemap.headers.get("content-type"), /^application\/xml/);
+  assert.match(sitemap.text, /<loc>https:\/\/betterwrite\.fly\.dev\/<\/loc>/);
+});
+
 test("a page whose sign-in Clerk must refresh follows Clerk's redirect (the handshake)", async () => {
   const answer = await get("/write.html", null, { "X-Test-Handshake": "1" });
   assert.strictEqual(answer.status, 307);
