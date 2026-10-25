@@ -135,6 +135,17 @@ test("a coached skill: the skill screen keeps its tabs, and Think first is a pag
   await page.screenshot({ path: path.join(OUT, `coached-think-${testInfo.project.name}.png`) });
 });
 
+test("a coached skill: coming back to a started session (the logo, a reload) opens on The skill, not on folded tabs", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/");
+  await page.locator("#session-start").click(); // the browser now remembers that today's session was started
+  await page.reload();
+  await expect(body(page)).toHaveClass(/t-learn/);
+  await expect(page.getByRole("tab", { name: /The skill/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#skill")).toBeVisible(); // not a blank screen under three folded tabs
+  await expect(page.locator("#session-act-btn")).toHaveText("I'm ready to write");
+});
+
 test("a coached skill: my writing has no tabs; Fix it together is in the feedback column", async ({ page }, testInfo) => {
   await setUp(page);
   await page.goto("/");

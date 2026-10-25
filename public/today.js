@@ -2621,6 +2621,8 @@ async function load() {
 
   drawSkill();
   thinkFirst.setup(page, () => ({ skillId: page.skill.id, topic, taskId }));
+  // The session drew before Think first had its tabs, and setup() folds them on a phone: open The skill again.
+  if (inSession) coachedSession.skillTab();
   // Open on arrival, on every screen: the example and tips are part of step 1. I can still close them.
   el("skill-more").open = true;
   closeTopicWords();

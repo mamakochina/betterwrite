@@ -585,5 +585,5 @@ const coachedSession = (() => {
     }
   }
 
-  return { draw, open, openFocus, isOn: () => on };
+  return { draw, open, openFocus, skillTab, isOn: () => on };
 })();
