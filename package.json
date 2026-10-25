@@ -4,7 +4,7 @@
   "private": true,
   "description": "AI English writing coach with a personal mistake ledger",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js",
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local server.js",
     "test": "node --test test/*.test.js",
     "test:e2e": "playwright test",
     "test-essays": "node --env-file-if-exists=.env run-test-essays.js",

@@ -1,6 +1,7 @@
 // Sign-in with Clerk, a managed login service: the app never sees a password (CLAUDE.md: never write my own auth).
 // It is on when the two Clerk keys are set: CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY (`clerk env pull` writes
-// them into .env; online they are Fly secrets). Then server.js asks gate() about every request:
+// them into .env.local, which `npm start` reads after .env; online they are Fly secrets). Then server.js asks
+// gate() about every request:
 //   - the landing page (welcome.html, also shown at "/" to a visitor who is not signed in) and every file that
 //     is not a page (styles, scripts, fonts, icons) are open to everyone;
 //   - every other page needs a signed-in account (else: back to "/"), and every /api/ call too (else: 401 with
@@ -84,7 +85,7 @@ function describe() {
     return "Sign-in: Clerk is on (" + settings.frontendApi + ")." + list;
   }
   if (settings.online) return "Sign-in: the Clerk keys are missing, so the app turns everyone away until they are set.";
-  return "Sign-in: off (no Clerk keys in .env), so the app is open on this computer.";
+  return "Sign-in: off (no Clerk keys in .env.local), so the app is open on this computer.";
 }
 
 const isApi = (urlPath) => urlPath.startsWith("/api/");
