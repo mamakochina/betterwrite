@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterWrite: Accounts</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+  <script src="clerk-load.js"></script>
+  <script src="profile-menu.js"></script>
+  <script src="profile-guard.js"></script>
+  <script src="error-report.js"></script>
+</head>
+<body class="pg-users">
+  <header class="site-header sidebar">
+    <div class="col">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
+      <!-- Two groups: Practise (Today, Warm-up, Free write) and Review (Word bank, My ledger, Progress). From 901px wide this header is the left sidebar. -->
+      <nav class="nav" aria-label="Main">
+        <span class="nav-group">Practise</span>
+        <a href="index.html" class="n-today">Today</a>
+        <a href="warmup.html" class="n-warmup">Warm-up</a>
+        <a href="write.html" class="n-write">Free write</a>
+        <a href="learn.html" class="n-learn">Learn</a>
+        <a href="practice.html" class="n-practice">Practice</a>
+        <span class="nav-group">Review</span>
+        <a href="words.html" class="n-words">Word bank</a>
+        <a href="ledger.html" class="n-ledger">My ledger</a>
+        <a href="progress.html" class="n-progress">Progress</a>
+      </nav>
+      <a href="settings.html" class="settings-link" aria-label="Settings"><span>Settings</span></a>
+    </div>
+  </header>
+  <main class="col page">
+    <h1>Accounts</h1>
+    <p class="lead">Who uses BetterWrite, their level and when they were last active. Counts and dates only: no one's writing is shown. Only you see this.</p>
+
+    <p id="us-status" role="status">Loading the accounts…</p>
+
+    <div id="us-body" hidden>
+      <p id="us-summary" class="us-summary"></p>
+      <ul id="us-list" class="us-list"></ul>
+    </div>
+  </main>
+
+  <script src="users.js"></script>
+  <script src="moments.js"></script>
+  <script src="todo-next.js"></script>
+  <script src="todo-nav.js"></script>
+</body>
+</html>

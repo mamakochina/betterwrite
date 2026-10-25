@@ -6949,6 +6949,10 @@ a.btn.lp-top-cta { min-height: 44px; padding: 0 var(--s-5); font-size: 15px; }
 .pl-chip:hover { background: var(--y-hl); }
 .pl-bar { position: sticky; bottom: 0; z-index: 5; margin: var(--s-4) calc(var(--s-4) * -1) 0; padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--paper, #f4f2ee) 94%, transparent); border-top: 1px solid var(--rule); display: grid; gap: var(--s-1); }
 .pl-skip-low { display: block; margin: var(--s-3) auto 0; }
+.pl-bar .form-message { margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-chip); background: var(--b-tint); color: var(--ink); font: 500 14px/1.4 var(--ui); text-align: center; }
+.pl-bar .budget-reason { margin: 0; text-align: center; }
+/* on a wide screen the bar is as wide as the column; on a phone it reaches the edges of the screen */
+@media (min-width: 761px) { .pl-bar { margin-inline: 0; padding-inline: 0; } }
 
 /* ---- E: checking ---- */
 .pl-wait { text-align: center; padding-top: var(--s-7); }

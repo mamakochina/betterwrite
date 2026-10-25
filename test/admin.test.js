@@ -48,3 +48,34 @@ test("the Problem log is for the admin only", async () => {
   assert.deepStrictEqual(refused.data, { error: "The problem log is for the owner only." });
   assert.strictEqual((await as(friend.id, "/api/usage-report?days=7&format=md")).status, 403);
 });
+
+test("the list of accounts is for the admin only", async () => {
+  assert.strictEqual((await as(1, "/api/admin/users")).status, 200);
+  const refused = await as(friend.id, "/api/admin/users");
+  assert.strictEqual(refused.status, 403);
+  assert.deepStrictEqual(refused.data, { error: "The list of accounts is for the owner only." });
+});
+
+test("the list has counts and dates, never anyone's writing", async () => {
+  const db = require("../db");
+  db.prepare("INSERT INTO profile (user_id, target_level, goal) VALUES (?, 'B2', 'General')").run(friend.id);
+  db.prepare("INSERT INTO clerk_accounts (clerk_user_id, user_id, email, created_at) VALUES ('user_x', ?, 'friend@example.com', '2026-10-20T10:00:00.000Z')").run(friend.id);
+  const secret = "My secret private sentence about my day.";
+  db.prepare("INSERT INTO task_attempts (user_id, task_id, skill_id, topic, text, passed, result, date) VALUES (?, 't1', 'b2-x', 'Topic', ?, 1, '{}', '2026-10-24T09:00:00.000Z')").run(friend.id, secret);
+  db.prepare("INSERT INTO task_attempts (user_id, task_id, skill_id, topic, text, passed, result, date) VALUES (?, 't2', 'b2-x', 'Topic', ?, 1, '{}', '2026-10-25T09:00:00.000Z')").run(friend.id, secret);
+  const { data } = await as(1, "/api/admin/users");
+  const row = data.accounts.find((a) => a.id === friend.id);
+  assert.deepStrictEqual(
+    { name: row.name, email: row.email, level: row.level, tries: row.tries, skillsPassed: row.skillsPassed, lastActive: row.lastActive, joined: row.joined },
+    { name: "Friend", email: "friend@example.com", level: "B2", tries: 2, skillsPassed: 1, lastActive: "2026-10-25T09:00:00.000Z", joined: "2026-10-20T10:00:00.000Z" },
+  );
+  assert.ok(!JSON.stringify(data).includes(secret), "no writing in the answer");
+  assert.strictEqual(data.summary.accounts, data.accounts.length);
+});
+
+test("a profile that never did anything has no last activity and comes last", async () => {
+  const quiet = createPerson("Quiet");
+  const { data } = await as(1, "/api/admin/users");
+  assert.strictEqual(data.accounts.find((a) => a.id === quiet.id).lastActive, null);
+  assert.strictEqual(data.accounts[data.accounts.length - 1].lastActive, null);
+});

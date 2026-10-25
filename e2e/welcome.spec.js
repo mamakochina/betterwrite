@@ -309,3 +309,14 @@ test("blocked storage: the page still works and the banner shows", async ({ page
   await page.locator("#analytics-banner").getByRole("button", { name: "No thanks" }).click();
   await expect(page.locator("#analytics-banner")).toHaveCount(0);
 });
+
+test("the Contact us page shows an email link, is linked from the landing page and has no sideways scroll", async ({ page }) => {
+  await page.goto("/welcome.html");
+  await page.getByRole("link", { name: "Contact us" }).click();
+  await expect(page).toHaveURL(/contact\.html$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact us");
+  const mail = page.getByRole("link", { name: "Email us" });
+  await expect(mail).toHaveAttribute("href", /^mailto:benajiba\.ayoub@gmail\.com\?subject=BetterWrite$/);
+  await expect(page.locator("#contact-address")).toHaveText("Or write to benajiba.ayoub@gmail.com.");
+  await noSideScroll(page);
+});

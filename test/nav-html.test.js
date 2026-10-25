@@ -5,7 +5,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const PAGES = ["index", "warmup", "write", "learn", "practice", "words", "ledger", "progress", "settings", "fix", "level", "problems"];
+const PAGES = ["index", "warmup", "write", "learn", "practice", "words", "ledger", "progress", "settings", "fix", "level", "problems", "users"];
 
 function headerOf(name) {
   const html = fs.readFileSync(path.join(__dirname, "..", "public", name + ".html"), "utf8");

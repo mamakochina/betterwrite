@@ -2,7 +2,7 @@
 // It is on when the two Clerk keys are set: CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY (`clerk env pull` writes
 // them into .env.local, which `npm start` reads after .env; online they are Fly secrets). Then server.js asks
 // gate() about every request:
-//   - the landing page (welcome.html, also shown at "/" to a visitor who is not signed in) and every file that
+//   - the landing page and the Contact us page (welcome.html, contact.html; the landing page is also shown at "/" to a visitor who is not signed in) and every file that
 //     is not a page (styles, scripts, fonts, icons) are open to everyone;
 //   - every other page needs a signed-in account (else: back to "/"), and every /api/ call too (else: 401 with
 //     the header "X-Auth: signed-out", which public/clerk-load.js understands);
@@ -16,6 +16,7 @@ const { profileFor } = require("./clerk-accounts");
 const { profileCookie } = require("./people");
 
 const LANDING_PAGE = "/welcome.html";
+const CONTACT_PAGE = "/contact.html"; // open to everyone too (2026-10-25)
 
 // Clerk's public key holds the address of its Frontend API, where the sign-in box comes from:
 // "pk_test_" + base64("happy-cat-12.clerk.accounts.dev$"). "" when the text is not such a key.
@@ -103,7 +104,7 @@ function isOpen(urlPath) {
   } catch {
     return false;
   }
-  if (decoded === LANDING_PAGE) return true;
+  if (decoded === LANDING_PAGE || decoded === CONTACT_PAGE) return true;
   return !isApi(decoded) && OPEN_EXTENSIONS.has(path.extname(decoded).toLowerCase());
 }
 

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact us · BetterWrite</title>
+  <meta name="description" content="Questions, ideas or a problem with BetterWrite, the English writing coach? Email us.">
+  <link rel="canonical" href="https://betterwrite.fly.dev/contact.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+  <script src="analytics.js"></script>
+</head>
+<!-- The Contact us page (2026-10-25). Open to everyone, like the landing page (clerk-auth.js). The email address is put
+     together by contact.js, not written in the page, so a program that only reads the page's text does not find it. -->
+<body class="pg-landing pg-contact">
+  <div class="lp-wrap">
+    <header class="lp-top">
+      <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
+      <nav class="lp-top-actions" aria-label="Back">
+        <a class="lp-signin" href="/">Back to the home page</a>
+      </nav>
+    </header>
+
+    <main class="lp-contact">
+      <h1>Contact <span class="lp-hl">us</span></h1>
+      <p class="lp-lead">A question, an idea, or something that went wrong? Write to us. We read every message.</p>
+      <p><a class="btn" id="contact-mail" href="#" hidden>Email us</a></p>
+      <p class="lp-cta-note" id="contact-address" hidden></p>
+      <p class="lp-cta-note">To help us, tell us which page you were on and what you expected to happen. Please do not send passwords. We never need them.</p>
+    </main>
+
+    <footer class="lp-foot">
+      <span>BetterWrite · An English writing coach</span>
+      <span class="lp-foot-links">
+        <button type="button" class="lp-foot-btn" data-analytics-choice hidden>Analytics choice</button>
+        <a href="/">Home</a>
+      </span>
+    </footer>
+  </div>
+  <noscript><p class="lp-cta-note">Turn on JavaScript in your browser to see our email address.</p></noscript>
+  <script src="contact.js"></script>
+</body>
+</html>

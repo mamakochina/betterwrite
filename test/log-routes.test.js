@@ -74,9 +74,9 @@ test("errors from earlier days and other kinds of error do not count toward toda
 
 test("every page loads error-report.js (right after profile-guard.js where there is one)", () => {
   const folder = path.join(__dirname, "..", "public");
-  // Not the landing page: it is for visitors who are not signed in, and with sign-in on the log only takes
+  // Not the landing page or the Contact us page: it is for visitors who are not signed in, and with sign-in on the log only takes
   // reports from signed-in people (clerk-auth.js).
-  const pages = fs.readdirSync(folder).filter((name) => name.endsWith(".html") && name !== "welcome.html");
+  const pages = fs.readdirSync(folder).filter((name) => name.endsWith(".html") && name !== "welcome.html" && name !== "contact.html");
   assert.ok(pages.length >= 11);
   for (const page of pages) {
     const html = fs.readFileSync(path.join(folder, page), "utf8");

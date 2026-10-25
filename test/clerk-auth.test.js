@@ -99,6 +99,14 @@ test("signed out: '/' is the landing page, other pages go back to '/', /api/ cal
   }
 });
 
+test("the Contact us page and its script are open to a visitor who is not signed in", async () => {
+  const page = await get("/contact.html");
+  assert.strictEqual(page.status, 200);
+  assert.match(page.text, /Contact <span class="lp-hl">us<\/span>/);
+  assert.ok(!page.text.includes("@gmail.com"), "the address is not written in the page text");
+  assert.strictEqual((await get("/contact.js")).status, 200);
+});
+
 test("the analytics ID is open to a visitor who is not signed in, and empty when none is set", async () => {
   const answer = await get("/api/analytics/config");
   assert.strictEqual(answer.status, 200);
