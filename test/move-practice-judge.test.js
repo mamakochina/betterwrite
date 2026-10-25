@@ -112,10 +112,20 @@ test("a grammar word too hard for the reader is swapped for plain words in the l
 
 // ---- The rules for the line and the question ----
 
-test("a line of more than one sentence or 15 words, or one that holds a whole sentence of the learner's, is asked again once", async () => {
+test("a warm line that quotes the learner and runs past 15 words (up to 22) is kept, with no second call", async () => {
+  // A line from the live log of 25 Oct (21 words): it used to be rejected and asked again.
+  const warm = { fault: "none", line: "The 'cut back on my spending' part is a real change that happens when rent goes up, so your step works.", question: "" };
+  const ask = fakeAsk(warm, right);
+  const result = await judge.judgeAnswer(ask, input());
+  assert.strictEqual(ask.calls.length, 1);
+  assert.strictEqual(result.line, warm.line);
+  assert.match(ask.calls[0].system, new RegExp("at most " + require("../move-practice").MAX_COACH_LINE_WORDS + " words"), "the prompt still asks for a short line");
+});
+
+test("a line of more than one sentence or 22 words, or one that holds a whole sentence of the learner's, is asked again once", async () => {
   const bad = [
     { fault: "none", line: "That works. It says something new.", question: "" },
-    { fault: "none", line: "That works because you say what the book did for your mind and your whole sleep that night.", question: "" },
+    { fault: "none", line: "That works because you say what the book did for your mind and your whole sleep that night and the next morning at school too.", question: "" },
   ];
   for (const first of bad) {
     const ask = fakeAsk(first, right);
@@ -274,7 +284,7 @@ test("another move's own view said again in the answer is a free not-yet", async
 });
 
 test("a new move's broken line falls back to its own words, and a broken question to its own question", async () => {
-  const bad = { fault: "no_limit", line: "That is not good enough at all, so please think about the whole thing once more before you try.", question: "Is it fine?" };
+  const bad = { fault: "no_limit", line: "That is not good enough at all, so please think about the whole thing once more before you try it again tomorrow morning.", question: "Is it fine?" };
   const ask = fakeAsk(bad);
   const result = await judge.judgeAnswer(ask, input({ move: "limit", itemText: "x", given: { point: "Free buses would cut car use.", example: "", frame: "This is only true when" }, answer: "buses come often enough to wait for", askedBefore: 1 }));
   assert.strictEqual(result.line, judge.FALLBACK_LINES.limit.not_yet);

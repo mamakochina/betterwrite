@@ -2,7 +2,7 @@
 // move, and checks the Spot it items the AI wrote. The model only picks which of the move's "not yet" reasons is
 // true of my sentence, or none (MOVE_FAULTS), and words one short line and one question; code decides what that
 // means (none = right, the run, Ready) and checks every word the model wrote:
-//   - the line is one short sentence of at most 15 words and holds no whole sentence of mine,
+//   - the line is one short sentence (the prompt asks for 15 words, code takes up to 22) and holds no whole sentence of mine,
 //   - the question follows the question rule (think-questions.js) and never gives the answer away,
 //   - a failed or broken answer is never a wrong answer: the page asks me to try again.
 // It judges at the same bar as the real check (the checklist item's own text, read for ONE sentence; a chain's items
@@ -16,7 +16,7 @@ const { questionRule, questionProblem } = require("./think-questions");
 const { languageRules, contentLevel } = require("./reader-level");
 const { plainWords } = require("./plain-words");
 const { logUsage } = require("./usage-log");
-const { MOVE_INFO, DEFAULT_ITEM_LABELS, lineProblem, wordsIn, MAX_COACH_LINE_WORDS } = require("./move-practice");
+const { MOVE_INFO, DEFAULT_ITEM_LABELS, lineProblem, wordsIn, MAX_COACH_LINE_WORDS, MAX_JUDGE_LINE_WORDS } = require("./move-practice");
 
 const MIN_ANSWER_WORDS = 3; // fewer words is no sentence: not yet, and no call
 const MAX_ANSWER_WORDS = 60; // one or two sentences
@@ -284,7 +284,7 @@ const fullAnswer = (step, given, answer) => (step === "finish" && given.frame ? 
 function replyProblems(reply, mine) {
   const problems = [];
   const line = typeof reply.line === "string" ? squash(reply.line) : "";
-  const lineIssue = lineProblem(line, MAX_COACH_LINE_WORDS);
+  const lineIssue = lineProblem(line, MAX_JUDGE_LINE_WORDS);
   if (lineIssue) problems.push("the line: " + lineIssue);
   else if (mine.some((sentence) => sentence && containsFullSentence(line, sentence))) problems.push("the line holds a whole sentence of the learner's");
   if (reply.verdict === "not_yet") {

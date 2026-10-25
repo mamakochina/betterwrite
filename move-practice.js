@@ -47,7 +47,11 @@ const MAX_EXAMPLE_SENTENCES = 2;
 const MAX_BOLD_WORDS = 8;
 const MAX_LINE_WORDS = 10;
 const MAX_OPTION_WORDS = 10;
-const MAX_COACH_LINE_WORDS = 15; // the judge's line
+const MAX_COACH_LINE_WORDS = 15; // the judge's line: what the prompt asks for
+// What code accepts from the judge. The prompt still asks for 15, but a warm line that quotes the learner's words runs
+// longer: in the live log of 24-25 Oct almost every right-answer line had 16 to 22 words, so it cost a second call and,
+// when the retry was long too, the warm line was replaced by a plain code line.
+const MAX_JUDGE_LINE_WORDS = 22;
 const MAX_OWN_SENTENCE_WORDS = 24; // my own sentence in "You wrote" and "Fix yours": a longer one is left out
 const MAX_OWN_CONTEXT_WORDS = 50; // the sentence before it (my example, shown above "Fix yours" and given to the judge)
 
@@ -740,7 +744,7 @@ function spotResult(item, choice, move) {
 module.exports = {
   PRACTICE_MOVES, STEPS, STEP_NAMES, WRITING_STEPS, MOVE_INFO, OPTION_KINDS,
   ITEMS_PER_ROUND, WRONG_BEFORE_EASIER, READY_RIGHT, MAX_ITEMS_PER_RUN, MIN_STOPPED, SPOT_ITEMS,
-  MAX_EXAMPLE_WORDS, MAX_EXAMPLE_SENTENCES, MAX_BOLD_WORDS, MAX_LINE_WORDS, MAX_OPTION_WORDS, MAX_COACH_LINE_WORDS, MAX_OWN_SENTENCE_WORDS, MAX_OWN_CONTEXT_WORDS,
+  MAX_EXAMPLE_WORDS, MAX_EXAMPLE_SENTENCES, MAX_BOLD_WORDS, MAX_LINE_WORDS, MAX_OPTION_WORDS, MAX_COACH_LINE_WORDS, MAX_JUDGE_LINE_WORDS, MAX_OWN_SENTENCE_WORDS, MAX_OWN_CONTEXT_WORDS,
   END_MESSAGE, READY_MESSAGE, EASIER_LINE, OFFER_LINE, AFTER_LINE,
   DEFAULT_ITEMS, OUTSIDE_STUCK_TRIES, OUTSIDE_STUCK_HINT, OUTSIDE_LINE, OUTSIDE_BUTTON, AFTER_LINE_TODAY,
   MovePracticeError,
