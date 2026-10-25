@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BetterWrite: an English writing coach</title>
-  <meta name="description" content="A writing coach that takes you from B1 to B2, or from B2 to C1. You write every word; your coach asks the right questions.">
+  <meta name="description" content="A writing coach that takes you from B1 to B2, or from B2 to C1, one skill at a time. You write every word; your coach shows you how close you are.">
   <link rel="preload" href="fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -15,13 +15,14 @@
   <script src="welcome.js"></script>
   <script src="clerk-load.js"></script>
 </head>
-<!-- The landing page (built 2026-10-24, rebuilt 2026-10-25). One story for both ladders, B1 to B2 and B2 to C1: a title,
-     a demo that plays once (the coach's question, then the fixed sentence), a bar that climbs, "Not yet" as a step,
-     "Then and now" and the last call. It shows how the app feels, not how it works. With Clerk sign-in on, a visitor
-     who is not signed in sees it at "/" (clerk-auth.js); it is always at /welcome.html. The buttons with data-auth
-     open Clerk's sign-in or sign-up box (clerk-load.js); without sign-in they simply open the app.
-     The level switch under the title is pure CSS (style.css: :has() on <main> shows the B2 or the C1 version of
-     every part with data-for); welcome.js only adds the motion. The example sentences are made up and say so. -->
+<!-- The landing page (2026-10-24, built from design/landing-a-sketch.html and design/landing-b-sketch.html: the
+     owner chose A's opening, then B's ladder, the day, "Then and now" and the three rules; 2026-10-25: it speaks to
+     both ladders, B1 to B2 and B2 to C1, with a level switch, and the example plays). With Clerk sign-in on,
+     a visitor who is not signed in sees it at "/" (clerk-auth.js); it is always at /welcome.html. The buttons with
+     data-auth open Clerk's sign-in or sign-up box (clerk-load.js); without sign-in they simply open the app.
+     The level switch above the example is pure CSS (style.css: :has() on <main> shows the B2 or the C1 version of
+     every part with data-for); welcome.js only adds the motion (the example plays, the ladder lights up).
+     The example sentences are made up and are shown as an example. -->
 <body class="pg-landing">
   <div class="lp-wrap">
     <header class="lp-top">
@@ -36,15 +37,15 @@
     <main>
       <section class="lp-hero" aria-labelledby="lp-title">
         <div>
-          <h1 id="lp-title">Write your way to <span class="lp-hl">the next level.</span></h1>
-          <p class="lp-lead">From B1 to B2, or from B2 to C1. You write, your coach asks the right questions, and every word stays yours.</p>
+          <h1 id="lp-title">Write English at <span class="lp-hl">your next level,</span> one skill at a time.</h1>
+          <p class="lp-lead">From B1 to B2, or from B2 to C1. You write, your coach points at your own words and asks the right question, and you fix them yourself. Every word stays yours.</p>
           <div class="lp-cta">
-            <a class="btn" href="/" data-auth="sign-up">Create your account<span class="lp-arrow" aria-hidden="true"></span></a>
+            <a class="btn" href="/" data-auth="sign-up">Create your account</a>
             <a class="btn quiet" href="/" data-auth="sign-in">Sign in</a>
             <a class="btn" href="/" data-auth-open hidden>Open BetterWrite</a>
           </div>
           <p class="lp-auth-note" data-auth-note role="status" hidden></p>
-          <p class="lp-cta-note">It all starts with one sentence.</p>
+          <p class="lp-cta-note">You start with one sentence. Later come paragraphs and a short essay.</p>
         </div>
 
         <div class="lp-demo-col">
@@ -99,55 +100,116 @@
         </div>
       </section>
 
-      <section class="lp-climb" aria-labelledby="lp-climb-title">
-        <h2 id="lp-climb-title">Start small. <span class="lp-hl">Finish strong.</span></h2>
-        <p class="lp-sub">Each skill you pass opens the next one. One sentence grows into a paragraph, and a paragraph into a short essay.</p>
-        <div class="lp-sheet lp-climb-sheet">
-          <div class="lp-ladder" data-for="b2" role="img" aria-label="The B1 to B2 path: 19 skills in five stages. You start with one sentence, then a paragraph, then a short essay, and finish with the B2 level check.">
-            <div class="lp-tags">
-              <span class="lp-tag lp-tag-start">You start here</span>
-              <span class="lp-tag lp-tag-end">The B2 level check</span>
-            </div>
-            <div class="lp-bar">
-              <span class="lp-grp n6"><i class="start"></i><i></i><i></i><i></i><i></i><i></i><span class="lp-name">One sentence</span></span>
-              <span class="lp-grp n4"><i></i><i></i><i></i><i></i></span>
-              <span class="lp-grp n3"><i></i><i></i><i></i><span class="lp-name">A paragraph</span></span>
-              <span class="lp-grp n3"><i></i><i></i><i></i></span>
-              <span class="lp-grp n3"><i></i><i></i><i></i><span class="lp-name">A short essay</span></span>
-            </div>
-          </div>
-          <div class="lp-ladder" data-for="c1" role="img" aria-label="The B2 to C1 path: 21 skills in five stages. You start with one sentence, then a paragraph, then a short essay, and finish with the C1 level check.">
-            <div class="lp-tags">
-              <span class="lp-tag lp-tag-start">You start here</span>
-              <span class="lp-tag lp-tag-end">The C1 level check</span>
-            </div>
-            <div class="lp-bar">
-              <span class="lp-grp n6"><i class="start"></i><i></i><i></i><i></i><i></i><i></i><span class="lp-name">One sentence</span></span>
-              <span class="lp-grp n5"><i></i><i></i><i></i><i></i><i></i></span>
-              <span class="lp-grp n4"><i></i><i></i><i></i><i></i><span class="lp-name">A paragraph</span></span>
-              <span class="lp-grp n3"><i></i><i></i><i></i></span>
-              <span class="lp-grp n3"><i></i><i></i><i></i><span class="lp-name">A short essay</span></span>
-            </div>
-          </div>
+      <section class="lp-journey" aria-labelledby="lp-ladder">
+        <div class="lp-journey-head">
+          <h2 id="lp-ladder">Your ladder</h2>
+          <span data-for="b2">5 stages · 19 skills · from one sentence to a short essay</span>
+          <span data-for="c1">5 stages · 21 skills · from one sentence to a short essay</span>
         </div>
-        <p class="lp-note">Each bar is one skill. You meet each one when you get there.</p>
+        <ol class="lp-stages" data-for="b2">
+          <li class="lp-stage is-start">
+            <span class="lp-stage-no">Stage 1</span>
+            <h3>Sentence</h3>
+            <span class="lp-shape">one sentence</span>
+            <div class="lp-segs" aria-hidden="true"><i class="start"></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="lp-start-tag">You start here</span>
+            <ul class="lp-skills"><li>Join two ideas in one sentence</li><li>Add detail with who, which or where</li><li class="more">+ 4 more skills</li></ul>
+          </li>
+          <li class="lp-stage">
+            <span class="lp-stage-no">Stage 2</span>
+            <h3>Linked sentences</h3>
+            <span class="lp-shape">2 to 3 sentences</span>
+            <div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <ul class="lp-skills"><li>Add a point or show a contrast</li><li>Support a point with an example</li><li class="more">+ 2 more skills</li></ul>
+          </li>
+          <li class="lp-stage">
+            <span class="lp-stage-no">Stage 3</span>
+            <h3>Short paragraph</h3>
+            <span class="lp-shape">60 to 110 words</span>
+            <div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i></div>
+            <ul class="lp-skills"><li>Start a paragraph with its main idea</li><li>Give advantages and disadvantages</li><li class="more">+ 1 more skill</li></ul>
+          </li>
+          <li class="lp-stage">
+            <span class="lp-stage-no">Stage 4</span>
+            <h3>Full paragraph</h3>
+            <span class="lp-shape">110 to 170 words</span>
+            <div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i></div>
+            <ul class="lp-skills"><li>Argue your opinion with two reasons</li><li>Mention the other view, then answer it</li><li class="more">+ 1 more skill</li></ul>
+          </li>
+          <li class="lp-stage">
+            <span class="lp-stage-no">Stage 5</span>
+            <h3>Short essay</h3>
+            <span class="lp-shape">140 to 220 words</span>
+            <div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i></div>
+            <ul class="lp-skills"><li>Start an essay and give your view</li><li>Write clear body paragraphs</li><li class="more">+ 1 more skill</li></ul>
+          </li>
+        </ol>
+        <ol class="lp-stages" data-for="c1">
+          <li class="lp-stage is-start">
+            <span class="lp-stage-no">Stage 1</span>
+            <h3>Sentence</h3>
+            <span class="lp-shape">one sentence</span>
+            <div class="lp-segs" aria-hidden="true"><i class="start"></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="lp-start-tag">You start here</span>
+            <ul class="lp-skills"><li>Make a careful claim</li><li>Admit a point, then make yours</li><li class="more">+ 4 more skills</li></ul>
+          </li>
+          <li class="lp-stage">
+            <span class="lp-stage-no">Stage 2</span>
+            <h3>Linked sentences</h3>
+            <span class="lp-shape">2 to 3 sentences</span>
+            <div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <ul class="lp-skills"><li>Give an example, then comment on it</li><li>Explain a chain of causes and effects</li><li class="more">+ 3 more skills</li></ul>
+          </li>
+          <li class="lp-stage">
+            <span class="lp-stage-no">Stage 3</span>
+            <h3>Short paragraph</h3>
+            <span class="lp-shape">80 to 130 words</span>
+            <div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <ul class="lp-skills"><li>Open a paragraph with a clear point</li><li>Present the other side fairly, then answer it</li><li class="more">+ 2 more skills</li></ul>
+          </li>
+          <li class="lp-stage">
+            <span class="lp-stage-no">Stage 4</span>
+            <h3>Full paragraph</h3>
+            <span class="lp-shape">150 to 220 words</span>
+            <div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i></div>
+            <ul class="lp-skills"><li>A fully developed argument</li><li>Compare two views and decide</li><li class="more">+ 1 more skill</li></ul>
+          </li>
+          <li class="lp-stage">
+            <span class="lp-stage-no">Stage 5</span>
+            <h3>Short essay</h3>
+            <span class="lp-shape">220 to 280 words</span>
+            <div class="lp-segs" aria-hidden="true"><i></i><i></i><i></i></div>
+            <ul class="lp-skills"><li>Open an essay with a clear answer</li><li>End an essay without repeating yourself</li><li class="more">+ 1 more skill</li></ul>
+          </li>
+        </ol>
+        <div class="lp-goal" data-for="b2">
+          <h3><span class="lp-hl">Then: the B2 level check</span></h3>
+          <p>One essay, judged on the whole B2 level.</p>
+        </div>
+        <div class="lp-goal" data-for="c1">
+          <h3><span class="lp-hl">Then: the C1 level check</span></h3>
+          <p>One essay, judged on the whole C1 level.</p>
+        </div>
       </section>
 
-      <section class="lp-notyet" aria-labelledby="lp-notyet-title">
-        <h2 id="lp-notyet-title">Every <span class="lp-verdict-word">“Not yet”</span> is one step <span class="lp-hl">closer.</span></h2>
-        <ul class="lp-tries" aria-label="An example: three tries on one task">
-          <li class="lp-try-tag bad">Try 1 · Not yet</li>
-          <li class="lp-try-tag bad">Try 2 · Not yet</li>
-          <li class="lp-try-tag good" data-for="b2">Try 3 · Meets B2!</li>
-          <li class="lp-try-tag good" data-for="c1">Try 3 · Meets C1!</li>
-        </ul>
-        <p>No scores and no red pen. Your coach starts with what already works, then asks one small question at a time. You find the words yourself, so you remember them.</p>
+      <section class="lp-section lp-split" aria-labelledby="lp-day-title">
+        <div>
+          <h2 id="lp-day-title">A day with BetterWrite</h2>
+          <p class="lp-sub">The coach makes a short list for each day from your own mistakes, words and skills. You do one thing at a time.</p>
+        </div>
+        <ol class="lp-day">
+          <li class="k-o"><span class="lp-dot" aria-hidden="true"></span><h3>Warm-up</h3><span class="lp-time">about 2 min</span><p>Three of your own old mistakes. Write each sentence again, fixed.</p></li>
+          <li class="k-y"><span class="lp-dot" aria-hidden="true"></span><h3>Today's skill</h3><span class="lp-time">about 10 min</span><p>Read the skill, write, and check. “Meets B2” or “Meets C1” (your level) or “Not yet”, with your words as the proof.</p></li>
+          <li class="k-p"><span class="lp-dot" aria-hidden="true"></span><h3>Fix it together</h3><span class="lp-time">when it is not yet</span><p>The coach asks one small question at a time. You write every word.</p></li>
+          <li class="k-v"><span class="lp-dot" aria-hidden="true"></span><h3>One word to use</h3><span class="lp-time">in your task</span><p>A phrase from your word bank to try in your writing today.</p></li>
+          <li class="k-g"><span class="lp-dot" aria-hidden="true"></span><h3>Day done</h3><span class="lp-time">see what moved</span><p>Tomorrow brings a review on a new topic, then the next skill.</p></li>
+        </ol>
       </section>
 
       <section class="lp-section lp-split" aria-labelledby="lp-proof">
         <div>
-          <h2 id="lp-proof">See how far you have come, <span class="lp-hl">in your own words.</span></h2>
-          <p class="lp-sub">After a pass, your coach puts an old sentence of yours next to the one you wrote today.</p>
+          <h2 id="lp-proof">Progress you can <span class="lp-hl">see in your own words</span></h2>
+          <p class="lp-sub">After a pass, the coach puts an old sentence of yours next to the one you wrote today.</p>
         </div>
         <div class="lp-then">
           <h3><span class="lp-hl">Then and now</span></h3>
@@ -168,11 +230,23 @@
         </div>
       </section>
 
+      <section class="lp-section lp-split" aria-labelledby="lp-rules-title">
+        <div>
+          <h2 id="lp-rules-title">Three rules the coach keeps</h2>
+          <p class="lp-sub">BetterWrite is not a rewriting tool. The point is that you can write it yourself.</p>
+        </div>
+        <ol class="lp-rules">
+          <li><h3>You always write first</h3><p>The coach never writes your text for you. You see a stronger version of it only after you have tried.</p></li>
+          <li><h3>No points, no streaks</h3><p>Only “Meets” your level or “Not yet”, with the words from your text that show it.</p></li>
+          <li><h3>Proof, not luck</h3><p>A skill counts when you pass it on two different days. Your mistakes come back until they are gone.</p></li>
+        </ol>
+      </section>
+
       <section class="lp-final" aria-labelledby="lp-start">
-        <h2 id="lp-start">Your next level starts with <span class="lp-hl">one sentence.</span></h2>
-        <p>Choose your level. Write one sentence. See what your coach says.</p>
+        <h2 id="lp-start">Your first step is <span class="lp-hl">one sentence.</span></h2>
+        <p>Choose your level, write one sentence, and see what your coach says. You can do this.</p>
         <div class="lp-cta">
-          <a class="btn" href="/" data-auth="sign-up">Create your account<span class="lp-arrow" aria-hidden="true"></span></a>
+          <a class="btn" href="/" data-auth="sign-up">Create your account</a>
           <a class="btn quiet" href="/" data-auth="sign-in">Sign in</a>
           <a class="btn" href="/" data-auth-open hidden>Open BetterWrite</a>
         </div>

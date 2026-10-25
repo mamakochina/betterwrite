@@ -83,8 +83,8 @@ test("/api/auth/config gives the pages the public key and never the secret one",
 test("signed out: '/' is the landing page, other pages go back to '/', /api/ calls say signed out, files stay open", async () => {
   const home = await get("/");
   assert.strictEqual(home.status, 200);
-  assert.match(home.text, /Write your way to <span class="lp-hl">the next level\.<\/span>/);
-  assert.match((await get("/welcome.html")).text, /Write your way to <span class="lp-hl">the next level\.<\/span>/);
+  assert.match(home.text, /Write English at <span class="lp-hl">your next level,<\/span>/);
+  assert.match((await get("/welcome.html")).text, /Write English at <span class="lp-hl">your next level,<\/span>/);
   for (const page of ["/index.html", "/write.html", "/settings.html", "/today", "/index%2Ehtml"]) {
     const answer = await get(page);
     assert.strictEqual(answer.status, 302, page);

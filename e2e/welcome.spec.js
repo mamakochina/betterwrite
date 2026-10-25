@@ -9,37 +9,41 @@ async function noSideScroll(page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-test("the landing page tells one story for both levels: the title, the climb, 'Not yet', then and now, the last call", async ({ page }) => {
+test("the landing page tells what the app is, with the ladder, a day, then and now, and the three rules", async ({ page }) => {
   await page.goto("/welcome.html");
   await expect(page).toHaveTitle("BetterWrite: an English writing coach");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Write your way to the next level.");
-  for (const name of ["Start small. Finish strong.", "Every “Not yet” is one step closer.", "See how far you have come, in your own words.", "Your next level starts with one sentence."]) {
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Write English at your next level, one skill at a time.");
+  for (const name of ["Your ladder", "A day with BetterWrite", "Progress you can see in your own words", "Three rules the coach keeps", "Your first step is one sentence."]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
+  await expect(page.locator(".lp-stage:visible")).toHaveCount(5);
+  await expect(page.locator(".lp-day li")).toHaveCount(5);
   await noSideScroll(page);
 });
 
-test("the level switch shows the B2 story first and the C1 story after 'B2 to C1', and the arrow keys work", async ({ page }) => {
+test("the level switch shows the B2 version first and the C1 version after 'B2 to C1', and the arrow keys work", async ({ page }) => {
   await page.goto("/welcome.html");
   const b2 = page.getByRole("radio", { name: "B1 to B2" });
   const c1 = page.getByRole("radio", { name: "B2 to C1" });
   await expect(b2).toBeChecked();
-  // B2 first: the demo, the try tag, the climb bar (19 skills, the B2 level check) and the then-and-now card
+  // B2 first: the example, the ladder (19 skills, the B2 level check) and the then-and-now card
   await expect(page.locator(".lp-demo .lp-word:visible")).toHaveText("Meets B2!");
   await expect(page.locator(".lp-demo [data-for='c1'] .lp-word")).toBeHidden();
-  await expect(page.locator(".lp-try-tag:visible").last()).toHaveText("Try 3 · Meets B2!");
-  await expect(page.locator(".lp-ladder:visible .lp-bar i")).toHaveCount(19);
-  await expect(page.locator(".lp-ladder:visible .lp-tag-end")).toHaveText("The B2 level check");
+  await expect(page.locator(".lp-stages:visible .lp-segs i")).toHaveCount(19);
+  await expect(page.locator(".lp-journey-head span:visible")).toHaveText("5 stages · 19 skills · from one sentence to a short essay");
+  await expect(page.locator(".lp-stage:visible").first()).toContainText("Join two ideas in one sentence");
+  await expect(page.locator(".lp-goal:visible h3")).toHaveText("Then: the B2 level check");
   await expect(page.locator(".lp-then dl:visible")).toContainText("Phones can distract students in class, so they learn less.");
   await expect(page.locator(".lp-then-note:visible")).toContainText("like a B2 writer");
-  // a tap on the second option: the C1 story
+  // a tap on the second option: the C1 version
   await page.locator(".lp-opt", { hasText: "C1" }).click();
   await expect(c1).toBeChecked();
   await expect(page.locator(".lp-demo .lp-word:visible")).toHaveText("Meets C1!");
   await expect(page.locator(".lp-demo [data-for='b2'] .lp-word")).toBeHidden();
-  await expect(page.locator(".lp-try-tag:visible").last()).toHaveText("Try 3 · Meets C1!");
-  await expect(page.locator(".lp-ladder:visible .lp-bar i")).toHaveCount(21);
-  await expect(page.locator(".lp-ladder:visible .lp-tag-end")).toHaveText("The C1 level check");
+  await expect(page.locator(".lp-stages:visible .lp-segs i")).toHaveCount(21);
+  await expect(page.locator(".lp-journey-head span:visible")).toHaveText("5 stages · 21 skills · from one sentence to a short essay");
+  await expect(page.locator(".lp-stage:visible").first()).toContainText("Make a careful claim");
+  await expect(page.locator(".lp-goal:visible h3")).toHaveText("Then: the C1 level check");
   await expect(page.locator(".lp-then dl:visible")).toContainText("Heavy use of social media may leave some teenagers less happy.");
   await expect(page.locator(".lp-then-note:visible")).toContainText("like a C1 writer");
   await noSideScroll(page);
@@ -54,7 +58,7 @@ test("the level switch shows the B2 story first and the C1 story after 'B2 to C1
   await expect(page.locator(".lp-opt:has(input[value='c1'])")).toHaveCSS("outline-style", "solid");
 });
 
-test("the demo's sheets line up: 'Meets' has the same edges as 'Your writing', and the coach's reply is indented from 960px", async ({ page }) => {
+test("the example's sheets line up: 'Meets' has the same edges as 'Your writing', and the coach's reply is indented from 960px", async ({ page }) => {
   await page.goto("/welcome.html");
   const wide = page.viewportSize().width >= 960;
   for (const level of ["b2", "c1"]) {
@@ -74,7 +78,7 @@ test("the demo's sheets line up: 'Meets' has the same edges as 'Your writing', a
 });
 
 test.describe("with motion", () => {
-  // Nothing is saved in this browser, so the sounds are on: the demo must stay silent all by itself.
+  // Nothing is saved in this browser, so the sounds are on: the example must stay silent all by itself.
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test.beforeEach(async ({ page }) => {
@@ -92,7 +96,7 @@ test.describe("with motion", () => {
     });
   });
 
-  test("the demo plays once when it is in view, ends done, and plays again on 'Watch it again', without a sound", async ({ page }) => {
+  test("the example plays once when it is in view, ends done, and plays again on 'Watch it again', without a sound", async ({ page }) => {
     await page.goto("/welcome.html");
     await expect(page.locator("html")).toHaveClass(/lp-motion/);
     await expect(page.locator(".lp-hero h1 .lp-hl")).toHaveClass(/is-drawn/); // the title's stroke has drawn itself
@@ -120,7 +124,7 @@ test.describe("with motion", () => {
     await noSideScroll(page);
   });
 
-  test("switching the level plays the demo again, for the new level", async ({ page }) => {
+  test("switching the level plays the example again, for the new level", async ({ page }) => {
     await page.goto("/welcome.html");
     const figure = page.locator(".lp-demo");
     await figure.scrollIntoViewIfNeeded();
@@ -132,16 +136,16 @@ test.describe("with motion", () => {
     expect(await page.evaluate(() => window.Moments.played.length)).toBe(2);
   });
 
-  test("the climb: the skills turn green one after another once the bar is in view, the first one stays yellow", async ({ page }) => {
+  test("the ladder lights up: the skills turn green one after another once it is in view, the first one stays yellow", async ({ page }) => {
     await page.goto("/welcome.html");
-    const skills = page.locator(".lp-ladder:visible .lp-bar i");
+    const skills = page.locator(".lp-stages:visible .lp-segs i");
     await expect(skills).toHaveCount(19);
     await expect(skills.last()).toHaveCSS("background-color", "rgb(227, 223, 215)"); // the grey of --rule, until it is seen
-    await page.locator(".lp-climb-sheet").scrollIntoViewIfNeeded();
+    await page.locator(".lp-journey").scrollIntoViewIfNeeded();
     await expect(skills.last()).toHaveCSS("background-color", "rgb(127, 220, 170)", { timeout: 6000 }); // --g-hl
     await expect(skills.nth(1)).toHaveCSS("background-color", "rgb(127, 220, 170)");
     await expect(skills.first()).toHaveCSS("background-color", "rgb(255, 216, 77)"); // --y-hl
-    await expect(page.locator(".lp-ladder:visible .lp-tag-end")).toHaveCSS("opacity", "1", { timeout: 6000 });
+    await expect(page.locator(".lp-start-tag:visible")).toHaveText("You start here");
   });
 });
 
@@ -159,9 +163,9 @@ test.describe("with reduced motion", () => {
     await expect(page.locator(".lp-demo")).not.toHaveAttribute("data-state", /.*/);
     await expect(page.getByRole("button", { name: "Watch it again" })).toBeHidden();
     await expect(page.locator(".lp-hero h1 .lp-hl")).toHaveCSS("background-size", "auto"); // drawn in full, not at 0%
-    // the climb: the first skill yellow, the others grey (nothing runs)
-    const skills = page.locator(".lp-ladder:visible .lp-bar i");
-    await page.locator(".lp-climb-sheet").scrollIntoViewIfNeeded();
+    // the ladder: the first skill yellow, the others grey (nothing runs)
+    const skills = page.locator(".lp-stages:visible .lp-segs i");
+    await page.locator(".lp-journey").scrollIntoViewIfNeeded();
     await page.waitForTimeout(600);
     await expect(skills.first()).toHaveCSS("background-color", "rgb(255, 216, 77)");
     await expect(skills.last()).toHaveCSS("background-color", "rgb(227, 223, 215)");
@@ -216,7 +220,7 @@ test("with sign-in on, the profile block is the account menu: who is signed in, 
 });
 
 // Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare. Reduced motion:
-// the page is static and complete, so a picture never catches the demo half way.
+// the page is static and complete, so a picture never catches the example half way.
 for (const scheme of ["light", "dark"]) {
   test.describe(scheme + " screenshots", () => {
     test.use({ colorScheme: scheme, reducedMotion: "reduce" });
