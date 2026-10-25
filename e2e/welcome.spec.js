@@ -54,6 +54,25 @@ test("the level switch shows the B2 story first and the C1 story after 'B2 to C1
   await expect(page.locator(".lp-opt:has(input[value='c1'])")).toHaveCSS("outline-style", "solid");
 });
 
+test("the demo's sheets line up: 'Meets' has the same edges as 'Your writing', and the coach's reply is indented from 960px", async ({ page }) => {
+  await page.goto("/welcome.html");
+  const wide = page.viewportSize().width >= 960;
+  for (const level of ["b2", "c1"]) {
+    if (level === "c1") await page.locator(".lp-opt", { hasText: "C1" }).click();
+    const edges = async (sheet) => {
+      const box = await page.locator(".lp-demo [data-for='" + level + "'] " + sheet).boundingBox();
+      return { left: box.x, right: box.x + box.width };
+    };
+    const paper = await edges(".lp-paper");
+    const coach = await edges(".lp-coach");
+    const met = await edges(".lp-met");
+    expect(met.left).toBeCloseTo(paper.left, 1);
+    expect(met.right).toBeCloseTo(paper.right, 1);
+    expect(coach.right).toBeCloseTo(paper.right, 1);
+    expect(Math.round(coach.left - paper.left)).toBe(wide ? 32 : 0);
+  }
+});
+
 test.describe("with motion", () => {
   // Nothing is saved in this browser, so the sounds are on: the demo must stay silent all by itself.
   test.use({ storageState: { cookies: [], origins: [] } });

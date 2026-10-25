@@ -6680,9 +6680,9 @@ a.btn.lp-top-cta { min-height: 44px; padding: 0 var(--s-5); font-size: 15px; }
 .lp-met .lp-word { display: inline-block; margin-bottom: var(--s-2); font: 700 26px/1.2 var(--text); --mark: var(--g-under); }
 .lp-met p { margin: 0; font: 400 18px/1.6 var(--text); }
 .lp-new { padding: 0 2px; background: linear-gradient(transparent 55%, var(--g-under) 55%, var(--g-under) 95%, transparent 95%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* From 960px the coach's reply is indented; the two writing sheets (the learner's and the "Meets" one) line up. */
 @media (min-width: 960px) {
   .lp-coach { margin-left: var(--s-7); }
-  .lp-met { margin-left: var(--s-4); margin-right: var(--s-6); }
 }
 .lp-demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); margin: 0; font-size: 13px; color: var(--pencil); }
 .lp-again { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 var(--s-4); font-size: 14px; }
