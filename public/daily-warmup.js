@@ -155,7 +155,9 @@ const dailyWarmup = (() => {
     const said = warmupVerdict({ correct: item.correct, kind: item.kind, rightBefore: item.rightBefore || 0 });
     const verdict = h("p", "dw-verdict " + (item.correct ? "ok" : "warn"));
     verdict.append(h("b", "", said.lead));
-    if (item.note) verdict.append(" " + item.note);
+    // A right answer that code passed alone has no note from the judge: say what happened, never a bare "Right!".
+    const note = item.note || (item.correct ? warmupRightLine({ kind: item.kind }) : "");
+    if (note) verdict.append(" " + note);
     if (said.after) verdict.append(" ", h("span", "dw-after", said.after));
     body.append(verdict);
     announce.textContent = verdict.textContent;
@@ -164,7 +166,10 @@ const dailyWarmup = (() => {
     justAnswered = 0;
     if (!item.correct) body.append(h("p", "dw-yours", "You wrote: " + item.answer));
     if (item.rightVersion) {
-      body.append(h("p", "dw-right-label", "The right version"), sentenceWithMarks("dw-right", item.rightVersion, item.rightMarks, "dw-fixed"));
+      // A right answer that IS the right version says so: "The right version" under "Right!" read as if it were another sentence.
+      const same = (a, b) => String(a).replace(/\s+/g, " ").trim() === String(b).replace(/\s+/g, " ").trim();
+      const label = item.correct && same(item.answer, item.rightVersion) ? "Your sentence, fixed" : "The right version";
+      body.append(h("p", "dw-right-label", label), sentenceWithMarks("dw-right", item.rightVersion, item.rightMarks, "dw-fixed"));
       // The right version has every fix that was saved for the sentence. Another slip with no saved fix is still in it.
       if (item.moreSlips) body.append(h("p", "dw-more", "This sentence has other mistakes too. You can fix them as well."));
     }

@@ -60,6 +60,12 @@ function practiceLine(line) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// A right warm-up answer for an old sentence of mine that code or the judge passed with no note of its own: say what
+// happened, so "Right!" is never bare. True whenever the answer is right: the sentence was an old mistake of mine.
+function warmupRightLine({ kind }) {
+  return kind === "find" ? "You fixed an old mistake of yours." : "";
+}
+
 // A Practice answer in a writing step (Finish it, Fix yours, Write it). The judge's own line says what works or
 // what is missing; this is the lead word and the small line under it. A right answer is a real step (rule 4), so it
 // gets "Right!" and names the move, not the person (rule 2); a not-yet is calm and keeps going (rule 5).
@@ -69,5 +75,5 @@ function practiceVerdict({ right, step }) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { numberWord, notYetLead, passLine, stageDoneLine, LADDER_DONE_LINE, lastTryLine, warmupVerdict, practiceVerdict, practiceLine };
+  module.exports = { numberWord, notYetLead, passLine, stageDoneLine, LADDER_DONE_LINE, lastTryLine, warmupVerdict, practiceVerdict, practiceLine, warmupRightLine };
 }

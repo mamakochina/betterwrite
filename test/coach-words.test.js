@@ -1,7 +1,7 @@
 // The coach's words (public/coach-words.js): code picks the line from what it knows, so a cheer is always true.
 const test = require("node:test");
 const assert = require("node:assert");
-const { numberWord, notYetLead, passLine, stageDoneLine, LADDER_DONE_LINE, lastTryLine, warmupVerdict, practiceVerdict, practiceLine } = require("../public/coach-words");
+const { numberWord, notYetLead, passLine, stageDoneLine, LADDER_DONE_LINE, lastTryLine, warmupVerdict, practiceVerdict, practiceLine, warmupRightLine } = require("../public/coach-words");
 
 test("numbers become plain words up to ten", () => {
   assert.strictEqual(numberWord(1), "one");
@@ -68,4 +68,10 @@ test("practice: the judge's line loses its own verdict word, so the lead word is
   assert.strictEqual(practiceLine("You've said the same thing again."), "You've said the same thing again.");
   assert.strictEqual(practiceLine("Rightly said."), "Rightly said.");
   assert.strictEqual(practiceLine(""), "");
+});
+
+test("warm-up: a right answer for an old sentence says what happened, so 'Right!' is never bare", () => {
+  assert.strictEqual(warmupRightLine({ kind: "find" }), "You fixed an old mistake of yours.");
+  // A new sentence of my own has its own note from the judge
+  assert.strictEqual(warmupRightLine({ kind: "own" }), "");
 });

@@ -9,7 +9,7 @@ const db = require("../db");
 const { getEvents } = require("../ledger-store");
 const { AnalysisError } = require("../analyze");
 const { handleWarmup } = require("../warmup-routes");
-const { checkExercises, checkJudgements } = require("../warmup-ai");
+const { checkExercises, checkJudgements, cutNote } = require("../warmup-ai");
 
 const DAY = 24 * 60 * 60 * 1000;
 const START = new Date("2026-10-11T12:00:00Z");
@@ -178,6 +178,26 @@ test("bad AI answers are caught before they reach the database", () => {
   assert.throws(() => checkJudgements([{ correct: "yes", note: "" }], 1), /did not pass/);
   assert.throws(() => checkJudgements([], 1), /did not pass/);
   assert.deepStrictEqual(checkJudgements([{ correct: true, note: "ok" }], 1), [{ correct: true, note: "ok" }]);
+});
+
+test("a judge's note that is too long is cut to whole sentences, never in the middle of a word (a live bug: '... that sho Trying first ...')", () => {
+  // The note of a real warm-up: two sentences fit in 200 letters, the third did not (it was cut at 'that sho').
+  const live = "'a long term benefits' is still wrong. You need to remove 'a' before 'long term' (or use a hyphen: 'long-term'). Also, 'an increased concentration' has an extra article before 'concentration' that should not be there.";
+  assert.ok(live.length > 200);
+  assert.strictEqual(cutNote(live), "'a long term benefits' is still wrong. You need to remove 'a' before 'long term' (or use a hyphen: 'long-term').");
+  assert.strictEqual(checkJudgements([{ correct: false, note: live }], 1)[0].note, cutNote(live));
+  // A short note is left as it is; a note without a full stop is never cut
+  assert.strictEqual(cutNote("'is' is right now."), "'is' is right now.");
+  assert.strictEqual(cutNote(""), "");
+  // The first sentence is kept whole even when it is a bit long...
+  const longFirst = "The words '" + "very ".repeat(30).trim() + "' break the rule. Second sentence that does not fit at all in the limit of the note.";
+  assert.ok(longFirst.indexOf(".") > 160 && longFirst.indexOf(".") < 300);
+  assert.strictEqual(cutNote(longFirst), longFirst.slice(0, longFirst.indexOf(".") + 1));
+  // ...but one endless sentence is cut at a whole word and says so
+  const endless = ("word ".repeat(100)).trim() + ".";
+  const cut = cutNote(endless);
+  assert.ok(cut.endsWith("...") && cut.length <= 304 && !/wor\.\.\.$/.test(cut));
+  assert.ok(cut.slice(0, -3).split(" ").every((w) => w === "word"));
 });
 
 test("unusable exercises and judgements are written to the problem log", () => {

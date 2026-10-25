@@ -6800,3 +6800,9 @@ a.btn.lp-top-cta { min-height: 44px; padding: 0 var(--s-5); font-size: 15px; }
   45% { transform: scaleY(1.7); }
   100% { background-color: var(--g-hl); transform: scaleY(1); }
 }
+
+/* Settings: the sound test under the sound switch (2026-10-25). */
+.look-test { margin: 0 0 var(--s-4); display: grid; justify-items: start; gap: var(--s-2); }
+.look-test .cost-note { margin: 0; }
+.look-test .cost-note:empty { display: none; }
+#sound-test { --icon: var(--i-sound); }

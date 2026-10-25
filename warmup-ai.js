@@ -111,6 +111,29 @@ function checkExercises(exercises, items, userId = currentUserId()) {
   });
 }
 
+// A judge's note is one sentence of at most 20 words, but a model sometimes writes more. Too long, it is cut to the
+// whole sentences that fit in `max` letters, never in the middle of a word (the page puts its own line after it). The
+// first sentence is kept whole up to `hard` letters; past that it is cut at a word and ends with "...".
+const MAX_NOTE_CHARS = 200;
+const HARD_NOTE_CHARS = 300;
+function cutNote(note, max = MAX_NOTE_CHARS, hard = HARD_NOTE_CHARS) {
+  const text = String(note || "").replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  // A sentence ends at . ! or ? (and any closing quote or bracket), then a space: "('long-term'). Also," is a boundary.
+  const sentences = text.split(/(?<=[.!?]['’")\]]*)\s+/);
+  let kept = sentences[0];
+  if (kept.length > hard) {
+    const words = kept.slice(0, hard).split(" ");
+    words.pop(); // the last word may be cut: leave it out
+    return words.join(" ").replace(/[\s,;:.\-]+$/, "") + "...";
+  }
+  for (const sentence of sentences.slice(1)) {
+    if ((kept + " " + sentence).length > max) break;
+    kept += " " + sentence;
+  }
+  return kept;
+}
+
 function checkJudgements(results, count, userId = currentUserId()) {
   const refuse = () => {
     logUsage(userId, "quality", "unusable", { purpose: "warmup_judge", raw: JSON.stringify(results) });
@@ -119,7 +142,7 @@ function checkJudgements(results, count, userId = currentUserId()) {
   if (!Array.isArray(results) || results.length !== count) refuse();
   return results.map((r) => {
     if (!r || typeof r.correct !== "boolean") refuse();
-    return { correct: r.correct, note: typeof r.note === "string" ? r.note.slice(0, 200) : "" };
+    return { correct: r.correct, note: typeof r.note === "string" ? cutNote(r.note) : "" };
   });
 }
 
@@ -182,4 +205,4 @@ async function judgeAnswers(exercises, answers, userId = currentUserId()) {
   return results;
 }
 
-module.exports = { makeExercises, judgeAnswers, checkExercises, checkJudgements, firstQuote, quotesOtherWords, itemText, MAX_ANSWER_CHARS };
+module.exports = { makeExercises, judgeAnswers, checkExercises, checkJudgements, cutNote, firstQuote, quotesOtherWords, itemText, MAX_ANSWER_CHARS };

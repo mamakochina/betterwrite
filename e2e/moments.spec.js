@@ -68,6 +68,66 @@ test.describe("sounds, with nothing saved yet", () => {
     expect(await notes(page)).toBe(0);
   });
 
+  test("every sound reaches the output loud enough and never clips (they were too quiet to hear on a phone, 2026-10-25)", async ({ page }) => {
+    test.setTimeout(60000);
+    // A tap on the output: the loudest sample the page sends to the speakers, while a moment plays.
+    await page.addInitScript(() => {
+      window.__peak = 0;
+      const Real = window.AudioContext;
+      window.AudioContext = class extends Real {
+        constructor(...args) {
+          super(...args);
+          const analyser = this.createAnalyser();
+          analyser.fftSize = 2048;
+          const dest = this.destination;
+          const connect = AudioNode.prototype.connect;
+          AudioNode.prototype.connect = function (target, ...rest) {
+            if (target === dest && this !== analyser) connect.call(this, analyser);
+            return connect.call(this, target, ...rest);
+          };
+          const buf = new Float32Array(2048);
+          setInterval(() => {
+            analyser.getFloatTimeDomainData(buf);
+            for (const v of buf) window.__peak = Math.max(window.__peak, Math.abs(v));
+          }, 10);
+        }
+      };
+    });
+    await profile(page);
+    await page.goto("/settings.html");
+    await spot(page);
+    await page.locator("#spot").click(); // a tap, so the browser lets the sound start
+    const loudness = {};
+    for (const size of ["tiny", "word", "small", "medium", "big"]) {
+      await page.evaluate(() => (window.__peak = 0));
+      await page.evaluate((name) => window.Moments[name](), size);
+      await page.waitForTimeout(size === "big" ? 2600 : 1600);
+      loudness[size] = await page.evaluate(() => window.__peak);
+    }
+    for (const [size, peak] of Object.entries(loudness)) {
+      expect(peak, size + " is loud enough to hear on a phone (at least -10 dB at full volume)").toBeGreaterThan(0.3);
+      expect(peak, size + " does not clip").toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("Settings: 'Play a test sound' plays a note and says what is true (and says so when sounds are off)", async ({ page }) => {
+    await countNotes(page);
+    await profile(page);
+    await page.goto("/settings.html");
+    const status = page.locator("#sound-status");
+    await expect(status).toHaveText("");
+    await page.getByRole("button", { name: "Play a test sound" }).click();
+    await expect(status).toContainText("A soft bell is playing");
+    await expect(status).toContainText("media volume");
+    expect(await notes(page)).toBeGreaterThan(0);
+    // Sounds off: no note, and the line says why
+    await page.locator("#sound-toggle").uncheck();
+    const before = await notes(page);
+    await page.getByRole("button", { name: "Play a test sound" }).click();
+    await expect(status).toContainText("Sounds are turned off");
+    expect(await notes(page)).toBe(before);
+  });
+
   test("the Settings switch turns the sounds off, and on again with a sample note", async ({ page }) => {
     await countNotes(page);
     await profile(page);
@@ -211,7 +271,7 @@ async function warmupWith(page, reply) {
 
 test("warm-up, right on another day too: 'Right!' says it's sticking, with a tiny moment", async ({ page }) => {
   await warmupWith(page, { ...ITEM, answered: true, answer: "She bought a car yesterday.", correct: true, note: "", rightBefore: 1, rightVersion: "She bought a car yesterday.", rightMarks: [{ start: 11, end: 16 }] });
-  await expect(page.locator(".dw-verdict")).toHaveText("Right! Two different days now: it's sticking.");
+  await expect(page.locator(".dw-verdict")).toHaveText("Right! You fixed an old mistake of yours. Two different days now: it's sticking.");
   await expect.poll(() => played(page)).toEqual(["tiny"]);
   // Finish: the warm-up is done, a small moment, with the green highlighter on the folded line.
   await page.getByRole("button", { name: "Finish" }).click();

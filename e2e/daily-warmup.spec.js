@@ -216,15 +216,15 @@ test("a right answer: Right, then the right version, then the next sentence", as
   await card(page).getByLabel("Write the sentence again, fixed").fill("She bought a car yesterday.");
   await card(page).getByRole("button", { name: "Check" }).click();
 
-  await expect(card(page).locator(".dw-verdict")).toHaveText("Right!");
+  await expect(card(page).locator(".dw-verdict")).toHaveText("Right! You fixed an old mistake of yours.");
   await expect(card(page).locator(".dw-verdict")).toHaveClass(/ok/);
-  await expect(card(page).locator(".dw-right-label")).toHaveText("The right version");
+  await expect(card(page).locator(".dw-right-label")).toHaveText("Your sentence, fixed"); // the answer IS the right version
   await expect(card(page).locator(".dw-right")).toHaveText("She bought a car yesterday.");
   await expect(card(page).locator(".dw-right mark")).toHaveText("a car");
   expect(sent.answers).toEqual([{ id: "w-1", n: 1, answer: "She bought a car yesterday." }]);
   // A screen reader hears the result (a line of its own that is not drawn again), and the keyboard goes
   // to the button that continues; that button leads to the next sentence with the keyboard in its box.
-  await expect(card(page).locator("p.sr-only")).toHaveText("Right!");
+  await expect(card(page).locator("p.sr-only")).toHaveText("Right! You fixed an old mistake of yours.");
   await expect(card(page).getByRole("button", { name: "Next sentence" })).toBeFocused();
   await card(page).getByRole("button", { name: "Next sentence" }).click();
   await expect(card(page).locator(".dw-step")).toHaveText("Sentence 2 of 3");
@@ -273,7 +273,7 @@ test("a sentence with two tagged mistakes: the right version has both fixes, and
   // Only this item's mistake is fixed: that is accepted, and the right version shows the other fix too.
   await card(page).getByLabel("Write the sentence again, fixed").fill("He go to the shop and buy information about prices.");
   await card(page).getByRole("button", { name: "Check" }).click();
-  await expect(card(page).locator(".dw-verdict")).toHaveText("Right!");
+  await expect(card(page).locator(".dw-verdict")).toHaveText("Right! You fixed an old mistake of yours.");
   await expect(card(page).locator(".dw-right")).toHaveText("He goes to the shop and buy information about prices.");
   await expect(card(page).locator(".dw-right mark")).toHaveText(["He goes", "information"]);
   await expect(card(page).locator(".dw-more")).toHaveText("This sentence has other mistakes too. You can fix them as well.");
@@ -376,7 +376,7 @@ test("a check that could not be done keeps my answer and can be sent again", asy
   await expect(card(page).getByLabel("Write the sentence again, fixed")).toHaveValue("She bought a car yesterday.");
   await expect(card(page).getByRole("button", { name: "Check" })).toBeEnabled();
   await card(page).getByRole("button", { name: "Check" }).click();
-  await expect(card(page).locator(".dw-verdict")).toHaveText("Right!");
+  await expect(card(page).locator(".dw-verdict")).toHaveText("Right! You fixed an old mistake of yours.");
 });
 
 test("Skip today folds the card to one line", async ({ page }) => {

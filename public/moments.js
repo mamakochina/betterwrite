@@ -40,23 +40,40 @@
   const reduced = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   // ---- Sound: soft bells and a marker stroke ----
+  // MASTER = how loud everything is. The first version was too quiet (2026-10-25: a right answer peaked at -15 dB
+  // and a word at -18 dB, which a phone speaker at a normal volume hides), so every note is about 9 dB louder now.
+  // A soft clipper (tanh) at the end lifts the quiet notes a little more and can never go past full scale, so the
+  // biggest tune does not crackle. (A DynamicsCompressor was tried first: its built-in make-up gain made the
+  // notes quieter again.) They are still bells, never a buzzer.
+  const MASTER = 0.9;
+  function softClip(c) {
+    const shaper = c.createWaveShaper();
+    const n = 2048;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i / (n - 1)) * 2 - 1;
+      curve[i] = Math.tanh(x * 1.5) / Math.tanh(1.5);
+    }
+    shaper.curve = curve;
+    shaper.oversample = "2x";
+    return shaper;
+  }
   let ctx = null;
   let out = null;
   function audio() {
     try {
-      if (!ctx) {
+      if (!ctx || ctx.state === "closed") {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         ctx = new AC();
-        const comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -20;
-        comp.ratio.value = 4;
         out = ctx.createGain();
-        out.gain.value = 0.5;
-        out.connect(comp);
-        comp.connect(ctx.destination);
+        out.gain.value = MASTER;
+        const clip = softClip(ctx);
+        out.connect(clip);
+        clip.connect(ctx.destination);
       }
-      if (ctx.state === "suspended") ctx.resume();
+      // "suspended" (the browser holds it until a tap) or "interrupted" (iOS, after a call or the screen locking)
+      if (ctx.state !== "running") ctx.resume().catch(() => {});
       return ctx;
     } catch {
       return null;
@@ -274,9 +291,39 @@
     if (!toggle) return;
     toggle.checked = soundOn;
     toggle.addEventListener("change", () => window.Moments.sound.set(toggle.checked));
+    const test = document.getElementById("sound-test");
+    const status = document.getElementById("sound-status");
+    if (test && status) {
+      test.addEventListener("click", async () => {
+        status.textContent = "";
+        const result = await window.Moments.sound.test();
+        status.textContent = result.message;
+        status.dataset.ok = result.ok ? "yes" : "no";
+      });
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireSwitch);
   else wireSwitch();
+
+  // Settings: "Play a test sound". Runs inside the tap, so the browser lets it start; the answer says what is
+  // true, so someone who hears nothing knows where to look (the volume, or the site being muted).
+  async function testSound() {
+    if (!soundOn) return { ok: false, message: "Sounds are turned off. Turn on “Soft sounds” above, then try again." };
+    const c = audio();
+    if (!c) return { ok: false, message: "This browser cannot play the app’s sounds." };
+    try {
+      await c.resume();
+    } catch {
+      // The state below says what happened.
+    }
+    if (c.state !== "running") return { ok: false, message: "Your browser is holding the sound back. Tap the button once more." };
+    try {
+      TUNES.word();
+    } catch {
+      return { ok: false, message: "The sound could not start. Reload the page and try again." };
+    }
+    return { ok: true, message: "A soft bell is playing. Hear nothing? Turn up the media volume (on a phone, press a volume button while this page is open) and check that this site is not muted in your browser." };
+  }
 
   window.Moments = {
     play,
@@ -293,6 +340,7 @@
         setSound(on);
         if (on) tune("tick"); // a sample, so I hear the volume
       },
+      test: testSound,
     },
   };
 })();
