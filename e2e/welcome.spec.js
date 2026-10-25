@@ -310,13 +310,41 @@ test("blocked storage: the page still works and the banner shows", async ({ page
   await expect(page.locator("#analytics-banner")).toHaveCount(0);
 });
 
-test("the Contact us page shows an email link, is linked from the landing page and has no sideways scroll", async ({ page }) => {
+test("the Contact us page is a form with no email address, and has no sideways scroll", async ({ page }) => {
+  await page.goto("/contact.html");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact us");
+  expect(await page.content()).not.toContain("@");
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(page.getByLabel("Your message")).toBeVisible();
+  await expect(page.getByLabel("Leave this empty")).not.toBeInViewport();
+  await noSideScroll(page);
+});
+
+test("the Contact us form: the landing page links to it, an empty message is refused, a real one is sent", async ({ page }) => {
   await page.goto("/welcome.html");
   await page.getByRole("link", { name: "Contact us" }).click();
   await expect(page).toHaveURL(/contact\.html$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact us");
-  const mail = page.getByRole("link", { name: "Email us" });
-  await expect(mail).toHaveAttribute("href", /^mailto:benajiba\.ayoub@gmail\.com\?subject=BetterWrite$/);
-  await expect(page.locator("#contact-address")).toHaveText("Or write to benajiba.ayoub@gmail.com.");
-  await noSideScroll(page);
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.locator("#c-status")).toHaveText("Write your message first.");
+  let sent = null;
+  await page.route("**/api/contact", (route) => {
+    sent = route.request().postDataJSON();
+    route.fulfill({ json: { ok: true } });
+  });
+  await page.getByLabel("Your name").fill("Lina");
+  await page.getByLabel("Your message").fill("Hello, the page works well.");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.locator("#c-status")).toHaveText("Thank you! Your message was sent.");
+  expect(sent).toMatchObject({ name: "Lina", message: "Hello, the page works well.", website: "" });
+  await expect(page.getByLabel("Your message")).toHaveValue("");
+});
+
+test("the Contact us form keeps the text and says so when sending fails", async ({ page }) => {
+  await page.route("**/api/contact", (route) => route.abort());
+  await page.goto("/contact.html");
+  await page.getByLabel("Your message").fill("A message that cannot go yet.");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.locator("#c-status")).toContainText("could not be sent");
+  await expect(page.getByLabel("Your message")).toHaveValue("A message that cannot go yet.");
+  await expect(page.getByRole("button", { name: "Send message" })).toBeEnabled();
 });

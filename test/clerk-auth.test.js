@@ -99,12 +99,15 @@ test("signed out: '/' is the landing page, other pages go back to '/', /api/ cal
   }
 });
 
-test("the Contact us page and its script are open to a visitor who is not signed in", async () => {
+test("the Contact us page is open to a visitor who is not signed in", async () => {
   const page = await get("/contact.html");
   assert.strictEqual(page.status, 200);
   assert.match(page.text, /Contact <span class="lp-hl">us<\/span>/);
-  assert.ok(!page.text.includes("@gmail.com"), "the address is not written in the page text");
+  assert.ok(!page.text.includes("@"), "no email address in the page");
   assert.strictEqual((await get("/contact.js")).status, 200);
+  const posted = await fetch(baseUrl + "/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: "A message from a visitor." }) });
+  assert.strictEqual(posted.status, 200, "the form works without signing in");
+  assert.strictEqual((await get("/api/admin/messages")).status, 401, "reading the messages needs a sign-in");
 });
 
 test("the analytics ID is open to a visitor who is not signed in, and empty when none is set", async () => {

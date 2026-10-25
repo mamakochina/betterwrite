@@ -79,3 +79,29 @@ test("a profile that never did anything has no last activity and comes last", as
   assert.strictEqual(data.accounts.find((a) => a.id === quiet.id).lastActive, null);
   assert.strictEqual(data.accounts[data.accounts.length - 1].lastActive, null);
 });
+
+test("the Contact us form saves a message from a visitor who is not signed in, and only the admin can read it", async () => {
+  const { forgetVisitors } = require("../contact-messages");
+  forgetVisitors();
+  const send = (body) => fetch(baseUrl + "/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  assert.strictEqual((await send({ name: "Lina", email: "lina@example.com", message: "Hello, I found a bug on Today." })).status, 200);
+  assert.strictEqual((await send({ message: "hi" })).status, 400, "too short");
+  assert.strictEqual((await send({ message: "A good message", email: "not an email" })).status, 400, "a bad email");
+  assert.strictEqual((await send({ message: "x".repeat(2001) })).status, 400, "too long");
+  assert.strictEqual((await send({ message: "I am a robot, buy things", website: "http://spam.example" })).status, 200, "a program is thanked and ignored");
+  const mine = (await as(1, "/api/admin/messages")).data.messages;
+  assert.strictEqual(mine.length, 1);
+  assert.deepStrictEqual({ name: mine[0].name, email: mine[0].email, message: mine[0].message }, { name: "Lina", email: "lina@example.com", message: "Hello, I found a bug on Today." });
+  const refused = await as(friend.id, "/api/admin/messages");
+  assert.strictEqual(refused.status, 403);
+  assert.ok(!JSON.stringify(refused.data).includes("bug"));
+});
+
+test("one visitor can send only a few messages an hour", async () => {
+  const { forgetVisitors, PER_VISITOR } = require("../contact-messages");
+  forgetVisitors();
+  const send = () => fetch(baseUrl + "/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: "A real message here." }) });
+  for (let i = 0; i < PER_VISITOR; i++) assert.strictEqual((await send()).status, 200);
+  assert.strictEqual((await send()).status, 429);
+  forgetVisitors();
+});

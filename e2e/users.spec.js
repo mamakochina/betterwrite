@@ -29,6 +29,25 @@ test("the admin sees every account with its level and last activity, and no side
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
+test("the admin reads the messages from the Contact us form", async ({ page }) => {
+  await page.route("**/api/admin/users", (route) => route.fulfill({ json: ACCOUNTS }));
+  await page.route("**/api/admin/messages", (route) => route.fulfill({ json: { messages: [{ id: 2, createdAt: new Date().toISOString(), name: "Lina", email: "lina@example.com", message: "<b>Hello</b> I found a bug." }] } }));
+  await page.goto("/users.html");
+  const message = page.locator("#us-messages .us-item");
+  await expect(message).toHaveCount(1);
+  await expect(message).toContainText("Lina · lina@example.com");
+  await expect(message).toContainText("<b>Hello</b> I found a bug.");
+  await expect(page.locator("#us-msg-empty")).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("with no messages the page says so", async ({ page }) => {
+  await page.route("**/api/admin/users", (route) => route.fulfill({ json: ACCOUNTS }));
+  await page.route("**/api/admin/messages", (route) => route.fulfill({ json: { messages: [] } }));
+  await page.goto("/users.html");
+  await expect(page.locator("#us-msg-empty")).toBeVisible();
+});
+
 test("another account is told the list is for the owner", async ({ page }) => {
   await page.route("**/api/admin/users", (route) => route.fulfill({ status: 403, json: { error: "The list of accounts is for the owner only." } }));
   await page.goto("/users.html");

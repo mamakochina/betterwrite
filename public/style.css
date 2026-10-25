@@ -7013,3 +7013,16 @@ a.btn.lp-top-cta { min-height: 44px; padding: 0 var(--s-5); font-size: 15px; }
 .pg-placement .pl-step-focus:focus { outline: none; }
 .pg-placement .pl [tabindex="-1"]:focus { outline: none; }
 .pg-placement .pl .quiet-note { margin: var(--s-3) 0 0; }
+
+/* The Contact us form (contact.html) and the messages on the Accounts page (users.html). */
+.lp-form { display: grid; gap: var(--s-2); margin: 0 0 var(--s-4); }
+.lp-form label { font-weight: 600; font-size: 15px; margin-top: var(--s-2); }
+.lp-form .lp-opt { font-weight: 400; color: var(--pencil); font-size: 13px; }
+.lp-form input, .lp-form textarea { width: 100%; padding: var(--s-3); font: inherit; font-size: 16px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-btn); }
+.lp-form textarea { resize: vertical; min-height: 140px; }
+.lp-form .btn { justify-self: start; margin-top: var(--s-3); }
+.lp-form-status { min-height: 1.5em; margin: 0; font-size: 15px; color: var(--ink); }
+.lp-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.us-msg-title { margin: var(--s-6) 0 var(--s-3); font-size: 20px; }
+.us-item h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.us-msg { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }

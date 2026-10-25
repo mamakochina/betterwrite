@@ -40,6 +40,7 @@ const { handleLogRoute } = require("./log-routes");
 const { handleReportRoute } = require("./report-routes");
 const { handleUsageReportRoute } = require("./usage-report-routes");
 const { handleAdminUsersRoute } = require("./admin-users-routes");
+const { handleContactRoute } = require("./contact-routes");
 const { getPlacement, getLevelChecks } = require("./level-store");
 const { levelHistory } = require("./level-check");
 const { logUsage, logRouteError } = require("./usage-log");
@@ -277,6 +278,9 @@ const server = http.createServer((request, response) => {
 
   // The Google Analytics ID for the landing page (public/analytics.js): public, and empty unless GA_MEASUREMENT_ID is set.
   if (request.method === "GET" && request.url.split("?")[0] === "/api/analytics/config") return sendJson(response, 200, analytics.publicConfig());
+
+  // The public Contact us form (public/contact.html): open to a visitor who is not signed in, so it is answered before the gate.
+  if (handleContactRoute(request, response, readBody, sendJson)) return;
 
   if (!clerkAuth.inUse()) return serveAs(userIdFromCookie(request.headers.cookie), request, response);
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact us · BetterWrite</title>
-  <meta name="description" content="Questions, ideas or a problem with BetterWrite, the English writing coach? Email us.">
+  <meta name="description" content="Questions, ideas, or something that went wrong? Send us a message.">
   <link rel="canonical" href="https://betterwrite.fly.dev/contact.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -13,8 +13,9 @@
   <script src="theme.js"></script>
   <script src="analytics.js"></script>
 </head>
-<!-- The Contact us page (2026-10-25). Open to everyone, like the landing page (clerk-auth.js). The email address is put
-     together by contact.js, not written in the page, so a program that only reads the page's text does not find it. -->
+<!-- The Contact us page (2026-10-25). Open to everyone, like the landing page (clerk-auth.js). A form, not an email
+     address (no address is shown here, on purpose): contact.js sends it to POST /api/contact and the admin reads the
+     messages on the Accounts page. The field "website" is hidden: a person never fills it in, a program does. -->
 <body class="pg-landing pg-contact">
   <div class="lp-wrap">
     <header class="lp-top">
@@ -26,10 +27,19 @@
 
     <main class="lp-contact">
       <h1>Contact <span class="lp-hl">us</span></h1>
-      <p class="lp-lead">A question, an idea, or something that went wrong? Write to us. We read every message.</p>
-      <p><a class="btn" id="contact-mail" href="#" hidden>Email us</a></p>
-      <p class="lp-cta-note" id="contact-address" hidden></p>
-      <p class="lp-cta-note">To help us, tell us which page you were on and what you expected to happen. Please do not send passwords. We never need them.</p>
+      <p class="lp-lead">A question, an idea, or something that went wrong? Send us a message. We read every one.</p>
+      <form id="contact-form" class="lp-form" novalidate>
+        <label for="c-name">Your name <span class="lp-opt">(optional)</span></label>
+        <input id="c-name" name="name" type="text" maxlength="60" autocomplete="name">
+        <label for="c-email">Your email <span class="lp-opt">(optional, only if you want an answer)</span></label>
+        <input id="c-email" name="email" type="email" maxlength="120" autocomplete="email">
+        <label for="c-message">Your message</label>
+        <textarea id="c-message" name="message" rows="6" maxlength="2000" required></textarea>
+        <div class="lp-hp" aria-hidden="true"><label for="c-website">Leave this empty</label><input id="c-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="btn" type="submit" id="c-send">Send message</button>
+        <p id="c-status" class="lp-form-status" role="status"></p>
+      </form>
+      <p class="lp-cta-note">Please do not send passwords. We never need them.</p>
     </main>
 
     <footer class="lp-foot">
@@ -40,7 +50,6 @@
       </span>
     </footer>
   </div>
-  <noscript><p class="lp-cta-note">Turn on JavaScript in your browser to see our email address.</p></noscript>
   <script src="contact.js"></script>
 </body>
 </html>

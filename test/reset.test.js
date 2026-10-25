@@ -42,10 +42,10 @@ function fill(userId) {
 
 const count = (table, userId) => db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE user_id = ?`).get(userId).n;
 
-test("every table with learning data is in the reset list (only users, clerk_accounts, ai_calls, usage_log and migrations are kept)", () => {
+test("every table with learning data is in the reset list (only users, clerk_accounts, contact_messages, ai_calls, usage_log and migrations are kept)", () => {
   const all = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((row) => row.name);
   const kept = all.filter((name) => !TABLES.includes(name)).sort();
-  assert.deepStrictEqual(kept, ["ai_calls", "clerk_accounts", "migrations", "usage_log", "users"]);
+  assert.deepStrictEqual(kept, ["ai_calls", "clerk_accounts", "contact_messages", "migrations", "usage_log", "users"]);
 });
 
 test("a reset keeps the link between my Clerk account and my profile (it empties the profile, it does not take it away)", () => {

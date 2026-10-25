@@ -484,6 +484,17 @@ db.exec(`
   )
 `);
 
+// Messages from the public Contact us form (contact-messages.js). Not learner data: kept by "Reset all my data".
+db.exec(`
+  CREATE TABLE IF NOT EXISTS contact_messages (
+    id         INTEGER PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    name       TEXT NOT NULL DEFAULT '',
+    email      TEXT NOT NULL DEFAULT '',
+    message    TEXT NOT NULL
+  )
+`);
+
 // B1 and C2 are no longer target levels (2026-10-25): a profile that saved one gets the nearest level that has a
 // ladder (B1 -> B2, C2 -> C1), so nobody is left on a choice the pages no longer show. Safe to run every start.
 db.exec("UPDATE profile SET target_level = 'B2' WHERE target_level = 'B1'");

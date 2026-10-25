@@ -58,6 +58,26 @@
     body.hidden = false;
   }
 
+  function drawMessages(messages) {
+    const box = document.getElementById("us-messages");
+    box.replaceChildren();
+    document.getElementById("us-msg-empty").hidden = messages.length > 0;
+    for (const m of messages) {
+      const item = document.createElement("li");
+      item.className = "us-item";
+      const head = document.createElement("h3");
+      head.textContent = (m.name || "No name") + (m.email ? " · " + m.email : "");
+      const date = document.createElement("p");
+      date.className = "us-email";
+      date.textContent = when(m.createdAt);
+      const text = document.createElement("p");
+      text.className = "us-msg";
+      text.textContent = m.message;
+      item.append(head, date, text);
+      box.append(item);
+    }
+  }
+
   async function load() {
     try {
       const response = await fetch("/api/admin/users");
@@ -67,6 +87,8 @@
       }
       if (!response.ok) throw new Error();
       draw(await response.json());
+      const mine = await fetch("/api/admin/messages");
+      if (mine.ok) drawMessages((await mine.json()).messages || []);
     } catch {
       status.textContent = "Could not load the accounts just now. Wait a moment, then reload the page.";
     }
