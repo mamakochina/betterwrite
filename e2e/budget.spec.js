@@ -68,10 +68,18 @@ const PAGES = [
   ["/placement.html", "#draft", "#check"],
 ];
 
+// The placement page shows one screen at a time: the box and the check button are on its write screen.
+async function toTheBox(page, path) {
+  if (path !== "/placement.html") return;
+  await page.getByRole("button", { name: /begin/ }).click();
+  await page.getByRole("button", { name: "Write about this question" }).click();
+}
+
 for (const [path, box, button] of PAGES) {
   test("budget used, " + path + ": one calm note, the check button is off with its reason, writing still works", async ({ page }) => {
     await skipSetup(page);
     await page.goto(BUDGET_SERVER + path);
+    await toTheBox(page, path);
     await expect(page.locator("#budget-note")).toHaveText(NOTE());
     await expect(page.locator("#budget-note")).toHaveAttribute("role", "status");
     await expect(page.locator("#budget-reason")).toHaveText("Checking is paused until " + resumeText() + ".");
@@ -86,6 +94,7 @@ for (const [path, box, button] of PAGES) {
   test("budget not used, " + path + ": no note, the check button works", async ({ page }) => {
     await skipSetup(page);
     await page.goto(path);
+    await toTheBox(page, path);
     await expect(page.locator(button)).toBeVisible();
     await expect(page.locator(button)).toBeEnabled();
     await expect(page.locator("#budget-note")).toBeHidden();

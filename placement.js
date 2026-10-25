@@ -56,9 +56,20 @@ function placementTask(curriculum, topic) {
   return fillTask(curriculum.placement, topic);
 }
 
+// The whole ladder for the page to draw: each stage with its name and its skills (id and title) in file order.
+// The page lights up the skills the paragraph showed and puts a pin on the one I start at. No progress in it: the
+// placement only ever needs the shape of the ladder.
+function ladderShape(curriculum) {
+  return curriculum.stages.map((stage) => ({
+    stage: stage.stage,
+    name: stage.name,
+    skills: curriculum.skills.filter((skill) => skill.stage === stage.stage).map((skill) => ({ id: skill.id, title: skill.title })),
+  }));
+}
+
 // What the placement page shows. placement = my saved row ({ status, topic, result, date }) or
 // null; attempts = my task attempts on this level's skills (the ladder decides where I start).
-// Returns { status, topics, task, words } plus, once taken, { topic, band, bandReason, summary,
+// Returns { level, status, topics, task, words, ladder } plus, once taken, { topic, band, bandReason, summary,
 // shown: [{ id, title, evidence, reason }], notShown: [{ id, title }], start: { id, title } | null }.
 // status: "open" (I may take it), "done", "skipped", or "closed" (I started the ladder without it).
 function placementPage(curriculum, placement, attempts) {
@@ -67,6 +78,7 @@ function placementPage(curriculum, placement, attempts) {
     topics: curriculum.placement.topics,
     task: curriculum.placement.task,
     words: curriculum.placement.words,
+    ladder: ladderShape(curriculum),
   };
   if (!placement) return { ...page, status: canTakePlacement(placement, attempts) ? "open" : "closed" };
   if (placement.status !== "done") return { ...page, status: placement.status };
@@ -95,6 +107,7 @@ function placementPage(curriculum, placement, attempts) {
 }
 
 module.exports = {
+  ladderShape,
   placementSkills,
   canTakePlacement,
   shownSkills,

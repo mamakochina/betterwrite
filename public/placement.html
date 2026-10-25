@@ -21,48 +21,113 @@
       <a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span>BetterWrite</a>
     </div>
   </header>
-  <!-- The placement check: one paragraph, once. Each C1 skill of stages 1-3 it clearly shows
-       counts as one pass (the server decides). Filled by placement.js. -->
-  <main class="col page">
-    <h1>Find your starting point</h1>
-    <p class="lead" data-level-text>Write one paragraph, and the coach finds the C1 skills you already use. You skip the full lesson for each of them, and review it once on another day.</p>
-
+  <!-- The placement check: one paragraph, once. Each C1 skill of stages 1-3 it clearly shows counts as one pass (the
+       server decides). One screen at a time (placement.js fills and shows them): welcome, choose a question, write,
+       checking, your start. The design is design/placement-sketch.html. -->
+  <main class="col page pl">
     <p class="page-message" id="page-message" hidden></p>
     <p class="budget-note" id="budget-note" role="status" hidden></p>
 
-    <div class="check-steps" id="placement-form" hidden>
-      <section aria-labelledby="questions-title">
-        <h2 id="questions-title">Choose a question</h2>
-        <fieldset class="choices questions" id="questions" aria-labelledby="questions-title"></fieldset>
-      </section>
+    <ol class="pl-steps" id="steps" aria-label="Three steps" hidden>
+      <li id="step-choose">Choose</li>
+      <li id="step-write">Write</li>
+      <li id="step-start">Your start</li>
+    </ol>
+    <p class="sr-only" id="announce" role="status" aria-live="polite"></p>
 
-      <div class="write-step">
-        <section class="task-block" aria-labelledby="task-meta">
-          <p class="step-head" id="task-meta"></p>
-          <p class="task" id="task"></p>
-        </section>
-        <section class="composer" aria-labelledby="draft-label">
-          <label for="draft" class="composer-label" id="draft-label">Your paragraph</label>
-          <textarea class="paper" id="draft" placeholder="Write your paragraph here."></textarea>
-          <div class="composer-foot">
-            <span class="count" id="count"></span>
-            <div class="btns">
-              <button type="button" class="btn quiet" id="skip">Skip: start at skill 1</button>
-              <button type="button" class="btn" id="check" data-needs-ai>Check my paragraph</button>
-            </div>
-          </div>
-          <p class="budget-reason" id="budget-reason" hidden></p>
-          <p class="form-message" id="message" role="status"></p>
-        </section>
+    <!-- Welcome: what is about to happen, and the promise (the ladder lighting up) before any work. -->
+    <section class="pl-screen" id="screen-welcome" aria-labelledby="welcome-title" hidden>
+      <p class="pl-kicker">Welcome to BetterWrite</p>
+      <h1 id="welcome-title" tabindex="-1">Let&rsquo;s find <span class="pl-mark">where you start</span></h1>
+      <p class="pl-lead" data-level-text>Write one paragraph. The coach spots the C1 skills you already use, so you skip those lessons and begin at the first one that is new.</p>
+      <figure class="pl-ladder" id="demo-ladder">
+        <span class="pl-pin" id="demo-pin">You start here</span>
+        <div class="bar" id="demo-bar" aria-hidden="true"></div>
+        <figcaption id="demo-caption"></figcaption>
+      </figure>
+      <ul class="pl-facts">
+        <li><span style="--ic: var(--i-cal)"></span><div><b>About 5 minutes.</b> <span id="fact-words">One paragraph.</span></div></li>
+        <li><span style="--ic: var(--i-check)"></span><div><b>Not a test.</b> It only decides where you start.</div></li>
+        <li><span style="--ic: var(--i-ledger)"></span><div><b>Nothing is lost.</b> Skip it any time and start at skill 1.</div></li>
+      </ul>
+      <div class="pl-actions">
+        <button type="button" class="btn big" id="begin">Let&rsquo;s begin</button>
+        <button type="button" class="pl-skip" data-skip>Skip: start at skill 1</button>
       </div>
-    </div>
+    </section>
 
-    <div class="feedback" id="placement-result" aria-live="polite"></div>
+    <!-- Choose: three big question cards. -->
+    <section class="pl-screen" id="screen-choose" aria-labelledby="choose-title" hidden>
+      <h1 id="choose-title" tabindex="-1">Pick a question you have <span class="pl-mark">something to say</span> about</h1>
+      <p class="pl-lead">Any of the three works. Take the one where you think &ldquo;I have an opinion&rdquo;.</p>
+      <fieldset class="pl-cards" id="questions" aria-labelledby="choose-title"></fieldset>
+      <p class="pl-hint">You can change your mind on the next screen.</p>
+      <div class="pl-actions">
+        <button type="button" class="btn big" id="to-write">Write about this question</button>
+        <button type="button" class="pl-skip" data-skip>Skip: start at skill 1</button>
+      </div>
+    </section>
+
+    <!-- Write: the question and the length meter stay on top, a calm lined page, one coach line. -->
+    <section class="pl-screen" id="screen-write" aria-labelledby="write-title" hidden>
+      <h1 id="write-title" class="sr-only" tabindex="-1">Write your paragraph</h1>
+      <div class="pl-task">
+        <div class="pl-task-top"><span>Your question</span><button type="button" id="change-question">Change question</button></div>
+        <p class="task" id="task"></p>
+        <p class="pl-task-sub" id="task-sub"></p>
+        <div class="pl-meter" id="meter">
+          <div class="pl-meter-bar" aria-hidden="true"><span class="pl-meter-zone" id="meter-zone"></span><span class="pl-meter-fill" id="meter-fill"></span></div>
+          <div class="pl-meter-row"><span><b class="count" id="count">0 words</b></span><span id="meter-aim"></span></div>
+        </div>
+      </div>
+      <div class="pl-paper">
+        <label for="draft" class="sr-only">Your paragraph</label>
+        <textarea class="paper" id="draft" placeholder="Start anywhere. Your first sentence can be rough."></textarea>
+        <p class="pl-coach" id="coach" role="status"></p>
+        <p class="pl-draft-note" id="draft-note" role="status" hidden>Your draft is back.</p>
+      </div>
+      <details class="pl-help">
+        <summary>Need a way in?</summary>
+        <div class="pl-help-body">
+          <ol><li>Say what you think.</li><li>Give a reason.</li><li>Add an example someone could picture.</li></ol>
+          <div class="pl-chips" role="group" aria-label="Ways to start a sentence">
+            <button type="button" class="pl-chip" data-opener="In my view, ">In my view,</button>
+            <button type="button" class="pl-chip" data-opener="One reason is that ">One reason is that</button>
+            <button type="button" class="pl-chip" data-opener="For example, ">For example,</button>
+            <button type="button" class="pl-chip" data-opener="However, ">However,</button>
+          </div>
+        </div>
+      </details>
+      <button type="button" class="pl-skip pl-skip-low" id="skip" data-skip>Skip: start at skill 1</button>
+      <!-- The bar stays at the bottom of the screen, so a message about the check is never out of sight. -->
+      <div class="pl-bar">
+        <p class="budget-reason" id="budget-reason" hidden></p>
+        <p class="form-message" id="message" role="status"></p>
+        <button type="button" class="btn big" id="check" data-needs-ai>Check my paragraph</button>
+      </div>
+    </section>
+
+    <!-- Checking: three short steps tick over while the real check runs. -->
+    <section class="pl-screen pl-wait" id="screen-wait" aria-labelledby="wait-title" hidden>
+      <div class="pl-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1 id="wait-title" tabindex="-1">Reading your <span class="pl-mark">paragraph</span></h1>
+      <ol class="pl-wait-steps" id="wait-steps">
+        <li class="on">Reading what you wrote</li>
+        <li data-level-text>Looking for the C1 skills you use</li>
+        <li>Finding where you start</li>
+      </ol>
+      <p class="pl-lead">This usually takes about 30 seconds. Your paragraph is safe.</p>
+    </section>
+
+    <!-- Your start, and the calm notes (skipped, already started) -->
+    <section class="pl-screen" id="placement-result"></section>
   </main>
 
   <script src="level-name.js"></script>
   <script src="check-page.js"></script>
   <script src="budget-banner.js"></script>
+  <script src="moments.js"></script>
+  <script src="placement-meter.js"></script>
   <script src="placement.js"></script>
 </body>
 </html>

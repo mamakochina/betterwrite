@@ -4,7 +4,7 @@ const assert = require("node:assert");
 const { loadCurriculum } = require("../curriculum");
 const { getLadder } = require("../ladder");
 const { planToday } = require("../today");
-const { placementSkills, canTakePlacement, shownSkills, placementAttempts, placementPage, PLACEMENT_PREFIX } = require("../placement");
+const { placementSkills, canTakePlacement, shownSkills, placementAttempts, placementPage, ladderShape, PLACEMENT_PREFIX } = require("../placement");
 
 const { curriculum } = loadCurriculum();
 const SKILLS = curriculum.skills;
@@ -109,4 +109,21 @@ test("the placement page: open, closed, skipped and done", () => {
   assert.strictEqual(page.shown[0].title, SKILLS[0].title);
   assert.strictEqual(page.notShown.length, 14);
   assert.deepStrictEqual(page.start, { id: SKILLS[1].id, title: SKILLS[1].title });
+});
+
+test("the placement page carries the shape of the whole ladder, in every status, so the page can light it up", () => {
+  const ladder = ladderShape(curriculum);
+  assert.strictEqual(ladder.length, curriculum.stages.length);
+  assert.deepStrictEqual(ladder.map((stage) => stage.name), curriculum.stages.map((stage) => stage.name));
+  // Every skill once, in file order, with its id and title only (no progress in it)
+  assert.deepStrictEqual(ladder.flatMap((stage) => stage.skills.map((skill) => skill.id)), curriculum.skills.map((skill) => skill.id));
+  assert.deepStrictEqual(Object.keys(ladder[0].skills[0]).sort(), ["id", "title"]);
+  for (const page of [
+    placementPage(curriculum, null, []),
+    placementPage(curriculum, null, [{ taskId: "t" }]),
+    placementPage(curriculum, { status: "skipped" }, []),
+    placementPage(curriculum, { status: "done", topic: TOPIC, result: answer([SKILLS[0].id]), date: DAY1 }, attemptsFor([SKILLS[0].id])),
+  ]) {
+    assert.deepStrictEqual(page.ladder, ladder);
+  }
 });
