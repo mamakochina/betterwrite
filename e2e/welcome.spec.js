@@ -247,3 +247,65 @@ for (const scheme of ["light", "dark"]) {
     });
   });
 }
+
+// Google Analytics (public/analytics.js): nothing from Google loads before a yes. The ID comes from a faked
+// /api/analytics/config; Google's script itself is faked too, so the tests never touch the internet.
+async function fakeAnalytics(page, id = "G-TEST123456") {
+  const googleRequests = [];
+  await page.route("**/api/analytics/config", (route) => route.fulfill({ json: { id } }));
+  await page.route("https://www.googletagmanager.com/**", (route) => {
+    googleRequests.push(route.request().url());
+    route.fulfill({ contentType: "text/javascript", body: "" });
+  });
+  return googleRequests;
+}
+
+test("analytics is off without an ID: no banner and no request to Google", async ({ page }) => {
+  const googleRequests = [];
+  await page.route("https://www.googletagmanager.com/**", (route) => { googleRequests.push(route.request().url()); route.abort(); });
+  await page.goto("/welcome.html");
+  await expect(page.locator("#analytics-banner")).toHaveCount(0);
+  await expect(page.locator("[data-analytics-choice]")).toBeHidden();
+  expect(googleRequests).toEqual([]);
+});
+
+test("the banner asks first, and Google loads only after 'Allow analytics'", async ({ page }) => {
+  const googleRequests = await fakeAnalytics(page);
+  await page.goto("/welcome.html");
+  const banner = page.locator("#analytics-banner");
+  await expect(banner).toBeVisible();
+  await noSideScroll(page);
+  expect(googleRequests).toEqual([]);
+  await banner.getByRole("button", { name: "Allow analytics" }).click();
+  await expect(banner).toHaveCount(0);
+  await expect.poll(() => googleRequests.length).toBeGreaterThan(0);
+  expect(googleRequests[0]).toContain("id=G-TEST123456");
+  await page.reload();
+  await expect(banner).toHaveCount(0);
+  await expect.poll(() => googleRequests.length).toBeGreaterThan(1);
+});
+
+test("'No thanks' is remembered and Google never loads; the footer button lets me change my mind", async ({ page }) => {
+  const googleRequests = await fakeAnalytics(page);
+  await page.goto("/welcome.html");
+  await page.locator("#analytics-banner").getByRole("button", { name: "No thanks" }).click();
+  await page.reload();
+  await expect(page.locator("#analytics-banner")).toHaveCount(0);
+  await expect(page.locator("[data-analytics-choice]")).toBeVisible();
+  expect(googleRequests).toEqual([]);
+  await page.locator("[data-analytics-choice]").click();
+  await expect(page.locator("#analytics-banner")).toBeVisible();
+  await page.locator("#analytics-banner").getByRole("button", { name: "Allow analytics" }).click();
+  await expect.poll(() => googleRequests.length).toBeGreaterThan(0);
+});
+
+test("blocked storage: the page still works and the banner shows", async ({ page }) => {
+  await fakeAnalytics(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } });
+  });
+  await page.goto("/welcome.html");
+  await expect(page.locator("#analytics-banner")).toBeVisible();
+  await page.locator("#analytics-banner").getByRole("button", { name: "No thanks" }).click();
+  await expect(page.locator("#analytics-banner")).toHaveCount(0);
+});

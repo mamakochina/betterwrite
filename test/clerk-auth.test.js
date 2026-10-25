@@ -94,9 +94,15 @@ test("signed out: '/' is the landing page, other pages go back to '/', /api/ cal
   assert.strictEqual(api.status, 401);
   assert.strictEqual(api.headers.get("x-auth"), "signed-out");
   assert.deepStrictEqual(JSON.parse(api.text), { error: "Please sign in again.", signedOut: true });
-  for (const file of ["/style.css", "/clerk-load.js", "/welcome.js", "/moments.js", "/logo.svg", "/fonts/literata.woff2"]) {
+  for (const file of ["/style.css", "/clerk-load.js", "/welcome.js", "/analytics.js", "/moments.js", "/logo.svg", "/fonts/literata.woff2"]) {
     assert.strictEqual((await get(file)).status, 200, file);
   }
+});
+
+test("the analytics ID is open to a visitor who is not signed in, and empty when none is set", async () => {
+  const answer = await get("/api/analytics/config");
+  assert.strictEqual(answer.status, 200);
+  assert.deepStrictEqual(JSON.parse(answer.text), { id: "" });
 });
 
 test("a visit with no sign-in cookie (a first-time visitor or a search crawler) gets the landing page at once, without asking Clerk", async () => {

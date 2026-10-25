@@ -8,6 +8,7 @@ const crypto = require("node:crypto");
 
 require("./db"); // opens the database and creates the tables
 const clerkAuth = require("./clerk-auth");
+const analytics = require("./analytics");
 const { analyzeEssay, AnalysisError } = require("./analyze");
 const { askSmallModel } = require("./hint-ai");
 const { handleGuidedFixRoute } = require("./guided-fix-routes");
@@ -272,6 +273,9 @@ async function handleProfile(request, response) {
 const server = http.createServer((request, response) => {
   // What the pages may know about sign-in (public/clerk-load.js): open to everyone, never the secret key.
   if (request.method === "GET" && request.url.split("?")[0] === "/api/auth/config") return sendJson(response, 200, clerkAuth.publicConfig());
+
+  // The Google Analytics ID for the landing page (public/analytics.js): public, and empty unless GA_MEASUREMENT_ID is set.
+  if (request.method === "GET" && request.url.split("?")[0] === "/api/analytics/config") return sendJson(response, 200, analytics.publicConfig());
 
   if (!clerkAuth.inUse()) return serveAs(userIdFromCookie(request.headers.cookie), request, response);
 

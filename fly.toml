@@ -13,6 +13,8 @@ primary_region = "cdg"
   TZ = "Asia/Shanghai"
   # The live address. Clerk sign-in only accepts sign-in passes made for it (see clerk-auth.js).
   APP_ORIGIN = "https://betterwrite.fly.dev"
+  # Google Analytics (analytics.js). The ID is public, so it is not a secret. Only the landing page uses it, after a yes.
+  GA_MEASUREMENT_ID = "G-4BBD21G6FE"
 
 # The permanent disk: the database lives here, so it survives every update.
 [mounts]

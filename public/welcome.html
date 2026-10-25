@@ -23,6 +23,7 @@
   <script src="moments.js"></script>
   <script src="welcome.js"></script>
   <script src="clerk-load.js"></script>
+  <script src="analytics.js"></script>
 </head>
 <!-- The landing page (2026-10-24, built from design/landing-a-sketch.html and design/landing-b-sketch.html: the
      owner chose A's opening, then B's ladder, the day, "Then and now" and the three rules; 2026-10-25: it speaks to
@@ -264,7 +265,10 @@
 
     <footer class="lp-foot">
       <span>BetterWrite · An English writing coach</span>
-      <a href="/" data-auth="sign-in">Sign in</a>
+      <span class="lp-foot-links">
+        <button type="button" class="lp-foot-btn" data-analytics-choice hidden>Analytics choice</button>
+        <a href="/" data-auth="sign-in">Sign in</a>
+      </span>
     </footer>
   </div>
 </body>
