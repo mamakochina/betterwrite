@@ -3,7 +3,8 @@
 // They read the ai_calls log (every AI call is saved there with its estimated cost).
 // "Today" and "this month" are this computer's calendar day and month, like the ladder.
 const db = require("./db");
-const { MONTHLY_BUDGET_USD, DAILY_USER_USD, PUBLIC_MONTHLY_USD } = require("./config");
+const { MONTHLY_BUDGET_USD } = require("./config");
+const { getLimits, dailyCapFor, userCap } = require("./ai-limits");
 
 // AnalysisError lives in analyze.js, which needs this file too. Reading it only when it is
 // needed (not at the top) stops the two files from waiting for each other at start.
@@ -22,9 +23,9 @@ const DAILY_LIMIT_ON = false;
 // check runs on my AI key.
 const OWNER_USER_ID = 1;
 
-// Does the daily limit apply to this user?
+// Does the daily limit apply to this user? Not to a person whose dollar cap the admin chose: that cap is their only limit.
 function dailyLimitOn(userId) {
-  return DAILY_LIMIT_ON || userId !== OWNER_USER_ID;
+  return DAILY_LIMIT_ON || (userId !== OWNER_USER_ID && userCap(userId) === null);
 }
 // The monthly budget is off too (my request, 2026-10-13): checks are never paused for cost
 // while I am the only user. The code stays: set this to true to turn it back on. A fake-AI test
@@ -70,20 +71,17 @@ function checkDailyLimit(userId, now = new Date(), on = dailyLimitOn(userId), bu
 
 // Caps for everyone except me (AYB, user 1). Called by getClient() in analyze.js right before every AI call
 // of every kind, so no route can forget it. Throws a calm message (no AI call) when:
-// - the pause switch is on (AI_PAUSED=1, set with `fly secrets set AI_PAUSED=1`),
-// - this person's AI calls today already cost DAILY_USER_USD,
-// - all other people's calls this month together already cost PUBLIC_MONTHLY_USD.
-// limits = { paused, dailyUsd, monthlyUsd } replaces the real values (tests). The caps in config.js can be
-// changed without a deploy by the Fly settings DAILY_USER_USD and PUBLIC_MONTHLY_USD.
-function numberFromEnv(name, fallback) {
-  const value = Number(process.env[name]);
-  return process.env[name] && Number.isFinite(value) && value >= 0 ? value : fallback;
-}
+// - the pause switch is on (the admin's switch in Settings, or the Fly setting AI_PAUSED=1),
+// - this person's AI calls today already cost their daily cap (the general one, or the one the admin chose for them),
+// - all other people's calls this month together already cost the monthly cap.
+// The caps come from ai-limits.js (saved by the admin, else the Fly settings, else config.js).
+// limits = { paused, dailyUsd, monthlyUsd } replaces them (tests).
 function checkPublicLimits(userId, now = new Date(), limits = {}) {
   if (userId === OWNER_USER_ID) return;
-  const paused = limits.paused !== undefined ? limits.paused : process.env.AI_PAUSED === "1";
-  const dailyUsd = limits.dailyUsd !== undefined ? limits.dailyUsd : numberFromEnv("DAILY_USER_USD", DAILY_USER_USD);
-  const monthlyUsd = limits.monthlyUsd !== undefined ? limits.monthlyUsd : numberFromEnv("PUBLIC_MONTHLY_USD", PUBLIC_MONTHLY_USD);
+  const saved = getLimits();
+  const paused = limits.paused !== undefined ? limits.paused : saved.paused;
+  const dailyUsd = limits.dailyUsd !== undefined ? limits.dailyUsd : dailyCapFor(userId);
+  const monthlyUsd = limits.monthlyUsd !== undefined ? limits.monthlyUsd : saved.monthlyUsd;
   if (paused) throw analysisError("The AI help is paused for a short while. Your writing stays here. Please try again later.", 429);
   const spent = db
     .prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM ai_calls WHERE user_id = ? AND created_at >= ?")
@@ -91,14 +89,26 @@ function checkPublicLimits(userId, now = new Date(), limits = {}) {
   if (spent >= dailyUsd) {
     throw analysisError("You have used today's AI help. Your writing stays here, so come back tomorrow.", 429);
   }
-  const shared = db
-    .prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM ai_calls WHERE user_id != ? AND created_at >= ?")
-    .get(OWNER_USER_ID, startOfMonth(now)).usd;
-  if (shared >= monthlyUsd) {
-    const [, month, day] = budgetResumes(now).split("-").map(Number);
-    const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    throw analysisError("BetterWrite has used its AI help for this month. Your writing stays here. It starts again on " + day + " " + names[month - 1] + ".", 429);
+  if (publicSpend(now).monthUsd >= monthlyUsd) {
+    throw analysisError("BetterWrite has used its AI help for this month. Your writing stays here. It starts again on " + resumesText(now) + ".", 429);
   }
+}
+
+// What everyone except me has spent: today, this month, and how many people used the AI today.
+function publicSpend(now = new Date()) {
+  const sum = (since) =>
+    db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM ai_calls WHERE user_id != ? AND created_at >= ?").get(OWNER_USER_ID, since).usd;
+  const people = db
+    .prepare("SELECT COUNT(DISTINCT user_id) AS n FROM ai_calls WHERE user_id != ? AND created_at >= ?")
+    .get(OWNER_USER_ID, startOfDay(now)).n;
+  return { todayUsd: sum(startOfDay(now)), monthUsd: sum(startOfMonth(now)), peopleToday: people };
+}
+
+// The day the monthly cap starts again, as people read it: "1 Nov".
+function resumesText(now = new Date()) {
+  const [, month, day] = budgetResumes(now).split("-").map(Number);
+  const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return day + " " + names[month - 1];
 }
 
 // Tests must never reach the real AI, even when a key is in .env. This is true under
@@ -172,6 +182,6 @@ function costSummary(userId, now = new Date(), budgetOn = monthlyBudgetOn()) {
 }
 
 module.exports = {
-  checksToday, checkDailyLimit, checkPublicLimits, dailyLimitOn, checkMonthlyBudget, monthCostUsd, monthlyBudget, monthlyBudgetOn, budgetMessage, budgetResumes, fakeAiOnly,
+  checksToday, checkDailyLimit, checkPublicLimits, publicSpend, resumesText, dailyLimitOn, checkMonthlyBudget, monthCostUsd, monthlyBudget, monthlyBudgetOn, budgetMessage, budgetResumes, fakeAiOnly,
   costSummary, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON, OWNER_USER_ID, MONTHLY_BUDGET_ON, CHECK_PURPOSES,
 };

@@ -87,6 +87,33 @@
       <p class="cost-note" id="cost-note">Estimates, worked out from the price list in config.js times the provider's price factor. This month counts every AI call, test runs too; when it reaches the monthly budget, the AI stops until next month. Task checks and Free write analyses count as checks.</p>
     </section>
 
+    <!-- Owner-only (the admin, AYB): hidden until limits.js is allowed to read /api/admin/limits. -->
+    <section aria-labelledby="limits-title" id="limits-section" hidden>
+      <h2 id="limits-title">AI limits for other people</h2>
+      <p class="cost-note">These limits protect your AI bill when others use the app. They never apply to you. Every kind of AI call counts, and people see a calm message when they reach a limit; their writing stays on the page.</p>
+      <dl class="costs">
+        <div><dt>Others today</dt><dd id="limit-today">…</dd></div>
+        <div><dt>Others this month</dt><dd id="limit-month">…</dd></div>
+        <div><dt>People using AI today</dt><dd id="limit-people-today">…</dd></div>
+      </dl>
+      <label class="toggle limit-pause">
+        <input type="checkbox" id="limit-paused"> Pause the AI for everyone except me
+      </label>
+      <p class="cost-note" id="limit-server-paused" hidden>The server setting AI_PAUSED is also on, so the AI stays paused for others until you remove it (<code>fly secrets unset AI_PAUSED -a betterwrite</code>).</p>
+      <div class="limit-fields">
+        <label class="limit-label"><span>General daily cap per person ($)</span><input type="text" inputmode="decimal" id="limit-daily" class="limit-input"></label>
+        <label class="limit-label"><span>Monthly cap for all other people together ($)</span><input type="text" inputmode="decimal" id="limit-monthly" class="limit-input"></label>
+      </div>
+      <p class="cost-note">When the monthly cap is used up, the AI pauses for others until <span id="limit-resumes">…</span>. A person you give their own cap below is limited by that cap alone, not by the general daily cap or the 20 checks a day; the monthly cap and the pause switch still stop everyone.</p>
+      <div class="btns backup-btns">
+        <button type="button" class="btn" id="limit-save">Apply the limits</button>
+      </div>
+      <h3 class="limit-heading">People</h3>
+      <p class="cost-note" id="limit-no-people" hidden>Nobody else has signed up yet.</p>
+      <ul class="limit-people" id="limit-people"></ul>
+      <p id="limit-message" class="form-message" aria-live="polite"></p>
+    </section>
+
     <section aria-labelledby="backup-title">
       <h2 id="backup-title">Backup</h2>
       <p class="cost-note">Download your ledger and Free write bands as one file, or add them back from that file. Adding the same file twice changes nothing.</p>
@@ -121,6 +148,7 @@
 
   <script src="profile-form.js"></script>
   <script src="costs.js"></script>
+  <script src="limits.js"></script>
   <script src="reset.js"></script>
   <script src="backup.js"></script>
   <script src="moments.js"></script>

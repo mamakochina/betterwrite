@@ -5,6 +5,8 @@ const { test, expect } = require("@playwright/test");
 async function setUp(page, costs) {
   await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "C1", goal: "General" } } }));
   await page.route("**/api/costs", (route) => route.fulfill(costs));
+  // The AI limits card has its own spec (limits.spec.js); here it stays out of the pictures.
+  await page.route("**/api/admin/limits", (route) => route.fulfill({ status: 403, json: { error: "x" } }));
 }
 
 test("shows today's cost, this month's cost of the budget, and today's checks", async ({ page }) => {

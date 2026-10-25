@@ -364,6 +364,15 @@ db.exec(`
   )
 `);
 
+// Settings the admin changes in the app (ai-limits.js): the AI pause switch, the dollar caps for other people
+// and a different daily cap for one chosen person. App-wide, not per user: only the admin can change them.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS app_settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )
+`);
+
 // Costs logged before the provider price factor are multiplied by it, once (price-factor-fix.js).
 // The database is copied to data/betterwrite-before-price-factor.db first.
 const inMemory = dbFile === ":memory:";

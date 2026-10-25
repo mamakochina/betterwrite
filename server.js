@@ -41,6 +41,7 @@ const { handleReportRoute } = require("./report-routes");
 const { handleUsageReportRoute } = require("./usage-report-routes");
 const { handleAdminUsersRoute } = require("./admin-users-routes");
 const { handleContactRoute } = require("./contact-routes");
+const { handleAdminLimitsRoute } = require("./admin-limits-routes");
 const { getPlacement, getLevelChecks } = require("./level-store");
 const { levelHistory } = require("./level-check");
 const { logUsage, logRouteError } = require("./usage-log");
@@ -344,6 +345,8 @@ function handleRequest(request, response) {
   if (handleUsageReportRoute(request, response, urlPath, allLevels)) return;
 
   if (handleAdminUsersRoute(request, response, urlPath)) return;
+
+  if (handleAdminLimitsRoute(request, response, urlPath, readBody)) return;
 
   if (request.method === "POST" && urlPath === "/api/analyze") {
     handleAnalyze(request, response);
