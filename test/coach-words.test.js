@@ -1,7 +1,7 @@
 // The coach's words (public/coach-words.js): code picks the line from what it knows, so a cheer is always true.
 const test = require("node:test");
 const assert = require("node:assert");
-const { numberWord, notYetLead, passLine, stageDoneLine, LADDER_DONE_LINE, lastTryLine, warmupVerdict } = require("../public/coach-words");
+const { numberWord, notYetLead, passLine, stageDoneLine, LADDER_DONE_LINE, lastTryLine, warmupVerdict, practiceVerdict, practiceLine } = require("../public/coach-words");
 
 test("numbers become plain words up to ten", () => {
   assert.strictEqual(numberWord(1), "one");
@@ -47,4 +47,25 @@ test("warm-up: 'it's sticking' only for an old sentence that was right on an ear
 test("'comes back tomorrow' is true: a wrong warm-up answer waits one day", () => {
   const { WRONG_WAIT_DAYS } = require("../daily-warmup");
   assert.strictEqual(WRONG_WAIT_DAYS, 1);
+});
+
+test("practice: a right answer is cheered and names the move, a not-yet stays calm and keeps going", () => {
+  assert.deepStrictEqual(practiceVerdict({ right: true, step: "write" }), { lead: "Right!", after: "That is the move: you did it in your own words." });
+  assert.strictEqual(practiceVerdict({ right: true, step: "fix" }).lead, "Right!");
+  assert.match(practiceVerdict({ right: true, step: "fix" }).after, /own sentence/);
+  const notYet = practiceVerdict({ right: false, step: "finish" });
+  assert.strictEqual(notYet.lead, "Not yet.");
+  // Rule 6: a not-yet never cheers and never says it is nearly right (code does not know that)
+  assert.doesNotMatch(notYet.after, /!|nearly|almost|great|well done/i);
+});
+
+test("practice: the judge's line loses its own verdict word, so the lead word is not said twice", () => {
+  assert.strictEqual(practiceLine("Not yet: it says the point again."), "It says the point again.");
+  assert.strictEqual(practiceLine("That works: it says what the example shows."), "It says what the example shows.");
+  assert.strictEqual(practiceLine("Right. 'people stopped going to work' is a real change."), "'people stopped going to work' is a real change.");
+  // A line that does not start with a verdict word stays as it is
+  assert.strictEqual(practiceLine("The 'wake up earlier' part is a real change, so your step works."), "The 'wake up earlier' part is a real change, so your step works.");
+  assert.strictEqual(practiceLine("You've said the same thing again."), "You've said the same thing again.");
+  assert.strictEqual(practiceLine("Rightly said."), "Rightly said.");
+  assert.strictEqual(practiceLine(""), "");
 });

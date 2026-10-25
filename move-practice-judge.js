@@ -192,7 +192,7 @@ Judge ONLY the move. Ignore spelling, small grammar slips, capitals and the full
 
 Return:
 - fault: the one that is true: ${faultNames(move).map((name) => '"' + name + '"').join(", ")}.
-- line: ONE short sentence of at most ${MAX_COACH_LINE_WORDS} words, in plain words, talking to the learner as "you". If "none": say what works, quoting at most 6 of their words in single quotes. Otherwise: say exactly what is missing. Never write their sentence again or a better one, and never give the missing words.
+- line: ONE short sentence of at most ${MAX_COACH_LINE_WORDS} words, in plain words, talking to the learner as "you". If "none": a warm, specific cheer that starts with what works: quote at most 6 of their words in single quotes and say what those words do ('The 'wake up earlier' part is a real change, so your step works.'). Praise the move, never the person, and do not write 'Right' or 'Well done' (the page adds its own). Otherwise: say exactly what is missing, kindly. Never write their sentence again or a better one, and never give the missing words.
 - question: if not "none", ONE question that leads the learner to what is missing, by this rule:
 ${questionRule({ thing: "answer", goal: "the answer gives the missing piece" })}
   "" if "none".`;

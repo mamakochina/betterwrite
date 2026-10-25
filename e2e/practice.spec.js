@@ -200,12 +200,12 @@ test("a practice from See it to Ready: five steps, three right answers in my own
   await expect(page.locator(".pr-nudge")).toHaveText("Write a few words first.");
   await page.locator(".pr-fill").fill("birds sing and it is calm");
   await next(page, "Check my comment").click();
-  await expect(page.locator(".pr-coach .say")).toHaveText("Not yet: it says the point again. What changed for the person in your example?");
+  await expect(page.locator(".pr-coach .say")).toHaveText("Not yet. It says the point again. What changed for the person in your example?");
   await expect(page.locator("#stage .learn-slip")).toContainText(SET.finish[0].point); // the same item stays
   await expect(page.locator(".pr-fill")).toBeEditable();
   await page.locator(".pr-fill").fill("it shows that a calm start helps me think");
   await next(page, "Check my comment").click();
-  await expect(page.locator(".pr-coach .say")).toHaveText("That works: it says what the example shows.");
+  await expect(page.locator(".pr-coach .say")).toHaveText("Right! It says what the example shows.");
   await expect(page.locator(".pr-fill")).not.toBeEditable();
   await expect(page.getByRole("button", { name: "Check my comment" })).toBeHidden();
   await next(page, "Next: Fix yours").click();
@@ -224,14 +224,14 @@ test("a practice from See it to Ready: five steps, three right answers in my own
   await expect(page.getByRole("button", { name: "Next hint" })).toBeHidden();
   await page.locator("#fix-box").fill("This shows there is more than one way to eat.");
   await next(page, "Check my sentence").click();
-  await expect(page.locator(".pr-coach .say")).toHaveText("That works: it says what the example shows.");
+  await expect(page.locator(".pr-coach .say")).toHaveText("Right! It says what the example shows.");
   await next(page, "Next: Write it").click();
 
   // 5 Write it: no frame; the third right answer makes me Ready.
   await expect(page.locator(".pr-count")).toHaveText("Step 5 of 5");
   await page.locator("#write-box").fill("This shows a calm start helps me think.");
   await next(page, "Check my comment").click();
-  await expect(page.locator(".pr-coach .say")).toHaveText("That works: it says what the example shows.");
+  await expect(page.locator(".pr-coach .say")).toHaveText("Right! It says what the example shows.");
   await next(page, "See your result").click();
 
   // Ready: my three right answers, and the way back to the task.
@@ -409,7 +409,7 @@ test("a B2 learner sees Made for you and a practice step in B2 words, with no C1
   await expect(page.locator("#stage .learn-slip")).toContainText(B2_SET.finish[0].point);
   await page.locator(".pr-fill").fill("it shows that a quick run can wake the whole day");
   await next(page, "Check my comment").click();
-  await expect(page.locator(".pr-coach .say")).toHaveText("That works: it says what the example shows.");
+  await expect(page.locator(".pr-coach .say")).toHaveText("Right! It says what the example shows.");
   await next(page, "Next: Fix yours").click();
   await expect(page.locator(".pr-slip-weak .pr-text")).toHaveText("This shows that kindness is good.");
   await expect(page.locator("main")).not.toContainText("C1");
@@ -979,6 +979,8 @@ for (const scheme of ["light", "dark"]) {
         await shot("5-finish-not-yet");
         await page.locator(".pr-fill").fill("it shows that a calm start helps me think");
         await next(page, "Check my comment").click();
+        await expect(page.locator(".pr-coach.pr-right .pr-lead")).toHaveText("Right!"); // a right answer is the green bubble
+        await shot("5b-finish-right");
         await next(page, "Next: Fix yours").click();
         await page.getByRole("button", { name: "Get a hint" }).click();
         await shot("6-fix-hint");

@@ -241,15 +241,21 @@ function itemCard(item, labels = {}) {
   return slip;
 }
 
-// A coach bubble with the judge's line, and its question when it is a not-yet.
-function coachBubble(line, question) {
-  const box = h("div", "coach pr-coach");
+// A coach bubble with the judge's line, and its question when it is a not-yet. A right answer is green with
+// "Right!" in front and a warm small line under it; a not-yet stays calm and says to keep going
+// (coach-words.js picks those words; the judge's own line says what works or what is missing).
+function coachBubble(line, question, verdict, step) {
+  const right = verdict === "right";
+  const words = practiceVerdict({ right, step });
+  const box = h("div", "coach pr-coach " + (right ? "pr-right" : "pr-notyet"));
   box.setAttribute("role", "status");
   const chat = h("div", "chat");
   const bubble = h("div", "bubble coach-says newest");
   const who = h("span", "who");
   who.append(h("i", "dot"), "Coach");
-  bubble.append(who, h("p", "say", (line + " " + (question || "")).trim()));
+  const say = h("p", "say");
+  say.append(h("strong", "pr-lead", words.lead), " " + (practiceLine(line) + " " + (question || "")).trim());
+  bubble.append(who, say, h("p", "small pr-after", words.after));
   chat.append(bubble);
   box.append(chat);
   return box;
@@ -394,9 +400,9 @@ function showReply(reply, { box, checkRow, actions, status, slot, step }) {
     return;
   }
   slot.textContent = "";
-  const bubble = coachBubble(result.line, result.verdict === "right" ? "" : result.question);
+  const bubble = coachBubble(result.line, result.verdict === "right" ? "" : result.question, result.verdict, step);
   slot.append(bubble);
-  announce(result.line + " " + (result.question || ""));
+  announce((result.verdict === "right" ? "Right! " : "Not yet. ") + result.line + " " + (result.question || ""));
   // A right answer in a writing step is a small moment (the judge said "right"; code counts the steps).
   if (result.verdict === "right" && typeof Moments !== "undefined") Moments.small({ pop: bubble });
   const goOn = result.verdict === "right" || reply.view.easier || reply.view.ended || reply.view.step !== step;
@@ -436,7 +442,7 @@ function drawFinish(data) {
   checkRow.append(check);
   const status = statusLine();
   const slot = h("div");
-  if (data.last) slot.append(coachBubble(data.last.line, data.last.question));
+  if (data.last) slot.append(coachBubble(data.last.line, data.last.question, "not_yet", view.step));
   const actions = h("div", "pr-actions");
   actions.hidden = true;
   fill.addEventListener("input", () => tell(status, ""));
@@ -498,7 +504,7 @@ function drawFix(data) {
   checkRow.append(row);
   box.addEventListener("input", () => tell(status, ""));
   wrap.append(checkRow, list);
-  if (data.last) slot.append(coachBubble(data.last.line, data.last.question));
+  if (data.last) slot.append(coachBubble(data.last.line, data.last.question, "not_yet", view.step));
   stage.append(wrap, status, slot, actions);
   box.focus({ preventScroll: true });
 }
@@ -516,7 +522,7 @@ function drawWrite(data) {
   checkRow.append(check);
   box.addEventListener("input", () => tell(status, ""));
   wrap.append(checkRow);
-  if (data.last) slot.append(coachBubble(data.last.line, data.last.question));
+  if (data.last) slot.append(coachBubble(data.last.line, data.last.question, "not_yet", view.step));
   stage.append(wrap, status, slot, actions);
   box.focus({ preventScroll: true });
 }

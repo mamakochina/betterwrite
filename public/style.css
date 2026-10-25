@@ -6245,6 +6245,19 @@ main.page > section.pr-stage { padding: var(--s-5) var(--s-6) var(--s-6); }
 .pr-nudge[hidden] { display: none; }
 .pr-coach { margin-bottom: var(--s-4); }
 .pr-coach .bubble { max-width: 100%; }
+/* The coach's answer in a writing step: a right answer is green with a check ("Right!", same as the Spot it
+   feedback), a not-yet is the calm pink tint. No thick side stripe: a hairline border all round. */
+.pr-coach .bubble.coach-says.newest { border: 1.5px solid var(--rule); }
+.pr-coach .pr-lead { display: inline-flex; align-items: center; gap: 6px; font: 800 17px/1.4 var(--display); }
+.pr-coach .pr-lead::before { content: ""; width: 16px; height: 16px; flex: none; background: currentColor; -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat; }
+.pr-coach .pr-after { font: 500 14px/1.45 var(--ui); color: var(--ink); opacity: .8; }
+.pr-coach.pr-right .bubble.coach-says.newest { background: var(--g-tint); border-color: var(--g-hl); }
+.pr-coach.pr-right .bubble .dot { background: var(--g-strong); }
+.pr-coach.pr-right .bubble .who { color: var(--g-strong); }
+.pr-coach.pr-right .pr-lead { color: var(--g-strong); }
+.pr-coach.pr-notyet .bubble.coach-says.newest { background: var(--p-tint); border-color: var(--p-hl); }
+.pr-coach.pr-notyet .pr-lead { color: var(--p-strong); }
+.pr-coach.pr-notyet .pr-lead::before { -webkit-mask-image: var(--i-again); mask-image: var(--i-again); }
 .pr-stage .learn-write textarea:focus { box-shadow: inset 0 0 0 2px var(--pen); }
 .pr-stage .learn-write { margin-bottom: 0; }
 .pr-write-label { font: 700 14px/1.3 var(--display); color: var(--ink); }

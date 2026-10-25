@@ -150,6 +150,8 @@ Plain, short, active. "Meets C1!" and "Not yet" are the only verdicts. Talk to m
 5. **A mistake is a step.** "Not yet" stays calm, and the next small step is always there ("Trying first helps you remember the right words. This sentence comes back tomorrow.").
 6. **Never cheer for what did not happen.** A pass the coach helped with is "Meets C1, with help" (no "!", no moment); the last try praises the effort ("Five tries on one task is real practice."), not a pass.
 
+**Practice answers (2026-10-25):** the coach's answer in a Practice writing step has its own colour for what happened, not the page's pink: a right answer is a green bubble (green tint, hairline border, a check) that starts "Right!", then the judge's line (it starts with what works and quotes the learner's words), then one small line naming the move; a not-yet is the pink tint with "Not yet.", the judge's line, its question and one calm line that keeps going. No thick coloured side stripe on a coach bubble.
+
 
 ## Moments (2026-10-24, `public/moments.js`, the "Moments" section at the end of `style.css`; sketch `design/session-sketch.html`)
 What I see and hear when I really move forward. Only code starts a moment (a page calls it after a code decision), never the AI. Five sizes, so a big step still feels big on day 100:

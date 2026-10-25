@@ -53,6 +53,21 @@ function warmupVerdict({ correct, kind, rightBefore }) {
   };
 }
 
+// The judge's line without its own verdict word ("Not yet: ...", "That works: ..."), because the page puts its lead
+// word in front ("Not yet." / "Right!") and one word should not be said twice. The next letter becomes a capital.
+function practiceLine(line) {
+  const text = String(line || "").trim().replace(/^(?:not yet|right|that works)\s*[:.,!]\s*/i, "");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// A Practice answer in a writing step (Finish it, Fix yours, Write it). The judge's own line says what works or
+// what is missing; this is the lead word and the small line under it. A right answer is a real step (rule 4), so it
+// gets "Right!" and names the move, not the person (rule 2); a not-yet is calm and keeps going (rule 5).
+function practiceVerdict({ right, step }) {
+  if (right) return { lead: "Right!", after: step === "fix" ? "Your own sentence does the move now. That is the whole point of this step." : "That is the move: you did it in your own words." };
+  return { lead: "Not yet.", after: "Every try builds the move. Change one thing and try again." };
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { numberWord, notYetLead, passLine, stageDoneLine, LADDER_DONE_LINE, lastTryLine, warmupVerdict };
+  module.exports = { numberWord, notYetLead, passLine, stageDoneLine, LADDER_DONE_LINE, lastTryLine, warmupVerdict, practiceVerdict, practiceLine };
 }
