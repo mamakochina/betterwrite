@@ -83,8 +83,8 @@ test("/api/auth/config gives the pages the public key and never the secret one",
 test("signed out: '/' is the landing page, other pages go back to '/', /api/ calls say signed out, files stay open", async () => {
   const home = await get("/");
   assert.strictEqual(home.status, 200);
-  assert.match(home.text, /Write English like a C1 writer/);
-  assert.match((await get("/welcome.html")).text, /Write English like a C1 writer/);
+  assert.match(home.text, /Write your way to <span class="lp-hl">the next level\.<\/span>/);
+  assert.match((await get("/welcome.html")).text, /Write your way to <span class="lp-hl">the next level\.<\/span>/);
   for (const page of ["/index.html", "/write.html", "/settings.html", "/today", "/index%2Ehtml"]) {
     const answer = await get(page);
     assert.strictEqual(answer.status, 302, page);
@@ -94,7 +94,7 @@ test("signed out: '/' is the landing page, other pages go back to '/', /api/ cal
   assert.strictEqual(api.status, 401);
   assert.strictEqual(api.headers.get("x-auth"), "signed-out");
   assert.deepStrictEqual(JSON.parse(api.text), { error: "Please sign in again.", signedOut: true });
-  for (const file of ["/style.css", "/clerk-load.js", "/logo.svg", "/fonts/literata.woff2"]) {
+  for (const file of ["/style.css", "/clerk-load.js", "/welcome.js", "/moments.js", "/logo.svg", "/fonts/literata.woff2"]) {
     assert.strictEqual((await get(file)).status, 200, file);
   }
 });

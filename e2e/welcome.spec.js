@@ -1,19 +1,154 @@
-// Browser tests for the landing page (welcome.html) and the sign-in pieces in the browser (clerk-load.js, and the
-// account menu in profile-menu.js), at phone (360px) and desktop (1280px) width. The test server has no Clerk
-// keys, so sign-in is off unless a test fakes /api/auth/config; Clerk's own scripts are never loaded from the internet.
+// Browser tests for the landing page (welcome.html, welcome.js) and the sign-in pieces in the browser (clerk-load.js,
+// and the account menu in profile-menu.js), at phone (360px) and desktop (1280px) width. The test server has no
+// Clerk keys, so sign-in is off unless a test fakes /api/auth/config; Clerk's own scripts are never loaded from the
+// internet.
 const { test, expect } = require("@playwright/test");
 
-test("the landing page tells what the app is, with the ladder, a day, then and now, and the three rules", async ({ page }) => {
-  await page.goto("/welcome.html");
-  await expect(page).toHaveTitle("BetterWrite: an English writing coach");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Write English like a C1 writer, one skill at a time.");
-  for (const name of ["The C1 ladder", "A day with BetterWrite", "Progress you can see in your own words", "Three rules the coach keeps", "Your first step is one sentence."]) {
-    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
-  }
-  await expect(page.locator(".lp-stage")).toHaveCount(5);
-  await expect(page.locator(".lp-day li")).toHaveCount(5);
+async function noSideScroll(page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+}
+
+test("the landing page tells one story for both levels: the title, the climb, 'Not yet', then and now, the last call", async ({ page }) => {
+  await page.goto("/welcome.html");
+  await expect(page).toHaveTitle("BetterWrite: an English writing coach");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Write your way to the next level.");
+  for (const name of ["Start small. Finish strong.", "Every “Not yet” is one step closer.", "See how far you have come, in your own words.", "Your next level starts with one sentence."]) {
+    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+  }
+  await noSideScroll(page);
+});
+
+test("the level switch shows the B2 story first and the C1 story after 'B2 to C1', and the arrow keys work", async ({ page }) => {
+  await page.goto("/welcome.html");
+  const b2 = page.getByRole("radio", { name: "B1 to B2" });
+  const c1 = page.getByRole("radio", { name: "B2 to C1" });
+  await expect(b2).toBeChecked();
+  // B2 first: the demo, the try tag, the climb bar (19 skills, the B2 level check) and the then-and-now card
+  await expect(page.locator(".lp-demo .lp-word:visible")).toHaveText("Meets B2!");
+  await expect(page.locator(".lp-demo [data-for='c1'] .lp-word")).toBeHidden();
+  await expect(page.locator(".lp-try-tag:visible").last()).toHaveText("Try 3 · Meets B2!");
+  await expect(page.locator(".lp-ladder:visible .lp-bar i")).toHaveCount(19);
+  await expect(page.locator(".lp-ladder:visible .lp-tag-end")).toHaveText("The B2 level check");
+  await expect(page.locator(".lp-then dl:visible")).toContainText("Phones can distract students in class, so they learn less.");
+  await expect(page.locator(".lp-then-note:visible")).toContainText("like a B2 writer");
+  // a tap on the second option: the C1 story
+  await page.locator(".lp-opt", { hasText: "C1" }).click();
+  await expect(c1).toBeChecked();
+  await expect(page.locator(".lp-demo .lp-word:visible")).toHaveText("Meets C1!");
+  await expect(page.locator(".lp-demo [data-for='b2'] .lp-word")).toBeHidden();
+  await expect(page.locator(".lp-try-tag:visible").last()).toHaveText("Try 3 · Meets C1!");
+  await expect(page.locator(".lp-ladder:visible .lp-bar i")).toHaveCount(21);
+  await expect(page.locator(".lp-ladder:visible .lp-tag-end")).toHaveText("The C1 level check");
+  await expect(page.locator(".lp-then dl:visible")).toContainText("Heavy use of social media may leave some teenagers less happy.");
+  await expect(page.locator(".lp-then-note:visible")).toContainText("like a C1 writer");
+  await noSideScroll(page);
+  // the arrow keys move between the two options, as they do for any radios
+  await c1.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(b2).toBeChecked();
+  await expect(page.locator(".lp-demo .lp-word:visible")).toHaveText("Meets B2!");
+  await page.keyboard.press("ArrowRight");
+  await expect(c1).toBeChecked();
+  // and the focus is easy to see: a ring around the option that has it
+  await expect(page.locator(".lp-opt:has(input[value='c1'])")).toHaveCSS("outline-style", "solid");
+});
+
+test.describe("with motion", () => {
+  // Nothing is saved in this browser, so the sounds are on: the demo must stay silent all by itself.
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test.beforeEach(async ({ page }) => {
+    // Counts the notes (Web Audio oscillators) the page plays.
+    await page.addInitScript(() => {
+      window.__notes = 0;
+      const Real = window.AudioContext || window.webkitAudioContext;
+      if (!Real) return;
+      window.AudioContext = class extends Real {
+        createOscillator() {
+          window.__notes += 1;
+          return super.createOscillator();
+        }
+      };
+    });
+  });
+
+  test("the demo plays once when it is in view, ends done, and plays again on 'Watch it again', without a sound", async ({ page }) => {
+    await page.goto("/welcome.html");
+    await expect(page.locator("html")).toHaveClass(/lp-motion/);
+    await expect(page.locator(".lp-hero h1 .lp-hl")).toHaveClass(/is-drawn/); // the title's stroke has drawn itself
+    const figure = page.locator(".lp-demo");
+    const again = page.getByRole("button", { name: "Watch it again" });
+    await expect(again).toBeHidden();
+    await figure.scrollIntoViewIfNeeded();
+    await expect(figure).toHaveAttribute("data-state", "playing");
+    await expect(again).toBeHidden();
+    await expect(figure).toHaveAttribute("data-state", "done", { timeout: 10000 });
+    await expect(again).toBeVisible();
+    // at the end all three sheets are there
+    for (const part of [".lp-paper", ".lp-coach", ".lp-met"]) {
+      await expect(page.locator(".lp-demo [data-for='b2'] " + part)).toHaveCSS("opacity", "1");
+    }
+    // one medium moment, played without its sound
+    expect(await page.evaluate(() => window.Moments.played)).toEqual([{ size: "medium", sound: false }]);
+    // again
+    await again.click();
+    await expect(figure).toHaveAttribute("data-state", "playing");
+    await expect(again).toBeHidden();
+    await expect(figure).toHaveAttribute("data-state", "done", { timeout: 10000 });
+    expect(await page.evaluate(() => window.Moments.played)).toEqual([{ size: "medium", sound: false }, { size: "medium", sound: false }]);
+    expect(await page.evaluate(() => window.__notes)).toBe(0);
+    await noSideScroll(page);
+  });
+
+  test("switching the level plays the demo again, for the new level", async ({ page }) => {
+    await page.goto("/welcome.html");
+    const figure = page.locator(".lp-demo");
+    await figure.scrollIntoViewIfNeeded();
+    await expect(figure).toHaveAttribute("data-state", "done", { timeout: 10000 });
+    await page.locator(".lp-opt", { hasText: "C1" }).click();
+    await expect(figure).toHaveAttribute("data-state", "playing");
+    await expect(page.locator(".lp-demo .lp-word:visible")).toHaveText("Meets C1!");
+    await expect(figure).toHaveAttribute("data-state", "done", { timeout: 10000 });
+    expect(await page.evaluate(() => window.Moments.played.length)).toBe(2);
+  });
+
+  test("the climb: the skills turn green one after another once the bar is in view, the first one stays yellow", async ({ page }) => {
+    await page.goto("/welcome.html");
+    const skills = page.locator(".lp-ladder:visible .lp-bar i");
+    await expect(skills).toHaveCount(19);
+    await expect(skills.last()).toHaveCSS("background-color", "rgb(227, 223, 215)"); // the grey of --rule, until it is seen
+    await page.locator(".lp-climb-sheet").scrollIntoViewIfNeeded();
+    await expect(skills.last()).toHaveCSS("background-color", "rgb(127, 220, 170)", { timeout: 6000 }); // --g-hl
+    await expect(skills.nth(1)).toHaveCSS("background-color", "rgb(127, 220, 170)");
+    await expect(skills.first()).toHaveCSS("background-color", "rgb(255, 216, 77)"); // --y-hl
+    await expect(page.locator(".lp-ladder:visible .lp-tag-end")).toHaveCSS("opacity", "1", { timeout: 6000 });
+  });
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the page is static and complete: all three sheets at once, every stroke drawn, no 'Watch it again'", async ({ page }) => {
+    await page.goto("/welcome.html");
+    await expect(page.locator("html")).not.toHaveClass(/lp-motion/);
+    for (const part of [".lp-paper", ".lp-coach", ".lp-met"]) {
+      const sheet = page.locator(".lp-demo [data-for='b2'] " + part);
+      await expect(sheet).toBeVisible();
+      await expect(sheet).toHaveCSS("opacity", "1");
+    }
+    await expect(page.locator(".lp-demo")).not.toHaveAttribute("data-state", /.*/);
+    await expect(page.getByRole("button", { name: "Watch it again" })).toBeHidden();
+    await expect(page.locator(".lp-hero h1 .lp-hl")).toHaveCSS("background-size", "auto"); // drawn in full, not at 0%
+    // the climb: the first skill yellow, the others grey (nothing runs)
+    const skills = page.locator(".lp-ladder:visible .lp-bar i");
+    await page.locator(".lp-climb-sheet").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    await expect(skills.first()).toHaveCSS("background-color", "rgb(255, 216, 77)");
+    await expect(skills.last()).toHaveCSS("background-color", "rgb(227, 223, 215)");
+    expect(await page.evaluate(() => window.Moments.played.length)).toBe(0);
+    await noSideScroll(page);
+  });
 });
 
 test("without sign-in (no Clerk keys) the buttons simply open the app", async ({ page }) => {
@@ -61,10 +196,11 @@ test("with sign-in on, the profile block is the account menu: who is signed in, 
   await expect(menu.getByRole("button", { name: /Guest profile/ })).toBeHidden();
 });
 
-// Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare.
+// Screenshot tests (DESIGN.md quality bar). The first run saves the pictures; later runs compare. Reduced motion:
+// the page is static and complete, so a picture never catches the demo half way.
 for (const scheme of ["light", "dark"]) {
   test.describe(scheme + " screenshots", () => {
-    test.use({ colorScheme: scheme });
+    test.use({ colorScheme: scheme, reducedMotion: "reduce" });
 
     test("the landing page", async ({ page }) => {
       await page.goto("/welcome.html");

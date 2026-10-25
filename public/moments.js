@@ -228,13 +228,14 @@
   }
 
   // ---- A moment ----
-  // size = "tiny" | "small" | "word" | "medium" | "big". parts = { pop, swipe, draw, burst }: the elements to
+  // size = "tiny" | "small" | "word" | "medium" | "big". parts = { pop, swipe, draw, burst, quiet }: the elements to
   // pop, to sweep with a green highlighter, whose stroke draws itself, and to burst from. Each may be left out.
+  // quiet: true plays the moment without its sound (the landing page's demo is always silent).
   // Two moments never overlap (a pass, then "Day done!" a moment later): the second waits its turn.
   const GAP = { tiny: 350, small: 900, word: 900, medium: 1100, big: 1400 };
   let nextFree = 0;
   function play(size, parts = {}) {
-    played.push({ size, sound: soundOn });
+    played.push({ size, sound: soundOn && !parts.quiet });
     const now = Date.now();
     const wait = Math.max(0, nextFree - now);
     nextFree = Math.max(now, nextFree) + (GAP[size] || 900);
@@ -247,7 +248,7 @@
     [].concat(parts.swipe || []).forEach((el) => draw(el, "moment-swipe"));
     [].concat(parts.draw || []).forEach((el) => draw(el, "moment-draw"));
     if (BURST[size]) burst(parts.burst, BURST[size]);
-    if (soundOn) tune(sound);
+    if (soundOn && !parts.quiet) tune(sound);
   }
 
   // The "Day done" moment runs once a day, however many pages show that the to-do is done.
