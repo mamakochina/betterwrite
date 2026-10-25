@@ -17,6 +17,31 @@ test("shows today's cost, this month's cost of the budget, and today's checks", 
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test("the admin (AYB) sees the AI cost and the Improve the coach card", async ({ page }) => {
+  await setUp(page, { json: { todayUsd: 0, monthUsd: 0, checksToday: 0, dailyLimit: null, budgetOn: false, budgetUsd: 60, budgetSpentUsd: 0 } });
+  await page.route("**/api/profiles", (route) => route.fulfill({ json: { current: { id: 1, name: "AYB", isGuest: false }, people: [{ id: 1, name: "AYB", isGuest: false }], admin: true } }));
+  await page.goto("/settings.html");
+  await expect(page.getByRole("heading", { name: "AI cost" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Improve the coach" })).toBeVisible();
+});
+
+test("another account (not the admin) sees neither the AI cost nor the Improve the coach card, and the costs are never asked for", async ({ page }) => {
+  let costCalls = 0;
+  await page.route("**/api/profile", (route) => route.fulfill({ json: { profile: { targetLevel: "B2", goal: "General" } } }));
+  await page.route("**/api/costs", (route) => {
+    costCalls += 1;
+    return route.fulfill({ json: { checksToday: 1, dailyLimit: 20, budgetOn: false, budgetReached: false, budgetResumes: "2026-11-01" } });
+  });
+  await page.route("**/api/profiles", (route) => route.fulfill({ json: { current: { id: 3, name: "Lina", isGuest: false }, people: [{ id: 3, name: "Lina", isGuest: false }], signedIn: true, email: "lina@example.com", admin: false } }));
+  await page.goto("/settings.html");
+  await expect(page.getByRole("heading", { name: "Look" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Start fresh" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI cost" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Improve the coach" })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Open the problem log" })).toBeHidden();
+  expect(costCalls).toBe(0);
+});
+
 test("says what to do when the costs cannot be loaded", async ({ page }) => {
   await setUp(page, { status: 500, json: { error: "x" } });
   await page.goto("/settings.html");

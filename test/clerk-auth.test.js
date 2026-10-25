@@ -121,6 +121,9 @@ test("signed in: my account opens AYB, the pages get the profile cookie, and I o
   assert.deepStrictEqual(profiles.people.map((person) => person.name), ["AYB"]);
   assert.strictEqual(profiles.signedIn, true);
   assert.strictEqual(profiles.email, "me@example.com");
+  assert.strictEqual(profiles.admin, true, "my account is the admin");
+  assert.strictEqual((await get("/api/usage-report?days=7", "user_me")).status, 200, "the admin reads the problem log");
+  assert.ok("monthUsd" in JSON.parse((await get("/api/costs", "user_me")).text), "the admin sees the cost in dollars");
   assert.strictEqual(JSON.parse((await get("/api/costs", "user_me")).text).dailyLimit, null, "my own checks have no daily limit");
 });
 
@@ -129,6 +132,9 @@ test("a new account gets its own new profile, never sees other names, cannot swi
   assert.strictEqual(profiles.current.name, "Lina");
   assert.notStrictEqual(profiles.current.id, 1);
   assert.deepStrictEqual(profiles.people.map((person) => person.name), ["Lina"]);
+  assert.strictEqual(profiles.admin, false, "another account is not the admin");
+  assert.strictEqual((await get("/api/usage-report?days=7", "user_stranger")).status, 403, "no problem log for another account");
+  assert.ok(!("monthUsd" in JSON.parse((await get("/api/costs", "user_stranger")).text)), "no dollars for another account");
   for (const path of ["/api/profiles/switch", "/api/profiles/guest", "/api/profiles"]) {
     const response = await fetch(baseUrl + path, { method: "POST", headers: { Authorization: "Bearer user_stranger", "Content-Type": "application/json" }, body: JSON.stringify({ id: 1, name: "X" }) });
     assert.strictEqual(response.status, 403, path);

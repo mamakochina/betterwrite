@@ -80,8 +80,8 @@ test("the Guest profile is new and empty: it opens on setup", async () => {
 
 test("a check by the guest is saved and charged to the guest, not to AYB", async () => {
   const guestId = db.prepare("SELECT user_id FROM users WHERE name = 'Guest'").get().user_id;
-  // C2 has no file of its own and gets the C1 ladder; B1 would now get B2, whose skills have other ids.
-  await call("PUT", "/api/profile", { targetLevel: "C2", goal: "General" });
+  // The guest takes the C1 ladder (the B2 ladder has other skill ids).
+  await call("PUT", "/api/profile", { targetLevel: "C1", goal: "General" });
   const aybCalls = count("ai_calls", 1);
   const checked = await call("POST", "/api/today/check", { skillId: SKILL1.id, topic: SKILL1.topics[0], text: GOOD });
   assert.strictEqual(checked.status, 200);

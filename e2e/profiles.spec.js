@@ -46,7 +46,7 @@ test("the Guest button opens an empty guest on setup; the menu there goes back t
   await expect(pill(page)).toHaveAttribute("data-kind", "guest");
 
   // The guest chooses a level like a new person; AYB's setup is not touched.
-  await page.getByLabel("B1").check();
+  await page.getByLabel("B2").check();
   await page.getByLabel("General").check();
   await page.getByRole("button", { name: "Start writing" }).click();
   await expect(page).toHaveURL(/placement\.html$/);
@@ -85,7 +85,7 @@ test("the Free write draft stays with its profile", async ({ page, request }) =>
   await openMenu(page);
   await page.getByRole("button", { name: "Guest profile" }).click();
   await expect(page).toHaveURL(/setup.html$/);
-  await page.request.put("/api/profile", { data: { targetLevel: "B1", goal: "General" } });
+  await page.request.put("/api/profile", { data: { targetLevel: "B2", goal: "General" } });
   await page.goto("/write.html");
   await expect(page.locator("#essay")).toHaveValue("");
 

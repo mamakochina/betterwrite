@@ -7,7 +7,7 @@
 const { AnalysisError } = require("./analyze");
 const { buildReport, reportToMarkdown, namesFromLevels, sinceFor } = require("./usage-report");
 const { listUsage, logRouteError } = require("./usage-log");
-const { currentUserId } = require("./people");
+const { currentUserId, isAdmin } = require("./people");
 
 const DEFAULT_DAYS = 30;
 const MAX_DAYS = 3650;
@@ -30,6 +30,13 @@ function pad(n) {
 // from every level, because the log holds rows of every level I have learned.
 function handleUsageReportRoute(request, response, urlPath, levels) {
   if (request.method !== "GET" || urlPath !== "/api/usage-report") return false;
+
+  // The Problem log is the owner's tool: only the admin (AYB) may read it.
+  if (!isAdmin()) {
+    response.writeHead(403, { "Content-Type": "application/json; charset=utf-8" });
+    response.end(JSON.stringify({ error: "The problem log is for the owner only." }));
+    return true;
+  }
 
   try {
     const query = new URL(request.url, "http://localhost").searchParams;

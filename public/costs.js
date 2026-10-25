@@ -1,4 +1,6 @@
-// The "AI cost" section on the Settings page: today's estimated cost, this month's cost
+// The "AI cost" section on the Settings page (and the "Improve the coach" card), for the admin only (AYB): both stay
+// hidden for every other account, which the server also refuses (GET /api/costs sends no dollars, GET /api/usage-report 403).
+// Today's estimated cost, this month's cost
 // against the monthly budget ("$0.61 of $6.00"), both from the ai_calls log, and how many
 // of today's checks are used (GET /api/costs).
 
@@ -10,6 +12,14 @@ function formatUsd(usd) {
 }
 
 async function loadCosts() {
+  try {
+    const who = await (await fetch("/api/profiles")).json();
+    if (!who.admin) return; // another learner: nothing about cost or the problem log
+    document.getElementById("cost-section").hidden = false;
+    document.getElementById("improve-section").hidden = false;
+  } catch {
+    return; // not sure who this is: stay hidden
+  }
   try {
     const response = await fetch("/api/costs");
     if (!response.ok) throw new Error();

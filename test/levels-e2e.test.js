@@ -186,10 +186,12 @@ test("C1 -> B2 -> C1: both ladders are kept, and a try of the other level never 
   assert.ok(back.ladder.flatMap((s) => s.skills).every((s) => !s.passed));
 });
 
-test("target B1 gets the B2 content, target C2 gets the C1 content", async () => {
-  await chooseTarget("B1");
-  assert.strictEqual((await get("/api/today")).data.level, "B2");
-  await chooseTarget("C2");
+test("B1 and C2 are not choices any more: the route refuses them and the level stays as it was", async () => {
+  await chooseTarget("C1");
+  for (const level of ["B1", "C2"]) {
+    const refused = await fetch(baseUrl + "/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ targetLevel: level, goal: "General" }) });
+    assert.strictEqual(refused.status, 400, level);
+  }
   assert.strictEqual((await get("/api/today")).data.level, "C1");
 });
 

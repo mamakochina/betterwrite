@@ -484,4 +484,9 @@ db.exec(`
   )
 `);
 
+// B1 and C2 are no longer target levels (2026-10-25): a profile that saved one gets the nearest level that has a
+// ladder (B1 -> B2, C2 -> C1), so nobody is left on a choice the pages no longer show. Safe to run every start.
+db.exec("UPDATE profile SET target_level = 'B2' WHERE target_level = 'B1'");
+db.exec("UPDATE profile SET target_level = 'C1' WHERE target_level = 'C2'");
+
 module.exports = db;

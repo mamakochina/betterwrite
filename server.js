@@ -50,7 +50,7 @@ const { skillsToJudge } = require("./skill-uses");
 const { saveSkillUses } = require("./skill-use-store");
 const { saveFreeWriteThinking } = require("./reasoning-store");
 const { offersAfterCheck } = require("./free-write-practice");
-const { currentUserId, userIdFromCookie, runAs } = require("./people");
+const { currentUserId, userIdFromCookie, runAs, isAdmin } = require("./people");
 const { handleProfilesRoute } = require("./profiles-routes");
 
 // The AI functions. Tests replace them with fake ones, so they never call the real API.
@@ -371,7 +371,10 @@ function handleRequest(request, response) {
   // GET /api/costs: today's and this month's AI cost, and today's checks (Settings page).
   if (request.method === "GET" && urlPath === "/api/costs") {
     try {
-      sendJson(response, 200, costSummary(currentUserId()));
+      const costs = costSummary(currentUserId());
+      // Dollars (mine, and the month for everyone) are for the admin only; another learner only gets what the
+      // pages need to say that checks are used up or paused.
+      sendJson(response, 200, isAdmin() ? costs : { checksToday: costs.checksToday, dailyLimit: costs.dailyLimit, budgetOn: costs.budgetOn, budgetReached: costs.budgetReached, budgetResumes: costs.budgetResumes });
     } catch (error) {
       logRouteError(currentUserId(), urlPath, error);
       console.error("Could not load the costs:", error);

@@ -8,7 +8,7 @@
 // (with signedIn and the account's email, for the account menu), and the three POST routes are refused.
 // Nothing here calls the AI.
 const { AnalysisError } = require("./analyze");
-const { currentUserId, listPeople, getPerson, createPerson, getOrCreateGuest, profileCookie } = require("./people");
+const { currentUserId, listPeople, getPerson, createPerson, getOrCreateGuest, profileCookie, isAdmin } = require("./people");
 const clerkAuth = require("./clerk-auth");
 const { emailOfProfile } = require("./clerk-accounts");
 
@@ -21,7 +21,7 @@ function sendJson(response, status, data, cookieFor = null) {
 
 // What the page needs: who is active and everybody.
 function profilesView(activeId) {
-  return { current: getPerson(activeId), people: listPeople() };
+  return { current: getPerson(activeId), people: listPeople(), admin: isAdmin(activeId) };
 }
 
 async function readJson(request, readBody) {
@@ -44,7 +44,7 @@ function handleProfilesRoute(request, response, urlPath, readBody) {
     if (clerkAuth.isOn()) {
       // Never the other people's names: everyone who signs in only sees their own profile.
       const current = getPerson(currentUserId());
-      sendJson(response, 200, { current, people: [current], signedIn: true, email: emailOfProfile(current.id) });
+      sendJson(response, 200, { current, people: [current], signedIn: true, email: emailOfProfile(current.id), admin: isAdmin(current.id) });
     } else {
       sendJson(response, 200, profilesView(currentUserId()));
     }
