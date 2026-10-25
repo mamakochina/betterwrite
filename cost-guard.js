@@ -3,7 +3,7 @@
 // They read the ai_calls log (every AI call is saved there with its estimated cost).
 // "Today" and "this month" are this computer's calendar day and month, like the ladder.
 const db = require("./db");
-const { MONTHLY_BUDGET_USD } = require("./config");
+const { MONTHLY_BUDGET_USD, DAILY_USER_USD, PUBLIC_MONTHLY_USD } = require("./config");
 
 // AnalysisError lives in analyze.js, which needs this file too. Reading it only when it is
 // needed (not at the top) stops the two files from waiting for each other at start.
@@ -65,6 +65,39 @@ function checkDailyLimit(userId, now = new Date(), on = dailyLimitOn(userId), bu
       "You have used today's " + DAILY_CHECK_LIMIT + " checks. Your writing stays here, so check it again tomorrow.",
       429
     );
+  }
+}
+
+// Caps for everyone except me (AYB, user 1). Called by getClient() in analyze.js right before every AI call
+// of every kind, so no route can forget it. Throws a calm message (no AI call) when:
+// - the pause switch is on (AI_PAUSED=1, set with `fly secrets set AI_PAUSED=1`),
+// - this person's AI calls today already cost DAILY_USER_USD,
+// - all other people's calls this month together already cost PUBLIC_MONTHLY_USD.
+// limits = { paused, dailyUsd, monthlyUsd } replaces the real values (tests). The caps in config.js can be
+// changed without a deploy by the Fly settings DAILY_USER_USD and PUBLIC_MONTHLY_USD.
+function numberFromEnv(name, fallback) {
+  const value = Number(process.env[name]);
+  return process.env[name] && Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+function checkPublicLimits(userId, now = new Date(), limits = {}) {
+  if (userId === OWNER_USER_ID) return;
+  const paused = limits.paused !== undefined ? limits.paused : process.env.AI_PAUSED === "1";
+  const dailyUsd = limits.dailyUsd !== undefined ? limits.dailyUsd : numberFromEnv("DAILY_USER_USD", DAILY_USER_USD);
+  const monthlyUsd = limits.monthlyUsd !== undefined ? limits.monthlyUsd : numberFromEnv("PUBLIC_MONTHLY_USD", PUBLIC_MONTHLY_USD);
+  if (paused) throw analysisError("The AI help is paused for a short while. Your writing stays here. Please try again later.", 429);
+  const spent = db
+    .prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM ai_calls WHERE user_id = ? AND created_at >= ?")
+    .get(userId, startOfDay(now)).usd;
+  if (spent >= dailyUsd) {
+    throw analysisError("You have used today's AI help. Your writing stays here, so come back tomorrow.", 429);
+  }
+  const shared = db
+    .prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM ai_calls WHERE user_id != ? AND created_at >= ?")
+    .get(OWNER_USER_ID, startOfMonth(now)).usd;
+  if (shared >= monthlyUsd) {
+    const [, month, day] = budgetResumes(now).split("-").map(Number);
+    const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    throw analysisError("BetterWrite has used its AI help for this month. Your writing stays here. It starts again on " + day + " " + names[month - 1] + ".", 429);
   }
 }
 
@@ -139,6 +172,6 @@ function costSummary(userId, now = new Date(), budgetOn = monthlyBudgetOn()) {
 }
 
 module.exports = {
-  checksToday, checkDailyLimit, dailyLimitOn, checkMonthlyBudget, monthCostUsd, monthlyBudget, monthlyBudgetOn, budgetMessage, budgetResumes, fakeAiOnly,
+  checksToday, checkDailyLimit, checkPublicLimits, dailyLimitOn, checkMonthlyBudget, monthCostUsd, monthlyBudget, monthlyBudgetOn, budgetMessage, budgetResumes, fakeAiOnly,
   costSummary, toSqliteTime, DAILY_CHECK_LIMIT, DAILY_LIMIT_ON, OWNER_USER_ID, MONTHLY_BUDGET_ON, CHECK_PURPOSES,
 };

@@ -107,3 +107,60 @@ test("no calls at all: zero cost", () => {
   clear();
   assert.deepStrictEqual(costSummary(1, NOW), { todayUsd: 0, monthUsd: 0, checksToday: 0, dailyLimit: LIMIT_SHOWN, budgetOn: false, budgetUsd: MONTHLY_BUDGET_USD, budgetSpentUsd: 0, budgetReached: false, budgetResumes: "2026-11-01" });
 });
+
+// ---- Caps for other users (everyone except me, AYB): dollars per day, one shared pot per month, pause switch ----
+const { checkPublicLimits } = require("../cost-guard");
+const { DAILY_USER_USD, PUBLIC_MONTHLY_USD } = require("../config");
+
+test("a friend's daily dollar cap refuses the next AI call, whatever kind of call it is", () => {
+  clear();
+  logCall(new Date(2026, 9, 11, 8, 0), "coach_judge", DAILY_USER_USD - 0.01, 2); // not a "check" purpose, still paid for
+  assert.doesNotThrow(() => checkPublicLimits(2, NOW));
+  logCall(new Date(2026, 9, 11, 9, 0), "task_hint", 0.01, 2);
+  assert.throws(() => checkPublicLimits(2, NOW), (error) => {
+    assert.strictEqual(error.status, 429);
+    assert.match(error.message, /today's AI help/);
+    return true;
+  });
+  // Tomorrow it works again; yesterday's spending does not count.
+  assert.doesNotThrow(() => checkPublicLimits(2, new Date(2026, 9, 12, 8, 0)));
+});
+
+test("one friend's spending does not use up another friend's day", () => {
+  clear();
+  db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (3)");
+  logCall(new Date(2026, 9, 11, 8, 0), "essay_analysis", DAILY_USER_USD, 2);
+  assert.throws(() => checkPublicLimits(2, NOW));
+  assert.doesNotThrow(() => checkPublicLimits(3, NOW));
+});
+
+test("the shared monthly pot counts every user except me, and never blocks me", () => {
+  clear();
+  db.exec("INSERT OR IGNORE INTO users (user_id) VALUES (3)");
+  logCall(new Date(2026, 9, 2, 8, 0), "task_check", 500, 1); // my own spending (and tests) never count
+  assert.doesNotThrow(() => checkPublicLimits(2, NOW));
+  logCall(new Date(2026, 9, 3, 8, 0), "task_check", PUBLIC_MONTHLY_USD, 3);
+  assert.throws(() => checkPublicLimits(2, NOW), (error) => {
+    assert.strictEqual(error.status, 429);
+    assert.match(error.message, /this month/);
+    assert.match(error.message, /1 Nov/);
+    return true;
+  });
+  assert.doesNotThrow(() => checkPublicLimits(1, NOW), "I am never blocked by the shared pot");
+  assert.doesNotThrow(() => checkPublicLimits(2, new Date(2026, 10, 1, 8, 0)), "a new month starts again");
+});
+
+test("the pause switch stops the AI for everyone except me", () => {
+  clear();
+  assert.throws(() => checkPublicLimits(2, NOW, { paused: true }), /paused/);
+  assert.doesNotThrow(() => checkPublicLimits(1, NOW, { paused: true }));
+  assert.doesNotThrow(() => checkPublicLimits(2, NOW, { paused: false }));
+});
+
+test("the caps can be changed with the limits argument (the real ones come from config or Fly settings)", () => {
+  clear();
+  logCall(new Date(2026, 9, 11, 8, 0), "task_check", 0.1, 2);
+  assert.throws(() => checkPublicLimits(2, NOW, { dailyUsd: 0.05 }));
+  assert.doesNotThrow(() => checkPublicLimits(2, NOW, { dailyUsd: 0.5 }));
+  assert.throws(() => checkPublicLimits(2, NOW, { monthlyUsd: 0.1 }));
+});

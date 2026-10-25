@@ -9,7 +9,7 @@ const { tidyPhraseUses } = require("./task-validate");
 const { buildSkillsMessage, tidySkillUses } = require("./skill-uses");
 const { findSentence } = require("./guided-fix");
 const { getProfile } = require("./profile");
-const { checkMonthlyBudget, fakeAiOnly } = require("./cost-guard");
+const { checkMonthlyBudget, checkPublicLimits, fakeAiOnly } = require("./cost-guard");
 const { logUsage } = require("./usage-log");
 const { currentUserId } = require("./people");
 
@@ -62,6 +62,7 @@ async function refuseRealCall() {
 let client = null;
 function getClient() {
   checkMonthlyBudget(); // throws the "budget is used" message
+  checkPublicLimits(currentUserId()); // other people's daily and monthly dollar caps, and the pause switch
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new AnalysisError("The AI is not set up yet: the API key is missing. Add ANTHROPIC_API_KEY to the .env file, then restart the server.", 500);
   }

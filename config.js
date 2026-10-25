@@ -62,9 +62,16 @@ const PROVIDER_PRICE_FACTOR = 1.55;
 // test runs too. Once this month's cost reaches it, the app makes no more AI calls until next month.
 const MONTHLY_BUDGET_USD = 60;
 
+// Caps for everyone except me (AYB, user 1), since anyone may sign up and every call runs on my AI key.
+// DAILY_USER_USD: the most one person's AI calls may cost in one day (every kind of call counts).
+// PUBLIC_MONTHLY_USD: the most all those people together may cost in one month. I am never blocked by either.
+// Fly secrets DAILY_USER_USD and PUBLIC_MONTHLY_USD change them without a deploy.
+const DAILY_USER_USD = 0.4;
+const PUBLIC_MONTHLY_USD = 40;
+
 // The allowed CEFR-style bands, e.g. "solid B2".
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const STRENGTHS = ["low", "solid", "high"];
 const BANDS = LEVELS.flatMap((level) => STRENGTHS.map((s) => s + " " + level));
 
-module.exports = { THINK_MODEL, RECORDS_MODEL, HINT_MODEL, TOPIC_MODEL, TASK_MODEL, TASK_EFFORT, MODEL, EFFORT, CACHE_WRITE_PRICE, CACHE_READ_PRICE, PROVIDER_PRICE_FACTOR, MONTHLY_BUDGET_USD, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };
+module.exports = { THINK_MODEL, RECORDS_MODEL, HINT_MODEL, TOPIC_MODEL, TASK_MODEL, TASK_EFFORT, MODEL, EFFORT, CACHE_WRITE_PRICE, CACHE_READ_PRICE, PROVIDER_PRICE_FACTOR, MONTHLY_BUDGET_USD, DAILY_USER_USD, PUBLIC_MONTHLY_USD, MAX_TOKENS, MIN_WORDS, MAX_WORDS, PRICES, BANDS };
